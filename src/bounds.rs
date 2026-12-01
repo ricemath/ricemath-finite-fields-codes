@@ -41,18 +41,30 @@
 //! (`"d"`); `r <= n` (`"r"`); `k >= 1` (`"k"`); for `griesmer_length` `d >= 1` (`"d"`).
 //! `plotkin_bound` checks `n` and `d` only.
 
-use crate::error::{invalid, Error};
+use crate::error::{Error, invalid};
 
 fn invalid_q(q: u32) -> Result<(), Error> {
-    if q < 2 { Err(invalid("q", "must be at least 2")) } else { Ok(()) }
+    if q < 2 {
+        Err(invalid("q", "must be at least 2"))
+    } else {
+        Ok(())
+    }
 }
 
 fn invalid_n(n: u32) -> Result<(), Error> {
-    if n == 0 { Err(invalid("n", "must be at least 1")) } else { Ok(()) }
+    if n == 0 {
+        Err(invalid("n", "must be at least 1"))
+    } else {
+        Ok(())
+    }
 }
 
 fn invalid_d(n: u32, d: u32) -> Result<(), Error> {
-    if d == 0 || d > n { Err(invalid("d", "must be in 1..=n")) } else { Ok(()) }
+    if d == 0 || d > n {
+        Err(invalid("d", "must be in 1..=n"))
+    } else {
+        Ok(())
+    }
 }
 
 fn pow_checked(base: u128, exp: u32, reason: &'static str) -> Result<u128, Error> {
@@ -70,7 +82,6 @@ fn sphere_valid(q: u32, n: u32, r: u32) -> Result<u128, Error> {
     for i in 1..=r {
         let numerator = u128::from(n - i + 1);
         let mut a = choose;
-        let mut b = numerator;
         let mut divisor = u128::from(i);
         while divisor != 0 {
             let rem = a % divisor;
@@ -78,18 +89,22 @@ fn sphere_valid(q: u32, n: u32, r: u32) -> Result<u128, Error> {
             divisor = rem;
         }
         let common = a;
-        let mut divisor = u128::from(i) / common;
-        while divisor != 0 {
-            let rem = b % divisor;
-            b = divisor;
-            divisor = rem;
-        }
-        choose = (choose / common).checked_mul(numerator / (u128::from(i) / common))
-            .ok_or(Error::Overflow { reason: "sphere volume" })?;
-        q_term = q_term.checked_mul(u128::from(q - 1))
-            .ok_or(Error::Overflow { reason: "sphere volume" })?;
-        let term = choose.checked_mul(q_term).ok_or(Error::Overflow { reason: "sphere volume" })?;
-        sum = sum.checked_add(term).ok_or(Error::Overflow { reason: "sphere volume" })?;
+        choose = (choose / common)
+            .checked_mul(numerator / (u128::from(i) / common))
+            .ok_or(Error::Overflow {
+                reason: "sphere volume",
+            })?;
+        q_term = q_term
+            .checked_mul(u128::from(q - 1))
+            .ok_or(Error::Overflow {
+                reason: "sphere volume",
+            })?;
+        let term = choose.checked_mul(q_term).ok_or(Error::Overflow {
+            reason: "sphere volume",
+        })?;
+        sum = sum.checked_add(term).ok_or(Error::Overflow {
+            reason: "sphere volume",
+        })?;
     }
     Ok(sum)
 }
@@ -107,7 +122,9 @@ fn sphere_valid(q: u32, n: u32, r: u32) -> Result<u128, Error> {
 /// ```
 pub fn sphere_volume(q: u32, n: u32, r: u32) -> Result<u128, Error> {
     invalid_q(q)?;
-    if r > n { return Err(invalid("r", "must be at most n")); }
+    if r > n {
+        return Err(invalid("r", "must be at most n"));
+    }
     sphere_valid(q, n, r)
 }
 
@@ -123,7 +140,9 @@ pub fn sphere_volume(q: u32, n: u32, r: u32) -> Result<u128, Error> {
 /// assert_eq!(ricemath_finite_fields_codes::bounds::singleton_bound(2, 7, 3).unwrap(), 32);
 /// ```
 pub fn singleton_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
-    invalid_q(q)?; invalid_n(n)?; invalid_d(n, d)?;
+    invalid_q(q)?;
+    invalid_n(n)?;
+    invalid_d(n, d)?;
     pow_checked(u128::from(q), n - d + 1, "bound")
 }
 
@@ -139,7 +158,9 @@ pub fn singleton_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
 /// assert_eq!(ricemath_finite_fields_codes::bounds::hamming_bound(2, 7, 3).unwrap(), 16);
 /// ```
 pub fn hamming_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
-    invalid_q(q)?; invalid_n(n)?; invalid_d(n, d)?;
+    invalid_q(q)?;
+    invalid_n(n)?;
+    invalid_d(n, d)?;
     let words = pow_checked(u128::from(q), n, "bound")?;
     Ok(words / sphere_valid(q, n, (d - 1) / 2)?)
 }
@@ -156,7 +177,9 @@ pub fn hamming_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
 /// assert_eq!(ricemath_finite_fields_codes::bounds::gilbert_varshamov_bound(2, 7, 3).unwrap(), 5);
 /// ```
 pub fn gilbert_varshamov_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
-    invalid_q(q)?; invalid_n(n)?; invalid_d(n, d)?;
+    invalid_q(q)?;
+    invalid_n(n)?;
+    invalid_d(n, d)?;
     let words = pow_checked(u128::from(q), n, "bound")?;
     let volume = sphere_valid(q, n, d - 1)?;
     Ok(words / volume + u128::from(words % volume != 0))
@@ -174,8 +197,13 @@ pub fn gilbert_varshamov_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
 /// assert_eq!(ricemath_finite_fields_codes::bounds::plotkin_bound(7, 4).unwrap(), 8);
 /// ```
 pub fn plotkin_bound(n: u32, d: u32) -> Result<u128, Error> {
-    invalid_n(n)?; invalid_d(n, d)?;
-    let (numerator, denominator) = if d % 2 == 0 && n < d.checked_mul(2).ok_or(Error::Overflow { reason: "bound" })? {
+    invalid_n(n)?;
+    invalid_d(n, d)?;
+    let (numerator, denominator) = if d % 2 == 0
+        && n < d
+            .checked_mul(2)
+            .ok_or(Error::Overflow { reason: "bound" })?
+    {
         (u128::from(d), u128::from(2 * d - n))
     } else if d % 2 == 0 && n == 2 * d {
         return Ok(u128::from(4_u32) * u128::from(d));
@@ -184,7 +212,9 @@ pub fn plotkin_bound(n: u32, d: u32) -> Result<u128, Error> {
     } else if d % 2 == 1 && n == 2 * d + 1 {
         return Ok(u128::from(4_u32) * u128::from(d) + 4);
     } else {
-        return Err(Error::NoValue { reason: "Plotkin bound condition does not hold" });
+        return Err(Error::NoValue {
+            reason: "Plotkin bound condition does not hold",
+        });
     };
     Ok(2 * (numerator / denominator))
 }
@@ -202,13 +232,18 @@ pub fn plotkin_bound(n: u32, d: u32) -> Result<u128, Error> {
 /// ```
 pub fn griesmer_length(q: u32, k: u32, d: u64) -> Result<u64, Error> {
     invalid_q(q)?;
-    if k == 0 { return Err(invalid("k", "must be at least 1")); }
-    if d == 0 { return Err(invalid("d", "must be at least 1")); }
+    if k == 0 {
+        return Err(invalid("k", "must be at least 1"));
+    }
+    if d == 0 {
+        return Err(invalid("d", "must be at least 1"));
+    }
     let mut power = 1_u128;
     let mut total = 0_u128;
     for _ in 0..k {
         let distance = u128::from(d);
-        total = total.checked_add(distance / power + u128::from(distance % power != 0))
+        total = total
+            .checked_add(distance / power + u128::from(distance % power != 0))
             .ok_or(Error::Overflow { reason: "length" })?;
         power = power.saturating_mul(u128::from(q));
     }

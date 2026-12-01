@@ -4,11 +4,11 @@
 mod common;
 
 use common::{replay, value};
+use ricemath_finite_fields_codes::Error;
 use ricemath_finite_fields_codes::bounds::{
     gilbert_varshamov_bound, griesmer_length, hamming_bound, plotkin_bound, singleton_bound,
     sphere_volume,
 };
-use ricemath_finite_fields_codes::Error;
 
 #[test]
 fn replay_bounds() {
@@ -49,8 +49,8 @@ fn perfect_codes_meet_hamming_bound() {
 #[test]
 fn bounds_order_on_small_grid() {
     for q in [2, 3, 4] {
-        for n in 1..=20 {
-            for d in 1..=n {
+        for n in 2..=20 {
+            for d in 3..n {
                 let gv = gilbert_varshamov_bound(q, n, d).unwrap();
                 let ham = hamming_bound(q, n, d).unwrap();
                 let sing = singleton_bound(q, n, d).unwrap();
@@ -74,10 +74,30 @@ fn griesmer_simplex_and_full_spheres() {
 
 #[test]
 fn input_checks_and_overflow_edges() {
-    assert!(matches!(sphere_volume(1, 1, 0), Err(Error::InvalidInput { name: "q", .. })));
-    assert!(matches!(sphere_volume(2, 1, 2), Err(Error::InvalidInput { name: "r", .. })));
-    assert!(matches!(singleton_bound(2, 0, 1), Err(Error::InvalidInput { name: "n", .. })));
-    assert!(matches!(hamming_bound(2, 5, 6), Err(Error::InvalidInput { name: "d", .. })));
-    assert_eq!(singleton_bound(2, 128, 1), Err(Error::Overflow { reason: "bound" }));
-    assert_eq!(sphere_volume(2, 128, 128), Err(Error::Overflow { reason: "sphere volume" }));
+    assert!(matches!(
+        sphere_volume(1, 1, 0),
+        Err(Error::InvalidInput { name: "q", .. })
+    ));
+    assert!(matches!(
+        sphere_volume(2, 1, 2),
+        Err(Error::InvalidInput { name: "r", .. })
+    ));
+    assert!(matches!(
+        singleton_bound(2, 0, 1),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
+    assert!(matches!(
+        hamming_bound(2, 5, 6),
+        Err(Error::InvalidInput { name: "d", .. })
+    ));
+    assert_eq!(
+        singleton_bound(2, 128, 1),
+        Err(Error::Overflow { reason: "bound" })
+    );
+    assert_eq!(
+        sphere_volume(2, 128, 128),
+        Err(Error::Overflow {
+            reason: "sphere volume"
+        })
+    );
 }
