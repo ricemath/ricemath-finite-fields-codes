@@ -100,27 +100,61 @@ fn order(field: Fp, f: &Buf, mut e: u64) -> Result<u64, Error> {
 }
 
 /// Whether `f` is irreducible over `field`, by Rabin's test; scaling does not matter.
-/// Coefficients must be below `p`, with degree `1..=MAX_DEGREE`; trailing zeros are allowed.
+///
+/// # Usage
+///
+/// Use this to test a given polynomial; use [`first_irreducible`] to construct one
+/// or [`is_primitive`] to also require a generator. `f` is lowest degree first,
+/// with coefficients below `field.modulus()` and degree `1..=MAX_DEGREE`.
+/// Scaling and trailing zeros do not change the answer. Zero and constant
+/// polynomials are invalid inputs, rather than tests returning `false`.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid `f`.
-/// # Example
+///
+/// [`Error::InvalidInput`] if `f` has a coefficient at least `p`, degree above
+/// [`MAX_DEGREE`], or degree below one (including the zero polynomial).
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_finite_fields_codes::{Fp, irreducible::is_irreducible};
-/// assert_eq!(is_irreducible(Fp::new(2).unwrap(), &[1, 1, 1]), Ok(true));
+/// use ricemath_finite_fields_codes::{Fp, is_irreducible};
+/// assert_eq!(is_irreducible(Fp::new(2).unwrap(), &[1, 1, 1]).unwrap(), true);
 /// ```
+///
+/// # See also
+///
+/// [`first_irreducible`] constructs a polynomial; [`is_primitive`] also tests the order of `x`.
 pub fn is_irreducible(field: Fp, f: &[u32]) -> Result<bool, Error> {
     rabin(field, &checked_f(field, f)?)
 }
 
 /// The least positive `e` with `x^e = 1 mod f`.
-/// Requires coefficients below `p`, degree `1..=MAX_DEGREE`, irreducibility and `f(0) != 0`.
+///
+/// # Usage
+///
+/// Use this for the multiplicative order of the residue of `x`; use [`is_primitive`]
+/// if only maximal order matters. `f` is lowest degree first, with coefficients below
+/// `field.modulus()`, degree `1..=MAX_DEGREE`, irreducible, and with nonzero constant
+/// coefficient. Scaling and trailing zeros are allowed. Here `m` is the degree of
+/// `f`; `p^m - 1` must fit `u64`. An irreducible `f = x` is still invalid because
+/// its residue of `x` is zero and has no multiplicative order.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `f`, or [`Error::Overflow`] if `p^m - 1` exceeds `u64`.
-/// # Example
+///
+/// [`Error::InvalidInput`] if `f` has a coefficient at least `p`, degree outside
+/// `1..=MAX_DEGREE`, is reducible, or has zero constant coefficient;
+/// [`Error::Overflow`] if `p^m - 1` exceeds `u64::MAX`.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_finite_fields_codes::{Fp, irreducible::order_of_x};
-/// assert_eq!(order_of_x(Fp::new(2).unwrap(), &[1, 1, 1]), Ok(3));
+/// use ricemath_finite_fields_codes::{Fp, order_of_x};
+/// assert_eq!(order_of_x(Fp::new(2).unwrap(), &[1, 1, 1]).unwrap(), 3);
 /// ```
+///
+/// # See also
+///
+/// [`is_primitive`] tests maximal order; [`is_irreducible`] checks irreducibility alone.
 pub fn order_of_x(field: Fp, f: &[u32]) -> Result<u64, Error> {
     let f = checked_f(field, f)?;
     if f.coeff(0) == 0 || !rabin(field, &f)? {
@@ -133,15 +167,33 @@ pub fn order_of_x(field: Fp, f: &[u32]) -> Result<u64, Error> {
 }
 
 /// Whether `f` is irreducible and `x` has order `p^m - 1` modulo `f`.
-/// Requires coefficients below `p` and degree `1..=MAX_DEGREE`; scaling and trailing zeros are allowed.
+///
+/// # Usage
+///
+/// Use this to check that `x` generates the nonzero elements modulo `f`; use
+/// [`is_irreducible`] if a generator is unnecessary. `f` is lowest degree first,
+/// with coefficients below `field.modulus()` and degree `1..=MAX_DEGREE`.
+/// Scaling and trailing zeros are allowed. Reducible polynomials and those with zero
+/// constant coefficient return `false`; zero and constant polynomials are invalid.
+/// For an irreducible `f` with nonzero constant coefficient, `p^m - 1` must fit `u64`,
+/// where `m` is its degree.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `f`, or [`Error::Overflow`] if an irreducible
-/// polynomial with nonzero constant coefficient has `p^m - 1` exceeding `u64`.
-/// # Example
+///
+/// [`Error::InvalidInput`] if `f` has a coefficient at least `p` or degree outside
+/// `1..=MAX_DEGREE`; [`Error::Overflow`] if an irreducible `f` with nonzero constant
+/// coefficient has `p^m - 1` above `u64::MAX`.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_finite_fields_codes::{Fp, irreducible::is_primitive};
-/// assert_eq!(is_primitive(Fp::new(2).unwrap(), &[1, 1, 1]), Ok(true));
+/// use ricemath_finite_fields_codes::{Fp, is_primitive};
+/// assert_eq!(is_primitive(Fp::new(2).unwrap(), &[1, 1, 1]).unwrap(), true);
 /// ```
+///
+/// # See also
+///
+/// [`order_of_x`] returns the order; [`first_primitive`] constructs a primitive polynomial.
 pub fn is_primitive(field: Fp, f: &[u32]) -> Result<bool, Error> {
     let f = checked_f(field, f)?;
     if f.coeff(0) == 0 || !rabin(field, &f)? {
@@ -185,34 +237,68 @@ fn search(field: Fp, m: usize, out: &mut [u32], primitive: bool) -> Result<usize
 }
 
 /// Writes the first monic irreducible of degree `m`, ordered by height then lower coefficients.
-/// Requires `m` in `1..=MAX_DEGREE` and `out` of length at least `m + 1`.
-/// Returns `m + 1` and zeros the rest of `out`.
+///
+/// # Usage
+///
+/// Use this to construct a monic modulus; use [`first_primitive`] if `x` must also
+/// generate the nonzero elements. `m` is a degree in `1..=MAX_DEGREE`; `out` needs
+/// at least `m + 1` coefficients, lowest degree first. Returns `m + 1` and clears
+/// the unused tail. Height means the largest lower coefficient; ties use the integer
+/// `sum c_i p^i`. This is not a Conway-polynomial lookup. In degree one the first
+/// result is `x`, so its constant coefficient is zero.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for `m`, or [`Error::BufferTooSmall`] for `out`.
-/// # Example
+///
+/// [`Error::InvalidInput`] if `m` is outside `1..=MAX_DEGREE`;
+/// [`Error::BufferTooSmall`] if `out.len() < m + 1`;
+/// [`Error::NoValue`] if the search exhausts all candidates without a match.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_finite_fields_codes::{Fp, irreducible::first_irreducible};
-/// let mut out = [7; 3];
-/// assert_eq!(first_irreducible(Fp::new(2).unwrap(), 1, &mut out), Ok(2));
+/// use ricemath_finite_fields_codes::{Fp, first_irreducible};
+/// let mut out = [0; 3];
+/// assert_eq!(first_irreducible(Fp::new(2).unwrap(), 1, &mut out).unwrap(), 2);
 /// assert_eq!(out, [0, 1, 0]);
 /// ```
+///
+/// # See also
+///
+/// [`first_primitive`] also requires maximal order; [`is_irreducible`] tests an existing polynomial.
 pub fn first_irreducible(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Error> {
     search(field, m, out, false)
 }
 
 /// Writes the first monic primitive of degree `m`, ordered by height then lower coefficients.
-/// Requires `m` in `1..=MAX_DEGREE` and `out` of length at least `m + 1`.
-/// Returns `m + 1` and zeros the rest of `out`.
+///
+/// # Usage
+///
+/// Use this to construct a monic modulus for which `x` generates the nonzero elements;
+/// use [`first_irreducible`] if that order is unnecessary. `m` is a degree in
+/// `1..=MAX_DEGREE`; `p^m - 1` must fit `u64`. `out` needs at least `m + 1`
+/// coefficients, lowest degree first; returns `m + 1` and clears the unused tail.
+/// Height means the largest lower coefficient; ties use the integer `sum c_i p^i`.
+/// This is not a Conway-polynomial lookup; overflow is checked before searching.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for `m`, [`Error::BufferTooSmall`] for `out`, or
-/// [`Error::Overflow`] if `p^m - 1` exceeds `u64`, checked before searching.
-/// # Example
+///
+/// [`Error::InvalidInput`] if `m` is outside `1..=MAX_DEGREE`;
+/// [`Error::BufferTooSmall`] if `out.len() < m + 1`;
+/// [`Error::Overflow`] if `p^m - 1` exceeds `u64::MAX`;
+/// [`Error::NoValue`] if the search exhausts all candidates without a match.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_finite_fields_codes::{Fp, irreducible::first_primitive};
-/// let mut out = [7; 3];
-/// assert_eq!(first_primitive(Fp::new(2).unwrap(), 1, &mut out), Ok(2));
+/// use ricemath_finite_fields_codes::{Fp, first_primitive};
+/// let mut out = [0; 3];
+/// assert_eq!(first_primitive(Fp::new(2).unwrap(), 1, &mut out).unwrap(), 2);
 /// assert_eq!(out, [1, 1, 0]);
 /// ```
+///
+/// # See also
+///
+/// [`first_irreducible`] omits the order requirement; [`is_primitive`] tests an existing polynomial.
 pub fn first_primitive(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Error> {
     search(field, m, out, true)
 }

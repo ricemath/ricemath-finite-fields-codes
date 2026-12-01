@@ -111,15 +111,26 @@ fn sphere_valid(q: u32, n: u32, r: u32) -> Result<u128, Error> {
 
 /// Returns the number of words within Hamming distance `r` of a word in an alphabet of size `q`.
 ///
-/// `q` must be at least two and `r` at most `n`; `n` may be zero. The exact result must fit `u128`.
+/// # Usage
+/// Use it to count a Hamming ball; for a limit on code size, use [`hamming_bound`].
+/// `q >= 2` is the alphabet size, `n` the length in symbols (zero is valid) and `r` in `0..=n`
+/// the radius in symbols. The result is exact and must fit `u128`.
+/// Common mistake: passing the minimum distance `d` as `r`; the packing radius is `(d - 1) / 2`.
 ///
 /// # Errors
-/// Returns `InvalidInput` for invalid `q` or `r`, and `Overflow` when an intermediate or result does not fit.
+/// `InvalidInput` for `q < 2` or `r > n`, and `Overflow` when a term or the sum does not fit `u128`.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// assert_eq!(ricemath_finite_fields_codes::bounds::sphere_volume(2, 7, 1).unwrap(), 8);
+/// use ricemath_finite_fields_codes::sphere_volume;
+/// // The word itself and its 7 neighbours.
+/// assert_eq!(sphere_volume(2, 7, 1)?, 8);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+/// - [`hamming_bound`]: divides `q^n` by this volume at radius `(d - 1) / 2`.
+/// - [`gilbert_varshamov_bound`]: divides `q^n` by this volume at radius `d - 1`.
 pub fn sphere_volume(q: u32, n: u32, r: u32) -> Result<u128, Error> {
     invalid_q(q)?;
     if r > n {
@@ -130,15 +141,28 @@ pub fn sphere_volume(q: u32, n: u32, r: u32) -> Result<u128, Error> {
 
 /// Returns the Singleton upper bound `q^(n-d+1)` for `A_q(n,d)`.
 ///
-/// `q` must be at least two, `n` at least one, and `d` in `1..=n`.
+/// # Usage
+/// Use it for a quick upper limit on code size; compare [`hamming_bound`] and use the smaller.
+/// `q >= 2` is the alphabet size, `n >= 1` the length in symbols and `d` in `1..=n` the minimum
+/// Hamming distance.
+/// It is an upper bound: a code of this size need not exist.
+/// Common mistake: swapping `n` and `d`.
 ///
 /// # Errors
-/// Returns `InvalidInput` for an invalid argument and `Overflow` when the result does not fit `u128`.
+/// `InvalidInput` for `q < 2`, `n = 0` or `d` outside `1..=n`, and `Overflow` when `q^(n-d+1)`
+/// does not fit `u128`.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// assert_eq!(ricemath_finite_fields_codes::bounds::singleton_bound(2, 7, 3).unwrap(), 32);
+/// use ricemath_finite_fields_codes::singleton_bound;
+/// assert_eq!(singleton_bound(2, 7, 3)?, 32);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+/// - [`hamming_bound`]: upper bound from sphere packing.
+/// - [`plotkin_bound`]: binary upper bound for large `d`.
+/// - [`gilbert_varshamov_bound`]: the lower bound.
 pub fn singleton_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
     invalid_q(q)?;
     invalid_n(n)?;
@@ -148,15 +172,30 @@ pub fn singleton_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
 
 /// Returns the Hamming upper bound `floor(q^n / V_q(n, floor((d-1)/2)))`.
 ///
-/// `q` must be at least two, `n` at least one, and `d` in `1..=n`.
+/// # Usage
+/// Use it for the sphere-packing upper limit on code size; compare [`singleton_bound`].
+/// `q >= 2` is the alphabet size, `n >= 1` the length in symbols and `d` in `1..=n` the minimum
+/// Hamming distance.
+/// It is an upper bound: a code of this size need not exist.
+/// Common mistakes: reading it as an achievable size, or passing the number of errors as `d`.
 ///
 /// # Errors
-/// Returns `InvalidInput` for an invalid argument and `Overflow` when `q^n` or the sphere volume does not fit.
+/// `InvalidInput` for `q < 2`, `n = 0` or `d` outside `1..=n`, and `Overflow` when `q^n` does
+/// not fit `u128`.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// assert_eq!(ricemath_finite_fields_codes::bounds::hamming_bound(2, 7, 3).unwrap(), 16);
+/// use ricemath_finite_fields_codes::hamming_bound;
+/// // Met by the [7, 4, 3] Hamming code.
+/// assert_eq!(hamming_bound(2, 7, 3)?, 16);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+/// - [`singleton_bound`]: another upper bound, `q^(n-d+1)`.
+/// - [`plotkin_bound`]: binary upper bound for large `d`.
+/// - [`gilbert_varshamov_bound`]: the lower bound.
+/// - [`sphere_volume`]: the divisor used here.
 pub fn hamming_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
     invalid_q(q)?;
     invalid_n(n)?;
@@ -167,15 +206,27 @@ pub fn hamming_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
 
 /// Returns the Gilbert–Varshamov lower bound `ceil(q^n / V_q(n,d-1))`.
 ///
-/// `q` must be at least two, `n` at least one, and `d` in `1..=n`.
+/// # Usage
+/// Use it for a code size that is guaranteed to exist; for upper limits use [`hamming_bound`].
+/// `q >= 2` is the alphabet size, `n >= 1` the length in symbols and `d` in `1..=n` the minimum
+/// Hamming distance.
+/// Common mistake: reading it as the largest size; larger codes may exist.
 ///
 /// # Errors
-/// Returns `InvalidInput` for an invalid argument and `Overflow` when `q^n` or the sphere volume does not fit.
+/// `InvalidInput` for `q < 2`, `n = 0` or `d` outside `1..=n`, and `Overflow` when `q^n` does
+/// not fit `u128`.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// assert_eq!(ricemath_finite_fields_codes::bounds::gilbert_varshamov_bound(2, 7, 3).unwrap(), 5);
+/// use ricemath_finite_fields_codes::gilbert_varshamov_bound;
+/// assert_eq!(gilbert_varshamov_bound(2, 7, 3)?, 5);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+/// - [`hamming_bound`]: upper bound from sphere packing.
+/// - [`singleton_bound`]: upper bound `q^(n-d+1)`.
+/// - [`sphere_volume`]: the divisor used here.
 pub fn gilbert_varshamov_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
     invalid_q(q)?;
     invalid_n(n)?;
@@ -187,15 +238,28 @@ pub fn gilbert_varshamov_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
 
 /// Returns the binary Plotkin bound in its four stated parameter cases.
 ///
-/// `n` must be at least one and `d` in `1..=n`.
+/// # Usage
+/// Use it as an upper limit on binary code size when `d` is large; otherwise use [`hamming_bound`].
+/// `n >= 1` is the length in bits and `d` in `1..=n` the minimum Hamming distance.
+/// It applies only when `n <= 2d` (`d` even) or `n <= 2d + 1` (`d` odd).
+/// Common mistakes: using it for a non-binary alphabet, or for a small `d`.
 ///
 /// # Errors
-/// Returns `InvalidInput` for an invalid argument and `NoValue` outside the four Plotkin cases.
+/// `InvalidInput` for `n = 0` or `d` outside `1..=n`, `NoValue` outside the four Plotkin cases,
+/// and `Overflow` when `d` is even and `2d` does not fit `u32`.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// assert_eq!(ricemath_finite_fields_codes::bounds::plotkin_bound(7, 4).unwrap(), 8);
+/// use ricemath_finite_fields_codes::plotkin_bound;
+/// assert_eq!(plotkin_bound(7, 4)?, 8);
+/// assert!(plotkin_bound(7, 2).is_err());
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+/// - [`hamming_bound`]: upper bound for any `q` and `d`.
+/// - [`singleton_bound`]: upper bound `q^(n-d+1)`.
+/// - [`gilbert_varshamov_bound`]: the lower bound.
 pub fn plotkin_bound(n: u32, d: u32) -> Result<u128, Error> {
     invalid_n(n)?;
     invalid_d(n, d)?;
@@ -221,15 +285,27 @@ pub fn plotkin_bound(n: u32, d: u32) -> Result<u128, Error> {
 
 /// Returns the Griesmer lower bound on length, `sum ceil(d/q^i)`, for a linear code.
 ///
-/// `q` and `k` must be at least two and one respectively, and `d` at least one.
+/// # Usage
+/// Use it for the least length of a linear `[n, k, d]` code; for code size at a fixed length, use
+/// [`singleton_bound`] or [`hamming_bound`]. `q >= 2` is the field size, `k >= 1` the dimension in
+/// symbols and `d >= 1` the minimum Hamming distance.
+/// It is a lower bound: a code of this length need not exist.
+/// Common mistakes: passing a length `n` or a code size `q^k` in place of `k`.
 ///
 /// # Errors
-/// Returns `InvalidInput` for an invalid argument and `Overflow` when the sum does not fit `u64`.
+/// `InvalidInput` for `q < 2`, `k = 0` or `d = 0`, and `Overflow` when the sum does not fit `u64`.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// assert_eq!(ricemath_finite_fields_codes::bounds::griesmer_length(2, 4, 3).unwrap(), 7);
+/// use ricemath_finite_fields_codes::griesmer_length;
+/// // 3 + 2 + 1 + 1.
+/// assert_eq!(griesmer_length(2, 4, 3)?, 7);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+/// - [`singleton_bound`]: upper bound on size at a given length.
+/// - [`hamming_bound`]: sphere-packing upper bound on size.
 pub fn griesmer_length(q: u32, k: u32, d: u64) -> Result<u64, Error> {
     invalid_q(q)?;
     if k == 0 {
