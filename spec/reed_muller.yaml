@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: reed_muller
 module: reed_muller
-status: planned
+status: implemented
 row: REED-MULLER-CODES
 functions: [rm_dimension, rm_generator, rm_encode, rm_decode]
 no_rows: []
