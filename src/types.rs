@@ -33,6 +33,29 @@ impl Factor {
     };
 
     /// The polynomial `coeffs[..len]` (empty when `len` is above `MAX_LEN`).
+    ///
+    /// # Usage
+    ///
+    /// Reads the polynomial of an entry as a slice, lowest degree first; use it rather than
+    /// `coeffs`, which is padded with zeros to [`MAX_LEN`] entries. `len` counts coefficients
+    /// (degree plus 1). Common mistakes: taking `len` for the degree. [`Factor::EMPTY`], and an entry
+    /// with `len` above [`MAX_LEN`], give an empty slice. This method cannot fail.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_finite_fields_codes::{squarefree_factorization, Factor, Fp};
+    /// let mut out = [Factor::EMPTY; 2];
+    /// squarefree_factorization(Fp::new(2).unwrap(), &[1, 0, 1], &mut out).unwrap();
+    /// assert_eq!(out[0].poly(), &[1, 1]);
+    /// assert!(out[1].poly().is_empty());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`squarefree_factorization`](crate::squarefree_factorization): fills entries by exponent.
+    /// - [`distinct_degree_factorization`](crate::distinct_degree_factorization): entries by degree.
+    /// - [`factor`](crate::factor()): entries for the irreducible factors.
     #[must_use]
     pub fn poly(&self) -> &[u32] {
         self.coeffs.get(..self.len).unwrap_or(&[])

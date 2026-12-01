@@ -72,12 +72,36 @@ pub struct ExtField {
 }
 impl ExtField {
     /// Constructs `GF(p)[x]/(modulus)`, allowing trailing zeros and reducible moduli.
+    ///
+    /// # Usage
+    ///
+    /// Construct a quotient algebra over the checked prime field `field` (`p < 2^32`).
+    /// `modulus` lists exact coefficients below `p`, lowest degree first; after trimming
+    /// trailing zeros it must be monic of degree `m` in `1..=32`.
+    /// Use [`crate::is_irreducible`] first when field laws are required: construction
+    /// accepts reducible moduli too. Do not pass coefficients in highest-degree-first order.
+    ///
     /// # Errors
-    /// `InvalidInput` modulus unless coefficients are below p and the trimmed modulus is monic of degree 1..=32.
-    /// # Example
+    ///
+    /// [`Error::InvalidInput`] for `modulus` if any coefficient is at least `p`,
+    /// or if its trimmed form is not monic of degree `1..=32`.
+    ///
+    /// # Examples
+    ///
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; assert_eq!(ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap().degree(), 2);
+    /// use ricemath_finite_fields_codes::{Error, ExtField, Fp};
+    ///
+    /// fn main() -> Result<(), Error> {
+    ///     let f = ExtField::new(Fp::new(7)?, &[1, 0, 1])?;
+    ///     assert_eq!(f.degree(), 2);
+    ///     Ok(())
+    /// }
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::degree`] gives the required element length; [`crate::is_irreducible`]
+    /// checks whether the quotient is a field.
     pub fn new(field: Fp, modulus: &[u32]) -> Result<Self, Error> {
         if modulus.iter().any(|&c| c >= field.modulus()) {
             return Err(invalid("modulus", "each coefficient must be below p"));
@@ -98,12 +122,29 @@ impl ExtField {
         Ok(result)
     }
     /// Degree of the monic modulus, between 1 and 32; takes no element inputs.
-    /// # Errors
-    /// None; the degree was checked by the constructor.
-    /// # Example
+    ///
+    /// # Usage
+    ///
+    /// Use this to size element slices and output buffers: it returns the modulus degree
+    /// `m` in `1..=32`, measured in polynomial powers, not the number of modulus entries.
+    /// Use [`Self::new`] to choose the modulus; an element needs exactly `m` coefficients,
+    /// while a trimmed modulus has `m + 1`.
+    ///
+    /// # Examples
+    ///
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; assert_eq!(ExtField::new(Fp::new(2).unwrap(), &[0, 1]).unwrap().degree(), 1);
+    /// use ricemath_finite_fields_codes::{Error, ExtField, Fp};
+    ///
+    /// fn main() -> Result<(), Error> {
+    ///     let f = ExtField::new(Fp::new(2)?, &[0, 1])?;
+    ///     assert_eq!(f.degree(), 1);
+    ///     Ok(())
+    /// }
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::new`] selects the modulus; [`Self::add`] writes an element of this length.
     #[must_use]
     pub const fn degree(&self) -> usize {
         self.m
@@ -115,39 +156,115 @@ impl ExtField {
         Ok(Buf::from_slice(a))
     }
     /// Coefficientwise sum; elements have m coefficients below p, out at least m.
+    ///
+    /// # Usage
+    ///
+    /// Use this for addition in the quotient algebra; use [`Self::sub`] for a difference.
+    /// `a` and `b` each contain exactly `m = self.degree()` coefficients below `p`,
+    /// lowest degree first, where `1 <= m <= 32`. These are exact residues, not floats.
+    /// `out` needs at least `m` entries; any entries beyond `m` are zeroed.
+    /// Pad short elements with zeros; trailing zeros still count toward their length.
+    ///
     /// # Errors
-    /// `InvalidInput` a then b; `BufferTooSmall` out, checked before arithmetic.
-    /// # Example
+    ///
+    /// [`Error::InvalidInput`] for `a`, then `b`, unless each has exactly `m`
+    /// coefficients below `p`; then [`Error::BufferTooSmall`] if `out` has fewer
+    /// than `m` entries. Inputs are checked before arithmetic.
+    ///
+    /// # Examples
+    ///
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
-    /// let mut o = [0; 2]; f.add(&[6, 1], &[2, 3], &mut o).unwrap(); assert_eq!(o, [1, 4]);
+    /// use ricemath_finite_fields_codes::{Error, ExtField, Fp};
+    ///
+    /// fn main() -> Result<(), Error> {
+    ///     let f = ExtField::new(Fp::new(7)?, &[1, 0, 1])?;
+    ///     let mut out = [0; 2];
+    ///     f.add(&[6, 1], &[2, 3], &mut out)?;
+    ///     assert_eq!(out, [1, 4]);
+    ///     Ok(())
+    /// }
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::sub`] subtracts; [`Self::mul`] multiplies modulo the modulus.
     pub fn add(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
         add_buf(self.field, &a, &b).write_to("out", out).map(|_| ())
     }
     /// Coefficientwise difference; input and output rules as for [`Self::add`].
+    ///
+    /// # Usage
+    ///
+    /// Use this for `a - b` in the quotient algebra; use [`Self::add`] for a sum.
+    /// `a` and `b` each contain exactly `m = self.degree()` coefficients below `p`,
+    /// lowest degree first, where `1 <= m <= 32`.
+    /// `out` needs at least `m` entries; any entries beyond `m` are zeroed.
+    /// Do not swap the operands or omit trailing zero coefficients.
+    ///
     /// # Errors
-    /// `InvalidInput` a then b; `BufferTooSmall` out, checked before arithmetic.
-    /// # Example
+    ///
+    /// [`Error::InvalidInput`] for `a`, then `b`, unless each has exactly `m`
+    /// coefficients below `p`; then [`Error::BufferTooSmall`] if `out` has fewer
+    /// than `m` entries. Inputs are checked before arithmetic.
+    ///
+    /// # Examples
+    ///
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
-    /// let mut o = [0; 2]; f.sub(&[1, 0], &[2, 3], &mut o).unwrap(); assert_eq!(o, [6, 4]);
+    /// use ricemath_finite_fields_codes::{Error, ExtField, Fp};
+    ///
+    /// fn main() -> Result<(), Error> {
+    ///     let f = ExtField::new(Fp::new(7)?, &[1, 0, 1])?;
+    ///     let mut out = [0; 2];
+    ///     f.sub(&[1, 0], &[2, 3], &mut out)?;
+    ///     assert_eq!(out, [6, 4]);
+    ///     Ok(())
+    /// }
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::add`] adds; [`Self::mul`] multiplies modulo the modulus.
     pub fn sub(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
         sub_buf(self.field, &a, &b).write_to("out", out).map(|_| ())
     }
     /// Product modulo the modulus; input and output rules as for [`Self::add`].
+    ///
+    /// # Usage
+    ///
+    /// Use this for a product reduced modulo the stored modulus; use [`Self::pow`]
+    /// for repeated multiplication of one element.
+    /// `a` and `b` each contain exactly `m = self.degree()` coefficients below `p`,
+    /// lowest degree first, where `1 <= m <= 32`.
+    /// `out` needs at least `m` entries; any entries beyond `m` are zeroed.
+    /// Do not use coefficientwise multiplication or omit trailing zero coefficients.
+    ///
     /// # Errors
-    /// `InvalidInput` a then b; `BufferTooSmall` out, checked before arithmetic.
-    /// # Example
+    ///
+    /// [`Error::InvalidInput`] for `a`, then `b`, unless each has exactly `m`
+    /// coefficients below `p`; then [`Error::BufferTooSmall`] if `out` has fewer
+    /// than `m` entries. Inputs are checked before arithmetic.
+    ///
+    /// # Examples
+    ///
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
-    /// let mut o = [0; 2]; f.mul(&[0, 1], &[0, 1], &mut o).unwrap(); assert_eq!(o, [6, 0]);
+    /// use ricemath_finite_fields_codes::{Error, ExtField, Fp};
+    ///
+    /// fn main() -> Result<(), Error> {
+    ///     let f = ExtField::new(Fp::new(7)?, &[1, 0, 1])?;
+    ///     let mut out = [0; 2];
+    ///     f.mul(&[0, 1], &[0, 1], &mut out)?;
+    ///     assert_eq!(out, [6, 0]);
+    ///     Ok(())
+    /// }
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::pow`] raises to an integer power; [`Self::inv`] finds a multiplicative inverse.
     pub fn mul(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
@@ -156,13 +273,39 @@ impl ExtField {
             .map(|_| ())
     }
     /// Inverse by extended Euclid; a has m coefficients below p, out at least m.
+    ///
+    /// # Usage
+    ///
+    /// Use this to invert a unit, then [`Self::mul`] to divide by that unit.
+    /// `a` contains exactly `m = self.degree()` coefficients below `p`, lowest degree
+    /// first, where `1 <= m <= 32`. `out` needs at least `m` entries; excess entries
+    /// are zeroed. Zero has no inverse; with a reducible modulus, some nonzero elements
+    /// also have no inverse. Use [`Self::pow`] for nonnegative powers.
+    ///
     /// # Errors
-    /// `InvalidInput` a, then `BufferTooSmall` out; `NoInverse` for zero or a zero divisor.
-    /// # Example
+    ///
+    /// [`Error::InvalidInput`] if `a` does not have exactly `m` coefficients
+    /// below `p`; then [`Error::BufferTooSmall`] if `out` has fewer than `m` entries.
+    /// [`Error::NoInverse`] if `a` is zero or a zero divisor modulo the modulus.
+    ///
+    /// # Examples
+    ///
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
-    /// let mut o = [0; 2]; f.inv(&[0, 1], &mut o).unwrap(); assert_eq!(o, [0, 6]);
+    /// use ricemath_finite_fields_codes::{Error, ExtField, Fp};
+    ///
+    /// fn main() -> Result<(), Error> {
+    ///     let f = ExtField::new(Fp::new(7)?, &[1, 0, 1])?;
+    ///     let mut out = [0; 2];
+    ///     f.inv(&[0, 1], &mut out)?;
+    ///     assert_eq!(out, [0, 6]);
+    ///     Ok(())
+    /// }
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::mul`] checks the inverse by multiplication; [`Self::norm`] is zero
+    /// for elements that cannot be inverted.
     pub fn inv(&self, a: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let a = self.check("a", a)?;
         check_room("out", out, self.m)?;
@@ -182,13 +325,38 @@ impl ExtField {
         s.write_to("out", out).map(|_| ())
     }
     /// Power modulo the modulus, including 0^0 = 1; a has m coefficients below p, out at least m.
+    ///
+    /// # Usage
+    ///
+    /// Use this for `a^e` modulo the stored modulus; use [`Self::frobenius`] for `a^p`.
+    /// `a` contains exactly `m = self.degree()` coefficients below `p`, lowest degree
+    /// first, where `1 <= m <= 32`. `e` is a nonnegative integer exponent over the full
+    /// `u64` range; use [`Self::inv`] for inversion rather than a negative exponent.
+    /// `out` needs at least `m` entries; excess entries are zeroed.
+    /// Exponent zero returns one even for the zero element.
+    ///
     /// # Errors
-    /// `InvalidInput` a, then `BufferTooSmall` out, checked before arithmetic.
-    /// # Example
+    ///
+    /// [`Error::InvalidInput`] if `a` does not have exactly `m` coefficients
+    /// below `p`; then [`Error::BufferTooSmall`] if `out` has fewer than `m` entries.
+    ///
+    /// # Examples
+    ///
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
-    /// let mut o = [0; 2]; f.pow(&[0, 1], 4, &mut o).unwrap(); assert_eq!(o, [1, 0]);
+    /// use ricemath_finite_fields_codes::{Error, ExtField, Fp};
+    ///
+    /// fn main() -> Result<(), Error> {
+    ///     let f = ExtField::new(Fp::new(7)?, &[1, 0, 1])?;
+    ///     let mut out = [0; 2];
+    ///     f.pow(&[0, 1], 4, &mut out)?;
+    ///     assert_eq!(out, [1, 0]);
+    ///     Ok(())
+    /// }
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::frobenius`] specializes to exponent `p`; [`Self::inv`] inverts a unit.
     pub fn pow(&self, a: &[u32], e: u64, out: &mut [u32]) -> Result<(), Error> {
         let a = self.check("a", a)?;
         check_room("out", out, self.m)?;
@@ -197,13 +365,37 @@ impl ExtField {
             .map(|_| ())
     }
     /// Frobenius a^p; a has m coefficients below p, out at least m.
+    ///
+    /// # Usage
+    ///
+    /// Use this for the characteristic-`p` power map; use [`Self::pow`] for other powers.
+    /// `a` contains exactly `m = self.degree()` coefficients below `p`, lowest degree
+    /// first, where `1 <= m <= 32`. `out` needs at least `m` entries; excess entries
+    /// are zeroed. This raises the whole element to `p`, not each coefficient in place.
+    /// With a reducible modulus the map need not be invertible.
+    ///
     /// # Errors
-    /// `InvalidInput` a, then `BufferTooSmall` out, checked before arithmetic.
-    /// # Example
+    ///
+    /// [`Error::InvalidInput`] if `a` does not have exactly `m` coefficients
+    /// below `p`; then [`Error::BufferTooSmall`] if `out` has fewer than `m` entries.
+    ///
+    /// # Examples
+    ///
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
-    /// let mut o = [0; 2]; f.frobenius(&[0, 1], &mut o).unwrap(); assert_eq!(o, [0, 6]);
+    /// use ricemath_finite_fields_codes::{Error, ExtField, Fp};
+    ///
+    /// fn main() -> Result<(), Error> {
+    ///     let f = ExtField::new(Fp::new(7)?, &[1, 0, 1])?;
+    ///     let mut out = [0; 2];
+    ///     f.frobenius(&[0, 1], &mut out)?;
+    ///     assert_eq!(out, [0, 6]);
+    ///     Ok(())
+    /// }
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::pow`] accepts any `u64` exponent; [`Self::trace`] returns a base-field scalar.
     pub fn frobenius(&self, a: &[u32], out: &mut [u32]) -> Result<(), Error> {
         self.pow(a, u64::from(self.field.modulus()), out)
     }
@@ -226,13 +418,35 @@ impl ExtField {
         Ok(rows)
     }
     /// Trace of multiplication by a, also for reducible moduli; a has m coefficients below p.
+    ///
+    /// # Usage
+    ///
+    /// Use this for the trace of the linear map `y -> a y` over the base field;
+    /// use [`Self::norm`] for its determinant. `a` contains exactly
+    /// `m = self.degree()` coefficients below `p`, lowest degree first (`1 <= m <= 32`).
+    /// The result is a base-field residue below `p`, not an extension-element slice.
+    /// The matrix definition applies to reducible moduli too; do not assume the
+    /// conjugate-power sum formula unless the modulus is irreducible.
+    ///
     /// # Errors
-    /// `InvalidInput` a when its length or coefficients are invalid.
-    /// # Example
+    ///
+    /// [`Error::InvalidInput`] if `a` does not have exactly `m` coefficients below `p`.
+    ///
+    /// # Examples
+    ///
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
-    /// assert_eq!(f.trace(&[3, 1]), Ok(6));
+    /// use ricemath_finite_fields_codes::{Error, ExtField, Fp};
+    ///
+    /// fn main() -> Result<(), Error> {
+    ///     let f = ExtField::new(Fp::new(7)?, &[1, 0, 1])?;
+    ///     assert_eq!(f.trace(&[3, 1])?, 6);
+    ///     Ok(())
+    /// }
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::norm`] computes the determinant instead; [`Self::frobenius`] computes `a^p`.
     pub fn trace(&self, a: &[u32]) -> Result<u32, Error> {
         let a = self.check("a", a)?;
         let mut sum = 0;
@@ -242,13 +456,36 @@ impl ExtField {
         Ok(sum)
     }
     /// Determinant of multiplication by a, also for reducible moduli; a has m coefficients below p.
+    ///
+    /// # Usage
+    ///
+    /// Use this for the determinant of the linear map `y -> a y` over the base field;
+    /// use [`Self::trace`] for its trace. `a` contains exactly
+    /// `m = self.degree()` coefficients below `p`, lowest degree first (`1 <= m <= 32`).
+    /// The result is a base-field residue below `p`, not an extension-element slice.
+    /// A zero divisor has norm zero, which is a successful result. Do not assume the
+    /// field power formula for a reducible modulus.
+    ///
     /// # Errors
-    /// `InvalidInput` a when its length or coefficients are invalid.
-    /// # Example
+    ///
+    /// [`Error::InvalidInput`] if `a` does not have exactly `m` coefficients below `p`.
+    ///
+    /// # Examples
+    ///
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
-    /// assert_eq!(f.norm(&[0, 1]), Ok(1));
+    /// use ricemath_finite_fields_codes::{Error, ExtField, Fp};
+    ///
+    /// fn main() -> Result<(), Error> {
+    ///     let f = ExtField::new(Fp::new(7)?, &[1, 0, 1])?;
+    ///     assert_eq!(f.norm(&[0, 1])?, 1);
+    ///     Ok(())
+    /// }
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::trace`] computes the trace instead; [`Self::inv`] inverts elements
+    /// with nonzero norm.
     pub fn norm(&self, a: &[u32]) -> Result<u32, Error> {
         let a = self.check("a", a)?;
         let mut rows = self.matrix(&a)?;

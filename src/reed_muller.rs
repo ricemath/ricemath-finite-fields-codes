@@ -80,15 +80,32 @@ fn row_of(mask: u32, m: u32) -> u64 {
 
 /// Dimension `k = sum_{i<=r} C(m, i)` of `RM(r, m)`.
 ///
+/// # Usage
+///
+/// Gives the number of message bits and generator rows of `RM(r, m)`; use it to size the `rows`
+/// of [`rm_generator`] and to bound a message. For the rows themselves use [`rm_generator`].
+/// Inputs are counts: `m` (variables) in `1..=6`, order `r` in `0..=m`.
+/// Common mistakes: passing the length `2^m` as `m`, or swapping `r` and `m`.
+///
 /// # Errors
 ///
-/// `InvalidInput` `"m"` when `m` is not in `1..=6`, then `"r"` when `r > m`.
+/// - [`Error::InvalidInput`] `m`: `m` is not in `1..=6`.
+/// - [`Error::InvalidInput`] `r`: `r > m`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_finite_fields_codes::reed_muller::rm_dimension(1, 4), Ok(5));
+/// use ricemath_finite_fields_codes::rm_dimension;
+/// // RM(1, 4): length 16, dimension 1 + 4.
+/// assert_eq!(rm_dimension(1, 4)?, 5);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`rm_generator`]: the rows counted here.
+/// - [`rm_encode`]: encodes a message of this many bits.
+/// - [`bch_dimension`](crate::bch_dimension): the dimension of a binary BCH code.
 pub fn rm_dimension(r: u32, m: u32) -> Result<u32, Error> {
     check_rm(r, m)?;
     let mut masks = [0u8; 64];
@@ -98,19 +115,33 @@ pub fn rm_dimension(r: u32, m: u32) -> Result<u32, Error> {
 
 /// Writes the `k` generator rows of `RM(r, m)` to `rows[..k]` (zeros after); returns `k`.
 ///
+/// # Usage
+///
+/// Use it for the generator matrix itself; to encode a message, [`rm_encode`] needs no buffer.
+/// `m` in `1..=6`, `r` in `0..=m`; `rows` holds at least `k` words ([`rm_dimension`]).
+/// Bit `j` of a row is coordinate `j`; rows are ordered by monomial degree.
+/// Common mistakes: sizing `rows` by the length `2^m`, or reading bit 0 as the last coordinate.
+///
 /// # Errors
 ///
-/// `InvalidInput` `"m"`, `"r"` (in that order); `BufferTooSmall` `"rows"` when `rows` has
-/// fewer than `k` entries.
+/// - [`Error::InvalidInput`] `m`: `m` is not in `1..=6`; then `r`: `r > m`.
+/// - [`Error::BufferTooSmall`] `rows`: `rows` has fewer than `k` entries.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_finite_fields_codes::rm_generator;
 /// let mut rows = [0u64; 4];
-/// let k = ricemath_finite_fields_codes::reed_muller::rm_generator(1, 2, &mut rows);
-/// assert_eq!(k, Ok(3));
-/// assert_eq!(rows, [15, 10, 12, 0]);
+/// assert_eq!(rm_generator(1, 2, &mut rows)?, 3);
+/// assert_eq!(rows, [0b1111, 0b1010, 0b1100, 0]);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`rm_dimension`]: the number of rows `k`.
+/// - [`rm_encode`]: the XOR of the rows chosen by a message.
+/// - [`bch_generator`](crate::bch_generator): the generator polynomial of a binary BCH code.
 pub fn rm_generator(r: u32, m: u32, rows: &mut [u64]) -> Result<usize, Error> {
     check_rm(r, m)?;
     let mut masks = [0u8; 64];
@@ -127,15 +158,32 @@ pub fn rm_generator(r: u32, m: u32, rows: &mut [u64]) -> Result<usize, Error> {
 
 /// Encodes `message` (bit `t` multiplies row `t`) into a codeword of `RM(r, m)`.
 ///
+/// # Usage
+///
+/// Turns `k` message bits into a codeword of `2^m` bits (not systematic); [`rm_decode`] undoes it.
+/// `m` in `1..=6`, `r` in `0..=m`; `message` below `2^k` ([`rm_dimension`]; any `u64` if `k = 64`).
+/// Common mistakes: a message with bit `k` or higher set, or expecting the message bits to
+/// appear unchanged in the codeword.
+///
 /// # Errors
 ///
-/// `InvalidInput` `"m"`, `"r"`, then `"message"` when `message >= 2^k` (no check for `k = 64`).
+/// - [`Error::InvalidInput`] `m`: `m` is not in `1..=6`; then `r`: `r > m`.
+/// - [`Error::InvalidInput`] `message`: `message >= 2^k`, when `k < 64`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_finite_fields_codes::reed_muller::rm_encode(1, 2, 0b011), Ok(5));
+/// use ricemath_finite_fields_codes::rm_encode;
+/// // Rows 0 and 1 of RM(1, 2): 0b1111 ^ 0b1010.
+/// assert_eq!(rm_encode(1, 2, 0b011)?, 0b0101);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`rm_decode`]: the inverse, with error correction.
+/// - [`rm_generator`]: the rows that are combined.
+/// - [`hamming_encode`](crate::hamming_encode): another binary code, correcting one error.
 pub fn rm_encode(r: u32, m: u32, message: u64) -> Result<u64, Error> {
     check_rm(r, m)?;
     let mut masks = [0u8; 64];
@@ -154,17 +202,36 @@ pub fn rm_encode(r: u32, m: u32, message: u64) -> Result<u64, Error> {
 
 /// Reed's majority-logic decoder of `RM(r, m)`; corrects up to `2^(m-r-1) - 1` errors.
 ///
+/// # Usage
+///
+/// Recovers codeword and message from a received word by majority votes; for a clean message to
+/// codeword step use [`rm_encode`]. `m` in `1..=6`, `r` in `0..=m`; `word` below `2^(2^m)`.
+/// Corrects every pattern of at most `2^(m-r-1) - 1` bit errors (none if `r >= m - 1`).
+/// Common mistake: trusting a result beyond that radius; it can be a wrong codeword, so check
+/// the `errors` field of the result.
+///
 /// # Errors
 ///
-/// `InvalidInput` `"m"`, `"r"`, then `"word"` when `word >= 2^(2^m)` (no check for `m = 6`);
-/// `DecodingFailure` on a tied vote.
+/// - [`Error::InvalidInput`] `m`: `m` is not in `1..=6`; then `r`: `r > m`.
+/// - [`Error::InvalidInput`] `word`: `word >= 2^(2^m)`, when `m < 6`.
+/// - [`Error::DecodingFailure`]: a majority vote is tied.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_finite_fields_codes::reed_muller::rm_decode;
-/// assert_eq!(rm_decode(1, 3, 0b1111_1110).map(|d| d.codeword), Ok(0b1111_1111));
+/// use ricemath_finite_fields_codes::{rm_decode, rm_encode};
+/// // One flipped bit in a word of RM(1, 3).
+/// let sent = rm_encode(1, 3, 0b1011)?;
+/// let got = rm_decode(1, 3, sent ^ (1 << 5))?;
+/// assert_eq!((got.codeword, got.message, got.errors), (sent, 0b1011, 1));
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`rm_encode`]: the inverse map, from message to codeword.
+/// - [`extended_hamming_decode`](crate::extended_hamming_decode): decoder of another binary code.
+/// - [`bch_decode`](crate::bch_decode()): decoder of binary BCH codes.
 pub fn rm_decode(r: u32, m: u32, word: u64) -> Result<BinaryDecoded, Error> {
     check_rm(r, m)?;
     if m < 6 && word >> (1u32 << m) != 0 {
