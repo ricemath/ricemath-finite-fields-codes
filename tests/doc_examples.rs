@@ -154,10 +154,8 @@ fn guide_links_and_task_coverage() -> Result<(), Box<dyn core::error::Error>> {
     for entry in std::fs::read_dir(root.join("docs/guide"))? {
         let path = entry?.path();
         if path.extension().is_some_and(|ext| ext == "md") {
-            let name = path
-                .file_name()
-                .ok_or("missing filename")?
-                .to_string_lossy();
+            let name = path.file_name().ok_or("missing filename")?;
+            let name = name.to_string_lossy();
             assert!(index.contains(name.as_ref()) || name == "index.md");
             pages.push(path);
         }
@@ -169,10 +167,7 @@ fn guide_links_and_task_coverage() -> Result<(), Box<dyn core::error::Error>> {
             let file = target.split('#').next().unwrap_or("");
             assert!(!file.contains("://"), "external link in {}", path.display());
             let parent = path.parent().ok_or("page has no parent")?;
-            assert!(
-                parent.join(file).is_file(),
-                "broken link: {path:?}: {target}"
-            );
+            assert!(parent.join(file).is_file(), "{path:?}: {target}");
         }
     }
     Ok(())
