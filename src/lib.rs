@@ -8,10 +8,9 @@
 //! codewords in a `u64`); results go to caller slices or are returned by value. A function
 //! returns its value or an [`Error`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`field`] and [`poly`] are written. Each other function module holds the
-//! description of the functions that a row writes; functions are called by their module path,
-//! for example `ricemath_finite_fields_codes::poly::gcd`.
+//! Field types, factoring functions and coding functions are available at the crate root.
+//! Polynomial arithmetic stays under [`poly`], for example
+//! `ricemath_finite_fields_codes::poly::gcd`.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing and has no
 //! dependency.
@@ -75,9 +74,27 @@ pub use error::Error;
 pub use field::Fp;
 pub use types::{BinaryDecoded, Factor, MAX_DEGREE, MAX_LEN};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use bch::{bch_dimension, bch_encode, bch_generator, bch_syndromes};
+pub use bch_decode::bch_decode;
+pub use bounds::{
+    gilbert_varshamov_bound, griesmer_length, hamming_bound, plotkin_bound, singleton_bound,
+    sphere_volume,
+};
+pub use ext::{ExtField, MAX_EXT_DEGREE};
+pub use factor::{equal_degree_factorization, factor};
 pub use field::is_prime;
+pub use hamming::{
+    extended_hamming_decode, extended_hamming_encode, hamming_decode, hamming_encode,
+    hamming_syndrome,
+};
+pub use irreducible::{
+    first_irreducible, first_primitive, is_irreducible, is_primitive, order_of_x,
+};
+pub use reed_muller::{rm_decode, rm_dimension, rm_encode, rm_generator};
+pub use reed_solomon::{rs_encode, rs_generator, rs_syndromes};
+pub use rs_decode::rs_decode;
+pub use sqfree::{distinct_degree_factorization, squarefree_factorization};
+pub use weights::{krawtchouk, macwilliams, weight_distribution};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
