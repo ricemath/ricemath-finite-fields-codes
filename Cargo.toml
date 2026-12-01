@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-finite-fields-codes"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Finite field (Galois field GF(p), GF(p^m)) arithmetic, polynomial factoring, Reed-Solomon, BCH, Hamming and Reed-Muller error-correcting codes, code bounds. Exact integers, no_std."

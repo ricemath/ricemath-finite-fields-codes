@@ -4,8 +4,12 @@ Exact finite field (Galois field, GF(p) and GF(p^m)) arithmetic, polynomial fact
 (Rabin, Cantor-Zassenhaus) and error-correcting codes (Hamming, Reed-Muller, Reed-Solomon, binary
 BCH) for engineers and scientists who need integer results with no floating point.
 
-The crate is `no_std`, allocates nothing, has no unsafe code and has no dependency. The version is
-0.0.0 and it is not published on crates.io (`publish = false`).
+The crate is `no_std`, allocates nothing, has no unsafe code and has no dependency.
+
+## Status: 0.1.0 ready for the owner's publish
+
+Release 0.1.0 implements all planned modules. See [the release checklist](docs/release-checklist-0.1.md)
+for validation results and owner decisions. Nothing is published; `publish = false` remains set.
 
 ## What you can compute
 
@@ -43,6 +47,90 @@ let errors = rs_decode(gf7, 6, 2, 3, &received, &mut fixed)?;
 assert_eq!((errors, fixed), (2, sent));
 assert_eq!(fixed[4..], [4, 5]); // the message is in the high positions
 ```
+
+## Function validation and ranges
+
+Counts and fixture routes below come from [the validation report](docs/validation-report.json);
+ranges and methods come from `spec/*.yaml`. Names use the fixture identifiers: `field` methods
+belong to `Fp`, and `ext` methods belong to `ExtField`. O = definitions, S = independent search
+or formula, X = sympy values; each module also has property tests (route P). Routes listed in
+the table have nonzero row counts, including error rows. Every comparison is exact.
+
+| Function | What it gives | Stated range | Value rows | Error rows | Fixture routes |
+|---|---|---|---:|---:|---|
+| `bch::bch_dimension` | Binary BCH dimension | [m in 2..=6 (else InvalidInput m); prim of degree m and primitive (InvalidInput prim); t >= 1 and deg g < n (InvalidInput t); message below 2^k; word below 2^n](spec/bch.yaml) | 19 | 7 | O; O,S |
+| `bch::bch_encode` | Systematic binary BCH codeword | [m in 2..=6 (else InvalidInput m); prim of degree m and primitive (InvalidInput prim); t >= 1 and deg g < n (InvalidInput t); message below 2^k; word below 2^n](spec/bch.yaml) | 57 | 1 | O; O,S |
+| `bch::bch_generator` | Binary BCH generator polynomial | [m in 2..=6 (else InvalidInput m); prim of degree m and primitive (InvalidInput prim); t >= 1 and deg g < n (InvalidInput t); message below 2^k; word below 2^n](spec/bch.yaml) | 19 | 7 | O; O,S |
+| `bch::bch_syndromes` | Binary BCH syndromes | [m in 2..=6 (else InvalidInput m); prim of degree m and primitive (InvalidInput prim); t >= 1 and deg g < n (InvalidInput t); message below 2^k; word below 2^n](spec/bch.yaml) | 213 | 1 | O; O,S |
+| `bch_decode::bch_decode` | Bounded-distance binary BCH correction | [Binary; m in 2..=6; primitive prim of degree m, t >= 1, deg g < 2^m - 1; as bch_syndromes; no codeword within t: DecodingFailure](spec/bch_decode.yaml) | 179 | 35 | O; O,S |
+| `bounds::gilbert_varshamov_bound` | Gilbert-Varshamov lower bound | [q >= 2, n >= 1, d in 1..=n; u128 overflow checked](spec/bounds.yaml) | 30 | 18 | O; O,S |
+| `bounds::griesmer_length` | Griesmer minimum length | [q >= 2, k >= 1, d >= 1 (u64); u64 overflow checked](spec/bounds.yaml) | 7 | 4 | O; O,S |
+| `bounds::hamming_bound` | Hamming upper bound | [q >= 2, n >= 1, d in 1..=n; u128 overflow checked](spec/bounds.yaml) | 30 | 18 | O; O,S |
+| `bounds::plotkin_bound` | Binary Plotkin upper bound | [Binary; n >= 1, d in 1..=n; NoValue outside the stated Plotkin cases](spec/bounds.yaml) | 14 | 5 | O; O,S |
+| `bounds::singleton_bound` | Singleton upper bound | [q >= 2, n >= 1, d in 1..=n; u128 overflow checked](spec/bounds.yaml) | 36 | 12 | O; O,S |
+| `bounds::sphere_volume` | Hamming sphere volume | [q >= 2, 0 <= r <= n (n = 0 allowed); u128 overflow checked](spec/bounds.yaml) | 6 | 4 | O; O,S |
+| `ext::add` | Sum | [Monic modulus degree 1..=32, coefficients below p; elements exactly m coefficients below p](spec/ext.yaml) | 49 | 1 | O; O,S |
+| `ext::frobenius` | Frobenius image | [Monic modulus degree 1..=32, coefficients below p; elements exactly m coefficients below p](spec/ext.yaml) | 49 | 0 | O,X |
+| `ext::inv` | Multiplicative inverse | [Monic modulus degree 1..=32, coefficients below p; elements exactly m coefficients below p; zero divisors give NoInverse](spec/ext.yaml) | 37 | 12 | O,X |
+| `ext::mul` | Product | [Monic modulus degree 1..=32, coefficients below p; elements exactly m coefficients below p](spec/ext.yaml) | 49 | 1 | O; O,X |
+| `ext::new` | Checked field constructor | [Monic modulus degree 1..=32, coefficients below p](spec/ext.yaml) | 8 | 5 | O; O,X |
+| `ext::norm` | Norm to GF(p) | [Monic modulus degree 1..=32, coefficients below p; elements exactly m coefficients below p](spec/ext.yaml) | 49 | 0 | O,S; O,S,X; O,X |
+| `ext::pow` | Power | [Monic modulus degree 1..=32, coefficients below p; elements exactly m coefficients below p](spec/ext.yaml) | 196 | 0 | O,X |
+| `ext::sub` | Difference | [Monic modulus degree 1..=32, coefficients below p; elements exactly m coefficients below p](spec/ext.yaml) | 49 | 0 | O,S |
+| `ext::trace` | Trace to GF(p) | [Monic modulus degree 1..=32, coefficients below p; elements exactly m coefficients below p](spec/ext.yaml) | 49 | 0 | O,S; O,S,X |
+| `factor::equal_degree_factorization` | Equal-degree irreducible factors | [f not zero, degree at most MAX_DEGREE, coefficients below p (else InvalidInput f); equal-degree: deg f >= 1, d &#124; deg f (InvalidInput d), f a product of distinct irreducibles of degree d (InvalidInput f)](spec/factor.yaml) | 8 | 5 | O; O,S,X; O,X |
+| `factor::factor` | Complete monic irreducible factorization | [f not zero, degree at most MAX_DEGREE, coefficients below p (else InvalidInput f); equal-degree: deg f >= 1, d &#124; deg f (InvalidInput d), f a product of distinct irreducibles of degree d (InvalidInput f)](spec/factor.yaml) | 29 | 2 | O; O,S,X; O,X |
+| `field::add` | Sum | [Prime p < 2^32; element arguments any u32, reduced mod p](spec/field.yaml) | 63 | 0 | O,S |
+| `field::div` | Quotient | [Prime p < 2^32; element arguments any u32, reduced mod p; inverse/divisor must be nonzero mod p](spec/field.yaml) | 51 | 12 | O,S |
+| `field::inv` | Multiplicative inverse | [Prime p < 2^32; element arguments any u32, reduced mod p; inverse/divisor must be nonzero mod p](spec/field.yaml) | 34 | 20 | O,S,X |
+| `field::is_prime` | Deterministic primality test | [Any u32 n, including composites and 0](spec/field.yaml) | 14 | 0 | O,S,X |
+| `field::mul` | Product | [Prime p < 2^32; element arguments any u32, reduced mod p](spec/field.yaml) | 63 | 0 | O,S |
+| `field::neg` | Additive inverse | [Prime p < 2^32; element arguments any u32, reduced mod p](spec/field.yaml) | 54 | 0 | O,S |
+| `field::new` | Checked field constructor | [Any u32 p; accepts exactly primes](spec/field.yaml) | 5 | 9 | O,S,X |
+| `field::order` | Multiplicative order | [Prime p < 2^32; element arguments any u32, reduced mod p; a must be nonzero mod p](spec/field.yaml) | 34 | 20 | O,S,X; O,X |
+| `field::pow` | Power | [Prime p < 2^32; element arguments any u32, reduced mod p; exponent any u64](spec/field.yaml) | 54 | 0 | O,S |
+| `field::primitive_root` | Least primitive root | [Prime p < 2^32; element arguments any u32, reduced mod p](spec/field.yaml) | 9 | 0 | O,S,X; O,X |
+| `field::sub` | Difference | [Prime p < 2^32; element arguments any u32, reduced mod p](spec/field.yaml) | 63 | 0 | O,S |
+| `hamming::extended_hamming_decode` | Extended Hamming correction and double-error detection | [Binary; r in 2..=6 (else InvalidInput r); message below 2^k (InvalidInput message); word below 2^n (InvalidInput word); a double error of the extended code: DecodingFailure](spec/hamming.yaml) | 40 | 23 | O; O,S |
+| `hamming::extended_hamming_encode` | Extended Hamming codeword | [Binary; r in 2..=6 (else InvalidInput r); message below 2^k (InvalidInput message); word below 2^n (InvalidInput word); a double error of the extended code: DecodingFailure](spec/hamming.yaml) | 20 | 3 | O; O,S |
+| `hamming::hamming_decode` | Corrected Hamming word and message | [Binary; r in 2..=6 (else InvalidInput r); message below 2^k (InvalidInput message); word below 2^n (InvalidInput word); a double error of the extended code: DecodingFailure](spec/hamming.yaml) | 60 | 3 | O; O,S |
+| `hamming::hamming_encode` | Hamming codeword | [Binary; r in 2..=6 (else InvalidInput r); message below 2^k (InvalidInput message); word below 2^n (InvalidInput word); a double error of the extended code: DecodingFailure](spec/hamming.yaml) | 20 | 3 | O; O,S |
+| `hamming::hamming_syndrome` | Hamming syndrome | [Binary; r in 2..=6 (else InvalidInput r); message below 2^k (InvalidInput message); word below 2^n (InvalidInput word); a double error of the extended code: DecodingFailure](spec/hamming.yaml) | 60 | 3 | O; O,S |
+| `irreducible::first_irreducible` | First irreducible in the stated search order | [Requested degree m in 1..=64; caller output of at least m+1 entries](spec/irreducible.yaml) | 17 | 2 | O; O,S,X; O,X |
+| `irreducible::first_primitive` | First primitive in the stated search order | [Requested degree m in 1..=64; caller output of at least m+1 entries; p^degree - 1 must fit u64](spec/irreducible.yaml) | 16 | 3 | O; O,S; O,S,X; O,X |
+| `irreducible::is_irreducible` | Rabin irreducibility test | [Polynomial degree 1..=64, coefficients below p](spec/irreducible.yaml) | 66 | 4 | O; O,S,X; O,X |
+| `irreducible::is_primitive` | Primitive polynomial test | [Polynomial degree 1..=64, coefficients below p; p^degree - 1 must fit u64](spec/irreducible.yaml) | 66 | 4 | O; O,S,X; O,X |
+| `irreducible::order_of_x` | Order of x modulo a polynomial | [Polynomial degree 1..=64, coefficients below p; irreducible with nonzero constant coefficient; p^degree - 1 must fit u64](spec/irreducible.yaml) | 24 | 46 | O; O,S,X; O,X |
+| `poly::add` | Sum | [Coefficients below p, input degree <= 64; caller output buffers](spec/poly.yaml) | 50 | 2 | O; O,X |
+| `poly::degree` | Polynomial degree | [Any coefficient slice; trailing zeros ignored; zero polynomial gives None](spec/poly.yaml) | 6 | 0 | O,S |
+| `poly::derivative` | Formal derivative | [Coefficients below p, input degree <= 64; caller output buffers](spec/poly.yaml) | 50 | 0 | O,X |
+| `poly::div_rem` | Quotient and remainder | [Coefficients below p, input degree <= 64; caller output buffers; divisor nonzero](spec/poly.yaml) | 50 | 1 | O; O,X |
+| `poly::eval` | Polynomial value | [Coefficients below p, input degree <= 64; caller output buffers](spec/poly.yaml) | 50 | 1 | O; O,S,X |
+| `poly::gcd` | Monic greatest common divisor | [Coefficients below p, input degree <= 64; caller output buffers](spec/poly.yaml) | 50 | 2 | O; O,X |
+| `poly::monic` | Monic normalization | [Coefficients below p, input degree <= 64; caller output buffers](spec/poly.yaml) | 44 | 1 | O; O,X |
+| `poly::mul` | Product | [Coefficients below p, input degree <= 64; caller output buffers](spec/poly.yaml) | 50 | 2 | O; O,S,X |
+| `poly::mul_mod` | Product modulo a polynomial | [Coefficients below p, input degree <= 64; caller output buffers; modulus nonzero](spec/poly.yaml) | 50 | 1 | O; O,X |
+| `poly::pow_mod` | Power modulo a polynomial | [Coefficients below p, input degree <= 64; caller output buffers; modulus nonzero](spec/poly.yaml) | 250 | 2 | O; O,X |
+| `poly::rem` | Remainder | [Coefficients below p, input degree <= 64; caller output buffers; divisor nonzero](spec/poly.yaml) | 50 | 1 | O; O,X |
+| `poly::scale` | Scalar product | [Coefficients below p, input degree <= 64; caller output buffers](spec/poly.yaml) | 50 | 0 | O,X |
+| `poly::sub` | Difference | [Coefficients below p, input degree <= 64; caller output buffers](spec/poly.yaml) | 50 | 2 | O; O,X |
+| `reed_muller::rm_decode` | Majority-logic decoded word and message | [m in 1..=6 (else InvalidInput m), r in 0..=m (InvalidInput r); message below 2^k; word below 2^(2^m); a tie of the votes: DecodingFailure](spec/reed_muller.yaml) | 136 | 1 | O; O,S |
+| `reed_muller::rm_dimension` | Reed-Muller dimension | [m in 1..=6 (else InvalidInput m), r in 0..=m (InvalidInput r); message below 2^k; word below 2^(2^m); a tie of the votes: DecodingFailure](spec/reed_muller.yaml) | 15 | 3 | O; O,S |
+| `reed_muller::rm_encode` | Reed-Muller codeword | [m in 1..=6 (else InvalidInput m), r in 0..=m (InvalidInput r); message below 2^k; word below 2^(2^m); a tie of the votes: DecodingFailure](spec/reed_muller.yaml) | 60 | 4 | O; O,S |
+| `reed_muller::rm_generator` | Reed-Muller generator rows | [m in 1..=6 (else InvalidInput m), r in 0..=m (InvalidInput r); message below 2^k; word below 2^(2^m); a tie of the votes: DecodingFailure](spec/reed_muller.yaml) | 15 | 0 | O,S |
+| `reed_solomon::rs_encode` | Systematic Reed-Solomon codeword | [Prime field; n divides p - 1; n in 2..=64, k in 1..n, alpha of order exactly n (else InvalidInput n, k or alpha); message k and word n entries below p](spec/reed_solomon.yaml) | 27 | 1 | O; O,S |
+| `reed_solomon::rs_generator` | Reed-Solomon generator polynomial | [Prime field; n divides p - 1; n in 2..=64, k in 1..n, alpha of order exactly n (else InvalidInput n, k or alpha); message k and word n entries below p](spec/reed_solomon.yaml) | 9 | 7 | O; O,S |
+| `reed_solomon::rs_syndromes` | Reed-Solomon syndromes | [Prime field; n divides p - 1; n in 2..=64, k in 1..n, alpha of order exactly n (else InvalidInput n, k or alpha); message k and word n entries below p](spec/reed_solomon.yaml) | 123 | 1 | O; O,S |
+| `rs_decode::rs_decode` | Bounded-distance Reed-Solomon correction | [Prime field; n divides p - 1; n in 2..=64, k in 1..n, alpha of order n; as rs_syndromes; no codeword within floor((n - k)/2): DecodingFailure](spec/rs_decode.yaml) | 80 | 44 | O; O,S |
+| `sqfree::distinct_degree_factorization` | Factors grouped by irreducible degree | [f not zero, degree at most MAX_DEGREE, coefficients below p (else InvalidInput f); distinct-degree: f square-free (InvalidInput f); a short out: BufferTooSmall](spec/sqfree.yaml) | 29 | 3 | O; O,S,X; O,X |
+| `sqfree::squarefree_factorization` | Square-free factors and multiplicities | [f not zero, degree at most MAX_DEGREE, coefficients below p (else InvalidInput f); distinct-degree: f square-free (InvalidInput f); a short out: BufferTooSmall](spec/sqfree.yaml) | 29 | 2 | O; O,S,X; O,X |
+| `weights::krawtchouk` | Krawtchouk polynomial value | [q >= 2; j, x <= n <= 64; i128 overflow checked](spec/weights.yaml) | 6 | 8 | O; O,S |
+| `weights::macwilliams` | Dual weight distribution | [q >= 2, n <= 64; a has n+1 entries and is a linear-code distribution of size q^k; overflow checked](spec/weights.yaml) | 7 | 7 | O; O,S; O,S,X |
+| `weights::weight_distribution` | Enumerated linear-code weight distribution | [n in 1..=64, k in 1..=n, p^k <= 2^24; k*n generator entries below p](spec/weights.yaml) | 8 | 7 | O; O,S |
+
+Total: 69 fixture functions, 3359 value rows and 396 error rows; no failed rows.
+`Fp::modulus`, `Fp::reduce`, and `ExtField::degree` are accessors without fixture rows;
+properties cover them in the module tests. Caller buffers must have the required output capacity.
 
 ## Function index
 
