@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: hamming
 module: hamming
-status: planned
+status: implemented
 row: HAMMING-CODES
 functions: [hamming_encode, hamming_syndrome, hamming_decode, extended_hamming_encode, extended_hamming_decode]
 no_rows: []
