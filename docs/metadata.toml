@@ -1,0 +1,38 @@
+# Repository metadata for the time when the repository becomes public.
+description = "Rust finite field (Galois field GF(p), GF(p^m)) arithmetic, polynomial factoring over GF(p), Hamming, Reed-Muller, Reed-Solomon and BCH error-correcting codes, MacWilliams identity and code bounds. Exact integers, no_std, no allocation, no dependency."
+
+topics = [
+    "finite-fields",
+    "galois-field",
+    "coding-theory",
+    "error-correcting-codes",
+    "reed-solomon",
+    "bch-code",
+    "hamming-code",
+    "reed-muller",
+    "polynomial-factorization",
+    "irreducible-polynomials",
+    "cantor-zassenhaus",
+    "berlekamp-massey",
+    "macwilliams-identity",
+    "weight-distribution",
+    "rust",
+    "no-std",
+]
+
+search_phrases = [
+    "rust finite field library",
+    "galois field arithmetic rust",
+    "GF(p^m) arithmetic",
+    "factor polynomial over finite field",
+    "irreducible polynomial test GF(p)",
+    "find primitive polynomial",
+    "reed-solomon decoder rust",
+    "BCH code encode decode",
+    "hamming code SECDED rust",
+    "reed-muller majority logic decoding",
+    "weight distribution of a linear code",
+    "macwilliams identity calculator",
+    "hamming bound and gilbert-varshamov bound",
+    "no_std error correcting code",
+]
