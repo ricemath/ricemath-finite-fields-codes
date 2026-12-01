@@ -80,7 +80,7 @@ fn locator(syndromes: &[u32], n: u32, prim: u32, m: u32) -> Result<([u32; 65], u
 ///
 /// # Usage
 /// Use it to correct bit errors in a word of [`bch_encode`](crate::bch_encode); to only check a
-/// word, use [`bch_syndromes`](crate::bch_syndromes). `m` is in `2..=6`, `n = 2^m - 1` bits,
+/// word, use [`bch_syndromes`]. `m` is in `2..=6`, `n = 2^m - 1` bits,
 /// `prim` is a primitive polynomial mask of degree `m` (leading term included), `t >= 1` bit errors
 /// with generator degree below `n`, and `word < 2^n`.
 /// Common mistakes: using other `m`, `prim` or `t` than the encoder, and trusting a result when
@@ -102,7 +102,7 @@ fn locator(syndromes: &[u32], n: u32, prim: u32, m: u32) -> Result<([u32; 65], u
 ///
 /// # See also
 /// - [`bch_encode`](crate::bch_encode): the inverse, message to codeword.
-/// - [`bch_syndromes`](crate::bch_syndromes): detection only, no correction.
+/// - [`bch_syndromes`]: detection only, no correction.
 /// - [`hamming_decode`](crate::hamming_decode): decoder of the single-error Hamming codes.
 /// - [`rs_decode`](crate::rs_decode()): corrects symbol errors of a Reed-Solomon code.
 pub fn bch_decode(m: u32, prim: u32, t: u32, word: u64) -> Result<BinaryDecoded, Error> {
