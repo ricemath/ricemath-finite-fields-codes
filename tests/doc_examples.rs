@@ -156,7 +156,10 @@ fn guide_links_and_task_coverage() -> Result<(), Box<dyn std::error::Error>> {
         let path = entry?.path();
         if path.extension().is_some_and(|ext| ext == "md") {
             if path.file_name().is_some_and(|name| name != "index.md") {
-                let name = path.file_name().and_then(|name| name.to_str()).unwrap_or("");
+                let name = path
+                    .file_name()
+                    .and_then(|name| name.to_str())
+                    .unwrap_or("");
                 assert!(index.contains(name), "guide missing from index: {name}");
             }
             pages.push((path.clone(), std::fs::read_to_string(path)?));
@@ -168,10 +171,17 @@ fn guide_links_and_task_coverage() -> Result<(), Box<dyn std::error::Error>> {
             let file = target.split('#').next().unwrap_or("");
             assert!(!file.contains("://"), "external link in {}", path.display());
             let parent = path.parent().ok_or("page has no parent")?;
-            assert!(parent.join(file).is_file(), "broken link in {}: {target}", path.display());
+            assert!(
+                parent.join(file).is_file(),
+                "broken link in {}: {target}",
+                path.display()
+            );
             if path.ends_with("README.md") && file.starts_with("docs/guide/") {
                 let name = file.strip_prefix("docs/guide/").unwrap_or(file);
-                assert!(index.contains(name), "README guide missing from index: {name}");
+                assert!(
+                    index.contains(name),
+                    "README guide missing from index: {name}"
+                );
             }
         }
     }
@@ -195,10 +205,100 @@ fn new_guide_rust_blocks_match_running_tests() -> Result<(), Box<dyn std::error:
         let mut count = 0;
         for tail in page.split("```rust\n").skip(1) {
             let block = tail.split("```").next().ok_or("unclosed Rust block")?;
-            assert!(source.contains(&normalize(block)), "unmirrored example in {name}");
+            assert!(
+                source.contains(&normalize(block)),
+                "unmirrored example in {name}"
+            );
             count += 1;
         }
         assert!(count > 0, "missing example in {name}");
     }
     Ok(())
+}
+
+#[test]
+fn guide_hamming_and_reed_muller_correct_errors() -> Result<(), Error> {
+    use ricemath_finite_fields_codes::{
+        Error, extended_hamming_decode, extended_hamming_encode, hamming_decode, hamming_encode,
+        rm_decode, rm_encode,
+    };
+    let word = hamming_encode(3, 5)?;
+    assert_eq!(hamming_decode(3, word ^ 1)?.message, 5);
+    let extended = extended_hamming_encode(3, 5)?;
+    assert_eq!(extended_hamming_decode(3, extended ^ 1)?.codeword, extended);
+    assert_eq!(
+        extended_hamming_decode(3, extended ^ 3),
+        Err(Error::DecodingFailure)
+    );
+    let word = rm_encode(1, 3, 5)?;
+    assert_eq!(rm_decode(1, 3, word ^ 1)?.message, 5);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn guide_reed_solomon_encode_and_decode() -> Result<(), Error> {
+    use ricemath_finite_fields_codes::{Error, Fp, rs_decode, rs_encode, rs_syndromes};
+    let field = Fp::new(7)?;
+    let (mut sent, mut fixed, mut syndromes) = ([0; 6], [0; 6], [0; 4]);
+    rs_encode(field, 6, 2, 3, &[4, 5], &mut sent)?;
+    rs_syndromes(field, 6, 2, 3, &sent, &mut syndromes)?;
+    assert_eq!(syndromes, [0; 4]);
+    let mut received = sent;
+    received[0] = field.add(received[0], 1);
+    received[3] = field.add(received[3], 2);
+    assert_eq!(rs_decode(field, 6, 2, 3, &received, &mut fixed)?, 2);
+    assert_eq!(fixed, sent);
+    assert_eq!(fixed[4..], [4, 5]);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn guide_bch_encode_and_decode() -> Result<(), Error> {
+    use ricemath_finite_fields_codes::{
+        Error, bch_decode, bch_dimension, bch_encode, bch_syndromes,
+    };
+    let (m, prim, t) = (3, 0b1011, 1); // x^3 + x + 1
+    let k = bch_dimension(m, prim, t)?;
+    let sent = bch_encode(m, prim, t, 5)?;
+    let mut syndromes = [0; 2];
+    bch_syndromes(m, prim, t, sent, &mut syndromes)?;
+    assert_eq!(syndromes, [0; 2]);
+    let fixed = bch_decode(m, prim, t, sent ^ 1)?;
+    assert_eq!((fixed.message, fixed.codeword, fixed.errors), (5, sent, 1));
+    assert_eq!(sent >> (7 - k), 5);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn guide_weight_distribution_and_macwilliams_identity() -> Result<(), Error> {
+    use ricemath_finite_fields_codes::{Error, Fp, krawtchouk, macwilliams, weight_distribution};
+    let (mut weights, mut dual, mut recovered) = ([0; 4], [0; 4], [0; 4]);
+    weight_distribution(Fp::new(2)?, 3, 2, &[1, 1, 0, 0, 1, 1], &mut weights)?;
+    assert_eq!(weights, [1, 0, 3, 0]);
+    macwilliams(2, 3, 2, &weights, &mut dual)?;
+    assert_eq!(dual, [1, 0, 0, 1]);
+    macwilliams(2, 3, 1, &dual, &mut recovered)?;
+    assert_eq!(recovered, weights);
+    assert_eq!(krawtchouk(2, 3, 0, 0)?, 1);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn guide_code_size_bounds() -> Result<(), Error> {
+    use ricemath_finite_fields_codes::{
+        Error, gilbert_varshamov_bound, griesmer_length, hamming_bound, plotkin_bound,
+        singleton_bound, sphere_volume,
+    };
+    assert_eq!(sphere_volume(2, 7, 1)?, 8);
+    assert_eq!(hamming_bound(2, 7, 3)?, 16);
+    assert!(gilbert_varshamov_bound(2, 7, 3)? <= 16);
+    assert!(singleton_bound(2, 7, 3)? >= 16);
+    assert_eq!(griesmer_length(2, 4, 3)?, 7);
+    assert_eq!(sphere_volume(2, 0, 0)?, 1);
+    assert!(matches!(plotkin_bound(10, 2), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        hamming_bound(2, 128, 3),
+        Err(Error::Overflow { .. })
+    ));
+    Ok::<(), Error>(())
 }
