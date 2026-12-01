@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: bch_decode
+module: bch_decode
+status: planned
+row: BINARY-BCH-DECODE
+functions: [bch_decode]
+no_rows: []
+signatures: |
+  pub fn bch_decode(m: u32, prim: u32, t: u32, word: u64) -> Result<BinaryDecoded, Error>
+summary: "the bounded-distance decoder of the binary BCH codes: Berlekamp-Massey over GF(2^m) and Chien search"
+fixture: values.tsv bch_decode
+formula: "Lambda from the 2t syndromes by Berlekamp-Massey over GF(2^m); the error positions where Lambda(alpha^-i) = 0; flip them"
+range_note: "as bch_syndromes; no codeword within t: DecodingFailure"
+citations:
+  - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Massey, J. L., Shift-register synthesis and BCH decoding (paper, 1969; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"
+    locator: "route X of the generator"
+    read: none
+validation:
+  - route: O
+    what: "exact Python integers (formulas.py)"
+    test: tests/bch_decode.rs
+  - route: S
+    what: "the codeword before the errors (at most t errors); a search over all error patterns of weight <= t"
+    test: tests/bch_decode.rs
+  - route: P
+    what: "every pattern of up to t errors on a small code is corrected, a codeword decodes to itself"
+    test: tests/bch_decode.rs
+types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]

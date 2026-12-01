@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: reed_solomon
+module: reed_solomon
+status: planned
+row: REED-SOLOMON-ENCODE-AND-SYNDROMES
+functions: [rs_generator, rs_encode, rs_syndromes]
+no_rows: []
+signatures: |
+  pub fn rs_generator(field: Fp, n: usize, k: usize, alpha: u32, out: &mut [u32]) -> Result<usize, Error>
+  pub fn rs_encode(field: Fp, n: usize, k: usize, alpha: u32, message: &[u32], out: &mut [u32]) -> Result<(), Error>
+  pub fn rs_syndromes(field: Fp, n: usize, k: usize, alpha: u32, word: &[u32], out: &mut [u32]) -> Result<(), Error>
+summary: "Reed-Solomon codes over GF(p) of length n | p - 1, n <= 64: generator polynomial, systematic encoder, syndromes"
+fixture: values.tsv reed_solomon
+formula: "g = prod_{i=1}^{n-k} (x - alpha^i); c = m x^(n-k) - (m x^(n-k) mod g); S_j = w(alpha^j), j = 1..n-k"
+range_note: "n in 2..=64, k in 1..n, alpha of order exactly n (else InvalidInput n, k or alpha); message k and word n entries below p"
+citations:
+  - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Reed, I. S. and Solomon, G., Polynomial codes over certain finite fields (paper, 1960; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"
+    locator: "route X of the generator"
+    read: none
+validation:
+  - route: O
+    what: "exact Python integers (formulas.py)"
+    test: tests/reed_solomon.rs
+  - route: S
+    what: "the elementary symmetric functions of the roots; the parity from a Vandermonde system; separate powers for the syndromes"
+    test: tests/reed_solomon.rs
+  - route: P
+    what: "codewords have zero syndromes, the code is linear, minimum distance n - k + 1 on a small code by search"
+    test: tests/reed_solomon.rs
+types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]

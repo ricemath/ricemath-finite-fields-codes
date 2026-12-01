@@ -1,0 +1,40 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: bch
+module: bch
+status: planned
+row: BINARY-BCH-GENERATOR-AND-ENCODE
+functions: [bch_generator, bch_dimension, bch_encode, bch_syndromes]
+no_rows: []
+signatures: |
+  pub fn bch_generator(m: u32, prim: u32, t: u32) -> Result<u64, Error>
+  pub fn bch_dimension(m: u32, prim: u32, t: u32) -> Result<u32, Error>
+  pub fn bch_encode(m: u32, prim: u32, t: u32, message: u64) -> Result<u64, Error>
+  pub fn bch_syndromes(m: u32, prim: u32, t: u32, word: u64, out: &mut [u32]) -> Result<(), Error>
+summary: "binary primitive narrow-sense BCH codes of length 2^m - 1, m = 2..=6: generator polynomial, dimension, systematic encoder, syndromes"
+fixture: values.tsv bch
+formula: "g = lcm of the minimal polynomials of alpha^1..alpha^(2t) (the product over the distinct cyclotomic cosets); c = m x^(n-k) + (m x^(n-k) mod g); S_j = w(alpha^j)"
+range_note: "m in 2..=6 (else InvalidInput m); prim of degree m and primitive (InvalidInput prim); t >= 1 and deg g < n (InvalidInput t); message below 2^k; word below 2^n"
+citations:
+  - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Lidl, R. and Niederreiter, H., Finite Fields (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"
+    locator: "route X of the generator"
+    read: none
+validation:
+  - route: O
+    what: "exact Python integers (formulas.py)"
+    test: tests/bch.rs
+  - route: S
+    what: "minimal polynomials from the first linear dependency of the powers; Horner's rule in GF(2^m) for the syndromes"
+    test: tests/bch.rs
+  - route: X
+    what: "sympy gf_rem for the parity of the encoder"
+    test: tests/bch.rs
+  - route: P
+    what: "g divides x^n - 1, codewords have zero syndromes, the Hamming code is the case t = 1"
+    test: tests/bch.rs
+types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]

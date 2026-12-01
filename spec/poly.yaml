@@ -1,0 +1,46 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: poly
+module: poly
+status: implemented
+row: seed
+functions: [degree, add, sub, scale, mul, div_rem, rem, monic, gcd, eval, derivative, mul_mod, pow_mod]
+no_rows: []
+signatures: |
+  pub fn degree(a: &[u32]) -> Option<usize>
+  pub fn add(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn sub(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn scale(field: Fp, a: &[u32], c: u32, out: &mut [u32]) -> Result<usize, Error>
+  pub fn mul(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn div_rem( field: Fp, a: &[u32], b: &[u32], q: &mut [u32], r: &mut [u32], ) -> Result<(usize, usize), Error>
+  pub fn rem(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn monic(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn gcd(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn eval(field: Fp, a: &[u32], x: u32) -> Result<u32, Error>
+  pub fn derivative(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn mul_mod(field: Fp, a: &[u32], b: &[u32], m: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn pow_mod(field: Fp, a: &[u32], e: u64, m: &[u32], out: &mut [u32]) -> Result<usize, Error>
+summary: "dense polynomials over GF(p): sum, difference, scaling, product, division, monic gcd, value, derivative, product and power modulo m"
+fixture: values.tsv poly
+formula: "schoolbook product; long division by the inverse of the leading coefficient; Euclid's algorithm made monic; Horner's rule; square and multiply modulo m"
+range_note: "coefficients below p and degree at most MAX_DEGREE (else InvalidInput with the name); a zero divisor or modulus: InvalidInput b or m; a short output: BufferTooSmall"
+citations:
+  - source: "von zur Gathen, J. and Gerhard, J., Modern Computer Algebra (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"
+    locator: "route X of the generator"
+    read: none
+validation:
+  - route: O
+    what: "exact Python integers (formulas.py)"
+    test: tests/poly.rs
+  - route: S
+    what: "Kronecker substitution for the product, separate powers for the value"
+    test: tests/poly.rs
+  - route: X
+    what: "sympy galoistools gf_add, gf_sub, gf_mul, gf_div, gf_rem, gf_gcd, gf_monic, gf_eval, gf_diff, gf_pow_mod"
+    test: tests/poly.rs
+  - route: P
+    what: "a = q b + r, the gcd divides both, the product rule, x^(p^2) = x modulo an irreducible quadratic"
+    test: tests/poly.rs
+types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]

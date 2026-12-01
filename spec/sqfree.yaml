@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: sqfree
+module: sqfree
+status: planned
+row: SQUARE-FREE-AND-DISTINCT-DEGREE
+functions: [squarefree_factorization, distinct_degree_factorization]
+no_rows: []
+signatures: |
+  pub fn squarefree_factorization(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error>
+  pub fn distinct_degree_factorization(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error>
+summary: "the square-free factorization (Yun's method with p-th roots) and the distinct-degree factorization of a polynomial over GF(p)"
+fixture: values.tsv sqfree
+formula: "square-free parts g_i with f = lead(f) prod g_i^i; distinct-degree parts h_d = prod of the irreducible factors of degree d, from gcd(x^(p^d) - x, f)"
+range_note: "f not zero, degree at most MAX_DEGREE, coefficients below p (else InvalidInput f); distinct-degree: f square-free (InvalidInput f); a short out: BufferTooSmall"
+citations:
+  - source: "von zur Gathen, J. and Gerhard, J., Modern Computer Algebra (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"
+    locator: "route X of the generator"
+    read: none
+validation:
+  - route: O
+    what: "exact Python integers (formulas.py)"
+    test: tests/sqfree.rs
+  - route: S
+    what: "grouping of the factorization by trial division (small cases)"
+    test: tests/sqfree.rs
+  - route: X
+    what: "sympy gf_sqf_list and gf_ddf_zassenhaus"
+    test: tests/sqfree.rs
+  - route: P
+    what: "the product of the parts rebuilds f, the parts are coprime and square-free, the degrees add up"
+    test: tests/sqfree.rs
+types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]
