@@ -39,6 +39,10 @@ field::add	reduced sum	p=2;a=1;b=1	-	value=0	O,S
 field::sub	reduced difference	p=2;a=1;b=1	-	value=0	O,S
 field::mul	reduced product	p=2;a=1;b=1	-	value=1	O,S
 field::div	quotient	p=2;a=1;b=1	-	value=1	O,S
+field::add	reduced sum	p=2;a=1;b=1	-	value=0	O,S
+field::sub	reduced difference	p=2;a=1;b=1	-	value=0	O,S
+field::mul	reduced product	p=2;a=1;b=1	-	value=1	O,S
+field::div	quotient	p=2;a=1;b=1	-	value=1	O,S
 field::add	reduced sum	p=2;a=4294967295;b=4294967295	-	value=0	O,S
 field::sub	reduced difference	p=2;a=4294967295;b=4294967295	-	value=0	O,S
 field::mul	reduced product	p=2;a=4294967295;b=4294967295	-	value=1	O,S
@@ -58,6 +62,9 @@ field::div	quotient	p=2;a=829617218;b=3989175941	-	value=0	O,S
 field::neg	negation	p=2;a=0	-	value=0	O,S
 field::inv	inverse	p=2;a=0	NoInverse	-	O,S,X
 field::order	multiplicative order	p=2;a=0	InvalidInput:a	-	O,S,X
+field::neg	negation	p=2;a=1	-	value=1	O,S
+field::inv	inverse	p=2;a=1	-	value=1	O,S,X
+field::order	multiplicative order	p=2;a=1	-	value=1	O,S,X
 field::neg	negation	p=2;a=1	-	value=1	O,S
 field::inv	inverse	p=2;a=1	-	value=1	O,S,X
 field::order	multiplicative order	p=2;a=1	-	value=1	O,S,X
@@ -775,6 +782,7 @@ poly::mul_mod	product modulo m	p=7;a=[1];b=[2];m=[4,1]	-	out=[2]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1];e=0;m=[4,1]	-	out=[1]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1];e=1;m=[4,1]	-	out=[1]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1];e=7;m=[4,1]	-	out=[1]	O,X
+poly::pow_mod	power modulo m	p=7;a=[1];e=7;m=[4,1]	-	out=[1]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1];e=18446744073709551615;m=[4,1]	-	out=[1]	O,X
 poly::add	sum	p=7;a=[1,0,3,4];b=[2,5,2]	-	out=[3,5,5,4]	O,X
 poly::sub	difference	p=7;a=[1,0,3,4];b=[2,5,2]	-	out=[6,2,1,4]	O,X
@@ -789,6 +797,7 @@ poly::derivative	derivative	p=7;a=[1,0,3,4]	-	out=[0,6,5]	O,X
 poly::mul_mod	product modulo m	p=7;a=[1,0,3,4];b=[2,5,2];m=[5,5]	-	out=[]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1,0,3,4];e=0;m=[5,5]	-	out=[1]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1,0,3,4];e=1;m=[5,5]	-	out=[]	O,X
+poly::pow_mod	power modulo m	p=7;a=[1,0,3,4];e=7;m=[5,5]	-	out=[]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1,0,3,4];e=7;m=[5,5]	-	out=[]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1,0,3,4];e=18446744073709551615;m=[5,5]	-	out=[]	O,X
 poly::add	sum	p=7;a=[1,1,6,5,4,3];b=[3,2,5,1,6,2]	-	out=[4,3,4,6,3,5]	O,X
@@ -805,6 +814,7 @@ poly::mul_mod	product modulo m	p=7;a=[1,1,6,5,4,3];b=[3,2,5,1,6,2];m=[3,0,2,2,0,
 poly::pow_mod	power modulo m	p=7;a=[1,1,6,5,4,3];e=0;m=[3,0,2,2,0,4,5,2,5]	-	out=[1]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1,1,6,5,4,3];e=1;m=[3,0,2,2,0,4,5,2,5]	-	out=[1,1,6,5,4,3]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1,1,6,5,4,3];e=7;m=[3,0,2,2,0,4,5,2,5]	-	out=[0,0,0,0,0,6,6,5]	O,X
+poly::pow_mod	power modulo m	p=7;a=[1,1,6,5,4,3];e=7;m=[3,0,2,2,0,4,5,2,5]	-	out=[0,0,0,0,0,6,6,5]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1,1,6,5,4,3];e=18446744073709551615;m=[3,0,2,2,0,4,5,2,5]	-	out=[0,0,5,0,1,5,2,2]	O,X
 poly::add	sum	p=7;a=[6,0,0,6,3,3,5,3,4,4,6];b=[1,2,2,5]	-	out=[0,2,2,4,3,3,5,3,4,4,6]	O,X
 poly::sub	difference	p=7;a=[6,0,0,6,3,3,5,3,4,4,6];b=[1,2,2,5]	-	out=[5,5,5,1,3,3,5,3,4,4,6]	O,X
@@ -819,6 +829,7 @@ poly::derivative	derivative	p=7;a=[6,0,0,6,3,3,5,3,4,4,6]	-	out=[0,0,4,5,1,2,0,4
 poly::mul_mod	product modulo m	p=7;a=[6,0,0,6,3,3,5,3,4,4,6];b=[1,2,2,5];m=[6,4]	-	out=[5]	O,X
 poly::pow_mod	power modulo m	p=7;a=[6,0,0,6,3,3,5,3,4,4,6];e=0;m=[6,4]	-	out=[1]	O,X
 poly::pow_mod	power modulo m	p=7;a=[6,0,0,6,3,3,5,3,4,4,6];e=1;m=[6,4]	-	out=[3]	O,X
+poly::pow_mod	power modulo m	p=7;a=[6,0,0,6,3,3,5,3,4,4,6];e=7;m=[6,4]	-	out=[3]	O,X
 poly::pow_mod	power modulo m	p=7;a=[6,0,0,6,3,3,5,3,4,4,6];e=7;m=[6,4]	-	out=[3]	O,X
 poly::pow_mod	power modulo m	p=7;a=[6,0,0,6,3,3,5,3,4,4,6];e=18446744073709551615;m=[6,4]	-	out=[6]	O,X
 poly::add	sum	p=7;a=[1,1,5,1,2,2,0,4,0,6,1,3,6,1,6,6,0,0,1,2,2,3,2,2,5,1,6,3,6,3,1,1,0,5,0,6,1,1,6,5,5,3,3,1,5,4,3,2,4,4,1,1,3,2,4,3,0,2,2,5,0,2,6,3,2];b=[5,1,4,4,6,0,3,2,0,6,0,6,4,3,2,3,2,4,6,2,2,3,3,0,0,5,3,1,0,1,0,6,0,0,4,4,4,2,3,4,1,4,3,4,3,6,0,1,0,4,6,6,2,4,1,6,0,3,1,0,3,2,4,5,1]	-	out=[6,2,2,5,1,2,3,6,0,5,1,2,3,4,1,2,2,4,0,4,4,6,5,2,5,6,2,4,6,4,1,0,0,5,4,3,5,3,2,2,6,0,6,5,1,3,3,3,4,1,0,0,5,6,5,2,0,5,3,5,3,4,3,1,3]	O,X
@@ -835,6 +846,7 @@ poly::mul_mod	product modulo m	p=7;a=[1,1,5,1,2,2,0,4,0,6,1,3,6,1,6,6,0,0,1,2,2,
 poly::pow_mod	power modulo m	p=7;a=[1,1,5,1,2,2,0,4,0,6,1,3,6,1,6,6,0,0,1,2,2,3,2,2,5,1,6,3,6,3,1,1,0,5,0,6,1,1,6,5,5,3,3,1,5,4,3,2,4,4,1,1,3,2,4,3,0,2,2,5,0,2,6,3,2];e=0;m=[0,6,3,0,5,2,1,2,6,3,2,4,5,2,3,2,4,3,5,5,2,2,5,0,0,6,5,0,3,4,5,6,2,2,3,6,1,6,3,1,1,2,4,1,5,3,3,3,5,2,4,4,4,0,1,6,1,2,6,5,2,2,5,2,1]	-	out=[1]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1,1,5,1,2,2,0,4,0,6,1,3,6,1,6,6,0,0,1,2,2,3,2,2,5,1,6,3,6,3,1,1,0,5,0,6,1,1,6,5,5,3,3,1,5,4,3,2,4,4,1,1,3,2,4,3,0,2,2,5,0,2,6,3,2];e=1;m=[0,6,3,0,5,2,1,2,6,3,2,4,5,2,3,2,4,3,5,5,2,2,5,0,0,6,5,0,3,4,5,6,2,2,3,6,1,6,3,1,1,2,4,1,5,3,3,3,5,2,4,4,4,0,1,6,1,2,6,5,2,2,5,2,1]	-	out=[1,3,6,1,6,5,5,0,2,0,4,2,3,4,0,2,6,1,5,6,5,6,6,2,5,3,3,3,0,2,5,3,3,1,1,1,6,3,0,3,3,6,2,6,2,5,4,3,1,0,0,0,2,2,2,5,5,5,4,2,3,5,3,6]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1,1,5,1,2,2,0,4,0,6,1,3,6,1,6,6,0,0,1,2,2,3,2,2,5,1,6,3,6,3,1,1,0,5,0,6,1,1,6,5,5,3,3,1,5,4,3,2,4,4,1,1,3,2,4,3,0,2,2,5,0,2,6,3,2];e=7;m=[0,6,3,0,5,2,1,2,6,3,2,4,5,2,3,2,4,3,5,5,2,2,5,0,0,6,5,0,3,4,5,6,2,2,3,6,1,6,3,1,1,2,4,1,5,3,3,3,5,2,4,4,4,0,1,6,1,2,6,5,2,2,5,2,1]	-	out=[1,2,6,6,5,1,5,2,0,4,2,0,4,2,5,1,4,4,6,1,6,5,4,0,0,1,4,2,0,6,4,2,6,6,4,1,1,0,5,2,3,3,4,4,2,1,2,0,2,6,3,5,1,0,6,5,1,0,5,3,1,1,6,3]	O,X
+poly::pow_mod	power modulo m	p=7;a=[1,1,5,1,2,2,0,4,0,6,1,3,6,1,6,6,0,0,1,2,2,3,2,2,5,1,6,3,6,3,1,1,0,5,0,6,1,1,6,5,5,3,3,1,5,4,3,2,4,4,1,1,3,2,4,3,0,2,2,5,0,2,6,3,2];e=7;m=[0,6,3,0,5,2,1,2,6,3,2,4,5,2,3,2,4,3,5,5,2,2,5,0,0,6,5,0,3,4,5,6,2,2,3,6,1,6,3,1,1,2,4,1,5,3,3,3,5,2,4,4,4,0,1,6,1,2,6,5,2,2,5,2,1]	-	out=[1,2,6,6,5,1,5,2,0,4,2,0,4,2,5,1,4,4,6,1,6,5,4,0,0,1,4,2,0,6,4,2,6,6,4,1,1,0,5,2,3,3,4,4,2,1,2,0,2,6,3,5,1,0,6,5,1,0,5,3,1,1,6,3]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1,1,5,1,2,2,0,4,0,6,1,3,6,1,6,6,0,0,1,2,2,3,2,2,5,1,6,3,6,3,1,1,0,5,0,6,1,1,6,5,5,3,3,1,5,4,3,2,4,4,1,1,3,2,4,3,0,2,2,5,0,2,6,3,2];e=18446744073709551615;m=[0,6,3,0,5,2,1,2,6,3,2,4,5,2,3,2,4,3,5,5,2,2,5,0,0,6,5,0,3,4,5,6,2,2,3,6,1,6,3,1,1,2,4,1,5,3,3,3,5,2,4,4,4,0,1,6,1,2,6,5,2,2,5,2,1]	-	out=[1,6,3,0,4,3,5,0,3,4,5,3,3,2,4,0,5,5,5,1,6,3,1,2,2,6,2,3,6,2,0,6,4,6,4,0,4,6,0,5,2,6,0,2,3,3,0,2,0,0,0,3,0,5,5,0,5,0,0,1,0,6,4,3]	O,X
 poly::add	sum	p=7;a=[1,3,4,0,1,5,1,1,1,1,0,6,2,4,1,5,2,1,3,0,0,6,2,5,1,6,3,5,4,3,1,6,1,5,5,6,2,2,0,1,5,3,1,2,0,2,4,0,0,4,0,5,4,1,5,6,5,4,0,1,3,6,1,1,5];b=[4,1]	-	out=[5,4,4,0,1,5,1,1,1,1,0,6,2,4,1,5,2,1,3,0,0,6,2,5,1,6,3,5,4,3,1,6,1,5,5,6,2,2,0,1,5,3,1,2,0,2,4,0,0,4,0,5,4,1,5,6,5,4,0,1,3,6,1,1,5]	O,X
 poly::sub	difference	p=7;a=[1,3,4,0,1,5,1,1,1,1,0,6,2,4,1,5,2,1,3,0,0,6,2,5,1,6,3,5,4,3,1,6,1,5,5,6,2,2,0,1,5,3,1,2,0,2,4,0,0,4,0,5,4,1,5,6,5,4,0,1,3,6,1,1,5];b=[4,1]	-	out=[4,2,4,0,1,5,1,1,1,1,0,6,2,4,1,5,2,1,3,0,0,6,2,5,1,6,3,5,4,3,1,6,1,5,5,6,2,2,0,1,5,3,1,2,0,2,4,0,0,4,0,5,4,1,5,6,5,4,0,1,3,6,1,1,5]	O,X
@@ -850,6 +862,7 @@ poly::mul_mod	product modulo m	p=7;a=[1,3,4,0,1,5,1,1,1,1,0,6,2,4,1,5,2,1,3,0,0,
 poly::pow_mod	power modulo m	p=7;a=[1,3,4,0,1,5,1,1,1,1,0,6,2,4,1,5,2,1,3,0,0,6,2,5,1,6,3,5,4,3,1,6,1,5,5,6,2,2,0,1,5,3,1,2,0,2,4,0,0,4,0,5,4,1,5,6,5,4,0,1,3,6,1,1,5];e=0;m=[1,0,1,1,3,3,0,4,1]	-	out=[1]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1,3,4,0,1,5,1,1,1,1,0,6,2,4,1,5,2,1,3,0,0,6,2,5,1,6,3,5,4,3,1,6,1,5,5,6,2,2,0,1,5,3,1,2,0,2,4,0,0,4,0,5,4,1,5,6,5,4,0,1,3,6,1,1,5];e=1;m=[1,0,1,1,3,3,0,4,1]	-	out=[3,1,3,4,0,6,5,5]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1,3,4,0,1,5,1,1,1,1,0,6,2,4,1,5,2,1,3,0,0,6,2,5,1,6,3,5,4,3,1,6,1,5,5,6,2,2,0,1,5,3,1,2,0,2,4,0,0,4,0,5,4,1,5,6,5,4,0,1,3,6,1,1,5];e=7;m=[1,0,1,1,3,3,0,4,1]	-	out=[0,5,1,5,1,5,2,1]	O,X
+poly::pow_mod	power modulo m	p=7;a=[1,3,4,0,1,5,1,1,1,1,0,6,2,4,1,5,2,1,3,0,0,6,2,5,1,6,3,5,4,3,1,6,1,5,5,6,2,2,0,1,5,3,1,2,0,2,4,0,0,4,0,5,4,1,5,6,5,4,0,1,3,6,1,1,5];e=7;m=[1,0,1,1,3,3,0,4,1]	-	out=[0,5,1,5,1,5,2,1]	O,X
 poly::pow_mod	power modulo m	p=7;a=[1,3,4,0,1,5,1,1,1,1,0,6,2,4,1,5,2,1,3,0,0,6,2,5,1,6,3,5,4,3,1,6,1,5,5,6,2,2,0,1,5,3,1,2,0,2,4,0,0,4,0,5,4,1,5,6,5,4,0,1,3,6,1,1,5];e=18446744073709551615;m=[1,0,1,1,3,3,0,4,1]	-	out=[3,1,2,2,3,6,6,4]	O,X
 poly::add	sum	p=7;a=[];b=[6,6,3,4,6]	-	out=[6,6,3,4,6]	O,X
 poly::sub	difference	p=7;a=[];b=[6,6,3,4,6]	-	out=[1,1,4,3,1]	O,X
@@ -863,6 +876,7 @@ poly::derivative	derivative	p=7;a=[]	-	out=[]	O,X
 poly::mul_mod	product modulo m	p=7;a=[];b=[6,6,3,4,6];m=[6,3,5,3,4,4,6,2,6,6,4,6,6,5,4,2,5,3,3,5,1,6,6,5,3,1,6,4,0,0,3,0,3,0,2,4,1,3,4,1,1,2,1,4,4,4,3,6,4,5,0,5,3,5,6,4,5,3,2,6,4,1,6,3,2]	-	out=[]	O,X
 poly::pow_mod	power modulo m	p=7;a=[];e=0;m=[6,3,5,3,4,4,6,2,6,6,4,6,6,5,4,2,5,3,3,5,1,6,6,5,3,1,6,4,0,0,3,0,3,0,2,4,1,3,4,1,1,2,1,4,4,4,3,6,4,5,0,5,3,5,6,4,5,3,2,6,4,1,6,3,2]	-	out=[1]	O,X
 poly::pow_mod	power modulo m	p=7;a=[];e=1;m=[6,3,5,3,4,4,6,2,6,6,4,6,6,5,4,2,5,3,3,5,1,6,6,5,3,1,6,4,0,0,3,0,3,0,2,4,1,3,4,1,1,2,1,4,4,4,3,6,4,5,0,5,3,5,6,4,5,3,2,6,4,1,6,3,2]	-	out=[]	O,X
+poly::pow_mod	power modulo m	p=7;a=[];e=7;m=[6,3,5,3,4,4,6,2,6,6,4,6,6,5,4,2,5,3,3,5,1,6,6,5,3,1,6,4,0,0,3,0,3,0,2,4,1,3,4,1,1,2,1,4,4,4,3,6,4,5,0,5,3,5,6,4,5,3,2,6,4,1,6,3,2]	-	out=[]	O,X
 poly::pow_mod	power modulo m	p=7;a=[];e=7;m=[6,3,5,3,4,4,6,2,6,6,4,6,6,5,4,2,5,3,3,5,1,6,6,5,3,1,6,4,0,0,3,0,3,0,2,4,1,3,4,1,1,2,1,4,4,4,3,6,4,5,0,5,3,5,6,4,5,3,2,6,4,1,6,3,2]	-	out=[]	O,X
 poly::pow_mod	power modulo m	p=7;a=[];e=18446744073709551615;m=[6,3,5,3,4,4,6,2,6,6,4,6,6,5,4,2,5,3,3,5,1,6,6,5,3,1,6,4,0,0,3,0,3,0,2,4,1,3,4,1,1,2,1,4,4,4,3,6,4,5,0,5,3,5,6,4,5,3,2,6,4,1,6,3,2]	-	out=[]	O,X
 poly::add	sum	p=7;a=[5,1,4];b=[2,6,3,5,6,0,2,4]	-	out=[0,0,0,5,6,0,2,4]	O,X
@@ -878,6 +892,7 @@ poly::derivative	derivative	p=7;a=[5,1,4]	-	out=[1,1]	O,X
 poly::mul_mod	product modulo m	p=7;a=[5,1,4];b=[2,6,3,5,6,0,2,4];m=[5,4,0,3,0,5,2,4,6,5,3,3,3,3,5,6,3,2,5,2,1,4,3,2,1,4,6,0,1,2,6,2,3,5,0,0,2,5,2,1,3]	-	out=[3,4,1,3,5,5,6,1,5,2]	O,X
 poly::pow_mod	power modulo m	p=7;a=[5,1,4];e=0;m=[5,4,0,3,0,5,2,4,6,5,3,3,3,3,5,6,3,2,5,2,1,4,3,2,1,4,6,0,1,2,6,2,3,5,0,0,2,5,2,1,3]	-	out=[1]	O,X
 poly::pow_mod	power modulo m	p=7;a=[5,1,4];e=1;m=[5,4,0,3,0,5,2,4,6,5,3,3,3,3,5,6,3,2,5,2,1,4,3,2,1,4,6,0,1,2,6,2,3,5,0,0,2,5,2,1,3]	-	out=[5,1,4]	O,X
+poly::pow_mod	power modulo m	p=7;a=[5,1,4];e=7;m=[5,4,0,3,0,5,2,4,6,5,3,3,3,3,5,6,3,2,5,2,1,4,3,2,1,4,6,0,1,2,6,2,3,5,0,0,2,5,2,1,3]	-	out=[5,0,0,0,0,0,0,1,0,0,0,0,0,0,4]	O,X
 poly::pow_mod	power modulo m	p=7;a=[5,1,4];e=7;m=[5,4,0,3,0,5,2,4,6,5,3,3,3,3,5,6,3,2,5,2,1,4,3,2,1,4,6,0,1,2,6,2,3,5,0,0,2,5,2,1,3]	-	out=[5,0,0,0,0,0,0,1,0,0,0,0,0,0,4]	O,X
 poly::pow_mod	power modulo m	p=7;a=[5,1,4];e=18446744073709551615;m=[5,4,0,3,0,5,2,4,6,5,3,3,3,3,5,6,3,2,5,2,1,4,3,2,1,4,6,0,1,2,6,2,3,5,0,0,2,5,2,1,3]	-	out=[5,1,1,2,3,2,1,6,0,0,3,1,3,4,2,5,3,6,0,5,3,4,3,4,5,6,2,6,1,1,6,6,0,1,3,0,0,4,6,6]	O,X
 poly::add	sum	p=251;a=[35];b=[121]	-	out=[156]	O,X
@@ -1291,6 +1306,7 @@ poly::mul_mod	product modulo m	p=7;a=[2,4,1];b=[4,3];m=[0,0,4,5,1,2,2,2,6,3,6,1,
 poly::pow_mod	power modulo m	p=7;a=[2,4,1];e=0;m=[0,0,4,5,1,2,2,2,6,3,6,1,1,6,6,5,6,5,2,3,3,0,2,2,0,4,1,0,6,5,4,5,6,5,5,0,6,6,6,6,0,4,3,3,3,6,6,6,0,5,1,5,5,6,3,3,5,4,1,5,4,2,4,3,4]	-	out=[1]	O,X
 poly::pow_mod	power modulo m	p=7;a=[2,4,1];e=1;m=[0,0,4,5,1,2,2,2,6,3,6,1,1,6,6,5,6,5,2,3,3,0,2,2,0,4,1,0,6,5,4,5,6,5,5,0,6,6,6,6,0,4,3,3,3,6,6,6,0,5,1,5,5,6,3,3,5,4,1,5,4,2,4,3,4]	-	out=[2,4,1]	O,X
 poly::pow_mod	power modulo m	p=7;a=[2,4,1];e=7;m=[0,0,4,5,1,2,2,2,6,3,6,1,1,6,6,5,6,5,2,3,3,0,2,2,0,4,1,0,6,5,4,5,6,5,5,0,6,6,6,6,0,4,3,3,3,6,6,6,0,5,1,5,5,6,3,3,5,4,1,5,4,2,4,3,4]	-	out=[2,0,0,0,0,0,0,4,0,0,0,0,0,0,1]	O,X
+poly::pow_mod	power modulo m	p=7;a=[2,4,1];e=7;m=[0,0,4,5,1,2,2,2,6,3,6,1,1,6,6,5,6,5,2,3,3,0,2,2,0,4,1,0,6,5,4,5,6,5,5,0,6,6,6,6,0,4,3,3,3,6,6,6,0,5,1,5,5,6,3,3,5,4,1,5,4,2,4,3,4]	-	out=[2,0,0,0,0,0,0,4,0,0,0,0,0,0,1]	O,X
 poly::pow_mod	power modulo m	p=7;a=[2,4,1];e=18446744073709551615;m=[0,0,4,5,1,2,2,2,6,3,6,1,1,6,6,5,6,5,2,3,3,0,2,2,0,4,1,0,6,5,4,5,6,5,5,0,6,6,6,6,0,4,3,3,3,6,6,6,0,5,1,5,5,6,3,3,5,4,1,5,4,2,4,3,4]	-	out=[1,2,6,2,1,6,1,0,0,4,6,3,3,0,5,0,6,0,2,1,5,2,5,5,3,4,2,1,3,6,2,4,0,2,5,5,3,6,5,2,0,4,3,2,5,0,3,1,3,1,6,5,4,4,2,4,4,2,3,1,6,0,5,2]	O,X
 poly::add	coefficient not below p	p=7;a=[1,7];b=[1]	InvalidInput:a	-	O
 poly::add	degree above MAX_DEGREE	p=7;a=[1];b=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]	InvalidInput:b	-	O
@@ -1433,6 +1449,14 @@ ext::norm	determinant of the multiplication map	p=3;modulus=[1,1,0,1,0,1];a=[0,2
 ext::add	sum	p=3;modulus=[1,1,0,1,0,1];a=[0,2,1,1,0];b=[0,1,2,1,2]	-	out=[0,0,0,2,2]	O,S
 ext::sub	difference	p=3;modulus=[1,1,0,1,0,1];a=[0,2,1,1,0];b=[0,1,2,1,2]	-	out=[0,1,2,0,1]	O,S
 ext::mul	product	p=3;modulus=[1,1,0,1,0,1];a=[0,2,1,1,0];b=[0,1,2,1,2]	-	out=[1,1,0,1,2]	O,X
+ext::inv	inverse	p=3;modulus=[1,1,0,1,0,1];a=[0,2,1,1,0]	-	out=[1,2,2,1,2]	O,X
+ext::pow	power	p=3;modulus=[1,1,0,1,0,1];a=[0,2,1,1,0];e=0	-	out=[1,0,0,0,0]	O,X
+ext::pow	power	p=3;modulus=[1,1,0,1,0,1];a=[0,2,1,1,0];e=1	-	out=[0,2,1,1,0]	O,X
+ext::pow	power	p=3;modulus=[1,1,0,1,0,1];a=[0,2,1,1,0];e=255	-	out=[2,2,2,2,2]	O,X
+ext::pow	power	p=3;modulus=[1,1,0,1,0,1];a=[0,2,1,1,0];e=18446744073709551615	-	out=[0,0,2,2,1]	O,X
+ext::frobenius	a^p	p=3;modulus=[1,1,0,1,0,1];a=[0,2,1,1,0]	-	out=[0,2,0,0,1]	O,X
+ext::trace	trace of the multiplication map	p=3;modulus=[1,1,0,1,0,1];a=[0,2,1,1,0]	-	value=1	O,S,X
+ext::norm	determinant of the multiplication map	p=3;modulus=[1,1,0,1,0,1];a=[0,2,1,1,0]	-	value=1	O,S,X
 ext::new	modulus	p=7;modulus=[1,1,0,1]	-	m=3	O,X
 ext::add	sum	p=7;modulus=[1,1,0,1];a=[0,0,0];b=[3,0,3]	-	out=[3,0,3]	O,S
 ext::sub	difference	p=7;modulus=[1,1,0,1];a=[0,0,0];b=[3,0,3]	-	out=[4,0,4]	O,S
@@ -1802,6 +1826,50 @@ ext::pow	power	p=2;modulus=[0,1];a=[1];e=18446744073709551615	-	out=[1]	O,X
 ext::frobenius	a^p	p=2;modulus=[0,1];a=[1]	-	out=[1]	O,X
 ext::trace	trace of the multiplication map	p=2;modulus=[0,1];a=[1]	-	value=1	O,S,X
 ext::norm	determinant of the multiplication map	p=2;modulus=[0,1];a=[1]	-	value=1	O,S,X
+ext::add	sum	p=2;modulus=[0,1];a=[0];b=[1]	-	out=[1]	O,S
+ext::sub	difference	p=2;modulus=[0,1];a=[0];b=[1]	-	out=[1]	O,S
+ext::mul	product	p=2;modulus=[0,1];a=[0];b=[1]	-	out=[0]	O,X
+ext::inv	inverse	p=2;modulus=[0,1];a=[0]	NoInverse	-	O,X
+ext::pow	power	p=2;modulus=[0,1];a=[0];e=0	-	out=[1]	O,X
+ext::pow	power	p=2;modulus=[0,1];a=[0];e=1	-	out=[0]	O,X
+ext::pow	power	p=2;modulus=[0,1];a=[0];e=255	-	out=[0]	O,X
+ext::pow	power	p=2;modulus=[0,1];a=[0];e=18446744073709551615	-	out=[0]	O,X
+ext::frobenius	a^p	p=2;modulus=[0,1];a=[0]	-	out=[0]	O,X
+ext::trace	trace of the multiplication map	p=2;modulus=[0,1];a=[0]	-	value=0	O,S,X
+ext::norm	determinant of the multiplication map	p=2;modulus=[0,1];a=[0]	-	value=0	O,S,X
+ext::add	sum	p=2;modulus=[0,1];a=[1];b=[0]	-	out=[1]	O,S
+ext::sub	difference	p=2;modulus=[0,1];a=[1];b=[0]	-	out=[1]	O,S
+ext::mul	product	p=2;modulus=[0,1];a=[1];b=[0]	-	out=[0]	O,X
+ext::inv	inverse	p=2;modulus=[0,1];a=[1]	-	out=[1]	O,X
+ext::pow	power	p=2;modulus=[0,1];a=[1];e=0	-	out=[1]	O,X
+ext::pow	power	p=2;modulus=[0,1];a=[1];e=1	-	out=[1]	O,X
+ext::pow	power	p=2;modulus=[0,1];a=[1];e=255	-	out=[1]	O,X
+ext::pow	power	p=2;modulus=[0,1];a=[1];e=18446744073709551615	-	out=[1]	O,X
+ext::frobenius	a^p	p=2;modulus=[0,1];a=[1]	-	out=[1]	O,X
+ext::trace	trace of the multiplication map	p=2;modulus=[0,1];a=[1]	-	value=1	O,S,X
+ext::norm	determinant of the multiplication map	p=2;modulus=[0,1];a=[1]	-	value=1	O,S,X
+ext::add	sum	p=2;modulus=[0,1];a=[0];b=[1]	-	out=[1]	O,S
+ext::sub	difference	p=2;modulus=[0,1];a=[0];b=[1]	-	out=[1]	O,S
+ext::mul	product	p=2;modulus=[0,1];a=[0];b=[1]	-	out=[0]	O,X
+ext::inv	inverse	p=2;modulus=[0,1];a=[0]	NoInverse	-	O,X
+ext::pow	power	p=2;modulus=[0,1];a=[0];e=0	-	out=[1]	O,X
+ext::pow	power	p=2;modulus=[0,1];a=[0];e=1	-	out=[0]	O,X
+ext::pow	power	p=2;modulus=[0,1];a=[0];e=255	-	out=[0]	O,X
+ext::pow	power	p=2;modulus=[0,1];a=[0];e=18446744073709551615	-	out=[0]	O,X
+ext::frobenius	a^p	p=2;modulus=[0,1];a=[0]	-	out=[0]	O,X
+ext::trace	trace of the multiplication map	p=2;modulus=[0,1];a=[0]	-	value=0	O,S,X
+ext::norm	determinant of the multiplication map	p=2;modulus=[0,1];a=[0]	-	value=0	O,S,X
+ext::add	sum	p=2;modulus=[0,1];a=[1];b=[0]	-	out=[1]	O,S
+ext::sub	difference	p=2;modulus=[0,1];a=[1];b=[0]	-	out=[1]	O,S
+ext::mul	product	p=2;modulus=[0,1];a=[1];b=[0]	-	out=[0]	O,X
+ext::inv	inverse	p=2;modulus=[0,1];a=[1]	-	out=[1]	O,X
+ext::pow	power	p=2;modulus=[0,1];a=[1];e=0	-	out=[1]	O,X
+ext::pow	power	p=2;modulus=[0,1];a=[1];e=1	-	out=[1]	O,X
+ext::pow	power	p=2;modulus=[0,1];a=[1];e=255	-	out=[1]	O,X
+ext::pow	power	p=2;modulus=[0,1];a=[1];e=18446744073709551615	-	out=[1]	O,X
+ext::frobenius	a^p	p=2;modulus=[0,1];a=[1]	-	out=[1]	O,X
+ext::trace	trace of the multiplication map	p=2;modulus=[0,1];a=[1]	-	value=1	O,S,X
+ext::norm	determinant of the multiplication map	p=2;modulus=[0,1];a=[1]	-	value=1	O,S,X
 ext::new	invalid modulus	p=7;modulus=[1,2,3]	InvalidInput:modulus	-	O
 ext::new	invalid modulus	p=7;modulus=[1]	InvalidInput:modulus	-	O
 ext::new	invalid modulus	p=7;modulus=[5]	InvalidInput:modulus	-	O
@@ -1815,6 +1883,9 @@ irreducible::order_of_x	order of x	p=2;f=[1,1]	-	value=1	O,S,X
 irreducible::is_irreducible	Rabin test	p=2;f=[0,1]	-	value=true	O,S,X
 irreducible::is_primitive	primitive test	p=2;f=[0,1]	-	value=false	O,S,X
 irreducible::order_of_x	order of x	p=2;f=[0,1]	InvalidInput:f	-	O
+irreducible::is_irreducible	Rabin test	p=2;f=[1,0,1]	-	value=false	O,S,X
+irreducible::is_primitive	primitive test	p=2;f=[1,0,1]	-	value=false	O,S,X
+irreducible::order_of_x	order of x	p=2;f=[1,0,1]	InvalidInput:f	-	O
 irreducible::is_irreducible	Rabin test	p=2;f=[1,0,1]	-	value=false	O,S,X
 irreducible::is_primitive	primitive test	p=2;f=[1,0,1]	-	value=false	O,S,X
 irreducible::order_of_x	order of x	p=2;f=[1,0,1]	InvalidInput:f	-	O
@@ -2125,6 +2196,7 @@ factor::factor	full factorization	p=3;f=[2,0,0,1,0,0,1]	-	factors=[2,1,1]^3	O,S,
 sqfree::distinct_degree_factorization	distinct-degree parts	p=3;f=[2,1,1]	-	factors=[2,1,1]^2	O,S,X
 sqfree::squarefree_factorization	square-free parts	p=2;f=[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]	-	factors=[1,1]^64	O,S,X
 factor::factor	full factorization	p=2;f=[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]	-	factors=[1,1]^64	O,S,X
+sqfree::distinct_degree_factorization	distinct-degree parts	p=2;f=[1,1]	-	factors=[1,1]^1	O,S,X
 sqfree::squarefree_factorization	square-free parts	p=2;f=[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]	-	factors=[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]^1	O,S,X
 factor::factor	full factorization	p=2;f=[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]	-	factors=[1,1,0,0,1]^1|[1,0,1,0,0,1,0,0,0,1,0,0,1]^1|[1,1,1,0,1,1,0,0,0,1,0,0,1]^1|[1,0,0,0,0,1,0,0,1,1,0,0,1]^1|[1,1,0,0,1,1,0,0,1,1,0,0,1]^1|[1,0,1,1,0,0,1,0,1,1,0,0,1]^1	O,S,X
 sqfree::distinct_degree_factorization	distinct-degree parts	p=2;f=[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]	-	factors=[1,1,0,0,1]^4|[1,0,0,0,1,1,1,1,0,1,0,1,1,0,0,1,0,0,0,1,1,1,1,0,1,0,1,1,0,0,1,0,0,0,1,1,1,1,0,1,0,1,1,0,0,1,0,0,0,1,1,1,1,0,1,0,1,1,0,0,1]^12	O,S,X
@@ -2181,13 +2253,29 @@ hamming::hamming_decode	2 flips	r=2;word=1	-	codeword=0;message=0;errors=1	O,S
 hamming::extended_hamming_encode	encode	r=2;message=1	-	value=15	O,S
 hamming::extended_hamming_decode	0 flips	r=2;word=15	-	codeword=15;message=1;errors=0	O,S
 hamming::extended_hamming_decode	1 flips	r=2;word=7	-	codeword=15;message=1;errors=1	O,S
+hamming::extended_hamming_decode	2 flips	r=2;word=3	DecodingFailure	-	O,S
+hamming::hamming_encode	encode	r=2;message=1	-	value=7	O,S
+hamming::hamming_syndrome	0 flips	r=2;word=7	-	value=0	O,S
+hamming::hamming_decode	0 flips	r=2;word=7	-	codeword=7;message=1;errors=0	O,S
+hamming::hamming_syndrome	1 flips	r=2;word=6	-	value=1	O,S
+hamming::hamming_decode	1 flips	r=2;word=6	-	codeword=7;message=1;errors=1	O,S
+hamming::hamming_syndrome	2 flips	r=2;word=1	-	value=1	O,S
+hamming::hamming_decode	2 flips	r=2;word=1	-	codeword=0;message=0;errors=1	O,S
+hamming::extended_hamming_encode	encode	r=2;message=1	-	value=15	O,S
+hamming::extended_hamming_decode	0 flips	r=2;word=15	-	codeword=15;message=1;errors=0	O,S
 hamming::extended_hamming_decode	1 flips	r=2;word=14	-	codeword=15;message=1;errors=1	O,S
 hamming::extended_hamming_decode	2 flips	r=2;word=9	DecodingFailure	-	O,S
+hamming::hamming_encode	encode	r=2;message=1	-	value=7	O,S
+hamming::hamming_syndrome	0 flips	r=2;word=7	-	value=0	O,S
+hamming::hamming_decode	0 flips	r=2;word=7	-	codeword=7;message=1;errors=0	O,S
 hamming::hamming_syndrome	1 flips	r=2;word=3	-	value=3	O,S
 hamming::hamming_decode	1 flips	r=2;word=3	-	codeword=7;message=1;errors=1	O,S
 hamming::hamming_syndrome	2 flips	r=2;word=4	-	value=3	O,S
 hamming::hamming_decode	2 flips	r=2;word=4	-	codeword=0;message=0;errors=1	O,S
+hamming::extended_hamming_encode	encode	r=2;message=1	-	value=15	O,S
+hamming::extended_hamming_decode	0 flips	r=2;word=15	-	codeword=15;message=1;errors=0	O,S
 hamming::extended_hamming_decode	1 flips	r=2;word=13	-	codeword=15;message=1;errors=1	O,S
+hamming::extended_hamming_decode	2 flips	r=2;word=3	DecodingFailure	-	O,S
 hamming::hamming_encode	encode	r=3;message=0	-	value=0	O,S
 hamming::hamming_syndrome	0 flips	r=3;word=0	-	value=0	O,S
 hamming::hamming_decode	0 flips	r=3;word=0	-	codeword=0;message=0;errors=0	O,S
@@ -2221,8 +2309,15 @@ hamming::extended_hamming_encode	encode	r=3;message=8	-	value=75	O,S
 hamming::extended_hamming_decode	0 flips	r=3;word=75	-	codeword=75;message=8;errors=0	O,S
 hamming::extended_hamming_decode	1 flips	r=3;word=107	-	codeword=75;message=8;errors=1	O,S
 hamming::extended_hamming_decode	2 flips	r=3;word=235	DecodingFailure	-	O,S
+hamming::hamming_encode	encode	r=3;message=8	-	value=75	O,S
+hamming::hamming_syndrome	0 flips	r=3;word=75	-	value=0	O,S
+hamming::hamming_decode	0 flips	r=3;word=75	-	codeword=75;message=8;errors=0	O,S
+hamming::hamming_syndrome	1 flips	r=3;word=91	-	value=5	O,S
+hamming::hamming_decode	1 flips	r=3;word=91	-	codeword=75;message=8;errors=1	O,S
 hamming::hamming_syndrome	2 flips	r=3;word=83	-	value=1	O,S
 hamming::hamming_decode	2 flips	r=3;word=83	-	codeword=82;message=10;errors=1	O,S
+hamming::extended_hamming_encode	encode	r=3;message=8	-	value=75	O,S
+hamming::extended_hamming_decode	0 flips	r=3;word=75	-	codeword=75;message=8;errors=0	O,S
 hamming::extended_hamming_decode	1 flips	r=3;word=67	-	codeword=75;message=8;errors=1	O,S
 hamming::extended_hamming_decode	2 flips	r=3;word=3	DecodingFailure	-	O,S
 hamming::hamming_encode	encode	r=4;message=0	-	value=0	O,S
@@ -2378,12 +2473,18 @@ reed_muller::rm_encode	encode	r=0;m=1;message=0	-	value=0	O,S
 reed_muller::rm_decode	0 errors	r=0;m=1;word=0	-	codeword=0;message=0;errors=0	O,S
 reed_muller::rm_encode	encode	r=0;m=1;message=1	-	value=3	O,S
 reed_muller::rm_decode	0 errors	r=0;m=1;word=3	-	codeword=3;message=1;errors=0	O,S
+reed_muller::rm_encode	encode	r=0;m=1;message=1	-	value=3	O,S
+reed_muller::rm_decode	0 errors	r=0;m=1;word=3	-	codeword=3;message=1;errors=0	O,S
+reed_muller::rm_encode	encode	r=0;m=1;message=1	-	value=3	O,S
+reed_muller::rm_decode	0 errors	r=0;m=1;word=3	-	codeword=3;message=1;errors=0	O,S
 reed_muller::rm_dimension	dimension	r=1;m=1	-	value=2	O,S
 reed_muller::rm_generator	generator rows	r=1;m=1	-	rows=[3,2]	O,S
 reed_muller::rm_encode	encode	r=1;m=1;message=0	-	value=0	O,S
 reed_muller::rm_decode	0 errors	r=1;m=1;word=0	-	codeword=0;message=0;errors=0	O,S
 reed_muller::rm_encode	encode	r=1;m=1;message=3	-	value=1	O,S
 reed_muller::rm_decode	0 errors	r=1;m=1;word=1	-	codeword=1;message=3;errors=0	O,S
+reed_muller::rm_encode	encode	r=1;m=1;message=0	-	value=0	O,S
+reed_muller::rm_decode	0 errors	r=1;m=1;word=0	-	codeword=0;message=0;errors=0	O,S
 reed_muller::rm_encode	encode	r=1;m=1;message=2	-	value=2	O,S
 reed_muller::rm_decode	0 errors	r=1;m=1;word=2	-	codeword=2;message=2;errors=0	O,S
 reed_muller::rm_dimension	dimension	r=0;m=3	-	value=1	O,S
@@ -2396,8 +2497,13 @@ reed_muller::rm_encode	encode	r=0;m=3;message=1	-	value=255	O,S
 reed_muller::rm_decode	0 errors	r=0;m=3;word=255	-	codeword=255;message=1;errors=0	O,S
 reed_muller::rm_decode	1 errors	r=0;m=3;word=247	-	codeword=255;message=1;errors=1	O,S
 reed_muller::rm_decode	3 errors	r=0;m=3;word=234	-	codeword=255;message=1;errors=3	O,S
+reed_muller::rm_encode	encode	r=0;m=3;message=0	-	value=0	O,S
+reed_muller::rm_decode	0 errors	r=0;m=3;word=0	-	codeword=0;message=0;errors=0	O,S
 reed_muller::rm_decode	1 errors	r=0;m=3;word=16	-	codeword=0;message=0;errors=1	O,S
 reed_muller::rm_decode	3 errors	r=0;m=3;word=196	-	codeword=0;message=0;errors=3	O,S
+reed_muller::rm_encode	encode	r=0;m=3;message=0	-	value=0	O,S
+reed_muller::rm_decode	0 errors	r=0;m=3;word=0	-	codeword=0;message=0;errors=0	O,S
+reed_muller::rm_decode	1 errors	r=0;m=3;word=2	-	codeword=0;message=0;errors=1	O,S
 reed_muller::rm_decode	3 errors	r=0;m=3;word=73	-	codeword=0;message=0;errors=3	O,S
 reed_muller::rm_dimension	dimension	r=1;m=3	-	value=4	O,S
 reed_muller::rm_generator	generator rows	r=1;m=3	-	rows=[255,170,204,240]	O,S
@@ -2515,8 +2621,12 @@ reed_muller::rm_encode	encode	r=0;m=6;message=1	-	value=18446744073709551615	O,S
 reed_muller::rm_decode	0 errors	r=0;m=6;word=18446744073709551615	-	codeword=18446744073709551615;message=1;errors=0	O,S
 reed_muller::rm_decode	15 errors	r=0;m=6;word=17537007525553887205	-	codeword=18446744073709551615;message=1;errors=15	O,S
 reed_muller::rm_decode	31 errors	r=0;m=6;word=14943443937149127230	-	codeword=18446744073709551615;message=1;errors=31	O,S
+reed_muller::rm_encode	encode	r=0;m=6;message=1	-	value=18446744073709551615	O,S
+reed_muller::rm_decode	0 errors	r=0;m=6;word=18446744073709551615	-	codeword=18446744073709551615;message=1;errors=0	O,S
 reed_muller::rm_decode	15 errors	r=0;m=6;word=17869116977360926135	-	codeword=18446744073709551615;message=1;errors=15	O,S
 reed_muller::rm_decode	31 errors	r=0;m=6;word=10987385325024083603	-	codeword=18446744073709551615;message=1;errors=31	O,S
+reed_muller::rm_encode	encode	r=0;m=6;message=1	-	value=18446744073709551615	O,S
+reed_muller::rm_decode	0 errors	r=0;m=6;word=18446744073709551615	-	codeword=18446744073709551615;message=1;errors=0	O,S
 reed_muller::rm_decode	15 errors	r=0;m=6;word=4606016627169128959	-	codeword=18446744073709551615;message=1;errors=15	O,S
 reed_muller::rm_decode	31 errors	r=0;m=6;word=8088388553137312860	-	codeword=18446744073709551615;message=1;errors=31	O,S
 reed_muller::rm_dimension	dimension	r=1;m=6	-	value=7	O,S
@@ -2991,6 +3101,9 @@ reed_solomon::rs_syndromes	1 errors	p=5;n=4;k=2;alpha=2;word=[2,2,4,3]	-	out=[1,
 rs_decode::rs_decode	1 errors	p=5;n=4;k=2;alpha=2;word=[2,2,4,3]	-	out=[1,2,4,3];errors=1	O,S
 reed_solomon::rs_syndromes	2 errors	p=5;n=4;k=2;alpha=2;word=[1,2,3,0]	-	out=[2,2]	O,S
 rs_decode::rs_decode	2 errors	p=5;n=4;k=2;alpha=2;word=[1,2,3,0]	-	out=[4,2,3,0];errors=1	O,S
+reed_solomon::rs_encode	systematic encode	p=5;n=4;k=2;alpha=2;message=[4,3]	-	out=[1,2,4,3]	O,S
+reed_solomon::rs_syndromes	0 errors	p=5;n=4;k=2;alpha=2;word=[1,2,4,3]	-	out=[0,0]	O,S
+rs_decode::rs_decode	0 errors	p=5;n=4;k=2;alpha=2;word=[1,2,4,3]	-	out=[1,2,4,3];errors=0	O,S
 reed_solomon::rs_syndromes	1 errors	p=5;n=4;k=2;alpha=2;word=[1,2,4,4]	-	out=[3,4]	O,S
 rs_decode::rs_decode	1 errors	p=5;n=4;k=2;alpha=2;word=[1,2,4,4]	-	out=[1,2,4,3];errors=1	O,S
 reed_solomon::rs_syndromes	2 errors	p=5;n=4;k=2;alpha=2;word=[1,2,2,4]	-	out=[0,2]	O,S
@@ -3123,8 +3236,13 @@ bch::bch_syndromes	1 errors	m=2;prim=7;t=1;word=2	-	out=[2,3]	O,S
 bch_decode::bch_decode	1 errors	m=2;prim=7;t=1;word=2	-	codeword=0;message=0;errors=1	O,S
 bch::bch_syndromes	2 errors	m=2;prim=7;t=1;word=5	-	out=[2,3]	O,S
 bch_decode::bch_decode	2 errors	m=2;prim=7;t=1;word=5	-	codeword=7;message=1;errors=1	O,S
+bch::bch_encode	systematic encode	m=2;prim=7;t=1;message=1	-	value=7	O,S
+bch::bch_syndromes	0 errors	m=2;prim=7;t=1;word=7	-	out=[0,0]	O,S
+bch_decode::bch_decode	0 errors	m=2;prim=7;t=1;word=7	-	codeword=7;message=1;errors=0	O,S
 bch::bch_syndromes	1 errors	m=2;prim=7;t=1;word=5	-	out=[2,3]	O,S
 bch_decode::bch_decode	1 errors	m=2;prim=7;t=1;word=5	-	codeword=7;message=1;errors=1	O,S
+bch::bch_syndromes	2 errors	m=2;prim=7;t=1;word=2	-	out=[2,3]	O,S
+bch_decode::bch_decode	2 errors	m=2;prim=7;t=1;word=2	-	codeword=0;message=0;errors=1	O,S
 bch::bch_generator	generator	m=3;prim=11;t=1	-	value=11	O,S
 bch::bch_dimension	dimension	m=3;prim=11;t=1	-	value=4	O,S
 bch::bch_encode	systematic encode	m=3;prim=11;t=1;message=15	-	value=127	O,S
@@ -3141,6 +3259,9 @@ bch::bch_syndromes	1 errors	m=3;prim=11;t=1;word=122	-	out=[5,7]	O,S
 bch_decode::bch_decode	1 errors	m=3;prim=11;t=1;word=122	-	codeword=58;message=7;errors=1	O,S
 bch::bch_syndromes	2 errors	m=3;prim=11;t=1;word=126	-	out=[1,1]	O,S
 bch_decode::bch_decode	2 errors	m=3;prim=11;t=1;word=126	-	codeword=127;message=15;errors=1	O,S
+bch::bch_encode	systematic encode	m=3;prim=11;t=1;message=7	-	value=58	O,S
+bch::bch_syndromes	0 errors	m=3;prim=11;t=1;word=58	-	out=[0,0]	O,S
+bch_decode::bch_decode	0 errors	m=3;prim=11;t=1;word=58	-	codeword=58;message=7;errors=0	O,S
 bch::bch_syndromes	1 errors	m=3;prim=11;t=1;word=59	-	out=[1,1]	O,S
 bch_decode::bch_decode	1 errors	m=3;prim=11;t=1;word=59	-	codeword=58;message=7;errors=1	O,S
 bch::bch_syndromes	2 errors	m=3;prim=11;t=1;word=46	-	out=[2,4]	O,S
@@ -3156,8 +3277,15 @@ bch::bch_syndromes	3 errors	m=3;prim=11;t=3;word=102	-	out=[4,6,2,2,6,4]	O,S
 bch_decode::bch_decode	3 errors	m=3;prim=11;t=3;word=102	-	codeword=127;message=1;errors=3	O,S
 bch::bch_syndromes	4 errors	m=3;prim=11;t=3;word=41	-	out=[5,7,7,3,5,3]	O,S
 bch_decode::bch_decode	4 errors	m=3;prim=11;t=3;word=41	-	codeword=0;message=0;errors=3	O,S
+bch::bch_encode	systematic encode	m=3;prim=11;t=3;message=1	-	value=127	O,S
+bch::bch_syndromes	0 errors	m=3;prim=11;t=3;word=127	-	out=[0,0,0,0,0,0]	O,S
+bch_decode::bch_decode	0 errors	m=3;prim=11;t=3;word=127	-	codeword=127;message=1;errors=0	O,S
+bch::bch_syndromes	1 errors	m=3;prim=11;t=3;word=111	-	out=[6,2,7,4,5,3]	O,S
+bch_decode::bch_decode	1 errors	m=3;prim=11;t=3;word=111	-	codeword=127;message=1;errors=1	O,S
 bch::bch_syndromes	3 errors	m=3;prim=11;t=3;word=30	-	out=[3,5,5,7,3,7]	O,S
 bch_decode::bch_decode	3 errors	m=3;prim=11;t=3;word=30	-	codeword=127;message=1;errors=3	O,S
+bch::bch_syndromes	4 errors	m=3;prim=11;t=3;word=41	-	out=[5,7,7,3,5,3]	O,S
+bch_decode::bch_decode	4 errors	m=3;prim=11;t=3;word=41	-	codeword=0;message=0;errors=3	O,S
 bch::bch_encode	systematic encode	m=3;prim=11;t=3;message=0	-	value=0	O,S
 bch::bch_syndromes	0 errors	m=3;prim=11;t=3;word=0	-	out=[0,0,0,0,0,0]	O,S
 bch_decode::bch_decode	0 errors	m=3;prim=11;t=3;word=0	-	codeword=0;message=0;errors=0	O,S
@@ -3268,6 +3396,9 @@ bch::bch_syndromes	5 errors	m=4;prim=19;t=5;word=8838	-	out=[10,8,13,12,0,14,11,
 bch_decode::bch_decode	5 errors	m=4;prim=19;t=5;word=8838	-	codeword=0;message=0;errors=5	O,S
 bch::bch_syndromes	6 errors	m=4;prim=19;t=5;word=5936	-	out=[2,4,6,3,0,7,0,5,7,0]	O,S
 bch_decode::bch_decode	6 errors	m=4;prim=19;t=5;word=5936	DecodingFailure	-	O,S
+bch::bch_encode	systematic encode	m=4;prim=19;t=5;message=1	-	value=32767	O,S
+bch::bch_syndromes	0 errors	m=4;prim=19;t=5;word=32767	-	out=[0,0,0,0,0,0,0,0,0,0]	O,S
+bch_decode::bch_decode	0 errors	m=4;prim=19;t=5;word=32767	-	codeword=32767;message=1;errors=0	O,S
 bch::bch_syndromes	1 errors	m=4;prim=19;t=5;word=32759	-	out=[8,12,10,15,1,8,12,10,15,1]	O,S
 bch_decode::bch_decode	1 errors	m=4;prim=19;t=5;word=32759	-	codeword=32767;message=1;errors=1	O,S
 bch::bch_syndromes	5 errors	m=4;prim=19;t=5;word=30413	-	out=[12,15,4,10,7,3,10,8,2,6]	O,S

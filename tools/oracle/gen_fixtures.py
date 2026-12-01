@@ -922,11 +922,11 @@ def all_families() -> None:
     bch_rows()
 
 
-def dedupe() -> None:
-    """Keep the first copy of each identical row."""
-    seen: set[tuple[str, ...]] = set()
-    kept = []
-    for r in ROWS:
+def dedupe(base: int) -> None:
+    """Keep the first base rows as they are; drop a later row that repeats an earlier one."""
+    seen = {tuple(r) for r in ROWS[:base]}
+    kept = ROWS[:base]
+    for r in ROWS[base:]:
         if tuple(r) not in seen:
             seen.add(tuple(r))
             kept.append(r)
@@ -956,10 +956,11 @@ def main() -> int:
     elif args.out is not None:
         fix = args.out.resolve()
     all_families()
+    base = len(ROWS)
     for j in range(1, density):
         rng = random.Random(20261201 + j)
         all_families()
-    dedupe()
+    dedupe(base)
     cols = ["function", "case", "args", "error", "out", "routes"]
     lines = [*header(date, density), "\t".join(cols)] + ["\t".join(r) for r in ROWS]
     fix.mkdir(parents=True, exist_ok=True)
