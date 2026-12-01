@@ -50,11 +50,9 @@
 //!
 //! For an irreducible `f`, `trace(a) = sum_{i<m} a^(p^i)` and `norm(a) = a^((p^m - 1)/(p - 1))`
 //! (route X of the fixtures); the matrix definition holds for every monic `f`.
-
 use crate::error::{Error, check_room, invalid};
 use crate::field::Fp;
 use crate::poly::{Buf, add_buf, div_rem_buf, mul_mod_buf, pow_mod_buf, sub_buf};
-
 /// Largest supported extension degree; moduli have degree 1 through this bound.
 ///
 /// # Example
@@ -62,7 +60,6 @@ use crate::poly::{Buf, add_buf, div_rem_buf, mul_mod_buf, pow_mod_buf, sub_buf};
 /// assert_eq!(ricemath_finite_fields_codes::ext::MAX_EXT_DEGREE, 32);
 /// ```
 pub const MAX_EXT_DEGREE: usize = 32;
-
 /// Quotient algebra with a monic modulus; elements have exactly `degree()` coefficients below p.
 ///
 /// # Example
@@ -76,7 +73,6 @@ pub struct ExtField {
     m: usize,
     modulus: [u32; MAX_EXT_DEGREE + 1],
 }
-
 impl ExtField {
     /// Constructs GF(p)[x]/(modulus), allowing trailing zeros and reducible moduli.
     /// # Errors
@@ -105,7 +101,6 @@ impl ExtField {
         }
         Ok(result)
     }
-
     /// Degree of the monic modulus, between 1 and 32; takes no element inputs.
     /// # Example
     /// ```
@@ -116,22 +111,18 @@ impl ExtField {
     pub const fn degree(&self) -> usize {
         self.m
     }
-
     fn check(&self, name: &'static str, a: &[u32]) -> Result<Buf, Error> {
         if a.len() != self.m || a.iter().any(|&c| c >= self.field.modulus()) {
             return Err(invalid(name, "must have m coefficients below p"));
         }
         Ok(Buf::from_slice(a))
     }
-
     fn modulus(&self) -> Buf {
         Buf::from_slice(&self.modulus)
     }
-
     fn write(a: &Buf, out: &mut [u32]) -> Result<(), Error> {
         a.write_to("out", out).map(|_| ())
     }
-
     /// Coefficientwise sum; elements have m coefficients below p, out at least m.
     /// # Errors
     /// `InvalidInput` a then b; `BufferTooSmall` out, checked before arithmetic.
@@ -146,7 +137,6 @@ impl ExtField {
         check_room("out", out, self.m)?;
         Self::write(&add_buf(self.field, &a, &b), out)
     }
-
     /// Coefficientwise difference; input and output rules as for [`Self::add`].
     /// # Errors
     /// `InvalidInput` a then b; `BufferTooSmall` out, checked before arithmetic.
@@ -161,7 +151,6 @@ impl ExtField {
         check_room("out", out, self.m)?;
         Self::write(&sub_buf(self.field, &a, &b), out)
     }
-
     /// Product modulo the modulus; input and output rules as for [`Self::add`].
     /// # Errors
     /// `InvalidInput` a then b; `BufferTooSmall` out, checked before arithmetic.
@@ -176,7 +165,6 @@ impl ExtField {
         check_room("out", out, self.m)?;
         Self::write(&mul_mod_buf(self.field, &a, &b, &self.modulus())?, out)
     }
-
     /// Inverse by extended Euclid; a has m coefficients below p, out at least m.
     /// # Errors
     /// `InvalidInput` a, then `BufferTooSmall` out; `NoInverse` for zero or a zero divisor.
@@ -204,7 +192,6 @@ impl ExtField {
         }
         Self::write(&s, out)
     }
-
     /// Power modulo the modulus, including 0^0 = 1; a has m coefficients below p, out at least m.
     /// # Errors
     /// `InvalidInput` a, then `BufferTooSmall` out, checked before arithmetic.
@@ -219,7 +206,6 @@ impl ExtField {
         check_room("out", out, self.m)?;
         Self::write(&pow_mod_buf(self.field, &a, e, &self.modulus())?, out)
     }
-
     /// Frobenius a^p; a has m coefficients below p, out at least m.
     /// # Errors
     /// `InvalidInput` a, then `BufferTooSmall` out, checked before arithmetic.
@@ -232,7 +218,6 @@ impl ExtField {
     pub fn frobenius(&self, a: &[u32], out: &mut [u32]) -> Result<(), Error> {
         self.pow(a, u64::from(self.field.modulus()), out)
     }
-
     fn matrix(&self, a: &Buf) -> Result<[[u32; MAX_EXT_DEGREE]; MAX_EXT_DEGREE], Error> {
         let mut rows = [[0; MAX_EXT_DEGREE]; MAX_EXT_DEGREE];
         for j in 0..self.m {
@@ -247,7 +232,6 @@ impl ExtField {
         }
         Ok(rows)
     }
-
     /// Trace of multiplication by a, also for reducible moduli; a has m coefficients below p.
     /// # Errors
     /// `InvalidInput` a when its length or coefficients are invalid.
@@ -268,7 +252,6 @@ impl ExtField {
                 self.field.add(sum, row.get(i).copied().unwrap_or(0))
             }))
     }
-
     /// Determinant of multiplication by a, also for reducible moduli; a has m coefficients below p.
     /// # Errors
     /// `InvalidInput` a when its length or coefficients are invalid.
