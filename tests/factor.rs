@@ -11,7 +11,7 @@ use ricemath_finite_fields_codes::{
 #[test]
 fn replay_equal_degree() {
     let c = common::replay("factor::equal_degree_factorization", |r| {
-        let mut out = [Factor::EMPTY; 70];
+        let mut out = vec![Factor::EMPTY; 70];
         let count = equal_degree_factorization(r.field(), &r.list("f"), r.usize("d"), &mut out)?;
         Ok(common::factors(&out, count))
     });
@@ -21,7 +21,7 @@ fn replay_equal_degree() {
 #[test]
 fn replay_factor() {
     let c = common::replay("factor::factor", |r| {
-        let mut out = [Factor::EMPTY; 70];
+        let mut out = vec![Factor::EMPTY; 70];
         let count = factor(r.field(), &r.list("f"), &mut out)?;
         Ok(common::factors(&out, count))
     });
@@ -156,7 +156,7 @@ fn odd_characteristic_without_forming_prime_power() {
         .map(|a| [field.neg(a), 0, 0, 1])
         .collect();
     let f = multiply(field, &pieces[0], &pieces[1]);
-    let mut out = [Factor::EMPTY; 70];
+    let mut out = [Factor::EMPTY; 3];
     let count = equal_degree_factorization(field, &f, 3, &mut out).unwrap();
     assert_eq!(count, 2);
     assert!(
