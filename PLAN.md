@@ -1,9 +1,7 @@
 # PLAN: ricemath-finite-fields-codes
 
-Status 2026-12-01: repository seeded (shared API, `field` and `poly` with tests, the oracle and the
-fixtures of every planned function, stubs and specs, lint standard v1, gate). The rows below are
-drafted for the SkyBuild project of this repository; a row key is written here by its tail (the
-service adds the project prefix `FFCODES-`). Nothing is published. Plan source: the owner's
+Status: 0.1.0 ready for the owner's publish. All rows below are done; nothing is published.
+Row keys are written by their tails (the service adds the project prefix `FFCODES-`). Plan source: the owner's
 `ricemathplan` directory (domains/disc-discrete-esoteric.md row DISC-4; 08-owner-decisions.md;
 14-citations-and-validation.md; 29-lint-standard-and-refactory.md) and `ricemath-plan/docs/deferred.md`
 (item D8).
@@ -160,31 +158,31 @@ step of the method that differs. The owner then decides on a new generator run.
 
 ## Rows
 
-| Row (key tail) | Content | Depends on |
-|---|---|---|
-| seed | Shared API, `field`, `poly`, oracle, fixtures, stubs, specs, lint, gate | - |
-| EXT-FIELD-GF-P-M-ARITHMETIC | `ext`: `ExtField` and its methods | - |
-| IRREDUCIBLE-AND-PRIMITIVE-TESTS | `irreducible` | - |
-| SQUARE-FREE-AND-DISTINCT-DEGREE | `sqfree` | - |
-| HAMMING-CODES | `hamming` | - |
-| REED-MULLER-CODES | `reed_muller` | - |
-| WEIGHT-DISTRIBUTION-AND-MACWILLIAMS | `weights` | - |
-| CODE-SIZE-BOUNDS | `bounds` | - |
-| REED-SOLOMON-ENCODE-AND-SYNDROMES | `reed_solomon` | - |
-| BINARY-BCH-GENERATOR-AND-ENCODE | `bch` | - |
-| FACTOR-EQUAL-DEGREE-AND-FULL | `factor` | square-free row |
-| REED-SOLOMON-DECODE | `rs_decode` | Reed-Solomon row |
-| BINARY-BCH-DECODE | `bch_decode` | BCH row |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| Row (key tail) | Content | Depends on | Status |
+|---|---|---|---|
+| seed | Shared API, `field`, `poly`, oracle, fixtures, stubs, specs, lint, gate | - | done |
+| EXT-FIELD-GF-P-M-ARITHMETIC | `ext`: `ExtField` and its methods | - | done |
+| IRREDUCIBLE-AND-PRIMITIVE-TESTS | `irreducible` | - | done |
+| SQUARE-FREE-AND-DISTINCT-DEGREE | `sqfree` | - | done |
+| HAMMING-CODES | `hamming` | - | done |
+| REED-MULLER-CODES | `reed_muller` | - | done |
+| WEIGHT-DISTRIBUTION-AND-MACWILLIAMS | `weights` | - | done |
+| CODE-SIZE-BOUNDS | `bounds` | - | done |
+| REED-SOLOMON-ENCODE-AND-SYNDROMES | `reed_solomon` | - | done |
+| BINARY-BCH-GENERATOR-AND-ENCODE | `bch` | - | done |
+| FACTOR-EQUAL-DEGREE-AND-FULL | `factor` | square-free row | done |
+| REED-SOLOMON-DECODE | `rs_decode` | Reed-Solomon row | done |
+| BINARY-BCH-DECODE | `bch_decode` | BCH row | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 nine rows without a dependency run in parallel on disjoint files.
 
-## Not measured or not done in the seed
+## Remaining owner checks and measurement limits
 
-- The functions of the stub modules do not exist yet; the seed tests replay the `field` and `poly`
-  rows and prove that the replay helper rejects wrong results (`tests/replay_guard.rs`).
+- All function modules are implemented; the tests replay all 69 fixture functions.
+  `tests/replay_guard.rs` proves that the replay helper rejects wrong results.
 - The check of the existing Reed-Solomon and finite-field crates is open for the owner (no network).
 - Speed is not measured. The searches (`first_primitive` for a large `p`, the enumeration of
   `weight_distribution`) take time that grows fast with `p` and `k`; the fixtures stay small.
