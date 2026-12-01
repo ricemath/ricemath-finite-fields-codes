@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: sqfree
 module: sqfree
-status: planned
+status: implemented
 row: SQUARE-FREE-AND-DISTINCT-DEGREE
 functions: [squarefree_factorization, distinct_degree_factorization]
 no_rows: []
