@@ -98,6 +98,8 @@ impl ExtField {
         Ok(result)
     }
     /// Degree of the monic modulus, between 1 and 32; takes no element inputs.
+    /// # Errors
+    /// None; the degree was checked by the constructor.
     /// # Example
     /// ```
     /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; assert_eq!(ExtField::new(Fp::new(2).unwrap(), &[0, 1]).unwrap().degree(), 1);
