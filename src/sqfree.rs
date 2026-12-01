@@ -45,7 +45,11 @@ use crate::poly::{
     Buf, check_nonzero, derivative_buf, div_rem_buf, gcd_buf, monic_buf, mul_buf, pow_mod_buf,
     sub_buf,
 };
-use crate::{Error, Factor, Fp, MAX_LEN};
+use crate::{Error, Factor, Fp};
+
+// Distinct positive labels require degree at least 1 + ... + r. Since 1 + ... + 11
+// exceeds MAX_DEGREE = 64, eleven slots suffice for either kind of part list.
+const PART_CAPACITY: usize = 11;
 
 fn overflow() -> Error {
     Error::Overflow {
@@ -68,19 +72,32 @@ fn root(field: Fp, f: &Buf) -> Result<Buf, Error> {
     Ok(g)
 }
 
-fn write_parts(parts: &[Buf; MAX_LEN], out: &mut [Factor]) -> Result<usize, Error> {
-    let count = parts.iter().filter(|g| g.len() > 1).count();
+fn add_part(field: Fp, parts: &mut [Factor], g: &Buf, label: usize) -> Result<(), Error> {
+    let multiplicity = u32::try_from(label).map_err(|_| overflow())?;
+    let slot = parts
+        .iter_mut()
+        .find(|s| s.len == 0 || s.multiplicity == multiplicity)
+        .ok_or_else(overflow)?;
+    let product = if slot.len == 0 {
+        *g
+    } else {
+        mul_buf(field, &Buf::from_slice(slot.poly()), g)?
+    };
+    slot.len = product.len();
+    slot.multiplicity = multiplicity;
+    for (i, dst) in slot.coeffs.iter_mut().enumerate() {
+        *dst = product.coeff(i);
+    }
+    Ok(())
+}
+
+fn write_parts(parts: &mut [Factor], out: &mut [Factor]) -> Result<usize, Error> {
+    let count = parts.iter().filter(|g| g.len > 1).count();
     check_room("out", out, count)?;
+    parts.sort_unstable_by_key(|g| g.multiplicity);
     out.fill(Factor::EMPTY);
-    let mut slots = out.iter_mut();
-    for (i, g) in parts.iter().enumerate().filter(|(_, g)| g.len() > 1) {
-        if let Some(slot) = slots.next() {
-            slot.multiplicity = u32::try_from(i).map_err(|_| overflow())?;
-            slot.len = g.len();
-            for (dst, src) in slot.coeffs.iter_mut().zip(g.as_slice()) {
-                *dst = *src;
-            }
-        }
+    for (dst, src) in out.iter_mut().zip(parts.iter().filter(|g| g.len > 1)) {
+        *dst = *src;
     }
     Ok(count)
 }
@@ -107,7 +124,7 @@ fn write_parts(parts: &[Buf; MAX_LEN], out: &mut [Factor]) -> Result<usize, Erro
 /// ```
 pub fn squarefree_factorization(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error> {
     let mut f = monic_buf(field, &check_nonzero("f", field, f)?);
-    let mut parts = [Buf::ZERO; MAX_LEN];
+    let mut parts = [Factor::EMPTY; PART_CAPACITY];
     let mut k = 1_usize;
     while f.len() > 1 {
         let derivative = derivative_buf(field, &f);
@@ -119,12 +136,7 @@ pub fn squarefree_factorization(field: Fp, f: &[u32], out: &mut [Factor]) -> Res
             let z = quotient(field, &w, &y)?;
             if z.len() > 1 {
                 let index = i.checked_mul(k).ok_or_else(overflow)?;
-                let part = parts.get_mut(index).ok_or_else(overflow)?;
-                *part = if part.is_zero() {
-                    z
-                } else {
-                    mul_buf(field, part, &z)?
-                };
+                add_part(field, &mut parts, &z, index)?;
             }
             i = i.checked_add(1).ok_or_else(overflow)?;
             w = y;
@@ -138,7 +150,7 @@ pub fn squarefree_factorization(field: Fp, f: &[u32], out: &mut [Factor]) -> Res
             .checked_mul(usize::try_from(field.modulus()).map_err(|_| overflow())?)
             .ok_or_else(overflow)?;
     }
-    write_parts(&parts, out)
+    write_parts(&mut parts, out)
 }
 
 /// Groups a square-free `f` into monic products of irreducibles of equal degree.
@@ -172,7 +184,7 @@ pub fn distinct_degree_factorization(
         return Err(invalid("f", "must be square-free"));
     }
     f = monic_buf(field, &f);
-    let mut parts = [Buf::ZERO; MAX_LEN];
+    let mut parts = [Factor::EMPTY; PART_CAPACITY];
     let x = Buf::from_slice(&[0, 1]);
     let mut h = div_rem_buf(field, &x, &f).map_or(Buf::ZERO, |(_, r)| r);
     let mut d = 0;
@@ -181,13 +193,13 @@ pub fn distinct_degree_factorization(
         h = pow_mod_buf(field, &h, u64::from(field.modulus()), &f)?;
         let g = gcd_buf(field, &sub_buf(field, &h, &x), &f);
         if g.len() > 1 {
-            *parts.get_mut(d).ok_or_else(overflow)? = g;
+            add_part(field, &mut parts, &g, d)?;
             f = quotient(field, &f, &g)?;
             h = div_rem_buf(field, &h, &f).map_or(Buf::ZERO, |(_, r)| r);
         }
     }
     if let Some(degree) = f.degree().filter(|&degree| degree > 0) {
-        *parts.get_mut(degree).ok_or_else(overflow)? = f;
+        add_part(field, &mut parts, &f, degree)?;
     }
-    write_parts(&parts, out)
+    write_parts(&mut parts, out)
 }

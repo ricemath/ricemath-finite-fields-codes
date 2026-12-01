@@ -10,7 +10,7 @@ use ricemath_finite_fields_codes::{
 #[test]
 fn replay_squarefree() {
     let c = common::replay("sqfree::squarefree_factorization", |r| {
-        let mut out = [Factor::EMPTY; 70];
+        let mut out = vec![Factor::EMPTY; 70];
         let count = squarefree_factorization(r.field(), &r.list("f"), &mut out)?;
         Ok(common::factors(&out, count))
     });
@@ -20,7 +20,7 @@ fn replay_squarefree() {
 #[test]
 fn replay_distinct_degree() {
     let c = common::replay("sqfree::distinct_degree_factorization", |r| {
-        let mut out = [Factor::EMPTY; 70];
+        let mut out = vec![Factor::EMPTY; 70];
         let count = distinct_degree_factorization(r.field(), &r.list("f"), &mut out)?;
         Ok(common::factors(&out, count))
     });
@@ -46,7 +46,7 @@ fn verify_squarefree(field: Fp, f: &[u32]) -> Vec<Factor> {
         len: 1,
         coeffs: [1; 65],
     };
-    let mut out = [marker; 70];
+    let mut out = vec![marker; 70];
     let count = squarefree_factorization(field, f, &mut out).unwrap();
     assert!(out[count..].iter().all(|&g| g == Factor::EMPTY));
     let mut rebuilt = vec![*f.last().unwrap()];
@@ -109,7 +109,7 @@ fn seeded_distinct_degree_properties() {
                 len: 1,
                 coeffs: [1; 65],
             };
-            let mut out = [marker; 70];
+            let mut out = vec![marker; 70];
             let count = distinct_degree_factorization(field, &radical, &mut out).unwrap();
             let mut rebuilt = vec![1];
             let mut degrees = 0;
