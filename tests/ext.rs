@@ -50,19 +50,6 @@ fn element(mut n: u32, p: u32, m: usize) -> Vec<u32> {
         })
         .collect()
 }
-// Trial division independently selects irreducible small fixture moduli.
-fn irreducible(field: Fp, modulus: &[u32]) -> bool {
-    for d in 1..=(modulus.len() - 1) / 2 {
-        for n in 0..field.modulus().pow(u32::try_from(d).unwrap()) {
-            let mut divisor = element(n, field.modulus(), d);
-            divisor.push(1);
-            if poly::rem(field, modulus, &divisor, &mut [0; 40]).unwrap() == 0 {
-                return false;
-            }
-        }
-    }
-    true
-}
 #[test]
 fn exhaustive_small_fields_and_laws() {
     let mut fields = 0;
@@ -75,7 +62,18 @@ fn exhaustive_small_fields_and_laws() {
         let Some(q) = p.checked_pow(u32::try_from(f.degree()).unwrap()) else {
             continue;
         };
-        if q >= 2000 || !irreducible(r.field(), &modulus) {
+        if q >= 2000 {
+            continue;
+        }
+        // Trial division independently selects irreducible small fixture moduli.
+        let reducible = (1..=f.degree() / 2).any(|d| {
+            (0..p.pow(u32::try_from(d).unwrap())).any(|n| {
+                let mut divisor = element(n, p, d);
+                divisor.push(1);
+                poly::rem(r.field(), &modulus, &divisor, &mut [0; 40]).unwrap() == 0
+            })
+        });
+        if reducible {
             continue;
         }
         fields += 1;
