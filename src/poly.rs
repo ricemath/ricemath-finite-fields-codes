@@ -118,7 +118,6 @@ impl Buf {
 /// The degree of `a`: the index of its last nonzero coefficient (`None` for the zero
 /// polynomial).
 ///
-///
 /// # Usage
 ///
 /// Use this to find the effective degree before choosing buffer sizes; use [`monic`]
@@ -311,7 +310,6 @@ pub(crate) fn eval_buf(field: Fp, a: &Buf, x: u32) -> u32 {
 
 /// `a + b`.
 ///
-///
 /// # Usage
 ///
 /// Use this to add polynomials; use [`sub`] for a difference. `a` and `b` list
@@ -345,7 +343,6 @@ pub fn add(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 
 /// `a - b`.
 ///
-///
 /// # Usage
 ///
 /// Use this for a polynomial difference; use [`add`] for a sum. `a` and `b` are
@@ -364,7 +361,7 @@ pub fn add(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, poly::sub};
 /// let mut out = [0; 2];
-/// assert_eq!(sub(Fp::new(5).unwrap(), &[1, 2], &[3, 1], &mut out), Ok(2));
+/// assert_eq!(sub(Fp::new(5).unwrap(), &[1, 2], &[3, 1], &mut out).unwrap(), 2);
 /// assert_eq!(out, [3, 1]);
 /// ```
 ///
@@ -378,7 +375,6 @@ pub fn sub(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 }
 
 /// `c a` (`c` is reduced modulo `p`).
-///
 ///
 /// # Usage
 ///
@@ -399,7 +395,7 @@ pub fn sub(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, poly::scale};
 /// let mut out = [0; 2];
-/// assert_eq!(scale(Fp::new(5).unwrap(), &[1, 2], 7, &mut out), Ok(2));
+/// assert_eq!(scale(Fp::new(5).unwrap(), &[1, 2], 7, &mut out).unwrap(), 2);
 /// assert_eq!(out, [2, 4]);
 /// ```
 ///
@@ -412,7 +408,6 @@ pub fn scale(field: Fp, a: &[u32], c: u32, out: &mut [u32]) -> Result<usize, Err
 }
 
 /// `a b` (degree up to `2 MAX_DEGREE`).
-///
 ///
 /// # Usage
 ///
@@ -433,7 +428,7 @@ pub fn scale(field: Fp, a: &[u32], c: u32, out: &mut [u32]) -> Result<usize, Err
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, poly::mul};
 /// let mut out = [0; 3];
-/// assert_eq!(mul(Fp::new(2).unwrap(), &[1, 1], &[1, 1], &mut out), Ok(3));
+/// assert_eq!(mul(Fp::new(2).unwrap(), &[1, 1], &[1, 1], &mut out).unwrap(), 3);
 /// assert_eq!(out, [1, 0, 1]);
 /// ```
 ///
@@ -448,7 +443,6 @@ pub fn mul(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 
 /// The quotient `q` and the remainder `r` of `a / b`: `a = q b + r`, `deg r < deg b`. Returns
 /// `(len q, len r)`.
-///
 ///
 /// # Usage
 ///
@@ -470,7 +464,7 @@ pub fn mul(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, poly::div_rem};
 /// let (mut q, mut r) = ([0; 2], [0; 1]);
-/// assert_eq!(div_rem(Fp::new(5).unwrap(), &[2, 3, 1], &[1, 1], &mut q, &mut r), Ok((2, 0)));
+/// assert_eq!(div_rem(Fp::new(5).unwrap(), &[2, 3, 1], &[1, 1], &mut q, &mut r).unwrap(), (2, 0));
 /// assert_eq!((q, r), ([2, 1], [0]));
 /// ```
 ///
@@ -493,7 +487,6 @@ pub fn div_rem(
 
 /// The remainder of `a / b`.
 ///
-///
 /// # Usage
 ///
 /// Use this to reduce a polynomial modulo `b`; use [`div_rem`] if the quotient is
@@ -513,7 +506,7 @@ pub fn div_rem(
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, poly::rem};
 /// let mut out = [0; 2];
-/// assert_eq!(rem(Fp::new(5).unwrap(), &[1, 0, 1], &[1, 1], &mut out), Ok(1));
+/// assert_eq!(rem(Fp::new(5).unwrap(), &[1, 0, 1], &[1, 1], &mut out).unwrap(), 1);
 /// assert_eq!(out, [2, 0]);
 /// ```
 ///
@@ -529,7 +522,6 @@ pub fn rem(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 }
 
 /// `a` divided by its leading coefficient.
-///
 ///
 /// # Usage
 ///
@@ -549,7 +541,7 @@ pub fn rem(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, poly::monic};
 /// let mut out = [0; 2];
-/// assert_eq!(monic(Fp::new(5).unwrap(), &[4, 2], &mut out), Ok(2));
+/// assert_eq!(monic(Fp::new(5).unwrap(), &[4, 2], &mut out).unwrap(), 2);
 /// assert_eq!(out, [2, 1]);
 /// ```
 ///
@@ -563,7 +555,6 @@ pub fn monic(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error> {
 
 /// The monic greatest common divisor of `a` and `b` (the zero polynomial when both are zero),
 /// by Euclid's algorithm.
-///
 ///
 /// # Usage
 ///
@@ -583,7 +574,7 @@ pub fn monic(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error> {
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, poly::gcd};
 /// let mut out = [0; 3];
-/// assert_eq!(gcd(Fp::new(7).unwrap(), &[2, 4, 1], &[4, 3], &mut out), Ok(2));
+/// assert_eq!(gcd(Fp::new(7).unwrap(), &[2, 4, 1], &[4, 3], &mut out).unwrap(), 2);
 /// assert_eq!(out, [6, 1, 0]);
 /// ```
 ///
@@ -597,7 +588,6 @@ pub fn gcd(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 }
 
 /// The value `a(x)` (`x` is reduced modulo `p`).
-///
 ///
 /// # Usage
 ///
@@ -616,7 +606,7 @@ pub fn gcd(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 ///
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, poly::eval};
-/// assert_eq!(eval(Fp::new(13).unwrap(), &[1, 2, 0, 1], 3), Ok(8));
+/// assert_eq!(eval(Fp::new(13).unwrap(), &[1, 2, 0, 1], 3).unwrap(), 8);
 /// ```
 ///
 /// # See also
@@ -628,7 +618,6 @@ pub fn eval(field: Fp, a: &[u32], x: u32) -> Result<u32, Error> {
 }
 
 /// The formal derivative of `a`.
-///
 ///
 /// # Usage
 ///
@@ -648,7 +637,7 @@ pub fn eval(field: Fp, a: &[u32], x: u32) -> Result<u32, Error> {
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, poly::derivative};
 /// let mut out = [0; 2];
-/// assert_eq!(derivative(Fp::new(5).unwrap(), &[1, 2, 3], &mut out), Ok(2));
+/// assert_eq!(derivative(Fp::new(5).unwrap(), &[1, 2, 3], &mut out).unwrap(), 2);
 /// assert_eq!(out, [2, 1]);
 /// ```
 ///
@@ -662,10 +651,9 @@ pub fn derivative(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error>
 
 /// `a b mod m`.
 ///
-///
 /// # Usage
 ///
-/// Use this for a product in GF(p)[x]/(m); use [`mul`] for the full product.
+/// Use this for a product in `GF(p)[x]/(m)`; use [`mul`] for the full product.
 /// `a`, `b`, and nonzero `m` are lowest degree first, with coefficients below
 /// `field.modulus()` and degree at most [`MAX_DEGREE`]; trailing zeros are allowed.
 /// `out` must hold the trimmed residue; its unused tail is cleared. The modulus
@@ -682,7 +670,7 @@ pub fn derivative(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error>
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, poly::mul_mod};
 /// let mut out = [0; 2];
-/// assert_eq!(mul_mod(Fp::new(2).unwrap(), &[0, 1], &[0, 1], &[1, 1, 1], &mut out), Ok(2));
+/// assert_eq!(mul_mod(Fp::new(2).unwrap(), &[0, 1], &[0, 1], &[1, 1, 1], &mut out).unwrap(), 2);
 /// assert_eq!(out, [1, 1]);
 /// ```
 ///
@@ -704,7 +692,6 @@ pub fn mul_mod(
 
 /// `a^e mod m`, with `a^0 = 1 mod m`.
 ///
-///
 /// # Usage
 ///
 /// Use this for repeated multiplication modulo `m`; use [`mul_mod`] for two factors.
@@ -725,7 +712,7 @@ pub fn mul_mod(
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, poly::pow_mod};
 /// let mut out = [0; 4];
-/// assert_eq!(pow_mod(Fp::new(2).unwrap(), &[0, 1], 7, &[1, 1, 0, 1], &mut out), Ok(1));
+/// assert_eq!(pow_mod(Fp::new(2).unwrap(), &[0, 1], 7, &[1, 1, 0, 1], &mut out).unwrap(), 1);
 /// assert_eq!(out, [1, 0, 0, 0]);
 /// ```
 ///
