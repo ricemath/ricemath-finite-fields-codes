@@ -145,7 +145,7 @@ fn guide_factor_equal_degree_and_errors() -> Result<(), Error> {
 }
 
 #[test]
-fn guide_links_and_task_coverage() -> Result<(), Box<dyn std::error::Error>> {
+fn guide_links_and_task_coverage() -> Result<(), Box<dyn core::error::Error>> {
     // Given README task groups, when following guide links, then every page exists and is indexed.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
@@ -176,7 +176,10 @@ fn guide_links_and_task_coverage() -> Result<(), Box<dyn std::error::Error>> {
                 "broken link in {}: {target}",
                 path.display()
             );
-            if path.ends_with("README.md") && file.starts_with("docs/guide/") {
+            if path.ends_with("README.md")
+                && file.starts_with("docs/guide/")
+                && file != "docs/guide/index.md"
+            {
                 let name = file.strip_prefix("docs/guide/").unwrap_or(file);
                 assert!(
                     index.contains(name),
@@ -189,7 +192,7 @@ fn guide_links_and_task_coverage() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[test]
-fn new_guide_rust_blocks_match_running_tests() -> Result<(), Box<dyn std::error::Error>> {
+fn new_guide_rust_blocks_match_running_tests() -> Result<(), Box<dyn core::error::Error>> {
     // Given new guide examples, when compared with this test file, then each full block is executed here.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let normalize = |s: &str| s.lines().map(str::trim).collect::<String>();

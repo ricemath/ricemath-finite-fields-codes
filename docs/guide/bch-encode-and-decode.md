@@ -7,7 +7,9 @@ Use binary primitive narrow-sense BCH (Bose-Chaudhuri-Hocquenghem) codes to corr
 This block runs as `guide_bch_encode_and_decode` in [the example tests](../../tests/doc_examples.rs).
 
 ```rust
-use ricemath_finite_fields_codes::{Error, bch_decode, bch_dimension, bch_encode, bch_syndromes};
+use ricemath_finite_fields_codes::{
+    Error, bch_decode, bch_dimension, bch_encode, bch_syndromes,
+};
 let (m, prim, t) = (3, 0b1011, 1); // x^3 + x + 1
 let k = bch_dimension(m, prim, t)?;
 let sent = bch_encode(m, prim, t, 5)?;
