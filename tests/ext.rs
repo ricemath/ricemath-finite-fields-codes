@@ -11,13 +11,21 @@ type Unary = fn(&ExtField, &[u32], &mut [u32]) -> Result<(), Error>;
 #[test]
 fn replay_ext() {
     for (name, expected) in [
-        ("new", (8, 5)), ("add", (49, 1)), ("sub", (49, 0)),
-        ("mul", (49, 1)), ("inv", (37, 12)), ("pow", (196, 0)),
-        ("frobenius", (49, 0)), ("trace", (49, 0)), ("norm", (49, 0)),
+        ("new", (8, 5)),
+        ("add", (49, 1)),
+        ("sub", (49, 0)),
+        ("mul", (49, 1)),
+        ("inv", (37, 12)),
+        ("pow", (196, 0)),
+        ("frobenius", (49, 0)),
+        ("trace", (49, 0)),
+        ("norm", (49, 0)),
     ] {
         let c = common::replay(&format!("ext::{name}"), |r| {
             let f = ExtField::new(r.field(), &r.list("modulus"))?;
-            if name == "new" { return Ok(format!("m={}", f.degree())); }
+            if name == "new" {
+                return Ok(format!("m={}", f.degree()));
+            }
             let a = r.list("a");
             let mut out = [7; 40];
             match name {
@@ -38,12 +46,18 @@ fn replay_ext() {
 }
 
 fn element(mut n: u32, p: u32, m: usize) -> Vec<u32> {
-    (0..m).map(|_| { let c = n % p; n /= p; c }).collect()
+    (0..m)
+        .map(|_| {
+            let c = n % p;
+            n /= p;
+            c
+        })
+        .collect()
 }
 
 // Trial division independently selects irreducible small fixture moduli.
 fn irreducible(field: Fp, modulus: &[u32]) -> bool {
-    for d in 1..modulus.len() / 2 {
+    for d in 1..=(modulus.len() - 1) / 2 {
         for n in 0..field.modulus().pow(u32::try_from(d).unwrap()) {
             let mut divisor = element(n, field.modulus(), d);
             divisor.push(1);
@@ -58,11 +72,18 @@ fn irreducible(field: Fp, modulus: &[u32]) -> bool {
 #[test]
 fn exhaustive_small_fields_and_laws() {
     let mut fields = 0;
-    for r in common::rows("ext::new").into_iter().filter(|r| r.error == "-") {
+    for r in common::rows("ext::new")
+        .into_iter()
+        .filter(|r| r.error == "-")
+    {
         let (p, modulus) = (r.u32("p"), r.list("modulus"));
         let f = ExtField::new(r.field(), &modulus).unwrap();
-        let Some(q) = p.checked_pow(u32::try_from(f.degree()).unwrap()) else { continue };
-        if q >= 2000 || !irreducible(r.field(), &modulus) { continue; }
+        let Some(q) = p.checked_pow(u32::try_from(f.degree()).unwrap()) else {
+            continue;
+        };
+        if q >= 2000 || !irreducible(r.field(), &modulus) {
+            continue;
+        }
         fields += 1;
         let m = f.degree();
         for n in 0..q {
@@ -82,12 +103,21 @@ fn exhaustive_small_fields_and_laws() {
                 (vec![0; m], vec![0; m], a.clone(), vec![0; m]);
             f.add(&a, &b, &mut sum).unwrap();
             f.mul(&a, &b, &mut product).unwrap();
-            assert_eq!(f.trace(&sum).unwrap(), r.field().add(f.trace(&a).unwrap(), f.trace(&b).unwrap()));
-            assert_eq!(f.norm(&product).unwrap(), r.field().mul(f.norm(&a).unwrap(), f.norm(&b).unwrap()));
+            assert_eq!(
+                f.trace(&sum).unwrap(),
+                r.field().add(f.trace(&a).unwrap(), f.trace(&b).unwrap())
+            );
+            assert_eq!(
+                f.norm(&product).unwrap(),
+                r.field().mul(f.norm(&a).unwrap(), f.norm(&b).unwrap())
+            );
             f.pow(&a, u64::from(p), &mut sum).unwrap();
             f.frobenius(&a, &mut out).unwrap();
             assert_eq!(sum, out);
-            for _ in 0..m { f.frobenius(&orbit, &mut out).unwrap(); orbit.clone_from(&out); }
+            for _ in 0..m {
+                f.frobenius(&orbit, &mut out).unwrap();
+                orbit.clone_from(&out);
+            }
             assert_eq!(orbit, a);
         }
     }
@@ -100,20 +130,62 @@ fn input_order_and_reducible_moduli() {
     assert_eq!(f.degree(), 2);
     assert_eq!(f.inv(&[1, 1], &mut [7; 3]), Err(Error::NoInverse));
     let binary: [Binary; 3] = [ExtField::add, ExtField::sub, ExtField::mul];
-    let unary: [Unary; 4] = [ExtField::inv, ExtField::frobenius, |f, a, out| f.pow(a, 0, out), |f, a, out| f.pow(a, u64::MAX, out)];
+    let unary: [Unary; 4] = [
+        ExtField::inv,
+        ExtField::frobenius,
+        |f, a, out| f.pow(a, 0, out),
+        |f, a, out| f.pow(a, u64::MAX, out),
+    ];
     for bad in [vec![], vec![0], vec![0; 3], vec![7, 0]] {
         for op in binary {
-            assert!(matches!(op(&f, &bad, &bad, &mut []), Err(Error::InvalidInput { name: "a", .. })));
-            assert!(matches!(op(&f, &[0, 0], &bad, &mut []), Err(Error::InvalidInput { name: "b", .. })));
+            assert!(matches!(
+                op(&f, &bad, &bad, &mut []),
+                Err(Error::InvalidInput { name: "a", .. })
+            ));
+            assert!(matches!(
+                op(&f, &[0, 0], &bad, &mut []),
+                Err(Error::InvalidInput { name: "b", .. })
+            ));
         }
-        for op in unary { assert!(matches!(op(&f, &bad, &mut []), Err(Error::InvalidInput { name: "a", .. }))); }
-        assert!(matches!(f.trace(&bad), Err(Error::InvalidInput { name: "a", .. })));
-        assert!(matches!(f.norm(&bad), Err(Error::InvalidInput { name: "a", .. })));
+        for op in unary {
+            assert!(matches!(
+                op(&f, &bad, &mut []),
+                Err(Error::InvalidInput { name: "a", .. })
+            ));
+        }
+        assert!(matches!(
+            f.trace(&bad),
+            Err(Error::InvalidInput { name: "a", .. })
+        ));
+        assert!(matches!(
+            f.norm(&bad),
+            Err(Error::InvalidInput { name: "a", .. })
+        ));
     }
-    let short = Err(Error::BufferTooSmall { name: "out", needed: 2 });
-    for op in binary { assert_eq!(op(&f, &[0, 0], &[0, 0], &mut []), short); }
-    for op in unary { assert_eq!(op(&f, &[0, 0], &mut []), short); }
-    for modulus in [vec![], vec![0; 40], vec![1], vec![1, 2], vec![1; 34], vec![1, 1, 7]] {
-        assert!(matches!(ExtField::new(Fp::new(7).unwrap(), &modulus), Err(Error::InvalidInput { name: "modulus", .. })));
+    let short = Err(Error::BufferTooSmall {
+        name: "out",
+        needed: 2,
+    });
+    for op in binary {
+        assert_eq!(op(&f, &[0, 0], &[0, 0], &mut []), short);
+    }
+    for op in unary {
+        assert_eq!(op(&f, &[0, 0], &mut []), short);
+    }
+    for modulus in [
+        vec![],
+        vec![0; 40],
+        vec![1],
+        vec![1, 2],
+        vec![1; 34],
+        vec![1, 1, 7],
+    ] {
+        assert!(matches!(
+            ExtField::new(Fp::new(7).unwrap(), &modulus),
+            Err(Error::InvalidInput {
+                name: "modulus",
+                ..
+            })
+        ));
     }
 }
