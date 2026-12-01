@@ -122,15 +122,13 @@ mod tests {
                 continue;
             };
             let name = name.trim_start_matches('"');
-            let row = rows().find(|line| {
-                line.split('`').nth(1) == Some(name)
-            });
+            let row = rows().find(|line| line.split('`').nth(1) == Some(name));
             assert!(row.is_some(), "missing function {name}");
             let mut columns = row.into_iter().flat_map(|line| line.split(" | ")).skip(3);
             for key in ["\"value_rows\": ", "\"error_rows\": "] {
-                let count = data.split_once(key).and_then(|(_, tail)| {
-                    tail.split(|c: char| !c.is_ascii_digit()).next()
-                });
+                let count = data
+                    .split_once(key)
+                    .and_then(|(_, tail)| tail.split(|c: char| !c.is_ascii_digit()).next());
                 assert!(count.is_some(), "missing count for {name}");
                 assert_eq!(columns.next(), count, "fixture count for {name}");
             }
@@ -150,7 +148,10 @@ mod tests {
             "Package inventory: PASS",
             "GATE GREEN",
         ] {
-            assert!(checklist.contains(required), "missing checklist item {required}");
+            assert!(
+                checklist.contains(required),
+                "missing checklist item {required}"
+            );
         }
     }
 }

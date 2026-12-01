@@ -61,4 +61,11 @@ The Rust test `tests::version_is_set` in `src/lib.rs` proves the following crite
 - Given this checklist, when the required owner commands and recorded package result are read,
   then the owner steps and package verification result are present.
 
-Commands and observed results will be recorded below after verification.
+- `nice -n 10 cargo package --list --allow-dirty --offline`: exit 0.
+  Last stdout line: `tools/oracle/gen_fixtures.py`.
+  Package inventory: PASS. All 7 files currently under `tests/fixtures/`, `docs/`,
+  `tests/common/`, and `examples/` are listed, including `tests/fixtures/values.tsv`,
+  `tests/fixtures/MANIFEST`, `docs/validation-report.json`, and this checklist.
+  No fixture or documentation file needed by a test or example is missing.
+- `nice -n 10 tools/gate.sh`: pending. Expected last line: `GATE GREEN`.
+- The focused version test first failed on `0.0.0`, before release metadata was updated.
