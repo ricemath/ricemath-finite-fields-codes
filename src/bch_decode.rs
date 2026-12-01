@@ -1,15 +1,16 @@
 //! The bounded-distance decoder of the binary BCH codes of the module `bch`: Berlekamp-Massey
 //! over GF(2^m) and Chien search.
 //!
-//! Status: planned. Row `BINARY-BCH-DECODE` writes this module and its test file
+//! Status: implemented. Row `BINARY-BCH-DECODE` writes this module and its test file
 //! `tests/bch_decode.rs`, and sets `status: implemented` in `spec/bch_decode.yaml`. It needs
-//! the module `bch` (its row is a dependency). Nothing else is in this file yet.
+//! the module `bch` (its row is a dependency).
 //!
 //! Function to write (keep the signature exactly; the spec file holds the routes):
 //!
 //! ```text
 //! pub fn bch_decode(m: u32, prim: u32, t: u32, word: u64) -> Result<BinaryDecoded, Error>
 //! ```
+
 //!
 //! Result: the codeword within Hamming distance `t` of `word` (unique when it exists), its
 //! message (bits `n - k..n` of the codeword, shifted down: `codeword >> (n - k)`) and the
@@ -26,3 +27,111 @@
 //!     number is not L. Flip those bits.
 //! Check: the syndromes of the result are all zero (else fail).
 //! ```
+
+use crate::bch::{bch_syndromes, check_code, gf_mul};
+use crate::error::{Error, invalid};
+use crate::types::BinaryDecoded;
+
+// For nonzero a, a^(n-1) is its inverse in the group of order n.
+fn inverse(a: u32, n: u32, prim: u32, m: u32) -> u32 {
+    (1..n).fold(1, |power, _| gf_mul(power, a, prim, m))
+}
+
+fn locator(syndromes: &[u32], n: u32, prim: u32, m: u32) -> Result<([u32; 65], usize), Error> {
+    let mut lambda = [0; 65];
+    let mut previous = [0; 65];
+    if let (Some(a), Some(b)) = (lambda.first_mut(), previous.first_mut()) {
+        *a = 1;
+        *b = 1;
+    }
+    let (mut length, mut shift, mut last) = (0, 1, 1);
+    for (i, &s) in syndromes.iter().enumerate() {
+        let mut discrepancy = s;
+        for (j, &c) in lambda.iter().enumerate().take(length + 1).skip(1) {
+            let earlier = syndromes.get(i - j).copied().unwrap_or(0);
+            discrepancy ^= gf_mul(c, earlier, prim, m);
+        }
+        if discrepancy == 0 {
+            shift += 1;
+            continue;
+        }
+        let old = lambda;
+        let scale = gf_mul(discrepancy, inverse(last, n, prim, m), prim, m);
+        for (c, &b) in lambda.iter_mut().skip(shift).zip(previous.iter()) {
+            *c ^= gf_mul(scale, b, prim, m);
+        }
+        if 2 * length <= i {
+            length = i + 1 - length;
+            previous = old;
+            last = discrepancy;
+            shift = 1;
+        } else {
+            shift += 1;
+        }
+    }
+    if length > syndromes.len() / 2 || lambda.iter().rposition(|&c| c != 0) != Some(length) {
+        return Err(Error::DecodingFailure);
+    }
+    Ok((lambda, length))
+}
+
+/// Returns the BCH codeword within distance `t`, its systematic message and the
+/// number of corrected bits. Bit `i` is the coefficient of `x^i`.
+/// Requires `m` in `2..=6`, primitive `prim` of degree `m`, positive `t` with
+/// generator degree below `n = 2^m - 1`, and `word < 2^n`.
+///
+/// # Errors
+/// Returns `InvalidInput` for the first invalid argument in signature order,
+/// `DecodingFailure` if no codeword is within distance `t`, or `Overflow` if a
+/// size cannot be represented.
+///
+/// # Example
+/// ```
+/// use ricemath_finite_fields_codes::bch_decode::bch_decode;
+/// let decoded = bch_decode(4, 19, 2, 1)?;
+/// assert_eq!((decoded.codeword, decoded.message, decoded.errors), (0, 0, 1));
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
+/// ```
+pub fn bch_decode(m: u32, prim: u32, t: u32, word: u64) -> Result<BinaryDecoded, Error> {
+    let (n, generator) = check_code(m, prim, t)?;
+    if word >= 1_u64 << n {
+        return Err(invalid("word", "must be below 2^n"));
+    }
+    let count = usize::try_from(2 * t).map_err(|_| Error::Overflow { reason: "2t" })?;
+    let mut syndromes = [0; 64];
+    bch_syndromes(m, prim, t, word, &mut syndromes)?;
+    let mut codeword = word;
+    let mut errors = 0;
+    if syndromes.iter().any(|&s| s != 0) {
+        let sequence = syndromes
+            .get(..count)
+            .ok_or(Error::Overflow { reason: "2t" })?;
+        let (lambda, length) = locator(sequence, n, prim, m)?;
+        let step = inverse(2, n, prim, m);
+        let mut point = 1;
+        for i in 0..n {
+            let value = lambda
+                .iter()
+                .take(length + 1)
+                .rev()
+                .fold(0, |v, &c| gf_mul(v, point, prim, m) ^ c);
+            if value == 0 {
+                codeword ^= 1_u64 << i;
+                errors += 1;
+            }
+            point = gf_mul(point, step, prim, m);
+        }
+        if usize::try_from(errors).ok() != Some(length) {
+            return Err(Error::DecodingFailure);
+        }
+        bch_syndromes(m, prim, t, codeword, &mut syndromes)?;
+        if syndromes.iter().any(|&s| s != 0) {
+            return Err(Error::DecodingFailure);
+        }
+    }
+    Ok(BinaryDecoded {
+        codeword,
+        message: codeword >> generator.ilog2(),
+        errors,
+    })
+}
