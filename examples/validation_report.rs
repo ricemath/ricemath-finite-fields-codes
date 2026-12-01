@@ -1,0 +1,308 @@
+//! Deterministic exact fixture validation, grouped by function and oracle routes.
+#[expect(
+    dead_code,
+    clippy::panic,
+    clippy::indexing_slicing,
+    reason = "shared test helper reused by the validation report example"
+)]
+#[path = "../tests/common/mod.rs"]
+mod common;
+
+use common::{Row, decoded, factors, list, out_list, value};
+use ricemath_finite_fields_codes::{self as ff, Error, ExtField, Factor, Fp, poly};
+use std::collections::BTreeMap;
+use std::io::{self, Write};
+use std::process::ExitCode;
+
+fn prefix<T>(out: &[T], len: usize) -> Result<&[T], Error> {
+    out.get(..len).ok_or(Error::BufferTooSmall {
+        name: "report",
+        needed: len,
+    })
+}
+
+fn field(r: &Row, name: &str) -> Result<String, Error> {
+    if name == "new" {
+        return Fp::new(r.u32("p")).map(|f| format!("p={}", f.modulus()));
+    }
+    if name == "is_prime" {
+        return Ok(value(ff::is_prime(r.u32("n"))));
+    }
+    let f = r.field();
+    Ok(match name {
+        "add" => value(f.add(r.u32("a"), r.u32("b"))),
+        "sub" => value(f.sub(r.u32("a"), r.u32("b"))),
+        "mul" => value(f.mul(r.u32("a"), r.u32("b"))),
+        "div" => value(f.div(r.u32("a"), r.u32("b"))?),
+        "neg" => value(f.neg(r.u32("a"))),
+        "inv" => value(f.inv(r.u32("a"))?),
+        "order" => value(f.order(r.u32("a"))?),
+        "pow" => value(f.pow(r.u32("a"), r.u64("e"))),
+        "primitive_root" => value(f.primitive_root()),
+        _ => return Err(unknown()),
+    })
+}
+
+fn extension(r: &Row, name: &str) -> Result<String, Error> {
+    let f = ExtField::new(r.field(), &r.list("modulus"))?;
+    if name == "new" {
+        return Ok(format!("m={}", f.degree()));
+    }
+    let a = r.list("a");
+    let mut out = [7; 40];
+    match name {
+        "trace" => return f.trace(&a).map(value),
+        "norm" => return f.norm(&a).map(value),
+        "add" => f.add(&a, &r.list("b"), &mut out)?,
+        "sub" => f.sub(&a, &r.list("b"), &mut out)?,
+        "mul" => f.mul(&a, &r.list("b"), &mut out)?,
+        "inv" => f.inv(&a, &mut out)?,
+        "pow" => f.pow(&a, r.u64("e"), &mut out)?,
+        "frobenius" => f.frobenius(&a, &mut out)?,
+        _ => return Err(unknown()),
+    }
+    Ok(out_list(prefix(&out, f.degree())?))
+}
+
+fn polynomial(r: &Row, name: &str) -> Result<String, Error> {
+    let a = r.list("a");
+    if name == "degree" {
+        return Ok(poly::degree(&a).map_or_else(|| value("none"), value));
+    }
+    let f = r.field();
+    let mut out = [7; 2 * ff::MAX_LEN + 3];
+    let len = match name {
+        "add" => poly::add(f, &a, &r.list("b"), &mut out)?,
+        "sub" => poly::sub(f, &a, &r.list("b"), &mut out)?,
+        "mul" => poly::mul(f, &a, &r.list("b"), &mut out)?,
+        "gcd" => poly::gcd(f, &a, &r.list("b"), &mut out)?,
+        "rem" => poly::rem(f, &a, &r.list("b"), &mut out)?,
+        "div_rem" => {
+            let mut rem = [7; 2 * ff::MAX_LEN + 3];
+            let (nq, nr) = poly::div_rem(f, &a, &r.list("b"), &mut out, &mut rem)?;
+            return Ok(format!(
+                "q={};r={}",
+                list(prefix(&out, nq)?),
+                list(prefix(&rem, nr)?)
+            ));
+        }
+        "scale" => poly::scale(f, &a, r.u32("c"), &mut out)?,
+        "monic" => poly::monic(f, &a, &mut out)?,
+        "eval" => return poly::eval(f, &a, r.u32("x")).map(value),
+        "derivative" => poly::derivative(f, &a, &mut out)?,
+        "mul_mod" => poly::mul_mod(f, &a, &r.list("b"), &r.list("m"), &mut out)?,
+        "pow_mod" => poly::pow_mod(f, &a, r.u64("e"), &r.list("m"), &mut out)?,
+        _ => return Err(unknown()),
+    };
+    Ok(out_list(prefix(&out, len)?))
+}
+
+fn factoring(r: &Row, name: &str) -> Result<String, Error> {
+    let f = r.field();
+    let a = r.list("f");
+    let mut fs = vec![Factor::EMPTY; 70];
+    let count = match name {
+        "is_irreducible" => return ff::is_irreducible(f, &a).map(value),
+        "is_primitive" => return ff::is_primitive(f, &a).map(value),
+        "order_of_x" => return ff::order_of_x(f, &a).map(value),
+        "squarefree_factorization" => ff::squarefree_factorization(f, &a, &mut fs)?,
+        "distinct_degree_factorization" => ff::distinct_degree_factorization(f, &a, &mut fs)?,
+        "equal_degree_factorization" => {
+            ff::equal_degree_factorization(f, &a, r.usize("d"), &mut fs)?
+        }
+        "factor" => ff::factor(f, &a, &mut fs)?,
+        _ => return Err(unknown()),
+    };
+    Ok(factors(&fs, count))
+}
+
+fn binary_code(r: &Row, name: &str) -> Result<String, Error> {
+    let p = r.u32("r");
+    match name {
+        "hamming_encode" => ff::hamming_encode(p, r.u64("message")).map(value),
+        "extended_hamming_encode" => ff::extended_hamming_encode(p, r.u64("message")).map(value),
+        "hamming_syndrome" => ff::hamming_syndrome(p, r.u64("word")).map(value),
+        "hamming_decode" => ff::hamming_decode(p, r.u64("word")).map(|d| decoded(&d)),
+        "extended_hamming_decode" => {
+            ff::extended_hamming_decode(p, r.u64("word")).map(|d| decoded(&d))
+        }
+        "rm_dimension" => ff::rm_dimension(p, r.u32("m")).map(value),
+        "rm_encode" => ff::rm_encode(p, r.u32("m"), r.u64("message")).map(value),
+        "rm_decode" => ff::rm_decode(p, r.u32("m"), r.u64("word")).map(|d| decoded(&d)),
+        "rm_generator" => {
+            let mut out = [0; 64];
+            let len = ff::rm_generator(p, r.u32("m"), &mut out)?;
+            Ok(format!("rows={}", list(prefix(&out, len)?)))
+        }
+        _ => Err(unknown()),
+    }
+}
+
+fn bch(r: &Row, name: &str) -> Result<String, Error> {
+    let (m, prim, t) = (r.u32("m"), r.u32("prim"), r.u32("t"));
+    match name {
+        "bch_generator" => ff::bch_generator(m, prim, t).map(value),
+        "bch_dimension" => ff::bch_dimension(m, prim, t).map(value),
+        "bch_encode" => ff::bch_encode(m, prim, t, r.u64("message")).map(value),
+        "bch_decode" => ff::bch_decode(m, prim, t, r.u64("word")).map(|d| decoded(&d)),
+        "bch_syndromes" => {
+            let mut out = [0; 126];
+            ff::bch_syndromes(m, prim, t, r.u64("word"), &mut out)?;
+            Ok(out_list(prefix(&out, r.usize("t") * 2)?))
+        }
+        _ => Err(unknown()),
+    }
+}
+
+fn reed_solomon(r: &Row, name: &str) -> Result<String, Error> {
+    let (f, n, k, alpha) = (r.field(), r.usize("n"), r.usize("k"), r.u32("alpha"));
+    let mut out = [7; 70];
+    let len = match name {
+        "rs_generator" => ff::rs_generator(f, n, k, alpha, &mut out)?,
+        "rs_encode" => {
+            ff::rs_encode(f, n, k, alpha, &r.list("message"), &mut out)?;
+            n
+        }
+        "rs_syndromes" => {
+            ff::rs_syndromes(f, n, k, alpha, &r.list("word"), &mut out)?;
+            n - k
+        }
+        "rs_decode" => {
+            let errors = ff::rs_decode(f, n, k, alpha, &r.list("word"), &mut out)?;
+            return Ok(format!("{};errors={errors}", out_list(prefix(&out, n)?)));
+        }
+        _ => return Err(unknown()),
+    };
+    Ok(out_list(prefix(&out, len)?))
+}
+
+fn enumerator(r: &Row, name: &str) -> Result<String, Error> {
+    let mut out = [99; 70];
+    match name {
+        "weight_distribution" => ff::weight_distribution(
+            r.field(),
+            r.usize("n"),
+            r.usize("k"),
+            &r.list("generator"),
+            &mut out,
+        )?,
+        "macwilliams" => ff::macwilliams(
+            r.u32("q"),
+            r.usize("n"),
+            r.u32("k"),
+            &r.list64("a"),
+            &mut out,
+        )?,
+        "krawtchouk" => {
+            return ff::krawtchouk(r.u32("q"), r.u32("n"), r.u32("j"), r.u32("x")).map(value);
+        }
+        _ => return Err(unknown()),
+    }
+    Ok(out_list(prefix(&out, r.usize("n") + 1)?))
+}
+
+fn bounds(r: &Row, name: &str) -> Result<String, Error> {
+    let n = r.u32("n");
+    match name {
+        "sphere_volume" => ff::sphere_volume(r.u32("q"), n, r.u32("r")).map(value),
+        "singleton_bound" => ff::singleton_bound(r.u32("q"), n, r.u32("d")).map(value),
+        "hamming_bound" => ff::hamming_bound(r.u32("q"), n, r.u32("d")).map(value),
+        "gilbert_varshamov_bound" => {
+            ff::gilbert_varshamov_bound(r.u32("q"), n, r.u32("d")).map(value)
+        }
+        "plotkin_bound" => ff::plotkin_bound(n, r.u32("d")).map(value),
+        _ => Err(unknown()),
+    }
+}
+
+fn unknown() -> Error {
+    Error::InvalidInput {
+        name: "function",
+        reason: "unknown report function",
+    }
+}
+
+fn evaluate(r: &Row) -> Result<String, Error> {
+    let (module, name) = r.function.split_once("::").ok_or_else(unknown)?;
+    match (module, name) {
+        ("field", _) => field(r, name),
+        ("ext", _) => extension(r, name),
+        ("poly", _) => polynomial(r, name),
+        ("irreducible", "first_irreducible" | "first_primitive") => {
+            let mut out = [7; 70];
+            let search = if name == "first_irreducible" {
+                ff::first_irreducible
+            } else {
+                ff::first_primitive
+            };
+            let len = search(r.field(), r.usize("m"), &mut out)?;
+            Ok(out_list(prefix(&out, len)?))
+        }
+        ("irreducible" | "sqfree" | "factor", _) => factoring(r, name),
+        ("hamming" | "reed_muller", _) => binary_code(r, name),
+        ("bch" | "bch_decode", _) => bch(r, name),
+        ("reed_solomon" | "rs_decode", _) => reed_solomon(r, name),
+        ("weights", _) => enumerator(r, name),
+        ("bounds", "griesmer_length") => {
+            ff::griesmer_length(r.u32("q"), r.u32("k"), r.u64("d")).map(value)
+        }
+        ("bounds", _) => bounds(r, name),
+        _ => Err(unknown()),
+    }
+}
+
+#[derive(Default)]
+struct Counts {
+    values: usize,
+    errors: usize,
+    failed: usize,
+    routes: BTreeMap<String, usize>,
+}
+
+fn main() -> Result<ExitCode, Box<dyn core::error::Error>> {
+    let mut report: BTreeMap<String, Counts> = BTreeMap::new();
+    let mut failures = Vec::new();
+    for r in common::all_rows() {
+        let c = report.entry(r.function.clone()).or_default();
+        if r.error == "-" {
+            c.values += 1;
+        } else {
+            c.errors += 1;
+        }
+        *c.routes.entry(r.routes.clone()).or_default() += 1;
+        let got = match evaluate(&r) {
+            Ok(text) => ("-".to_owned(), text),
+            Err(e) => (common::error_text(&e), "-".to_owned()),
+        };
+        if got != (r.error.clone(), r.out.clone()) {
+            c.failed += 1;
+            failures.push(format!(
+                "{} [{}] args {:?}: want ({}, {}), got ({}, {})",
+                r.function, r.case, r.args, r.error, r.out, got.0, got.1
+            ));
+        }
+    }
+    let mut stdout = io::stdout().lock();
+    write!(stdout, "{{")?;
+    for (i, (name, c)) in report.iter().enumerate() {
+        let routes = ["O", "O,S", "O,S,X", "O,X"]
+            .map(|route| format!("\"{route}\": {}", c.routes.get(route).copied().unwrap_or(0)))
+            .join(", ");
+        let comma = if i + 1 == report.len() { "" } else { "," };
+        write!(
+            stdout,
+            "\"{name}\": {{\"error_rows\": {}, \"failed_rows\": {}, \"routes\": {{{routes}}}, \"value_rows\": {}}}{comma}",
+            c.errors, c.failed, c.values
+        )?;
+    }
+    writeln!(stdout, "}}")?;
+    let mut stderr = io::stderr().lock();
+    for failure in &failures {
+        writeln!(stderr, "{failure}")?;
+    }
+    Ok(if failures.is_empty() && report.len() == 69 {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    })
+}
