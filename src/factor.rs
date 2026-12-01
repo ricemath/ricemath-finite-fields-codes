@@ -169,12 +169,18 @@ fn write(parts: &mut [Factor], out: &mut [Factor]) -> Result<usize, Error> {
 /// `f` must be nonzero, nonconstant, of degree at most `MAX_DEGREE`, with coefficients below `p`.
 /// `d` must divide its degree, and every irreducible factor must have degree `d`.
 ///
+/// # Usage
+///
+/// Supply a checked prime field, polynomial coefficients in ascending degree order,
+/// and an output slice with room for every factor. The return value is the number
+/// of populated entries; read their coefficients with [`Factor::poly`].
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid `f` or `d`, [`Error::BufferTooSmall`]
 /// for short `out`, or [`Error::Overflow`] if internal capacity is exceeded.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_finite_fields_codes::{Factor, Fp, factor::equal_degree_factorization};
@@ -184,6 +190,11 @@ fn write(parts: &mut [Factor], out: &mut [Factor]) -> Result<usize, Error> {
 /// assert_eq!(out[1].poly(), &[1, 1]);
 /// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`factor`] handles mixed degrees and repeated factors;
+/// [`crate::sqfree::distinct_degree_factorization`] groups factors by degree.
 pub fn equal_degree_factorization(
     field: Fp,
     f: &[u32],
@@ -213,12 +224,18 @@ pub fn equal_degree_factorization(
 /// Their powered product times the leading coefficient rebuilds `f`; constants have no factors.
 /// Coefficients must be below `p` and degree at most `MAX_DEGREE`. Unused output is empty.
 ///
+/// # Usage
+///
+/// Supply a checked prime field, polynomial coefficients in ascending degree order,
+/// and an output slice with room for every factor. The return value is the number
+/// of populated entries; read their coefficients with [`Factor::poly`].
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid `f`, [`Error::BufferTooSmall`] for
 /// short `out`, or [`Error::Overflow`] if internal capacity is exceeded.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_finite_fields_codes::{Factor, Fp, factor::factor};
@@ -228,6 +245,11 @@ pub fn equal_degree_factorization(
 /// assert_eq!(out[0].multiplicity, 2);
 /// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`equal_degree_factorization`] splits factors of a known degree;
+/// [`crate::sqfree::squarefree_factorization`] separates multiplicities.
 pub fn factor(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error> {
     let f = check_nonzero("f", field, f)?;
     let mut squarefree = [Factor::EMPTY; PART_CAPACITY];
