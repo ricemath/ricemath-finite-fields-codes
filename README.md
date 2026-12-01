@@ -151,7 +151,7 @@ Every fallible function returns `Result<_, Error>`. `Error` is `#[non_exhaustive
 | `BufferTooSmall { name, needed }` | An output slice is too short. |
 | `NoInverse` | `Fp::inv`, `Fp::div` or `ExtField::inv` of an element without an inverse. |
 | `NoValue { reason }` | `plotkin_bound` outside its condition. |
-| `Overflow { reason }` | An exact value does not fit its integer type (bounds, Krawtchouk, MacWilliams, `order_of_x`, `first_primitive`). |
+| `Overflow { reason }` | An exact value does not fit its integer type (bounds, Krawtchouk, MacWilliams, `order_of_x`, `is_primitive`, `first_primitive`). |
 | `DecodingFailure` | `rs_decode`, `bch_decode`, `rm_decode` or `extended_hamming_decode` found no codeword it can accept. |
 
 ```rust
@@ -169,10 +169,10 @@ The crate uses no `f32` and no `f64`: every value is an exact integer and there 
 ## Accuracy and validation
 
 [docs/validation-report.json](docs/validation-report.json) covers 69 functions with 3755 fixture
-rows: 3359 value rows and 396 error rows. A test compares each result by equality.
-Value rows by route: O,S 1757; O,S,X 497; O,X 1105. O is the definition or textbook method in Python
-integers. S is a second method, such as a brute-force search or linear algebra. X is sympy 1.14.0.
-Some error rows have route O only. The fixtures show agreement on these cases, not a proof for all
+rows (3359 value rows, 396 error rows) and records 0 failed rows. A test compares by equality.
+Rows by route, error rows included: O 227; O,S 1865; O,S,X 546; O,X 1117. O is the definition or
+textbook method in Python integers. S is a second method, such as brute-force search or linear
+algebra. X is sympy 1.14.0. These fixtures show agreement on these cases, not a proof for all
 inputs. Speed is not measured.
 
 ## Citations and licence
