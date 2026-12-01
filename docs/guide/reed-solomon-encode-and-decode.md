@@ -4,8 +4,6 @@ Use Reed-Solomon codes over the prime field GF(p) to encode symbol messages and 
 
 ## Correct damaged symbols over GF(7)
 
-This block runs as `guide_reed_solomon_encode_and_decode` in [the example tests](../../tests/doc_examples.rs).
-
 ```rust
 use ricemath_finite_fields_codes::{Error, Fp, rs_decode, rs_encode, rs_syndromes};
 let field = Fp::new(7)?;

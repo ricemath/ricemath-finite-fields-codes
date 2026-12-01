@@ -4,8 +4,6 @@ Use Hamming, extended Hamming (SECDED), or Reed-Muller codes to encode binary me
 
 ## Correct one bit and detect two errors
 
-This block runs as `guide_hamming_and_reed_muller_correct_errors` in [the example tests](../../tests/doc_examples.rs).
-
 ```rust
 use ricemath_finite_fields_codes::{
     Error, extended_hamming_decode, extended_hamming_encode, hamming_decode, hamming_encode,

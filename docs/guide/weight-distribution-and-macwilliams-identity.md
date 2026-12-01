@@ -4,8 +4,6 @@ Use `weight_distribution` to count linear-code messages by Hamming weight, and t
 
 ## Find the dual weight distribution
 
-This block runs as `guide_weight_distribution_and_macwilliams_identity` in [the example tests](../../tests/doc_examples.rs).
-
 ```rust
 use ricemath_finite_fields_codes::{Error, Fp, krawtchouk, macwilliams, weight_distribution};
 let (mut weights, mut dual, mut recovered) = ([0; 4], [0; 4], [0; 4]);
