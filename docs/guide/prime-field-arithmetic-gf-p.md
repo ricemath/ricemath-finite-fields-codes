@@ -50,8 +50,7 @@ This block runs as `guide_prime_field_prime_test_and_errors`. The method is a st
 
 - `Fp::new` returns `InvalidInput` when `p` is not prime. Call `is_prime(p)` first if you need to branch.
 - `inv` and `div` return `NoInverse` for zero. Match on it and treat it as division by zero.
-- `order(0)` returns `InvalidInput`. Zero has no multiplicative order.
-- `add`, `sub`, `neg`, `mul`, `pow` and `primitive_root` cannot fail.
+- `order(0)` returns `InvalidInput`. The other operations cannot fail.
 
 ## Accuracy
 
@@ -61,8 +60,6 @@ There is no tolerance: every function is exact. `docs/validation-report.json` li
 
 - Elements are `u32`, not `i32`. Do not pass a negative number cast to `u32`; use `neg` or `sub`.
 - An element above `p` is reduced mod `p`, so `add(9, 5)` in GF(7) is 0, not an error.
-- `Fp` needs a prime `p`. A composite such as 15 is rejected, not treated as a ring.
-- `order` runs in terms of the factors of `p - 1`; the result is a `u64`.
 
 ## Related
 

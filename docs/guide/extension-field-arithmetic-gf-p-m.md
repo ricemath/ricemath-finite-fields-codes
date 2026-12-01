@@ -25,24 +25,7 @@ fn main() -> Result<(), Error> {
 
 ## Compute the Frobenius map, trace and norm
 
-This block runs as `guide_extension_field_trace_norm_errors`.
-
-```rust
-use ricemath_finite_fields_codes::{Error, ExtField, Fp};
-
-fn main() -> Result<(), Error> {
-    let gf8 = ExtField::new(Fp::new(2)?, &[1, 1, 0, 1])?;
-    let (mut frob, mut again) = ([0; 3], [0; 3]);
-    gf8.frobenius(&[0, 1, 0], &mut frob)?; // x -> x^p
-    gf8.pow(&[0, 1, 0], 2, &mut again)?;
-    assert_eq!(frob, again);
-    println!("trace of x = {}", gf8.trace(&[0, 1, 0])?);
-    println!("norm of 1 = {}", gf8.norm(&[1, 0, 0])?);
-    let mut out = [0; 3];
-    assert_eq!(gf8.inv(&[0, 0, 0], &mut out), Err(Error::NoInverse));
-    Ok(())
-}
-```
+Call `gf8.frobenius(&a, &mut out)` for x -> x^p, `gf8.trace(&a)?` and `gf8.norm(&a)?`. Trace and norm return an element of GF(p) as a `u32`. The first block shows the call pattern.
 
 ## Inputs
 

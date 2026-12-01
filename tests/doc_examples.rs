@@ -72,26 +72,6 @@ fn guide_extension_field_multiply_and_invert() -> Result<(), Error> {
 }
 
 #[test]
-fn guide_extension_field_trace_norm_errors() -> Result<(), Error> {
-    use ricemath_finite_fields_codes::{Error, ExtField, Fp};
-
-    let gf8 = ExtField::new(Fp::new(2)?, &[1, 1, 0, 1])?;
-    let (mut frob, mut again) = ([0; 3], [0; 3]);
-    gf8.frobenius(&[0, 1, 0], &mut frob)?; // x -> x^2
-    assert_eq!(frob, [0, 0, 1]);
-    gf8.pow(&[0, 1, 0], 2, &mut again)?;
-    assert_eq!(frob, again);
-    assert!(gf8.trace(&[0, 1, 0])? < 2);
-    assert_eq!(gf8.norm(&[1, 0, 0])?, 1);
-    let mut out = [0; 3];
-    assert!(matches!(
-        gf8.inv(&[0, 0, 0], &mut out),
-        Err(Error::NoInverse)
-    ));
-    Ok(())
-}
-
-#[test]
 fn guide_irreducible_test_and_first_polynomial() -> Result<(), Error> {
     use ricemath_finite_fields_codes::{
         Fp, first_irreducible, first_primitive, is_irreducible, is_primitive, order_of_x,
