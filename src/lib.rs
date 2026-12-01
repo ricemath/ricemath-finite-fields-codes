@@ -8,10 +8,9 @@
 //! codewords in a `u64`); results go to caller slices or are returned by value. A function
 //! returns its value or an [`Error`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`field`] and [`poly`] are written. Each other function module holds the
-//! description of the functions that a row writes; functions are called by their module path,
-//! for example `ricemath_finite_fields_codes::poly::gcd`.
+//! Field types, factoring functions and coding functions are available at the crate root.
+//! Polynomial arithmetic stays under [`poly`], for example
+//! `ricemath_finite_fields_codes::poly::gcd`.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing and has no
 //! dependency.
@@ -23,6 +22,31 @@
 //! assert_eq!(f.primitive_root(), 2);
 //! // x^3 + 2x + 1 at x = 3: 27 + 6 + 1 = 34 = 8 mod 13.
 //! assert_eq!(poly::eval(f, &[1, 2, 0, 1], 3), Ok(8));
+//! ```
+//! Root paths cover every function module (polynomial arithmetic stays under `poly`).
+//!
+//! ```
+//! use ricemath_finite_fields_codes as ff;
+//! let f = ff::Fp::new(2)?;
+//! let _extension = ff::ExtField::new(f, &[1, 1, 1])?;
+//! assert!(ff::MAX_EXT_DEGREE >= 2);
+//! assert!(ff::is_prime(2));
+//! assert_eq!(ff::poly::eval(f, &[1, 1], 1)?, 0);
+//! assert!(ff::is_irreducible(f, &[1, 1, 1])?);
+//! let mut factors = [ff::Factor::EMPTY; ff::MAX_LEN];
+//! ff::squarefree_factorization(f, &[1, 1, 1], &mut factors)?;
+//! ff::factor(f, &[1, 1, 1], &mut factors)?;
+//! assert_eq!(ff::hamming_encode(3, 0)?, 0);
+//! assert_eq!(ff::rm_dimension(1, 3)?, 4);
+//! assert_eq!(ff::krawtchouk(2, 3, 0, 0)?, 1);
+//! assert_eq!(ff::sphere_volume(2, 3, 0)?, 1);
+//! let mut out = [0; ff::MAX_LEN];
+//! let prime = ff::Fp::new(7)?;
+//! ff::rs_generator(prime, 6, 2, 3, &mut out)?;
+//! assert_eq!(ff::rs_decode(prime, 6, 2, 3, &[0; 6], &mut out)?, 0);
+//! assert_eq!(ff::bch_encode(3, 11, 1, 0)?, 0);
+//! assert_eq!(ff::bch_decode(3, 11, 1, 0)?.codeword, 0);
+//! # Ok::<(), ff::Error>(())
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
@@ -50,9 +74,27 @@ pub use error::Error;
 pub use field::Fp;
 pub use types::{BinaryDecoded, Factor, MAX_DEGREE, MAX_LEN};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use bch::{bch_dimension, bch_encode, bch_generator, bch_syndromes};
+pub use bch_decode::bch_decode;
+pub use bounds::{
+    gilbert_varshamov_bound, griesmer_length, hamming_bound, plotkin_bound, singleton_bound,
+    sphere_volume,
+};
+pub use ext::{ExtField, MAX_EXT_DEGREE};
+pub use factor::{equal_degree_factorization, factor};
 pub use field::is_prime;
+pub use hamming::{
+    extended_hamming_decode, extended_hamming_encode, hamming_decode, hamming_encode,
+    hamming_syndrome,
+};
+pub use irreducible::{
+    first_irreducible, first_primitive, is_irreducible, is_primitive, order_of_x,
+};
+pub use reed_muller::{rm_decode, rm_dimension, rm_encode, rm_generator};
+pub use reed_solomon::{rs_encode, rs_generator, rs_syndromes};
+pub use rs_decode::rs_decode;
+pub use sqfree::{distinct_degree_factorization, squarefree_factorization};
+pub use weights::{krawtchouk, macwilliams, weight_distribution};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
