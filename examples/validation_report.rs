@@ -289,7 +289,7 @@ fn main() -> Result<ExitCode, Box<dyn core::error::Error>> {
             .map(|route| format!("\"{route}\": {}", c.routes.get(route).copied().unwrap_or(0)))
             .join(", ");
         let comma = if i + 1 == report.len() { "" } else { "," };
-        writeln!(
+        write!(
             stdout,
             "\"{name}\": {{\"error_rows\": {}, \"failed_rows\": {}, \"routes\": {{{routes}}}, \"value_rows\": {}}}{comma}",
             c.errors, c.failed, c.values
