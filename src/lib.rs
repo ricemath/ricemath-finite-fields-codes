@@ -113,7 +113,13 @@ mod tests {
         // Given the report, when reading the table, then all counts match.
         let readme = include_str!("../README.md");
         let report = include_str!("../docs/validation-report.json");
-        let rows = || readme.lines().filter(|line| line.starts_with("| `"));
+        let rows = || {
+            readme
+                .lines()
+                .skip_while(|line| !line.starts_with("| Function | What it gives |"))
+                .take_while(|line| line.starts_with('|'))
+                .filter(|line| line.starts_with("| `"))
+        };
         assert_eq!(rows().count(), 69);
         let mut functions = 0;
         for entry in report.trim().trim_start_matches('{').split("},\"") {

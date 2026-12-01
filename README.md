@@ -132,7 +132,6 @@ Total: 69 fixture functions, 3359 value rows and 396 error rows; no failed rows.
 `Fp::modulus`, `Fp::reduce`, and `ExtField::degree` are accessors without fixture rows;
 properties cover them in the module tests. Caller buffers must have the required output capacity.
 
-
 ## Function index
 
 All values are exact integers. They have no physical unit. The unit words below say what is counted:
