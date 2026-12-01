@@ -2,11 +2,10 @@
 //! `sum_{i<=r} C(m, i)`, minimum distance `2^(m-r)`, with words in a `u64`, and Reed's
 //! majority-logic decoder.
 //!
-//! Status: planned. Row `REED-MULLER-CODES` writes this module and its test file
-//! `tests/reed_muller.rs`, and sets `status: implemented` in `spec/reed_muller.yaml`. Nothing
-//! else is in this file yet.
+//! Status: implemented. Row `REED-MULLER-CODES` wrote this module and its test file
+//! `tests/reed_muller.rs`.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the routes):
+//! Functions (the spec file holds the routes):
 //!
 //! ```text
 //! pub fn rm_dimension(r: u32, m: u32) -> Result<u32, Error>
@@ -35,3 +34,187 @@
 //! Inputs, checked first: `m` in `1..=6` (else `InvalidInput` `"m"`), then `r` in `0..=m`
 //! (`"r"`); `rows` at least `k` entries (`BufferTooSmall` `"rows"`); `message` below `2^k`
 //! (`"message"`; no check for `k = 64`); `word` below `2^(2^m)` (`"word"`; no check for `m = 6`).
+
+use crate::error::{Error, check_room, invalid};
+use crate::types::BinaryDecoded;
+
+/// Checks `m` in `1..=6`, then `r` in `0..=m`.
+fn check_rm(r: u32, m: u32) -> Result<(), Error> {
+    if !(1..=6).contains(&m) {
+        return Err(invalid("m", "must be in 1..=6"));
+    }
+    if r > m {
+        return Err(invalid("r", "must be at most m"));
+    }
+    Ok(())
+}
+
+/// The monomial masks of `RM(r, m)` in the module order; returns the count.
+fn monomials(r: u32, m: u32, masks: &mut [u8; 64]) -> usize {
+    let mut n = 0usize;
+    for s in 0..=r {
+        for rev in (0..(1u32 << m)).rev() {
+            if rev.count_ones() != s {
+                continue;
+            }
+            let mask = rev.reverse_bits() >> (32 - m);
+            if let (Some(slot), Ok(v)) = (masks.get_mut(n), u8::try_from(mask)) {
+                *slot = v;
+                n += 1;
+            }
+        }
+    }
+    n
+}
+
+/// The row of the monomial `mask`: bit `j` is set when `j` contains `mask`.
+fn row_of(mask: u32, m: u32) -> u64 {
+    let mut row = 0u64;
+    for j in 0..(1u32 << m) {
+        if j & mask == mask {
+            row |= 1u64 << j;
+        }
+    }
+    row
+}
+
+/// Dimension `k = sum_{i<=r} C(m, i)` of `RM(r, m)`.
+///
+/// # Errors
+///
+/// `InvalidInput` `"m"` when `m` is not in `1..=6`, then `"r"` when `r > m`.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(ricemath_finite_fields_codes::reed_muller::rm_dimension(1, 4), Ok(5));
+/// ```
+pub fn rm_dimension(r: u32, m: u32) -> Result<u32, Error> {
+    check_rm(r, m)?;
+    let mut masks = [0u8; 64];
+    let k = monomials(r, m, &mut masks);
+    u32::try_from(k).map_err(|_| Error::Overflow { reason: "k" })
+}
+
+/// Writes the `k` generator rows of `RM(r, m)` to `rows[..k]` (zeros after); returns `k`.
+///
+/// # Errors
+///
+/// `InvalidInput` `"m"`, `"r"` (in that order); `BufferTooSmall` `"rows"` when `rows` has
+/// fewer than `k` entries.
+///
+/// # Example
+///
+/// ```
+/// let mut rows = [0u64; 4];
+/// let k = ricemath_finite_fields_codes::reed_muller::rm_generator(1, 2, &mut rows);
+/// assert_eq!(k, Ok(3));
+/// assert_eq!(rows, [15, 10, 12, 0]);
+/// ```
+pub fn rm_generator(r: u32, m: u32, rows: &mut [u64]) -> Result<usize, Error> {
+    check_rm(r, m)?;
+    let mut masks = [0u8; 64];
+    let k = monomials(r, m, &mut masks);
+    check_room("rows", rows, k)?;
+    for (i, slot) in rows.iter_mut().enumerate() {
+        *slot = match masks.get(i) {
+            Some(&mask) if i < k => row_of(u32::from(mask), m),
+            _ => 0,
+        };
+    }
+    Ok(k)
+}
+
+/// Encodes `message` (bit `t` multiplies row `t`) into a codeword of `RM(r, m)`.
+///
+/// # Errors
+///
+/// `InvalidInput` `"m"`, `"r"`, then `"message"` when `message >= 2^k` (no check for `k = 64`).
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(ricemath_finite_fields_codes::reed_muller::rm_encode(1, 2, 0b011), Ok(5));
+/// ```
+pub fn rm_encode(r: u32, m: u32, message: u64) -> Result<u64, Error> {
+    check_rm(r, m)?;
+    let mut masks = [0u8; 64];
+    let k = monomials(r, m, &mut masks);
+    if k < 64 && message >> k != 0 {
+        return Err(invalid("message", "must be below 2^k"));
+    }
+    let mut word = 0u64;
+    for (t, mask) in masks.iter().take(k).enumerate() {
+        if (message >> t) & 1 == 1 {
+            word ^= row_of(u32::from(*mask), m);
+        }
+    }
+    Ok(word)
+}
+
+/// Reed's majority-logic decoder of `RM(r, m)`; corrects up to `2^(m-r-1) - 1` errors.
+///
+/// # Errors
+///
+/// `InvalidInput` `"m"`, `"r"`, then `"word"` when `word >= 2^(2^m)` (no check for `m = 6`);
+/// `DecodingFailure` on a tied vote.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_finite_fields_codes::reed_muller::rm_decode;
+/// assert_eq!(rm_decode(1, 3, 0b1111_1110).map(|d| d.codeword), Ok(0b1111_1111));
+/// ```
+pub fn rm_decode(r: u32, m: u32, word: u64) -> Result<BinaryDecoded, Error> {
+    check_rm(r, m)?;
+    if m < 6 && word >> (1u32 << m) != 0 {
+        return Err(invalid("word", "must be below 2^(2^m)"));
+    }
+    let mut masks = [0u8; 64];
+    let k = monomials(r, m, &mut masks);
+    let mut w = word;
+    let mut message = 0u64;
+    let mut end = k;
+    for s in (0..=r).rev() {
+        let mut start = end;
+        while start > 0 && masks.get(start - 1).is_some_and(|x| x.count_ones() == s) {
+            start -= 1;
+        }
+        let mut adjust = 0u64;
+        for t in start..end {
+            let mask = u32::from(masks.get(t).copied().unwrap_or(0));
+            let total = 1u32 << (m - s);
+            let mut ones = 0u32;
+            for base in 0..(1u32 << m) {
+                if base & mask != 0 {
+                    continue;
+                }
+                let mut vote = 0u64;
+                let mut sub = mask;
+                loop {
+                    vote ^= (w >> (base | sub)) & 1;
+                    if sub == 0 {
+                        break;
+                    }
+                    sub = (sub - 1) & mask;
+                }
+                ones += u32::try_from(vote).unwrap_or(0);
+            }
+            if ones * 2 == total {
+                return Err(Error::DecodingFailure);
+            }
+            if ones * 2 > total {
+                message |= 1u64 << t;
+                adjust ^= row_of(mask, m);
+            }
+        }
+        w ^= adjust;
+        end = start;
+    }
+    let codeword = rm_encode(r, m, message)?;
+    Ok(BinaryDecoded {
+        codeword,
+        message,
+        errors: (codeword ^ word).count_ones(),
+    })
+}
