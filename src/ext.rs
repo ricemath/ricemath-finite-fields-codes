@@ -54,18 +54,15 @@ use crate::error::{Error, check_room, invalid};
 use crate::field::Fp;
 use crate::poly::{Buf, add_buf, div_rem_buf, mul_mod_buf, pow_mod_buf, sub_buf};
 /// Largest supported extension degree; moduli have degree 1 through this bound.
-///
 /// # Example
 /// ```
 /// assert_eq!(ricemath_finite_fields_codes::ext::MAX_EXT_DEGREE, 32);
 /// ```
 pub const MAX_EXT_DEGREE: usize = 32;
 /// Quotient algebra with a monic modulus; elements have exactly `degree()` coefficients below p.
-///
 /// # Example
 /// ```
-/// use ricemath_finite_fields_codes::{ext::ExtField, Fp};
-/// assert_eq!(ExtField::new(Fp::new(2).unwrap(), &[1, 1, 1]).unwrap().degree(), 2);
+/// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; assert_eq!(ExtField::new(Fp::new(2).unwrap(), &[1, 1, 1]).unwrap().degree(), 2);
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ExtField {
@@ -74,13 +71,12 @@ pub struct ExtField {
     modulus: [u32; MAX_EXT_DEGREE + 1],
 }
 impl ExtField {
-    /// Constructs GF(p)[x]/(modulus), allowing trailing zeros and reducible moduli.
+    /// Constructs `GF(p)[x]/(modulus)`, allowing trailing zeros and reducible moduli.
     /// # Errors
     /// `InvalidInput` modulus unless coefficients are below p and the trimmed modulus is monic of degree 1..=32.
     /// # Example
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp};
-    /// assert_eq!(ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap().degree(), 2);
+    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; assert_eq!(ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap().degree(), 2);
     /// ```
     pub fn new(field: Fp, modulus: &[u32]) -> Result<Self, Error> {
         if modulus.iter().any(|&c| c >= field.modulus()) {
@@ -104,8 +100,7 @@ impl ExtField {
     /// Degree of the monic modulus, between 1 and 32; takes no element inputs.
     /// # Example
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp};
-    /// assert_eq!(ExtField::new(Fp::new(2).unwrap(), &[0, 1]).unwrap().degree(), 1);
+    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; assert_eq!(ExtField::new(Fp::new(2).unwrap(), &[0, 1]).unwrap().degree(), 1);
     /// ```
     #[must_use]
     pub const fn degree(&self) -> usize {
@@ -214,15 +209,19 @@ impl ExtField {
     }
     fn matrix(&self, a: &Buf) -> Result<[[u32; MAX_EXT_DEGREE]; MAX_EXT_DEGREE], Error> {
         let mut rows = [[0; MAX_EXT_DEGREE]; MAX_EXT_DEGREE];
+        let mut column = *a;
         for j in 0..self.m {
-            let mut basis = Buf::ZERO;
-            basis.set(j, 1);
-            let column = mul_mod_buf(self.field, a, &basis, &self.modulus())?;
             for (i, row) in rows.iter_mut().take(self.m).enumerate() {
                 if let Some(slot) = row.get_mut(j) {
                     *slot = column.coeff(i);
                 }
             }
+            column = mul_mod_buf(
+                self.field,
+                &column,
+                &Buf::from_slice(&[0, 1]),
+                &self.modulus(),
+            )?;
         }
         Ok(rows)
     }
