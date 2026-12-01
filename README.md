@@ -13,6 +13,8 @@ for validation results and owner decisions. Nothing is published; `publish = fal
 
 ## What you can compute
 
+[Guide index and “Which function do I need?”](docs/guide/index.md).
+
 - [Prime field GF(p) arithmetic](docs/guide/prime-field-arithmetic-gf-p.md): inverse, power, multiplicative order, primitive root, prime test (`p < 2^32`).
 - [Extension field GF(p^m) arithmetic](docs/guide/extension-field-arithmetic-gf-p-m.md): product, inverse, Frobenius, trace, norm (degree 1 to 32).
 - [Irreducible and primitive polynomials](docs/guide/irreducible-and-primitive-polynomials.md): Rabin's test, order of `x`, first polynomial of a degree.
