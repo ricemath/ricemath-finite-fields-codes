@@ -11,7 +11,14 @@ fn replay_decode() {
     let c = common::replay("rs_decode::rs_decode", |r| {
         let n = r.usize("n");
         let mut out = [u32::MAX; 70];
-        let errors = rs_decode(r.field(), n, r.usize("k"), r.u32("alpha"), &r.list("word"), &mut out)?;
+        let errors = rs_decode(
+            r.field(),
+            n,
+            r.usize("k"),
+            r.u32("alpha"),
+            &r.list("word"),
+            &mut out,
+        )?;
         assert!(out[n..].iter().all(|&x| x == 0));
         Ok(format!("{};errors={errors}", common::out_list(&out[..n])))
     });
@@ -66,7 +73,9 @@ fn codewords_decode_unchanged() {
 }
 
 fn seeded(state: &mut u64, modulus: u32) -> u32 {
-    *state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+    *state = state
+        .wrapping_mul(6_364_136_223_846_793_005)
+        .wrapping_add(1);
     u32::try_from((*state >> 32) % u64::from(modulus)).unwrap()
 }
 
@@ -81,7 +90,8 @@ fn seeded_radius_and_beyond() {
             let mut word = code.clone();
             let mut positions: Vec<usize> = (0..16).collect();
             for i in 0..weight {
-                let j = i + usize::try_from(seeded(&mut state, u32::try_from(16 - i).unwrap())).unwrap();
+                let j = i + usize::try_from(seeded(&mut state, u32::try_from(16 - i).unwrap()))
+                    .unwrap();
                 positions.swap(i, j);
                 let pos = positions[i];
                 word[pos] = f.add(word[pos], 1 + seeded(&mut state, 16));
@@ -90,7 +100,10 @@ fn seeded_radius_and_beyond() {
             match rs_decode(f, 16, 8, 3, &word, &mut out) {
                 Ok(errors) => {
                     assert!(errors <= 4);
-                    assert_eq!(errors, word.iter().zip(&out).filter(|(a, b)| a != b).count());
+                    assert_eq!(
+                        errors,
+                        word.iter().zip(&out).filter(|(a, b)| a != b).count()
+                    );
                     let rebuilt = encoded(f, 16, 8, 3, &out[8..16]);
                     assert_eq!(&out[..16], rebuilt);
                     assert_eq!(&out[16..], &[0, 0]);
@@ -111,12 +124,13 @@ fn seeded_radius_and_beyond() {
 #[test]
 fn input_checks_in_order() {
     let f = Fp::new(7).unwrap();
-    let name = |n, k, alpha, word: &[u32], out: &mut [u32]| {
-        match rs_decode(f, n, k, alpha, word, out).unwrap_err() {
+    let name =
+        |n, k, alpha, word: &[u32], out: &mut [u32]| match rs_decode(f, n, k, alpha, word, out)
+            .unwrap_err()
+        {
             Error::InvalidInput { name, .. } | Error::BufferTooSmall { name, .. } => name,
             e => panic!("unexpected error: {e}"),
-        }
-    };
+        };
     for n in [0, 1, 65, usize::MAX] {
         assert_eq!(name(n, 0, 0, &[], &mut []), "n");
     }
@@ -129,8 +143,13 @@ fn input_checks_in_order() {
     for word in [&[0; 5][..], &[0; 7], &[0, 0, 0, 0, 0, 7]] {
         assert_eq!(name(6, 2, 3, word, &mut []), "word");
     }
-    assert_eq!(rs_decode(f, 6, 2, 3, &[0; 6], &mut [0; 5]),
-        Err(Error::BufferTooSmall { name: "out", needed: 6 }));
+    assert_eq!(
+        rs_decode(f, 6, 2, 3, &[0; 6], &mut [0; 5]),
+        Err(Error::BufferTooSmall {
+            name: "out",
+            needed: 6
+        })
+    );
     let code = encoded(f, 6, 2, 3, &[1, 2]);
     let mut out = [0; 6];
     assert_eq!(rs_decode(f, 6, 2, 10, &code, &mut out), Ok(0));
