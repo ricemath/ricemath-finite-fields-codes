@@ -11,7 +11,7 @@ use ricemath_finite_fields_codes::{
 #[test]
 fn replay_equal_degree() {
     let c = common::replay("factor::equal_degree_factorization", |r| {
-        let mut out = [Factor::EMPTY; 70];
+        let mut out = vec![Factor::EMPTY; 70];
         let count = equal_degree_factorization(r.field(), &r.list("f"), r.usize("d"), &mut out)?;
         Ok(common::factors(&out, count))
     });
@@ -21,7 +21,7 @@ fn replay_equal_degree() {
 #[test]
 fn replay_factor() {
     let c = common::replay("factor::factor", |r| {
-        let mut out = [Factor::EMPTY; 70];
+        let mut out = vec![Factor::EMPTY; 70];
         let count = factor(r.field(), &r.list("f"), &mut out)?;
         Ok(common::factors(&out, count))
     });
@@ -58,10 +58,13 @@ fn trial_irreducible(field: Fp, f: &[u32]) {
 }
 
 fn verify(field: Fp, f: &[u32], trial: bool) -> Vec<Factor> {
-    let mut out = [Factor {
-        multiplicity: 99,
-        ..Factor::EMPTY
-    }; 70];
+    let mut out = vec![
+        Factor {
+            multiplicity: 99,
+            ..Factor::EMPTY
+        };
+        70
+    ];
     let count = factor(field, f, &mut out).unwrap();
     assert!(out[count..].iter().all(|&g| g == Factor::EMPTY));
     let mut rebuilt = vec![*f.last().unwrap()];
@@ -125,7 +128,7 @@ fn multiplication_order_and_equal_degree() {
         .rev()
         .fold(vec![1], |f, g| multiply(field, &f, g));
     assert_eq!(verify(field, &a, true), verify(field, &b, true));
-    let mut out = [Factor::EMPTY; 70];
+    let mut out = vec![Factor::EMPTY; 70];
     let count = equal_degree_factorization(field, &a, 1, &mut out).unwrap();
     assert_eq!(&out[..count], verify(field, &a, true));
     assert!(out[count..].iter().all(|&g| g == Factor::EMPTY));

@@ -121,12 +121,12 @@ fn split(
     parts: &mut [Factor],
     multiplicity: u32,
 ) -> Result<(), Error> {
-    let mut stack = [Buf::ZERO; MAX_DEGREE];
+    let mut stack = core::array::from_fn::<_, MAX_DEGREE, _>(|_| Factor::EMPTY);
     let mut count = 1;
-    *stack.first_mut().ok_or_else(overflow)? = *h;
+    *stack.first_mut().ok_or_else(overflow)? = entry(h, 1);
     while count > 0 {
         count -= 1;
-        let u = *stack.get(count).ok_or_else(overflow)?;
+        let u = Buf::from_slice(stack.get(count).ok_or_else(overflow)?.poly());
         if u.len() - 1 == d {
             *parts.iter_mut().find(|g| g.len == 0).ok_or_else(overflow)? = entry(&u, multiplicity);
             continue;
@@ -134,11 +134,11 @@ fn split(
         let g = trial(field, &u, d, state)?;
         if g.len() > 1 && g.len() < u.len() {
             let (q, _) = div_rem_buf(field, &u, &g).ok_or_else(overflow)?;
-            *stack.get_mut(count).ok_or_else(overflow)? = g;
+            *stack.get_mut(count).ok_or_else(overflow)? = entry(&g, 1);
             count += 1;
-            *stack.get_mut(count).ok_or_else(overflow)? = q;
+            *stack.get_mut(count).ok_or_else(overflow)? = entry(&q, 1);
         } else {
-            *stack.get_mut(count).ok_or_else(overflow)? = u;
+            *stack.get_mut(count).ok_or_else(overflow)? = entry(&u, 1);
         }
         count += 1;
     }
@@ -194,13 +194,13 @@ pub fn equal_degree_factorization(
     if d == 0 || d > degree || degree % d != 0 {
         return Err(invalid("d", "must divide the degree of f"));
     }
-    let mut groups = [Factor::EMPTY; MAX_DEGREE];
+    let mut groups = [Factor::EMPTY; 11];
     let count = distinct_degree_factorization(field, f.as_slice(), &mut groups)?;
     if count != 1 || groups.first().map(|g| g.multiplicity) != u32::try_from(d).ok() {
         return Err(invalid("f", "all irreducible factors must have degree d"));
     }
     check_room("out", out, degree / d)?;
-    let mut parts = [Factor::EMPTY; MAX_DEGREE];
+    let mut parts = core::array::from_fn::<_, MAX_DEGREE, _>(|_| Factor::EMPTY);
     split(field, &monic_buf(field, &f), d, &mut 0, &mut parts, 1)?;
     write(&mut parts, out)
 }
@@ -226,12 +226,12 @@ pub fn equal_degree_factorization(
 /// ```
 pub fn factor(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error> {
     let f = check_nonzero("f", field, f)?;
-    let mut squarefree = [Factor::EMPTY; MAX_DEGREE];
+    let mut squarefree = [Factor::EMPTY; 11];
     let count = squarefree_factorization(field, f.as_slice(), &mut squarefree)?;
-    let mut parts = [Factor::EMPTY; MAX_DEGREE];
+    let mut parts = core::array::from_fn::<_, MAX_DEGREE, _>(|_| Factor::EMPTY);
     let mut state = 0;
     for g in squarefree.iter().take(count) {
-        let mut groups = [Factor::EMPTY; MAX_DEGREE];
+        let mut groups = [Factor::EMPTY; 11];
         let count = distinct_degree_factorization(field, g.poly(), &mut groups)?;
         for h in groups.iter().take(count) {
             let d = usize::try_from(h.multiplicity).map_err(|_| overflow())?;
