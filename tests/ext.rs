@@ -162,5 +162,5 @@ fn input_order_and_reducible_moduli() {
     }
 }
 fn invalid<T>(result: Result<T, Error>, name: &str) {
-    assert!(matches!(result, Err(Error::InvalidInput { name: n, .. }) if n == name));
+    assert!(matches!(result.err(), Some(Error::InvalidInput { name: n, .. }) if n == name));
 }

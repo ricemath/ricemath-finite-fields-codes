@@ -128,8 +128,7 @@ impl ExtField {
     /// `InvalidInput` a then b; `BufferTooSmall` out, checked before arithmetic.
     /// # Example
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp};
-    /// let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
+    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
     /// let mut o = [0; 2]; f.add(&[6, 1], &[2, 3], &mut o).unwrap(); assert_eq!(o, [1, 4]);
     /// ```
     pub fn add(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
@@ -142,8 +141,7 @@ impl ExtField {
     /// `InvalidInput` a then b; `BufferTooSmall` out, checked before arithmetic.
     /// # Example
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp};
-    /// let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
+    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
     /// let mut o = [0; 2]; f.sub(&[1, 0], &[2, 3], &mut o).unwrap(); assert_eq!(o, [6, 4]);
     /// ```
     pub fn sub(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
@@ -156,8 +154,7 @@ impl ExtField {
     /// `InvalidInput` a then b; `BufferTooSmall` out, checked before arithmetic.
     /// # Example
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp};
-    /// let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
+    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
     /// let mut o = [0; 2]; f.mul(&[0, 1], &[0, 1], &mut o).unwrap(); assert_eq!(o, [6, 0]);
     /// ```
     pub fn mul(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
@@ -170,8 +167,7 @@ impl ExtField {
     /// `InvalidInput` a, then `BufferTooSmall` out; `NoInverse` for zero or a zero divisor.
     /// # Example
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp};
-    /// let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
+    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
     /// let mut o = [0; 2]; f.inv(&[0, 1], &mut o).unwrap(); assert_eq!(o, [0, 6]);
     /// ```
     pub fn inv(&self, a: &[u32], out: &mut [u32]) -> Result<(), Error> {
@@ -197,8 +193,7 @@ impl ExtField {
     /// `InvalidInput` a, then `BufferTooSmall` out, checked before arithmetic.
     /// # Example
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp};
-    /// let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
+    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
     /// let mut o = [0; 2]; f.pow(&[0, 1], 4, &mut o).unwrap(); assert_eq!(o, [1, 0]);
     /// ```
     pub fn pow(&self, a: &[u32], e: u64, out: &mut [u32]) -> Result<(), Error> {
@@ -211,8 +206,7 @@ impl ExtField {
     /// `InvalidInput` a, then `BufferTooSmall` out, checked before arithmetic.
     /// # Example
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp};
-    /// let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
+    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
     /// let mut o = [0; 2]; f.frobenius(&[0, 1], &mut o).unwrap(); assert_eq!(o, [0, 6]);
     /// ```
     pub fn frobenius(&self, a: &[u32], out: &mut [u32]) -> Result<(), Error> {
@@ -237,28 +231,23 @@ impl ExtField {
     /// `InvalidInput` a when its length or coefficients are invalid.
     /// # Example
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp};
-    /// let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
+    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
     /// assert_eq!(f.trace(&[3, 1]), Ok(6));
     /// ```
     pub fn trace(&self, a: &[u32]) -> Result<u32, Error> {
         let a = self.check("a", a)?;
-        Ok(self
-            .matrix(&a)?
-            .iter()
-            .take(self.m)
-            .enumerate()
-            .fold(0, |sum, (i, row)| {
-                self.field.add(sum, row.get(i).copied().unwrap_or(0))
-            }))
+        let mut sum = 0;
+        for (i, row) in self.matrix(&a)?.iter().take(self.m).enumerate() {
+            sum = self.field.add(sum, row.get(i).copied().unwrap_or(0));
+        }
+        Ok(sum)
     }
     /// Determinant of multiplication by a, also for reducible moduli; a has m coefficients below p.
     /// # Errors
     /// `InvalidInput` a when its length or coefficients are invalid.
     /// # Example
     /// ```
-    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp};
-    /// let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
+    /// use ricemath_finite_fields_codes::{ext::ExtField, Fp}; let f = ExtField::new(Fp::new(7).unwrap(), &[1, 0, 1]).unwrap();
     /// assert_eq!(f.norm(&[0, 1]), Ok(1));
     /// ```
     pub fn norm(&self, a: &[u32]) -> Result<u32, Error> {
@@ -266,13 +255,8 @@ impl ExtField {
         let mut rows = self.matrix(&a)?;
         let mut det = 1;
         for k in 0..self.m {
-            let Some(pivot) = rows
-                .iter()
-                .take(self.m)
-                .enumerate()
-                .skip(k)
-                .find_map(|(i, row)| (row.get(k).copied().unwrap_or(0) != 0).then_some(i))
-            else {
+            let pivot = (k..self.m).find(|&i| rows.get(i).and_then(|r| r.get(k)) != Some(&0));
+            let Some(pivot) = pivot else {
                 return Ok(0);
             };
             if pivot != k {
