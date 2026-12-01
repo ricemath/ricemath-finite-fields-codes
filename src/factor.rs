@@ -57,6 +57,10 @@ use crate::poly::{
 use crate::sqfree::{distinct_degree_factorization, squarefree_factorization};
 use crate::{Error, Factor, Fp, MAX_DEGREE};
 
+// Distinct positive multiplicities or degrees need at least 1 + ... + r degrees.
+// Eleven labels already require degree 66, beyond MAX_DEGREE = 64.
+const PART_CAPACITY: usize = 11;
+
 fn overflow() -> Error {
     Error::Overflow {
         reason: "factorization capacity exceeded",
@@ -194,7 +198,7 @@ pub fn equal_degree_factorization(
     if d == 0 || d > degree || degree % d != 0 {
         return Err(invalid("d", "must divide the degree of f"));
     }
-    let mut groups = [Factor::EMPTY; 11];
+    let mut groups = [Factor::EMPTY; PART_CAPACITY];
     let count = distinct_degree_factorization(field, f.as_slice(), &mut groups)?;
     if count != 1 || groups.first().map(|g| g.multiplicity) != u32::try_from(d).ok() {
         return Err(invalid("f", "all irreducible factors must have degree d"));
@@ -226,12 +230,12 @@ pub fn equal_degree_factorization(
 /// ```
 pub fn factor(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error> {
     let f = check_nonzero("f", field, f)?;
-    let mut squarefree = [Factor::EMPTY; 11];
+    let mut squarefree = [Factor::EMPTY; PART_CAPACITY];
     let count = squarefree_factorization(field, f.as_slice(), &mut squarefree)?;
     let mut parts = core::array::from_fn::<_, MAX_DEGREE, _>(|_| Factor::EMPTY);
     let mut state = 0;
     for g in squarefree.iter().take(count) {
-        let mut groups = [Factor::EMPTY; 11];
+        let mut groups = [Factor::EMPTY; PART_CAPACITY];
         let count = distinct_degree_factorization(field, g.poly(), &mut groups)?;
         for h in groups.iter().take(count) {
             let d = usize::try_from(h.multiplicity).map_err(|_| overflow())?;

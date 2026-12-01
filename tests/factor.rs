@@ -11,7 +11,7 @@ use ricemath_finite_fields_codes::{
 #[test]
 fn replay_equal_degree() {
     let c = common::replay("factor::equal_degree_factorization", |r| {
-        let mut out = vec![Factor::EMPTY; 70];
+        let mut out = [Factor::EMPTY; 70];
         let count = equal_degree_factorization(r.field(), &r.list("f"), r.usize("d"), &mut out)?;
         Ok(common::factors(&out, count))
     });
@@ -21,7 +21,7 @@ fn replay_equal_degree() {
 #[test]
 fn replay_factor() {
     let c = common::replay("factor::factor", |r| {
-        let mut out = vec![Factor::EMPTY; 70];
+        let mut out = [Factor::EMPTY; 70];
         let count = factor(r.field(), &r.list("f"), &mut out)?;
         Ok(common::factors(&out, count))
     });
@@ -141,6 +141,32 @@ fn structured_degree_64() {
     f[1] = 1;
     f[64] = 1;
     verify(Fp::new(2).unwrap(), &f, true);
+}
+
+#[test]
+fn odd_characteristic_without_forming_prime_power() {
+    let p = 2_147_483_647;
+    let field = Fp::new(p).unwrap();
+    assert!(u64::from(p).checked_pow(3).is_none());
+    // A cubic is irreducible exactly when it has no root. For p = 1 mod 3,
+    // x^3 - a has no root when a is a noncube in the multiplicative group.
+    let pieces: Vec<_> = (2..p)
+        .filter(|&a| field.pow(a, u64::from((p - 1) / 3)) != 1)
+        .take(2)
+        .map(|a| [field.neg(a), 0, 0, 1])
+        .collect();
+    let f = multiply(field, &pieces[0], &pieces[1]);
+    let mut out = [Factor::EMPTY; 70];
+    let count = equal_degree_factorization(field, &f, 3, &mut out).unwrap();
+    assert_eq!(count, 2);
+    assert!(
+        pieces
+            .iter()
+            .all(|g| out[..count].iter().any(|h| h.poly() == g))
+    );
+    assert!(out[..count].iter().all(|g| g.multiplicity == 1));
+    assert_eq!(&out[..count], verify(field, &f, false));
+    assert!(out[count..].iter().all(|&g| g == Factor::EMPTY));
 }
 
 #[test]
