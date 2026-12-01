@@ -1,13 +1,10 @@
 //! Exact fixture replay, quotient-algebra laws, and ordered input checks.
 #[cfg(test)]
 mod common;
-
 use ricemath_finite_fields_codes::ext::ExtField;
 use ricemath_finite_fields_codes::{Error, Fp, poly};
-
 type Binary = fn(&ExtField, &[u32], &[u32], &mut [u32]) -> Result<(), Error>;
 type Unary = fn(&ExtField, &[u32], &mut [u32]) -> Result<(), Error>;
-
 #[test]
 fn replay_ext() {
     for (name, expected) in [
@@ -44,7 +41,6 @@ fn replay_ext() {
         assert_eq!((c.rows, c.error_rows), expected, "{name}");
     }
 }
-
 fn element(mut n: u32, p: u32, m: usize) -> Vec<u32> {
     (0..m)
         .map(|_| {
@@ -54,7 +50,6 @@ fn element(mut n: u32, p: u32, m: usize) -> Vec<u32> {
         })
         .collect()
 }
-
 // Trial division independently selects irreducible small fixture moduli.
 fn irreducible(field: Fp, modulus: &[u32]) -> bool {
     for d in 1..=(modulus.len() - 1) / 2 {
@@ -68,7 +63,6 @@ fn irreducible(field: Fp, modulus: &[u32]) -> bool {
     }
     true
 }
-
 #[test]
 fn exhaustive_small_fields_and_laws() {
     let mut fields = 0;
@@ -123,7 +117,6 @@ fn exhaustive_small_fields_and_laws() {
     }
     assert!(fields >= 3);
 }
-
 #[test]
 fn input_order_and_reducible_moduli() {
     let f = ExtField::new(Fp::new(7).unwrap(), &[6, 0, 1, 0, 0]).unwrap();
@@ -138,29 +131,14 @@ fn input_order_and_reducible_moduli() {
     ];
     for bad in [vec![], vec![0], vec![0; 3], vec![7, 0]] {
         for op in binary {
-            assert!(matches!(
-                op(&f, &bad, &bad, &mut []),
-                Err(Error::InvalidInput { name: "a", .. })
-            ));
-            assert!(matches!(
-                op(&f, &[0, 0], &bad, &mut []),
-                Err(Error::InvalidInput { name: "b", .. })
-            ));
+            invalid(op(&f, &bad, &bad, &mut []), "a");
+            invalid(op(&f, &[0, 0], &bad, &mut []), "b");
         }
         for op in unary {
-            assert!(matches!(
-                op(&f, &bad, &mut []),
-                Err(Error::InvalidInput { name: "a", .. })
-            ));
+            invalid(op(&f, &bad, &mut []), "a");
         }
-        assert!(matches!(
-            f.trace(&bad),
-            Err(Error::InvalidInput { name: "a", .. })
-        ));
-        assert!(matches!(
-            f.norm(&bad),
-            Err(Error::InvalidInput { name: "a", .. })
-        ));
+        invalid(f.trace(&bad), "a");
+        invalid(f.norm(&bad), "a");
     }
     let short = Err(Error::BufferTooSmall {
         name: "out",
@@ -180,12 +158,9 @@ fn input_order_and_reducible_moduli() {
         vec![1; 34],
         vec![1, 1, 7],
     ] {
-        assert!(matches!(
-            ExtField::new(Fp::new(7).unwrap(), &modulus),
-            Err(Error::InvalidInput {
-                name: "modulus",
-                ..
-            })
-        ));
+        invalid(ExtField::new(Fp::new(7).unwrap(), &modulus), "modulus");
     }
+}
+fn invalid<T>(result: Result<T, Error>, name: &str) {
+    assert!(matches!(result, Err(Error::InvalidInput { name: n, .. }) if n == name));
 }
