@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: reed_solomon
 module: reed_solomon
-status: planned
+status: implemented
 row: REED-SOLOMON-ENCODE-AND-SYNDROMES
 functions: [rs_generator, rs_encode, rs_syndromes]
 no_rows: []
