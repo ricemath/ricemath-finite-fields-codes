@@ -50,6 +50,7 @@ class Mismatch(Exception):
 
 
 ROWS: list[list[str]] = []
+DENSE_PASS = [False]                                # [True] in the extra passes of --density K > 1
 rng = random.Random(20261201)
 
 
@@ -123,6 +124,8 @@ def add(function: str, case: str, args: dict, o, s=None, x=None, out=None) -> No
             raise Mismatch(msg)
         routes.append(name)
     if ro[0] == "ok" and len(routes) < 2:
+        if DENSE_PASS[0]:
+            return                                  # a dense row without a second route is dropped
         msg = f"{function} {case}: a value row needs two routes"
         raise Mismatch(msg)
     if ro[0] == "err":
@@ -887,8 +890,11 @@ def unbits(a: list[int]) -> int:
 # ------------------------------------------------------------------ output
 
 
-def header(date: str) -> list[str]:
-    """Return the header lines of values.tsv."""
+def header(date: str, density: int = 1) -> list[str]:
+    """Return the header lines of values.tsv (one more line when density is above 1)."""
+    extra = [] if density == 1 else [
+        f"# density: {density}; today's rows plus rows of {density - 1} more seeded passes of every"
+        " family (same routes and checks, same file rules); a repeated row is kept once"]
     return [
         f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python "
         f"{sys.version.split()[0]}; sympy {sympy.__version__}; date {date}",
@@ -903,14 +909,12 @@ def header(date: str) -> list[str]:
         "# route O: tools/oracle/formulas.py (definitions and textbook methods in exact Python"
         " integers); route S: tools/oracle/brute.py (search, linear systems, generating"
         " functions, the codeword before the errors); route X: sympy (galoistools, ntheory)",
+        *extra,
     ]
 
 
-def main() -> int:
-    """Generate the fixtures and the MANIFEST."""
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--date", required=True)
-    date = ap.parse_args().date
+def all_families() -> None:
+    """Run every family once with the current rng."""
     field_rows()
     poly_rows()
     ext_rows()
@@ -919,19 +923,60 @@ def main() -> int:
     code_rows()
     rs_rows()
     bch_rows()
+
+
+def dedupe(base: int) -> None:
+    """Keep the first base rows as they are; drop a later row that repeats an earlier one."""
+    seen = {tuple(r) for r in ROWS[:base]}
+    kept = ROWS[:base]
+    for r in ROWS[base:]:
+        if tuple(r) not in seen:
+            seen.add(tuple(r))
+            kept.append(r)
+    ROWS[:] = kept
+
+
+def main() -> int:
+    """Generate the fixtures and the MANIFEST."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", required=True)
+    ap.add_argument("--density", type=int, default=1,
+                    help="K times the points per family; K > 1 needs --out")
+    ap.add_argument("--out", type=pathlib.Path, default=None,
+                    help="output folder (default tests/fixtures; required when K > 1)")
+    args = ap.parse_args()
+    date, density = args.date, args.density
+    if density < 1:
+        ap.error("--density must be at least 1")
+    fix = FIX
+    if density > 1:
+        if args.out is None:
+            ap.error("--density above 1 needs --out")
+        fix = args.out.resolve()
+        if fix == FIX.resolve():
+            ap.error("--out must not be tests/fixtures")
+    elif args.out is not None:
+        fix = args.out.resolve()
+    all_families()
+    base = len(ROWS)
+    DENSE_PASS[0] = True
+    for j in range(1, density):
+        rng.seed(20261201 + j)
+        all_families()
+    dedupe(base)
     cols = ["function", "case", "args", "error", "out", "routes"]
-    lines = [*header(date), "\t".join(cols)] + ["\t".join(r) for r in ROWS]
-    FIX.mkdir(parents=True, exist_ok=True)
-    (FIX / "values.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lines = [*header(date, density), "\t".join(cols)] + ["\t".join(r) for r in ROWS]
+    fix.mkdir(parents=True, exist_ok=True)
+    (fix / "values.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
     man = ["# sha256 of each fixture file and of the generator sources; rows = data rows (0 for"
            " a source file). Written by tools/oracle/gen_fixtures.py; checked by"
            " tools/check_fixtures.py."]
-    data = (FIX / "values.tsv").read_bytes()
+    data = (fix / "values.tsv").read_bytes()
     man.append(f"{hashlib.sha256(data).hexdigest()}  {len(ROWS)}  tests/fixtures/values.tsv")
     for rel in SOURCES:
         digest = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
         man.append(f"{digest}  0  {rel}")
-    (FIX / "MANIFEST").write_text("\n".join(man) + "\n", encoding="utf-8")
+    (fix / "MANIFEST").write_text("\n".join(man) + "\n", encoding="utf-8")
     counts: dict[str, list[int]] = {}
     for r in ROWS:
         c = counts.setdefault(r[0], [0, 0])
