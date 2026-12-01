@@ -68,8 +68,24 @@ fn sphere_valid(q: u32, n: u32, r: u32) -> Result<u128, Error> {
     let mut q_term = 1_u128;
     let mut sum = 1_u128;
     for i in 1..=r {
-        choose = choose.checked_mul(u128::from(n - i + 1))
-            .ok_or(Error::Overflow { reason: "sphere volume" })? / u128::from(i);
+        let numerator = u128::from(n - i + 1);
+        let mut a = choose;
+        let mut b = numerator;
+        let mut divisor = u128::from(i);
+        while divisor != 0 {
+            let rem = a % divisor;
+            a = divisor;
+            divisor = rem;
+        }
+        let common = a;
+        let mut divisor = u128::from(i) / common;
+        while divisor != 0 {
+            let rem = b % divisor;
+            b = divisor;
+            divisor = rem;
+        }
+        choose = (choose / common).checked_mul(numerator / (u128::from(i) / common))
+            .ok_or(Error::Overflow { reason: "sphere volume" })?;
         q_term = q_term.checked_mul(u128::from(q - 1))
             .ok_or(Error::Overflow { reason: "sphere volume" })?;
         let term = choose.checked_mul(q_term).ok_or(Error::Overflow { reason: "sphere volume" })?;
