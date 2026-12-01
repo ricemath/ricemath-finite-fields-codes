@@ -938,7 +938,6 @@ def dedupe(base: int) -> None:
 
 def main() -> int:
     """Generate the fixtures and the MANIFEST."""
-    global rng, DENSE_PASS
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--density", type=int, default=1,
@@ -960,9 +959,9 @@ def main() -> int:
         fix = args.out.resolve()
     all_families()
     base = len(ROWS)
-    DENSE_PASS = True
+    DENSE_PASS[0] = True
     for j in range(1, density):
-        rng = random.Random(20261201 + j)
+        rng.seed(20261201 + j)
         all_families()
     dedupe(base)
     cols = ["function", "case", "args", "error", "out", "routes"]
