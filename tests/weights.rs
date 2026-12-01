@@ -93,7 +93,7 @@ fn krawtchouk_orthogonality() {
 }
 
 #[test]
-fn boundary_inputs_and_checked_arithmetic() {
+fn weight_distribution_input_checks() {
     let f = Fp::new(2).unwrap();
     let mut out = [99; 70];
     for (n, k, g, name) in [
@@ -114,6 +114,10 @@ fn boundary_inputs_and_checked_arithmetic() {
     ));
     weight_distribution(f, 2, 2, &[1, 0, 1, 0], &mut out).unwrap();
     assert_eq!(&out[..3], &[2, 2, 0]); // Dependent rows retain message multiplicity.
+}
+
+#[test]
+fn krawtchouk_input_checks() {
     for (q, n, j, x, name) in [
         (1, 65, 66, 66, "q"),
         (2, 65, 66, 66, "n"),
@@ -128,6 +132,11 @@ fn boundary_inputs_and_checked_arithmetic() {
         krawtchouk(u32::MAX, 64, 64, 0),
         Err(Error::Overflow { .. })
     ));
+}
+
+#[test]
+fn macwilliams_input_checks_and_overflow() {
+    let mut out = [99; 70];
     for (q, n, k, a, name) in [
         (1, 65, 0, &[][..], "q"),
         (2, 65, 0, &[][..], "n"),
@@ -165,4 +174,17 @@ fn boundary_inputs_and_checked_arithmetic() {
         macwilliams(3, 64, 0, &a, &mut out),
         Err(Error::Overflow { .. })
     ));
+}
+
+#[test]
+fn hamming_dual_involution() {
+    let generator = [
+        1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1,
+    ];
+    let (mut a, mut dual, mut back) = ([0; 8], [0; 8], [0; 8]);
+    weight_distribution(Fp::new(2).unwrap(), 7, 4, &generator, &mut a).unwrap();
+    assert!(a[1..3].iter().all(|&v| v == 0));
+    macwilliams(2, 7, 4, &a, &mut dual).unwrap();
+    macwilliams(2, 7, 3, &dual, &mut back).unwrap();
+    assert_eq!(a, back);
 }
