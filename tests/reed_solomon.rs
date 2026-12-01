@@ -74,8 +74,8 @@ const CODES: [(u32, usize, usize, u32); 4] =
 
 fn seeded(state: &mut u64, p: u32) -> u32 {
     *state = state
-        .wrapping_mul(6364136223846793005)
-        .wrapping_add(1442695040888963407);
+        .wrapping_mul(6_364_136_223_846_793_005)
+        .wrapping_add(1_442_695_040_888_963_407);
     u32::try_from((*state >> 33) % u64::from(p)).unwrap()
 }
 
