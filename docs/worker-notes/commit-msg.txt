@@ -1,5 +1,0 @@
-Add how-to guide pages part 1 (prime field, extension field, irreducible, factoring)
-
-Four pages under docs/guide/ and eight doc-example tests in tests/doc_examples.rs.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
