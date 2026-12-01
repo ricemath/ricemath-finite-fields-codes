@@ -4,17 +4,14 @@ Exact finite field (Galois field, GF(p) and GF(p^m)) arithmetic, polynomial fact
 (Rabin, Cantor-Zassenhaus) and error-correcting codes (Hamming, Reed-Muller, Reed-Solomon, binary
 BCH) for engineers and scientists who need integer results with no floating point.
 
-<<<<<<< HEAD
+The crate is `no_std`, allocates nothing, has no unsafe code and has no dependency.
+
 ## Status: 0.1.0 ready for the owner's publish
 
 Release 0.1.0 implements all planned modules. See [the release checklist](docs/release-checklist-0.1.md)
 for validation results and owner decisions. Nothing is published; `publish = false` remains set.
-=======
-The crate is `no_std`, allocates nothing, has no unsafe code and has no dependency. The version is
-0.0.0 and it is not published on crates.io (`publish = false`).
 
 ## What you can compute
->>>>>>> origin/dev-001
 
 - [Prime field GF(p) arithmetic](docs/guide/prime-field-arithmetic-gf-p.md): inverse, power, multiplicative order, primitive root, prime test (`p < 2^32`).
 - [Extension field GF(p^m) arithmetic](docs/guide/extension-field-arithmetic-gf-p-m.md): product, inverse, Frobenius, trace, norm (degree 1 to 32).
@@ -40,7 +37,19 @@ Encode two symbols over GF(7), damage two symbols and correct them:
 ```rust
 use ricemath_finite_fields_codes::{Fp, rs_decode, rs_encode};
 
-<<<<<<< HEAD
+let gf7 = Fp::new(7)?;
+let (mut sent, mut fixed) = ([0; 6], [0; 6]);
+rs_encode(gf7, 6, 2, 3, &[4, 5], &mut sent)?; // n = 6, k = 2, alpha = 3
+let mut received = sent;
+received[0] = gf7.add(received[0], 1);
+received[3] = gf7.add(received[3], 2);
+let errors = rs_decode(gf7, 6, 2, 3, &received, &mut fixed)?;
+assert_eq!((errors, fixed), (2, sent));
+assert_eq!(fixed[4..], [4, 5]); // the message is in the high positions
+```
+
+## Function validation and ranges
+
 Counts and fixture routes below come from [the validation report](docs/validation-report.json);
 ranges and methods come from `spec/*.yaml`. Names use the fixture identifiers: `field` methods
 belong to `Fp`, and `ext` methods belong to `ExtField`. O = definitions, S = independent search
@@ -122,18 +131,7 @@ the table have nonzero row counts, including error rows. Every comparison is exa
 Total: 69 fixture functions, 3359 value rows and 396 error rows; no failed rows.
 `Fp::modulus`, `Fp::reduce`, and `ExtField::degree` are accessors without fixture rows;
 properties cover them in the module tests. Caller buffers must have the required output capacity.
-=======
-let gf7 = Fp::new(7)?;
-let (mut sent, mut fixed) = ([0; 6], [0; 6]);
-rs_encode(gf7, 6, 2, 3, &[4, 5], &mut sent)?; // n = 6, k = 2, alpha = 3
-let mut received = sent;
-received[0] = gf7.add(received[0], 1);
-received[3] = gf7.add(received[3], 2);
-let errors = rs_decode(gf7, 6, 2, 3, &received, &mut fixed)?;
-assert_eq!((errors, fixed), (2, sent));
-assert_eq!(fixed[4..], [4, 5]); // the message is in the high positions
-```
->>>>>>> origin/dev-001
+
 
 ## Function index
 
