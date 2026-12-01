@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: factor
 module: factor
-status: planned
+status: implemented
 row: FACTOR-EQUAL-DEGREE-AND-FULL
 functions: [equal_degree_factorization, factor]
 no_rows: []

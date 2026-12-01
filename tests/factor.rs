@@ -49,14 +49,19 @@ fn trial_irreducible(field: Fp, f: &[u32]) {
                 divisor[i] = 0;
                 i += 1;
             }
-            if i == d { break; }
+            if i == d {
+                break;
+            }
             divisor[i] += 1;
         }
     }
 }
 
 fn verify(field: Fp, f: &[u32], trial: bool) -> Vec<Factor> {
-    let mut out = [Factor { multiplicity: 99, ..Factor::EMPTY }; 70];
+    let mut out = [Factor {
+        multiplicity: 99,
+        ..Factor::EMPTY
+    }; 70];
     let count = factor(field, f, &mut out).unwrap();
     assert!(out[count..].iter().all(|&g| g == Factor::EMPTY));
     let mut rebuilt = vec![*f.last().unwrap()];
@@ -64,13 +69,20 @@ fn verify(field: Fp, f: &[u32], trial: bool) -> Vec<Factor> {
         assert_eq!(g.poly().last(), Some(&1));
         assert!(g.coeffs[g.len..].iter().all(|&c| c == 0));
         assert!(g.multiplicity > 0);
-        if trial { trial_irreducible(field, g.poly()); }
-        for _ in 0..g.multiplicity { rebuilt = multiply(field, &rebuilt, g.poly()); }
+        if trial {
+            trial_irreducible(field, g.poly());
+        }
+        for _ in 0..g.multiplicity {
+            rebuilt = multiply(field, &rebuilt, g.poly());
+        }
     }
     assert_eq!(rebuilt, f);
     for pair in out[..count].windows(2) {
         let (a, b) = (&pair[0], &pair[1]);
-        assert!(a.len < b.len || (a.len == b.len && a.poly().iter().rev().cmp(b.poly().iter().rev()).is_lt()));
+        assert!(
+            a.len < b.len
+                || (a.len == b.len && a.poly().iter().rev().cmp(b.poly().iter().rev()).is_lt())
+        );
     }
     out[..count].to_vec()
 }
@@ -90,9 +102,14 @@ fn seeded_reconstruction_and_trial_division() {
                 coefficients.push(c);
                 f = multiply(field, &f, &[c, 1]);
             }
-            if p != 65521 { coefficients.push(1); f = coefficients; }
+            if p != 65521 {
+                coefficients.push(1);
+                f = coefficients;
+            }
             let lead = 1 + seed % (p - 1);
-            for c in &mut f { *c = field.mul(*c, lead); }
+            for c in &mut f {
+                *c = field.mul(*c, lead);
+            }
             verify(field, &f, true);
         }
     }
@@ -103,7 +120,10 @@ fn multiplication_order_and_equal_degree() {
     let field = Fp::new(5).unwrap();
     let pieces = [[0, 1], [1, 1], [2, 1], [3, 1]];
     let a = pieces.iter().fold(vec![1], |f, g| multiply(field, &f, g));
-    let b = pieces.iter().rev().fold(vec![1], |f, g| multiply(field, &f, g));
+    let b = pieces
+        .iter()
+        .rev()
+        .fold(vec![1], |f, g| multiply(field, &f, g));
     assert_eq!(verify(field, &a, true), verify(field, &b, true));
     let mut out = [Factor::EMPTY; 70];
     let count = equal_degree_factorization(field, &a, 1, &mut out).unwrap();
@@ -114,7 +134,9 @@ fn multiplication_order_and_equal_degree() {
 #[test]
 fn structured_degree_64() {
     let mut f = [0; 65];
-    f[0] = 1; f[1] = 1; f[64] = 1;
+    f[0] = 1;
+    f[1] = 1;
+    f[64] = 1;
     verify(Fp::new(2).unwrap(), &f, true);
 }
 
@@ -122,18 +144,39 @@ fn structured_degree_64() {
 fn input_checks_and_capacity() {
     let field = Fp::new(2).unwrap();
     for f in [&[][..], &[0], &[2, 1], &[1; 66]] {
-        assert!(matches!(factor(field, f, &mut []), Err(Error::InvalidInput { name: "f", .. })));
+        assert!(matches!(
+            factor(field, f, &mut []),
+            Err(Error::InvalidInput { name: "f", .. })
+        ));
     }
-    for (f, d, name) in [(&[0][..], 0, "f"), (&[1], 0, "f"), (&[1, 1, 1], 0, "d"),
-        (&[1, 0, 0, 1], 2, "d"), (&[1, 1], 2, "d"), (&[1, 0, 1], 1, "f"),
-        (&[0, 1, 1, 1], 1, "f")] {
+    for (f, d, name) in [
+        (&[0][..], 0, "f"),
+        (&[1], 0, "f"),
+        (&[1, 1, 1], 0, "d"),
+        (&[1, 0, 0, 1], 2, "d"),
+        (&[1, 1], 2, "d"),
+        (&[1, 0, 1], 1, "f"),
+        (&[0, 1, 1, 1], 1, "f"),
+    ] {
         assert!(matches!(equal_degree_factorization(field, f, d, &mut []),
             Err(Error::InvalidInput { name: got, .. }) if got == name));
     }
-    for result in [factor(field, &[0, 1, 1], &mut []), equal_degree_factorization(field, &[0, 1, 1], 1, &mut [])] {
-        assert_eq!(result, Err(Error::BufferTooSmall { name: "out", needed: 2 }));
+    for result in [
+        factor(field, &[0, 1, 1], &mut []),
+        equal_degree_factorization(field, &[0, 1, 1], 1, &mut []),
+    ] {
+        assert_eq!(
+            result,
+            Err(Error::BufferTooSmall {
+                name: "out",
+                needed: 2
+            })
+        );
     }
-    let mut out = [Factor { multiplicity: 99, ..Factor::EMPTY }; 2];
+    let mut out = [Factor {
+        multiplicity: 99,
+        ..Factor::EMPTY
+    }; 2];
     assert_eq!(factor(field, &[1, 0], &mut out), Ok(0));
     assert_eq!(out, [Factor::EMPTY; 2]);
 }
