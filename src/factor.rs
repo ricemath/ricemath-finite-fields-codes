@@ -8,18 +8,8 @@
 //! Functions to write (keep each signature exactly; the spec file holds the routes):
 //!
 //! ```text
-//! ///
-/// # See also
-///
-/// [`factor`] handles mixed degrees and repeated factors;
-/// [`crate::sqfree::distinct_degree_factorization`] groups factors by degree.
-pub fn equal_degree_factorization(field: Fp, f: &[u32], d: usize, out: &mut [Factor]) -> Result<usize, Error>
-//! ///
-/// # See also
-///
-/// [`equal_degree_factorization`] splits factors of a known degree;
-/// [`crate::sqfree::squarefree_factorization`] separates multiplicities.
-pub fn factor(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error>
+//! pub fn equal_degree_factorization(field: Fp, f: &[u32], d: usize, out: &mut [Factor]) -> Result<usize, Error>
+//! pub fn factor(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error>
 //! ```
 
 //!
