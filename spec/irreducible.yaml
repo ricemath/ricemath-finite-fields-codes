@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: irreducible
 module: irreducible
-status: planned
+status: implemented
 row: IRREDUCIBLE-AND-PRIMITIVE-TESTS
 functions: [is_irreducible, order_of_x, is_primitive, first_irreducible, first_primitive]
 no_rows: []
