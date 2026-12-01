@@ -2,11 +2,10 @@
 //! `sum_{i<=r} C(m, i)`, minimum distance `2^(m-r)`, with words in a `u64`, and Reed's
 //! majority-logic decoder.
 //!
-//! Status: planned. Row `REED-MULLER-CODES` writes this module and its test file
-//! `tests/reed_muller.rs`, and sets `status: implemented` in `spec/reed_muller.yaml`. Nothing
-//! else is in this file yet.
+//! Status: implemented. Row `REED-MULLER-CODES` wrote this module and its test file
+//! `tests/reed_muller.rs`.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the routes):
+//! Functions (the spec file holds the routes):
 //!
 //! ```text
 //! pub fn rm_dimension(r: u32, m: u32) -> Result<u32, Error>
