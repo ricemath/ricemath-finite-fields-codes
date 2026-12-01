@@ -1,9 +1,9 @@
 //! The bounded-distance decoder of the Reed-Solomon codes over GF(p) of the module
 //! `reed_solomon`: Berlekamp-Massey, Chien search and Forney's formula.
 //!
-//! Status: planned. Row `REED-SOLOMON-DECODE` writes this module and its test file
+//! Status: implemented. Row `REED-SOLOMON-DECODE` writes this module and its test file
 //! `tests/rs_decode.rs`, and sets `status: implemented` in `spec/rs_decode.yaml`. It needs the
-//! module `reed_solomon` (its row is a dependency). Nothing else is in this file yet.
+//! module `reed_solomon` (its row is a dependency).
 //!
 //! Function to write (keep the signature exactly; the spec file holds the routes):
 //!
@@ -32,3 +32,139 @@
 //!     c_i = w_i - e_i.
 //! Check: the syndromes of c are all zero (else fail). Return the number of positions.
 //! ```
+
+use crate::error::{Error, check_room, invalid};
+use crate::field::Fp;
+use crate::poly::{Buf, derivative_buf, eval_buf, mul_buf};
+use crate::reed_solomon::{check_code, rs_syndromes};
+use crate::types::MAX_DEGREE;
+
+/// Finds the locator polynomial and its recurrence length by Berlekamp-Massey.
+fn locator(field: Fp, syndromes: &Buf, count: usize) -> Result<(Buf, usize), Error> {
+    let mut lambda = Buf::constant(1);
+    let mut previous = lambda;
+    let (mut length, mut shift, mut last) = (0, 1, 1);
+    for i in 0..count {
+        let mut discrepancy = syndromes.coeff(i);
+        for j in 1..=length {
+            discrepancy = field.add(
+                discrepancy,
+                field.mul(lambda.coeff(j), syndromes.coeff(i - j)),
+            );
+        }
+        if discrepancy == 0 {
+            shift += 1;
+            continue;
+        }
+        let saved = lambda;
+        let scale = field.div(discrepancy, last)?;
+        for j in 0..previous.len() {
+            let degree = j + shift;
+            lambda.set(
+                degree,
+                field.sub(lambda.coeff(degree), field.mul(scale, previous.coeff(j))),
+            );
+        }
+        if 2 * length <= i {
+            length = i + 1 - length;
+            previous = saved;
+            last = discrepancy;
+            shift = 1;
+        } else {
+            shift += 1;
+        }
+    }
+    Ok((lambda, length))
+}
+
+/// Decodes a Reed-Solomon word to the unique codeword within distance
+/// `floor((n - k) / 2)`. Writes its `n` symbols to `out`, zeros the remaining
+/// entries, and returns the number of corrected symbols.
+///
+/// Inputs are checked in order: `n` in `2..=64`, `k` in `1..n`, `alpha`
+/// nonzero modulo `p` with order exactly `n`, `word` of exactly `n` symbols
+/// below `p`, then `out` of at least `n` entries.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `n`, `k`, `alpha`, or `word`;
+/// [`Error::BufferTooSmall`] for `out`; [`Error::DecodingFailure`] when no
+/// codeword lies within the correction radius. Checked polynomial arithmetic
+/// can return [`Error::Overflow`].
+///
+/// # Example
+///
+/// ```
+/// use ricemath_finite_fields_codes::Fp;
+/// let mut out = [9; 6];
+/// let errors = ricemath_finite_fields_codes::rs_decode::rs_decode(
+///     Fp::new(7).unwrap(), 6, 2, 3, &[1, 0, 0, 0, 0, 0], &mut out,
+/// ).unwrap();
+/// assert_eq!((errors, out), (1, [0; 6]));
+/// ```
+pub fn rs_decode(
+    field: Fp,
+    n: usize,
+    k: usize,
+    alpha: u32,
+    word: &[u32],
+    out: &mut [u32],
+) -> Result<usize, Error> {
+    check_code(field, n, k, alpha)?;
+    if word.len() != n {
+        return Err(invalid("word", "wrong number of symbols"));
+    }
+    if word.iter().any(|&c| c >= field.modulus()) {
+        return Err(invalid("word", "symbol not below p"));
+    }
+    check_room("out", out, n)?;
+    let count = n - k;
+    let mut syndrome_values = [0; MAX_DEGREE];
+    rs_syndromes(field, n, k, alpha, word, &mut syndrome_values)?;
+    let syndromes = Buf::from_slice(&syndrome_values);
+    let mut corrected = Buf::from_slice(word);
+    if syndromes.is_zero() {
+        corrected.write_to("out", out)?;
+        return Ok(0);
+    }
+    let (lambda, length) = locator(field, &syndromes, count)?;
+    if length > count / 2 || lambda.degree() != Some(length) {
+        return Err(Error::DecodingFailure);
+    }
+    let mut omega = mul_buf(field, &syndromes, &lambda)?;
+    for i in (count..omega.len()).rev() {
+        omega.set(i, 0);
+    }
+    let derivative = derivative_buf(field, &lambda);
+    let inverse_alpha = field.inv(alpha)?;
+    let mut root = 1;
+    let mut roots = 0;
+    for i in 0..n {
+        if eval_buf(field, &lambda, root) == 0 {
+            roots += 1;
+            let denominator = eval_buf(field, &derivative, root);
+            if denominator == 0 {
+                return Err(Error::DecodingFailure);
+            }
+            let error = field.div(field.neg(eval_buf(field, &omega, root)), denominator)?;
+            corrected.set(i, field.sub(corrected.coeff(i), error));
+        }
+        root = field.mul(root, inverse_alpha);
+    }
+    if roots != length {
+        return Err(Error::DecodingFailure);
+    }
+    corrected.write_to("out", out)?;
+    rs_syndromes(
+        field,
+        n,
+        k,
+        alpha,
+        out.get(..n).unwrap_or(&[]),
+        &mut syndrome_values,
+    )?;
+    if syndrome_values.iter().any(|&s| s != 0) {
+        return Err(Error::DecodingFailure);
+    }
+    Ok(roots)
+}
