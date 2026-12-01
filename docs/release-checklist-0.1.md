@@ -67,5 +67,7 @@ The Rust test `tests::version_is_set` in `src/lib.rs` proves the following crite
   `tests/common/`, and `examples/` are listed, including `tests/fixtures/values.tsv`,
   `tests/fixtures/MANIFEST`, `docs/validation-report.json`, and this checklist.
   No fixture or documentation file needed by a test or example is missing.
-- `nice -n 10 tools/gate.sh`: pending. Expected last line: `GATE GREEN`.
+- `nice -n 10 tools/gate.sh`: exit 0. Last line: `GATE GREEN`.
+  Default and no_std tests, doctests, report replay, lint, documentation, and the
+  `thumbv7em-none-eabihf` build all passed.
 - The focused version test first failed on `0.0.0`, before release metadata was updated.
