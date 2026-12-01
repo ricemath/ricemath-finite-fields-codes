@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: bch_decode
 module: bch_decode
-status: planned
+status: implemented
 row: BINARY-BCH-DECODE
 functions: [bch_decode]
 no_rows: []
