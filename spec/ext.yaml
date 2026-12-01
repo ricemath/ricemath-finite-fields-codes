@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: ext
 module: ext
-status: planned
+status: implemented
 row: EXT-FIELD-GF-P-M-ARITHMETIC
 functions: [new, degree, add, sub, mul, inv, pow, frobenius, trace, norm]
 no_rows: [degree]
