@@ -74,18 +74,71 @@ impl Fp {
     }
 
     /// `a mod p`.
+    ///
+    /// # Usage
+    ///
+    /// Map any `u64` (such as a wide sum or product) to an element in `0..p`. The `u32`
+    /// arguments of [`Fp::add`], [`Fp::mul`] and the others are reduced for you. There is no
+    /// signed input: for a negative value, reduce its absolute value, then call [`Fp::neg`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_finite_fields_codes::Fp;
+    /// assert_eq!(Fp::new(7).unwrap().reduce(23), 2);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Fp::modulus`]: the divisor used.
+    /// - [`Fp::neg`]: the additive inverse of an element.
     #[must_use]
     pub fn reduce(self, a: u64) -> u32 {
         narrow(a % u64::from(self.p))
     }
 
     /// `a + b mod p`.
+    ///
+    /// # Usage
+    ///
+    /// Add two elements of GF(p); to subtract use [`Fp::sub`]. `a` and `b` are any `u32`,
+    /// reduced modulo `p`; the sum cannot overflow. Do not use it for an integer sum: the
+    /// result wraps at `p`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_finite_fields_codes::Fp;
+    /// assert_eq!(Fp::new(7).unwrap().add(5, 4), 2);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Fp::sub`]: the inverse operation.
+    /// - [`Fp::mul`]: the field product.
     #[must_use]
     pub fn add(self, a: u32, b: u32) -> u32 {
         self.reduce(u64::from(a) + u64::from(b))
     }
 
     /// `a - b mod p`.
+    ///
+    /// # Usage
+    ///
+    /// Subtract in GF(p); for `-b` alone use [`Fp::neg`]. `a` and `b` are any `u32`, reduced
+    /// modulo `p`. The result is in `0..p` and is never negative; the argument order matters.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_finite_fields_codes::Fp;
+    /// assert_eq!(Fp::new(7).unwrap().sub(2, 5), 4);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Fp::add`]: the inverse operation.
+    /// - [`Fp::neg`]: subtraction from 0.
     #[must_use]
     pub fn sub(self, a: u32, b: u32) -> u32 {
         let p = u64::from(self.p);
@@ -93,18 +146,70 @@ impl Fp {
     }
 
     /// `-a mod p`.
+    ///
+    /// # Usage
+    ///
+    /// The additive inverse of `a` (any `u32`, reduced modulo `p`). For the multiplicative
+    /// inverse use [`Fp::inv`]. `neg(0)` is 0, and for `p = 2` every element is its own negative.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_finite_fields_codes::Fp;
+    /// assert_eq!(Fp::new(7).unwrap().neg(3), 4);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Fp::sub`]: difference of two elements.
+    /// - [`Fp::inv`]: the multiplicative inverse.
     #[must_use]
     pub fn neg(self, a: u32) -> u32 {
         self.sub(0, a)
     }
 
     /// `a b mod p`.
+    ///
+    /// # Usage
+    ///
+    /// Multiply in GF(p); for repeated multiplication use [`Fp::pow`]. `a` and `b` are any
+    /// `u32`, reduced modulo `p`; the product is formed in `u64` and cannot overflow.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_finite_fields_codes::Fp;
+    /// assert_eq!(Fp::new(7).unwrap().mul(3, 5), 1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Fp::div`]: the inverse operation.
+    /// - [`Fp::pow`]: a power of one element.
     #[must_use]
     pub fn mul(self, a: u32, b: u32) -> u32 {
         self.reduce(u64::from(a) * u64::from(b))
     }
 
     /// `a^e mod p`, with `a^0 = 1` (also for `a = 0`).
+    ///
+    /// # Usage
+    ///
+    /// Raise an element to a power; for a single product use [`Fp::mul`]. `a` is any `u32`
+    /// (reduced modulo `p`), `e` any `u64`. Do not reduce `e` modulo `p`: the powers of a
+    /// nonzero `a` repeat with a period that divides `p - 1`. For `a^-1` use [`Fp::inv`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_finite_fields_codes::Fp;
+    /// assert_eq!(Fp::new(7).unwrap().pow(3, 6), 1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Fp::order`]: the least exponent that gives 1.
+    /// - [`Fp::inv`]: the power `a^(p-2)`.
     #[must_use]
     pub fn pow(self, a: u32, e: u64) -> u32 {
         narrow(pow_mod_u64(u64::from(a), e, u64::from(self.p)))
@@ -112,9 +217,26 @@ impl Fp {
 
     /// The inverse `a^(p-2) mod p` of a nonzero `a`.
     ///
+    /// # Usage
+    ///
+    /// The multiplicative inverse of `a` (any `u32`, reduced modulo `p`); to divide use
+    /// [`Fp::div`]. A nonzero multiple of `p` is zero in the field and has no inverse.
+    ///
     /// # Errors
     ///
     /// [`Error::NoInverse`] when `a mod p = 0`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_finite_fields_codes::Fp;
+    /// assert_eq!(Fp::new(7).unwrap().inv(3), Ok(5));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Fp::div`]: multiply by an inverse in one call.
+    /// - [`Fp::neg`]: the additive inverse.
     pub fn inv(self, a: u32) -> Result<u32, Error> {
         let a = self.reduce(u64::from(a));
         if a == 0 {
@@ -126,9 +248,27 @@ impl Fp {
 
     /// `a / b mod p`.
     ///
+    /// # Usage
+    ///
+    /// Divide in GF(p); to divide many values by one `b`, call [`Fp::inv`] once and then
+    /// [`Fp::mul`]. `a` and `b` are any `u32`, reduced modulo `p`. This is not integer
+    /// division: there is no quotient with remainder.
+    ///
     /// # Errors
     ///
     /// [`Error::NoInverse`] when `b mod p = 0`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_finite_fields_codes::Fp;
+    /// assert_eq!(Fp::new(7).unwrap().div(1, 3), Ok(5));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Fp::mul`]: the inverse operation.
+    /// - [`Fp::inv`]: the inverse of the divisor alone.
     pub fn div(self, a: u32, b: u32) -> Result<u32, Error> {
         Ok(self.mul(a, self.inv(b)?))
     }
@@ -136,9 +276,27 @@ impl Fp {
     /// The multiplicative order of a nonzero `a`: the least `e >= 1` with `a^e = 1`. It divides
     /// `p - 1`; the method removes each prime factor of `p - 1` while the power stays 1.
     ///
+    /// # Usage
+    ///
+    /// Find the period of the powers of `a` (any `u32`, reduced modulo `p`). To find an
+    /// element of full order use [`Fp::primitive_root`]; for the order of `x` modulo a
+    /// polynomial use [`order_of_x`](crate::order_of_x). This is not the additive order.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] `a` when `a mod p = 0`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_finite_fields_codes::Fp;
+    /// assert_eq!(Fp::new(7).unwrap().order(2), Ok(3));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Fp::primitive_root`]: the least element of order `p - 1`.
+    /// - [`order_of_x`](crate::order_of_x): the polynomial counterpart.
     pub fn order(self, a: u32) -> Result<u64, Error> {
         let a = self.reduce(u64::from(a));
         if a == 0 {
@@ -156,6 +314,24 @@ impl Fp {
     }
 
     /// The least primitive root: the smallest `g` in `1..p` of order `p - 1` (1 for `p = 2`).
+    ///
+    /// # Usage
+    ///
+    /// Get a generator of the nonzero elements of GF(p); to test one element, compare
+    /// [`Fp::order`] with `p - 1`. Each call searches again, so keep the result. It is the
+    /// least generator, not the only one.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_finite_fields_codes::Fp;
+    /// assert_eq!(Fp::new(7).unwrap().primitive_root(), 3);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Fp::order`]: the order of any nonzero element.
+    /// - [`first_primitive`](crate::first_primitive): a primitive polynomial over GF(p).
     #[must_use]
     pub fn primitive_root(self) -> u32 {
         let target = u64::from(self.p) - 1;
@@ -172,13 +348,24 @@ pub(crate) const MAX_PRIME_FACTORS: usize = 15;
 /// Whether `n` is a prime. Deterministic: trial division by the primes below 64, then the
 /// strong probable-prime test to the bases 2, 7 and 61, which has no pseudoprime below `2^32`.
 ///
-/// # Example
+/// # Usage
+///
+/// Test a `u32` (all of `0..2^32`) for primality; to also work in the field, call [`Fp::new`],
+/// which runs this test. 0 and 1 are not primes. A larger number cannot be passed: do not
+/// truncate a `u64` with `as`.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_finite_fields_codes::field::is_prime;
+/// use ricemath_finite_fields_codes::is_prime;
 /// assert!(is_prime(4_294_967_291));
 /// assert!(!is_prime(3_215_031_751));
 /// ```
+///
+/// # See also
+///
+/// - [`Fp::new`]: the field of a prime, with an error for other values.
+/// - [`is_irreducible`](crate::is_irreducible): the polynomial counterpart.
 #[must_use]
 pub fn is_prime(n: u32) -> bool {
     is_prime_u64(u64::from(n))
