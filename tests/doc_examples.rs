@@ -14,7 +14,7 @@ fn readme_reed_solomon_quick_start() -> Result<(), Error> {
     received[3] = gf7.add(received[3], 2);
     let errors = rs_decode(gf7, 6, 2, 3, &received, &mut fixed)?;
     assert_eq!((errors, fixed), (2, sent));
-    assert_eq!(fixed[2..], [4, 5]); // the message is in the high positions
+    assert_eq!(fixed[4..], [4, 5]); // the message is in the high positions
     Ok(())
 }
 
