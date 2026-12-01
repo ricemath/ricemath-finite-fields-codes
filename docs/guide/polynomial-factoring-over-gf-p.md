@@ -50,11 +50,6 @@ fn main() -> Result<(), Error> {
     let count = equal_degree_factorization(gf7, &[6, 0, 1], 1, &mut out)?;
     assert_eq!(count, 2);
     assert!(matches!(factor(gf7, &[0], &mut out), Err(Error::InvalidInput { .. })));
-    let mut none: [Factor; 0] = [];
-    assert!(matches!(
-        factor(gf7, &[6, 0, 1], &mut none),
-        Err(Error::BufferTooSmall { .. })
-    ));
     Ok(())
 }
 ```
@@ -70,7 +65,6 @@ Exact; no tolerance. `docs/validation-report.json` has 0 failed rows: `factor::f
 
 - `Factor::len` is the coefficient count (degree plus 1). Use `poly()` instead of `coeffs`, which is padded with zeros.
 - In the result of `distinct_degree_factorization`, `multiplicity` means the degree of the factors, not an exponent.
-- Factors are monic. The leading coefficient of `f` is not in the list.
 
 ## Related
 

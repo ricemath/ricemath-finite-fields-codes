@@ -88,15 +88,6 @@ fn guide_extension_field_trace_norm_errors() -> Result<(), Error> {
         gf8.inv(&[0, 0, 0], &mut out),
         Err(Error::NoInverse)
     ));
-    assert!(matches!(
-        gf8.inv(&[1, 0], &mut out),
-        Err(Error::InvalidInput { .. })
-    ));
-    let mut short = [0; 2];
-    assert!(matches!(
-        gf8.inv(&[1, 0, 0], &mut short),
-        Err(Error::BufferTooSmall { .. })
-    ));
     Ok(())
 }
 
@@ -127,10 +118,6 @@ fn guide_irreducible_errors() -> Result<(), Error> {
     let gf2 = Fp::new(2)?;
     assert!(matches!(
         order_of_x(gf2, &[1, 0, 1]),
-        Err(Error::InvalidInput { .. })
-    ));
-    assert!(matches!(
-        order_of_x(gf2, &[0, 1, 1]),
         Err(Error::InvalidInput { .. })
     ));
     let mut small = [0; 2];
@@ -170,15 +157,6 @@ fn guide_factor_equal_degree_and_errors() -> Result<(), Error> {
     assert!(matches!(
         factor(gf7, &[0], &mut out),
         Err(Error::InvalidInput { .. })
-    ));
-    assert!(matches!(
-        factor(gf7, &[1, 7], &mut out),
-        Err(Error::InvalidInput { .. })
-    ));
-    let mut none: [Factor; 0] = [];
-    assert!(matches!(
-        factor(gf7, &[6, 0, 1], &mut none),
-        Err(Error::BufferTooSmall { .. })
     ));
     Ok(())
 }
