@@ -8,7 +8,12 @@
 //! Function to write (keep the signature exactly; the spec file holds the routes):
 //!
 //! ```text
-//! pub fn rs_decode(field: Fp, n: usize, k: usize, alpha: u32, word: &[u32], out: &mut [u32]) -> Result<usize, Error>
+//! ///
+/// # See also
+///
+/// [`crate::reed_solomon::rs_encode`] creates systematic codewords;
+/// [`crate::reed_solomon::rs_syndromes`] computes their syndrome values.
+pub fn rs_decode(field: Fp, n: usize, k: usize, alpha: u32, word: &[u32], out: &mut [u32]) -> Result<usize, Error>
 //! ```
 //!
 //! Result: the codeword within Hamming distance `t = floor((n - k) / 2)` of `word` (unique when
@@ -85,6 +90,13 @@ fn locator(field: Fp, syndromes: &Buf, count: usize) -> Result<(Buf, usize), Err
 /// nonzero modulo `p` with order exactly `n`, `word` of exactly `n` symbols
 /// below `p`, then `out` of at least `n` entries.
 ///
+/// # Usage
+///
+/// Use the same field, length, dimension and evaluation element as the encoder.
+/// Supply the received symbols in ascending coefficient order and an output
+/// slice of at least `n` entries. On success it contains the corrected codeword;
+/// the return value counts the corrected symbols.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `n`, `k`, `alpha`, or `word`;
@@ -92,7 +104,7 @@ fn locator(field: Fp, syndromes: &Buf, count: usize) -> Result<(Buf, usize), Err
 /// codeword lies within the correction radius. Checked polynomial arithmetic
 /// can return [`Error::Overflow`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_finite_fields_codes::Fp;
@@ -102,6 +114,11 @@ fn locator(field: Fp, syndromes: &Buf, count: usize) -> Result<(Buf, usize), Err
 /// ).unwrap();
 /// assert_eq!((errors, out), (1, [0; 6]));
 /// ```
+///
+/// # See also
+///
+/// [`crate::reed_solomon::rs_encode`] creates systematic codewords;
+/// [`crate::reed_solomon::rs_syndromes`] computes their syndrome values.
 pub fn rs_decode(
     field: Fp,
     n: usize,
