@@ -3,11 +3,11 @@ name = "ricemath-finite-fields-codes"
 version = "0.0.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Exact finite-field and coding-theory math: GF(p) and GF(p^m) arithmetic, polynomials over GF(p) with irreducibility tests and factoring, Hamming, Reed-Muller, Reed-Solomon and binary BCH codes, weight distributions, the MacWilliams identity and code bounds; no_std, no allocation, no dependency."
+description = "Finite field (Galois field GF(p), GF(p^m)) arithmetic, polynomial factoring, Reed-Solomon, BCH, Hamming and Reed-Muller error-correcting codes, code bounds. Exact integers, no_std."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-keywords = ["finite-field", "galois-field", "reed-solomon", "coding-theory", "no-std"]
-categories = ["mathematics", "algorithms", "no-std"]
+keywords = ["finite-field", "galois-field", "reed-solomon", "bch", "error-correction"]
+categories = ["mathematics", "algorithms", "encoding", "no-std"]
 repository = "https://github.com/ricemath/ricemath-finite-fields-codes-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
