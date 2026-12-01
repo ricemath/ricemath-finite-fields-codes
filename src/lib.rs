@@ -103,6 +103,61 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert!(super::VERSION.contains('.'));
+        // Given release metadata, when inspected, then the version and guard agree.
+        assert_eq!(super::VERSION, "0.1.0");
+        assert!(include_str!("../Cargo.toml").contains("version = \"0.1.0\""));
+        assert!(include_str!("../Cargo.toml").contains("publish = false"));
+        assert!(include_str!("../Cargo.lock").contains("version = \"0.1.0\""));
+        assert!(include_str!("../CITATION.cff").contains("version: 0.1.0"));
+
+        // Given the report, when reading the table, then all counts match.
+        let readme = include_str!("../README.md");
+        let report = include_str!("../docs/validation-report.json");
+        let rows = || {
+            readme
+                .lines()
+                .skip_while(|line| !line.starts_with("| Function | What it gives |"))
+                .take_while(|line| line.starts_with('|'))
+                .filter(|line| line.starts_with("| `"))
+        };
+        assert_eq!(rows().count(), 69);
+        let mut functions = 0;
+        for entry in report.trim().trim_start_matches('{').split("},\"") {
+            let Some((name, data)) = entry.split_once("\": {") else {
+                assert!(entry.is_empty(), "malformed report entry");
+                continue;
+            };
+            let name = name.trim_start_matches('"');
+            let row = rows().find(|line| line.split('`').nth(1) == Some(name));
+            assert!(row.is_some(), "missing function {name}");
+            let mut columns = row.into_iter().flat_map(|line| line.split(" | ")).skip(3);
+            for key in ["\"value_rows\": ", "\"error_rows\": "] {
+                let count = data
+                    .split_once(key)
+                    .and_then(|(_, tail)| tail.split(|c: char| !c.is_ascii_digit()).next());
+                assert!(count.is_some(), "missing count for {name}");
+                assert_eq!(columns.next(), count, "fixture count for {name}");
+            }
+            functions += 1;
+        }
+        assert_eq!(functions, 69);
+
+        // Given the checklist, when inspected, then owner commands and evidence exist.
+        let checklist = include_str!("../docs/release-checklist-0.1.md");
+        for required in [
+            "cat LICENSE-MIT LICENSE-APACHE NOTICE PROVENANCE.md",
+            "cargo package --list --allow-dirty --offline",
+            "remove `publish = false`",
+            "cargo publish --dry-run",
+            "git tag -a v0.1.0",
+            "git push",
+            "Package inventory: PASS",
+            "GATE GREEN",
+        ] {
+            assert!(
+                checklist.contains(required),
+                "missing checklist item {required}"
+            );
+        }
     }
 }
