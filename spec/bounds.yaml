@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: bounds
+module: bounds
+status: planned
+row: CODE-SIZE-BOUNDS
+functions: [sphere_volume, singleton_bound, hamming_bound, gilbert_varshamov_bound, plotkin_bound, griesmer_length]
+no_rows: []
+signatures: |
+  pub fn sphere_volume(q: u32, n: u32, r: u32) -> Result<u128, Error>
+  pub fn singleton_bound(q: u32, n: u32, d: u32) -> Result<u128, Error>
+  pub fn hamming_bound(q: u32, n: u32, d: u32) -> Result<u128, Error>
+  pub fn gilbert_varshamov_bound(q: u32, n: u32, d: u32) -> Result<u128, Error>
+  pub fn plotkin_bound(n: u32, d: u32) -> Result<u128, Error>
+  pub fn griesmer_length(q: u32, k: u32, d: u64) -> Result<u64, Error>
+summary: "the Hamming-sphere volume and the Singleton, Hamming, Gilbert-Varshamov, Plotkin (binary) and Griesmer bounds"
+fixture: values.tsv bounds
+formula: "V = sum C(n, i) (q - 1)^i; q^(n-d+1); floor(q^n / V(n, t)); ceil(q^n / V(n, d - 1)); Plotkin in four cases; sum ceil(d / q^i)"
+range_note: "q >= 2, n >= 1, d in 1..=n, r <= n, k >= 1 (else InvalidInput with the name); a value above the return type: Overflow; Plotkin outside its cases: NoValue"
+citations:
+  - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"
+    locator: "route X of the generator"
+    read: none
+validation:
+  - route: O
+    what: "exact Python integers (formulas.py)"
+    test: tests/bounds.rs
+  - route: S
+    what: "the recursion V(n, r) = V(n - 1, r) + (q - 1) V(n - 1, r - 1), fractions, the odd-d Plotkin case from A(n, d) = A(n + 1, d + 1)"
+    test: tests/bounds.rs
+  - route: P
+    what: "perfect codes meet the Hamming bound (Hamming, Golay), GV <= Hamming <= Singleton on a grid, Griesmer length of the Hamming and simplex codes"
+    test: tests/bounds.rs
+types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]

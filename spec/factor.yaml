@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: factor
+module: factor
+status: planned
+row: FACTOR-EQUAL-DEGREE-AND-FULL
+functions: [equal_degree_factorization, factor]
+no_rows: []
+signatures: |
+  pub fn equal_degree_factorization(field: Fp, f: &[u32], d: usize, out: &mut [Factor]) -> Result<usize, Error>
+  pub fn factor(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error>
+summary: "the complete factorization of a polynomial over GF(p) into monic irreducible factors, and the equal-degree split (Cantor-Zassenhaus)"
+fixture: values.tsv factor
+formula: "square-free parts, then distinct-degree parts, then the Cantor-Zassenhaus split with T(a) = a^((p^d-1)/2) - 1 (p odd) or the trace (p = 2); factors sorted by degree and the integer of the lower coefficients"
+range_note: "f not zero, degree at most MAX_DEGREE, coefficients below p (else InvalidInput f); equal-degree: deg f >= 1, d | deg f (InvalidInput d), f a product of distinct irreducibles of degree d (InvalidInput f)"
+citations:
+  - source: "von zur Gathen, J. and Gerhard, J., Modern Computer Algebra (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Cantor, D. G. and Zassenhaus, H., A new algorithm for factoring polynomials over finite fields (paper, 1981; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"
+    locator: "route X of the generator"
+    read: none
+validation:
+  - route: O
+    what: "exact Python integers (formulas.py)"
+    test: tests/factor.rs
+  - route: S
+    what: "trial division by every monic polynomial (small cases)"
+    test: tests/factor.rs
+  - route: X
+    what: "sympy gf_factor"
+    test: tests/factor.rs
+  - route: P
+    what: "the product rebuilds f, each factor is irreducible (Rabin test in the test file), the result does not depend on the order of f's factors"
+    test: tests/factor.rs
+types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]

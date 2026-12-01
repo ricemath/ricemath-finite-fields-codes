@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: weights
+module: weights
+status: planned
+row: WEIGHT-DISTRIBUTION-AND-MACWILLIAMS
+functions: [weight_distribution, krawtchouk, macwilliams]
+no_rows: []
+signatures: |
+  pub fn weight_distribution(field: Fp, n: usize, k: usize, generator: &[u32], out: &mut [u64]) -> Result<(), Error>
+  pub fn krawtchouk(q: u32, n: u32, j: u32, x: u32) -> Result<i128, Error>
+  pub fn macwilliams(q: u32, n: usize, k: u32, a: &[u64], out: &mut [u64]) -> Result<(), Error>
+summary: "the weight distribution of a linear code over GF(p) by enumeration, the Krawtchouk polynomials and the MacWilliams identity"
+fixture: values.tsv weights
+formula: "A_w = number of messages with codeword weight w; K_j(x) = sum_s (-1)^s (q-1)^(j-s) C(x, s) C(n-x, j-s); B_j = q^-k sum_i A_i K_j(i)"
+range_note: "n in 1..=64, k in 1..=n, p^k <= 2^24 (else InvalidInput n or k), generator k n entries below p; q >= 2, j, x <= n <= 64; a not a distribution of a linear code: InvalidInput a; an i128 or u64 overflow: Overflow"
+citations:
+  - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "MacWilliams, F. J., A theorem on the distribution of weights in a systematic code (paper, 1963; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"
+    locator: "route X of the generator"
+    read: none
+validation:
+  - route: O
+    what: "exact Python integers (formulas.py)"
+    test: tests/weights.rs
+  - route: S
+    what: "the set of distinct codewords times the multiplicity; the generating function of K; the substitution W_A(x + (q-1) y, x - y)"
+    test: tests/weights.rs
+  - route: X
+    what: "the weight distribution of the dual code by search over all p^n words (small n)"
+    test: tests/weights.rs
+  - route: P
+    what: "sum A = p^k, macwilliams twice gives back A, the Golay and Hamming distributions, the orthogonality of K"
+    test: tests/weights.rs
+types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]

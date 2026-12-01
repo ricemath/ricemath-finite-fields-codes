@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: rs_decode
+module: rs_decode
+status: planned
+row: REED-SOLOMON-DECODE
+functions: [rs_decode]
+no_rows: []
+signatures: |
+  pub fn rs_decode(field: Fp, n: usize, k: usize, alpha: u32, word: &[u32], out: &mut [u32]) -> Result<usize, Error>
+summary: "the bounded-distance decoder of the Reed-Solomon codes over GF(p): Berlekamp-Massey, Chien search and Forney's formula"
+fixture: values.tsv rs_decode
+formula: "Lambda from the syndromes by Berlekamp-Massey; the error positions where Lambda(alpha^-i) = 0; e_i = -Omega(X_i^-1) / Lambda'(X_i^-1) with Omega = S Lambda mod x^(n-k)"
+range_note: "as rs_syndromes; no codeword within floor((n - k)/2): DecodingFailure"
+citations:
+  - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Massey, J. L., Shift-register synthesis and BCH decoding (paper, 1969; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Forney, G. D., On decoding BCH codes (paper, 1965; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"
+    locator: "route X of the generator"
+    read: none
+validation:
+  - route: O
+    what: "exact Python integers (formulas.py)"
+    test: tests/rs_decode.rs
+  - route: S
+    what: "the codeword before the errors (at most t errors); a search over all error patterns of weight <= t (small codes)"
+    test: tests/rs_decode.rs
+  - route: P
+    what: "every pattern of up to t errors on a small code is corrected, a codeword decodes to itself"
+    test: tests/rs_decode.rs
+types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]

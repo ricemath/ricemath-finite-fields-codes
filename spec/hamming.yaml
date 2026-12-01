@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: hamming
+module: hamming
+status: planned
+row: HAMMING-CODES
+functions: [hamming_encode, hamming_syndrome, hamming_decode, extended_hamming_encode, extended_hamming_decode]
+no_rows: []
+signatures: |
+  pub fn hamming_encode(r: u32, message: u64) -> Result<u64, Error>
+  pub fn hamming_syndrome(r: u32, word: u64) -> Result<u32, Error>
+  pub fn hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error>
+  pub fn extended_hamming_encode(r: u32, message: u64) -> Result<u64, Error>
+  pub fn extended_hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error>
+summary: "binary Hamming codes [2^r - 1, 2^r - 1 - r, 3] and extended Hamming codes [2^r, 2^r - 1 - r, 4], r = 2..=6"
+fixture: values.tsv hamming
+formula: "parity bits at the power-of-two positions; syndrome = XOR of the positions of the set bits; the extended code adds the overall parity bit"
+range_note: "r in 2..=6 (else InvalidInput r); message below 2^k (InvalidInput message); word below 2^n (InvalidInput word); a double error of the extended code: DecodingFailure"
+citations:
+  - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Hamming, R. W., Error detecting and error correcting codes (paper, 1950; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"
+    locator: "route X of the generator"
+    read: none
+validation:
+  - route: O
+    what: "exact Python integers (formulas.py)"
+    test: tests/hamming.rs
+  - route: S
+    what: "search over the parity bits with the parity-check matrix; search over all single flips"
+    test: tests/hamming.rs
+  - route: P
+    what: "every single error is corrected, codewords have syndrome 0, extended codewords have even weight, minimum distance 3 and 4 on small r by search"
+    test: tests/hamming.rs
+types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]

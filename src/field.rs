@@ -1,0 +1,399 @@
+//! The prime field GF(p) for a prime `p < 2^32`, and the integer helpers of the crate.
+//!
+//! Status: implemented (seed). An element is a `u32`; every method reduces its element
+//! arguments modulo `p` first, so any `u32` is a valid element argument, and every result is
+//! in `0..p`. Products are formed in `u64`, so no step overflows (design point C3).
+//!
+//! The crate-internal helpers `mul_mod_u64`, `pow_mod_u64`, `is_prime_u64` and
+//! `distinct_prime_factors` serve the rows that need integer arithmetic modulo a `u64` (the
+//! multiplicative order of `x` modulo a polynomial needs the prime factors of `p^m - 1`).
+
+use crate::error::{Error, invalid};
+
+/// The prime field GF(p).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Fp {
+    p: u32,
+}
+
+impl Fp {
+    /// The field GF(p).
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] `p` when `p` is not a prime.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use ricemath_finite_fields_codes::Fp;
+    /// let f = Fp::new(7).unwrap();
+    /// assert_eq!(f.mul(3, 5), 1);
+    /// assert!(Fp::new(9).is_err());
+    /// ```
+    pub fn new(p: u32) -> Result<Self, Error> {
+        if is_prime(p) {
+            Ok(Self { p })
+        } else {
+            Err(invalid("p", "must be a prime"))
+        }
+    }
+
+    /// The prime `p`.
+    #[must_use]
+    pub const fn modulus(self) -> u32 {
+        self.p
+    }
+
+    /// `a mod p`.
+    #[must_use]
+    pub fn reduce(self, a: u64) -> u32 {
+        narrow(a % u64::from(self.p))
+    }
+
+    /// `a + b mod p`.
+    #[must_use]
+    pub fn add(self, a: u32, b: u32) -> u32 {
+        self.reduce(u64::from(a) + u64::from(b))
+    }
+
+    /// `a - b mod p`.
+    #[must_use]
+    pub fn sub(self, a: u32, b: u32) -> u32 {
+        let p = u64::from(self.p);
+        self.reduce(u64::from(a) % p + p - u64::from(b) % p)
+    }
+
+    /// `-a mod p`.
+    #[must_use]
+    pub fn neg(self, a: u32) -> u32 {
+        self.sub(0, a)
+    }
+
+    /// `a b mod p`.
+    #[must_use]
+    pub fn mul(self, a: u32, b: u32) -> u32 {
+        self.reduce(u64::from(a) * u64::from(b))
+    }
+
+    /// `a^e mod p`, with `a^0 = 1` (also for `a = 0`).
+    #[must_use]
+    pub fn pow(self, a: u32, e: u64) -> u32 {
+        narrow(pow_mod_u64(u64::from(a), e, u64::from(self.p)))
+    }
+
+    /// The inverse `a^(p-2) mod p` of a nonzero `a`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NoInverse`] when `a mod p = 0`.
+    pub fn inv(self, a: u32) -> Result<u32, Error> {
+        let a = self.reduce(u64::from(a));
+        if a == 0 {
+            Err(Error::NoInverse)
+        } else {
+            Ok(self.pow(a, u64::from(self.p) - 2))
+        }
+    }
+
+    /// `a / b mod p`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NoInverse`] when `b mod p = 0`.
+    pub fn div(self, a: u32, b: u32) -> Result<u32, Error> {
+        Ok(self.mul(a, self.inv(b)?))
+    }
+
+    /// The multiplicative order of a nonzero `a`: the least `e >= 1` with `a^e = 1`. It divides
+    /// `p - 1`; the method removes each prime factor of `p - 1` while the power stays 1.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] `a` when `a mod p = 0`.
+    pub fn order(self, a: u32) -> Result<u64, Error> {
+        let a = self.reduce(u64::from(a));
+        if a == 0 {
+            return Err(invalid("a", "zero has no multiplicative order"));
+        }
+        let mut e = u64::from(self.p) - 1;
+        let mut primes = [0_u64; MAX_PRIME_FACTORS];
+        let count = distinct_prime_factors(e, &mut primes);
+        for &q in primes.iter().take(count) {
+            while e % q == 0 && self.pow(a, e / q) == 1 {
+                e /= q;
+            }
+        }
+        Ok(e)
+    }
+
+    /// The least primitive root: the smallest `g` in `1..p` of order `p - 1` (1 for `p = 2`).
+    #[must_use]
+    pub fn primitive_root(self) -> u32 {
+        let target = u64::from(self.p) - 1;
+        (1..self.p)
+            .find(|&g| self.order(g) == Ok(target))
+            .unwrap_or(1)
+    }
+}
+
+/// The largest number of distinct prime factors of a `u64` (the product of the first 16 primes
+/// is above `2^64`).
+pub(crate) const MAX_PRIME_FACTORS: usize = 15;
+
+/// Whether `n` is a prime. Deterministic: trial division by the primes below 64, then the
+/// strong probable-prime test to the bases 2, 7 and 61, which has no pseudoprime below `2^32`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_finite_fields_codes::field::is_prime;
+/// assert!(is_prime(4_294_967_291));
+/// assert!(!is_prime(3_215_031_751));
+/// ```
+#[must_use]
+pub fn is_prime(n: u32) -> bool {
+    is_prime_u64(u64::from(n))
+}
+
+/// `a b mod n` for `n >= 1`, through `u128`.
+pub(crate) fn mul_mod_u64(a: u64, b: u64, n: u64) -> u64 {
+    let r = u128::from(a) * u128::from(b) % u128::from(n.max(1));
+    u64::try_from(r).unwrap_or(0)
+}
+
+/// `a^e mod n` for `n >= 1` (`a^0 = 1 mod n`).
+pub(crate) fn pow_mod_u64(a: u64, e: u64, n: u64) -> u64 {
+    let n = n.max(1);
+    let mut base = a % n;
+    let mut e = e;
+    let mut acc = 1 % n;
+    while e > 0 {
+        if e & 1 == 1 {
+            acc = mul_mod_u64(acc, base, n);
+        }
+        base = mul_mod_u64(base, base, n);
+        e >>= 1;
+    }
+    acc
+}
+
+const SMALL_PRIMES: [u64; 18] = [
+    2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61,
+];
+
+/// The bases of the deterministic strong probable-prime test of all `u64`.
+const BASES_U64: [u64; 7] = [2, 325, 9375, 28178, 450_775, 9_780_504, 1_795_265_022];
+
+/// Whether `n` is a prime: trial division by the primes below 64, then the strong
+/// probable-prime test to the 7 bases of [`BASES_U64`] (deterministic for every `u64`).
+pub(crate) fn is_prime_u64(n: u64) -> bool {
+    if n < 2 {
+        return false;
+    }
+    for &q in &SMALL_PRIMES {
+        if n % q == 0 {
+            return n == q;
+        }
+    }
+    if n < 64 * 64 {
+        return true;
+    }
+    let mut d = n - 1;
+    let mut s = 0_u32;
+    while d % 2 == 0 {
+        d /= 2;
+        s += 1;
+    }
+    BASES_U64.iter().all(|&b| strong_probable_prime(n, d, s, b))
+}
+
+/// The strong probable-prime test of the odd `n = d 2^s + 1` to the base `b`.
+fn strong_probable_prime(n: u64, d: u64, s: u32, b: u64) -> bool {
+    let b = b % n;
+    if b == 0 {
+        return true;
+    }
+    let mut x = pow_mod_u64(b, d, n);
+    if x == 1 || x == n - 1 {
+        return true;
+    }
+    for _ in 1..s {
+        x = mul_mod_u64(x, x, n);
+        if x == n - 1 {
+            return true;
+        }
+    }
+    false
+}
+
+/// The distinct prime factors of `n >= 1`, ascending, in `out`; returns their count (0 for
+/// `n = 1`). Method: trial division by 2, 3 and the numbers `6 j +- 1` below `2^16`, then for
+/// a rest that is not a prime, Pollard's rho method in Brent's form with the
+/// polynomials `x^2 + c`, `c = 1, 2, ...`, and the deterministic prime test.
+pub(crate) fn distinct_prime_factors(n: u64, out: &mut [u64; MAX_PRIME_FACTORS]) -> usize {
+    let mut count = 0;
+    let mut rest = n.max(1);
+    let mut push = |q: u64, out: &mut [u64; MAX_PRIME_FACTORS]| {
+        if let Some(slot) = out.get_mut(count) {
+            *slot = q;
+            count += 1;
+        }
+    };
+    let mut q = 2_u64;
+    while q < (1 << 16) && q * q <= rest {
+        if rest % q == 0 {
+            push(q, out);
+            while rest % q == 0 {
+                rest /= q;
+            }
+        }
+        q = next_trial(q);
+    }
+    if rest > 1 {
+        let mut stack = [0_u64; 64];
+        let mut top = 0;
+        push_stack(&mut stack, &mut top, rest);
+        while let Some(m) = pop_stack(&stack, &mut top) {
+            if is_prime_u64(m) {
+                push(m, out);
+            } else {
+                let d = rho_divisor(m);
+                push_stack(&mut stack, &mut top, d);
+                push_stack(&mut stack, &mut top, m / d);
+            }
+        }
+    }
+    let found = out.get_mut(..count).unwrap_or(&mut []);
+    found.sort_unstable();
+    let mut unique = 0;
+    for i in 0..found.len() {
+        let v = found.get(i).copied().unwrap_or(0);
+        if unique == 0 || found.get(unique - 1).copied() != Some(v) {
+            if let Some(slot) = found.get_mut(unique) {
+                *slot = v;
+            }
+            unique += 1;
+        }
+    }
+    unique
+}
+
+/// 2, 3, 5, 7, 11, 13, ...: the next trial divisor (2, 3, then `6 j +- 1`).
+fn next_trial(q: u64) -> u64 {
+    match q {
+        2 => 3,
+        3 => 5,
+        _ if q % 6 == 5 => q + 2,
+        _ => q + 4,
+    }
+}
+
+fn push_stack(stack: &mut [u64; 64], top: &mut usize, v: u64) {
+    if let Some(slot) = stack.get_mut(*top) {
+        *slot = v;
+        *top += 1;
+    }
+}
+
+fn pop_stack(stack: &[u64; 64], top: &mut usize) -> Option<u64> {
+    if *top == 0 {
+        return None;
+    }
+    *top -= 1;
+    stack.get(*top).copied()
+}
+
+/// A proper divisor of the composite odd `n` (no factor below `2^16`) by Pollard's rho method
+/// in Brent's form.
+fn rho_divisor(n: u64) -> u64 {
+    let mut c = 1_u64;
+    loop {
+        let f = |x: u64| (mul_mod_u64(x, x, n) + c) % n;
+        let (mut x, mut y, mut g, mut r) = (2_u64, 2_u64, 1_u64, 1_u64);
+        let mut q = 1_u64;
+        let mut ys = y;
+        while g == 1 {
+            x = y;
+            for _ in 0..r {
+                y = f(y);
+            }
+            let mut k = 0;
+            while k < r && g == 1 {
+                ys = y;
+                for _ in 0..(r - k).min(128) {
+                    y = f(y);
+                    q = mul_mod_u64(q, x.abs_diff(y), n);
+                }
+                g = gcd_u64(q, n);
+                k += 128;
+            }
+            r *= 2;
+        }
+        if g == n {
+            g = 1;
+            while g == 1 {
+                ys = f(ys);
+                g = gcd_u64(x.abs_diff(ys), n);
+            }
+        }
+        if g != n {
+            return g;
+        }
+        c += 1;
+    }
+}
+
+/// The greatest common divisor of two `u64` (`gcd(0, 0) = 0`).
+pub(crate) fn gcd_u64(a: u64, b: u64) -> u64 {
+    let (mut a, mut b) = (a, b);
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    a
+}
+
+/// A `u64` that is below `2^32` as `u32` (the callers reduce modulo a `u32` first).
+pub(crate) fn narrow(a: u64) -> u32 {
+    u32::try_from(a).unwrap_or(u32::MAX)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{MAX_PRIME_FACTORS, distinct_prime_factors, is_prime_u64, pow_mod_u64};
+
+    fn factors(n: u64) -> ([u64; MAX_PRIME_FACTORS], usize) {
+        let mut out = [0; MAX_PRIME_FACTORS];
+        let c = distinct_prime_factors(n, &mut out);
+        (out, c)
+    }
+
+    #[test]
+    fn factors_of_known_numbers() {
+        let (f, c) = factors(1);
+        assert_eq!(c, 0);
+        assert_eq!(f[0], 0);
+        let (f, c) = factors(360);
+        assert_eq!(&f[..c], &[2, 3, 5]);
+        // 2^64 - 1 = 3 5 17 257 641 65537 6700417.
+        let (f, c) = factors(u64::MAX);
+        assert_eq!(&f[..c], &[3, 5, 17, 257, 641, 65_537, 6_700_417]);
+        // Two primes above 2^16: (2^31 - 1)(2^31 - 19).
+        let n = 2_147_483_647_u64 * 2_147_483_629;
+        let (f, c) = factors(n);
+        assert_eq!(&f[..c], &[2_147_483_629, 2_147_483_647]);
+        // A square of a prime above 2^16 times a prime: 65537^2 * 1000003.
+        let n = 65_537_u64 * 65_537 * 1_000_003;
+        let (f, c) = factors(n);
+        assert_eq!(&f[..c], &[65_537, 1_000_003]);
+    }
+
+    #[test]
+    fn primes_u64() {
+        assert!(is_prime_u64(18_446_744_073_709_551_557));
+        assert!(!is_prime_u64(3_825_123_056_546_413_051));
+        assert!(is_prime_u64(2_305_843_009_213_693_951));
+        assert!(!is_prime_u64(1));
+        assert_eq!(pow_mod_u64(5, 0, 1), 0);
+    }
+}
