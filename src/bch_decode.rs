@@ -77,21 +77,34 @@ fn locator(syndromes: &[u32], n: u32, prim: u32, m: u32) -> Result<([u32; 65], u
 
 /// Returns the BCH codeword within distance `t`, its systematic message and the
 /// number of corrected bits. Bit `i` is the coefficient of `x^i`.
-/// Requires `m` in `2..=6`, primitive `prim` of degree `m`, positive `t` with
-/// generator degree below `n = 2^m - 1`, and `word < 2^n`.
+///
+/// # Usage
+/// Use it to correct bit errors in a word of [`bch_encode`](crate::bch_encode); to only check a
+/// word, use [`bch_syndromes`](crate::bch_syndromes). `m` is in `2..=6`, `n = 2^m - 1` bits,
+/// `prim` is a primitive polynomial mask of degree `m` (leading term included), `t >= 1` bit errors
+/// with generator degree below `n`, and `word < 2^n`.
+/// Common mistakes: using other `m`, `prim` or `t` than the encoder, and trusting a result when
+/// more than `t` bits may be wrong: it can be a different codeword.
 ///
 /// # Errors
-/// Returns `InvalidInput` for the first invalid argument in signature order,
-/// `DecodingFailure` if no codeword is within distance `t`, or `Overflow` if a
+/// `InvalidInput` for the first invalid argument in signature order (`m`, `prim`, `t`, or
+/// `word >= 2^n`), `DecodingFailure` if no codeword is within distance `t`, or `Overflow` if a
 /// size cannot be represented.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// use ricemath_finite_fields_codes::bch_decode::bch_decode;
-/// let decoded = bch_decode(4, 19, 2, 1)?;
-/// assert_eq!((decoded.codeword, decoded.message, decoded.errors), (0, 0, 1));
+/// use ricemath_finite_fields_codes::bch_decode;
+/// // The codeword 465 (message 1) with bits 2 and 9 flipped.
+/// let decoded = bch_decode(4, 19, 2, 465 ^ (1 << 2) ^ (1 << 9))?;
+/// assert_eq!((decoded.codeword, decoded.message, decoded.errors), (465, 1, 2));
 /// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+/// - [`bch_encode`](crate::bch_encode): the inverse, message to codeword.
+/// - [`bch_syndromes`](crate::bch_syndromes): detection only, no correction.
+/// - [`hamming_decode`](crate::hamming_decode): decoder of the single-error Hamming codes.
+/// - [`rs_decode`](crate::rs_decode()): corrects symbol errors of a Reed-Solomon code.
 pub fn bch_decode(m: u32, prim: u32, t: u32, word: u64) -> Result<BinaryDecoded, Error> {
     let (n, generator) = check_code(m, prim, t)?;
     if word >= 1_u64 << n {
