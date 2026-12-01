@@ -4,8 +4,6 @@ Use code size bounds to constrain the number of codewords at a given length and 
 
 ## Compare bounds for a binary code
 
-This block runs as `guide_code_size_bounds` in [the example tests](../../tests/doc_examples.rs).
-
 ```rust
 use ricemath_finite_fields_codes::{
     Error, gilbert_varshamov_bound, griesmer_length, hamming_bound, plotkin_bound,

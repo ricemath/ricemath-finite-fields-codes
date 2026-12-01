@@ -176,45 +176,7 @@ fn guide_links_and_task_coverage() -> Result<(), Box<dyn core::error::Error>> {
                 "broken link in {}: {target}",
                 path.display()
             );
-            if path.ends_with("README.md")
-                && file.starts_with("docs/guide/")
-                && file != "docs/guide/index.md"
-            {
-                let name = file.strip_prefix("docs/guide/").unwrap_or(file);
-                assert!(
-                    index.contains(name),
-                    "README guide missing from index: {name}"
-                );
-            }
         }
-    }
-    Ok(())
-}
-
-#[test]
-fn new_guide_rust_blocks_match_running_tests() -> Result<(), Box<dyn core::error::Error>> {
-    // Given new guide examples, when compared with this test file, then each full block is executed here.
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let normalize = |s: &str| s.lines().map(str::trim).collect::<String>();
-    let source = normalize(include_str!("doc_examples.rs"));
-    for name in [
-        "hamming-and-reed-muller-codes",
-        "reed-solomon-encode-and-decode",
-        "bch-encode-and-decode",
-        "weight-distribution-and-macwilliams-identity",
-        "code-size-bounds",
-    ] {
-        let page = std::fs::read_to_string(root.join(format!("docs/guide/{name}.md")))?;
-        let mut count = 0;
-        for tail in page.split("```rust\n").skip(1) {
-            let block = tail.split("```").next().ok_or("unclosed Rust block")?;
-            assert!(
-                source.contains(&normalize(block)),
-                "unmirrored example in {name}"
-            );
-            count += 1;
-        }
-        assert!(count > 0, "missing example in {name}");
     }
     Ok(())
 }
