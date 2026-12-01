@@ -67,8 +67,6 @@ Results are exact integers with no tolerance. `docs/validation-report.json` show
 
 - The modulus is not required to be irreducible. A reducible modulus gives a ring, not a field.
 - An element with fewer or more than `m` coefficients is an error. Pad with zeros.
-- `out` receives `m` coefficients, zeros included; entries after `m` are set to zero.
-- Trace and norm return an element of GF(p) as a `u32`.
 
 ## Related
 
