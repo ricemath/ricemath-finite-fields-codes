@@ -56,7 +56,8 @@ fn candidate(mut code: u32, p: u32, n: usize) -> Vec<u32> {
 
 fn mobius(mut n: u32) -> i64 {
     let mut sign = 1;
-    for q in 2..=n {
+    let limit = n;
+    for q in 2..=limit {
         if n % q == 0 {
             n /= q;
             sign = -sign;
