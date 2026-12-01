@@ -14,9 +14,9 @@ print registry, metadata, or packaging warnings. Review warnings before proceedi
 | Check declared licence | `cargo metadata --offline --no-deps --format-version 1` | Package `ricemath-finite-fields-codes` at `0.1.0`, licence `MIT OR Apache-2.0`, no dependencies, and publication disabled. |
 | Review the package list | `cargo package --list --allow-dirty --offline` | Paths include fixtures, test helpers, validation report, examples, and this checklist; compare with the verified inventory below. |
 | Enable publication | Edit `Cargo.toml` to remove `publish = false`; then run `git diff -- Cargo.toml` | The diff removes the publication guard; version remains `0.1.0`. This is an owner action. |
+| Record the approved release | `git add Cargo.toml Cargo.lock` then `git commit -m 'Release 0.1.0'` | A commit containing the reviewed publication change; first ensure all release files are committed so Cargo sees a clean tree. |
 | Validate the publish archive | `cargo publish --dry-run` | Packaging and verification succeed, with an upload aborted because of the dry run. This may need registry network access. |
 | Publish when approved | `cargo publish` | Upload and registry confirmation for `ricemath-finite-fields-codes 0.1.0`. Owner only. |
-| Record the approved release | `git add Cargo.toml Cargo.lock` then `git commit -m 'Release 0.1.0'` | A commit containing the reviewed publication change; first ensure all release files are committed. |
 | Tag the release commit | `git tag -a v0.1.0 -m 'Release 0.1.0'` then `git show --no-patch v0.1.0` | Tag `v0.1.0` points at the approved release commit. |
 | Push the approved release | `git push` then `git push origin v0.1.0` | The configured branch and the new `v0.1.0` tag reach the owner's remote. |
 
