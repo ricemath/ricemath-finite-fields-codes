@@ -128,7 +128,7 @@ impl ExtField {
         Buf::from_slice(&self.modulus)
     }
 
-    fn write(&self, a: &Buf, out: &mut [u32]) -> Result<(), Error> {
+    fn write(a: &Buf, out: &mut [u32]) -> Result<(), Error> {
         a.write_to("out", out).map(|_| ())
     }
 
@@ -144,7 +144,7 @@ impl ExtField {
     pub fn add(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
-        self.write(&add_buf(self.field, &a, &b), out)
+        Self::write(&add_buf(self.field, &a, &b), out)
     }
 
     /// Coefficientwise difference; input and output rules as for [`Self::add`].
@@ -159,7 +159,7 @@ impl ExtField {
     pub fn sub(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
-        self.write(&sub_buf(self.field, &a, &b), out)
+        Self::write(&sub_buf(self.field, &a, &b), out)
     }
 
     /// Product modulo the modulus; input and output rules as for [`Self::add`].
@@ -174,7 +174,7 @@ impl ExtField {
     pub fn mul(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
-        self.write(&mul_mod_buf(self.field, &a, &b, &self.modulus())?, out)
+        Self::write(&mul_mod_buf(self.field, &a, &b, &self.modulus())?, out)
     }
 
     /// Inverse by extended Euclid; a has m coefficients below p, out at least m.
@@ -202,7 +202,7 @@ impl ExtField {
         for i in 0..self.m {
             s.set(i, self.field.mul(s.coeff(i), scale));
         }
-        self.write(&s, out)
+        Self::write(&s, out)
     }
 
     /// Power modulo the modulus, including 0^0 = 1; a has m coefficients below p, out at least m.
@@ -217,7 +217,7 @@ impl ExtField {
     pub fn pow(&self, a: &[u32], e: u64, out: &mut [u32]) -> Result<(), Error> {
         let a = self.check("a", a)?;
         check_room("out", out, self.m)?;
-        self.write(&pow_mod_buf(self.field, &a, e, &self.modulus())?, out)
+        Self::write(&pow_mod_buf(self.field, &a, e, &self.modulus())?, out)
     }
 
     /// Frobenius a^p; a has m coefficients below p, out at least m.
@@ -233,14 +233,16 @@ impl ExtField {
         self.pow(a, u64::from(self.field.modulus()), out)
     }
 
-    fn matrix(&self, a: &Buf) -> Result<[Buf; MAX_EXT_DEGREE], Error> {
-        let mut rows = [Buf::ZERO; MAX_EXT_DEGREE];
+    fn matrix(&self, a: &Buf) -> Result<[[u32; MAX_EXT_DEGREE]; MAX_EXT_DEGREE], Error> {
+        let mut rows = [[0; MAX_EXT_DEGREE]; MAX_EXT_DEGREE];
         for j in 0..self.m {
             let mut basis = Buf::ZERO;
             basis.set(j, 1);
             let column = mul_mod_buf(self.field, a, &basis, &self.modulus())?;
             for (i, row) in rows.iter_mut().take(self.m).enumerate() {
-                row.set(j, column.coeff(i));
+                if let Some(slot) = row.get_mut(j) {
+                    *slot = column.coeff(i);
+                }
             }
         }
         Ok(rows)
@@ -262,7 +264,9 @@ impl ExtField {
             .iter()
             .take(self.m)
             .enumerate()
-            .fold(0, |sum, (i, row)| self.field.add(sum, row.coeff(i))))
+            .fold(0, |sum, (i, row)| {
+                self.field.add(sum, row.get(i).copied().unwrap_or(0))
+            }))
     }
 
     /// Determinant of multiplication by a, also for reducible moduli; a has m coefficients below p.
@@ -284,7 +288,7 @@ impl ExtField {
                 .take(self.m)
                 .enumerate()
                 .skip(k)
-                .find_map(|(i, row)| (row.coeff(k) != 0).then_some(i))
+                .find_map(|(i, row)| (row.get(k).copied().unwrap_or(0) != 0).then_some(i))
             else {
                 return Ok(0);
             };
@@ -292,17 +296,13 @@ impl ExtField {
                 rows.swap(k, pivot);
                 det = self.field.neg(det);
             }
-            let row = rows.get(k).copied().unwrap_or(Buf::ZERO);
-            det = self.field.mul(det, row.coeff(k));
-            let inverse = self.field.inv(row.coeff(k))?;
+            let row = rows.get(k).copied().unwrap_or([0; MAX_EXT_DEGREE]);
+            det = self.field.mul(det, row.get(k).copied().unwrap_or(0));
+            let inverse = self.field.inv(row.get(k).copied().unwrap_or(0))?;
             for target in rows.iter_mut().take(self.m).skip(k + 1) {
-                let scale = self.field.mul(target.coeff(k), inverse);
-                for j in k..self.m {
-                    target.set(
-                        j,
-                        self.field
-                            .sub(target.coeff(j), self.field.mul(scale, row.coeff(j))),
-                    );
+                let scale = self.field.mul(target.get(k).copied().unwrap_or(0), inverse);
+                for (dst, src) in target.iter_mut().zip(row).take(self.m).skip(k) {
+                    *dst = self.field.sub(*dst, self.field.mul(scale, src));
                 }
             }
         }
