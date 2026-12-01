@@ -19,18 +19,29 @@ pub struct Fp {
 impl Fp {
     /// The field GF(p).
     ///
+    /// # Usage
+    ///
+    /// Build the field once, then call its methods; use [`is_prime`] if you only need the test.
+    /// `p` is a prime in `2..2^32`. A prime power such as 9 is rejected: GF(p^m) is
+    /// [`ExtField`](crate::ExtField).
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] `p` when `p` is not a prime.
     ///
-    /// # Example
+    /// # Examples
     ///
     /// ```
     /// use ricemath_finite_fields_codes::Fp;
-    /// let f = Fp::new(7).unwrap();
-    /// assert_eq!(f.mul(3, 5), 1);
+    /// let f = Fp::new(65_537).unwrap();
+    /// assert_eq!(f.modulus(), 65_537);
     /// assert!(Fp::new(9).is_err());
     /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`is_prime`]: the same test, without building a field.
+    /// - [`ExtField`](crate::ExtField): the extension field GF(p^m).
     pub fn new(p: u32) -> Result<Self, Error> {
         if is_prime(p) {
             Ok(Self { p })
@@ -40,6 +51,23 @@ impl Fp {
     }
 
     /// The prime `p`.
+    ///
+    /// # Usage
+    ///
+    /// Read back the modulus of a field, for example to loop over `0..p`. To bring a number
+    /// into the field, use [`Fp::reduce`]. The nonzero elements number `p - 1`, not `p`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_finite_fields_codes::Fp;
+    /// assert_eq!(Fp::new(7).unwrap().modulus(), 7);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Fp::new`]: sets the modulus.
+    /// - [`Fp::reduce`]: a value modulo `p`.
     #[must_use]
     pub const fn modulus(self) -> u32 {
         self.p
