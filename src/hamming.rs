@@ -107,15 +107,23 @@ fn extract_message(r: u32, word: u64) -> u64 {
 
 /// Encode a message as a binary Hamming codeword, with parity at power of two positions.
 ///
-/// `r` must be 2 through 6 and `message` must be less than `2^(2^r - 1 - r)`.
+/// # Usage
+/// Use it to correct one bit error; to also detect two, use [`extended_hamming_encode`].
+/// `r` (parity bits) is in `2..=6`; `message` is below `2^k` bits, `k = 2^r - 1 - r`.
+/// Bit `i - 1` of the word is position `i`: the message bits are not the low bits of the result.
 ///
 /// # Errors
-/// Returns `InvalidInput` for `r` or `message` outside its stated range.
+/// [`Error::InvalidInput`] `r` for `r` outside `2..=6`; `message` for `message >= 2^k`.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// assert_eq!(ricemath_finite_fields_codes::hamming::hamming_encode(2, 1), Ok(7));
+/// use ricemath_finite_fields_codes::hamming_encode;
+/// assert_eq!(hamming_encode(3, 0b1011), Ok(85));
 /// ```
+///
+/// # See also
+/// - [`hamming_decode`]: the inverse, with correction.
+/// - [`extended_hamming_encode`]: adds an overall parity bit.
 pub fn hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
     valid_r(r)?;
     let (_, k, _) = dimensions(r);
@@ -127,15 +135,25 @@ pub fn hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
 
 /// Return the XOR of the positions of the set bits in a Hamming word.
 ///
-/// `r` must be 2 through 6 and `word` must fit the `2^r - 1` coordinates.
+/// # Usage
+/// Use it to check a word without changing it; to correct and extract, use [`hamming_decode`].
+/// `r` is in `2..=6`; `word` is below `2^n` bits, `n = 2^r - 1`. A result of 0 means a codeword;
+/// otherwise it is a 1-based position, so one error is at bit `s - 1`, not bit `s`.
+/// Do not pass an extended word: its parity bit at bit `n` is out of range.
 ///
 /// # Errors
-/// Returns `InvalidInput` for `r` or `word` outside its stated range.
+/// [`Error::InvalidInput`] `r` for `r` outside `2..=6`; `word` for `word >= 2^n`.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// assert_eq!(ricemath_finite_fields_codes::hamming::hamming_syndrome(2, 7), Ok(0));
+/// use ricemath_finite_fields_codes::hamming_syndrome;
+/// // The codeword 85 with the bit at position 5 flipped.
+/// assert_eq!(hamming_syndrome(3, 69), Ok(5));
 /// ```
+///
+/// # See also
+/// - [`hamming_decode`]: acts on the syndrome and returns the message.
+/// - [`rs_syndromes`](crate::rs_syndromes): the Reed-Solomon counterpart.
 pub fn hamming_syndrome(r: u32, word: u64) -> Result<u32, Error> {
     valid_r(r)?;
     let (n, _, _) = dimensions(r);
@@ -153,16 +171,25 @@ pub fn hamming_syndrome(r: u32, word: u64) -> Result<u32, Error> {
 
 /// Correct one error in a binary Hamming word and recover its message.
 ///
-/// `r` must be 2 through 6 and `word` must fit the `2^r - 1` coordinates.
+/// # Usage
+/// Use it for words of [`hamming_encode`]; for extended words use [`extended_hamming_decode`].
+/// `r` is in `2..=6`; `word` is below `2^n` bits, `n = 2^r - 1`. It never reports a decoding
+/// failure: two or more bit errors can give a wrong message with no error.
 ///
 /// # Errors
-/// Returns `InvalidInput` for `r` or `word` outside its stated range.
+/// [`Error::InvalidInput`] `r` for `r` outside `2..=6`; `word` for `word >= 2^n`.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// let d = ricemath_finite_fields_codes::hamming::hamming_decode(2, 6).unwrap();
-/// assert_eq!((d.codeword, d.message, d.errors), (7, 1, 1));
+/// use ricemath_finite_fields_codes::hamming_decode;
+/// let d = hamming_decode(3, 69).unwrap();
+/// assert_eq!((d.codeword, d.message, d.errors), (85, 0b1011, 1));
 /// ```
+///
+/// # See also
+/// - [`hamming_encode`]: the inverse direction.
+/// - [`hamming_syndrome`]: only locates the error.
+/// - [`extended_hamming_decode`]: also detects two errors.
 pub fn hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error> {
     let syndrome = hamming_syndrome(r, word)?;
     let corrected = if syndrome == 0 {
@@ -179,15 +206,23 @@ pub fn hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error> {
 
 /// Encode a message as an extended Hamming codeword with even overall parity.
 ///
-/// `r` must be 2 through 6 and `message` must be less than `2^(2^r - 1 - r)`.
+/// # Usage
+/// Use it to correct one error and detect two; if one-error correction is enough,
+/// [`hamming_encode`] saves a bit. `r` is in `2..=6`; `message` is below `2^k` bits,
+/// `k = 2^r - 1 - r`. The word has `2^r` bits, not `2^r - 1` (all 64 bits for `r = 6`).
 ///
 /// # Errors
-/// Returns `InvalidInput` for `r` or `message` outside its stated range.
+/// [`Error::InvalidInput`] `r` for `r` outside `2..=6`; `message` for `message >= 2^k`.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// assert_eq!(ricemath_finite_fields_codes::hamming::extended_hamming_encode(2, 1), Ok(15));
+/// use ricemath_finite_fields_codes::extended_hamming_encode;
+/// assert_eq!(extended_hamming_encode(3, 1), Ok(135));
 /// ```
+///
+/// # See also
+/// - [`extended_hamming_decode`]: the inverse, with correction.
+/// - [`hamming_encode`]: without the overall parity bit.
 pub fn extended_hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
     valid_r(r)?;
     let (_, k, _) = dimensions(r);
@@ -200,16 +235,26 @@ pub fn extended_hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
 
 /// Correct one error or detect two errors in an extended Hamming word.
 ///
-/// `r` must be 2 through 6 and `word` must fit `2^r` coordinates.
+/// # Usage
+/// Use it for words of [`extended_hamming_encode`]; for plain words use [`hamming_decode`].
+/// `r` is in `2..=6`; `word` is below `2^(2^r)` (any `u64` for `r = 6`). Three or more errors
+/// are outside the guarantee of the distance 4 code and can give a wrong message.
 ///
 /// # Errors
-/// Returns `InvalidInput` for `r` or `word` outside its stated range, or `DecodingFailure` for two errors.
+/// [`Error::InvalidInput`] `r` for `r` outside `2..=6`; `word` for a bit at `2^r` or above.
+/// [`Error::DecodingFailure`] when the parity is even and the syndrome is not 0 (two errors).
 ///
-/// # Example
+/// # Examples
 /// ```
-/// let d = ricemath_finite_fields_codes::hamming::extended_hamming_decode(2, 14).unwrap();
-/// assert_eq!((d.codeword, d.message, d.errors), (15, 1, 1));
+/// use ricemath_finite_fields_codes::{Error, extended_hamming_decode};
+/// let d = extended_hamming_decode(3, 131).unwrap();
+/// assert_eq!((d.codeword, d.message, d.errors), (135, 1, 1));
+/// assert_eq!(extended_hamming_decode(3, 132), Err(Error::DecodingFailure));
 /// ```
+///
+/// # See also
+/// - [`extended_hamming_encode`]: the inverse direction.
+/// - [`hamming_decode`]: shorter words, no detection of two errors.
 pub fn extended_hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error> {
     valid_r(r)?;
     let (n, _, total) = dimensions(r);
