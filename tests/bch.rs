@@ -68,7 +68,7 @@ fn generators_divide_and_hamming_case() {
             assert_eq!(bch_dimension(m, prim, t), Ok((1 << m) - 1 - m));
         }
     }
-    assert_eq!(bch_generator(4, 0b10011, 2), Ok(0b111010001));
+    assert_eq!(bch_generator(4, 0b10011, 2), Ok(0b1_1101_0001));
     assert_eq!(bch_dimension(4, 0b10011, 2), Ok(7));
 }
 
@@ -78,8 +78,8 @@ fn systematic_codewords_have_zero_syndromes() {
     for (m, prim, t) in [
         (3, 0b1011, 1),
         (4, 0b10011, 2),
-        (5, 0b100101, 3),
-        (6, 0b1000011, 4),
+        (5, 0b10_0101, 3),
+        (6, 0b100_0011, 4),
     ] {
         let n = (1 << m) - 1;
         let k = bch_dimension(m, prim, t).unwrap();
