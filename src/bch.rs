@@ -142,51 +142,95 @@ pub(crate) fn check_code(m: u32, prim: u32, t: u32) -> Result<(u32, u64), Error>
 }
 
 /// Returns the binary generator mask, the product of distinct minimal polynomials
-/// of alpha^1 through alpha^(2t). Requires m in 2..=6, primitive prim of degree m,
-/// and positive t with generator degree below n = 2^m - 1.
+/// of alpha^1 through alpha^(2t).
+///
+/// # Usage
+/// Use it for the polynomial itself (bit `i` is `x^i`); to encode, call [`bch_encode`].
+/// `m` is in `2..=6` and gives length `n = 2^m - 1` bits; `t >= 1` is the number of correctable
+/// bit errors, with generator degree below `n`. `prim` is a bit mask of a primitive polynomial of
+/// degree `m`, leading term included: `19` is `x^4 + x + 1`.
+/// Common mistakes: leaving out the leading term, or passing an irreducible polynomial that is not
+/// primitive (`31` for `m = 4`).
 ///
 /// # Errors
-/// Returns `InvalidInput` for the first invalid argument, in signature order.
+/// `InvalidInput` for the first invalid argument in signature order: `m` outside `2..=6`, `prim`
+/// not primitive of degree `m`, or `t` zero or giving a generator degree of `n` or more.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// use ricemath_finite_fields_codes::bch::bch_generator;
+/// use ricemath_finite_fields_codes::bch_generator;
+/// // x^8 + x^7 + x^6 + x^4 + 1 for the (15, 7) code with t = 2.
 /// assert_eq!(bch_generator(4, 19, 2)?, 465);
 /// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+/// - [`bch_dimension`]: only the number of message bits of the same code.
+/// - [`bch_encode`]: multiplies a message into a codeword with this generator.
+/// - [`rs_generator`](crate::rs_generator): the generator of a Reed-Solomon code over GF(p).
 pub fn bch_generator(m: u32, prim: u32, t: u32) -> Result<u64, Error> {
     check_code(m, prim, t).map(|(_, g)| g)
 }
 
-/// Returns k = n - deg(g). Requires m in 2..=6, primitive prim of degree m,
-/// and positive t whose generator has degree below n = 2^m - 1.
+/// Returns k = n - deg(g).
+///
+/// # Usage
+/// Use it to size messages: [`bch_encode`] accepts values below `2^k`.
+/// `m` is in `2..=6` and gives length `n = 2^m - 1` bits; `t >= 1` is the number of correctable
+/// bit errors, with generator degree below `n`. `prim` is a bit mask of a primitive polynomial of
+/// degree `m`, leading term included: `19` is `x^4 + x + 1`.
+/// Common mistakes: leaving out the leading term, or passing an irreducible polynomial that is not
+/// primitive (`31` for `m = 4`).
 ///
 /// # Errors
-/// Returns `InvalidInput` for the first invalid argument, in signature order.
+/// `InvalidInput` for the first invalid argument in signature order: `m` outside `2..=6`, `prim`
+/// not primitive of degree `m`, or `t` zero or giving a generator degree of `n` or more.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// use ricemath_finite_fields_codes::bch::bch_dimension;
+/// use ricemath_finite_fields_codes::bch_dimension;
 /// assert_eq!(bch_dimension(4, 19, 2)?, 7);
 /// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+/// - [`bch_generator`]: the generator polynomial, whose degree is `n - k`.
+/// - [`bch_encode`]: encodes a `k`-bit message.
+/// - [`rm_dimension`](crate::rm_dimension): the dimension of a Reed-Muller code.
 pub fn bch_dimension(m: u32, prim: u32, t: u32) -> Result<u32, Error> {
     let (n, g) = check_code(m, prim, t)?;
     Ok(n - g.ilog2())
 }
 
-/// Encodes message systematically: the low n-k bits hold parity. Requires m in
-/// 2..=6, primitive prim of degree m, positive t with deg(g) < n, and message < 2^k.
+/// Encodes message systematically: the low n-k bits hold parity.
+///
+/// # Usage
+/// Use it to make a codeword; the message is in bits `n - k..n`. Need `message < 2^k`.
+/// `m` is in `2..=6` and gives length `n = 2^m - 1` bits; `t >= 1` is the number of correctable
+/// bit errors, with generator degree below `n`. `prim` is a bit mask of a primitive polynomial of
+/// degree `m`, leading term included: `19` is `x^4 + x + 1`.
+/// Common mistakes: leaving out the leading term, or passing an irreducible polynomial that is not
+/// primitive (`31` for `m = 4`).
 ///
 /// # Errors
-/// Returns `InvalidInput` for the first invalid argument, in signature order.
+/// `InvalidInput` for the first invalid argument in signature order: `m` outside `2..=6`, `prim`
+/// not primitive of degree `m`, `t` zero or giving a generator degree of `n` or more, or
+/// `message >= 2^k`.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// use ricemath_finite_fields_codes::bch::bch_encode;
-/// assert_eq!(bch_encode(4, 19, 2, 1)?, 465);
+/// use ricemath_finite_fields_codes::{bch_dimension, bch_encode};
+/// let codeword = bch_encode(4, 19, 2, 5)?;
+/// let k = bch_dimension(4, 19, 2)?;
+/// assert_eq!(codeword >> (15 - k), 5);
 /// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+/// - [`bch_decode`](fn@crate::bch_decode): the inverse, with up to `t` bit errors corrected.
+/// - [`bch_syndromes`]: checks a word; all zero for a codeword.
+/// - [`bch_dimension`]: the message size `k`.
+/// - [`hamming_encode`](crate::hamming_encode): a single-error-correcting binary code.
 pub fn bch_encode(m: u32, prim: u32, t: u32, message: u64) -> Result<u64, Error> {
     let (n, g) = check_code(m, prim, t)?;
     let degree = g.ilog2();
@@ -201,21 +245,36 @@ pub fn bch_encode(m: u32, prim: u32, t: u32, message: u64) -> Result<u64, Error>
     Ok(shifted ^ rem)
 }
 
-/// Writes word(alpha^j) for j = 1..=2t and zeros the rest of out. Requires m in
-/// 2..=6, primitive prim of degree m, positive t with deg(g) < n, word < 2^n,
-/// and at least 2t output entries. Elements use the polynomial basis modulo prim.
+/// Writes word(alpha^j) for j = 1..=2t and zeros the rest of out.
+///
+/// # Usage
+/// Use it to check a word (`word < 2^n`, `out.len() >= 2t`); to correct it, use
+/// [`bch_decode`](fn@crate::bch_decode). Outputs are `m`-bit elements in the basis of `prim`.
+/// `m` is in `2..=6` and gives length `n = 2^m - 1` bits; `t >= 1` is the number of correctable
+/// bit errors, with generator degree below `n`. `prim` is a bit mask of a primitive polynomial of
+/// degree `m`, leading term included: `19` is `x^4 + x + 1`.
+/// Common mistakes: leaving out the leading term, or passing an irreducible polynomial that is not
+/// primitive (`31` for `m = 4`).
 ///
 /// # Errors
-/// Returns `InvalidInput` in argument order, then `BufferTooSmall` for short out.
+/// `InvalidInput` for the first invalid argument in signature order (`m` outside `2..=6`, `prim`
+/// not primitive of degree `m`, `t` zero or too large, or `word >= 2^n`), then `BufferTooSmall`
+/// when `out` has fewer than `2t` entries.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// use ricemath_finite_fields_codes::bch::bch_syndromes;
+/// use ricemath_finite_fields_codes::bch_syndromes;
 /// let mut out = [9; 4];
-/// bch_syndromes(4, 19, 2, 1, &mut out)?;
-/// assert_eq!(out, [1; 4]);
+/// bch_syndromes(4, 19, 2, 465, &mut out)?;
+/// assert_eq!(out, [0; 4]); // 465 is a codeword.
 /// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+/// - [`bch_decode`](fn@crate::bch_decode): finds and flips the wrong bits from these values.
+/// - [`bch_encode`]: makes words whose syndromes are zero.
+/// - [`hamming_syndrome`](crate::hamming_syndrome): the syndrome of a Hamming code word.
+/// - [`rs_syndromes`](crate::rs_syndromes): the syndromes of a Reed-Solomon word over GF(p).
 pub fn bch_syndromes(m: u32, prim: u32, t: u32, word: u64, out: &mut [u32]) -> Result<(), Error> {
     let (n, _) = check_code(m, prim, t)?;
     if word >= 1_u64 << n {
