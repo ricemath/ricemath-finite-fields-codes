@@ -17,5 +17,7 @@ nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
 python3 -I tools/check_fixtures.py
 ```
 
+The option `--density K` (integer, default 1) adds K - 1 more seeded passes of every family, so the file has about K times the rows, keeps today's rows as a subset and runs the same routes and checks on every row. With K above 1, `--out DIR` is required and receives `values.tsv` and `MANIFEST` with a `# density` header line (the generator refuses `tests/fixtures`); with K = 1 the output is unchanged.
+
 A change of `formulas.py`, `brute.py` or `gen_fixtures.py` changes their sha256 in `MANIFEST`, so the
 gate fails until the generator is run again. Function rows do not run it and do not edit this directory.
