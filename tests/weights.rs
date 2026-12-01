@@ -9,7 +9,13 @@ use ricemath_finite_fields_codes::{Error, Fp};
 fn replay_weights() {
     let c = common::replay("weights::weight_distribution", |r| {
         let mut out = [99; 70];
-        weight_distribution(r.field(), r.usize("n"), r.usize("k"), &r.list("generator"), &mut out)?;
+        weight_distribution(
+            r.field(),
+            r.usize("n"),
+            r.usize("k"),
+            &r.list("generator"),
+            &mut out,
+        )?;
         assert!(out.iter().skip(r.usize("n") + 1).all(|&v| v == 0));
         Ok(common::out_list(&out[..=r.usize("n")]))
     });
@@ -20,7 +26,13 @@ fn replay_weights() {
     assert_eq!((c.rows, c.error_rows), (6, 8));
     let c = common::replay("weights::macwilliams", |r| {
         let mut out = [99; 70];
-        macwilliams(r.u32("q"), r.usize("n"), r.u32("k"), &r.list64("a"), &mut out)?;
+        macwilliams(
+            r.u32("q"),
+            r.usize("n"),
+            r.u32("k"),
+            &r.list64("a"),
+            &mut out,
+        )?;
         assert!(out.iter().skip(r.usize("n") + 1).all(|&v| v == 0));
         Ok(common::out_list(&out[..=r.usize("n")]))
     });
@@ -29,7 +41,10 @@ fn replay_weights() {
 
 #[test]
 fn message_counts_and_dual_involution() {
-    for r in common::rows("weights::weight_distribution").iter().filter(|r| r.error == "-") {
+    for r in common::rows("weights::weight_distribution")
+        .iter()
+        .filter(|r| r.error == "-")
+    {
         let (n, k, p) = (r.usize("n"), r.u32("k"), r.u32("p"));
         let mut a = vec![0; n + 1];
         weight_distribution(r.field(), n, r.usize("k"), &r.list("generator"), &mut a).unwrap();
@@ -57,11 +72,19 @@ fn krawtchouk_orthogonality() {
         for n in 0..=8 {
             for i in 0..=n {
                 for j in 0..=n {
-                    let sum: i128 = (0..=n).map(|x| {
-                        choose(n, x) * i128::from(q - 1).pow(x)
-                            * krawtchouk(q, n, i, x).unwrap() * krawtchouk(q, n, j, x).unwrap()
-                    }).sum();
-                    let expected = if i == j { i128::from(q).pow(n) * i128::from(q - 1).pow(i) * choose(n, i) } else { 0 };
+                    let sum: i128 = (0..=n)
+                        .map(|x| {
+                            choose(n, x)
+                                * i128::from(q - 1).pow(x)
+                                * krawtchouk(q, n, i, x).unwrap()
+                                * krawtchouk(q, n, j, x).unwrap()
+                        })
+                        .sum();
+                    let expected = if i == j {
+                        i128::from(q).pow(n) * i128::from(q - 1).pow(i) * choose(n, i)
+                    } else {
+                        0
+                    };
                     assert_eq!(sum, expected, "q={q}, n={n}, i={i}, j={j}");
                 }
             }
@@ -73,22 +96,59 @@ fn krawtchouk_orthogonality() {
 fn boundary_inputs_and_checked_arithmetic() {
     let f = Fp::new(2).unwrap();
     let mut out = [99; 70];
-    for (n, k, g, name) in [(0, 0, &[][..], "n"), (1, 0, &[][..], "k"), (1, 1, &[2][..], "generator")] {
-        assert!(matches!(weight_distribution(f, n, k, g, &mut []), Err(Error::InvalidInput { name: actual, .. }) if actual == name));
+    for (n, k, g, name) in [
+        (0, 0, &[][..], "n"),
+        (1, 0, &[][..], "k"),
+        (1, 1, &[2][..], "generator"),
+    ] {
+        assert!(
+            matches!(weight_distribution(f, n, k, g, &mut []), Err(Error::InvalidInput { name: actual, .. }) if actual == name)
+        );
     }
-    assert!(matches!(weight_distribution(f, 1, 1, &[1], &mut []), Err(Error::BufferTooSmall { name: "out", needed: 2 })));
+    assert!(matches!(
+        weight_distribution(f, 1, 1, &[1], &mut []),
+        Err(Error::BufferTooSmall {
+            name: "out",
+            needed: 2
+        })
+    ));
     weight_distribution(f, 2, 2, &[1, 0, 1, 0], &mut out).unwrap();
     assert_eq!(&out[..3], &[2, 2, 0]); // Dependent rows retain message multiplicity.
-    for (q, n, j, x, name) in [(1, 65, 66, 66, "q"), (2, 65, 66, 66, "n"), (2, 1, 2, 2, "j"), (2, 1, 1, 2, "x")] {
-        assert!(matches!(krawtchouk(q, n, j, x), Err(Error::InvalidInput { name: actual, .. }) if actual == name));
+    for (q, n, j, x, name) in [
+        (1, 65, 66, 66, "q"),
+        (2, 65, 66, 66, "n"),
+        (2, 1, 2, 2, "j"),
+        (2, 1, 1, 2, "x"),
+    ] {
+        assert!(
+            matches!(krawtchouk(q, n, j, x), Err(Error::InvalidInput { name: actual, .. }) if actual == name)
+        );
     }
-    assert!(matches!(krawtchouk(u32::MAX, 64, 64, 0), Err(Error::Overflow { .. })));
-    for (q, n, k, a, name) in [(1, 65, 0, &[][..], "q"), (2, 65, 0, &[][..], "n"), (2, 1, 128, &[1, 1][..], "a")] {
-        assert!(matches!(macwilliams(q, n, k, a, &mut []), Err(Error::InvalidInput { name: actual, .. }) if actual == name));
+    assert!(matches!(
+        krawtchouk(u32::MAX, 64, 64, 0),
+        Err(Error::Overflow { .. })
+    ));
+    for (q, n, k, a, name) in [
+        (1, 65, 0, &[][..], "q"),
+        (2, 65, 0, &[][..], "n"),
+        (2, 1, 128, &[1, 1][..], "a"),
+    ] {
+        assert!(
+            matches!(macwilliams(q, n, k, a, &mut []), Err(Error::InvalidInput { name: actual, .. }) if actual == name)
+        );
     }
-    assert!(matches!(macwilliams(2, 1, 0, &[1, 0], &mut []), Err(Error::BufferTooSmall { name: "out", needed: 2 })));
-    for a in [&[0, 1, 1][..], &[1, 1, 0][..]] {
-        assert!(matches!(macwilliams(2, 2, 1, a, &mut out), Err(Error::InvalidInput { name: "a", .. })));
+    assert!(matches!(
+        macwilliams(2, 1, 0, &[1, 0], &mut []),
+        Err(Error::BufferTooSmall {
+            name: "out",
+            needed: 2
+        })
+    ));
+    for (k, a) in [(1, &[0, 1, 1][..]), (2, &[1, 3, 0][..])] {
+        assert!(matches!(
+            macwilliams(2, 2, k, a, &mut out),
+            Err(Error::InvalidInput { name: "a", .. })
+        ));
     }
     macwilliams(4, 0, 0, &[1], &mut out).unwrap();
     assert_eq!(out[0], 1);
@@ -96,8 +156,13 @@ fn boundary_inputs_and_checked_arithmetic() {
     let mut a = [0; 65];
     a[0] = 1;
     assert!(matches!(macwilliams(2, 64, 0, &a, &mut out), Ok(())));
-    a[1] = 1;
-    assert!(matches!(macwilliams(3, 64, 0, &[1; 65], &mut out), Err(Error::InvalidInput { name: "a", .. })));
+    assert!(matches!(
+        macwilliams(3, 64, 0, &[1; 65], &mut out),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
     a[1] = 0;
-    assert!(matches!(macwilliams(3, 64, 0, &a, &mut out), Err(Error::Overflow { .. })));
+    assert!(matches!(
+        macwilliams(3, 64, 0, &a, &mut out),
+        Err(Error::Overflow { .. })
+    ));
 }
