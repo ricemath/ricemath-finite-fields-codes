@@ -1,4 +1,10 @@
 //! Deterministic exact fixture validation, grouped by function and oracle routes.
+#[expect(
+    dead_code,
+    clippy::panic,
+    clippy::indexing_slicing,
+    reason = "shared test helper reused by the validation report example"
+)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
@@ -94,27 +100,18 @@ fn polynomial(r: &Row, name: &str) -> Result<String, Error> {
 fn factoring(r: &Row, name: &str) -> Result<String, Error> {
     let f = r.field();
     let a = r.list("f");
-    let mut out = [7; 70];
-    let mut fs = [Factor::EMPTY; 70];
+    let mut fs = vec![Factor::EMPTY; 70];
     let count = match name {
         "is_irreducible" => return ff::is_irreducible(f, &a).map(value),
         "is_primitive" => return ff::is_primitive(f, &a).map(value),
         "order_of_x" => return ff::order_of_x(f, &a).map(value),
-        "first_irreducible" | "first_primitive" => return Err(unknown()),
         "squarefree_factorization" => ff::squarefree_factorization(f, &a, &mut fs)?,
         "distinct_degree_factorization" => ff::distinct_degree_factorization(f, &a, &mut fs)?,
         "equal_degree_factorization" => {
             ff::equal_degree_factorization(f, &a, r.usize("d"), &mut fs)?
         }
         "factor" => ff::factor(f, &a, &mut fs)?,
-        _ => {
-            let len = if name == "search_irreducible" {
-                ff::first_irreducible(f, r.usize("m"), &mut out)?
-            } else {
-                ff::first_primitive(f, r.usize("m"), &mut out)?
-            };
-            return Ok(out_list(prefix(&out, len)?));
-        }
+        _ => return Err(unknown()),
     };
     Ok(factors(&fs, count))
 }
@@ -286,7 +283,7 @@ fn main() -> Result<ExitCode, Box<dyn core::error::Error>> {
         }
     }
     let mut stdout = io::stdout().lock();
-    writeln!(stdout, "{{")?;
+    write!(stdout, "{{")?;
     for (i, (name, c)) in report.iter().enumerate() {
         let routes = ["O", "O,S", "O,S,X", "O,X"]
             .map(|route| format!("\"{route}\": {}", c.routes.get(route).copied().unwrap_or(0)))
@@ -294,7 +291,7 @@ fn main() -> Result<ExitCode, Box<dyn core::error::Error>> {
         let comma = if i + 1 == report.len() { "" } else { "," };
         writeln!(
             stdout,
-            "  \"{name}\": {{\"error_rows\": {}, \"failed_rows\": {}, \"routes\": {{{routes}}}, \"value_rows\": {}}}{comma}",
+            "\"{name}\": {{\"error_rows\": {}, \"failed_rows\": {}, \"routes\": {{{routes}}}, \"value_rows\": {}}}{comma}",
             c.errors, c.failed, c.values
         )?;
     }
