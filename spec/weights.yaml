@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: weights
 module: weights
-status: planned
+status: implemented
 row: WEIGHT-DISTRIBUTION-AND-MACWILLIAMS
 functions: [weight_distribution, krawtchouk, macwilliams]
 no_rows: []
