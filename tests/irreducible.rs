@@ -60,7 +60,9 @@ fn mobius(mut n: u32) -> i64 {
         if n % q == 0 {
             n /= q;
             sign = -sign;
-            if n % q == 0 { return 0; }
+            if n % q == 0 {
+                return 0;
+            }
         }
     }
     sign
@@ -71,11 +73,15 @@ fn gauss_counts() {
     for (p, max_n) in [(2_u32, 8_u32), (3, 5)] {
         let field = Fp::new(p).unwrap();
         for n in 1..=max_n {
-            let count = (0..p.pow(n)).filter(|&code| {
-                is_irreducible(field, &candidate(code, p, usize::try_from(n).unwrap())).unwrap()
-            }).count();
-            let sum: i64 = (1..=n).filter(|d| n % d == 0)
-                .map(|d| mobius(d) * i64::from(p.pow(n / d))).sum();
+            let count = (0..p.pow(n))
+                .filter(|&code| {
+                    is_irreducible(field, &candidate(code, p, usize::try_from(n).unwrap())).unwrap()
+                })
+                .count();
+            let sum: i64 = (1..=n)
+                .filter(|d| n % d == 0)
+                .map(|d| mobius(d) * i64::from(p.pow(n / d)))
+                .sum();
             assert_eq!(i64::try_from(count).unwrap(), sum / i64::from(n));
         }
     }
@@ -102,19 +108,33 @@ fn orders_and_first_primitive() {
     for (p, n) in [(2_u32, 4_u32), (3, 3), (5, 2)] {
         let field = Fp::new(p).unwrap();
         let n_usize = usize::try_from(n).unwrap();
-        let mut earlier: Vec<_> = (0..p.pow(n)).map(|code| candidate(code, p, n_usize)).collect();
-        earlier.sort_by_key(|f| (*f[..n_usize].iter().max().unwrap(),
-            f[..n_usize].iter().rev().copied().collect::<Vec<_>>()));
+        let mut earlier: Vec<_> = (0..p.pow(n))
+            .map(|code| candidate(code, p, n_usize))
+            .collect();
+        earlier.sort_by_key(|f| {
+            (
+                *f[..n_usize].iter().max().unwrap(),
+                f[..n_usize].iter().rev().copied().collect::<Vec<_>>(),
+            )
+        });
         let mut first = [7; 70];
         let len = first_primitive(field, n_usize, &mut first).unwrap();
         assert!(is_irreducible(field, &first[..len]).unwrap());
         assert!(is_primitive(field, &first[..len]).unwrap());
         for f in &earlier {
-            if f == &first[..len] { break; }
+            if f == &first[..len] {
+                break;
+            }
             assert!(!is_primitive(field, f).unwrap());
         }
-        for f in earlier.iter().filter(|f| f[0] != 0 && is_irreducible(field, f).unwrap()).take(4) {
-            if count == 10 { break; }
+        for f in earlier
+            .iter()
+            .filter(|f| f[0] != 0 && is_irreducible(field, f).unwrap())
+            .take(4)
+        {
+            if count == 10 {
+                break;
+            }
             let order = order_of_x(field, f).unwrap();
             let size = u64::from(p).pow(n) - 1;
             assert_eq!(size % order, 0);
@@ -128,11 +148,24 @@ fn orders_and_first_primitive() {
 #[test]
 fn check_order_and_output_room() {
     let field = Fp::new(2).unwrap();
-    for search in [first_irreducible as Search, first_primitive] {
-        assert!(matches!(search(field, 0, &mut []), Err(Error::InvalidInput { name: "m", .. })));
-        assert_eq!(search(field, 3, &mut [7; 3]), Err(Error::BufferTooSmall { name: "out", needed: 4 }));
+    let searches: [Search; 2] = [first_irreducible, first_primitive];
+    for search in searches {
+        assert!(matches!(
+            search(field, 0, &mut []),
+            Err(Error::InvalidInput { name: "m", .. })
+        ));
+        assert_eq!(
+            search(field, 3, &mut [7; 3]),
+            Err(Error::BufferTooSmall {
+                name: "out",
+                needed: 4
+            })
+        );
     }
     assert_eq!(is_irreducible(field, &[0, 1, 0]), Ok(true));
     assert_eq!(is_primitive(field, &[0, 1]), Ok(false));
-    assert!(matches!(order_of_x(field, &[0, 1]), Err(Error::InvalidInput { name: "f", .. })));
+    assert!(matches!(
+        order_of_x(field, &[0, 1]),
+        Err(Error::InvalidInput { name: "f", .. })
+    ));
 }
