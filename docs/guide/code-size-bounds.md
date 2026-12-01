@@ -16,10 +16,8 @@ assert!(singleton_bound(2, 7, 3)? >= 16);
 assert_eq!(griesmer_length(2, 4, 3)?, 7);
 assert_eq!(sphere_volume(2, 0, 0)?, 1);
 assert!(matches!(plotkin_bound(10, 2), Err(Error::NoValue { .. })));
-assert!(matches!(
-    hamming_bound(2, 128, 3),
-    Err(Error::Overflow { .. })
-));
+let overflow = hamming_bound(2, 128, 3);
+assert!(matches!(overflow, Err(Error::Overflow { .. })));
 Ok::<(), Error>(())
 ```
 

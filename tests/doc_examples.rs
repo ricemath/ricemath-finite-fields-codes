@@ -150,22 +150,20 @@ fn guide_links_and_task_coverage() -> Result<(), Box<dyn core::error::Error>> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
     assert!(index.contains("Which function do I need?"));
-    let readme = std::fs::read_to_string(root.join("README.md"))?;
-    let mut pages = vec![(root.join("README.md"), readme)];
+    let mut pages = vec![root.join("README.md")];
     for entry in std::fs::read_dir(root.join("docs/guide"))? {
         let path = entry?.path();
         if path.extension().is_some_and(|ext| ext == "md") {
-            if path.file_name().is_some_and(|name| name != "index.md") {
-                let name = path
-                    .file_name()
-                    .and_then(|name| name.to_str())
-                    .unwrap_or("");
-                assert!(index.contains(name), "guide missing from index: {name}");
-            }
-            pages.push((path.clone(), std::fs::read_to_string(path)?));
+            let name = path
+                .file_name()
+                .ok_or("missing filename")?
+                .to_string_lossy();
+            assert!(index.contains(name.as_ref()) || name == "index.md");
+            pages.push(path);
         }
     }
-    for (path, text) in pages {
+    for path in pages {
+        let text = std::fs::read_to_string(&path)?;
         for tail in text.split("](").skip(1) {
             let target = tail.split(')').next().unwrap_or("");
             let file = target.split('#').next().unwrap_or("");
@@ -173,8 +171,7 @@ fn guide_links_and_task_coverage() -> Result<(), Box<dyn core::error::Error>> {
             let parent = path.parent().ok_or("page has no parent")?;
             assert!(
                 parent.join(file).is_file(),
-                "broken link in {}: {target}",
-                path.display()
+                "broken link: {path:?}: {target}"
             );
         }
     }
@@ -261,9 +258,7 @@ fn guide_code_size_bounds() -> Result<(), Error> {
     assert_eq!(griesmer_length(2, 4, 3)?, 7);
     assert_eq!(sphere_volume(2, 0, 0)?, 1);
     assert!(matches!(plotkin_bound(10, 2), Err(Error::NoValue { .. })));
-    assert!(matches!(
-        hamming_bound(2, 128, 3),
-        Err(Error::Overflow { .. })
-    ));
+    let overflow = hamming_bound(2, 128, 3);
+    assert!(matches!(overflow, Err(Error::Overflow { .. })));
     Ok::<(), Error>(())
 }
