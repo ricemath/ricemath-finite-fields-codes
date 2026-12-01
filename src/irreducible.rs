@@ -1,9 +1,8 @@
 //! Irreducible and primitive polynomials over GF(p): the tests, the order of `x`, and the
 //! first such polynomial of a degree.
 //!
-//! Status: planned. Row `IRREDUCIBLE-AND-PRIMITIVE-TESTS` writes this module and its test file
-//! `tests/irreducible.rs`, and sets `status: implemented` in `spec/irreducible.yaml`. Nothing
-//! else is in this file yet.
+//! Status: implemented. Row `IRREDUCIBLE-AND-PRIMITIVE-TESTS` writes this module and its test file
+//! `tests/irreducible.rs`, and sets `status: implemented` in `spec/irreducible.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the routes):
 //!
@@ -41,3 +40,179 @@
 //!     p = 3 mod 4), so it does not end in time.
 //!     first_primitive gives Overflow when p^m - 1 is above u64::MAX, before the search.
 //! ```
+
+use crate::error::{Error, check_room, invalid};
+use crate::field::{Fp, MAX_PRIME_FACTORS, distinct_prime_factors};
+use crate::poly::{Buf, check_nonzero, gcd_buf, monic_buf, pow_mod_buf, sub_buf};
+use crate::types::MAX_DEGREE;
+
+fn checked_f(field: Fp, f: &[u32]) -> Result<Buf, Error> {
+    let f = check_nonzero("f", field, f)?;
+    if f.len() < 2 {
+        return Err(invalid("f", "degree must be at least 1"));
+    }
+    Ok(monic_buf(field, &f))
+}
+
+fn rabin(field: Fp, f: &Buf) -> Result<bool, Error> {
+    let n = f.len() - 1;
+    let mut primes = [0; MAX_PRIME_FACTORS];
+    let count = distinct_prime_factors(u64::try_from(n).map_err(|_| overflow())?, &mut primes);
+    let x = pow_mod_buf(field, &Buf::from_slice(&[0, 1]), 1, f)?;
+    let mut h = x;
+    for k in 1..=n {
+        h = pow_mod_buf(field, &h, u64::from(field.modulus()), f)?;
+        for &q in primes.iter().take(count) {
+            if k == n / usize::try_from(q).map_err(|_| overflow())?
+                && gcd_buf(field, &sub_buf(field, &h, &x), f) != Buf::constant(1)
+            {
+                return Ok(false);
+            }
+        }
+    }
+    Ok(h == x)
+}
+
+fn overflow() -> Error {
+    Error::Overflow {
+        reason: "p^m - 1 exceeds u64",
+    }
+}
+
+fn group_size(field: Fp, m: usize) -> Result<u64, Error> {
+    let m = u32::try_from(m).map_err(|_| overflow())?;
+    let power = u128::from(field.modulus())
+        .checked_pow(m)
+        .ok_or_else(overflow)?;
+    u64::try_from(power - 1).map_err(|_| overflow())
+}
+
+fn order(field: Fp, f: &Buf, mut e: u64) -> Result<u64, Error> {
+    let mut primes = [0; MAX_PRIME_FACTORS];
+    let count = distinct_prime_factors(e, &mut primes);
+    let x = Buf::from_slice(&[0, 1]);
+    for &q in primes.iter().take(count) {
+        while e % q == 0 && pow_mod_buf(field, &x, e / q, f)? == Buf::constant(1) {
+            e /= q;
+        }
+    }
+    Ok(e)
+}
+
+/// Whether `f` is irreducible over `field`, by Rabin's test; scaling does not matter.
+/// Coefficients must be below `p`, with degree `1..=MAX_DEGREE`; trailing zeros are allowed.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for an invalid `f`.
+/// # Example
+/// ```
+/// use ricemath_finite_fields_codes::{Fp, irreducible::is_irreducible};
+/// assert_eq!(is_irreducible(Fp::new(2).unwrap(), &[1, 1, 1]), Ok(true));
+/// ```
+pub fn is_irreducible(field: Fp, f: &[u32]) -> Result<bool, Error> {
+    rabin(field, &checked_f(field, f)?)
+}
+
+/// The least positive `e` with `x^e = 1 mod f`.
+/// Requires coefficients below `p`, degree `1..=MAX_DEGREE`, irreducibility and `f(0) != 0`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `f`, or [`Error::Overflow`] if `p^m - 1` exceeds `u64`.
+/// # Example
+/// ```
+/// use ricemath_finite_fields_codes::{Fp, irreducible::order_of_x};
+/// assert_eq!(order_of_x(Fp::new(2).unwrap(), &[1, 1, 1]), Ok(3));
+/// ```
+pub fn order_of_x(field: Fp, f: &[u32]) -> Result<u64, Error> {
+    let f = checked_f(field, f)?;
+    if f.coeff(0) == 0 || !rabin(field, &f)? {
+        return Err(invalid(
+            "f",
+            "must be irreducible with nonzero constant coefficient",
+        ));
+    }
+    order(field, &f, group_size(field, f.len() - 1)?)
+}
+
+/// Whether `f` is irreducible and `x` has order `p^m - 1` modulo `f`.
+/// Requires coefficients below `p` and degree `1..=MAX_DEGREE`; scaling and trailing zeros are allowed.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `f`, or [`Error::Overflow`] if an irreducible
+/// polynomial with nonzero constant coefficient has `p^m - 1` exceeding `u64`.
+/// # Example
+/// ```
+/// use ricemath_finite_fields_codes::{Fp, irreducible::is_primitive};
+/// assert_eq!(is_primitive(Fp::new(2).unwrap(), &[1, 1, 1]), Ok(true));
+/// ```
+pub fn is_primitive(field: Fp, f: &[u32]) -> Result<bool, Error> {
+    let f = checked_f(field, f)?;
+    if f.coeff(0) == 0 || !rabin(field, &f)? {
+        return Ok(false);
+    }
+    let size = group_size(field, f.len() - 1)?;
+    Ok(order(field, &f, size)? == size)
+}
+
+fn search(field: Fp, m: usize, out: &mut [u32], primitive: bool) -> Result<usize, Error> {
+    if !(1..=MAX_DEGREE).contains(&m) {
+        return Err(invalid("m", "must be in 1..=MAX_DEGREE"));
+    }
+    check_room("out", out, m + 1)?;
+    let size = if primitive { group_size(field, m)? } else { 0 };
+    for height in 0..field.modulus() {
+        let mut f = Buf::ZERO;
+        f.set(m, 1);
+        loop {
+            if (0..m).any(|i| f.coeff(i) == height)
+                && (!primitive || f.coeff(0) != 0)
+                && rabin(field, &f)?
+                && (!primitive || order(field, &f, size)? == size)
+            {
+                return f.write_to("out", out);
+            }
+            let mut i = 0;
+            while i < m && f.coeff(i) == height {
+                f.set(i, 0);
+                i += 1;
+            }
+            if i == m {
+                break;
+            }
+            f.set(i, f.coeff(i) + 1);
+        }
+    }
+    Err(Error::NoValue {
+        reason: "no polynomial passed the search",
+    })
+}
+
+/// Writes the first monic irreducible of degree `m`, ordered by height then lower coefficients.
+/// Requires `m` in `1..=MAX_DEGREE` and `out` of length at least `m + 1`.
+/// Returns `m + 1` and zeros the rest of `out`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for `m`, or [`Error::BufferTooSmall`] for `out`.
+/// # Example
+/// ```
+/// use ricemath_finite_fields_codes::{Fp, irreducible::first_irreducible};
+/// let mut out = [7; 3];
+/// assert_eq!(first_irreducible(Fp::new(2).unwrap(), 1, &mut out), Ok(2));
+/// assert_eq!(out, [0, 1, 0]);
+/// ```
+pub fn first_irreducible(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Error> {
+    search(field, m, out, false)
+}
+
+/// Writes the first monic primitive of degree `m`, ordered by height then lower coefficients.
+/// Requires `m` in `1..=MAX_DEGREE` and `out` of length at least `m + 1`.
+/// Returns `m + 1` and zeros the rest of `out`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for `m`, [`Error::BufferTooSmall`] for `out`, or
+/// [`Error::Overflow`] if `p^m - 1` exceeds `u64`, checked before searching.
+/// # Example
+/// ```
+/// use ricemath_finite_fields_codes::{Fp, irreducible::first_primitive};
+/// let mut out = [7; 3];
+/// assert_eq!(first_primitive(Fp::new(2).unwrap(), 1, &mut out), Ok(2));
+/// assert_eq!(out, [1, 1, 0]);
+/// ```
+pub fn first_primitive(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Error> {
+    search(field, m, out, true)
+}
