@@ -41,7 +41,7 @@ received[0] = gf7.add(received[0], 1);
 received[3] = gf7.add(received[3], 2);
 let errors = rs_decode(gf7, 6, 2, 3, &received, &mut fixed)?;
 assert_eq!((errors, fixed), (2, sent));
-assert_eq!(fixed[2..], [4, 5]); // the message is in the high positions
+assert_eq!(fixed[4..], [4, 5]); // the message is in the high positions
 ```
 
 ## Function index
@@ -150,7 +150,7 @@ Every fallible function returns `Result<_, Error>`. `Error` is `#[non_exhaustive
 | `InvalidInput { name, reason }` | A modulus that is not prime, a coefficient not below `p`, a size out of range, a wrong slice length, or a missing property (not square-free, `alpha` of the wrong order, `prim` not primitive). |
 | `BufferTooSmall { name, needed }` | An output slice is too short. |
 | `NoInverse` | `Fp::inv`, `Fp::div` or `ExtField::inv` of an element without an inverse. |
-| `NoValue { reason }` | `plotkin_bound` outside its condition. |
+| `NoValue { reason }` | `plotkin_bound` outside its condition; `first_irreducible` or `first_primitive` if the search finds none. |
 | `Overflow { reason }` | An exact value does not fit its integer type (bounds, Krawtchouk, MacWilliams, `order_of_x`, `is_primitive`, `first_primitive`). |
 | `DecodingFailure` | `rs_decode`, `bch_decode`, `rm_decode` or `extended_hamming_decode` found no codeword it can accept. |
 
