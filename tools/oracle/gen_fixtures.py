@@ -50,7 +50,7 @@ class Mismatch(Exception):
 
 
 ROWS: list[list[str]] = []
-DENSE_PASS = False                                  # True in the extra passes of --density K > 1
+DENSE_PASS = [False]                                # [True] in the extra passes of --density K > 1
 rng = random.Random(20261201)
 
 
@@ -124,7 +124,7 @@ def add(function: str, case: str, args: dict, o, s=None, x=None, out=None) -> No
             raise Mismatch(msg)
         routes.append(name)
     if ro[0] == "ok" and len(routes) < 2:
-        if DENSE_PASS:
+        if DENSE_PASS[0]:
             return                                  # a dense row without a second route is dropped
         msg = f"{function} {case}: a value row needs two routes"
         raise Mismatch(msg)
