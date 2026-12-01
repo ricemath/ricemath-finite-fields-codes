@@ -8,12 +8,7 @@
 //! Function to write (keep the signature exactly; the spec file holds the routes):
 //!
 //! ```text
-//! ///
-/// # See also
-///
-/// [`crate::reed_solomon::rs_encode`] creates systematic codewords;
-/// [`crate::reed_solomon::rs_syndromes`] computes their syndrome values.
-pub fn rs_decode(field: Fp, n: usize, k: usize, alpha: u32, word: &[u32], out: &mut [u32]) -> Result<usize, Error>
+//! pub fn rs_decode(field: Fp, n: usize, k: usize, alpha: u32, word: &[u32], out: &mut [u32]) -> Result<usize, Error>
 //! ```
 //!
 //! Result: the codeword within Hamming distance `t = floor((n - k) / 2)` of `word` (unique when
