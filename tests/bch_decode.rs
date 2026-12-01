@@ -102,7 +102,7 @@ fn validation_order_matches_syndromes() {
         (4, 31, 0, u64::MAX, "prim"),
         (4, 19, 0, u64::MAX, "t"),
         (4, 19, u32::MAX, u64::MAX, "t"),
-        (4, 19, 7, u64::MAX, "t"),
+        (4, 19, 8, u64::MAX, "t"),
         (4, 19, 2, 1 << 15, "word"),
         (6, 67, 4, 1 << 63, "word"),
     ] {
