@@ -101,7 +101,6 @@ fn order(field: Fp, f: &Buf, mut e: u64) -> Result<u64, Error> {
 
 /// Whether `f` is irreducible over `field`, by Rabin's test; scaling does not matter.
 ///
-///
 /// # Usage
 ///
 /// Use this to test a given polynomial; use [`first_irreducible`] to construct one
@@ -119,7 +118,7 @@ fn order(field: Fp, f: &Buf, mut e: u64) -> Result<u64, Error> {
 ///
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, is_irreducible};
-/// assert_eq!(is_irreducible(Fp::new(2).unwrap(), &[1, 1, 1]), Ok(true));
+/// assert_eq!(is_irreducible(Fp::new(2).unwrap(), &[1, 1, 1]).unwrap(), true);
 /// ```
 ///
 /// # See also
@@ -130,7 +129,6 @@ pub fn is_irreducible(field: Fp, f: &[u32]) -> Result<bool, Error> {
 }
 
 /// The least positive `e` with `x^e = 1 mod f`.
-///
 ///
 /// # Usage
 ///
@@ -151,7 +149,7 @@ pub fn is_irreducible(field: Fp, f: &[u32]) -> Result<bool, Error> {
 ///
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, order_of_x};
-/// assert_eq!(order_of_x(Fp::new(2).unwrap(), &[1, 1, 1]), Ok(3));
+/// assert_eq!(order_of_x(Fp::new(2).unwrap(), &[1, 1, 1]).unwrap(), 3);
 /// ```
 ///
 /// # See also
@@ -169,7 +167,6 @@ pub fn order_of_x(field: Fp, f: &[u32]) -> Result<u64, Error> {
 }
 
 /// Whether `f` is irreducible and `x` has order `p^m - 1` modulo `f`.
-///
 ///
 /// # Usage
 ///
@@ -191,7 +188,7 @@ pub fn order_of_x(field: Fp, f: &[u32]) -> Result<u64, Error> {
 ///
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, is_primitive};
-/// assert_eq!(is_primitive(Fp::new(2).unwrap(), &[1, 1, 1]), Ok(true));
+/// assert_eq!(is_primitive(Fp::new(2).unwrap(), &[1, 1, 1]).unwrap(), true);
 /// ```
 ///
 /// # See also
@@ -241,7 +238,6 @@ fn search(field: Fp, m: usize, out: &mut [u32], primitive: bool) -> Result<usize
 
 /// Writes the first monic irreducible of degree `m`, ordered by height then lower coefficients.
 ///
-///
 /// # Usage
 ///
 /// Use this to construct a monic modulus; use [`first_primitive`] if `x` must also
@@ -262,7 +258,7 @@ fn search(field: Fp, m: usize, out: &mut [u32], primitive: bool) -> Result<usize
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, first_irreducible};
 /// let mut out = [0; 3];
-/// assert_eq!(first_irreducible(Fp::new(2).unwrap(), 1, &mut out), Ok(2));
+/// assert_eq!(first_irreducible(Fp::new(2).unwrap(), 1, &mut out).unwrap(), 2);
 /// assert_eq!(out, [0, 1, 0]);
 /// ```
 ///
@@ -274,7 +270,6 @@ pub fn first_irreducible(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, 
 }
 
 /// Writes the first monic primitive of degree `m`, ordered by height then lower coefficients.
-///
 ///
 /// # Usage
 ///
@@ -297,7 +292,7 @@ pub fn first_irreducible(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, 
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, first_primitive};
 /// let mut out = [0; 3];
-/// assert_eq!(first_primitive(Fp::new(2).unwrap(), 1, &mut out), Ok(2));
+/// assert_eq!(first_primitive(Fp::new(2).unwrap(), 1, &mut out).unwrap(), 2);
 /// assert_eq!(out, [1, 1, 0]);
 /// ```
 ///
