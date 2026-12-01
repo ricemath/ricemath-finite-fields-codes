@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: bounds
 module: bounds
-status: planned
+status: implemented
 row: CODE-SIZE-BOUNDS
 functions: [sphere_volume, singleton_bound, hamming_bound, gilbert_varshamov_bound, plotkin_bound, griesmer_length]
 no_rows: []
