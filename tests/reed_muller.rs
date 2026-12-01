@@ -15,7 +15,10 @@ fn replay_reed_muller() {
         common::replay("reed_muller::rm_generator", |r| {
             let mut rows = [0u64; 64];
             let k = rm_generator(r.u32("r"), r.u32("m"), &mut rows)?;
-            assert!(rows.iter().skip(k).all(|&x| x == 0), "rows after k are zero");
+            assert!(
+                rows.iter().skip(k).all(|&x| x == 0),
+                "rows after k are zero"
+            );
             Ok(format!("rows={}", common::list(&rows[..k])))
         }),
         common::replay("reed_muller::rm_encode", |r| {
@@ -135,7 +138,10 @@ fn input_checks_m_then_r() {
     ));
     assert!(matches!(
         rm_encode(0, 2, 2),
-        Err(Error::InvalidInput { name: "message", .. })
+        Err(Error::InvalidInput {
+            name: "message",
+            ..
+        })
     ));
     assert!(matches!(
         rm_decode(0, 2, 16),
