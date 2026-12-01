@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: bch
 module: bch
-status: planned
+status: implemented
 row: BINARY-BCH-GENERATOR-AND-ENCODE
 functions: [bch_generator, bch_dimension, bch_encode, bch_syndromes]
 no_rows: []
