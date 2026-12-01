@@ -7,8 +7,10 @@ Use code size bounds to constrain the number of codewords at a given length and 
 This block runs as `guide_code_size_bounds` in [the example tests](../../tests/doc_examples.rs).
 
 ```rust
-use ricemath_finite_fields_codes::{Error, gilbert_varshamov_bound, griesmer_length,
-    hamming_bound, plotkin_bound, singleton_bound, sphere_volume};
+use ricemath_finite_fields_codes::{
+    Error, gilbert_varshamov_bound, griesmer_length, hamming_bound, plotkin_bound,
+    singleton_bound, sphere_volume,
+};
 assert_eq!(sphere_volume(2, 7, 1)?, 8);
 assert_eq!(hamming_bound(2, 7, 3)?, 16);
 assert!(gilbert_varshamov_bound(2, 7, 3)? <= 16);
@@ -16,7 +18,10 @@ assert!(singleton_bound(2, 7, 3)? >= 16);
 assert_eq!(griesmer_length(2, 4, 3)?, 7);
 assert_eq!(sphere_volume(2, 0, 0)?, 1);
 assert!(matches!(plotkin_bound(10, 2), Err(Error::NoValue { .. })));
-assert!(matches!(hamming_bound(2, 128, 3), Err(Error::Overflow { .. })));
+assert!(matches!(
+    hamming_bound(2, 128, 3),
+    Err(Error::Overflow { .. })
+));
 Ok::<(), Error>(())
 ```
 

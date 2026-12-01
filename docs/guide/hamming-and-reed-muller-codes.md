@@ -7,13 +7,18 @@ Use Hamming, extended Hamming (SECDED), or Reed-Muller codes to encode binary me
 This block runs as `guide_hamming_and_reed_muller_correct_errors` in [the example tests](../../tests/doc_examples.rs).
 
 ```rust
-use ricemath_finite_fields_codes::{Error, extended_hamming_decode, extended_hamming_encode,
-    hamming_decode, hamming_encode, rm_decode, rm_encode};
+use ricemath_finite_fields_codes::{
+    Error, extended_hamming_decode, extended_hamming_encode, hamming_decode, hamming_encode,
+    rm_decode, rm_encode,
+};
 let word = hamming_encode(3, 5)?;
 assert_eq!(hamming_decode(3, word ^ 1)?.message, 5);
 let extended = extended_hamming_encode(3, 5)?;
 assert_eq!(extended_hamming_decode(3, extended ^ 1)?.codeword, extended);
-assert_eq!(extended_hamming_decode(3, extended ^ 3), Err(Error::DecodingFailure));
+assert_eq!(
+    extended_hamming_decode(3, extended ^ 3),
+    Err(Error::DecodingFailure)
+);
 let word = rm_encode(1, 3, 5)?;
 assert_eq!(rm_decode(1, 3, word ^ 1)?.message, 5);
 Ok::<(), Error>(())
