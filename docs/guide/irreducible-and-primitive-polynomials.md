@@ -58,7 +58,6 @@ fn main() -> Result<(), Error> {
 
 - `order_of_x` needs an irreducible `f` with `f(0)` not 0; otherwise it returns `InvalidInput` (name `f`). Run `is_irreducible` first.
 - `order_of_x` and the primitive functions return `Overflow` when `p^m - 1` does not fit in a `u64`.
-- On `BufferTooSmall`, pass an `out` of `m + 1` entries.
 
 ## Accuracy
 
@@ -68,7 +67,6 @@ Exact; no tolerance. `docs/validation-report.json` has 0 failed rows for `irredu
 
 - The returned length is `m + 1`, the coefficient count, not the degree.
 - Degree above 64 is rejected, even when `p^m - 1` would fit.
-- `order_of_x` on a reducible polynomial is an error, not a value.
 
 ## Related
 
