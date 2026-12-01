@@ -114,12 +114,6 @@ impl ExtField {
         }
         Ok(Buf::from_slice(a))
     }
-    fn modulus(&self) -> Buf {
-        Buf::from_slice(&self.modulus)
-    }
-    fn write(a: &Buf, out: &mut [u32]) -> Result<(), Error> {
-        a.write_to("out", out).map(|_| ())
-    }
     /// Coefficientwise sum; elements have m coefficients below p, out at least m.
     /// # Errors
     /// `InvalidInput` a then b; `BufferTooSmall` out, checked before arithmetic.
@@ -131,7 +125,7 @@ impl ExtField {
     pub fn add(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
-        Self::write(&add_buf(self.field, &a, &b), out)
+        add_buf(self.field, &a, &b).write_to("out", out).map(|_| ())
     }
     /// Coefficientwise difference; input and output rules as for [`Self::add`].
     /// # Errors
@@ -144,7 +138,7 @@ impl ExtField {
     pub fn sub(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
-        Self::write(&sub_buf(self.field, &a, &b), out)
+        sub_buf(self.field, &a, &b).write_to("out", out).map(|_| ())
     }
     /// Product modulo the modulus; input and output rules as for [`Self::add`].
     /// # Errors
@@ -157,7 +151,9 @@ impl ExtField {
     pub fn mul(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
-        Self::write(&mul_mod_buf(self.field, &a, &b, &self.modulus())?, out)
+        mul_mod_buf(self.field, &a, &b, &Buf::from_slice(&self.modulus))?
+            .write_to("out", out)
+            .map(|_| ())
     }
     /// Inverse by extended Euclid; a has m coefficients below p, out at least m.
     /// # Errors
@@ -170,7 +166,7 @@ impl ExtField {
     pub fn inv(&self, a: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let a = self.check("a", a)?;
         check_room("out", out, self.m)?;
-        let modulus = self.modulus();
+        let modulus = Buf::from_slice(&self.modulus);
         let (mut r, mut next, mut s, mut t) = (modulus, a, Buf::ZERO, Buf::constant(1));
         while let Some((q, rem)) = div_rem_buf(self.field, &r, &next) {
             let u = sub_buf(self.field, &s, &mul_mod_buf(self.field, &q, &t, &modulus)?);
@@ -183,7 +179,7 @@ impl ExtField {
         for i in 0..self.m {
             s.set(i, self.field.mul(s.coeff(i), scale));
         }
-        Self::write(&s, out)
+        s.write_to("out", out).map(|_| ())
     }
     /// Power modulo the modulus, including 0^0 = 1; a has m coefficients below p, out at least m.
     /// # Errors
@@ -196,7 +192,9 @@ impl ExtField {
     pub fn pow(&self, a: &[u32], e: u64, out: &mut [u32]) -> Result<(), Error> {
         let a = self.check("a", a)?;
         check_room("out", out, self.m)?;
-        Self::write(&pow_mod_buf(self.field, &a, e, &self.modulus())?, out)
+        pow_mod_buf(self.field, &a, e, &Buf::from_slice(&self.modulus))?
+            .write_to("out", out)
+            .map(|_| ())
     }
     /// Frobenius a^p; a has m coefficients below p, out at least m.
     /// # Errors
@@ -222,7 +220,7 @@ impl ExtField {
                 self.field,
                 &column,
                 &Buf::from_slice(&[0, 1]),
-                &self.modulus(),
+                &Buf::from_slice(&self.modulus),
             )?;
         }
         Ok(rows)
