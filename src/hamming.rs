@@ -33,7 +33,7 @@
 //! `"r"`); `message` below `2^k` (`"message"`); `word` below `2^n` (extended: below `2^(n+1)`;
 //! no check when that is `2^64`) (`"word"`).
 
-use crate::error::{invalid, Error};
+use crate::error::{Error, invalid};
 use crate::types::BinaryDecoded;
 
 fn dimensions(r: u32) -> (u32, u32, u32) {
@@ -43,13 +43,23 @@ fn dimensions(r: u32) -> (u32, u32, u32) {
 }
 
 fn valid_r(r: u32) -> Result<(), Error> {
-    if (2..=6).contains(&r) { Ok(()) } else { Err(invalid("r", "must be in 2..=6")) }
+    if (2..=6).contains(&r) {
+        Ok(())
+    } else {
+        Err(invalid("r", "must be in 2..=6"))
+    }
 }
 
-fn message_mask(k: u32) -> u64 { (1_u64 << k) - 1 }
+fn message_mask(k: u32) -> u64 {
+    (1_u64 << k) - 1
+}
 
 fn word_mask(bits: u32) -> u64 {
-    if bits == 64 { u64::MAX } else { (1_u64 << bits) - 1 }
+    if bits == 64 {
+        u64::MAX
+    } else {
+        (1_u64 << bits) - 1
+    }
 }
 
 fn encode(r: u32, message: u64) -> u64 {
@@ -58,7 +68,9 @@ fn encode(r: u32, message: u64) -> u64 {
     let mut source = 0_u32;
     for position in 1..=n {
         if !position.is_power_of_two() {
-            if ((message >> source) & 1) != 0 { word |= 1_u64 << (position - 1); }
+            if ((message >> source) & 1) != 0 {
+                word |= 1_u64 << (position - 1);
+            }
             source += 1;
         }
     }
@@ -66,9 +78,13 @@ fn encode(r: u32, message: u64) -> u64 {
     while parity_position <= n {
         let mut parity = 0_u32;
         for position in 1..=n {
-            if (position & parity_position) != 0 && (word & (1_u64 << (position - 1))) != 0 { parity ^= 1; }
+            if (position & parity_position) != 0 && (word & (1_u64 << (position - 1))) != 0 {
+                parity ^= 1;
+            }
         }
-        if parity != 0 { word |= 1_u64 << (parity_position - 1); }
+        if parity != 0 {
+            word |= 1_u64 << (parity_position - 1);
+        }
         parity_position <<= 1;
     }
     word
@@ -80,7 +96,9 @@ fn extract_message(r: u32, word: u64) -> u64 {
     let mut target = 0_u32;
     for position in 1..=n {
         if !position.is_power_of_two() {
-            if (word & (1_u64 << (position - 1))) != 0 { message |= 1_u64 << target; }
+            if (word & (1_u64 << (position - 1))) != 0 {
+                message |= 1_u64 << target;
+            }
             target += 1;
         }
     }
@@ -101,7 +119,9 @@ fn extract_message(r: u32, word: u64) -> u64 {
 pub fn hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
     valid_r(r)?;
     let (_, k, _) = dimensions(r);
-    if message > message_mask(k) { return Err(invalid("message", "out of range")); }
+    if message > message_mask(k) {
+        return Err(invalid("message", "out of range"));
+    }
     Ok(encode(r, message))
 }
 
@@ -119,10 +139,14 @@ pub fn hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
 pub fn hamming_syndrome(r: u32, word: u64) -> Result<u32, Error> {
     valid_r(r)?;
     let (n, _, _) = dimensions(r);
-    if word & !word_mask(n) != 0 { return Err(invalid("word", "out of range")); }
+    if word & !word_mask(n) != 0 {
+        return Err(invalid("word", "out of range"));
+    }
     let mut syndrome = 0_u32;
     for position in 1..=n {
-        if (word & (1_u64 << (position - 1))) != 0 { syndrome ^= position; }
+        if (word & (1_u64 << (position - 1))) != 0 {
+            syndrome ^= position;
+        }
     }
     Ok(syndrome)
 }
@@ -141,8 +165,16 @@ pub fn hamming_syndrome(r: u32, word: u64) -> Result<u32, Error> {
 /// ```
 pub fn hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error> {
     let syndrome = hamming_syndrome(r, word)?;
-    let corrected = if syndrome == 0 { word } else { word ^ (1_u64 << (syndrome - 1)) };
-    Ok(BinaryDecoded { codeword: corrected, message: extract_message(r, corrected), errors: u32::from(syndrome != 0) })
+    let corrected = if syndrome == 0 {
+        word
+    } else {
+        word ^ (1_u64 << (syndrome - 1))
+    };
+    Ok(BinaryDecoded {
+        codeword: corrected,
+        message: extract_message(r, corrected),
+        errors: u32::from(syndrome != 0),
+    })
 }
 
 /// Encode a message as an extended Hamming codeword with even overall parity.
@@ -159,7 +191,9 @@ pub fn hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error> {
 pub fn extended_hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
     valid_r(r)?;
     let (_, k, _) = dimensions(r);
-    if message > message_mask(k) { return Err(invalid("message", "out of range")); }
+    if message > message_mask(k) {
+        return Err(invalid("message", "out of range"));
+    }
     let word = encode(r, message);
     Ok(word | (u64::from(word.count_ones() % 2) << ((1_u32 << r) - 1)))
 }
@@ -179,16 +213,32 @@ pub fn extended_hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
 pub fn extended_hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error> {
     valid_r(r)?;
     let (n, _, total) = dimensions(r);
-    if word & !word_mask(total) != 0 { return Err(invalid("word", "out of range")); }
+    if word & !word_mask(total) != 0 {
+        return Err(invalid("word", "out of range"));
+    }
     let low = word & word_mask(n);
     let mut syndrome = 0_u32;
     for position in 1..=n {
-        if (low & (1_u64 << (position - 1))) != 0 { syndrome ^= position; }
+        if (low & (1_u64 << (position - 1))) != 0 {
+            syndrome ^= position;
+        }
     }
     let odd = word.count_ones() % 2 != 0;
-    if !odd && syndrome != 0 { return Err(Error::DecodingFailure); }
+    if !odd && syndrome != 0 {
+        return Err(Error::DecodingFailure);
+    }
     let corrected = if odd {
-        if syndrome == 0 { word ^ (1_u64 << n) } else { word ^ (1_u64 << (syndrome - 1)) }
-    } else { word };
-    Ok(BinaryDecoded { codeword: corrected, message: extract_message(r, corrected), errors: u32::from(odd) })
+        if syndrome == 0 {
+            word ^ (1_u64 << n)
+        } else {
+            word ^ (1_u64 << (syndrome - 1))
+        }
+    } else {
+        word
+    };
+    Ok(BinaryDecoded {
+        codeword: corrected,
+        message: extract_message(r, corrected),
+        errors: u32::from(odd),
+    })
 }
