@@ -46,17 +46,34 @@ const OVERFLOW: Error = Error::Overflow {
 /// Requires `1 <= k <= n <= 64`, at most `2^24` messages and `k*n` generator
 /// entries below the modulus. Clears every output entry beyond weight `n`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `n`, `k` or `generator`, in that
-/// order, and [`Error::BufferTooSmall`] if `out` has fewer than `n+1` entries.
+/// # Usage
 ///
-/// # Example
+/// Counts codeword weights by enumerating all `p^k` messages. For a high-rate code, enumerate the
+/// dual and apply [`macwilliams`]. `1 <= k <= n <= 64` (symbols), `p^k <= 2^24`; `generator` is
+/// `k*n` entries below `p`, row-major; `out` holds at least `n + 1` counts (index = weight).
+/// Common mistakes: a column-major matrix, or rows of rank below `k` (each codeword is then
+/// counted `p^(k - rank)` times).
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `n`, `k` (also `p^k > 2^24`) or `generator`, checked in that order.
+/// - [`Error::BufferTooSmall`] `out`: fewer than `n + 1` entries.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_finite_fields_codes::{Fp, weights::weight_distribution};
-/// let mut out = [0; 3];
-/// weight_distribution(Fp::new(2).unwrap(), 2, 1, &[1, 1], &mut out).unwrap();
-/// assert_eq!(out, [1, 0, 1]);
+/// use ricemath_finite_fields_codes::{weight_distribution, Fp};
+/// // The [3, 2] even-weight code over GF(2).
+/// let mut out = [0; 4];
+/// weight_distribution(Fp::new(2)?, 3, 2, &[1, 1, 0, 0, 1, 1], &mut out)?;
+/// assert_eq!(out, [1, 0, 3, 0]);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`macwilliams`]: the distribution of the dual code from this one.
+/// - [`krawtchouk`]: the coefficients of that transform.
 pub fn weight_distribution(
     field: Fp,
     n: usize,
@@ -112,15 +129,33 @@ fn choose(n: u32, k: u32) -> Result<i128, Error> {
 /// Evaluates `K_j(x) = sum_s (-1)^s (q-1)^(j-s) C(x,s) C(n-x,j-s)`.
 /// Requires `q >= 2`, `n <= 64`, `j <= n` and `x <= n`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for the first invalid argument and
-/// [`Error::Overflow`] if a term or ascending partial sum exceeds `i128`.
+/// # Usage
 ///
-/// # Example
+/// One Krawtchouk value, for transforms and bounds you build yourself; to transform a whole
+/// weight distribution use [`macwilliams`]. `q >= 2` (alphabet size, need not be prime),
+/// `n <= 64`, degree `j <= n`, point `x <= n`.
+/// Common mistakes: swapping `j` and `x`, or passing `q - 1` as `q`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `q`, `n`, `j` or `x`: the first one outside the ranges above.
+/// - [`Error::Overflow`]: a term or partial sum exceeds `i128`.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_finite_fields_codes::weights::krawtchouk;
-/// assert_eq!(krawtchouk(2, 7, 3, 0).unwrap(), 35);
+/// use ricemath_finite_fields_codes::krawtchouk;
+/// // K_0 is 1; K_1(x) = (q - 1) n - q x.
+/// assert_eq!(krawtchouk(2, 7, 0, 3)?, 1);
+/// assert_eq!(krawtchouk(2, 7, 1, 3)?, 1);
+/// assert_eq!(krawtchouk(2, 7, 3, 0)?, 35);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`macwilliams`]: the transform that sums these values.
+/// - [`sphere_volume`](crate::sphere_volume): another counting quantity over the same `q`, `n`.
 pub fn krawtchouk(q: u32, n: u32, j: u32, x: u32) -> Result<i128, Error> {
     if q < 2 {
         return Err(invalid("q", "must be at least 2"));
@@ -155,18 +190,35 @@ pub fn krawtchouk(q: u32, n: u32, j: u32, x: u32) -> Result<i128, Error> {
 /// Requires `q >= 2`, `n <= 64` and exactly `n+1` counts summing to `q^k`.
 /// The alphabet size need not be prime. Clears output beyond weight `n`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `q`, `n`, or `a` (including
-/// negative or nonintegral transformed counts), [`Error::BufferTooSmall`] for
-/// short `out`, or [`Error::Overflow`] for `i128` arithmetic or a count above `u64`.
+/// # Usage
 ///
-/// # Example
+/// Gets the dual code's weight distribution without enumerating the dual; for the distribution of
+/// a generator matrix use [`weight_distribution`]. `q >= 2`, `n <= 64`, `k` the dimension of the
+/// code of `a`; `a` has `n + 1` counts with sum `q^k`; `out` holds at least `n + 1` entries.
+/// Common mistakes: passing the dual dimension `n - k` as `k`, or trimming trailing zeros of `a`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `q`, `n` or `a`: `a` has the wrong length or sum, or a transformed
+///   count is negative or not an integer.
+/// - [`Error::BufferTooSmall`] `out`: fewer than `n + 1` entries.
+/// - [`Error::Overflow`]: `i128` arithmetic overflows, or a count exceeds `u64`.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_finite_fields_codes::weights::macwilliams;
-/// let mut out = [0; 3];
-/// macwilliams(2, 2, 1, &[1, 0, 1], &mut out).unwrap();
-/// assert_eq!(out, [1, 0, 1]);
+/// use ricemath_finite_fields_codes::macwilliams;
+/// // The dual of the [3, 2] even-weight code is the repetition code.
+/// let mut dual = [0; 4];
+/// macwilliams(2, 3, 2, &[1, 0, 3, 0], &mut dual)?;
+/// assert_eq!(dual, [1, 0, 0, 1]);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`weight_distribution`]: makes the input `a` from a generator matrix.
+/// - [`krawtchouk`]: one coefficient of the transform.
 pub fn macwilliams(q: u32, n: usize, k: u32, a: &[u64], out: &mut [u64]) -> Result<(), Error> {
     if q < 2 {
         return Err(invalid("q", "must be at least 2"));

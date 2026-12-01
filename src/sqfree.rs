@@ -107,21 +107,37 @@ fn write_parts(parts: &mut [Factor], out: &mut [Factor]) -> Result<usize, Error>
 /// Coefficients must be below `p`, the degree at most `MAX_DEGREE`, and `f` nonzero.
 /// Constants give no parts. Unused output entries are set to `Factor::EMPTY`.
 ///
+/// # Usage
+///
+/// Splits repeated factors apart; for the irreducible factors use [`factor`](crate::factor()).
+/// `f`: coefficients below `p`, lowest degree first, degree at most `MAX_DEGREE` (64), not zero.
+/// `out` holds one entry per part; `multiplicity` is the exponent of the part.
+/// Common mistakes: coefficients highest degree first, or expecting each part to be irreducible
+/// or the leading coefficient to be returned.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid `f`, [`Error::BufferTooSmall`] for a short
-/// `out`, or [`Error::Overflow`] if a degree or multiplicity cannot be represented.
+/// - [`Error::InvalidInput`] `f`: zero, degree above 64, or a coefficient not below `p`.
+/// - [`Error::BufferTooSmall`] `out`: fewer entries than there are parts.
+/// - [`Error::Overflow`]: a degree or multiplicity does not fit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_finite_fields_codes::{Factor, Fp, sqfree::squarefree_factorization};
+/// use ricemath_finite_fields_codes::{squarefree_factorization, Factor, Fp};
+/// // (x + 2) (x + 1)^2 over GF(5).
 /// let mut out = [Factor::EMPTY; 2];
-/// assert_eq!(squarefree_factorization(Fp::new(2)?, &[1, 0, 1], &mut out)?, 1);
-/// assert_eq!(out[0].poly(), &[1, 1]);
-/// assert_eq!(out[0].multiplicity, 2);
+/// assert_eq!(squarefree_factorization(Fp::new(5)?, &[2, 0, 4, 1], &mut out)?, 2);
+/// assert_eq!((out[0].poly(), out[0].multiplicity), (&[2, 1][..], 1));
+/// assert_eq!((out[1].poly(), out[1].multiplicity), (&[1, 1][..], 2));
 /// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`distinct_degree_factorization`]: the next stage, on a square-free part.
+/// - [`factor`](crate::factor()): the complete factorization into irreducibles.
+/// - [`Factor::poly`]: the coefficients of one entry.
 pub fn squarefree_factorization(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error> {
     let mut f = monic_buf(field, &check_nonzero("f", field, f)?);
     let mut parts = [Factor::EMPTY; PART_CAPACITY];
@@ -158,22 +174,38 @@ pub fn squarefree_factorization(field: Fp, f: &[u32], out: &mut [Factor]) -> Res
 /// Coefficients must be below `p`, the degree at most `MAX_DEGREE`, and `f` nonzero.
 /// Constants give no parts. Unused output entries are set to `Factor::EMPTY`.
 ///
+/// # Usage
+///
+/// Groups the irreducible factors of a square-free `f` by degree; first use
+/// [`squarefree_factorization`] if `f` may have repeated factors. `f`: coefficients below `p`,
+/// lowest degree first, degree at most `MAX_DEGREE` (64), not zero.
+/// `multiplicity` is the irreducible degree `d` of a part, not an exponent.
+/// Common mistake: passing an `f` with a repeated factor.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for invalid or non-square-free `f`,
-/// [`Error::BufferTooSmall`] for a short `out`, or [`Error::Overflow`] for an unrepresentable
-/// degree.
+/// - [`Error::InvalidInput`] `f`: zero, degree above 64, a coefficient not below `p`, or not
+///   square-free.
+/// - [`Error::BufferTooSmall`] `out`: fewer entries than there are parts.
+/// - [`Error::Overflow`]: a degree does not fit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_finite_fields_codes::{Factor, Fp, sqfree::distinct_degree_factorization};
+/// use ricemath_finite_fields_codes::{distinct_degree_factorization, Factor, Fp};
+/// // x^4 + x = (x^2 + x) (x^2 + x + 1) over GF(2).
 /// let mut out = [Factor::EMPTY; 2];
-/// assert_eq!(distinct_degree_factorization(Fp::new(2)?, &[1, 1, 1], &mut out)?, 1);
-/// assert_eq!(out[0].poly(), &[1, 1, 1]);
-/// assert_eq!(out[0].multiplicity, 2);
+/// assert_eq!(distinct_degree_factorization(Fp::new(2)?, &[0, 1, 0, 0, 1], &mut out)?, 2);
+/// assert_eq!((out[0].poly(), out[0].multiplicity), (&[0, 1, 1][..], 1));
+/// assert_eq!((out[1].poly(), out[1].multiplicity), (&[1, 1, 1][..], 2));
 /// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`squarefree_factorization`]: the stage before, by exponent.
+/// - [`equal_degree_factorization`](crate::equal_degree_factorization): splits one part.
+/// - [`factor`](crate::factor()): all stages at once.
 pub fn distinct_degree_factorization(
     field: Fp,
     f: &[u32],

@@ -78,22 +78,35 @@ fn generator_buf(field: Fp, n: usize, k: usize, alpha: u32) -> Result<Buf, Error
 /// length `n`, dimension `k`, over GF(p), with `alpha` of order exactly `n`. Writes the `n - k + 1`
 /// coefficients, lowest first, to `out`, sets the rest of `out` to zero and returns `n - k + 1`.
 ///
-/// Inputs: `n` in `2..=64`, `k` in `1..n`, `alpha` of order exactly `n`, `out` of at least
-/// `n - k + 1` entries.
+/// # Usage
+///
+/// Use it for `g(x)` itself; to encode, [`rs_encode`] builds it for you. `n` in `2..=64`
+/// (symbols), `k` in `1..n`, `alpha` of multiplicative order exactly `n` (so `n` divides `p - 1`).
+/// `out` holds at least `n - k + 1` coefficients, lowest first.
+/// Common mistakes: reading `out` highest degree first, or taking any primitive root as `alpha`
+/// when `n < p - 1`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `n`, `k` or `alpha`; [`Error::BufferTooSmall`] `out`.
+/// - [`Error::InvalidInput`] `n`, `k` or `alpha`: outside the ranges above (checked in order).
+/// - [`Error::BufferTooSmall`] `out`: fewer than `n - k + 1` entries.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_finite_fields_codes::Fp;
-/// let f = Fp::new(7).unwrap();
-/// let mut out = [0_u32; 5];
-/// let len = ricemath_finite_fields_codes::reed_solomon::rs_generator(f, 6, 2, 3, &mut out).unwrap();
+/// use ricemath_finite_fields_codes::{Fp, rs_generator};
+/// // 3 has order 6 in GF(7).
+/// let mut out = [0; 5];
+/// let len = rs_generator(Fp::new(7)?, 6, 2, 3, &mut out)?;
 /// assert_eq!((len, out), (5, [4, 2, 3, 6, 1]));
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`rs_encode`]: systematic codewords, the multiples of `g`.
+/// - [`rs_syndromes`]: evaluates a word at the roots of `g`.
+/// - [`bch_generator`](crate::bch_generator): the binary BCH generator.
 pub fn rs_generator(
     field: Fp,
     n: usize,
@@ -109,22 +122,34 @@ pub fn rs_generator(
 /// Systematic encoder: `c(x) = m(x) x^(n-k) - (m(x) x^(n-k) mod g(x))`. The parity symbols are
 /// `out[..n-k]`, the message is `out[n-k..n]`; the rest of `out` is set to zero.
 ///
-/// Inputs: as [`rs_generator`], `message` of exactly `k` symbols below `p`, `out` of at least
-/// `n` entries.
+/// # Usage
+///
+/// Systematic encoding: parity in `out[..n-k]`, the message in `out[n-k..n]`. To correct errors
+/// use [`rs_decode`](crate::rs_decode()). `n` in `2..=64`, `k` in `1..n`, `alpha` of order exactly
+/// `n`; `message` is `k` symbols below `p`; `out` holds at least `n` symbols.
+/// Common mistakes: expecting the message first in the codeword, or symbols not reduced mod `p`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `n`, `k`, `alpha` or `message`; [`Error::BufferTooSmall`] `out`.
+/// - [`Error::InvalidInput`] `n`, `k` or `alpha`: outside the ranges above (checked in order).
+/// - [`Error::InvalidInput`] `message`: not exactly `k` symbols, or a symbol not below `p`.
+/// - [`Error::BufferTooSmall`] `out`: fewer than `n` entries.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_finite_fields_codes::Fp;
-/// let f = Fp::new(7).unwrap();
-/// let mut out = [0_u32; 6];
-/// ricemath_finite_fields_codes::reed_solomon::rs_encode(f, 6, 2, 3, &[1, 4], &mut out).unwrap();
+/// use ricemath_finite_fields_codes::{Fp, rs_encode};
+/// let mut out = [0; 6];
+/// rs_encode(Fp::new(7)?, 6, 2, 3, &[1, 4], &mut out)?;
 /// assert_eq!(out, [6, 5, 2, 0, 1, 4]);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`rs_decode`](crate::rs_decode()): corrects a received word.
+/// - [`rs_syndromes`]: checks whether a word is a codeword.
+/// - [`rs_generator`]: the generator polynomial used here.
 pub fn rs_encode(
     field: Fp,
     n: usize,
@@ -152,22 +177,35 @@ pub fn rs_encode(
 /// Syndromes `S_j = w(alpha^j)`, `j = 1..=n-k`, in `out[j-1]`; the rest of `out` is set to zero.
 /// A codeword has all syndromes 0.
 ///
-/// Inputs: as [`rs_generator`], `word` of exactly `n` symbols below `p`, `out` of at least
-/// `n - k` entries.
+/// # Usage
+///
+/// Tests a received word: all `n - k` syndromes are 0 exactly for a codeword. To correct errors
+/// use [`rs_decode`](crate::rs_decode()). `n` in `2..=64`, `k` in `1..n`, `alpha` of order exactly
+/// `n`; `word` is `n` symbols below `p`; `out` holds at least `n - k` entries.
+/// Common mistakes: passing the `k` message symbols as `word`, or using another `alpha` than
+/// the encoder did.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `n`, `k`, `alpha` or `word`; [`Error::BufferTooSmall`] `out`.
+/// - [`Error::InvalidInput`] `n`, `k` or `alpha`: outside the ranges above (checked in order).
+/// - [`Error::InvalidInput`] `word`: not exactly `n` symbols, or a symbol not below `p`.
+/// - [`Error::BufferTooSmall`] `out`: fewer than `n - k` entries.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_finite_fields_codes::Fp;
-/// let f = Fp::new(7).unwrap();
-/// let mut out = [9_u32; 4];
-/// ricemath_finite_fields_codes::reed_solomon::rs_syndromes(f, 6, 2, 3, &[6, 5, 2, 0, 1, 4], &mut out).unwrap();
-/// assert_eq!(out, [0, 0, 0, 0]);
+/// use ricemath_finite_fields_codes::{Fp, rs_syndromes};
+/// let mut out = [9; 4];
+/// rs_syndromes(Fp::new(7)?, 6, 2, 3, &[6, 5, 2, 0, 1, 4], &mut out)?;
+/// assert_eq!(out, [0; 4]);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`rs_encode`]: makes words with zero syndromes.
+/// - [`rs_decode`](crate::rs_decode()): corrects the errors that syndromes reveal.
+/// - [`bch_syndromes`](crate::bch_syndromes): the syndromes of a binary BCH code.
 pub fn rs_syndromes(
     field: Fp,
     n: usize,
