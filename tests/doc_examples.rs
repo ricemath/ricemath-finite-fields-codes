@@ -1,5 +1,8 @@
 //! The Rust code blocks of the documentation pages, one test per block (page and block name).
 
+#[cfg(test)]
+mod common;
+
 use ricemath_finite_fields_codes::Error;
 
 #[test]
@@ -138,5 +141,64 @@ fn guide_factor_equal_degree_and_errors() -> Result<(), Error> {
         factor(gf7, &[0], &mut out),
         Err(Error::InvalidInput { .. })
     ));
+    Ok(())
+}
+
+#[test]
+fn guide_links_and_task_coverage() -> Result<(), Box<dyn std::error::Error>> {
+    // Given README task groups, when following guide links, then every page exists and is indexed.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    assert!(index.contains("Which function do I need?"));
+    let readme = std::fs::read_to_string(root.join("README.md"))?;
+    let mut pages = vec![(root.join("README.md"), readme)];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            if path.file_name().is_some_and(|name| name != "index.md") {
+                let name = path.file_name().and_then(|name| name.to_str()).unwrap_or("");
+                assert!(index.contains(name), "guide missing from index: {name}");
+            }
+            pages.push((path.clone(), std::fs::read_to_string(path)?));
+        }
+    }
+    for (path, text) in pages {
+        for tail in text.split("](").skip(1) {
+            let target = tail.split(')').next().unwrap_or("");
+            let file = target.split('#').next().unwrap_or("");
+            assert!(!file.contains("://"), "external link in {}", path.display());
+            let parent = path.parent().ok_or("page has no parent")?;
+            assert!(parent.join(file).is_file(), "broken link in {}: {target}", path.display());
+            if path.ends_with("README.md") && file.starts_with("docs/guide/") {
+                let name = file.strip_prefix("docs/guide/").unwrap_or(file);
+                assert!(index.contains(name), "README guide missing from index: {name}");
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn new_guide_rust_blocks_match_running_tests() -> Result<(), Box<dyn std::error::Error>> {
+    // Given new guide examples, when compared with this test file, then each full block is executed here.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let normalize = |s: &str| s.lines().map(str::trim).collect::<String>();
+    let source = normalize(include_str!("doc_examples.rs"));
+    for name in [
+        "hamming-and-reed-muller-codes",
+        "reed-solomon-encode-and-decode",
+        "bch-encode-and-decode",
+        "weight-distribution-and-macwilliams-identity",
+        "code-size-bounds",
+    ] {
+        let page = std::fs::read_to_string(root.join(format!("docs/guide/{name}.md")))?;
+        let mut count = 0;
+        for tail in page.split("```rust\n").skip(1) {
+            let block = tail.split("```").next().ok_or("unclosed Rust block")?;
+            assert!(source.contains(&normalize(block)), "unmirrored example in {name}");
+            count += 1;
+        }
+        assert!(count > 0, "missing example in {name}");
+    }
     Ok(())
 }
