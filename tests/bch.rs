@@ -2,8 +2,8 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_finite_fields_codes::bch::{bch_dimension, bch_encode, bch_generator, bch_syndromes};
 use ricemath_finite_fields_codes::Error;
+use ricemath_finite_fields_codes::bch::{bch_dimension, bch_encode, bch_generator, bch_syndromes};
 
 #[test]
 fn replay_generator() {
@@ -24,8 +24,7 @@ fn replay_dimension() {
 #[test]
 fn replay_encode() {
     let c = common::replay("bch::bch_encode", |r| {
-        bch_encode(r.u32("m"), r.u32("prim"), r.u32("t"), r.u64("message"))
-            .map(common::value)
+        bch_encode(r.u32("m"), r.u32("prim"), r.u32("t"), r.u64("message")).map(common::value)
     });
     assert_eq!((c.rows, c.error_rows), (57, 1));
 }
@@ -35,7 +34,13 @@ fn replay_syndromes() {
     let c = common::replay("bch::bch_syndromes", |r| {
         let mut out = [u32::MAX; 20];
         let count = r.usize("t") * 2;
-        bch_syndromes(r.u32("m"), r.u32("prim"), r.u32("t"), r.u64("word"), &mut out)?;
+        bch_syndromes(
+            r.u32("m"),
+            r.u32("prim"),
+            r.u32("t"),
+            r.u64("word"),
+            &mut out,
+        )?;
         assert!(out[count..].iter().all(|&x| x == 0));
         Ok(common::out_list(&out[..count]))
     });
@@ -51,7 +56,10 @@ fn remainder(mut a: u64, b: u64) -> u64 {
 
 #[test]
 fn generators_divide_and_hamming_case() {
-    for r in common::rows("bch::bch_generator").iter().filter(|r| r.error == "-") {
+    for r in common::rows("bch::bch_generator")
+        .iter()
+        .filter(|r| r.error == "-")
+    {
         let (m, prim, t) = (r.u32("m"), r.u32("prim"), r.u32("t"));
         let g = bch_generator(m, prim, t).unwrap();
         assert_eq!(remainder((1_u64 << ((1 << m) - 1)) | 1, g), 0);
@@ -67,12 +75,23 @@ fn generators_divide_and_hamming_case() {
 #[test]
 fn systematic_codewords_have_zero_syndromes() {
     let mut seed = 17_u64;
-    for (m, prim, t) in [(3, 0b1011, 1), (4, 0b10011, 2), (5, 0b100101, 3), (6, 0b1000011, 4)] {
+    for (m, prim, t) in [
+        (3, 0b1011, 1),
+        (4, 0b10011, 2),
+        (5, 0b100101, 3),
+        (6, 0b1000011, 4),
+    ] {
         let n = (1 << m) - 1;
         let k = bch_dimension(m, prim, t).unwrap();
         for i in 0..20 {
             seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
-            let message = if i == 0 { 0 } else if i == 1 { (1 << k) - 1 } else { seed & ((1 << k) - 1) };
+            let message = if i == 0 {
+                0
+            } else if i == 1 {
+                (1 << k) - 1
+            } else {
+                seed & ((1 << k) - 1)
+            };
             let c = bch_encode(m, prim, t, message).unwrap();
             assert_eq!(c >> (n - k), message);
             assert_eq!(c >> n, 0);
@@ -85,20 +104,44 @@ fn systematic_codewords_have_zero_syndromes() {
 
 #[test]
 fn validation_order_and_output_integrity() {
-    for (m, prim, t, name) in [(1, 0, 0, "m"), (7, 0, 0, "m"), (4, 0, 0, "prim"),
-        (4, 0b11111, 0, "prim"), (4, 0b10011, 0, "t"), (4, 0b10011, u32::MAX, "t")] {
+    for (m, prim, t, name) in [
+        (1, 0, 0, "m"),
+        (7, 0, 0, "m"),
+        (4, 0, 0, "prim"),
+        (4, 0b11111, 0, "prim"),
+        (4, 0b10011, 0, "t"),
+        (4, 0b10011, u32::MAX, "t"),
+    ] {
         let mut out = [99; 4];
-        for result in [bch_generator(m, prim, t), bch_dimension(m, prim, t).map(u64::from),
+        for result in [
+            bch_generator(m, prim, t),
+            bch_dimension(m, prim, t).map(u64::from),
             bch_encode(m, prim, t, u64::MAX),
-            bch_syndromes(m, prim, t, u64::MAX, &mut out).map(|()| 0)] {
+            bch_syndromes(m, prim, t, u64::MAX, &mut out).map(|()| 0),
+        ] {
             assert!(matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name));
         }
         assert_eq!(out, [99; 4]);
     }
-    assert!(matches!(bch_encode(4, 19, 2, 128), Err(Error::InvalidInput { name: "message", .. })));
-    assert!(matches!(bch_syndromes(4, 19, 2, 1 << 15, &mut []), Err(Error::InvalidInput { name: "word", .. })));
+    assert!(matches!(
+        bch_encode(4, 19, 2, 128),
+        Err(Error::InvalidInput {
+            name: "message",
+            ..
+        })
+    ));
+    assert!(matches!(
+        bch_syndromes(4, 19, 2, 1 << 15, &mut []),
+        Err(Error::InvalidInput { name: "word", .. })
+    ));
     let mut short = [99; 3];
-    assert_eq!(bch_syndromes(4, 19, 2, 0, &mut short), Err(Error::BufferTooSmall { name: "out", needed: 4 }));
+    assert_eq!(
+        bch_syndromes(4, 19, 2, 0, &mut short),
+        Err(Error::BufferTooSmall {
+            name: "out",
+            needed: 4
+        })
+    );
     assert_eq!(short, [99; 3]);
     let mut exact = [99; 4];
     bch_syndromes(4, 19, 2, 1, &mut exact).unwrap();

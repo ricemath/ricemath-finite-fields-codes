@@ -101,9 +101,10 @@ fn generator(n: u32, prim: u32, m: u32, t: u32) -> u64 {
                 break;
             }
         }
-        let minimal = coefficients.iter().enumerate().fold(0, |bits, (i, &c)| {
-            bits | (u64::from(c) << i)
-        });
+        let minimal = coefficients
+            .iter()
+            .enumerate()
+            .fold(0, |bits, (i, &c)| bits | (u64::from(c) << i));
         g = carryless_mul(g, minimal);
     }
     g
@@ -128,10 +129,13 @@ pub(crate) fn check_code(m: u32, prim: u32, t: u32) -> Result<(u32, u64), Error>
     // Including exponent n includes every coset and gives degree n. Bound t first
     // so even the largest u32 input cannot overflow the exponent range.
     if t == 0 || t > (n - 1) / 2 {
-        return Err(invalid("t", "must be positive with generator degree below n"));
+        return Err(invalid(
+            "t",
+            "must be positive with generator degree below n",
+        ));
     }
     let g = generator(n, prim, m, t);
-    if 63 - g.leading_zeros() >= n {
+    if g.ilog2() >= n {
         return Err(invalid("t", "generator degree must be below n"));
     }
     Ok((n, g))
@@ -168,7 +172,7 @@ pub fn bch_generator(m: u32, prim: u32, t: u32) -> Result<u64, Error> {
 /// ```
 pub fn bch_dimension(m: u32, prim: u32, t: u32) -> Result<u32, Error> {
     let (n, g) = check_code(m, prim, t)?;
-    Ok(n - (63 - g.leading_zeros()))
+    Ok(n - g.ilog2())
 }
 
 /// Encodes message systematically: the low n-k bits hold parity. Requires m in
@@ -185,7 +189,7 @@ pub fn bch_dimension(m: u32, prim: u32, t: u32) -> Result<u32, Error> {
 /// ```
 pub fn bch_encode(m: u32, prim: u32, t: u32, message: u64) -> Result<u64, Error> {
     let (n, g) = check_code(m, prim, t)?;
-    let degree = 63 - g.leading_zeros();
+    let degree = g.ilog2();
     if message >= 1_u64 << (n - degree) {
         return Err(invalid("message", "must be below 2^k"));
     }
