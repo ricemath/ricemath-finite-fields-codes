@@ -118,13 +118,24 @@ impl Buf {
 /// The degree of `a`: the index of its last nonzero coefficient (`None` for the zero
 /// polynomial).
 ///
-/// # Example
+/// # Usage
+///
+/// Use this to find the effective degree before choosing buffer sizes; use [`monic`]
+/// to normalize coefficients. `a` is lowest degree first, with any `u32` coefficients
+/// and any slice length; this function does not check field membership or size limits.
+/// Trailing zeros do not raise the degree; empty and all-zero slices return `None`.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_finite_fields_codes::poly::degree;
 /// assert_eq!(degree(&[1, 0, 3, 0, 0]), Some(2));
 /// assert_eq!(degree(&[0, 0]), None);
 /// ```
+///
+/// # See also
+///
+/// [`monic`] normalizes a nonzero polynomial; [`eval`] computes a value.
 #[must_use]
 pub fn degree(a: &[u32]) -> Option<usize> {
     a.iter().rposition(|&c| c != 0)
@@ -299,21 +310,31 @@ pub(crate) fn eval_buf(field: Fp, a: &Buf, x: u32) -> u32 {
 
 /// `a + b`.
 ///
+/// # Usage
+///
+/// Use this to add polynomials; use [`sub`] for a difference. `a` and `b` list
+/// coefficients lowest degree first, each below `field.modulus()`, with degree at most
+/// [`MAX_DEGREE`]. Empty slices and trailing zeros are allowed.
+/// `out` needs room for the trimmed sum; the returned length excludes cleared trailing
+/// zeros. Cancellation can make the result shorter than either input.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `a` or `b` (a coefficient not below `p`, or a degree above
-/// [`MAX_DEGREE`]); [`Error::BufferTooSmall`] `out`.
+/// [`Error::InvalidInput`] if `a` or `b` has a coefficient at least `p` or degree above
+/// [`MAX_DEGREE`]; [`Error::BufferTooSmall`] if `out` cannot hold the trimmed sum.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_finite_fields_codes::{Fp, poly};
-/// let f = Fp::new(5).unwrap();
-/// let mut out = [9; 4];
-/// // (1 + 2x + 3x^2) + (4 + 2x^2) = 5 + 2x + 5x^2 = 2x over GF(5).
-/// let len = poly::add(f, &[1, 2, 3], &[4, 0, 2], &mut out).unwrap();
-/// assert_eq!((len, out), (2, [0, 2, 0, 0]));
+/// use ricemath_finite_fields_codes::{Fp, poly::add};
+/// let mut out = [0; 3];
+/// let len = add(Fp::new(5).unwrap(), &[1, 2, 3], &[4, 0, 2], &mut out).unwrap();
+/// assert_eq!((len, out), (2, [0, 2, 0]));
 /// ```
+///
+/// # See also
+///
+/// [`sub`] subtracts; [`scale`] multiplies by a scalar.
 pub fn add(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let b = check_poly("b", field, b)?;
@@ -322,9 +343,31 @@ pub fn add(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 
 /// `a - b`.
 ///
+/// # Usage
+///
+/// Use this for a polynomial difference; use [`add`] for a sum. `a` and `b` are
+/// lowest degree first, with coefficients below `field.modulus()` and degree at most
+/// [`MAX_DEGREE`]; empty slices and trailing zeros are allowed.
+/// `out` must hold the trimmed difference; its unused tail is cleared. Subtraction
+/// wraps in the field, so negative integer coefficients must be represented modulo `p`.
+///
 /// # Errors
 ///
-/// As [`add`].
+/// [`Error::InvalidInput`] if `a` or `b` has a coefficient at least `p` or degree above
+/// [`MAX_DEGREE`]; [`Error::BufferTooSmall`] if `out` cannot hold the trimmed difference.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_finite_fields_codes::{Fp, poly::sub};
+/// let mut out = [0; 2];
+/// assert_eq!(sub(Fp::new(5).unwrap(), &[1, 2], &[3, 1], &mut out).unwrap(), 2);
+/// assert_eq!(out, [3, 1]);
+/// ```
+///
+/// # See also
+///
+/// [`add`] adds; [`scale`] multiplies by a scalar.
 pub fn sub(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let b = check_poly("b", field, b)?;
@@ -333,9 +376,32 @@ pub fn sub(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 
 /// `c a` (`c` is reduced modulo `p`).
 ///
+/// # Usage
+///
+/// Use this for multiplication by a field element; use [`mul`] for a polynomial
+/// multiplier. `a` is lowest degree first, with coefficients below `field.modulus()`
+/// and degree at most [`MAX_DEGREE`]; empty slices and trailing zeros are allowed.
+/// `c` is any `u32` and is reduced modulo `p`, unlike coefficients of `a`.
+/// `out` must hold the trimmed result; its unused tail is cleared. A zero scalar
+/// produces length zero, rather than a constant polynomial of length one.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `a`; [`Error::BufferTooSmall`] `out`.
+/// [`Error::InvalidInput`] if `a` has a coefficient at least `p` or degree above
+/// [`MAX_DEGREE`]; [`Error::BufferTooSmall`] if `out` cannot hold the trimmed result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_finite_fields_codes::{Fp, poly::scale};
+/// let mut out = [0; 2];
+/// assert_eq!(scale(Fp::new(5).unwrap(), &[1, 2], 7, &mut out).unwrap(), 2);
+/// assert_eq!(out, [2, 4]);
+/// ```
+///
+/// # See also
+///
+/// [`mul`] multiplies polynomials; [`monic`] scales to leading coefficient one.
 pub fn scale(field: Fp, a: &[u32], c: u32, out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     scale_buf(field, &a, field.reduce(u64::from(c))).write_to("out", out)
@@ -343,20 +409,32 @@ pub fn scale(field: Fp, a: &[u32], c: u32, out: &mut [u32]) -> Result<usize, Err
 
 /// `a b` (degree up to `2 MAX_DEGREE`).
 ///
+/// # Usage
+///
+/// Use this for a full product; use [`mul_mod`] when only a residue is needed.
+/// `a` and `b` are lowest degree first, with coefficients below `field.modulus()` and
+/// degree at most [`MAX_DEGREE`]; empty slices and trailing zeros are allowed.
+/// `out` must hold the trimmed product, up to `2 * MAX_DEGREE + 1` coefficients;
+/// its unused tail is cleared. The product may exceed the input degree limit and
+/// cannot then be passed directly to other public polynomial operations.
+///
 /// # Errors
 ///
-/// As [`add`].
+/// [`Error::InvalidInput`] if `a` or `b` has a coefficient at least `p` or degree above
+/// [`MAX_DEGREE`]; [`Error::BufferTooSmall`] if `out` cannot hold the trimmed product.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_finite_fields_codes::{Fp, poly};
-/// let f = Fp::new(2).unwrap();
+/// use ricemath_finite_fields_codes::{Fp, poly::mul};
 /// let mut out = [0; 3];
-/// // (x + 1)^2 = x^2 + 1 over GF(2).
-/// assert_eq!(poly::mul(f, &[1, 1], &[1, 1], &mut out), Ok(3));
+/// assert_eq!(mul(Fp::new(2).unwrap(), &[1, 1], &[1, 1], &mut out).unwrap(), 3);
 /// assert_eq!(out, [1, 0, 1]);
 /// ```
+///
+/// # See also
+///
+/// [`mul_mod`] reduces the product; [`scale`] uses a scalar multiplier.
 pub fn mul(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let b = check_poly("b", field, b)?;
@@ -366,10 +444,33 @@ pub fn mul(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 /// The quotient `q` and the remainder `r` of `a / b`: `a = q b + r`, `deg r < deg b`. Returns
 /// `(len q, len r)`.
 ///
+/// # Usage
+///
+/// Use this when both quotient and remainder are needed; use [`rem`] for just the
+/// remainder. `a` and nonzero `b` are lowest degree first, with coefficients below
+/// `field.modulus()` and degree at most [`MAX_DEGREE`]; trailing zeros are allowed.
+/// `q` and `r` must hold their respective trimmed results; unused tails are cleared.
+/// This is polynomial long division in GF(p), not coefficientwise integer division;
+/// `b` need not be monic, but an empty or all-zero divisor is invalid.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `a` or `b` (also when `b` is the zero polynomial);
-/// [`Error::BufferTooSmall`] `q` or `r`.
+/// [`Error::InvalidInput`] if `a` or `b` has a coefficient at least `p` or degree above
+/// [`MAX_DEGREE`], or if `b` is zero; [`Error::BufferTooSmall`] if `q` or `r` cannot
+/// hold its trimmed result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_finite_fields_codes::{Fp, poly::div_rem};
+/// let (mut q, mut r) = ([0; 2], [0; 1]);
+/// assert_eq!(div_rem(Fp::new(5).unwrap(), &[2, 3, 1], &[1, 1], &mut q, &mut r).unwrap(), (2, 0));
+/// assert_eq!((q, r), ([2, 1], [0]));
+/// ```
+///
+/// # See also
+///
+/// [`rem`] omits the quotient; [`gcd`] finds a monic common divisor.
 pub fn div_rem(
     field: Fp,
     a: &[u32],
@@ -386,9 +487,32 @@ pub fn div_rem(
 
 /// The remainder of `a / b`.
 ///
+/// # Usage
+///
+/// Use this to reduce a polynomial modulo `b`; use [`div_rem`] if the quotient is
+/// also needed. `a` and nonzero `b` are lowest degree first, with coefficients below
+/// `field.modulus()` and degree at most [`MAX_DEGREE`]; trailing zeros are allowed.
+/// `out` must hold the trimmed remainder; its unused tail is cleared. A nonzero
+/// constant divisor gives the zero polynomial, while a zero divisor is invalid.
+///
 /// # Errors
 ///
-/// As [`div_rem`] (the output is `out`).
+/// [`Error::InvalidInput`] if `a` or `b` has a coefficient at least `p` or degree above
+/// [`MAX_DEGREE`], or if `b` is zero; [`Error::BufferTooSmall`] if `out` cannot hold
+/// the trimmed remainder.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_finite_fields_codes::{Fp, poly::rem};
+/// let mut out = [0; 2];
+/// assert_eq!(rem(Fp::new(5).unwrap(), &[1, 0, 1], &[1, 1], &mut out).unwrap(), 1);
+/// assert_eq!(out, [2, 0]);
+/// ```
+///
+/// # See also
+///
+/// [`div_rem`] also returns the quotient; [`mul_mod`] multiplies before reducing.
 pub fn rem(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let b = check_nonzero("b", field, b)?;
@@ -399,10 +523,31 @@ pub fn rem(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 
 /// `a` divided by its leading coefficient.
 ///
+/// # Usage
+///
+/// Use this to normalize a nonzero polynomial to leading coefficient one; use
+/// [`scale`] for an arbitrary scalar. `a` is lowest degree first, with coefficients
+/// below `field.modulus()` and degree at most [`MAX_DEGREE`]; trailing zeros are allowed.
+/// `out` must hold the trimmed polynomial; its unused tail is cleared. Empty and
+/// all-zero inputs cannot be made monic and are rejected.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `a` (also when `a` is the zero polynomial);
-/// [`Error::BufferTooSmall`] `out`.
+/// [`Error::InvalidInput`] if `a` is zero, has a coefficient at least `p`, or has degree
+/// above [`MAX_DEGREE`]; [`Error::BufferTooSmall`] if `out` cannot hold the result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_finite_fields_codes::{Fp, poly::monic};
+/// let mut out = [0; 2];
+/// assert_eq!(monic(Fp::new(5).unwrap(), &[4, 2], &mut out).unwrap(), 2);
+/// assert_eq!(out, [2, 1]);
+/// ```
+///
+/// # See also
+///
+/// [`scale`] uses a chosen scalar; [`gcd`] returns a monic common divisor.
 pub fn monic(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_nonzero("a", field, a)?;
     monic_buf(field, &a).write_to("out", out)
@@ -411,20 +556,31 @@ pub fn monic(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error> {
 /// The monic greatest common divisor of `a` and `b` (the zero polynomial when both are zero),
 /// by Euclid's algorithm.
 ///
+/// # Usage
+///
+/// Use this for a common divisor normalized to leading coefficient one; use
+/// [`div_rem`] to divide by a known divisor. `a` and `b` are lowest degree first,
+/// with coefficients below `field.modulus()` and degree at most [`MAX_DEGREE`].
+/// Empty slices and trailing zeros are allowed. `out` must hold the trimmed gcd;
+/// its unused tail is cleared. Two zero inputs give length zero, not the constant one.
+///
 /// # Errors
 ///
-/// As [`add`].
+/// [`Error::InvalidInput`] if `a` or `b` has a coefficient at least `p` or degree above
+/// [`MAX_DEGREE`]; [`Error::BufferTooSmall`] if `out` cannot hold the trimmed gcd.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_finite_fields_codes::{Fp, poly};
-/// let f = Fp::new(7).unwrap();
+/// use ricemath_finite_fields_codes::{Fp, poly::gcd};
 /// let mut out = [0; 3];
-/// // gcd((x - 1)(x - 2), 3 (x - 1)) = x - 1 = x + 6.
-/// assert_eq!(poly::gcd(f, &[2, 4, 1], &[4, 3], &mut out), Ok(2));
+/// assert_eq!(gcd(Fp::new(7).unwrap(), &[2, 4, 1], &[4, 3], &mut out).unwrap(), 2);
 /// assert_eq!(out, [6, 1, 0]);
 /// ```
+///
+/// # See also
+///
+/// [`div_rem`] divides polynomials; [`monic`] normalizes a single polynomial.
 pub fn gcd(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let b = check_poly("b", field, b)?;
@@ -433,9 +589,29 @@ pub fn gcd(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 
 /// The value `a(x)` (`x` is reduced modulo `p`).
 ///
+/// # Usage
+///
+/// Use this for the field value at a point; use [`derivative`] for a polynomial's
+/// formal derivative. `a` is lowest degree first, with coefficients below
+/// `field.modulus()` and degree at most [`MAX_DEGREE`]; trailing zeros are allowed.
+/// `x` is any `u32` and is reduced modulo `p`, unlike coefficients of `a`.
+/// An empty or all-zero polynomial evaluates to zero; no output buffer is needed.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `a`.
+/// [`Error::InvalidInput`] if `a` has a coefficient at least `p` or degree above
+/// [`MAX_DEGREE`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_finite_fields_codes::{Fp, poly::eval};
+/// assert_eq!(eval(Fp::new(13).unwrap(), &[1, 2, 0, 1], 3).unwrap(), 8);
+/// ```
+///
+/// # See also
+///
+/// [`derivative`] returns derivative coefficients; [`rem`] reduces by a polynomial.
 pub fn eval(field: Fp, a: &[u32], x: u32) -> Result<u32, Error> {
     let a = check_poly("a", field, a)?;
     Ok(eval_buf(field, &a, field.reduce(u64::from(x))))
@@ -443,9 +619,31 @@ pub fn eval(field: Fp, a: &[u32], x: u32) -> Result<u32, Error> {
 
 /// The formal derivative of `a`.
 ///
+/// # Usage
+///
+/// Use this for symbolic differentiation over GF(p); use [`eval`] for a value at a
+/// point. `a` is lowest degree first, with coefficients below `field.modulus()` and
+/// degree at most [`MAX_DEGREE`]; empty slices and trailing zeros are allowed.
+/// `out` must hold the trimmed derivative; its unused tail is cleared. Multipliers
+/// are reduced modulo `p`, so a nonconstant p-th power can have zero derivative.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `a`; [`Error::BufferTooSmall`] `out`.
+/// [`Error::InvalidInput`] if `a` has a coefficient at least `p` or degree above
+/// [`MAX_DEGREE`]; [`Error::BufferTooSmall`] if `out` cannot hold the trimmed derivative.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_finite_fields_codes::{Fp, poly::derivative};
+/// let mut out = [0; 2];
+/// assert_eq!(derivative(Fp::new(5).unwrap(), &[1, 2, 3], &mut out).unwrap(), 2);
+/// assert_eq!(out, [2, 1]);
+/// ```
+///
+/// # See also
+///
+/// [`eval`] evaluates at a point; [`degree`] finds the effective degree.
 pub fn derivative(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     derivative_buf(field, &a).write_to("out", out)
@@ -453,10 +651,32 @@ pub fn derivative(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error>
 
 /// `a b mod m`.
 ///
+/// # Usage
+///
+/// Use this for a product in `GF(p)[x]/(m)`; use [`mul`] for the full product.
+/// `a`, `b`, and nonzero `m` are lowest degree first, with coefficients below
+/// `field.modulus()` and degree at most [`MAX_DEGREE`]; trailing zeros are allowed.
+/// `out` must hold the trimmed residue; its unused tail is cleared. The modulus
+/// need not be irreducible or monic; a nonzero constant modulus gives length zero.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `a`, `b` or `m` (also when `m` is the zero polynomial);
-/// [`Error::BufferTooSmall`] `out`.
+/// [`Error::InvalidInput`] if `a`, `b`, or `m` has a coefficient at least `p` or degree
+/// above [`MAX_DEGREE`], or if `m` is zero; [`Error::BufferTooSmall`] if `out` cannot
+/// hold the trimmed residue.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_finite_fields_codes::{Fp, poly::mul_mod};
+/// let mut out = [0; 2];
+/// assert_eq!(mul_mod(Fp::new(2).unwrap(), &[0, 1], &[0, 1], &[1, 1, 1], &mut out).unwrap(), 2);
+/// assert_eq!(out, [1, 1]);
+/// ```
+///
+/// # See also
+///
+/// [`mul`] keeps the full product; [`pow_mod`] computes a modular power.
 pub fn mul_mod(
     field: Fp,
     a: &[u32],
@@ -472,21 +692,33 @@ pub fn mul_mod(
 
 /// `a^e mod m`, with `a^0 = 1 mod m`.
 ///
+/// # Usage
+///
+/// Use this for repeated multiplication modulo `m`; use [`mul_mod`] for two factors.
+/// `a` and nonzero `m` are lowest degree first, with coefficients below
+/// `field.modulus()` and degree at most [`MAX_DEGREE`]; trailing zeros are allowed.
+/// `e` is any `u64` exponent, including zero. `out` must hold the trimmed residue;
+/// its unused tail is cleared. The modulus need not be irreducible or monic;
+/// for constant `m` even exponent zero gives the zero residue, not one.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `a` or `m` (also when `m` is the zero polynomial);
-/// [`Error::BufferTooSmall`] `out`.
+/// [`Error::InvalidInput`] if `a` or `m` has a coefficient at least `p` or degree above
+/// [`MAX_DEGREE`], or if `m` is zero; [`Error::BufferTooSmall`] if `out` cannot hold
+/// the trimmed residue.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_finite_fields_codes::{Fp, poly};
-/// let f = Fp::new(2).unwrap();
+/// use ricemath_finite_fields_codes::{Fp, poly::pow_mod};
 /// let mut out = [0; 4];
-/// // x^7 = 1 modulo x^3 + x + 1 over GF(2).
-/// assert_eq!(poly::pow_mod(f, &[0, 1], 7, &[1, 1, 0, 1], &mut out), Ok(1));
+/// assert_eq!(pow_mod(Fp::new(2).unwrap(), &[0, 1], 7, &[1, 1, 0, 1], &mut out).unwrap(), 1);
 /// assert_eq!(out, [1, 0, 0, 0]);
 /// ```
+///
+/// # See also
+///
+/// [`mul_mod`] multiplies two residues; [`crate::order_of_x`] finds an exponent giving one.
 pub fn pow_mod(field: Fp, a: &[u32], e: u64, m: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let m = check_nonzero("m", field, m)?;
