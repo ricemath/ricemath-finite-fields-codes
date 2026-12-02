@@ -27,17 +27,10 @@ func NewExtField(field Fp, modulus []uint32) (ExtField, error) {
 // Degree returns deg(modulus), in coefficients minus one; no errors.
 func (f ExtField) Degree() int { return f.m }
 
-func (f ExtField) check(name string, a []uint32) error {
-	if len(a) != f.m || slices.ContainsFunc(a, func(c uint32) bool { return c >= f.field.p }) {
-		return &InvalidInputError{Name: name, Reason: "must have m coefficients below p"}
-	}
-	return nil
-}
-
 func (f ExtField) inputs(out []uint32, room int, args ...[]uint32) error {
 	for i, a := range args {
-		if e := f.check(string(rune('a'+i)), a); e != nil {
-			return e
+		if len(a) != f.m || slices.ContainsFunc(a, func(c uint32) bool { return c >= f.field.p }) {
+			return &InvalidInputError{Name: string(rune('a' + i)), Reason: "must have m coefficients below p"}
 		}
 	}
 	return checkRoom("out", out, room)
@@ -108,15 +101,24 @@ func (f ExtField) matrix(a, step []uint32, width int) [][]uint32 {
 }
 
 // Trace returns tr(M_a), the multiplication-map trace, in GF(p), including reducible quotients. Errors: InvalidInputError for a not containing m coefficients below p.
-func (f ExtField) Trace(a []uint32) (uint32, error) {
-	if e := f.check("a", a); e != nil {
+func (f ExtField) Trace(a []uint32) (uint32, error) { return f.scalar(a, false) }
+
+func (f ExtField) scalar(a []uint32, norm bool) (uint32, error) {
+	if e := f.inputs(nil, 0, a); e != nil {
 		return 0, e
 	}
-	var sum uint32
-	for i, row := range f.matrix(a, []uint32{0, 1}, f.m) {
-		sum = f.field.Add(sum, row[i])
+	rows, result := f.matrix(a, []uint32{0, 1}, f.m), uint32(0)
+	if norm {
+		result = 1
 	}
-	return sum, nil
+	for k, row := range rows {
+		if norm {
+			result = f.field.Mul(result, f.eliminate(rows, k))
+		} else {
+			result = f.field.Add(result, row[k])
+		}
+	}
+	return result, nil
 }
 
 // eliminate normalizes pivot k and clears its column; returns the signed pivot, or zero.
@@ -149,16 +151,7 @@ func (f ExtField) eliminate(rows [][]uint32, k int) uint32 {
 }
 
 // Norm returns det(M_a), the multiplication-map determinant, in GF(p), including reducible quotients. Errors: InvalidInputError for a not containing m coefficients below p.
-func (f ExtField) Norm(a []uint32) (uint32, error) {
-	if e := f.check("a", a); e != nil {
-		return 0, e
-	}
-	rows, det := f.matrix(a, []uint32{0, 1}, f.m), uint32(1)
-	for k := 0; k < f.m; k++ {
-		det = f.field.Mul(det, f.eliminate(rows, k))
-	}
-	return det, nil
-}
+func (f ExtField) Norm(a []uint32) (uint32, error) { return f.scalar(a, true) }
 
 // MinPoly writes the least monic polynomial annihilating a, clearing the tail; returns coefficient count. Errors: InvalidInputError for a, BufferTooSmallError for out shorter than m+1, NoValueError if no dependence exists.
 func (f ExtField) MinPoly(a, out []uint32) (int, error) {
@@ -181,7 +174,7 @@ func (f ExtField) MinPoly(a, out []uint32) (int, error) {
 
 // Order returns the least e>=1 with a^e=1, in powers, requiring a^(p^m-1)=1. Errors: InvalidInputError for a, OverflowError if p^m-1 exceeds uint64, NoValueError if the group condition fails.
 func (f ExtField) Order(a []uint32) (uint64, error) {
-	if e := f.check("a", a); e != nil {
+	if e := f.inputs(nil, 0, a); e != nil {
 		return 0, e
 	}
 	size := new(big.Int).Exp(new(big.Int).SetUint64(uint64(f.field.p)), big.NewInt(int64(f.m)), nil)
