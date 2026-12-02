@@ -31,3 +31,13 @@ fn every_small_pattern() -> Result<(), Box<dyn std::error::Error>> {
     }
     Ok(())
 }
+
+#[test]
+fn generated_rows() -> Result<(), Box<dyn std::error::Error>> {
+    let mut counts = (0, 0);
+    let mut lines = include_str!("data/rs_erasures.tsv").lines().filter(|l| !l.starts_with(#));
+    assert_eq!(lines.next(), Some(common::COLUMNS.join("\t").as_str()));
+    for line in lines {
+        let columns: Vec<_> = line.split(t).collect();
+        assert_eq!(columns.len(), 6);
+        let args: Vec<_> = columns[2].split(
