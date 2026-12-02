@@ -12,20 +12,26 @@ func Degree(a []uint32) int {
 	return -1
 }
 func trimPoly(a []uint32) []uint32 { return a[:Degree(a)+1] }
-func checkPoly(name string, f Fp, a []uint32, nonzero bool) ([]uint32, error) {
-	for _, c := range a {
-		if c >= f.p {
-			return nil, &InvalidInputError{Name: name, Reason: "each coefficient must be below p"}
+
+// polyCheck validates arguments in signature order; uppercase names require a nonzero polynomial.
+func polyCheck(f Fp, names string, args ...[]uint32) error {
+	for i, a := range args {
+		name := string(names[i] | 32)
+		for _, c := range a {
+			if c >= f.p {
+				return &InvalidInputError{Name: name, Reason: "each coefficient must be below p"}
+			}
 		}
+		d := Degree(a)
+		if d > MaxDegree {
+			return &InvalidInputError{Name: name, Reason: "degree above MAX_DEGREE"}
+		}
+		if names[i] < 'a' && d < 0 {
+			return &InvalidInputError{Name: name, Reason: "is the zero polynomial"}
+		}
+		args[i] = a[:d+1]
 	}
-	d := Degree(a)
-	if d > MaxDegree {
-		return nil, &InvalidInputError{Name: name, Reason: "degree above MAX_DEGREE"}
-	}
-	if nonzero && d < 0 {
-		return nil, &InvalidInputError{Name: name, Reason: "is the zero polynomial"}
-	}
-	return a[:d+1], nil
+	return nil
 }
 
 func writePoly(name string, a, out []uint32) (int, error) {
@@ -35,6 +41,13 @@ func writePoly(name string, a, out []uint32) (int, error) {
 	copy(out, a)
 	clear(out[len(a):])
 	return len(a), nil
+}
+
+func polyRun(f Fp, out []uint32, names string, fn func(Fp, ...[]uint32) []uint32, args ...[]uint32) (int, error) {
+	if e := polyCheck(f, names, args...); e != nil {
+		return 0, e
+	}
+	return writePoly("out", fn(f, args...), out)
 }
 
 func polySum(f Fp, a, b []uint32, subtract bool) []uint32 {
@@ -58,7 +71,8 @@ func polyScale(f Fp, a []uint32, c uint32) []uint32 {
 	return trimPoly(out)
 }
 
-func polyMul(f Fp, a, b []uint32) []uint32 {
+func polyMul(f Fp, args ...[]uint32) []uint32 {
+	a, b := args[0], args[1]
 	if len(a) == 0 || len(b) == 0 {
 		return nil
 	}
@@ -89,7 +103,8 @@ func polyDiv(f Fp, a, b []uint32) ([]uint32, []uint32) {
 	return trimPoly(q), r
 }
 
-func polyGcd(f Fp, a, b []uint32) []uint32 {
+func polyGcd(f Fp, args ...[]uint32) []uint32 {
+	a, b := args[0], args[1]
 	for len(b) != 0 {
 		_, r := polyDiv(f, a, b)
 		a, b = b, r
@@ -100,76 +115,45 @@ func polyGcd(f Fp, a, b []uint32) []uint32 {
 	return polyScale(f, a, f.Pow(a[len(a)-1], uint64(f.p)-2))
 }
 
-func binaryPoly(f Fp, a, b, out []uint32, op string) (int, error) {
-	a, e := checkPoly("a", f, a, false)
-	if e != nil {
-		return 0, e
-	}
-	b, e = checkPoly("b", f, b, op == "rem")
-	if e != nil {
-		return 0, e
-	}
-	var r []uint32
-	switch op {
-	case "add":
-		r = polySum(f, a, b, false)
-	case "sub":
-		r = polySum(f, a, b, true)
-	case "mul":
-		r = polyMul(f, a, b)
-	case "gcd":
-		r = polyGcd(f, a, b)
-	case "rem":
-		_, r = polyDiv(f, a, b)
-	}
-	return writePoly("out", r, out)
+// Add writes a+b in GF(p); returns coefficient count; errors: InvalidInputError for a/b, BufferTooSmallError for out.
+func Add(f Fp, a, b, out []uint32) (int, error) {
+	return polyRun(f, out, "ab", func(f Fp, v ...[]uint32) []uint32 { return polySum(f, v[0], v[1], false) }, a, b)
 }
 
-// Add writes a+b, coefficients in GF(p), and returns its length; errors: InvalidInputError for a/b, BufferTooSmallError for out.
-func Add(field Fp, a, b, out []uint32) (int, error) { return binaryPoly(field, a, b, out, "add") }
-
-// Sub writes a-b, coefficients in GF(p), and returns its length; errors: InvalidInputError for a/b, BufferTooSmallError for out.
-func Sub(field Fp, a, b, out []uint32) (int, error) { return binaryPoly(field, a, b, out, "sub") }
-
-// Mul writes a*b, coefficients in GF(p), and returns its length; errors: InvalidInputError for a/b, BufferTooSmallError for out.
-func Mul(field Fp, a, b, out []uint32) (int, error) { return binaryPoly(field, a, b, out, "mul") }
-
-// Gcd writes the monic gcd(a,b), zero for gcd(0,0), in GF(p); errors: InvalidInputError for a/b, BufferTooSmallError for out.
-func Gcd(field Fp, a, b, out []uint32) (int, error) { return binaryPoly(field, a, b, out, "gcd") }
-
-// Rem writes a mod b in GF(p); errors: InvalidInputError for a/b (including zero b), BufferTooSmallError for out.
-func Rem(field Fp, a, b, out []uint32) (int, error) { return binaryPoly(field, a, b, out, "rem") }
-
-// Scale writes c*a in GF(p), reducing c modulo p; errors: InvalidInputError for a, BufferTooSmallError for out.
-func Scale(field Fp, a []uint32, c uint32, out []uint32) (int, error) {
-	a, e := checkPoly("a", field, a, false)
-	if e != nil {
-		return 0, e
-	}
-	return writePoly("out", polyScale(field, a, field.Reduce(uint64(c))), out)
+// Sub writes a-b in GF(p); returns coefficient count; errors: InvalidInputError for a/b, BufferTooSmallError for out.
+func Sub(f Fp, a, b, out []uint32) (int, error) {
+	return polyRun(f, out, "ab", func(f Fp, v ...[]uint32) []uint32 { return polySum(f, v[0], v[1], true) }, a, b)
 }
 
-// Monic writes a/lead(a) in GF(p); errors: InvalidInputError for invalid or zero a, BufferTooSmallError for out.
-func Monic(field Fp, a, out []uint32) (int, error) {
-	a, e := checkPoly("a", field, a, true)
-	if e != nil {
-		return 0, e
-	}
-	return writePoly("out", polyScale(field, a, field.Pow(a[len(a)-1], uint64(field.p)-2)), out)
+// Mul writes a*b in GF(p); returns coefficient count; errors: InvalidInputError for a/b, BufferTooSmallError for out.
+func Mul(f Fp, a, b, out []uint32) (int, error) { return polyRun(f, out, "ab", polyMul, a, b) }
+
+// Gcd writes monic gcd(a,b) in GF(p), including gcd(0,0)=0; errors: InvalidInputError for a/b, BufferTooSmallError for out.
+func Gcd(f Fp, a, b, out []uint32) (int, error) { return polyRun(f, out, "ab", polyGcd, a, b) }
+
+// Rem writes a mod b in GF(p); returns coefficient count; errors: InvalidInputError for a/b (zero b), BufferTooSmallError for out.
+func Rem(f Fp, a, b, out []uint32) (int, error) {
+	return polyRun(f, out, "aB", func(f Fp, v ...[]uint32) []uint32 { _, r := polyDiv(f, v[0], v[1]); return r }, a, b)
 }
 
-// DivRem writes q,r with a=q*b+r and deg(r)<deg(b), in GF(p), returning both lengths.
-// Errors: InvalidInputError for a/b (including zero b), then BufferTooSmallError for q/r; q is written before checking r.
-func DivRem(field Fp, a, b, q, r []uint32) (int, int, error) {
-	a, e := checkPoly("a", field, a, false)
-	if e != nil {
+// Scale writes c*a in GF(p), reducing c; returns coefficient count; errors: InvalidInputError for a, BufferTooSmallError for out.
+func Scale(f Fp, a []uint32, c uint32, out []uint32) (int, error) {
+	return polyRun(f, out, "a", func(f Fp, v ...[]uint32) []uint32 { return polyScale(f, v[0], f.Reduce(uint64(c))) }, a)
+}
+
+// Monic writes a/lead(a) in GF(p); returns coefficient count; errors: InvalidInputError for invalid/zero a, BufferTooSmallError for out.
+func Monic(f Fp, a, out []uint32) (int, error) {
+	return polyRun(f, out, "A", func(f Fp, v ...[]uint32) []uint32 { return polyScale(f, v[0], f.Pow(v[0][len(v[0])-1], uint64(f.p)-2)) }, a)
+}
+
+// DivRem writes a=q*b+r in GF(p), deg(r)<deg(b), returning coefficient counts.
+// Errors: InvalidInputError for a/b (zero b), BufferTooSmallError for q/r; q is written before checking r.
+func DivRem(f Fp, a, b, q, r []uint32) (int, int, error) {
+	v := [][]uint32{a, b}
+	if e := polyCheck(f, "aB", v...); e != nil {
 		return 0, 0, e
 	}
-	b, e = checkPoly("b", field, b, true)
-	if e != nil {
-		return 0, 0, e
-	}
-	qb, rb := polyDiv(field, a, b)
+	qb, rb := polyDiv(f, v[0], v[1])
 	nq, e := writePoly("q", qb, q)
 	if e != nil {
 		return 0, 0, e
@@ -181,70 +165,54 @@ func DivRem(field Fp, a, b, q, r []uint32) (int, int, error) {
 	return nq, nr, nil
 }
 
-// Eval returns a(x) in GF(p), reducing x modulo p; errors: InvalidInputError for a.
-func Eval(field Fp, a []uint32, x uint32) (uint32, error) {
-	a, e := checkPoly("a", field, a, false)
-	if e != nil {
+// Eval returns a(x) in GF(p), reducing x; errors: InvalidInputError for a.
+func Eval(f Fp, a []uint32, x uint32) (uint32, error) {
+	v := [][]uint32{a}
+	if e := polyCheck(f, "a", v...); e != nil {
 		return 0, e
 	}
-	x = field.Reduce(uint64(x))
+	x = f.Reduce(uint64(x))
 	var acc uint32
-	for i := len(a) - 1; i >= 0; i-- {
-		acc = field.Add(field.Mul(acc, x), a[i])
+	for i := len(v[0]) - 1; i >= 0; i-- {
+		acc = f.Add(f.Mul(acc, x), v[0][i])
 	}
 	return acc, nil
 }
 
-// Derivative writes sum i*a_i*x^(i-1) in GF(p); errors: InvalidInputError for a, BufferTooSmallError for out.
-func Derivative(field Fp, a, out []uint32) (int, error) {
-	a, e := checkPoly("a", field, a, false)
-	if e != nil {
-		return 0, e
-	}
+// Derivative writes sum i*a_i*x^(i-1) in GF(p); returns coefficient count; errors: InvalidInputError for a, BufferTooSmallError for out.
+func Derivative(f Fp, a, out []uint32) (int, error) { return polyRun(f, out, "a", polyDerivative, a) }
+
+func polyDerivative(f Fp, v ...[]uint32) []uint32 {
+	a := v[0]
 	r := make([]uint32, max(0, len(a)-1))
 	for i := len(a) - 1; i > 0; i-- {
-		r[i-1] = field.Mul(field.Reduce(uint64(i)), a[i])
+		r[i-1] = f.Mul(f.Reduce(uint64(i)), a[i])
 	}
-	return writePoly("out", trimPoly(r), out)
+	return trimPoly(r)
+}
+func polyMulMod(f Fp, v ...[]uint32) []uint32 {
+	_, r := polyDiv(f, polyMul(f, v[0], v[1]), v[2])
+	return r
 }
 
-func polyMulMod(f Fp, a, b, m []uint32) []uint32 { _, r := polyDiv(f, polyMul(f, a, b), m); return r }
-
-// MulMod writes a*b mod m in GF(p); errors: InvalidInputError for a/b/m (including zero m), BufferTooSmallError for out.
-func MulMod(field Fp, a, b, m, out []uint32) (int, error) {
-	a, e := checkPoly("a", field, a, false)
-	if e != nil {
-		return 0, e
-	}
-	b, e = checkPoly("b", field, b, false)
-	if e != nil {
-		return 0, e
-	}
-	m, e = checkPoly("m", field, m, true)
-	if e != nil {
-		return 0, e
-	}
-	return writePoly("out", polyMulMod(field, a, b, m), out)
+// MulMod writes a*b mod m in GF(p); returns coefficient count; errors: InvalidInputError for a/b/m (zero m), BufferTooSmallError for out.
+func MulMod(f Fp, a, b, m, out []uint32) (int, error) {
+	return polyRun(f, out, "abM", polyMulMod, a, b, m)
 }
 
-// PowMod writes a^e mod m (a^0=1 mod m), in GF(p), with a unitless exponent.
-// Errors: InvalidInputError for a/m (including zero m), BufferTooSmallError for out.
-func PowMod(field Fp, a []uint32, e uint64, m, out []uint32) (int, error) {
-	a, err := checkPoly("a", field, a, false)
-	if err != nil {
-		return 0, err
-	}
-	m, err = checkPoly("m", field, m, true)
-	if err != nil {
-		return 0, err
-	}
-	_, base := polyDiv(field, a, m)
-	_, acc := polyDiv(field, []uint32{1}, m)
+// PowMod writes a^e mod m in GF(p), a^0=1 mod m; exponent unitless; errors: InvalidInputError for a/m (zero m), BufferTooSmallError for out.
+func PowMod(f Fp, a []uint32, e uint64, m, out []uint32) (int, error) {
+	return polyRun(f, out, "aM", func(f Fp, v ...[]uint32) []uint32 { return polyPow(f, v[0], e, v[1]) }, a, m)
+}
+
+func polyPow(f Fp, a []uint32, e uint64, m []uint32) []uint32 {
+	_, base := polyDiv(f, a, m)
+	_, acc := polyDiv(f, []uint32{1}, m)
 	for bit := bits.Len64(e) - 1; bit >= 0; bit-- {
-		acc = polyMulMod(field, acc, acc, m)
+		acc = polyMulMod(f, acc, acc, m)
 		if e>>uint(bit)&1 != 0 {
-			acc = polyMulMod(field, acc, base, m)
+			acc = polyMulMod(f, acc, base, m)
 		}
 	}
-	return writePoly("out", acc, out)
+	return acc
 }
