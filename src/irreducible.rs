@@ -302,3 +302,91 @@ pub fn first_irreducible(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, 
 pub fn first_primitive(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Error> {
     search(field, m, out, true)
 }
+
+/// The number of monic irreducible polynomials of degree `m` over `field`.
+///
+/// # Usage
+///
+/// Estimate the search space for [`first_irreducible`] using Gauss's formula.
+/// Degree one includes `x`. Powers and the positive and negative sums use `u128`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_finite_fields_codes::{Fp, irreducible::count_irreducible};
+/// assert_eq!(count_irreducible(Fp::new(2).unwrap(), 3).unwrap(), 2);
+/// ```
+///
+/// # See also
+///
+/// [`count_primitive`], [`is_irreducible`], [`first_irreducible`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `m` outside `1..=MAX_DEGREE`;
+/// [`Error::Overflow`] if `p^m` or an intermediate sum exceeds `u128::MAX`.
+pub fn count_irreducible(field: Fp, m: usize) -> Result<u128, Error> {
+    if !(1..=MAX_DEGREE).contains(&m) {
+        return Err(invalid("m", "must be in 1..=MAX_DEGREE"));
+    }
+    let overflow = || Error::Overflow {
+        reason: "polynomial count arithmetic exceeds u128",
+    };
+    let mut primes = [0; MAX_PRIME_FACTORS];
+    let count = distinct_prime_factors(u64::try_from(m).map_err(|_| overflow())?, &mut primes);
+    let (mut positive, mut negative) = (0_u128, 0_u128);
+    for d in (1..=m).filter(|d| m % d == 0) {
+        let d64 = u64::try_from(d).map_err(|_| overflow())?;
+        let mut sign = 1;
+        for &q in primes.iter().take(count).filter(|&&q| d64 % q == 0) {
+            if d64 % q.checked_mul(q).ok_or_else(overflow)? == 0 {
+                sign = 0;
+                break;
+            }
+            sign = -sign;
+        }
+        if sign != 0 {
+            let exponent = u32::try_from(m / d).map_err(|_| overflow())?;
+            let term = u128::from(field.modulus()).checked_pow(exponent).ok_or_else(overflow)?;
+            let sum = if sign > 0 { &mut positive } else { &mut negative };
+            *sum = sum.checked_add(term).ok_or_else(overflow)?;
+        }
+    }
+    positive.checked_sub(negative).ok_or_else(overflow)?
+        .checked_div(u128::try_from(m).map_err(|_| overflow())?).ok_or_else(overflow)
+}
+
+/// The number of monic primitive polynomials of degree `m` over `field`.
+///
+/// # Usage
+///
+/// Estimate the search space for [`first_primitive`] as `phi(p^m - 1) / m`.
+/// The group order must fit `u64`; `phi(1) = 1` includes degree one over GF(2).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_finite_fields_codes::{Fp, irreducible::count_primitive};
+/// assert_eq!(count_primitive(Fp::new(2).unwrap(), 3).unwrap(), 2);
+/// ```
+///
+/// # See also
+///
+/// [`count_irreducible`], [`is_primitive`], [`first_primitive`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `m` outside `1..=MAX_DEGREE`;
+/// [`Error::Overflow`] if `p^m - 1` exceeds `u64::MAX`.
+pub fn count_primitive(field: Fp, m: usize) -> Result<u64, Error> {
+    if !(1..=MAX_DEGREE).contains(&m) {
+        return Err(invalid("m", "must be in 1..=MAX_DEGREE"));
+    }
+    let mut phi = group_size(field, m)?;
+    let mut primes = [0; MAX_PRIME_FACTORS];
+    let count = distinct_prime_factors(phi, &mut primes);
+    for &q in primes.iter().take(count) {
+        phi = (phi / q).checked_mul(q - 1).ok_or_else(overflow)?;
+    }
+    Ok(phi / u64::try_from(m).map_err(|_| overflow())?)
+}
