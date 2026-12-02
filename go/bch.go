@@ -2,19 +2,8 @@ package finitefieldscodes
 
 import "math/bits"
 
-func bchMul(a, b, prim, m uint32) uint32 {
-	var result uint32
-	for b != 0 {
-		if b&1 != 0 {
-			result ^= a
-		}
-		b >>= 1
-		a <<= 1
-		if a&(1<<m) != 0 {
-			a ^= prim
-		}
-	}
-	return result
+func bchMul(a, b, prim, _ uint32) uint32 {
+	return narrow(binaryRem(carrylessMul(uint64(a), uint64(b)), uint64(prim)))
 }
 
 func carrylessMul(a, b uint64) uint64 {
@@ -110,12 +99,7 @@ func BchEncode(m, prim, t uint32, message uint64) (uint64, error) {
 	if e != nil {
 		return 0, e
 	}
-	degree := narrow(uint64(max(0, bits.Len64(g)-1)))
-	if message >= uint64(1)<<(n-degree) {
-		return 0, &InvalidInputError{Name: "message", Reason: "must be below 2^k"}
-	}
-	shifted := message << degree
-	return shifted ^ binaryRem(shifted, g), nil
+	return CyclicEncode(n, g, message)
 }
 
 // BchSyndromes writes word(alpha^j), j=1..2t, in GF(2^m), clearing the unused tail.

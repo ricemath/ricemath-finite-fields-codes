@@ -190,6 +190,7 @@ func polyDerivative(f Fp, v ...[]uint32) []uint32 {
 	}
 	return trimPoly(r)
 }
+
 func polyMulMod(f Fp, v ...[]uint32) []uint32 {
 	_, r := polyDiv(f, polyMul(f, v[0], v[1]), v[2])
 	return r
