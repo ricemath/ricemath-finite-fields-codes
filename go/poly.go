@@ -47,7 +47,8 @@ func polyRun(f Fp, names string, out []uint32, op string, c uint64, args ...[]ui
 		return 0, e
 	}
 	var v [3][]uint32
-	for i, a := range args {
+	copy(v[:], args)
+	for i, a := range v {
 		v[i] = trimPoly(a)
 	}
 	return writePoly("out", polyCalc(f, op, c, v), out)
