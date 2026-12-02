@@ -7,7 +7,7 @@ import importlib.metadata
 import itertools
 import platform
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -51,7 +51,7 @@ def decode(c: Case) -> list[int]:
         raise oracle.OracleError(msg)
     omega = oracle.pmul(syndrome, lam, c.p)[:count]
     derivative = oracle.pderiv(lam, c.p)
-    result, roots = list(c.word), 0
+    result, roots = c.word.copy(), 0
     for i in range(c.n):
         root = pow(c.alpha, (-i) % c.n, c.p)
         if oracle.peval(lam, root, c.p) == 0:
@@ -112,7 +112,7 @@ def main() -> None:
         original = search.rs_encode(p, n, k, alpha, list(range(1, k + 1)))
         for f in range(n - k + 1):
             for right in ((False, True) if f == n - k else (f % 2 == 0,)):
-                word = list(original)
+                word = original.copy()
                 positions = list(reversed(range(n)))
                 erased = positions[:f]
                 for i in erased + positions[f:f + (n - k - f) // 2]:
@@ -132,7 +132,7 @@ def main() -> None:
     for key, value in (("n", 1), ("k", 6), ("alpha", 0), ("alpha", 2),
                        ("word", [0]), ("word", [7] * 6), ("room", 5),
                        ("erased", [0, 0]), ("erased", [6]), ("erased", list(range(5)))):
-        invalid = Case(**(vars(base) | {key: value}))
+        invalid = replace(base, **{key: value})
         rows.append(row(invalid, None, f"invalid-{key}-{value}"))
     header = (f"# generator: tools/oracle/gen_rs_erasures.py\n# python: {platform.python_version()}"
               f"; sympy: {sympy_version}; date: {date}\n")
