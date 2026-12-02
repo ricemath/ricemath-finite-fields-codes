@@ -51,7 +51,11 @@ fn replay_and_properties() {
         let (modulus, a) = (list(arg("modulus")), list(arg("a")));
         let fp = Fp::new(p).unwrap();
         let f = ExtField::new(fp, &modulus).unwrap();
-        let mut out = vec![p; f.degree() + 4];
+        let room = cols[2]
+            .split(';')
+            .find_map(|s| s.strip_prefix("room="))
+            .map_or(f.degree() + 4, |s| s.parse().unwrap());
+        let mut out = vec![p; room];
         let result = if cols[0] == "ext::min_poly" {
             counts[0] += 1;
             f.min_poly(&a, &mut out).map(|n| {
@@ -97,5 +101,5 @@ fn replay_and_properties() {
             }
         }
     }
-    assert_eq!(counts, [63, 63, 78, 48]);
+    assert_eq!(counts, [64, 63, 73, 54]);
 }
