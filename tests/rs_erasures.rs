@@ -23,7 +23,7 @@ fn every_small_pattern() -> Result<(), Box<dyn std::error::Error>> {
                 assert_eq!(changed, word.iter().zip(code).filter(|(x, y)| **x != *y).count());
             }
             if erasures.is_empty() {
-                let mut plain = [0; 5];
+                let mut plain = [9; 5];
                 assert_eq!(rs_decode_erasures(field, 3, 1, 2, &word, &[], &mut out), rs_decode(field, 3, 1, 2, &word, &mut plain));
                 assert_eq!(out, plain);
             }
