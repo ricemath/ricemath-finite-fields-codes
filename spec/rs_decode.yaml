@@ -27,22 +27,13 @@ citations:
     read: none
 validation:
   - route: O
-    what: "exact Python integers (formulas.py)"
+    what: "exact Python integers (formulas.py); erasures generator: modified syndromes, BM, Chien and Forney (tests/rs_erasures.rs)"
     test: tests/rs_decode.rs
   - route: S
-    what: "the codeword before the errors (at most t errors); a search over all error patterns of weight <= t (small codes)"
+    what: "the codeword before the errors (at most t errors); a search over all error patterns of weight <= t (small codes); erasures: original codeword and exhaustive codeword search"
     test: tests/rs_decode.rs
   - route: P
-    what: "every pattern of up to t errors on a small code is corrected, a codeword decodes to itself"
+    what: "every pattern of up to t errors on a small code is corrected, a codeword decodes to itself; tests/rs_erasures.rs: every small-code errors/erasures pattern and empty-erasure equivalence"
     test: tests/rs_decode.rs
-  - route: O
-    what: "gen_rs_erasures.py: modified syndromes, Berlekamp-Massey, Chien and Forney"
-    test: tests/rs_erasures.rs
-  - route: S
-    what: "original codeword within radius; exhaustive codeword search on small codes"
-    test: tests/rs_erasures.rs
-  - route: P
-    what: "every small-code error and erasure pattern, empty erasures equal rs_decode"
-    test: tests/rs_erasures.rs
 types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]
-  # rs_decode_erasures rows live in tests/data/rs_erasures.tsv.
+# rs_decode_erasures rows live in tests/data/rs_erasures.tsv.
