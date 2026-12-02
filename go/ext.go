@@ -33,23 +33,27 @@ func (f ExtField) inputs(out []uint32, room int, args ...[]uint32) error {
 	return checkRoom("out", out, room)
 }
 
-func (f ExtField) run(a, b, out []uint32, op string) error {
-	if e := f.inputs(out, f.m, a, b); e != nil {
+func (f ExtField) run(a, b, out []uint32, op string, exponent uint64) error {
+	args := [][]uint32{a, b}
+	if op == "pow" {
+		args = args[:1]
+	}
+	if e := f.inputs(out, f.m, args...); e != nil {
 		return e
 	}
-	v := polyCalc(f.field, op, 0, [3][]uint32{trimPoly(a), trimPoly(b), f.modulus})
+	v := polyCalc(f.field, op, exponent, [3][]uint32{trimPoly(a), trimPoly(b), f.modulus})
 	_, e := writePoly("out", v, out)
 	return e
 }
 
 // Add writes a+b modulo p, clearing the tail; units are m coefficients. Errors: InvalidInputError for a then b; BufferTooSmallError for out shorter than m.
-func (f ExtField) Add(a, b, out []uint32) error { return f.run(a, b, out, "add") }
+func (f ExtField) Add(a, b, out []uint32) error { return f.run(a, b, out, "add", 0) }
 
 // Sub writes a-b modulo p, clearing the tail; units are m coefficients. Errors: InvalidInputError for a then b; BufferTooSmallError for out shorter than m.
-func (f ExtField) Sub(a, b, out []uint32) error { return f.run(a, b, out, "sub") }
+func (f ExtField) Sub(a, b, out []uint32) error { return f.run(a, b, out, "sub", 0) }
 
 // Mul writes a*b mod modulus, clearing the tail; units are m coefficients. Errors: InvalidInputError for a then b; BufferTooSmallError for out shorter than m.
-func (f ExtField) Mul(a, b, out []uint32) error { return f.run(a, b, out, "mulmod") }
+func (f ExtField) Mul(a, b, out []uint32) error { return f.run(a, b, out, "mulmod", 0) }
 
 // Inv writes a^(-1) mod modulus by Euclid, clearing the tail; units are m coefficients. Errors: InvalidInputError for a, BufferTooSmallError for out, NoInverseError for a nonunit.
 func (f ExtField) Inv(a, out []uint32) error {
@@ -72,11 +76,7 @@ func (f ExtField) Inv(a, out []uint32) error {
 
 // Pow writes a^e mod modulus (a^0=1), clearing the tail; e is unitless, elements have m coefficients. Errors: InvalidInputError for a; BufferTooSmallError for out shorter than m.
 func (f ExtField) Pow(a []uint32, e uint64, out []uint32) error {
-	if err := f.inputs(out, f.m, a); err != nil {
-		return err
-	}
-	_, err := writePoly("out", polyPow(f.field, trimPoly(a), e, f.modulus), out)
-	return err
+	return f.run(a, f.modulus, out, "pow", e)
 }
 
 // Frobenius writes a^p mod modulus, clearing the tail; units are m coefficients. Errors: InvalidInputError for a; BufferTooSmallError for out shorter than m.
