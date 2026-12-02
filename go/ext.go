@@ -1,6 +1,9 @@
 package finitefieldscodes
 
-import "math/big"
+import (
+	"math/big"
+	"slices"
+)
 
 // ExtField is GF(p)[x]/(modulus), with coefficient elements in GF(p); reducible moduli are allowed. Construct with NewExtField; no errors.
 type ExtField struct {
@@ -11,10 +14,8 @@ type ExtField struct {
 
 // NewExtField constructs the quotient by a monic degree-1..32 polynomial, coefficients lowest first. Units are field coefficients; errors: InvalidInputError for modulus coefficients, then degree or leading coefficient.
 func NewExtField(field Fp, modulus []uint32) (ExtField, error) {
-	for _, c := range modulus {
-		if c >= field.p {
-			return ExtField{}, &InvalidInputError{Name: "modulus", Reason: "each coefficient must be below p"}
-		}
+	if slices.ContainsFunc(modulus, func(c uint32) bool { return c >= field.p }) {
+		return ExtField{}, &InvalidInputError{Name: "modulus", Reason: "each coefficient must be below p"}
 	}
 	m := Degree(modulus)
 	if m < 1 || m > 32 || modulus[m] != 1 {
@@ -26,13 +27,8 @@ func NewExtField(field Fp, modulus []uint32) (ExtField, error) {
 // Degree returns deg(modulus), in coefficients minus one; no errors.
 func (f ExtField) Degree() int { return f.m }
 func (f ExtField) check(name string, a []uint32) error {
-	if len(a) != f.m {
+	if len(a) != f.m || slices.ContainsFunc(a, func(c uint32) bool { return c >= f.field.p }) {
 		return &InvalidInputError{Name: name, Reason: "must have m coefficients below p"}
-	}
-	for _, c := range a {
-		if c >= f.field.p {
-			return &InvalidInputError{Name: name, Reason: "must have m coefficients below p"}
-		}
 	}
 	return nil
 }
@@ -76,11 +72,8 @@ func (f ExtField) Inv(a, out []uint32) error {
 	if len(r) != 1 {
 		return &NoInverseError{}
 	}
-	scale, e := f.field.Inv(r[0])
-	if e != nil {
-		return e
-	}
-	_, e = writePoly("out", polyMul(f.field, s, []uint32{scale}), out)
+	scale := f.field.Pow(r[0], uint64(f.field.p)-2)
+	_, e := writePoly("out", polyMul(f.field, s, []uint32{scale}), out)
 	return e
 }
 
