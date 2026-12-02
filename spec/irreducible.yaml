@@ -32,7 +32,7 @@ citations:
     read: none
 validation:
   - route: O
-    what: "exact Python integers (formulas.py); gen_poly_counts.py Moebius and phi"
+    what: "exact Python integers (formulas.py); gen_poly_counts.py Moebius and phi; rows in tests/data/poly_counts.tsv"
     test: tests/irreducible.rs
     counts_test: tests/poly_counts.rs
   - route: S
