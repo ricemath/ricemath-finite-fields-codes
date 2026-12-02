@@ -312,8 +312,7 @@ fn binary_rem(mut a: u64, b: u64) -> u64 {
 ///
 /// # Examples
 /// ```
-/// use ricemath_finite_fields_codes::bch::qr_generators;
-/// let (a, b) = qr_generators(23)?;
+/// let (a, b) = ricemath_finite_fields_codes::bch::qr_generators(23)?;
 /// assert!(a < b && a.ilog2() == 11 && b.ilog2() == 11);
 /// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
