@@ -46,7 +46,11 @@ fn locator(field: Fp, syndromes: &Buf, count: usize) -> Result<(Buf, usize), Err
 
 /// Starts the syndrome recurrence at the known erasure locator.
 fn seeded_locator(
-    field: Fp, syndromes: &Buf, count: usize, mut lambda: Buf, erased: usize,
+    field: Fp,
+    syndromes: &Buf,
+    count: usize,
+    mut lambda: Buf,
+    erased: usize,
 ) -> Result<(Buf, usize), Error> {
     let mut previous = lambda;
     let (mut length, mut shift, mut last) = (erased, 1, 1);
@@ -237,17 +241,24 @@ pub fn rs_decode_erasures(
     }
     check_room("out", out, n)?;
     let count = n - k;
-    if erasures.len() > count || erasures.iter().enumerate().any(|(i, &v)| {
-        v >= n || erasures.iter().take(i).any(|&earlier| earlier == v)
-    }) {
-        return Err(invalid("erasures", "must be distinct positions, count <= n-k"));
+    if erasures.len() > count
+        || erasures
+            .iter()
+            .enumerate()
+            .any(|(i, &v)| v >= n || erasures.iter().take(i).any(|&earlier| earlier == v))
+    {
+        return Err(invalid(
+            "erasures",
+            "must be distinct positions, count <= n-k",
+        ));
     }
     if erasures.is_empty() {
         return rs_decode(field, n, k, alpha, word, out);
     }
     let mut gamma = Buf::constant(1);
     for &position in erasures {
-        let exponent = u64::try_from(position).map_err(|_| Error::Overflow { reason: "position" })?;
+        let exponent =
+            u64::try_from(position).map_err(|_| Error::Overflow { reason: "position" })?;
         let mut factor = Buf::constant(1);
         factor.set(1, field.neg(field.pow(alpha, exponent)));
         gamma = mul_buf(field, &gamma, &factor)?;
@@ -261,7 +272,9 @@ pub fn rs_decode_erasures(
         return Err(Error::DecodingFailure);
     }
     let mut omega = mul_buf(field, &syndromes, &lambda)?;
-    for i in (count..omega.len()).rev() { omega.set(i, 0); }
+    for i in (count..omega.len()).rev() {
+        omega.set(i, 0);
+    }
     let derivative = derivative_buf(field, &lambda);
     let mut corrected = Buf::from_slice(word);
     let inverse = field.inv(alpha)?;
@@ -270,12 +283,16 @@ pub fn rs_decode_erasures(
         if eval_buf(field, &lambda, root) == 0 {
             roots += 1;
             let denominator = eval_buf(field, &derivative, root);
-            if denominator == 0 { return Err(Error::DecodingFailure); }
+            if denominator == 0 {
+                return Err(Error::DecodingFailure);
+            }
             let magnitude = field.div(field.neg(eval_buf(field, &omega, root)), denominator)?;
             corrected.set(i, field.sub(corrected.coeff(i), magnitude));
             if magnitude != 0 {
                 changed += 1;
-                if !erasures.contains(&i) { errors += 1; }
+                if !erasures.contains(&i) {
+                    errors += 1;
+                }
             }
         }
         root = field.mul(root, inverse);
@@ -285,6 +302,8 @@ pub fn rs_decode_erasures(
     }
     corrected.write_to("out", out)?;
     rs_syndromes(field, n, k, alpha, out.get(..n).unwrap_or(&[]), &mut values)?;
-    if values.iter().any(|&s| s != 0) { return Err(Error::DecodingFailure); }
+    if values.iter().any(|&s| s != 0) {
+        return Err(Error::DecodingFailure);
+    }
     Ok(changed)
 }
