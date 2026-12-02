@@ -1,20 +1,20 @@
 """Generate exact QR rows; independent idempotent and root-product routes."""
 import argparse
 import platform
+import runpy
 from math import isqrt
 from pathlib import Path
 
 
-def rem(a: int, b: int) -> int:
-    """Binary polynomial remainder (route O)."""
-    while a and a.bit_length() >= b.bit_length():
-        a ^= b << (a.bit_length() - b.bit_length())
-    return a
+ORACLE = runpy.run_path(str(Path(__file__).with_name("formulas.py")))
+BRUTE = runpy.run_path(str(Path(__file__).with_name("brute.py")))
+rem = ORACLE["clmod"]
+mul = BRUTE["gf2m_mul"]
 
 
 def qr(n: int) -> list[int]:
     """Route O: four idempotent gcds."""
-    if not 7 <= n <= 63 or n % 8 not in (1, 7) or any(n % d == 0 for d in range(2, n)):
+    if not 7 <= n <= 63 or n % 8 not in (1, 7) or not BRUTE["is_prime"](n):
         name = "n"
         raise ValueError(name)
     q = sum(1 << r for r in {i * i % n for i in range(1, n)})
@@ -30,35 +30,21 @@ def qr(n: int) -> list[int]:
     return sorted(values)
 
 
-def mul(a: int, b: int, f: int) -> int:
-    """Extension-field multiplication for route S."""
-    c = 0
-    while b:
-        if b & 1:
-            c ^= a
-        a <<= 1
-        if a.bit_length() == f.bit_length():
-            a ^= f
-        b >>= 1
-    return c
-
-
 def power(a: int, e: int, f: int) -> int:
     """Extension-field exponentiation."""
     c = 1
     while e:
         if e & 1:
-            c = mul(c, a, f)
-        a = mul(a, a, f)
+            c = mul(c, a, f, f.bit_length() - 1)
+        a = mul(a, a, f, f.bit_length() - 1)
         e >>= 1
     return c
 
 
 def roots(n: int) -> list[int]:
     """Route S: search a primitive modulus and multiply the two sets of roots."""
-    m, two = 1, 2 % n
-    while two != 1:
-        m, two = m + 1, two * 2 % n
+    m = BRUTE["order"](2, n)
+    assert m is not None
     order = (1 << m) - 1
     # All divisors suffice for the primitive-order test; no table of moduli is used.
     factors = {order}
@@ -79,7 +65,7 @@ def roots(n: int) -> list[int]:
             root = power(beta, r, f)
             updated = [0] * (len(coefficients) + 1)
             for i, c in enumerate(coefficients):
-                updated[i] ^= mul(c, root, f)
+                updated[i] ^= mul(c, root, f, m)
                 updated[i + 1] ^= c
             coefficients = updated
         assert set(coefficients) <= {0, 1}
@@ -111,8 +97,7 @@ def encode(n: int, g: int, message: int) -> int:
     return c
 
 
-def main() -> None:
-    """Stop on any route disagreement, then write the fixture."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
@@ -147,6 +132,3 @@ def main() -> None:
         add("cyclic_encode", {"n": n, "g": g, "message": message})
     Path("tests/data/qr_codes.tsv").write_text("\n".join(rows) + "\n")
 
-
-if __name__ == "__main__":
-    main()
