@@ -29,7 +29,6 @@ func polyCheck(f Fp, names string, args ...[]uint32) error {
 		case names[i] < 'a' && d < 0:
 			return &InvalidInputError{Name: name, Reason: "is the zero polynomial"}
 		}
-		args[i] = trimPoly(a)
 	}
 	return nil
 }
@@ -47,10 +46,14 @@ func polyRun(f Fp, names string, out []uint32, op string, c uint64, args ...[]ui
 	if e := polyCheck(f, names, args...); e != nil {
 		return 0, e
 	}
-	return writePoly("out", polyCalc(f, op, c, args...), out)
+	var v [3][]uint32
+	for i, a := range args {
+		v[i] = trimPoly(a)
+	}
+	return writePoly("out", polyCalc(f, op, c, v), out)
 }
 
-func polyCalc(f Fp, op string, c uint64, v ...[]uint32) []uint32 {
+func polyCalc(f Fp, op string, c uint64, v [3][]uint32) []uint32 {
 	a := v[0]
 	switch op {
 	case "add", "sub":
@@ -75,7 +78,7 @@ func polyCalc(f Fp, op string, c uint64, v ...[]uint32) []uint32 {
 		}
 		return trimPoly(result)
 	case "mul":
-		return polyMul(f, v...)
+		return polyMul(f, v[0], v[1])
 	case "gcd":
 		b := v[1]
 		for len(b) != 0 {
@@ -85,11 +88,11 @@ func polyCalc(f Fp, op string, c uint64, v ...[]uint32) []uint32 {
 		if len(a) == 0 {
 			return nil
 		}
-		return polyCalc(f, "monic", 0, a)
+		return polyCalc(f, "monic", 0, [3][]uint32{a})
 	case "pow":
 		return polyPow(f, a, c, v[1])
 	case "mulmod":
-		return polyMulMod(f, v...)
+		return polyMulMod(f, v[:]...)
 	default:
 		_, r := polyDiv(f, a, v[1])
 		return r
@@ -154,7 +157,7 @@ func DivRem(f Fp, a, b, q, r []uint32) (int, int, error) {
 	if e := polyCheck(f, "aB", v...); e != nil {
 		return 0, 0, e
 	}
-	qb, rb := polyDiv(f, v[0], v[1])
+	qb, rb := polyDiv(f, trimPoly(v[0]), trimPoly(v[1]))
 	nq, e := writePoly("q", qb, q)
 	if e != nil {
 		return 0, 0, e
