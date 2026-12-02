@@ -207,6 +207,7 @@ func Derivative(field Fp, a, out []uint32) (int, error) {
 	}
 	return writePoly("out", trimPoly(r), out)
 }
+
 func polyMulMod(f Fp, a, b, m []uint32) []uint32 { _, r := polyDiv(f, polyMul(f, a, b), m); return r }
 
 // MulMod writes a*b mod m in GF(p); errors: InvalidInputError for a/b/m (including zero m), BufferTooSmallError for out.

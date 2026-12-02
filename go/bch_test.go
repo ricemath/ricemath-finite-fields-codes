@@ -95,7 +95,8 @@ func TestBchValidationOrderAndOutputIntegrity(t *testing.T) {
 	_, e := BchEncode(4, 19, 2, 128)
 	require(t, errorText(e) == "InvalidInput:message", e)
 	require(t, errorText(BchSyndromes(4, 19, 2, 1<<15, nil)) == "InvalidInput:word", "word")
-	out := []uint32{99, 99, 99}
+	out := make([]uint32, 3, 4)
+	copy(out, []uint32{99, 99, 99})
 	require(t, errorText(BchSyndromes(4, 19, 2, 0, out)) == "BufferTooSmall:out", "buffer")
 	for _, v := range out {
 		require(t, v == 99, out)
@@ -134,7 +135,7 @@ func TestQrFactorizationAndDistance(t *testing.T) {
 		require(t, testProduct(testProduct(a, b), 3) == uint64(1)<<n|1, "factorization")
 		for _, g := range []uint64{a, b} {
 			d := n
-			degree := uint32(bits.Len64(g) - 1)
+			degree := narrow(uint64(bits.Len64(g) - 1))
 			messages := uint64(256)
 			if n <= 31 {
 				messages = uint64(1) << (n - degree)
@@ -143,7 +144,7 @@ func TestQrFactorizationAndDistance(t *testing.T) {
 				word := must(CyclicEncode(n, g, message))
 				require(t, testRemainder(word, g) == 0 && word>>degree == message && word < uint64(1)<<n, "codeword")
 				if message != 0 {
-					d = min(d, uint32(bits.OnesCount64(word)))
+					d = min(d, narrow(uint64(bits.OnesCount64(word))))
 				}
 			}
 			if n <= 31 {
