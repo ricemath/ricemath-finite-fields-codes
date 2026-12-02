@@ -45,8 +45,7 @@ func bchGenerator(n, prim, m, t uint32) uint64 {
 		for {
 			used |= uint64(1) << j
 			previous := uint32(0)
-			for i := 0; i < degree+2; i++ {
-				old := coefficients[i]
+			for i, old := range coefficients[:degree+2] {
 				coefficients[i] = bchMul(old, beta, prim, m) ^ previous
 				previous = old
 			}
@@ -85,7 +84,7 @@ func checkBch(m, prim, t uint32) (uint32, uint64, error) {
 		return 0, 0, &InvalidInputError{Name: "t", Reason: "must be positive with generator degree below n"}
 	}
 	g := bchGenerator(n, prim, m, t)
-	if uint32(bits.Len64(g)-1) >= n {
+	if narrow(uint64(bits.Len64(g)-1)) >= n {
 		return 0, 0, &InvalidInputError{Name: "t", Reason: "generator degree must be below n"}
 	}
 	return n, g, nil
@@ -101,7 +100,7 @@ func BchDimension(m, prim, t uint32) (uint32, error) {
 	if e != nil {
 		return 0, e
 	}
-	return n - uint32(bits.Len64(g)-1), nil
+	return n - narrow(uint64(bits.Len64(g)-1)), nil
 }
 
 // BchEncode returns (message<<deg(g)) XOR its remainder mod g, in coordinate bits.
@@ -111,7 +110,7 @@ func BchEncode(m, prim, t uint32, message uint64) (uint64, error) {
 	if e != nil {
 		return 0, e
 	}
-	degree := uint32(bits.Len64(g) - 1)
+	degree := narrow(uint64(bits.Len64(g) - 1))
 	if message >= uint64(1)<<(n-degree) {
 		return 0, &InvalidInputError{Name: "message", Reason: "must be below 2^k"}
 	}
@@ -169,7 +168,7 @@ func QrGenerators(n uint32) (uint64, uint64, error) {
 		for b != 0 {
 			a, b = b, binaryRem(a, b)
 		}
-		if uint32(bits.Len64(a)-1) == (n-1)/2 {
+		if narrow(uint64(bits.Len64(a)-1)) == (n-1)/2 {
 			first, second = second, a
 			count++
 		}
@@ -186,7 +185,7 @@ func CyclicEncode(n uint32, g, message uint64) (uint64, error) {
 	if n < 2 || n > 63 {
 		return 0, &InvalidInputError{Name: "n", Reason: "must be in 2..=63"}
 	}
-	degree := uint32(max(0, bits.Len64(g)-1))
+	degree := narrow(uint64(max(0, bits.Len64(g)-1)))
 	if g < 2 || degree >= n || binaryRem(uint64(1)<<n|1, g) != 0 {
 		return 0, &InvalidInputError{Name: "g", Reason: "must have degree in 1..n and divide x^n + 1"}
 	}
