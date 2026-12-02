@@ -9,3 +9,4 @@ All replay values and properties agreed; corrected the asserted row totals and a
 Added reducible-ring unit coverage and completed generator lint fixes; focused tests and the full gate are running.
 Focused suite passes all 127 generated rows and route P properties in 0.3 seconds; corrected spec checker formatting and started the gate again.
 Gate passed provenance checks, specification checks, rustdoc checks and all lints; full workspace compilation/tests are in progress.
+All workspace tests and 79 documentation examples pass; the committed validation report matches. The gate is now checking no_std mode and final documentation/target builds.
