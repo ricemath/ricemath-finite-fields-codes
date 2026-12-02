@@ -1,10 +1,12 @@
 """Generate counts: python3 -I tools/oracle/gen_poly_counts.py --date YYYY-MM-DD."""
 import argparse
+import importlib
 import importlib.util
 import pathlib
 import platform
 
-import sympy
+# SymPy is an optional runtime dependency of the oracle, not the crate or gate.
+sympy = importlib.import_module("sympy")
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("brute", pathlib.Path(__file__).with_name("brute.py"))
@@ -59,7 +61,7 @@ def rows(p: int, m: int) -> list[str]:
     power = p**m
     enumerated = search(p, m) if valid and power <= 4096 else None
     output = []
-    for primitive in [False, True]:
+    for primitive in (False, True):
         name = "count_primitive" if primitive else "count_irreducible"
         error, out, routes = "-", "-", "O"
         if not valid:
@@ -81,16 +83,16 @@ def rows(p: int, m: int) -> list[str]:
         output.append(f"irreducible::{name}\tp{p}_m{m}\tp={p};m={m}\t{error}\t{out}\t{routes}")
     return output
 
-def main() -> None:
-    """Write only tests/data/poly_counts.tsv, after every comparison passes."""
+if __name__ == "__main__":
+    # Write only tests/data/poly_counts.tsv, after every comparison passes.
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    pairs = [(2, m) for m in [*range(1, 13), 16, 32, 64, 0, 65]]
-    pairs += [(p, m) for p in [3, 5, 7] for m in [1, 2, 3, 4, 12, 64]]
-    pairs += [(251, m) for m in [1, 8, 16]]
-    pairs += [(65521, m) for m in [1, 4, 8]]
-    pairs += [(4294967291, m) for m in [1, 2, 3, 4, 5]]
+    pairs = [(2, m) for m in (*range(1, 13), 16, 32, 64, 0, 65)]
+    pairs += [(p, m) for p in (3, 5, 7) for m in (1, 2, 3, 4, 12, 64)]
+    pairs += [(251, m) for m in (1, 8, 16)]
+    pairs += [(65521, m) for m in (1, 4, 8)]
+    pairs += [(4294967291, m) for m in (1, 2, 3, 4, 5)]
     lines = [f"# generator: tools/oracle/gen_poly_counts.py; date: {args.date}",
              f"# python: {platform.python_version()}; sympy: {sympy.__version__}",
              "function\tcase\targs\terror\tout\troutes"]
@@ -100,5 +102,3 @@ def main() -> None:
     path.parent.mkdir(exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-if __name__ == "__main__":
-    main()
