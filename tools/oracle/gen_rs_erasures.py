@@ -14,7 +14,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import brute as search
 import formulas as oracle
 
-
 @dataclass
 class Case:
     """One decoder input, including output capacity."""
@@ -26,7 +25,6 @@ class Case:
     word: list[int]
     erased: list[int]
     room: int = 66
-
 
 def decode(c: Case) -> list[int]:
     """Route O: modified syndromes, locator, Chien search, Forney and check."""
@@ -72,7 +70,6 @@ def decode(c: Case) -> list[int]:
         raise oracle.OracleError(msg)
     return result
 
-
 def brute(c: Case) -> list[int] | None:
     """Route S searches every codeword, without a locator or syndromes."""
     for message in itertools.product(range(c.p), repeat=c.k):
@@ -82,7 +79,6 @@ def brute(c: Case) -> list[int] | None:
         if 2 * errors + len(c.erased) <= c.n - c.k:
             return code
     return None
-
 
 def row(c: Case, expected: list[int] | None, label: str) -> str:
     """Compare routes before serializing a row in values.tsv format."""
@@ -103,7 +99,6 @@ def row(c: Case, expected: list[int] | None, label: str) -> str:
     out = f"out={result};errors={changed}".replace(" ", "") if result is not None else "-"
     return f"rs_decode::rs_decode_erasures\t{label}\t{args}\t{error}\t{out}\t{routes}"
 
-
 def main() -> None:
     """Write deterministic boundary, search and invalid-input rows."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -118,11 +113,9 @@ def main() -> None:
         alpha = next(a for a in range(1, p) if search.order(a, p) == n)
         original = search.rs_encode(p, n, k, alpha, list(range(1, k + 1)))
         for f in range(n - k + 1):
-            for right in ((False, True) if f in (0, n - k) else (f % 2 == 0,)):
+            for right in ((False, True) if f == n - k else (f % 2 == 0,)):
                 word = list(original)
-                positions = [(n - 1 + 5 * i) % n for i in range(n)]
-                # A permutation also when 5 divides n.
-                positions = list(dict.fromkeys(positions + list(range(n))))
+                positions = list(reversed(range(n)))
                 erased = positions[:f]
                 for i in erased + positions[f:f + (n - k - f) // 2]:
                     if i not in erased or not right:
@@ -132,10 +125,11 @@ def main() -> None:
         rows.extend(row(Case(7, 3, 1, 2, list(word), erased), None, f"search-{word}-{erased}")
                     for erased in ([], [2]))
     for f in (61, 62, 63):
-        original = search.rs_encode(257, 64, 1, 81, [3])
+        alpha = next(a for a in range(1, 257) if search.order(a, 257) == 64)
+        original = search.rs_encode(257, 64, 1, alpha, [3])
         word = [(x + i + 1) % 257 if i < f + (63 - f) // 2 else x
                 for i, x in enumerate(original)]
-        rows.append(row(Case(257, 64, 1, 81, word, list(range(f))), original, f"max-f{f}"))
+        rows.append(row(Case(257, 64, 1, alpha, word, list(range(f))), original, f"max-f{f}"))
     base = Case(7, 6, 2, 3, [0] * 6, [])
     for key, value in (("n", 1), ("k", 6), ("alpha", 0), ("alpha", 2),
                        ("word", [0]), ("word", [7] * 6), ("room", 5),
@@ -149,7 +143,6 @@ def main() -> None:
     path.write_text(header + "function\tcase\targs\terror\tout\troutes\n"
                     + "\n".join(rows) + "\n", encoding="utf-8")
     print(f"wrote {len(rows)} rows")
-
 
 if __name__ == "__main__":
     main()

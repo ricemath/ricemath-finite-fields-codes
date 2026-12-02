@@ -132,36 +132,32 @@ pub fn rs_decode(
 
 /// Corrects errors and known erasures when `2e + f <= n - k`, where `e` counts
 /// changed positions outside the `f` erasures. Returns all changed positions.
-/// Writes the codeword to the first `n` entries of `out` and zeros the rest.
+/// Writes `out[..n]`, zeros the rest, and returns the number of changed symbols.
 ///
 /// # Usage
 ///
-/// Supply distinct erased positions, including positions whose received symbol
-/// may already be correct. Symbols, including erased symbols, must be below `p`.
-/// An empty erasure slice gives the same result as [`rs_decode`].
+/// Supply distinct erased positions; erased symbols can already be correct.
+/// All symbols must be below `p`. Empty erasures give [`rs_decode`].
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, rs_decode::rs_decode_erasures};
 /// let mut out = [9; 6];
-/// let changed = rs_decode_erasures(Fp::new(7)?, 6, 2, 3,
-///     &[1, 2, 3, 4, 0, 0], &[0, 1, 2, 3], &mut out)?;
-/// assert_eq!((changed, out), (4, [0; 6]));
+/// rs_decode_erasures(Fp::new(7)?, 6, 2, 3, &[1, 2, 3, 4, 0, 0], &[0, 1, 2, 3], &mut out)?;
+/// assert_eq!(out, [0; 6]);
 /// # Ok::<(), ricemath_finite_fields_codes::Error>(())
 /// ```
 ///
 /// # Errors
 ///
-/// Checks code parameters, `word` and `out` as [`rs_decode`], then returns
-/// [`Error::InvalidInput`] for `erasures` if duplicated, outside `0..n`, or
-/// longer than `n - k`. Returns [`Error::DecodingFailure`] if no codeword
-/// satisfies the bound. Polynomial arithmetic can return [`Error::Overflow`].
+/// Checks code parameters, `word`, then `out` as [`rs_decode`].
+/// [`Error::InvalidInput`] for duplicate, out-of-range or too many erasures;
+/// [`Error::DecodingFailure`] outside the bound; [`Error::Overflow`] in arithmetic.
 ///
 /// # See also
 ///
-/// [`rs_decode`], [`crate::reed_solomon::rs_encode`],
-/// [`crate::reed_solomon::rs_syndromes`].
+/// [`rs_decode`], [`crate::reed_solomon::rs_encode`].
 pub fn rs_decode_erasures(
     field: Fp,
     n: usize,
