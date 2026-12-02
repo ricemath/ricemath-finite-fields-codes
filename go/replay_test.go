@@ -19,6 +19,7 @@ func must[T any](v T, e error) T {
 	}
 	return v
 }
+
 func (r row) arg(name string) string {
 	for _, kv := range strings.Split(r[2], ";") {
 		k, v, ok := strings.Cut(kv, "=")
@@ -31,10 +32,14 @@ func (r row) arg(name string) string {
 	}
 	panic("missing argument " + name)
 }
-func (r row) u32(name string) uint32 { return uint32(must(strconv.ParseUint(r.arg(name), 10, 32))) }
+func (r row) u32(name string) uint32 { return narrow(must(strconv.ParseUint(r.arg(name), 10, 32))) }
 func (r row) u64(name string) uint64 { return must(strconv.ParseUint(r.arg(name), 10, 64)) }
 func (r row) usize(name string) int {
-	return int(must(strconv.ParseUint(r.arg(name), 10, strconv.IntSize-1)))
+	n := must(strconv.Atoi(r.arg(name)))
+	if n < 0 {
+		panic("negative size")
+	}
+	return n
 }
 
 func parseList[T ~uint32 | ~uint64](s string) []T {
@@ -111,8 +116,8 @@ func list[T any](v []T) string {
 func outList[T any](v []T) string { return "out=" + list(v) }
 func factors(f []Factor, count int) string {
 	parts := make([]string, count)
-	for i := range parts {
-		parts[i] = fmt.Sprintf("%s^%d", list(f[i].Poly()), f[i].Multiplicity)
+	for i, x := range f[:count] {
+		parts[i] = fmt.Sprintf("%s^%d", list(x.Poly()), x.Multiplicity)
 	}
 	if count == 0 {
 		return "factors=-"

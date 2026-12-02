@@ -5,3 +5,5 @@ Run focused tests, verify a deliberately changed IsPrime result fails replay, th
 Wrote the requested tests first, then implemented shared types and field arithmetic; next implement exact fixture replay and check compilation failures and formatting.
 Base tests failed compilation as expected; exact replay and the Go implementation are written. First race test is compiling; reducing duplication to respect the line budget before gate validation.
 Reduced repeated test assertions and checked deterministic 64-bit arithmetic and factor cases. Race tests remain running while the toolchain builds; next compact the row parser and run lint plus the gate.
+All 11 fixture replays and properties passed with race detection. Lint identified bounded conversion and formatting issues; made narrowing explicit and moved the lint cache to writable temporary storage.
+Mutation evidence for launcher commit message: temporarily inverted IsPrime; TestReplayField failed with “failed rows”, then restored the source. Permanent guard tests also reject perturbed results and missing functions.

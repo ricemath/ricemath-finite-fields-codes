@@ -20,7 +20,7 @@ func NewFp(p uint32) (Fp, error) {
 func (f Fp) Modulus() uint32 { return f.p }
 
 // Reduce returns a mod p, a unitless field element; no errors.
-func (f Fp) Reduce(a uint64) uint32 { return uint32(a % uint64(f.p)) }
+func (f Fp) Reduce(a uint64) uint32 { return narrow(a % uint64(f.p)) }
 
 // Add returns (a+b) mod p, unitless; no errors.
 func (f Fp) Add(a, b uint32) uint32 { return f.Reduce(uint64(a) + uint64(b)) }
@@ -35,7 +35,7 @@ func (f Fp) Neg(a uint32) uint32 { return f.Sub(0, a) }
 func (f Fp) Mul(a, b uint32) uint32 { return f.Reduce(uint64(a) * uint64(b)) }
 
 // Pow returns a^e mod p (including 0^0=1), unitless; no errors.
-func (f Fp) Pow(a uint32, e uint64) uint32 { return uint32(powModU64(uint64(a), e, uint64(f.p))) }
+func (f Fp) Pow(a uint32, e uint64) uint32 { return narrow(powModU64(uint64(a), e, uint64(f.p))) }
 
 // Inv returns a^(p-2) mod p, unitless; zero modulo p gives NoInverseError.
 func (f Fp) Inv(a uint32) (uint32, error) {
@@ -194,6 +194,7 @@ func nextTrial(q uint64) uint64 {
 	}
 	return q + 4
 }
+
 func gcdU64(a, b uint64) uint64 {
 	for b != 0 {
 		a, b = b, a%b
@@ -222,4 +223,11 @@ func rhoDivisor(n uint64) uint64 {
 			return d
 		}
 	}
+}
+
+func narrow(a uint64) uint32 {
+	if a > 1<<32-1 {
+		return 1<<32 - 1
+	}
+	return uint32(a)
 }
