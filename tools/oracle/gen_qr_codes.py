@@ -105,7 +105,20 @@ if __name__ == "__main__":
             f"date: {args.date}"),
             "function\tcase\targs\terror\tout\troutes"]
 
-    def add(name: str, arguments: dict[str, int]) -> None:
+    cases = []
+    for n in (7, 17, 23, 31, 41, 47):
+        cases.append(("qr_generators", {"n": n}))
+        for g in qr(n):
+            for message in ([0] if n <= 31 else []) + [(1 << (n - g.bit_length() + 1)) - 1]:
+                cases.append(("cyclic_encode", {"n": n, "g": g, "message": message}))
+    for n, g in ((15, 465), (63, 3), (2, 3)):
+        cases.append(("cyclic_encode", {"n": n, "g": g, "message": 1}))
+    for n in (0, 11, 63, 4294967295):
+        cases.append(("qr_generators", {"n": n}))
+    for n, g, message in ((1, 0, 0), (64, 3, 0), (7, 0, 0), (7, 1, 0),
+                          (7, (1 << 64) - 1, 0), (7, 5, 0), (7, 3, 64), (63, 3, 1 << 62)):
+        cases.append(("cyclic_encode", {"n": n, "g": g, "message": message}))
+    for name, arguments in cases:
         text = ";".join(f"{k}={v}" for k, v in arguments.items())
         try:
             result = qr(**arguments) if name == "qr_generators" else encode(**arguments)
@@ -118,17 +131,5 @@ if __name__ == "__main__":
             error, out, routes = f"InvalidInput:{exc}", "-", "O"
         rows.append(f"bch::{name}\tcase{len(rows) - 1}\t{text}\t{error}\t{out}\t{routes}")
 
-    for n in (7, 17, 23, 31, 41, 47):
-        add("qr_generators", {"n": n})
-        for g in qr(n):
-            for message in ([0] if n <= 31 else []) + [(1 << (n - g.bit_length() + 1)) - 1]:
-                add("cyclic_encode", {"n": n, "g": g, "message": message})
-    for n, g in ((15, 465), (63, 3), (2, 3)):
-        add("cyclic_encode", {"n": n, "g": g, "message": 1})
-    for n in (0, 11, 63, 4294967295):
-        add("qr_generators", {"n": n})
-    for n, g, message in ((1, 0, 0), (64, 3, 0), (7, 0, 0), (7, 1, 0),
-                          (7, (1 << 64) - 1, 0), (7, 5, 0), (7, 3, 64), (63, 3, 1 << 62)):
-        add("cyclic_encode", {"n": n, "g": g, "message": message})
     Path("tests/data/qr_codes.tsv").write_text("\n".join(rows) + "\n")
 
