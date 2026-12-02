@@ -24,12 +24,13 @@ func polyCheck(f Fp, names string, args ...[]uint32) error {
 			}
 		}
 		d := Degree(a)
-		if d > MaxDegree {
+		switch {
+		case d > MaxDegree:
 			return &InvalidInputError{Name: name, Reason: "degree above MAX_DEGREE"}
-		}
-		if names[i] < 'a' && d < 0 {
+		case names[i] < 'a' && d < 0:
 			return &InvalidInputError{Name: name, Reason: "is the zero polynomial"}
 		}
+		args[i] = trimPoly(a)
 	}
 	return nil
 }
@@ -46,9 +47,6 @@ func writePoly(name string, a, out []uint32) (int, error) {
 func polyRun(f Fp, names string, out []uint32, op string, c uint64, args ...[]uint32) (int, error) {
 	if e := polyCheck(f, names, args...); e != nil {
 		return 0, e
-	}
-	for i := range args {
-		args[i] = trimPoly(args[i])
 	}
 	return writePoly("out", polyCalc(f, op, c, args...), out)
 }
@@ -67,19 +65,14 @@ func polyCalc(f Fp, op string, c uint64, v ...[]uint32) []uint32 {
 			result[i] = combine(result[i], b)
 		}
 		return trimPoly(result)
-	case "scale", "monic", "derivative":
-		result := make([]uint32, len(a))
-		if op == "monic" {
-			c = uint64(f.Pow(a[len(a)-1], uint64(f.p)-2))
-		}
-		for i, b := range a {
-			if op == "derivative" {
-				if i > 0 {
-					result[i-1] = f.Mul(f.Reduce(uint64(i)), b)
-				}
-			} else {
-				result[i] = f.Mul(b, f.Reduce(c))
-			}
+	case "scale":
+		return polyMul(f, a, []uint32{f.Reduce(c)})
+	case "monic":
+		return polyMul(f, a, []uint32{f.Pow(a[len(a)-1], uint64(f.p)-2)})
+	case "derivative":
+		result := make([]uint32, max(0, len(a)-1))
+		for i := range result {
+			result[i] = f.Mul(f.Reduce(uint64(i+1)), a[i+1])
 		}
 		return trimPoly(result)
 	case "mul":
@@ -110,12 +103,10 @@ func polyMul(f Fp, args ...[]uint32) []uint32 {
 		return nil
 	}
 	out := make([]uint32, len(a)+len(b)-1)
-	for k := len(out) - 1; k >= 0; k-- {
-		var acc uint64
-		for i := max(0, k-len(b)+1); i <= min(k, len(a)-1); i++ {
-			acc = (acc + uint64(a[i])*uint64(b[k-i])) % uint64(f.p)
+	for i, x := range a {
+		for j, y := range b {
+			out[i+j] = f.Add(out[i+j], f.Mul(x, y))
 		}
-		out[k] = f.Reduce(acc)
 	}
 	return trimPoly(out)
 }
@@ -180,14 +171,13 @@ func DivRem(f Fp, a, b, q, r []uint32) (int, int, error) {
 
 // Eval returns a(x) in GF(p), reducing x; errors: InvalidInputError for a.
 func Eval(f Fp, a []uint32, x uint32) (uint32, error) {
-	v := [][]uint32{a}
-	if e := polyCheck(f, "a", v...); e != nil {
+	if e := polyCheck(f, "a", a); e != nil {
 		return 0, e
 	}
 	x = f.Reduce(uint64(x))
 	var acc uint32
-	for i := len(v[0]) - 1; i >= 0; i-- {
-		acc = f.Add(f.Mul(acc, x), v[0][i])
+	for i := len(a) - 1; i >= 0; i-- {
+		acc = f.Add(f.Mul(acc, x), a[i])
 	}
 	return acc, nil
 }
