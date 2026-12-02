@@ -80,12 +80,13 @@ func TestExtFieldInputOrderAndReducibleModuli(t *testing.T) {
 	for _, op := range unary {
 		require(t, errorText(op([]uint32{0, 0}, nil)) == "BufferTooSmall:out", "out")
 	}
-	for _, modulus := range [][]uint32{nil, make([]uint32, 40), {1}, {1, 2}, bytesOfOnes(34), {1, 1, 7}} {
+	for _, modulus := range [][]uint32{nil, make([]uint32, 40), {1}, {1, 2}, coeffOnes(34), {1, 1, 7}} {
 		_, e := NewExtField(f.field, modulus)
 		require(t, errorText(e) == "InvalidInput:modulus", e)
 	}
 }
-func bytesOfOnes(n int) []uint32 {
+
+func coeffOnes(n int) []uint32 {
 	v := make([]uint32, n)
 	for i := range v {
 		v[i] = 1

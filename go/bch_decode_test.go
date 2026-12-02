@@ -44,7 +44,7 @@ func TestBchDecodeValidationOrderMatchesSyndromes(t *testing.T) {
 func checkBchCorrection(t *testing.T, m, p, r uint32, message, c, mask uint64) {
 	t.Helper()
 	d, e := BchDecode(m, p, r, c^mask)
-	require(t, e == nil && d.Codeword == c && d.Message == message && d.Errors == uint32(bits.OnesCount64(mask)), fmt.Sprint(d, e))
+	require(t, e == nil && d.Codeword == c && d.Message == message && int64(d.Errors) == int64(bits.OnesCount64(mask)), fmt.Sprint(d, e))
 }
 
 func TestBchDecodeExhaustiveSmallCodeCorrection(t *testing.T) {
@@ -64,7 +64,7 @@ func TestBchDecodeExhaustiveSmallCodeCorrection(t *testing.T) {
 func decodeNext(seed *uint64) uint64 { *seed = *seed*6364136223846793005 + 1; return *seed }
 func decodePattern(seed *uint64, n, weight uint32) uint64 {
 	var mask uint64
-	for uint32(bits.OnesCount64(mask)) < weight {
+	for int64(bits.OnesCount64(mask)) < int64(weight) {
 		mask |= 1 << (decodeNext(seed) % uint64(n))
 	}
 	return mask
@@ -96,7 +96,7 @@ func TestBchDecodeBeyondRadiusIsBoundedOrFailure(t *testing.T) {
 				require(t, errors.Is(e, ErrDecodingFailure), e)
 				continue
 			}
-			require(t, d.Errors <= r && uint32(bits.OnesCount64(word^d.Codeword)) == d.Errors && must(BchEncode(m, p, r, d.Message)) == d.Codeword, d)
+			require(t, d.Errors <= r && int64(bits.OnesCount64(word^d.Codeword)) == int64(d.Errors) && must(BchEncode(m, p, r, d.Message)) == d.Codeword, d)
 			out := make([]uint32, 64)
 			require(t, BchSyndromes(m, p, r, d.Codeword, out) == nil && Degree(out) == -1, out)
 		}
