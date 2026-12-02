@@ -15,7 +15,8 @@ func trimPoly(a []uint32) []uint32 { return a[:Degree(a)+1] }
 
 // polyCheck validates arguments in signature order; uppercase names require a nonzero polynomial.
 func polyCheck(f Fp, names string, args ...[]uint32) error {
-	for i, a := range args {
+	for i := range args {
+		a := args[i]
 		name := string(names[i] | 32)
 		for _, c := range a {
 			if c >= f.p {
