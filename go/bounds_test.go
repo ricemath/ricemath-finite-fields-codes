@@ -70,7 +70,7 @@ func TestSphereVolumeInputChecksAndOverflowEdges(t *testing.T) {
 		require(t, errors.As(err, &invalid) && invalid.Name == c.name, err)
 	}
 	for _, c := range []struct {
-		call func() (*big.Int, error)
+		call   func() (*big.Int, error)
 		reason string
 	}{
 		{func() (*big.Int, error) { return SingletonBound(2, 128, 1) }, "bound"},
