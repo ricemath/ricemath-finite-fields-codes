@@ -3,3 +3,4 @@ Start with a failing Rust test, then generate independent oracle rows.
 Keep the existing plan and seed files unchanged; use the row's generator exception.
 Run focused tests and the configured gate, and record outcomes here.
 Fail-first: focused test failed with unresolved imports for both new functions.
+Implemented both checked counts; exhaustive GF(2), GF(3) degrees 1 through 8 passes in 2.20 seconds. Building the independent generator next; checking local Sympy availability without network.
