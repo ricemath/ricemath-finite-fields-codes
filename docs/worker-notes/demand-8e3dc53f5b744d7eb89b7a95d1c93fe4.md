@@ -2,3 +2,4 @@ Implement the packet's extension-field minimal polynomial and multiplicative ord
 Read the repository plan and existing arithmetic before changing the allowed files.
 Start with failing Rust tests, generate exact values with independent validation, then implement.
 Run focused tests and the declared gate; keep the plan and shared seed files unchanged.
+The focused test fails with missing min_poly/order methods; use a fixed Krylov matrix and prime-factor reduction.
