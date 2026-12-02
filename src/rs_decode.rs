@@ -39,13 +39,8 @@ use crate::poly::{Buf, derivative_buf, eval_buf, mul_buf};
 use crate::reed_solomon::{check_code, rs_syndromes};
 use crate::types::MAX_DEGREE;
 
-/// Finds the locator polynomial and its recurrence length by Berlekamp-Massey.
-fn locator(field: Fp, syndromes: &Buf, count: usize) -> Result<(Buf, usize), Error> {
-    seeded_locator(field, syndromes, count, Buf::constant(1), 0)
-}
-
-/// Starts the syndrome recurrence at the known erasure locator.
-fn seeded_locator(
+/// Berlekamp-Massey starting at the known erasure locator (one for no erasures).
+fn locator(
     field: Fp,
     syndromes: &Buf,
     count: usize,
@@ -132,63 +127,7 @@ pub fn rs_decode(
     word: &[u32],
     out: &mut [u32],
 ) -> Result<usize, Error> {
-    check_code(field, n, k, alpha)?;
-    if word.len() != n {
-        return Err(invalid("word", "wrong number of symbols"));
-    }
-    if word.iter().any(|&c| c >= field.modulus()) {
-        return Err(invalid("word", "symbol not below p"));
-    }
-    check_room("out", out, n)?;
-    let count = n - k;
-    let mut syndrome_values = [0; MAX_DEGREE];
-    rs_syndromes(field, n, k, alpha, word, &mut syndrome_values)?;
-    let syndromes = Buf::from_slice(&syndrome_values);
-    let mut corrected = Buf::from_slice(word);
-    if syndromes.is_zero() {
-        corrected.write_to("out", out)?;
-        return Ok(0);
-    }
-    let (lambda, length) = locator(field, &syndromes, count)?;
-    if length > count / 2 || lambda.degree() != Some(length) {
-        return Err(Error::DecodingFailure);
-    }
-    let mut omega = mul_buf(field, &syndromes, &lambda)?;
-    for i in (count..omega.len()).rev() {
-        omega.set(i, 0);
-    }
-    let derivative = derivative_buf(field, &lambda);
-    let inverse_alpha = field.inv(alpha)?;
-    let mut root = 1;
-    let mut roots = 0;
-    for i in 0..n {
-        if eval_buf(field, &lambda, root) == 0 {
-            roots += 1;
-            let denominator = eval_buf(field, &derivative, root);
-            if denominator == 0 {
-                return Err(Error::DecodingFailure);
-            }
-            let error = field.div(field.neg(eval_buf(field, &omega, root)), denominator)?;
-            corrected.set(i, field.sub(corrected.coeff(i), error));
-        }
-        root = field.mul(root, inverse_alpha);
-    }
-    if roots != length {
-        return Err(Error::DecodingFailure);
-    }
-    corrected.write_to("out", out)?;
-    rs_syndromes(
-        field,
-        n,
-        k,
-        alpha,
-        out.get(..n).unwrap_or(&[]),
-        &mut syndrome_values,
-    )?;
-    if syndrome_values.iter().any(|&s| s != 0) {
-        return Err(Error::DecodingFailure);
-    }
-    Ok(roots)
+    rs_decode_erasures(field, n, k, alpha, word, &[], out)
 }
 
 /// Corrects errors and known erasures when `2e + f <= n - k`, where `e` counts
@@ -252,9 +191,6 @@ pub fn rs_decode_erasures(
             "must be distinct positions, count <= n-k",
         ));
     }
-    if erasures.is_empty() {
-        return rs_decode(field, n, k, alpha, word, out);
-    }
     let mut gamma = Buf::constant(1);
     for &position in erasures {
         let exponent =
@@ -267,7 +203,7 @@ pub fn rs_decode_erasures(
     rs_syndromes(field, n, k, alpha, word, &mut values)?;
     let syndromes = Buf::from_slice(&values);
     // The first discrepancy is coefficient f of Gamma*S: the modified syndromes.
-    let (lambda, length) = seeded_locator(field, &syndromes, count, gamma, erasures.len())?;
+    let (lambda, length) = locator(field, &syndromes, count, gamma, erasures.len())?;
     if 2 * length > count + erasures.len() || lambda.degree() != Some(length) {
         return Err(Error::DecodingFailure);
     }
