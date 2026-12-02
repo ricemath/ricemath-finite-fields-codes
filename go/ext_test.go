@@ -3,6 +3,7 @@ package finitefieldscodes
 import (
 	"errors"
 	"fmt"
+	"math/big"
 	"slices"
 	"testing"
 )
