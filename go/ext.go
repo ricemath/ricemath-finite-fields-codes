@@ -95,17 +95,17 @@ func (f ExtField) Pow(a []uint32, e uint64, out []uint32) error {
 
 // Frobenius writes a^p mod modulus, clearing the tail; units are m coefficients. Errors: InvalidInputError for a; BufferTooSmallError for out shorter than m.
 func (f ExtField) Frobenius(a, out []uint32) error { return f.Pow(a, uint64(f.field.p), out) }
-func (f ExtField) matrix(a []uint32) [][]uint32 {
+func (f ExtField) matrix(a, step []uint32, width int) [][]uint32 {
 	rows := make([][]uint32, f.m)
 	for i := range rows {
-		rows[i] = make([]uint32, f.m)
+		rows[i] = make([]uint32, width)
 	}
 	column := trimPoly(a)
-	for j := 0; j < f.m; j++ {
+	for j := 0; j < width; j++ {
 		for i, c := range column {
 			rows[i][j] = c
 		}
-		column = polyMulMod(f.field, column, []uint32{0, 1}, f.modulus)
+		column = polyMulMod(f.field, column, step, f.modulus)
 	}
 	return rows
 }
@@ -116,10 +116,39 @@ func (f ExtField) Trace(a []uint32) (uint32, error) {
 		return 0, e
 	}
 	var sum uint32
-	for i, row := range f.matrix(a) {
+	for i, row := range f.matrix(a, []uint32{0, 1}, f.m) {
 		sum = f.field.Add(sum, row[i])
 	}
 	return sum, nil
+}
+
+// eliminate normalizes pivot k and clears its column; returns the signed pivot, or zero.
+func (f ExtField) eliminate(rows [][]uint32, k int) uint32 {
+	pivot := k
+	for pivot < f.m && rows[pivot][k] == 0 {
+		pivot++
+	}
+	if pivot >= f.m {
+		return 0
+	}
+	rows[k], rows[pivot] = rows[pivot], rows[k]
+	row, factor := rows[k], rows[k][k]
+	inverse := f.field.Pow(factor, uint64(f.field.p)-2)
+	for j, c := range row {
+		row[j] = f.field.Mul(c, inverse)
+	}
+	for i, target := range rows {
+		if i != k {
+			scale := target[k]
+			for j, c := range row {
+				target[j] = f.field.Sub(target[j], f.field.Mul(scale, c))
+			}
+		}
+	}
+	if pivot != k {
+		factor = f.field.Neg(factor)
+	}
+	return factor
 }
 
 // Norm returns det(M_a), the multiplication-map determinant, in GF(p), including reducible quotients. Errors: InvalidInputError for a not containing m coefficients below p.
@@ -127,28 +156,9 @@ func (f ExtField) Norm(a []uint32) (uint32, error) {
 	if e := f.check("a", a); e != nil {
 		return 0, e
 	}
-	rows, det := f.matrix(a), uint32(1)
+	rows, det := f.matrix(a, []uint32{0, 1}, f.m), uint32(1)
 	for k := 0; k < f.m; k++ {
-		pivot := k
-		for pivot < f.m && rows[pivot][k] == 0 {
-			pivot++
-		}
-		if pivot == f.m {
-			return 0, nil
-		}
-		if pivot != k {
-			rows[k], rows[pivot] = rows[pivot], rows[k]
-			det = f.field.Neg(det)
-		}
-		row := rows[k]
-		det = f.field.Mul(det, row[k])
-		inverse := f.field.Pow(row[k], uint64(f.field.p)-2)
-		for _, target := range rows[k+1:] {
-			scale := f.field.Mul(target[k], inverse)
-			for j := k; j < f.m; j++ {
-				target[j] = f.field.Sub(target[j], f.field.Mul(scale, row[j]))
-			}
-		}
+		det = f.field.Mul(det, f.eliminate(rows, k))
 	}
 	return det, nil
 }
@@ -158,43 +168,15 @@ func (f ExtField) MinPoly(a, out []uint32) (int, error) {
 	if e := f.inputs(out, f.m+1, a); e != nil {
 		return 0, e
 	}
-	rows := make([][]uint32, f.m)
-	for i := range rows {
-		rows[i] = make([]uint32, f.m+1)
-	}
-	power := []uint32{1}
-	for j := 0; j <= f.m; j++ {
-		for i, c := range power {
-			rows[i][j] = c
-		}
-		power = polyMulMod(f.field, power, trimPoly(a), f.modulus)
-	}
+	rows := f.matrix([]uint32{1}, trimPoly(a), f.m+1)
 	for k := 0; k <= f.m; k++ {
-		pivot := k
-		for pivot < f.m && rows[pivot][k] == 0 {
-			pivot++
-		}
-		if pivot >= f.m {
+		if f.eliminate(rows, k) == 0 {
 			clear(out)
 			for i := 0; i < k; i++ {
 				out[i] = f.field.Neg(rows[i][k])
 			}
 			out[k] = 1
 			return k + 1, nil
-		}
-		rows[k], rows[pivot] = rows[pivot], rows[k]
-		row := rows[k]
-		inverse := f.field.Pow(row[k], uint64(f.field.p)-2)
-		for j, c := range row {
-			row[j] = f.field.Mul(c, inverse)
-		}
-		for i, target := range rows {
-			if i != k {
-				scale := target[k]
-				for j, c := range row {
-					target[j] = f.field.Sub(target[j], f.field.Mul(scale, c))
-				}
-			}
 		}
 	}
 	return 0, &NoValueError{Reason: "no dependence found"}
