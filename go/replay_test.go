@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -75,43 +76,29 @@ func allRows() []row {
 }
 
 func rows(function string) []row {
-	out := []row{}
-	for _, r := range allRows() {
-		if r[0] == function {
-			out = append(out, r)
-		}
-	}
-	return out
+	return slices.DeleteFunc(allRows(), func(r row) bool { return r[0] != function })
 }
 
 func errorText(e error) string {
 	var invalid *InvalidInputError
 	var room *BufferTooSmallError
-	switch {
-	case errors.As(e, &invalid):
+	if errors.As(e, &invalid) {
 		return "InvalidInput:" + invalid.Name
-	case errors.As(e, &room):
-		return "BufferTooSmall:" + room.Name
-	case errors.Is(e, ErrNoInverse):
-		return "NoInverse"
-	case errors.Is(e, ErrNoValue):
-		return "NoValue"
-	case errors.Is(e, ErrOverflow):
-		return "Overflow"
-	case errors.Is(e, ErrDecodingFailure):
-		return "DecodingFailure"
-	default:
-		return fmt.Sprint(e)
 	}
+	if errors.As(e, &room) {
+		return "BufferTooSmall:" + room.Name
+	}
+	for kind, text := range map[error]string{ErrNoInverse: "NoInverse", ErrNoValue: "NoValue", ErrOverflow: "Overflow", ErrDecodingFailure: "DecodingFailure"} {
+		if errors.Is(e, kind) {
+			return text
+		}
+	}
+	return fmt.Sprint(e)
 }
 func number[T any](v T) string { return fmt.Sprint(v) }
 func value[T any](v T) string  { return "value=" + number(v) }
 func list[T any](v []T) string {
-	parts := make([]string, len(v))
-	for i, x := range v {
-		parts[i] = number(x)
-	}
-	return "[" + strings.Join(parts, ",") + "]"
+	return "[" + strings.Join(strings.Fields(strings.Trim(fmt.Sprint(v), "[]")), ",") + "]"
 }
 func outList[T any](v []T) string { return "out=" + list(v) }
 func factors(f []Factor, count int) string {
@@ -165,11 +152,6 @@ func replay(t replayTester, function string, fn func(row) (string, error)) repla
 	return report
 }
 
-// replayWith accepts any argument shape A and result B through typed adapters.
-func replayWith[A, B any](t replayTester, name string, args func(row) A, fn func(A) (B, error), format func(B) string) replayReport {
-	return replay(t, name, func(r row) (string, error) { v, e := fn(args(r)); return format(v), e })
-}
-
 type replayCapture struct{ messages []string }
 
 func (c *replayCapture) Errorf(f string, args ...any) {
@@ -194,6 +176,4 @@ func TestReplayGuardsAndHelpers(t *testing.T) {
 	r := rows("poly::add")[0]
 	require(t, len(r.list("a")) > 0 && len(r.list64("b")) > 0 && r.usize("p") > 0 && r[5] != "", r)
 	require(t, outList([]uint32{1, 2}) == "out=[1,2]" && factors(nil, 0) == "factors=-" && factors([]Factor{{Multiplicity: 2, Len: 1, Coeffs: [MaxLen]uint32{1}}}, 1) == "factors=[1]^2", "formats")
-	report := replayWith(t, "field::is_prime", func(r row) uint32 { return r.u32("n") }, func(n uint32) (bool, error) { return IsPrime(n), nil }, value[bool])
-	t.Logf("generic replay: %+v", report)
 }

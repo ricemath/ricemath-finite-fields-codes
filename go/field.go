@@ -2,7 +2,7 @@ package finitefieldscodes
 
 import (
 	"math/bits"
-	"sort"
+	"slices"
 )
 
 // Fp is GF(p), with unitless elements in [0,p); construct with NewFp; no errors on valid fields.
@@ -49,10 +49,7 @@ func (f Fp) Inv(a uint32) (uint32, error) {
 // Div returns a*Inv(b) mod p, unitless; zero b modulo p gives NoInverseError.
 func (f Fp) Div(a, b uint32) (uint32, error) {
 	v, e := f.Inv(b)
-	if e != nil {
-		return 0, e
-	}
-	return f.Mul(a, v), nil
+	return f.Mul(a, v), e
 }
 
 // Order returns the least e>=1 with a^e=1, in powers; zero modulo p gives InvalidInputError for a.
@@ -171,15 +168,8 @@ func distinctPrimeFactors(n uint64, out *[maxPrimeFactors]uint64) int {
 		}
 	}
 	split(n)
-	sort.Slice(found, func(i, j int) bool { return found[i] < found[j] })
-	count := 0
-	for _, q := range found {
-		if count == 0 || out[count-1] != q {
-			out[count] = q
-			count++
-		}
-	}
-	return count
+	slices.Sort(found)
+	return copy(out[:], slices.Compact(found))
 }
 
 func nextTrial(q uint64) uint64 {

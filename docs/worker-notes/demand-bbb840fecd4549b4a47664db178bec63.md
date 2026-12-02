@@ -3,3 +3,4 @@ Read project scope and rules, then inspect the five Go files and their Rust coun
 Reduce repetition while preserving exact fixture comparisons, API behavior, and test coverage.
 Run focused Go tests and the declared project gate; leave validated changes for the launcher.
 - 2026-12-02T17:54:57Z launcher: no commit for 60 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-bbb840fecd4549b4a47664db178bec63.md, go/field.go, go/field_test.go, go/replay_test.go, go/types.go, go/types_test.go.
+Baseline focused tests started; simplifying row filtering, error formatting, and factor sorting with standard-library helpers.
