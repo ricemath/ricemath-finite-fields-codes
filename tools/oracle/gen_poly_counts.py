@@ -3,7 +3,9 @@ import argparse
 import importlib.util
 import pathlib
 import platform
+
 import sympy
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("brute", pathlib.Path(__file__).with_name("brute.py"))
 assert SPEC is not None
