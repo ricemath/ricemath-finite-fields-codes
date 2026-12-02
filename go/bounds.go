@@ -14,6 +14,7 @@ func boundInputs(q, n, d uint32) error {
 	}
 	return nil
 }
+
 func boundPower(q, n uint32) (*big.Int, error) {
 	v, base := big.NewInt(1), new(big.Int).SetUint64(uint64(q))
 	for i := uint32(0); i < n; i++ {
@@ -55,6 +56,7 @@ func SingletonBound(q, n, d uint32) (*big.Int, error) {
 	}
 	return boundPower(q, n-d+1)
 }
+
 func sphereBound(q, n, d uint32, lower bool) (*big.Int, error) {
 	if e := boundInputs(q, n, d); e != nil {
 		return nil, e

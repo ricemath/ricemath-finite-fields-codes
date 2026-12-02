@@ -9,6 +9,7 @@ func bchInverse(a, n, prim, m uint32) uint32 {
 	}
 	return power
 }
+
 func bchLocator(s []uint32, n, prim, m uint32) ([65]uint32, int, error) {
 	lambda, previous := [65]uint32{1}, [65]uint32{1}
 	length, shift, last := 0, 1, uint32(1)

@@ -26,12 +26,14 @@ func NewExtField(field Fp, modulus []uint32) (ExtField, error) {
 
 // Degree returns deg(modulus), in coefficients minus one; no errors.
 func (f ExtField) Degree() int { return f.m }
+
 func (f ExtField) check(name string, a []uint32) error {
 	if len(a) != f.m || slices.ContainsFunc(a, func(c uint32) bool { return c >= f.field.p }) {
 		return &InvalidInputError{Name: name, Reason: "must have m coefficients below p"}
 	}
 	return nil
 }
+
 func (f ExtField) inputs(out []uint32, room int, args ...[]uint32) error {
 	for i, a := range args {
 		if e := f.check(string(rune('a'+i)), a); e != nil {
@@ -40,6 +42,7 @@ func (f ExtField) inputs(out []uint32, room int, args ...[]uint32) error {
 	}
 	return checkRoom("out", out, room)
 }
+
 func (f ExtField) run(a, b, out []uint32, op string) error {
 	if e := f.inputs(out, f.m, a, b); e != nil {
 		return e
@@ -88,6 +91,7 @@ func (f ExtField) Pow(a []uint32, e uint64, out []uint32) error {
 
 // Frobenius writes a^p mod modulus, clearing the tail; units are m coefficients. Errors: InvalidInputError for a; BufferTooSmallError for out shorter than m.
 func (f ExtField) Frobenius(a, out []uint32) error { return f.Pow(a, uint64(f.field.p), out) }
+
 func (f ExtField) matrix(a, step []uint32, width int) [][]uint32 {
 	rows := make([][]uint32, f.m)
 	for i := range rows {
