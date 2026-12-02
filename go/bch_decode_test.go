@@ -20,9 +20,15 @@ func TestBchDecodeValidationOrderMatchesSyndromes(t *testing.T) {
 		word       uint64
 		name       string
 	}{
-		{1, 0, 0, ^uint64(0), "m"}, {7, 0, 0, ^uint64(0), "m"}, {4, 0, 0, ^uint64(0), "prim"},
-		{4, 31, 0, ^uint64(0), "prim"}, {4, 19, 0, ^uint64(0), "t"}, {4, 19, ^uint32(0), ^uint64(0), "t"},
-		{4, 19, 8, ^uint64(0), "t"}, {4, 19, 2, 1 << 15, "word"}, {6, 67, 4, 1 << 63, "word"},
+		{1, 0, 0, ^uint64(0), "m"},
+		{7, 0, 0, ^uint64(0), "m"},
+		{4, 0, 0, ^uint64(0), "prim"},
+		{4, 31, 0, ^uint64(0), "prim"},
+		{4, 19, 0, ^uint64(0), "t"},
+		{4, 19, ^uint32(0), ^uint64(0), "t"},
+		{4, 19, 8, ^uint64(0), "t"},
+		{4, 19, 2, 1 << 15, "word"},
+		{6, 67, 4, 1 << 63, "word"},
 	} {
 		_, got := BchDecode(c.m, c.prim, c.t, c.word)
 		var in *InvalidInputError
