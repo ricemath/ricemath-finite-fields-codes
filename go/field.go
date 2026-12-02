@@ -2,7 +2,6 @@ package finitefieldscodes
 
 import (
 	"math/big"
-	"slices"
 )
 
 // Fp is GF(p), with unitless elements in [0,p); construct with NewFp; no errors on valid fields.
@@ -105,74 +104,36 @@ func powModU64(a, e, n uint64) uint64 {
 func isPrimeU64(n uint64) bool { return new(big.Int).SetUint64(n).ProbablyPrime(0) }
 
 func distinctPrimeFactors(n uint64, out *[maxPrimeFactors]uint64) int {
-	found := make([]uint64, 0, maxPrimeFactors)
-	var split func(uint64)
-	split = func(m uint64) {
-		if m < 2 {
-			return
-		}
-		if isPrimeU64(m) {
-			found = append(found, m)
-			return
-		}
-		d := rhoDivisor(m)
-		split(d)
-		split(m / d)
+	count := 0
+	if isPrimeU64(n) {
+		out[0] = n
+		return 1
 	}
-	for q := uint64(2); q < 1<<16 && q*q <= n; q = nextTrial(q) {
-		if n%q == 0 {
-			found = append(found, q)
-			for n%q == 0 {
-				n /= q
-			}
+	for q := uint64(2); q <= n/q; q = nextTrial(q) {
+		if n%q != 0 {
+			continue
+		}
+		out[count] = q
+		count++
+		for n%q == 0 {
+			n /= q
+		}
+		if isPrimeU64(n) {
+			break
 		}
 	}
-	split(n)
-	slices.Sort(found)
-	return copy(out[:], slices.Compact(found))
+	if n > 1 {
+		out[count] = n
+		count++
+	}
+	return count
 }
 
 func nextTrial(q uint64) uint64 {
-	if q == 2 {
-		return 3
+	if q < 5 {
+		return 2*q - 1
 	}
-	if q == 3 {
-		return 5
-	}
-	if q%6 == 5 {
-		return q + 2
-	}
-	return q + 4
-}
-
-func gcdU64(a, b uint64) uint64 {
-	for b != 0 {
-		a, b = b, a%b
-	}
-	return a
-}
-func distance(a, b uint64) uint64 { return max(a, b) - min(a, b) }
-
-// rhoDivisor uses x^2+c and deterministic restarts to split a composite.
-func rhoDivisor(n uint64) uint64 {
-	for c := uint64(1); ; c++ {
-		step := func(x uint64) uint64 {
-			v := mulModU64(x, x, n)
-			if v >= n-c {
-				return v - (n - c)
-			}
-			return v + c
-		}
-		x, y, d := uint64(2), uint64(2), uint64(1)
-		for d == 1 {
-			x = step(x)
-			y = step(step(y))
-			d = gcdU64(distance(x, y), n)
-		}
-		if d != n {
-			return d
-		}
-	}
+	return q + 7 - q%6
 }
 
 func narrow(a uint64) uint32 {

@@ -1,6 +1,7 @@
 package finitefieldscodes
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"reflect"
@@ -36,29 +37,18 @@ func (r row) arg(name string) string {
 func (r row) u32(name string) uint32 { return narrow(must(strconv.ParseUint(r.arg(name), 10, 32))) }
 func (r row) u64(name string) uint64 { return must(strconv.ParseUint(r.arg(name), 10, 64)) }
 func (r row) usize(name string) int {
-	n := must(strconv.Atoi(r.arg(name)))
-	if n < 0 {
-		panic("negative size")
-	}
-	return n
+	return int(must(strconv.ParseUint(r.arg(name), 10, strconv.IntSize-1)))
 }
 
 func parseList[T ~uint32 | ~uint64](s string) []T {
-	if !strings.HasPrefix(s, "[") || !strings.HasSuffix(s, "]") {
+	var values []T
+	if !strings.HasPrefix(s, "[") {
 		panic("not a list: " + s)
 	}
-	v := []T{}
-	if s == "[]" {
-		return v
+	if err := json.Unmarshal([]byte(s), &values); err != nil {
+		panic(err)
 	}
-	for _, x := range strings.Split(s[1:len(s)-1], ",") {
-		n := must(strconv.ParseUint(x, 10, 64))
-		v = append(v, T(n))
-		if uint64(v[len(v)-1]) != n {
-			panic("list integer overflow")
-		}
-	}
-	return v
+	return values
 }
 func (r row) list(name string) []uint32   { return parseList[uint32](r.arg(name)) }
 func (r row) list64(name string) []uint64 { return parseList[uint64](r.arg(name)) }
