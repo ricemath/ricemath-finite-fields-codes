@@ -1,0 +1,4 @@
+Implement the packet's extension-field minimal polynomial and multiplicative order methods.
+Read the repository plan and existing arithmetic before changing the allowed files.
+Start with failing Rust tests, generate exact values with independent validation, then implement.
+Run focused tests and the declared gate; keep the plan and shared seed files unchanged.
