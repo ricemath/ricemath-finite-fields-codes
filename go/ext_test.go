@@ -23,24 +23,13 @@ func TestExtFieldReplay(t *testing.T) {
 				out[i] = 7
 			}
 			switch c.name {
-			case "trace":
-				v, e := f.Trace(a)
+			case "trace", "norm":
+				v, e := map[string]func([]uint32) (uint32, error){"trace": f.Trace, "norm": f.Norm}[c.name](a)
 				return value(v), e
-			case "norm":
-				v, e := f.Norm(a)
-				return value(v), e
-			case "add":
-				e = f.Add(a, r.list("b"), out)
-			case "sub":
-				e = f.Sub(a, r.list("b"), out)
-			case "mul":
-				e = f.Mul(a, r.list("b"), out)
-			case "inv":
-				e = f.Inv(a, out)
-			case "pow":
-				e = f.Pow(a, r.u64("e"), out)
+			case "add", "sub", "mul":
+				e = map[string]func([]uint32, []uint32, []uint32) error{"add": f.Add, "sub": f.Sub, "mul": f.Mul}[c.name](a, r.list("b"), out)
 			default:
-				e = f.Frobenius(a, out)
+				e = map[string]func([]uint32, []uint32) error{"inv": f.Inv, "frobenius": f.Frobenius, "pow": func(a, out []uint32) error { return f.Pow(a, r.u64("e"), out) }}[c.name](a, out)
 			}
 			if e == nil {
 				require(t, Degree(out[f.Degree():]) == -1, "tail")
