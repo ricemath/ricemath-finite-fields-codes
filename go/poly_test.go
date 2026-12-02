@@ -67,10 +67,7 @@ func TestDegreeAddDerivativeReplayPoly(t *testing.T) {
 				if err != nil {
 					return "", err
 				}
-				_, err = polyResult(t, q, nq, nil)
-				if err != nil {
-					return "", err
-				}
+				must(polyResult(t, q, nq, nil))
 				_, err = polyResult(t, out, nr, nil)
 				return fmt.Sprintf("q=%s;r=%s", list(q[:nq]), list(out[:nr])), err
 			case "scale":
