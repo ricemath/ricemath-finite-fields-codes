@@ -347,13 +347,22 @@ pub fn count_irreducible(field: Fp, m: usize) -> Result<u128, Error> {
         }
         if sign != 0 {
             let exponent = u32::try_from(m / d).map_err(|_| overflow())?;
-            let term = u128::from(field.modulus()).checked_pow(exponent).ok_or_else(overflow)?;
-            let sum = if sign > 0 { &mut positive } else { &mut negative };
+            let term = u128::from(field.modulus())
+                .checked_pow(exponent)
+                .ok_or_else(overflow)?;
+            let sum = if sign > 0 {
+                &mut positive
+            } else {
+                &mut negative
+            };
             *sum = sum.checked_add(term).ok_or_else(overflow)?;
         }
     }
-    positive.checked_sub(negative).ok_or_else(overflow)?
-        .checked_div(u128::try_from(m).map_err(|_| overflow())?).ok_or_else(overflow)
+    positive
+        .checked_sub(negative)
+        .ok_or_else(overflow)?
+        .checked_div(u128::try_from(m).map_err(|_| overflow())?)
+        .ok_or_else(overflow)
 }
 
 /// The number of monic primitive polynomials of degree `m` over `field`.
