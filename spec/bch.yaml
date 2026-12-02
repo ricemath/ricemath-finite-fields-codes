@@ -4,7 +4,8 @@ module: bch
 status: implemented
 row: BINARY-BCH-GENERATOR-AND-ENCODE
 functions: [bch_generator, bch_dimension, bch_encode, bch_syndromes, qr_generators, cyclic_encode]
-no_rows: [qr_generators, cyclic_encode] # Exact rows in tests/data/qr_codes.tsv
+# QR rows: tests/data/qr_codes.tsv, replayed in tests/qr_codes.rs.
+no_rows: [qr_generators, cyclic_encode]
 signatures: |
   pub fn bch_generator(m: u32, prim: u32, t: u32) -> Result<u64, Error>
   pub fn bch_dimension(m: u32, prim: u32, t: u32) -> Result<u32, Error>
@@ -28,25 +29,15 @@ citations:
     read: none
 validation:
   - route: O
-    what: "exact Python integers (formulas.py)"
-    test: tests/bch.rs
+    what: "exact Python integers (formulas.py); QR idempotent gcds and cyclic parity in gen_qr_codes.py"
+    test: tests/qr_codes.rs
   - route: S
-    what: "minimal polynomials from the first linear dependency of the powers; Horner's rule in GF(2^m) for the syndromes"
-    test: tests/bch.rs
+    what: "minimal polynomials from the first linear dependency of the powers; Horner's rule in GF(2^m) for the syndromes; QR root products in a searched primitive field; cyclic divisibility and high bits"
+    test: tests/qr_codes.rs
   - route: X
     what: "sympy gf_rem for the parity of the encoder"
     test: tests/bch.rs
   - route: P
-    what: "g divides x^n - 1, codewords have zero syndromes, the Hamming code is the case t = 1"
-    test: tests/bch.rs
-  - route: O
-    what: "QR idempotent gcds and systematic binary remainder in tools/oracle/gen_qr_codes.py"
-    test: tests/qr_codes.rs
-  - route: S
-    what: "QR root products in a searched primitive extension field; encode divisibility and high bits"
-    test: tests/qr_codes.rs
-  - route: P
-    what: "g1*g2*(x+1) = x^n+1; systematic words divisible by g; exhaustive minimum weight for n <= 31"
+    what: "g divides x^n - 1, codewords have zero syndromes, the Hamming code is the case t = 1; QR g1*g2*(x+1) = x^n+1 and exhaustive minimum weights for n <= 31"
     test: tests/qr_codes.rs
 types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]
-  # QR additions use the standalone generator, with no changes to the seed fixtures.
