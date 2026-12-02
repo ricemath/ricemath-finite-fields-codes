@@ -1,4 +1,4 @@
-// Polynomial fixture replays, exact outputs, tails and validation order.
+// Polynomial fixture replays, exact outputs and validation order.
 package finitefieldscodes
 
 import (
