@@ -3,17 +3,20 @@ name: reed_muller
 module: reed_muller
 status: implemented
 row: REED-MULLER-CODES
-functions: [rm_dimension, rm_generator, rm_encode, rm_decode]
-no_rows: []
+functions: [rm_dimension, rm_generator, rm_encode, rm_decode, rm1_decode_ml, rm1_decode_soft]
+# ML rows: tests/data/rm1_ml.tsv, replayed by tests/rm1_ml.rs.
+no_rows: [rm1_decode_ml, rm1_decode_soft]
 signatures: |
   pub fn rm_dimension(r: u32, m: u32) -> Result<u32, Error>
   pub fn rm_generator(r: u32, m: u32, rows: &mut [u64]) -> Result<usize, Error>
   pub fn rm_encode(r: u32, m: u32, message: u64) -> Result<u64, Error>
   pub fn rm_decode(r: u32, m: u32, word: u64) -> Result<BinaryDecoded, Error>
-summary: "binary Reed-Muller codes RM(r, m), m <= 6: dimension, generator rows, encoder and Reed's majority-logic decoder"
+  pub fn rm1_decode_ml(m: u32, word: u64) -> Result<BinaryDecoded, Error>
+  pub fn rm1_decode_soft(m: u32, soft: &[i32]) -> Result<BinaryDecoded, Error>
+summary: "binary Reed-Muller codes RM(r, m), m <= 6: dimension, generator rows, encoder, Reed's majority-logic decoder and first-order hard/soft ML decoders"
 fixture: values.tsv reed_muller
-formula: "rows = evaluations of the monomials of degree <= r at the 2^m points; Reed decoding by majority votes over the cosets, degree r down to 0"
-range_note: "m in 1..=6 (else InvalidInput m), r in 0..=m (InvalidInput r); message below 2^k; word below 2^(2^m); a tie of the votes: DecodingFailure"
+formula: "rows = evaluations of the monomials of degree <= r at the 2^m points; Reed decoding by majority votes over the cosets, degree r down to 0; RM(1,m) ML: Hadamard scores F[u] for linear words, -F[u] for complements, maximize sum soft[j]*(-1)^c_j (hard: soft[j]=(-1)^word_j), then minimize codeword integer"
+range_note: "m in 1..=6 (else InvalidInput m), r in 0..=m (InvalidInput r); message below 2^k; word below 2^(2^m); a tie of the votes: DecodingFailure; ML always selects a nearest word, soft.len() = 2^m and abs(soft[j]) <= 2^20 (InvalidInput soft), positive favours zero; errors = distance to hard word (soft[j] < 0)"
 citations:
   - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
     locator: "missing"
@@ -26,12 +29,12 @@ citations:
     read: none
 validation:
   - route: O
-    what: "exact Python integers (formulas.py)"
+    what: "exact Python integers (formulas.py); ML Hadamard transform in tools/oracle/gen_rm1_ml.py, replay_generated_ml_rows in tests/rm1_ml.rs"
     test: tests/reed_muller.rs
   - route: S
-    what: "pointwise evaluation of the Boolean polynomial; the codeword before the errors"
+    what: "pointwise evaluation of the Boolean polynomial; the codeword before the errors; ML exhaustive affine-codeword scoring in gen_rm1_ml.py with smallest-integer tie rule"
     test: tests/reed_muller.rs
   - route: P
-    what: "minimum distance 2^(m-r) on small codes by search, RM(m - r - 1, m) is the dual of RM(r, m), every pattern of up to 2^(m-r-1) - 1 errors is corrected"
+    what: "minimum distance 2^(m-r) on small codes by search, RM(m - r - 1, m) is the dual of RM(r, m), every pattern of up to 2^(m-r-1) - 1 errors is corrected; tests/rm1_ml.rs codewords_radius_and_signs checks ML codewords, correction radius and hard/soft sign agreement"
     test: tests/reed_muller.rs
 types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]
