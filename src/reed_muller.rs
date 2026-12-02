@@ -1,6 +1,6 @@
 //! Binary Reed-Muller codes `RM(r, m)`, `0 <= r <= m <= 6`: length `2^m`, dimension
 //! `sum_{i<=r} C(m, i)`, minimum distance `2^(m-r)`, with words in a `u64`, and Reed's
-//! majority-logic decoder.
+//! majority-logic decoder and first-order maximum-likelihood hard and soft decoders.
 //!
 //! Status: implemented. Row `REED-MULLER-CODES` wrote this module and its test file
 //! `tests/reed_muller.rs`.
@@ -12,6 +12,8 @@
 //! pub fn rm_generator(r: u32, m: u32, rows: &mut [u64]) -> Result<usize, Error>
 //! pub fn rm_encode(r: u32, m: u32, message: u64) -> Result<u64, Error>
 //! pub fn rm_decode(r: u32, m: u32, word: u64) -> Result<BinaryDecoded, Error>
+//! pub fn rm1_decode_ml(m: u32, word: u64) -> Result<BinaryDecoded, Error>
+//! pub fn rm1_decode_soft(m: u32, soft: &[i32]) -> Result<BinaryDecoded, Error>
 //! ```
 //!
 //! Layout: coordinate `j` (bit `j` of a word, `j = 0..2^m`) is the point `v` with `v_i` = bit
@@ -384,14 +386,7 @@ fn decode_transform(m: u32, word: u64, scores: &mut [i64; 64]) -> Result<BinaryD
             }
         }
     }
-    let mut basis = [0u64; 6];
-    for (i, row) in basis
-        .iter_mut()
-        .take(usize::try_from(m).map_err(|_| overflow)?)
-        .enumerate()
-    {
-        *row = row_of(1u32 << i, m);
-    }
+    let basis = core::array::from_fn::<_, 6, _>(|i| row_of(1u32 << i, m));
     let mask = if m == 6 { u64::MAX } else { (1u64 << n) - 1 };
     let mut best = BinaryDecoded {
         codeword: u64::MAX,

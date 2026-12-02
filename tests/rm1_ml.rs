@@ -66,6 +66,13 @@ fn replay_generated_ml_rows() {
                 counts[0] += 1;
                 assert_eq!(rm_encode(1, m, d.message).unwrap(), d.codeword);
                 assert_eq!(cols[5], "O,S");
+                if cols[0].ends_with("rm1_decode_ml") {
+                    let word: u64 = args[1].1.parse().unwrap();
+                    let signs: Vec<_> = (0..(1u32 << m))
+                        .map(|j| if word & (1u64 << j) == 0 { 1 } else { -1 })
+                        .collect();
+                    assert_eq!(rm1_decode_soft(m, &signs).unwrap(), d);
+                }
                 ("-".into(), common::decoded(&d))
             }
             Err(e) => {

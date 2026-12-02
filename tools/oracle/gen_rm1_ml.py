@@ -77,8 +77,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    lines = [f"# generator: tools/oracle/gen_rm1_ml.py; python: {platform.python_version()}; "
-             f"date: {args.date}", "function\tcase\targs\terror\tout\troutes"]
+    lines = [(f"# generator: tools/oracle/gen_rm1_ml.py; python: {platform.python_version()}; "
+             f"date: {args.date}"), "function\tcase\targs\terror\tout\troutes"]
     for m in range(1, 7):
         n = 1 << m
         # Deterministic pseudorandom coordinates, without a shared oracle implementation.
