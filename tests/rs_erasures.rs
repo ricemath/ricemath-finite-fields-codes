@@ -64,17 +64,16 @@ fn generated_rows() -> Result<(), Box<dyn core::error::Error>> {
     for line in lines {
         let columns: Vec<_> = line.split('\t').collect();
         assert_eq!(columns.len(), 6);
-        let args: Vec<_> = columns[2]
-            .split(';')
-            .map(|a| a.split_once('=').ok_or("argument"))
-            .collect::<Result<_, _>>()?;
         let row = common::Row {
             function: columns[0].into(),
             case: columns[1].into(),
-            args: args
-                .into_iter()
-                .map(|(k, v)| (k.into(), v.into()))
-                .collect(),
+            args: columns[2]
+                .split(';')
+                .map(|a| {
+                    let (k, v) = a.split_once('=').ok_or("argument")?;
+                    Ok((k.into(), v.into()))
+                })
+                .collect::<Result<_, &str>>()?,
             error: columns[3].into(),
             out: columns[4].into(),
             routes: columns[5].into(),
@@ -114,6 +113,6 @@ fn generated_rows() -> Result<(), Box<dyn core::error::Error>> {
         };
         assert_eq!(actual, (row.error, row.out), "{}", row.case);
     }
-    assert!(counts.0 >= 40 && counts.1 >= 10, "{counts:?}");
+    assert_eq!(counts, (48, 13));
     Ok(())
 }

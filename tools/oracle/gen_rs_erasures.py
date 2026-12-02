@@ -26,7 +26,6 @@ class Case:
     word: list[int]
     erased: list[int]
     room: int = 66
-
 def decode(c: Case) -> list[int]:
     """Route O: modified syndromes, locator, Chien search, Forney and check."""
     oracle.rs_check(c.p, c.n, c.k, c.alpha)
@@ -70,7 +69,6 @@ def decode(c: Case) -> list[int]:
         msg = "DecodingFailure"
         raise oracle.OracleError(msg)
     return result
-
 def brute(c: Case) -> list[int] | None:
     """Route S searches every codeword, without a locator or syndromes."""
     for message in itertools.product(range(c.p), repeat=c.k):
@@ -80,7 +78,6 @@ def brute(c: Case) -> list[int] | None:
         if 2 * errors + len(c.erased) <= c.n - c.k:
             return code
     return None
-
 def row(c: Case, expected: list[int] | None, label: str) -> str:
     """Compare routes before serializing a row in values.tsv format."""
     try:
@@ -144,6 +141,5 @@ def main() -> None:
     path.write_text(header + "function\tcase\targs\terror\tout\troutes\n"
                     + "\n".join(rows) + "\n", encoding="utf-8")
     print(f"wrote {len(rows)} rows")
-
 if __name__ == "__main__":
     main()
