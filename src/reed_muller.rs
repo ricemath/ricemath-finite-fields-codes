@@ -285,3 +285,121 @@ pub fn rm_decode(r: u32, m: u32, word: u64) -> Result<BinaryDecoded, Error> {
         errors: (codeword ^ word).count_ones(),
     })
 }
+
+/// Nearest-codeword hard decoder of `RM(1, m)` by a fast Hadamard transform.
+///
+/// # Usage
+///
+/// `m` is in `1..=6`; coordinate `j` is bit `j` of `word`. Returns the codeword
+/// with least Hamming distance, choosing the smallest codeword integer on a tie.
+/// Message bits follow [`rm_encode`]; `errors` is the Hamming distance.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `m` outside `1..=6`, then for `word` with bits
+/// above the length `2^m` (every `u64` is valid for `m = 6`).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_finite_fields_codes::reed_muller::{rm_encode, rm1_decode_ml};
+/// let sent = rm_encode(1, 3, 11)?;
+/// assert_eq!(rm1_decode_ml(3, sent ^ 1)?.codeword, sent);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`rm1_decode_soft`] accepts signed reliability values; [`rm_decode`] uses majority votes.
+pub fn rm1_decode_ml(m: u32, word: u64) -> Result<BinaryDecoded, Error> {
+    check_rm(1, m)?;
+    if m < 6 && word >> (1u32 << m) != 0 {
+        return Err(invalid("word", "must be below 2^(2^m)"));
+    }
+    let mut scores = [0i64; 64];
+    for (j, score) in scores.iter_mut().take(1usize << m).enumerate() {
+        *score = if word & (1u64 << j) == 0 { 1 } else { -1 };
+    }
+    decode_transform(m, word, &mut scores)
+}
+
+/// Maximum-score soft decoder of `RM(1, m)` by a fast Hadamard transform.
+///
+/// # Usage
+///
+/// Supply `2^m` signed reliabilities, each of magnitude at most `2^20`.
+/// Positive values favour bit zero. Maximizes `sum soft[j] * (-1)^codeword[j]`,
+/// choosing the smallest codeword integer on a tie. Message bits follow [`rm_encode`].
+/// `errors` counts differences from the hard word whose bits are set for negative values.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for `m` outside `1..=6`, then for `soft` with an
+/// incorrect length or an entry outside `-2^20..=2^20`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_finite_fields_codes::reed_muller::rm1_decode_soft;
+/// assert_eq!(rm1_decode_soft(1, &[1, -1])?.codeword, 2);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`rm1_decode_ml`] accepts a hard word; [`rm_encode`] defines the message layout.
+pub fn rm1_decode_soft(m: u32, soft: &[i32]) -> Result<BinaryDecoded, Error> {
+    check_rm(1, m)?;
+    if soft.len() != 1usize << m || soft.iter().any(|&x| !(-(1 << 20)..=1 << 20).contains(&x)) {
+        return Err(invalid("soft", "must have length 2^m and magnitude at most 2^20"));
+    }
+    let mut scores = [0i64; 64];
+    let mut word = 0;
+    for (j, (&value, score)) in soft.iter().zip(scores.iter_mut()).enumerate() {
+        *score = i64::from(value);
+        if value < 0 {
+            word |= 1u64 << j;
+        }
+    }
+    decode_transform(m, word, &mut scores)
+}
+
+/// Transform and select the affine function with maximum correlation, then least word.
+fn decode_transform(m: u32, word: u64, scores: &mut [i64; 64]) -> Result<BinaryDecoded, Error> {
+    let overflow = Error::Overflow { reason: "Hadamard score" };
+    let n = 1usize << m;
+    for pass in 0..m {
+        let half = 1usize << pass;
+        for chunk in scores.chunks_exact_mut(2 * half).take(n / (2 * half)) {
+            let (left, right) = chunk.split_at_mut(half);
+            for (a, b) in left.iter_mut().zip(right) {
+                let (x, y) = (*a, *b);
+                *a = x.checked_add(y).ok_or(overflow)?;
+                *b = x.checked_sub(y).ok_or(overflow)?;
+            }
+        }
+    }
+    let mut basis = [0u64; 6];
+    for (i, row) in basis.iter_mut().take(usize::try_from(m).map_err(|_| overflow)?).enumerate() {
+        *row = row_of(1u32 << i, m);
+    }
+    let mask = if m == 6 { u64::MAX } else { (1u64 << n) - 1 };
+    let mut best = BinaryDecoded { codeword: u64::MAX, message: 0, errors: 0 };
+    let mut best_score = i64::MIN;
+    for (u, &score) in scores.iter().take(n).enumerate() {
+        let linear = basis.iter().enumerate().fold(0, |c, (i, &row)| {
+            if u & (1usize << i) == 0 { c } else { c ^ row }
+        });
+        for constant in 0..=1 {
+            let candidate = if constant == 0 { linear } else { linear ^ mask };
+            let value = if constant == 0 { score } else { score.checked_neg().ok_or(overflow)? };
+            if value > best_score || (value == best_score && candidate < best.codeword) {
+                best_score = value;
+                best.codeword = candidate;
+                best.message = (u64::try_from(u).map_err(|_| overflow)? << 1) | constant;
+            }
+        }
+    }
+    best.errors = (best.codeword ^ word).count_ones();
+    Ok(best)
+}
