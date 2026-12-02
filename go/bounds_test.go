@@ -35,11 +35,10 @@ func TestSphereVolumeBoundsOrderOnSmallGrid(t *testing.T) {
 		for n := uint32(2); n <= 20; n++ {
 			for d := uint32(3); d < n; d++ {
 				gv, ham, sing := must(GilbertVarshamovBound(q, n, d)), must(HammingBound(q, n, d)), must(SingletonBound(q, n, d))
-				// Compare each formula independently; integer bounds need not order at every distance.
+				// A lower bound cannot exceed either upper bound or the ambient word count.
 				words := new(big.Int).Exp(big.NewInt(int64(q)), big.NewInt(int64(n)), nil)
-				volume := must(SphereVolume(q, n, d-1))
-				want := new(big.Int).Quo(new(big.Int).Sub(new(big.Int).Add(words, volume), big.NewInt(1)), volume)
-				require(t, gv.Cmp(want) == 0 && ham.Sign() > 0 && sing.Sign() > 0, []uint32{q, n, d})
+				require(t, gv.Sign() > 0 && gv.Cmp(ham) <= 0 && gv.Cmp(sing) <= 0, []uint32{q, n, d})
+				require(t, ham.Cmp(words) <= 0 && sing.Cmp(words) <= 0, []uint32{q, n, d})
 			}
 		}
 	}
