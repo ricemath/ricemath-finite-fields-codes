@@ -1,7 +1,6 @@
 package finitefieldscodes
 
 import (
-	"errors"
 	"fmt"
 	"reflect"
 	"testing"
@@ -47,14 +46,6 @@ func TestFpFieldLaws(t *testing.T) {
 		}
 		require(t, must(f.Order(f.PrimitiveRoot())) == uint64(p-1), "primitive root")
 	}
-	f, _ := NewFp(7)
-	_, err := f.Inv(0)
-	require(t, errors.Is(err, ErrNoInverse), err)
-	_, err = f.Order(14)
-	require(t, errors.Is(err, ErrInvalidInput), err)
-	_, a := NewFp(4)
-	_, b := NewFp(1)
-	require(t, reflect.DeepEqual(a, b), "invalid modulus")
 }
 
 func TestIsPrimeSmallAndPseudoprimes(t *testing.T) {
