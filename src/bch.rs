@@ -322,7 +322,10 @@ fn binary_rem(mut a: u64, b: u64) -> u64 {
 /// [`cyclic_encode`] encodes with either returned generator.
 pub fn qr_generators(n: u32) -> Result<(u64, u64), Error> {
     if !(7..=63).contains(&n) || !matches!(n % 8, 1 | 7) || !crate::field::is_prime(n) {
-        return Err(invalid("n", "must be prime in 7..=63 and congruent to 1 or 7 modulo 8"));
+        return Err(invalid(
+            "n",
+            "must be prime in 7..=63 and congruent to 1 or 7 modulo 8",
+        ));
     }
     let modulus = (1_u64 << n) | 1;
     let mut squares = 0_u64;
@@ -345,7 +348,9 @@ pub fn qr_generators(n: u32) -> Result<(u64, u64), Error> {
         }
     }
     if count != 2 {
-        return Err(Error::NoValue { reason: "expected two QR generators" });
+        return Err(Error::NoValue {
+            reason: "expected two QR generators",
+        });
     }
     Ok((first.min(second), first.max(second)))
 }

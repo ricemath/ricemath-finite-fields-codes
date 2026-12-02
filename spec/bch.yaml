@@ -3,17 +3,19 @@ name: bch
 module: bch
 status: implemented
 row: BINARY-BCH-GENERATOR-AND-ENCODE
-functions: [bch_generator, bch_dimension, bch_encode, bch_syndromes]
-no_rows: []
+functions: [bch_generator, bch_dimension, bch_encode, bch_syndromes, qr_generators, cyclic_encode]
+no_rows: [qr_generators, cyclic_encode] # Exact rows in tests/data/qr_codes.tsv
 signatures: |
   pub fn bch_generator(m: u32, prim: u32, t: u32) -> Result<u64, Error>
   pub fn bch_dimension(m: u32, prim: u32, t: u32) -> Result<u32, Error>
   pub fn bch_encode(m: u32, prim: u32, t: u32, message: u64) -> Result<u64, Error>
   pub fn bch_syndromes(m: u32, prim: u32, t: u32, word: u64, out: &mut [u32]) -> Result<(), Error>
+  pub fn qr_generators(n: u32) -> Result<(u64, u64), Error>
+  pub fn cyclic_encode(n: u32, g: u64, message: u64) -> Result<u64, Error>
 summary: "binary primitive narrow-sense BCH codes of length 2^m - 1, m = 2..=6: generator polynomial, dimension, systematic encoder, syndromes"
 fixture: values.tsv bch
-formula: "g = lcm of the minimal polynomials of alpha^1..alpha^(2t) (the product over the distinct cyclotomic cosets); c = m x^(n-k) + (m x^(n-k) mod g); S_j = w(alpha^j)"
-range_note: "m in 2..=6 (else InvalidInput m); prim of degree m and primitive (InvalidInput prim); t >= 1 and deg g < n (InvalidInput t); message below 2^k; word below 2^n"
+formula: "QR: gcd(e, x^n + 1) for the four residue/nonresidue idempotents, select the two of degree (n-1)/2 and sort; cyclic: s = message << deg(g), c = s XOR (s mod g); g = lcm of the minimal polynomials of alpha^1..alpha^(2t) (the product over the distinct cyclotomic cosets); c = m x^(n-k) + (m x^(n-k) mod g); S_j = w(alpha^j)"
+range_note: "QR n prime in 7..=63, n = 1 or 7 mod 8 (InvalidInput n); cyclic n in 2..=63, 1 <= deg g < n and g divides x^n + 1 (InvalidInput g), message < 2^(n-deg g) (InvalidInput message); m in 2..=6 (else InvalidInput m); prim of degree m and primitive (InvalidInput prim); t >= 1 and deg g < n (InvalidInput t); message below 2^k; word below 2^n"
 citations:
   - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
     locator: "missing"
@@ -37,4 +39,14 @@ validation:
   - route: P
     what: "g divides x^n - 1, codewords have zero syndromes, the Hamming code is the case t = 1"
     test: tests/bch.rs
+  - route: O
+    what: "QR idempotent gcds and systematic binary remainder in tools/oracle/gen_qr_codes.py"
+    test: tests/qr_codes.rs
+  - route: S
+    what: "QR root products in a searched primitive extension field; encode divisibility and high bits"
+    test: tests/qr_codes.rs
+  - route: P
+    what: "g1*g2*(x+1) = x^n+1; systematic words divisible by g; exhaustive minimum weight for n <= 31"
+    test: tests/qr_codes.rs
 types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]
+  # QR additions use the standalone generator, with no changes to the seed fixtures.
