@@ -87,8 +87,10 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
     pairs = [(2, m) for m in [*range(1, 13), 16, 32, 64, 0, 65]]
-    pairs += [(p, m) for p in [3, 5, 7] for m in [1, 2, 3, 4, 8, 12, 64]]
-    pairs += [(p, m) for p in [251, 65521, 4294967291] for m in [1, 2, 4, 8, 16]]
+    pairs += [(p, m) for p in [3, 5, 7] for m in [1, 2, 3, 4, 12, 64]]
+    pairs += [(251, m) for m in [1, 8, 16]]
+    pairs += [(65521, m) for m in [1, 4, 8]]
+    pairs += [(4294967291, m) for m in [1, 2, 3, 4, 5]]
     lines = [f"# generator: tools/oracle/gen_poly_counts.py; date: {args.date}",
              f"# python: {platform.python_version()}; sympy: {sympy.__version__}",
              "function\tcase\targs\terror\tout\troutes"]

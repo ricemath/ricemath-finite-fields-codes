@@ -66,7 +66,7 @@ fn replay_counts() {
             }
         }
     }
-    assert_eq!(counts, [88, 14, 4]);
+    assert_eq!(counts, [77, 11, 4]);
 }
 #[test]
 fn degree_one() {

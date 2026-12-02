@@ -4,7 +4,6 @@ module: irreducible
 status: implemented
 row: IRREDUCIBLE-AND-PRIMITIVE-TESTS
 functions: [is_irreducible, order_of_x, is_primitive, first_irreducible, first_primitive, count_irreducible, count_primitive]
-# Count rows are in tests/data/poly_counts.tsv.
 no_rows: [count_irreducible, count_primitive]
 signatures: |
   pub fn is_irreducible(field: Fp, f: &[u32]) -> Result<bool, Error>
@@ -33,16 +32,19 @@ citations:
     read: none
 validation:
   - route: O
-    what: "exact Python integers (formulas.py)"
+    what: "exact Python integers (formulas.py); gen_poly_counts.py Moebius and phi"
     test: tests/irreducible.rs
+    counts_test: tests/poly_counts.rs
   - route: S
-    what: "trial division by every monic polynomial of degree up to n/2, stepping x^e for the order (small cases)"
+    what: "trial division by every monic polynomial of degree up to n/2, stepping x^e for the order (small cases); counts by upward divisor recurrence and enumeration"
     test: tests/irreducible.rs
+    counts_test: tests/poly_counts.rs
   - route: X
-    what: "sympy gf_irreducible_p, factorint with gf_pow_mod"
+    what: "sympy gf_irreducible_p, factorint with gf_pow_mod; count_primitive via sympy totient"
     test: tests/irreducible.rs
+    counts_test: tests/poly_counts.rs
   - route: P
-    what: "a product of two polynomials is reducible, the number of monic irreducibles of small degrees (Gauss's formula), the order divides p^m - 1"
+    what: "a product of two polynomials is reducible, the number of monic irreducibles of small degrees (Gauss's formula), the order divides p^m - 1; counts by exhaustive GF(2), GF(3) degrees 1..8 and degree-one identities"
     test: tests/irreducible.rs
-# Count validation: "tests/poly_counts.rs replays tests/data/poly_counts.tsv: O Moebius/phi, S upward divisor recurrence and brute enumeration when p^m <= 4096, X sympy totient, P exhaustive GF(2) and GF(3) degrees 1..8"
+    counts_test: tests/poly_counts.rs
 types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]
