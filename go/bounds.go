@@ -26,8 +26,7 @@ func boundPower(q, n uint32) (*big.Int, error) {
 	return v, nil
 }
 
-// SphereVolume returns sum C(n,i)*(q-1)^i for i=0..r, in words, limited to uint128.
-// Errors: InvalidInputError for q<2 or r>n; OverflowError for a term or sum above uint128.
+// SphereVolume returns sum C(n,i)*(q-1)^i for i=0..r, in words, limited to uint128. Errors: InvalidInputError for q<2 or r>n; OverflowError for a term or sum above uint128.
 func SphereVolume(q, n, r uint32) (*big.Int, error) {
 	if q < 2 {
 		return nil, &InvalidInputError{Name: "q", Reason: "must be at least 2"}
@@ -48,8 +47,7 @@ func SphereVolume(q, n, r uint32) (*big.Int, error) {
 	return sum, nil
 }
 
-// SingletonBound returns q^(n-d+1), an upper bound in words limited to uint128.
-// Errors: InvalidInputError for q, n, then d; OverflowError when the bound exceeds uint128.
+// SingletonBound returns q^(n-d+1), an upper bound in words limited to uint128. Errors: InvalidInputError for q, n, then d; OverflowError when the bound exceeds uint128.
 func SingletonBound(q, n, d uint32) (*big.Int, error) {
 	if e := boundInputs(q, n, d); e != nil {
 		return nil, e
@@ -81,16 +79,13 @@ func sphereBound(q, n, d uint32, lower bool) (*big.Int, error) {
 	return words, nil
 }
 
-// HammingBound returns floor(q^n/V(q,n,(d-1)/2)), in words limited to uint128.
-// Errors: InvalidInputError for q, n, then d; OverflowError for q^n or the sphere volume.
+// HammingBound returns floor(q^n/V(q,n,(d-1)/2)), in words limited to uint128. Errors: InvalidInputError for q, n, then d; OverflowError for q^n or the sphere volume.
 func HammingBound(q, n, d uint32) (*big.Int, error) { return sphereBound(q, n, d, false) }
 
-// GilbertVarshamovBound returns ceil(q^n/V(q,n,d-1)), in words limited to uint128.
-// Errors: InvalidInputError for q, n, then d; OverflowError for q^n or the sphere volume.
+// GilbertVarshamovBound returns ceil(q^n/V(q,n,d-1)), in words limited to uint128. Errors: InvalidInputError for q, n, then d; OverflowError for q^n or the sphere volume.
 func GilbertVarshamovBound(q, n, d uint32) (*big.Int, error) { return sphereBound(q, n, d, true) }
 
-// PlotkinBound returns 2*floor(d/(2d-n)) for even d, or its odd-distance variant, in words.
-// At equality it returns 4d (even) or 4d+4 (odd); errors: InvalidInputError for n/d, OverflowError, NoValueError.
+// PlotkinBound returns 2*floor(d/(2d-n)) for even d, or its odd-distance variant, in words. At equality it returns 4d (even) or 4d+4 (odd); errors: InvalidInputError for n/d, OverflowError, NoValueError.
 func PlotkinBound(n, d uint32) (*big.Int, error) {
 	if e := boundInputs(2, n, d); e != nil {
 		return nil, e
@@ -110,8 +105,7 @@ func PlotkinBound(n, d uint32) (*big.Int, error) {
 	}
 }
 
-// GriesmerLength returns sum ceil(d/q^i), i=0..k-1, in symbols.
-// Errors: InvalidInputError for q<2, k=0, then d=0; OverflowError when length exceeds uint64.
+// GriesmerLength returns sum ceil(d/q^i), i=0..k-1, in symbols. Errors: InvalidInputError for q<2, k=0, then d=0; OverflowError when length exceeds uint64.
 func GriesmerLength(q, k uint32, d uint64) (uint64, error) {
 	if q < 2 {
 		return 0, &InvalidInputError{Name: "q", Reason: "must be at least 2"}
