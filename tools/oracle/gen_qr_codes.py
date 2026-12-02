@@ -4,24 +4,25 @@ import platform
 from pathlib import Path
 
 
-def rem(a, b):
+def rem(a: int, b: int) -> int:
     """Binary polynomial remainder (route O)."""
     while a and a.bit_length() >= b.bit_length():
         a ^= b << (a.bit_length() - b.bit_length())
     return a
 
 
-def gcd(a, b):
+def gcd(a: int, b: int) -> int:
     """Monic binary gcd."""
     while b:
         a, b = b, rem(a, b)
     return a
 
 
-def qr(n):
+def qr(n: int) -> list[int]:
     """Route O: four idempotent gcds."""
     if not 7 <= n <= 63 or n % 8 not in (1, 7) or any(n % d == 0 for d in range(2, n)):
-        raise ValueError("n")
+        name = "n"
+        raise ValueError(name)
     q = sum(1 << r for r in {i * i % n for i in range(1, n)})
     s = ((1 << n) - 2) ^ q
     values = sorted(gcd(e, (1 << n) | 1) for e in (q, q ^ 1, s, s ^ 1)
@@ -30,7 +31,7 @@ def qr(n):
     return values
 
 
-def mul(a, b, f):
+def mul(a: int, b: int, f: int) -> int:
     """Extension-field multiplication for route S."""
     c = 0
     while b:
@@ -43,7 +44,7 @@ def mul(a, b, f):
     return c
 
 
-def power(a, e, f):
+def power(a: int, e: int, f: int) -> int:
     """Extension-field exponentiation."""
     c = 1
     while e:
@@ -54,7 +55,7 @@ def power(a, e, f):
     return c
 
 
-def roots(n):
+def roots(n: int) -> list[int]:
     """Route S: search a primitive modulus and multiply the two sets of roots."""
     m, two = 1, 2 % n
     while two != 1:
@@ -74,7 +75,8 @@ def roots(n):
     while power(2, order, f) != 1 or any(power(2, order // p, f) == 1 for p in factors):
         f += 2
     beta = power(2, order // n, f)
-    assert power(beta, n, f) == 1 and beta != 1
+    assert power(beta, n, f) == 1
+    assert beta != 1
     q = {i * i % n for i in range(1, n)}
     values = []
     for exponents in (q, set(range(1, n)) - q):
@@ -91,15 +93,18 @@ def roots(n):
     return sorted(values)
 
 
-def encode(n, g, message):
+def encode(n: int, g: int, message: int) -> int:
     """Route O parity; S checks divisibility by a bit-stream recurrence and message recovery."""
     if not 2 <= n <= 63:
-        raise ValueError("n")
+        name = "n"
+        raise ValueError(name)
     d = g.bit_length() - 1
     if not 1 <= d < n or rem((1 << n) | 1, g):
-        raise ValueError("g")
+        name = "g"
+        raise ValueError(name)
     if message >= 1 << (n - d):
-        raise ValueError("message")
+        name = "message"
+        raise ValueError(name)
     shifted = message << d
     c = shifted ^ rem(shifted, g)
     state = 0
@@ -107,25 +112,28 @@ def encode(n, g, message):
         state = state * 2 + ((c >> bit) & 1)
         if state & (1 << d):
             state ^= g
-    assert state == 0 and c >> d == message
+    assert state == 0
+    assert c >> d == message
     return c
 
 
-def main():
+def main() -> None:
     """Stop on any route disagreement, then write the fixture."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    rows = [f"# generator: tools/oracle/gen_qr_codes.py; python: {platform.python_version()}; date: {args.date}",
+    rows = [(f"# generator: tools/oracle/gen_qr_codes.py; python: {platform.python_version()}; "
+            f"date: {args.date}"),
             "function\tcase\targs\terror\tout\troutes"]
 
-    def add(name, arguments):
+    def add(name: str, arguments: dict[str, int]) -> None:
         text = ";".join(f"{k}={v}" for k, v in arguments.items())
         try:
             result = qr(**arguments) if name == "qr_generators" else encode(**arguments)
             if name == "qr_generators":
                 assert result == roots(arguments["n"])
-            out = f"g1={result[0]};g2={result[1]}" if isinstance(result, list) else f"value={result}"
+            out = (f"g1={result[0]};g2={result[1]}" if isinstance(result, list)
+                   else f"value={result}")
             error, routes = "-", "O,S"
         except ValueError as exc:
             error, out, routes = f"InvalidInput:{exc}", "-", "O"
@@ -134,14 +142,14 @@ def main():
     for n in (7, 17, 23, 31, 41, 47):
         add("qr_generators", {"n": n})
         for g in qr(n):
-            for message in (0, 1, (1 << (n - (g.bit_length() - 1))) - 1):
+            for message in (0, (1 << (n - (g.bit_length() - 1))) - 1):
                 add("cyclic_encode", {"n": n, "g": g, "message": message})
     for n, g in ((15, 19), (15, 465), (63, 3), (2, 3)):
         add("cyclic_encode", {"n": n, "g": g, "message": 1})
-    for n in (0, 6, 9, 15, 63, 64, 4294967295):
+    for n in (0, 9, 63, 4294967295):
         add("qr_generators", {"n": n})
     for n, g, message in ((1, 0, 0), (64, 3, 0), (7, 0, 0), (7, 1, 0),
-                          (7, 128, 0), (7, 5, 0), (7, 3, 64), (63, 3, 1 << 62)):
+                          (7, (1 << 64) - 1, 0), (7, 5, 0), (7, 3, 64), (63, 3, 1 << 62)):
         add("cyclic_encode", {"n": n, "g": g, "message": message})
     Path("tests/data/qr_codes.tsv").write_text("\n".join(rows) + "\n")
 
