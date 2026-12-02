@@ -292,3 +292,97 @@ pub fn bch_syndromes(m: u32, prim: u32, t: u32, word: u64, out: &mut [u32]) -> R
     }
     Ok(())
 }
+
+fn binary_rem(mut a: u64, b: u64) -> u64 {
+    while a != 0 && a.leading_zeros() <= b.leading_zeros() {
+        a ^= b << (b.leading_zeros() - a.leading_zeros());
+    }
+    a
+}
+/// Returns the two binary quadratic-residue generators, smaller mask first.
+///
+/// # Usage
+/// Bit `i` is the coefficient of `x^i`. Both generators have degree `(n - 1) / 2`.
+/// Use either generator with [`cyclic_encode`]; `n = 23` gives the binary Golay codes.
+///
+/// # Errors
+/// Returns `InvalidInput` named `n` unless `n` is prime, in `7..=63`, and congruent
+/// to 1 or 7 modulo 8. Returns `NoValue` if the idempotents do not give two generators.
+///
+/// # Examples
+/// ```
+/// let (a, b) = ricemath_finite_fields_codes::bch::qr_generators(23)?;
+/// assert!(a < b && a.ilog2() == 11 && b.ilog2() == 11);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
+/// ```
+///
+/// # See also
+/// [`cyclic_encode`] encodes with either returned generator.
+pub fn qr_generators(n: u32) -> Result<(u64, u64), Error> {
+    if !(7..=63).contains(&n) || !matches!(n % 8, 1 | 7) || !crate::field::is_prime(n) {
+        return Err(invalid(
+            "n",
+            "must be prime in 7..=63 and congruent to 1 or 7 modulo 8",
+        ));
+    }
+    let modulus = (1_u64 << n) | 1;
+    let mut squares = 0_u64;
+    for r in 1..n {
+        squares |= 1_u64 << (r * r % n);
+    }
+    let nonsquares = ((1_u64 << n) - 2) ^ squares;
+    let mut first = 0;
+    let mut second = 0;
+    let mut count = 0;
+    for e in [squares, squares ^ 1, nonsquares, nonsquares ^ 1] {
+        let (mut a, mut b) = (modulus, e);
+        while b != 0 {
+            (a, b) = (b, binary_rem(a, b));
+        }
+        if a.ilog2() == (n - 1) / 2 {
+            first = second;
+            second = a;
+            count += 1;
+        }
+    }
+    if count != 2 {
+        return Err(Error::NoValue {
+            reason: "expected two QR generators",
+        });
+    }
+    Ok((first.min(second), first.max(second)))
+}
+/// Encodes a binary cyclic code systematically, with parity in the low bits.
+///
+/// # Usage
+/// Pass a generator mask `g` dividing `x^n + 1`. For `d = deg g`, the code has
+/// `k = n - d` message bits; the result is `(message << d) ^ ((message << d) mod g)`.
+///
+/// # Errors
+/// Returns `InvalidInput` in argument order: `n` outside `2..=63`; `g` not of
+/// degree `1..n` or not dividing `x^n + 1`; `message` not below `2^k`.
+///
+/// # Examples
+/// ```
+/// use ricemath_finite_fields_codes::bch::{cyclic_encode, qr_generators};
+/// let (g, _) = qr_generators(23)?;
+/// assert_eq!(cyclic_encode(23, g, 5)? >> g.ilog2(), 5);
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
+/// ```
+///
+/// # See also
+/// [`qr_generators`] and [`bch_generator`] construct suitable generator masks.
+pub fn cyclic_encode(n: u32, g: u64, message: u64) -> Result<u64, Error> {
+    if !(2..=63).contains(&n) {
+        return Err(invalid("n", "must be in 2..=63"));
+    }
+    if g < 2 || g.ilog2() >= n || binary_rem((1_u64 << n) | 1, g) != 0 {
+        return Err(invalid("g", "must have degree in 1..n and divide x^n + 1"));
+    }
+    let degree = g.ilog2();
+    if message >= 1_u64 << (n - degree) {
+        return Err(invalid("message", "must be below 2^k"));
+    }
+    let shifted = message << degree;
+    Ok(shifted ^ binary_rem(shifted, g))
+}
