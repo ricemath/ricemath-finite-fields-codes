@@ -14,6 +14,7 @@ func boundInputs(q, n, d uint32) error {
 	}
 	return nil
 }
+
 func boundPower(q, n uint32) (*big.Int, error) {
 	v, base := big.NewInt(1), new(big.Int).SetUint64(uint64(q))
 	for i := uint32(0); i < n; i++ {
@@ -141,6 +142,7 @@ func GriesmerLength(q, k uint32, d uint64) (uint64, error) {
 	}
 	return total, nil
 }
+
 func boolBit(v bool) uint32 {
 	if v {
 		return 1
