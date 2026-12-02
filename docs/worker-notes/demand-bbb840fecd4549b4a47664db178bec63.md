@@ -10,3 +10,4 @@ Focused tests passed, including large uint64 factor cases in 14 seconds. Lint ex
 Reduced duplicated test assertions and replaced the replay capture type with a function callback; validating the final budget and lint now.
 Five Go files reached 396 lines; final focused tests are running. Revive requires separate exported constant declarations, so the remaining adjustment must preserve the budget.
 Mutation check: temporarily made IsPrime accept 561, ran TestReplayField, and observed failure beginning with failed rows; restored the original implementation immediately.
+Final focused race tests passed in 29 seconds; lint passed with zero issues. The five Go files total exactly 400 lines, and the full gate is running.
