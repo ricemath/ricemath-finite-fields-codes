@@ -41,10 +41,16 @@ use crate::types::MAX_DEGREE;
 
 /// Finds the locator polynomial and its recurrence length by Berlekamp-Massey.
 fn locator(field: Fp, syndromes: &Buf, count: usize) -> Result<(Buf, usize), Error> {
-    let mut lambda = Buf::constant(1);
+    seeded_locator(field, syndromes, count, Buf::constant(1), 0)
+}
+
+/// Starts the syndrome recurrence at the known erasure locator.
+fn seeded_locator(
+    field: Fp, syndromes: &Buf, count: usize, mut lambda: Buf, erased: usize,
+) -> Result<(Buf, usize), Error> {
     let mut previous = lambda;
-    let (mut length, mut shift, mut last) = (0, 1, 1);
-    for i in 0..count {
+    let (mut length, mut shift, mut last) = (erased, 1, 1);
+    for i in erased..count {
         let mut discrepancy = syndromes.coeff(i);
         for j in 1..=length {
             discrepancy = field.add(
@@ -65,8 +71,8 @@ fn locator(field: Fp, syndromes: &Buf, count: usize) -> Result<(Buf, usize), Err
                 field.sub(lambda.coeff(degree), field.mul(scale, previous.coeff(j))),
             );
         }
-        if 2 * length <= i {
-            length = i + 1 - length;
+        if 2 * length <= i + erased {
+            length = i + 1 + erased - length;
             previous = saved;
             last = discrepancy;
             shift = 1;
