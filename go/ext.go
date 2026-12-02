@@ -6,7 +6,6 @@ import "slices"
 type ExtField struct {
 	field   Fp
 	modulus []uint32
-	m       int
 }
 
 // NewExtField constructs the quotient by a monic degree-1..32 polynomial, coefficients lowest first. Units are field coefficients; errors: InvalidInputError for modulus coefficients, then degree or leading coefficient.
@@ -18,15 +17,15 @@ func NewExtField(field Fp, modulus []uint32) (ExtField, error) {
 	if m < 1 || m > 32 || modulus[m] != 1 {
 		return ExtField{}, &InvalidInputError{Name: "modulus", Reason: "must be monic of degree 1..=32"}
 	}
-	return ExtField{field: field, modulus: append([]uint32(nil), modulus[:m+1]...), m: m}, nil
+	return ExtField{field: field, modulus: append([]uint32(nil), modulus[:m+1]...)}, nil
 }
 
 // Degree returns deg(modulus), in coefficients minus one; no errors.
-func (f ExtField) Degree() int { return f.m }
+func (f ExtField) Degree() int { return len(f.modulus) - 1 }
 
 func (f ExtField) inputs(out []uint32, room int, args ...[]uint32) error {
 	for i, a := range args {
-		if len(a) != f.m || slices.ContainsFunc(a, func(c uint32) bool { return c >= f.field.p }) {
+		if len(a) != f.Degree() || slices.ContainsFunc(a, func(c uint32) bool { return c >= f.field.p }) {
 			return &InvalidInputError{Name: string(rune('a' + i)), Reason: "must have m coefficients below p"}
 		}
 	}
@@ -38,11 +37,10 @@ func (f ExtField) run(a, b, out []uint32, op string, exponent uint64) error {
 	if op == "pow" {
 		args = args[:1]
 	}
-	if e := f.inputs(out, f.m, args...); e != nil {
+	if e := f.inputs(out, f.Degree(), args...); e != nil {
 		return e
 	}
-	v := polyCalc(f.field, op, exponent, [3][]uint32{trimPoly(a), trimPoly(b), f.modulus})
-	_, e := writePoly("out", v, out)
+	_, e := writePoly("out", polyCalc(f.field, op, exponent, [3][]uint32{trimPoly(a), trimPoly(b), f.modulus}), out)
 	return e
 }
 
@@ -57,7 +55,7 @@ func (f ExtField) Mul(a, b, out []uint32) error { return f.run(a, b, out, "mulmo
 
 // Inv writes a^(-1) mod modulus by Euclid, clearing the tail; units are m coefficients. Errors: InvalidInputError for a, BufferTooSmallError for out, NoInverseError for a nonunit.
 func (f ExtField) Inv(a, out []uint32) error {
-	if e := f.inputs(out, f.m, a); e != nil {
+	if e := f.inputs(out, f.Degree(), a); e != nil {
 		return e
 	}
 	r, next, s, t := f.modulus, trimPoly(a), []uint32(nil), []uint32{1}
@@ -69,8 +67,7 @@ func (f ExtField) Inv(a, out []uint32) error {
 	if len(r) != 1 {
 		return &NoInverseError{}
 	}
-	scale := f.field.Pow(r[0], uint64(f.field.p)-2)
-	_, e := writePoly("out", polyMul(f.field, s, []uint32{scale}), out)
+	_, e := writePoly("out", polyMul(f.field, s, []uint32{f.field.Pow(r[0], uint64(f.field.p)-2)}), out)
 	return e
 }
 
@@ -83,13 +80,11 @@ func (f ExtField) Pow(a []uint32, e uint64, out []uint32) error {
 func (f ExtField) Frobenius(a, out []uint32) error { return f.Pow(a, uint64(f.field.p), out) }
 
 func (f ExtField) matrix(a, step []uint32, width int) [][]uint32 {
-	rows := slices.Collect(slices.Chunk(make([]uint32, f.m*width), width))
-	column := trimPoly(a)
-	for j := 0; j < width; j++ {
+	rows := slices.Collect(slices.Chunk(make([]uint32, f.Degree()*width), width))
+	for j, column := 0, trimPoly(a); j < width; j, column = j+1, polyMulMod(f.field, column, step, f.modulus) {
 		for i, c := range column {
 			rows[i][j] = c
 		}
-		column = polyMulMod(f.field, column, step, f.modulus)
 	}
 	return rows
 }
@@ -101,7 +96,7 @@ func (f ExtField) scalar(a []uint32, norm bool) (uint32, error) {
 	if e := f.inputs(nil, 0, a); e != nil {
 		return 0, e
 	}
-	rows, result := f.matrix(a, []uint32{0, 1}, f.m), map[bool]uint32{true: 1}[norm]
+	rows, result := f.matrix(a, []uint32{0, 1}, f.Degree()), map[bool]uint32{true: 1}[norm]
 	for k, row := range rows {
 		if norm {
 			result = f.field.Mul(result, f.eliminate(rows, k))
@@ -121,8 +116,7 @@ func (f ExtField) eliminate(rows [][]uint32, k int) uint32 {
 	pivot += k
 	rows[k], rows[pivot] = rows[pivot], rows[k]
 	row, factor := rows[k], rows[k][k]
-	inverse := f.field.Pow(factor, uint64(f.field.p)-2)
-	copy(row, polyMul(f.field, row, []uint32{inverse}))
+	copy(row, polyMul(f.field, row, []uint32{f.field.Pow(factor, uint64(f.field.p)-2)}))
 	for i, target := range rows {
 		if i != k {
 			scale := target[k]
@@ -140,12 +134,12 @@ func (f ExtField) eliminate(rows [][]uint32, k int) uint32 {
 // Norm returns det(M_a), the multiplication-map determinant, in GF(p), including reducible quotients. Errors: InvalidInputError for a not containing m coefficients below p.
 func (f ExtField) Norm(a []uint32) (uint32, error) { return f.scalar(a, true) }
 
-// MinPoly writes the least monic polynomial annihilating a, clearing the tail; returns coefficient count. Errors: InvalidInputError for a, BufferTooSmallError for out shorter than m+1, a dependence exists by dimension.
+// MinPoly writes the least monic polynomial annihilating a, clearing the tail; returns coefficient count. Errors: InvalidInputError for a, BufferTooSmallError for out shorter than m+1. A dependence exists by dimension.
 func (f ExtField) MinPoly(a, out []uint32) (int, error) {
-	if e := f.inputs(out, f.m+1, a); e != nil {
+	if e := f.inputs(out, f.Degree()+1, a); e != nil {
 		return 0, e
 	}
-	rows := f.matrix([]uint32{1}, trimPoly(a), f.m+1)
+	rows := f.matrix([]uint32{1}, trimPoly(a), f.Degree()+1)
 	k := 0
 	for f.eliminate(rows, k) != 0 {
 		k++
@@ -163,7 +157,7 @@ func (f ExtField) Order(a []uint32) (uint64, error) {
 	if e := f.inputs(nil, 0, a); e != nil {
 		return 0, e
 	}
-	size, err := SingletonBound(f.field.p, uint32(f.m), 1)
+	size, err := SingletonBound(f.field.p, uint32(f.Degree()), 1)
 	if err != nil || !size.IsUint64() {
 		return 0, &OverflowError{Reason: "p^m - 1 exceeds u64"}
 	}
@@ -173,8 +167,7 @@ func (f ExtField) Order(a []uint32) (uint64, error) {
 		return 0, &NoValueError{Reason: "a^(p^m - 1) must equal one"}
 	}
 	var primes [maxPrimeFactors]uint64
-	count := distinctPrimeFactors(e, &primes)
-	for _, q := range primes[:count] {
+	for _, q := range primes[:distinctPrimeFactors(e, &primes)] {
 		for e%q == 0 && isOne(e/q) {
 			e /= q
 		}

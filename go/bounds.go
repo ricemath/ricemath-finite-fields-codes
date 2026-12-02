@@ -46,12 +46,10 @@ func sphereBound(q, n, d, exponent, r uint32, ceil bool) (*big.Int, error) {
 	if e != nil {
 		return nil, e
 	}
-	remainder := new(big.Int)
-	words.QuoRem(words, volume, remainder)
-	if ceil && remainder.Sign() != 0 {
-		words.Add(words, big.NewInt(1))
+	if ceil {
+		words.Sub(words.Add(words, volume), big.NewInt(1))
 	}
-	return words, nil
+	return words.Quo(words, volume), nil
 }
 
 // HammingBound returns floor(q^n/V(q,n,(d-1)/2)), in words limited to uint128. Errors: InvalidInputError for q, n, then d; OverflowError for q^n or the sphere volume.
