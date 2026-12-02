@@ -7,3 +7,4 @@ Implemented the methods and independent generator; generation and focused proper
 Sympy is absent in isolated Python, so the header records that it is unused; both routes use exact integers.
 All replay values and properties agreed; corrected the asserted row totals and added generated short-buffer coverage and nontrivial subfield elements.
 Added reducible-ring unit coverage and completed generator lint fixes; focused tests and the full gate are running.
+Focused suite passes all 127 generated rows and route P properties in 0.3 seconds; corrected spec checker formatting and started the gate again.
