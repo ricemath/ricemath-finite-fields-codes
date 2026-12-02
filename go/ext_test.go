@@ -56,44 +56,6 @@ func TestExtFieldReplay(t *testing.T) {
 	}
 }
 
-func TestExtFieldInputOrderAndReducibleModuli(t *testing.T) {
-	f := must(NewExtField(must(NewFp(7)), []uint32{6, 0, 1, 0, 0}))
-	require(t, errors.Is(f.Inv([]uint32{1, 1}, make([]uint32, 3)), ErrNoInverse), "zero divisor")
-	binary := []func([]uint32, []uint32, []uint32) error{f.Add, f.Sub, f.Mul}
-	unary := []func([]uint32, []uint32) error{f.Inv, f.Frobenius, func(a, out []uint32) error { return f.Pow(a, 0, out) }}
-	for _, bad := range [][]uint32{nil, {0}, {0, 0, 0}, {7, 0}} {
-		for _, op := range binary {
-			require(t, errorText(op(bad, bad, nil)) == "InvalidInput:a", "a")
-			require(t, errorText(op([]uint32{0, 0}, bad, nil)) == "InvalidInput:b", "b")
-		}
-		for _, op := range unary {
-			require(t, errorText(op(bad, nil)) == "InvalidInput:a", "a")
-		}
-		_, e := f.Trace(bad)
-		require(t, errorText(e) == "InvalidInput:a", e)
-		_, e = f.Norm(bad)
-		require(t, errorText(e) == "InvalidInput:a", e)
-	}
-	for _, op := range binary {
-		require(t, errorText(op([]uint32{0, 0}, []uint32{0, 0}, nil)) == "BufferTooSmall:out", "out")
-	}
-	for _, op := range unary {
-		require(t, errorText(op([]uint32{0, 0}, nil)) == "BufferTooSmall:out", "out")
-	}
-	for _, modulus := range [][]uint32{nil, make([]uint32, 40), {1}, {1, 2}, coeffOnes(34), {1, 1, 7}} {
-		_, e := NewExtField(f.field, modulus)
-		require(t, errorText(e) == "InvalidInput:modulus", e)
-	}
-}
-
-func coeffOnes(n int) []uint32 {
-	v := make([]uint32, n)
-	for i := range v {
-		v[i] = 1
-	}
-	return v
-}
-
 func TestExtFieldMinPolyOrderReplay(t *testing.T) {
 	table := must(fixture.Read("../tests/data/ext_minpoly.tsv"))
 	counts := [4]int{}

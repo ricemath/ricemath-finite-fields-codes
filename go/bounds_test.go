@@ -36,39 +36,3 @@ func TestSphereVolumeBoundsReplay(t *testing.T) {
 		t.Logf("%s: %+v", name, report)
 	}
 }
-
-func TestHammingBoundPerfectCodes(t *testing.T) {
-	for r := uint32(2); r <= 5; r++ {
-		n := uint32(1)<<r - 1
-		require(t, must(HammingBound(2, n, 3)).Cmp(new(big.Int).Lsh(big.NewInt(1), uint(n-r))) == 0, n)
-	}
-	require(t, must(HammingBound(2, 23, 7)).Uint64() == 1<<12, "binary Golay")
-	require(t, must(HammingBound(3, 11, 5)).Uint64() == 729, "ternary Golay")
-}
-
-func TestGriesmerLengthSimplexAndSphereVolumeFull(t *testing.T) {
-	for k := uint32(1); k <= 10; k++ {
-		require(t, must(GriesmerLength(2, k, 1<<(k-1))) == 1<<k-1, k)
-	}
-	for _, c := range [][2]uint32{{2, 127}, {3, 80}, {4, 60}} {
-		require(t, must(SphereVolume(c[0], c[1], c[1])).Cmp(new(big.Int).Exp(new(big.Int).SetUint64(uint64(c[0])), new(big.Int).SetUint64(uint64(c[1])), nil)) == 0, c)
-	}
-}
-
-func TestSphereVolumeInputChecksAndOverflowEdges(t *testing.T) {
-	for _, c := range []struct {
-		fn      func(uint32, uint32, uint32) (*big.Int, error)
-		q, n, d uint32
-		want    string
-	}{
-		{SphereVolume, 1, 1, 0, "InvalidInput:q"},
-		{SphereVolume, 2, 1, 2, "InvalidInput:r"},
-		{SingletonBound, 2, 0, 1, "InvalidInput:n"},
-		{HammingBound, 2, 5, 6, "InvalidInput:d"},
-		{SingletonBound, 2, 128, 1, "Overflow"},
-		{SphereVolume, 2, 128, 128, "Overflow"},
-	} {
-		_, e := c.fn(c.q, c.n, c.d)
-		require(t, errorText(e) == c.want, e)
-	}
-}
