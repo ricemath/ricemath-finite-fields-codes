@@ -1,8 +1,7 @@
-"""Generate exact polynomial counts: python3 -I tools/oracle/gen_poly_counts.py --date YYYY-MM-DD."""
+"""Generate counts: python3 -I tools/oracle/gen_poly_counts.py --date YYYY-MM-DD."""
 
 import argparse
 import importlib.util
-import math
 import pathlib
 import platform
 
@@ -10,7 +9,8 @@ import sympy
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("brute", pathlib.Path(__file__).with_name("brute.py"))
-assert SPEC is not None and SPEC.loader is not None
+assert SPEC is not None
+assert SPEC.loader is not None
 brute = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(brute)
 
