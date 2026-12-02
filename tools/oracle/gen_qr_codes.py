@@ -5,7 +5,6 @@ import runpy
 from math import isqrt
 from pathlib import Path
 
-
 ORACLE = runpy.run_path(str(Path(__file__).with_name("formulas.py")))
 BRUTE = runpy.run_path(str(Path(__file__).with_name("brute.py")))
 rem = ORACLE["clmod"]
@@ -109,12 +108,13 @@ if __name__ == "__main__":
     for n in (7, 17, 23, 31, 41, 47):
         cases.append(("qr_generators", {"n": n}))
         for g in qr(n):
-            for message in ([0] if n <= 31 else []) + [(1 << (n - g.bit_length() + 1)) - 1]:
-                cases.append(("cyclic_encode", {"n": n, "g": g, "message": message}))
+            cases.extend(
+                ("cyclic_encode", {"n": n, "g": g, "message": message})
+                for message in ([0] if n <= 31 else []) + [(1 << (n - g.bit_length() + 1)) - 1]
+            )
     for n, g in ((15, 465), (63, 3), (2, 3)):
         cases.append(("cyclic_encode", {"n": n, "g": g, "message": 1}))
-    for n in (0, 11, 63, 4294967295):
-        cases.append(("qr_generators", {"n": n}))
+    cases.extend(("qr_generators", {"n": n}) for n in (0, 11, 63, 4294967295))
     for n, g, message in ((1, 0, 0), (64, 3, 0), (7, 0, 0), (7, 1, 0),
                           (7, (1 << 64) - 1, 0), (7, 5, 0), (7, 3, 64), (63, 3, 1 << 62)):
         cases.append(("cyclic_encode", {"n": n, "g": g, "message": message}))
