@@ -157,7 +157,7 @@ func (f ExtField) Order(a []uint32) (uint64, error) {
 	if e := f.inputs(nil, 0, a); e != nil {
 		return 0, e
 	}
-	size, err := SingletonBound(f.field.p, uint32(f.Degree()), 1)
+	size, err := SingletonBound(f.field.p, narrow(uint64(len(f.modulus)))-1, 1)
 	if err != nil || !size.IsUint64() {
 		return 0, &OverflowError{Reason: "p^m - 1 exceeds u64"}
 	}
