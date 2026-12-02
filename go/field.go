@@ -1,7 +1,7 @@
 package finitefieldscodes
 
 import (
-	"math/bits"
+	"math/big"
 	"slices"
 )
 
@@ -84,65 +84,25 @@ func IsPrime(n uint32) bool { return isPrimeU64(uint64(n)) }
 
 const maxPrimeFactors = 15
 
+// Modular arithmetic uses standard-library integers to retain every product bit.
 func mulModU64(a, b, n uint64) uint64 {
-	n = max(n, 1)
-	hi, lo := bits.Mul64(a, b)
-	_, r := bits.Div64(hi%n, lo, n)
-	return r
+	var x, y, modulus big.Int
+	x.SetUint64(a)
+	y.SetUint64(b)
+	modulus.SetUint64(max(n, 1))
+	return x.Mod(x.Mul(&x, &y), &modulus).Uint64()
 }
 
 func powModU64(a, e, n uint64) uint64 {
-	n = max(n, 1)
-	base, acc := a%n, 1%n
-	for e > 0 {
-		if e&1 == 1 {
-			acc = mulModU64(acc, base, n)
-		}
-		base = mulModU64(base, base, n)
-		e >>= 1
-	}
-	return acc
+	var base, exponent, modulus big.Int
+	base.SetUint64(a)
+	exponent.SetUint64(e)
+	modulus.SetUint64(max(n, 1))
+	return base.Exp(&base, &exponent, &modulus).Uint64()
 }
 
-func isPrimeU64(n uint64) bool {
-	if n < 2 {
-		return false
-	}
-	for _, q := range [...]uint64{2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61} {
-		if n%q == 0 {
-			return n == q
-		}
-	}
-	if n < 64*64 {
-		return true
-	}
-	s := bits.TrailingZeros64(n - 1)
-	d := (n - 1) >> s
-	for _, b := range [...]uint64{2, 325, 9375, 28178, 450775, 9780504, 1795265022} {
-		if !strongProbablePrime(n, d, s, b) {
-			return false
-		}
-	}
-	return true
-}
-
-func strongProbablePrime(n, d uint64, s int, b uint64) bool {
-	b %= n
-	if b == 0 {
-		return true
-	}
-	x := powModU64(b, d, n)
-	if x == 1 || x == n-1 {
-		return true
-	}
-	for i := 1; i < s; i++ {
-		x = mulModU64(x, x, n)
-		if x == n-1 {
-			return true
-		}
-	}
-	return false
-}
+// ProbablyPrime is deterministic for inputs below 2^64.
+func isPrimeU64(n uint64) bool { return new(big.Int).SetUint64(n).ProbablyPrime(0) }
 
 func distinctPrimeFactors(n uint64, out *[maxPrimeFactors]uint64) int {
 	found := make([]uint64, 0, maxPrimeFactors)
