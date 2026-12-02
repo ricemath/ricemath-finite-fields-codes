@@ -29,7 +29,7 @@ func polyCheck(f Fp, names string, args ...[]uint32) error {
 		if names[i] < 'a' && d < 0 {
 			return &InvalidInputError{Name: name, Reason: "is the zero polynomial"}
 		}
-		args[i] = a[:d+1]
+		args[i] = trimPoly(a)
 	}
 	return nil
 }

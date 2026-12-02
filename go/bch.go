@@ -9,9 +9,7 @@ func bchMul(a, b, prim, _ uint32) uint32 {
 func carrylessMul(a, b uint64) uint64 {
 	var result uint64
 	for b != 0 {
-		if b&1 != 0 {
-			result ^= a
-		}
+		result ^= a * (b & 1)
 		a <<= 1
 		b >>= 1
 	}
@@ -24,14 +22,11 @@ func bchGenerator(n, prim, m, t uint32) uint64 {
 		if used&(uint64(1)<<e) != 0 {
 			continue
 		}
-		beta := uint32(1)
-		for i := uint32(0); i < e; i++ {
-			beta = bchMul(beta, 2, prim, m)
-		}
+		beta := narrow(binaryRem(uint64(1)<<e, uint64(prim)))
 		var coefficients [7]uint32
 		coefficients[0] = 1
-		degree, j := 0, e
-		for {
+		degree := 0
+		for j := e; used&(uint64(1)<<j) == 0; j = (2 * j) % n {
 			used |= uint64(1) << j
 			previous := uint32(0)
 			for i, old := range coefficients[:degree+2] {
@@ -39,11 +34,7 @@ func bchGenerator(n, prim, m, t uint32) uint64 {
 				previous = old
 			}
 			degree++
-			j = (2 * j) % n
 			beta = bchMul(beta, beta, prim, m)
-			if j == e {
-				break
-			}
 		}
 		var minimal uint64
 		for i, c := range coefficients {
@@ -86,10 +77,7 @@ func BchGenerator(m, prim, t uint32) (uint64, error) { _, g, e := checkBch(m, pr
 // BchDimension returns k=2^m-1-deg(g), in message bits; errors: InvalidInputError for m, prim, then t.
 func BchDimension(m, prim, t uint32) (uint32, error) {
 	n, g, e := checkBch(m, prim, t)
-	if e != nil {
-		return 0, e
-	}
-	return n - narrow(uint64(max(0, bits.Len64(g)-1))), nil
+	return n - narrow(uint64(max(0, bits.Len64(g)-1))), e
 }
 
 // BchEncode returns (message<<deg(g)) XOR its remainder mod g, in coordinate bits.

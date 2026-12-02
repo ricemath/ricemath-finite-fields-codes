@@ -8,19 +8,18 @@ import (
 	"github.com/ricemath/ricemath-finite-fields-codes-rust/go/internal/fixture"
 )
 
+func textValue[T any](v T, e error) (string, error) { return value(v), e }
+
 func TestBchGeneratorBchDimensionBchEncodeBchSyndromesReplay(t *testing.T) {
 	for name, fn := range map[string]func(row) (string, error){
 		"bch_generator": func(r row) (string, error) {
-			v, e := BchGenerator(r.u32("m"), r.u32("prim"), r.u32("t"))
-			return value(v), e
+			return textValue(BchGenerator(r.u32("m"), r.u32("prim"), r.u32("t")))
 		},
 		"bch_dimension": func(r row) (string, error) {
-			v, e := BchDimension(r.u32("m"), r.u32("prim"), r.u32("t"))
-			return value(v), e
+			return textValue(BchDimension(r.u32("m"), r.u32("prim"), r.u32("t")))
 		},
 		"bch_encode": func(r row) (string, error) {
-			v, e := BchEncode(r.u32("m"), r.u32("prim"), r.u32("t"), r.u64("message"))
-			return value(v), e
+			return textValue(BchEncode(r.u32("m"), r.u32("prim"), r.u32("t"), r.u64("message")))
 		},
 		"bch_syndromes": func(r row) (string, error) {
 			out := make([]uint32, 2*r.u32("t"))
