@@ -18,16 +18,12 @@ func bchLocator(s []uint32, n, prim, m uint32) ([65]uint32, int) {
 		for j := 1; j <= length; j++ {
 			discrepancy ^= bchMul(lambda[j], s[i-j], prim, m)
 		}
-		if discrepancy == 0 {
-			shift++
-			continue
-		}
 		old := lambda
 		scale := bchMul(discrepancy, bchInverse(last, n, prim, m), prim, m)
 		for j := shift; j < len(lambda); j++ {
 			lambda[j] ^= bchMul(scale, previous[j-shift], prim, m)
 		}
-		if 2*length <= i {
+		if discrepancy != 0 && 2*length <= i {
 			length, previous, last, shift = i+1-length, old, discrepancy, 1
 		} else {
 			shift++
