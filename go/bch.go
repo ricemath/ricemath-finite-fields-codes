@@ -2,8 +2,16 @@ package finitefieldscodes
 
 import "math/bits"
 
-func bchMul(a, b, prim, _ uint32) uint32 {
-	return narrow(binaryRem(carrylessMul(uint64(a), uint64(b)), uint64(prim)))
+func bchMul(a, b, prim, m uint32) uint32 {
+	var result uint32
+	for b != 0 {
+		result ^= a * (b & 1)
+		a, b = a<<1, b>>1
+		if a&(1<<m) != 0 {
+			a ^= prim
+		}
+	}
+	return result
 }
 
 // bchGenerator multiplies x+alpha^j for the union of the selected cyclotomic cosets.

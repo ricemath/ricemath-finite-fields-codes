@@ -40,16 +40,13 @@ func TestQrCyclicEncodeReplay(t *testing.T) {
 			v, err := CyclicEncode(r.u32("n"), r.u64("g"), r.u64("message"))
 			got, e = value(v), err
 		}
-		et := "-"
 		if e != nil {
-			et = errorText(e)
-			got = "-"
 			report.ErrorRows++
+			require(t, errorText(e) == r[3] && r[4] == "-", fmt.Sprint(r, e))
 		} else {
 			report.Rows++
-			require(t, r[5] == "O,S", r)
+			require(t, r[3] == "-" && got == r[4] && r[5] == "O,S", fmt.Sprint(r, got))
 		}
-		require(t, got == r[4] && et == r[3], fmt.Sprint(r, got, et))
 	}
 	require(t, report.Rows+report.ErrorRows == 41, report)
 	t.Logf("QR: %+v", report)
