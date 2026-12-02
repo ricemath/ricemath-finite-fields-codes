@@ -93,6 +93,7 @@ func mulModU64(a, b, n uint64) uint64 {
 	_, r := bits.Div64(hi%n, lo, n)
 	return r
 }
+
 func powModU64(a, e, n uint64) uint64 {
 	n = max(n, 1)
 	base, acc := a%n, 1%n
@@ -105,6 +106,7 @@ func powModU64(a, e, n uint64) uint64 {
 	}
 	return acc
 }
+
 func isPrimeU64(n uint64) bool {
 	if n < 2 {
 		return false
@@ -126,6 +128,7 @@ func isPrimeU64(n uint64) bool {
 	}
 	return true
 }
+
 func strongProbablePrime(n, d uint64, s int, b uint64) bool {
 	b %= n
 	if b == 0 {
@@ -143,31 +146,31 @@ func strongProbablePrime(n, d uint64, s int, b uint64) bool {
 	}
 	return false
 }
+
 func distinctPrimeFactors(n uint64, out *[maxPrimeFactors]uint64) int {
-	rest := max(n, 1)
 	found := make([]uint64, 0, maxPrimeFactors)
-	for q := uint64(2); q < 1<<16 && q*q <= rest; q = nextTrial(q) {
-		if rest%q == 0 {
-			found = append(found, q)
-			for rest%q == 0 {
-				rest /= q
-			}
-		}
-	}
-	stack := []uint64{rest}
-	for len(stack) > 0 {
-		m := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		if m <= 1 {
-			continue
+	var split func(uint64)
+	split = func(m uint64) {
+		if m < 2 {
+			return
 		}
 		if isPrimeU64(m) {
 			found = append(found, m)
-		} else {
-			d := rhoDivisor(m)
-			stack = append(stack, d, m/d)
+			return
+		}
+		d := rhoDivisor(m)
+		split(d)
+		split(m / d)
+	}
+	for q := uint64(2); q < 1<<16 && q*q <= n; q = nextTrial(q) {
+		if n%q == 0 {
+			found = append(found, q)
+			for n%q == 0 {
+				n /= q
+			}
 		}
 	}
+	split(n)
 	sort.Slice(found, func(i, j int) bool { return found[i] < found[j] })
 	count := 0
 	for _, q := range found {
@@ -178,17 +181,18 @@ func distinctPrimeFactors(n uint64, out *[maxPrimeFactors]uint64) int {
 	}
 	return count
 }
+
 func nextTrial(q uint64) uint64 {
-	switch {
-	case q == 2:
+	if q == 2 {
 		return 3
-	case q == 3:
-		return 5
-	case q%6 == 5:
-		return q + 2
-	default:
-		return q + 4
 	}
+	if q == 3 {
+		return 5
+	}
+	if q%6 == 5 {
+		return q + 2
+	}
+	return q + 4
 }
 func gcdU64(a, b uint64) uint64 {
 	for b != 0 {
@@ -196,12 +200,9 @@ func gcdU64(a, b uint64) uint64 {
 	}
 	return a
 }
-func distance(a, b uint64) uint64 {
-	if a > b {
-		return a - b
-	}
-	return b - a
-}
+func distance(a, b uint64) uint64 { return max(a, b) - min(a, b) }
+
+// rhoDivisor uses x^2+c and deterministic restarts to split a composite.
 func rhoDivisor(n uint64) uint64 {
 	for c := uint64(1); ; c++ {
 		step := func(x uint64) uint64 {
@@ -211,31 +212,14 @@ func rhoDivisor(n uint64) uint64 {
 			}
 			return v + c
 		}
-		x, y, g, r, q, ys := uint64(2), uint64(2), uint64(1), uint64(1), uint64(1), uint64(2)
-		for g == 1 {
-			x = y
-			for i := uint64(0); i < r; i++ {
-				y = step(y)
-			}
-			for k := uint64(0); k < r && g == 1; k += 128 {
-				ys = y
-				for i := uint64(0); i < min(r-k, 128); i++ {
-					y = step(y)
-					q = mulModU64(q, distance(x, y), n)
-				}
-				g = gcdU64(q, n)
-			}
-			r *= 2
+		x, y, d := uint64(2), uint64(2), uint64(1)
+		for d == 1 {
+			x = step(x)
+			y = step(step(y))
+			d = gcdU64(distance(x, y), n)
 		}
-		if g == n {
-			g = 1
-			for g == 1 {
-				ys = step(ys)
-				g = gcdU64(distance(x, ys), n)
-			}
-		}
-		if g != n {
-			return g
+		if d != n {
+			return d
 		}
 	}
 }
