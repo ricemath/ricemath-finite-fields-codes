@@ -2,6 +2,7 @@ package finitefieldscodes
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"reflect"
 	"slices"
@@ -32,7 +33,11 @@ func (r row) arg(name string) string {
 func (r row) u32(name string) uint32 { return narrow(must(strconv.ParseUint(r.arg(name), 10, 32))) }
 func (r row) u64(name string) uint64 { return must(strconv.ParseUint(r.arg(name), 10, 64)) }
 func (r row) usize(name string) int {
-	return int(must(strconv.ParseUint(r.arg(name), 10, strconv.IntSize-1)))
+	n := must(strconv.Atoi(r.arg(name)))
+	if n < 0 {
+		panic("negative size")
+	}
+	return n
 }
 
 func parseList[T ~uint32 | ~uint64](s string) []T {
@@ -65,14 +70,20 @@ func rows(function string) []row {
 }
 
 func errorText(e error) string {
-	switch e := e.(type) {
-	case *InvalidInputError:
-		return "InvalidInput:" + e.Name
-	case *BufferTooSmallError:
-		return "BufferTooSmall:" + e.Name
-	default:
-		return strings.TrimSuffix(strings.TrimPrefix(fmt.Sprintf("%T", e), "*finitefieldscodes."), "Error")
+	var invalid *InvalidInputError
+	var room *BufferTooSmallError
+	if errors.As(e, &invalid) {
+		return "InvalidInput:" + invalid.Name
 	}
+	if errors.As(e, &room) {
+		return "BufferTooSmall:" + room.Name
+	}
+	for kind, text := range map[error]string{ErrNoInverse: "NoInverse", ErrNoValue: "NoValue", ErrOverflow: "Overflow", ErrDecodingFailure: "DecodingFailure"} {
+		if errors.Is(e, kind) {
+			return text
+		}
+	}
+	return fmt.Sprint(e)
 }
 func value[T any](v T) string { return fmt.Sprint("value=", v) }
 func list[T any](v []T) string {
@@ -152,7 +163,7 @@ func TestReplayGuardsAndHelpers(t *testing.T) {
 		}},
 	} {
 		c := &replayCapture{}
-		report := replay(c, tc.name, tc.fn)
+		report := replayWith(c, tc.name, func(r row) row { return r }, tc.fn, func(s string) string { return s })
 		require(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows") && report.WorstError == 1, c)
 	}
 	r := rows("poly::add")[0]

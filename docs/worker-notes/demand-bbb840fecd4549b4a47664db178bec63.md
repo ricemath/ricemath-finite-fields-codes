@@ -6,3 +6,4 @@ Run focused Go tests and the declared project gate; leave validated changes for 
 Baseline focused tests started; simplifying row filtering, error formatting, and factor sorting with standard-library helpers.
 Testing a smaller implementation using standard-library exact integer operations and simple trial factorization; checking runtime before retaining the change.
 - 2026-12-02T17:57:58Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-bbb840fecd4549b4a47664db178bec63.md, go/field.go, go/field_test.go, go/replay_test.go, go/types.go, go/types_test.go.
+Focused tests passed, including large uint64 factor cases in 14 seconds. Lint exposed wrapped-error handling and size-conversion requirements; restored both while consolidating checks already covered by fixture error rows.
