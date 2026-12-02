@@ -25,7 +25,7 @@ func TestReplayField(t *testing.T) {
 		{"primitive_root", func(r row) (string, error) { return value(r.field().PrimitiveRoot()), nil }, 9, 0},
 	}
 	for _, tc := range tests {
-		report := replay(t, "field::"+tc.name, tc.fn)
+		report := replay(t.Errorf, "field::"+tc.name, tc.fn)
 		t.Logf("%s: %+v", tc.name, report)
 		require(t, report.Rows == tc.values && report.ErrorRows == tc.errs, report)
 	}

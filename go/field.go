@@ -91,11 +91,10 @@ func isPrimeU64(n uint64) bool { return new(big.Int).SetUint64(n).ProbablyPrime(
 
 func distinctPrimeFactors(n uint64, out *[maxPrimeFactors]uint64) int {
 	count := 0
-	if isPrimeU64(n) {
-		out[0] = n
-		return 1
-	}
-	for q := uint64(2); q <= n/q; q += 1 + q%2 {
+	for q := uint64(2); n > 1; q += 1 + q%2 {
+		if q > n/q {
+			q = n
+		}
 		if n%q != 0 {
 			continue
 		}
@@ -104,13 +103,6 @@ func distinctPrimeFactors(n uint64, out *[maxPrimeFactors]uint64) int {
 		for n%q == 0 {
 			n /= q
 		}
-		if isPrimeU64(n) {
-			break
-		}
-	}
-	if n > 1 {
-		out[count] = n
-		count++
 	}
 	return count
 }
