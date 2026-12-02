@@ -102,10 +102,7 @@ func polyCalc(f Fp, op string, c uint64, v [3][]uint32) []uint32 {
 
 func polyMul(f Fp, args ...[]uint32) []uint32 {
 	a, b := args[0], args[1]
-	if len(a) == 0 || len(b) == 0 {
-		return nil
-	}
-	out := make([]uint32, len(a)+len(b)-1)
+	out := make([]uint32, max(0, len(a)+len(b)-1))
 	for i, x := range a {
 		for j, y := range b {
 			out[i+j] = f.Add(out[i+j], f.Mul(x, y))
