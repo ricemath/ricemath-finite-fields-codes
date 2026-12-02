@@ -304,23 +304,19 @@ pub fn first_primitive(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Er
 }
 
 /// The number of monic irreducible polynomials of degree `m` over `field`.
-///
 /// # Usage
 ///
 /// Estimate the search space for [`first_irreducible`] using Gauss's formula.
 /// Degree one includes `x`. Powers and the positive and negative sums use `u128`.
-///
 /// # Examples
 ///
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, irreducible::count_irreducible};
 /// assert_eq!(count_irreducible(Fp::new(2).unwrap(), 3).unwrap(), 2);
 /// ```
-///
 /// # See also
 ///
 /// [`count_primitive`], [`is_irreducible`], [`first_irreducible`].
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `m` outside `1..=MAX_DEGREE`;
@@ -365,23 +361,19 @@ pub fn count_irreducible(field: Fp, m: usize) -> Result<u128, Error> {
         .ok_or_else(overflow)
 }
 /// The number of monic primitive polynomials of degree `m` over `field`.
-///
 /// # Usage
 ///
 /// Estimate the search space for [`first_primitive`] as `phi(p^m - 1) / m`.
 /// The group order must fit `u64`; `phi(1) = 1` includes degree one over GF(2).
-///
 /// # Examples
 ///
 /// ```
 /// use ricemath_finite_fields_codes::{Fp, irreducible::count_primitive};
 /// assert_eq!(count_primitive(Fp::new(2).unwrap(), 3).unwrap(), 2);
 /// ```
-///
 /// # See also
 ///
 /// [`count_irreducible`], [`is_primitive`], [`first_primitive`].
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `m` outside `1..=MAX_DEGREE`;
