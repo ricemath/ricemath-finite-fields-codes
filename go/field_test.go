@@ -2,6 +2,7 @@ package finitefieldscodes
 
 import (
 	"errors"
+	"fmt"
 	"reflect"
 	"testing"
 )
@@ -12,7 +13,7 @@ func TestReplayField(t *testing.T) {
 		fn           func(row) (string, error)
 		values, errs int
 	}{
-		{"new", func(r row) (string, error) { f, e := NewFp(r.u32("p")); return "p=" + number(f.Modulus()), e }, 5, 9},
+		{"new", func(r row) (string, error) { f, e := NewFp(r.u32("p")); return fmt.Sprint("p=", f.Modulus()), e }, 5, 9},
 		{"is_prime", func(r row) (string, error) { return value(IsPrime(r.u32("n"))), nil }, 14, 0},
 		{"add", func(r row) (string, error) { return value(r.field().Add(r.u32("a"), r.u32("b"))), nil }, 63, 0},
 		{"sub", func(r row) (string, error) { return value(r.field().Sub(r.u32("a"), r.u32("b"))), nil }, 63, 0},
@@ -33,22 +34,18 @@ func TestReplayField(t *testing.T) {
 
 func TestFpFieldLaws(t *testing.T) {
 	for _, p := range []uint32{2, 3, 7, 65521, 4294967291} {
-		f, err := NewFp(p)
-		require(t, err == nil, err)
+		f := must(NewFp(p))
 		xs := []uint32{0, 1, 2 % p, p - 1, p / 2, 123456789 % p}
 		for _, a := range xs {
 			require(t, f.Add(a, f.Neg(a)) == 0 && f.Sub(a, a) == 0 && f.Pow(a, uint64(p)) == a, []uint32{p, a})
 			if a != 0 {
-				inv, e := f.Inv(a)
-				order, oe := f.Order(a)
-				require(t, e == nil && oe == nil && f.Mul(a, inv) == 1 && uint64(p-1)%order == 0, "inverse/order")
+				require(t, f.Mul(a, must(f.Inv(a))) == 1 && uint64(p-1)%must(f.Order(a)) == 0, "inverse/order")
 			}
 			for _, b := range xs {
 				require(t, f.Mul(a, b) == f.Mul(b, a) && f.Add(f.Mul(a, b), a) == f.Mul(a, f.Add(b, 1)), "distributivity")
 			}
 		}
-		order, err := f.Order(f.PrimitiveRoot())
-		require(t, err == nil && order == uint64(p-1), "primitive root")
+		require(t, must(f.Order(f.PrimitiveRoot())) == uint64(p-1), "primitive root")
 	}
 	f, _ := NewFp(7)
 	_, err := f.Inv(0)

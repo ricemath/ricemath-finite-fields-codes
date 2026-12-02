@@ -2,7 +2,6 @@ package finitefieldscodes
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"reflect"
 	"slices"
@@ -23,16 +22,12 @@ func must[T any](v T, e error) T {
 }
 
 func (r row) arg(name string) string {
-	for _, kv := range strings.Split(r[2], ";") {
-		k, v, ok := strings.Cut(kv, "=")
-		if !ok {
-			panic("bad argument " + kv)
-		}
-		if k == name {
-			return v
-		}
+	_, tail, ok := strings.Cut(";"+r[2], ";"+name+"=")
+	if !ok {
+		panic("missing argument " + name)
 	}
-	panic("missing argument " + name)
+	v, _, _ := strings.Cut(tail, ";")
+	return v
 }
 func (r row) u32(name string) uint32 { return narrow(must(strconv.ParseUint(r.arg(name), 10, 32))) }
 func (r row) u64(name string) uint64 { return must(strconv.ParseUint(r.arg(name), 10, 64)) }
@@ -70,23 +65,16 @@ func rows(function string) []row {
 }
 
 func errorText(e error) string {
-	var invalid *InvalidInputError
-	var room *BufferTooSmallError
-	if errors.As(e, &invalid) {
-		return "InvalidInput:" + invalid.Name
+	switch e := e.(type) {
+	case *InvalidInputError:
+		return "InvalidInput:" + e.Name
+	case *BufferTooSmallError:
+		return "BufferTooSmall:" + e.Name
+	default:
+		return strings.TrimSuffix(strings.TrimPrefix(fmt.Sprintf("%T", e), "*finitefieldscodes."), "Error")
 	}
-	if errors.As(e, &room) {
-		return "BufferTooSmall:" + room.Name
-	}
-	for kind, text := range map[error]string{ErrNoInverse: "NoInverse", ErrNoValue: "NoValue", ErrOverflow: "Overflow", ErrDecodingFailure: "DecodingFailure"} {
-		if errors.Is(e, kind) {
-			return text
-		}
-	}
-	return fmt.Sprint(e)
 }
-func number[T any](v T) string { return fmt.Sprint(v) }
-func value[T any](v T) string  { return "value=" + number(v) }
+func value[T any](v T) string { return fmt.Sprint("value=", v) }
 func list[T any](v []T) string {
 	return "[" + strings.Join(strings.Fields(strings.Trim(fmt.Sprint(v), "[]")), ",") + "]"
 }
@@ -115,7 +103,7 @@ type (
 func replay(t replayTester, function string, fn func(row) (string, error)) replayReport {
 	all := rows(function)
 	failed := make([]string, 0)
-	report := replayReport{}
+	report := replayReport{ErrorRows: len(all)}
 	if len(all) == 0 {
 		failed = append(failed, function+": no fixture rows")
 	}
@@ -128,8 +116,7 @@ func replay(t replayTester, function string, fn func(row) (string, error)) repla
 		}
 		if r[3] == "-" {
 			report.Rows++
-		} else {
-			report.ErrorRows++
+			report.ErrorRows--
 		}
 		if text != r[4] || et != r[3] {
 			failed = append(failed, fmt.Sprintf("%s [%s] args %v: want (%s, %s), got (%s, %s)", function, r[1], r[2], r[3], r[4], et, text))
@@ -140,6 +127,11 @@ func replay(t replayTester, function string, fn func(row) (string, error)) repla
 		t.Errorf("failed rows: %s: %d\n%s", function, len(failed), strings.Join(failed, "\n"))
 	}
 	return report
+}
+
+// replayWith adapts an argument shape A and result B to exact fixture replay.
+func replayWith[A, B any](t replayTester, name string, args func(row) A, fn func(A) (B, error), format func(B) string) replayReport {
+	return replay(t, name, func(r row) (string, error) { v, e := fn(args(r)); return format(v), e })
 }
 
 type replayCapture struct{ messages []string }

@@ -1,8 +1,6 @@
 package finitefieldscodes
 
-import (
-	"math/big"
-)
+import "math/big"
 
 // Fp is GF(p), with unitless elements in [0,p); construct with NewFp; no errors on valid fields.
 type Fp struct{ p uint32 }
@@ -83,21 +81,9 @@ func IsPrime(n uint32) bool { return isPrimeU64(uint64(n)) }
 
 const maxPrimeFactors = 15
 
-// Modular arithmetic uses standard-library integers to retain every product bit.
-func mulModU64(a, b, n uint64) uint64 {
-	var x, y, modulus big.Int
-	x.SetUint64(a)
-	y.SetUint64(b)
-	modulus.SetUint64(max(n, 1))
-	return x.Mod(x.Mul(&x, &y), &modulus).Uint64()
-}
-
 func powModU64(a, e, n uint64) uint64 {
-	var base, exponent, modulus big.Int
-	base.SetUint64(a)
-	exponent.SetUint64(e)
-	modulus.SetUint64(max(n, 1))
-	return base.Exp(&base, &exponent, &modulus).Uint64()
+	base, exponent, modulus := new(big.Int).SetUint64(a), new(big.Int).SetUint64(e), new(big.Int).SetUint64(max(n, 1))
+	return base.Exp(base, exponent, modulus).Uint64()
 }
 
 // ProbablyPrime is deterministic for inputs below 2^64.
@@ -129,9 +115,4 @@ func distinctPrimeFactors(n uint64, out *[maxPrimeFactors]uint64) int {
 	return count
 }
 
-func narrow(a uint64) uint32 {
-	if a > 1<<32-1 {
-		return 1<<32 - 1
-	}
-	return uint32(a)
-}
+func narrow(a uint64) uint32 { return uint32(min(a, 1<<32-1)) }
