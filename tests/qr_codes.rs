@@ -2,7 +2,6 @@
 #[cfg(test)]
 mod common;
 use ricemath_finite_fields_codes::bch::{bch_encode, bch_generator, cyclic_encode, qr_generators};
-
 fn product(mut a: u64, mut b: u64) -> u64 {
     let mut c = 0;
     while b != 0 {

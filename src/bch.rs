@@ -299,7 +299,6 @@ fn binary_rem(mut a: u64, b: u64) -> u64 {
     }
     a
 }
-
 /// Returns the two binary quadratic-residue generators, smaller mask first.
 ///
 /// # Usage
@@ -353,7 +352,6 @@ pub fn qr_generators(n: u32) -> Result<(u64, u64), Error> {
     }
     Ok((first.min(second), first.max(second)))
 }
-
 /// Encodes a binary cyclic code systematically, with parity in the low bits.
 ///
 /// # Usage
