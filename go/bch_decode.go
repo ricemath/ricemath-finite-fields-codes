@@ -10,7 +10,7 @@ func bchInverse(a, n, prim, m uint32) uint32 {
 	return power
 }
 
-func bchLocator(s []uint32, n, prim, m uint32) ([65]uint32, int, error) {
+func bchLocator(s []uint32, n, prim, m uint32) ([65]uint32, int) {
 	lambda, previous := [65]uint32{1}, [65]uint32{1}
 	length, shift, last := 0, 1, uint32(1)
 	for i, syndrome := range s {
@@ -33,10 +33,7 @@ func bchLocator(s []uint32, n, prim, m uint32) ([65]uint32, int, error) {
 			shift++
 		}
 	}
-	if length > len(s)/2 || Degree(lambda[:]) != length {
-		return lambda, 0, &DecodingFailureError{}
-	}
-	return lambda, length, nil
+	return lambda, length
 }
 
 // BchDecode returns the BCH codeword within distance t, message=codeword>>deg(g), and corrected bit count.
@@ -50,9 +47,9 @@ func BchDecode(m, prim, t uint32, word uint64) (BinaryDecoded, error) {
 	g, s := bchGenerator(n, prim, m, t), syndromes[:2*t]
 	codeword, corrected := word, uint32(0)
 	if Degree(s) >= 0 {
-		lambda, length, err := bchLocator(s, n, prim, m)
-		if err != nil {
-			return BinaryDecoded{}, err
+		lambda, length := bchLocator(s, n, prim, m)
+		if length > int(t) || Degree(lambda[:]) != length {
+			return BinaryDecoded{}, &DecodingFailureError{}
 		}
 		step, point := bchInverse(2, n, prim, m), uint32(1)
 		for i := uint32(0); i < n; i++ {
@@ -69,10 +66,7 @@ func BchDecode(m, prim, t uint32, word uint64) (BinaryDecoded, error) {
 		if int(corrected) != length {
 			return BinaryDecoded{}, &DecodingFailureError{}
 		}
-		if e := BchSyndromes(m, prim, t, codeword, s); e != nil {
-			return BinaryDecoded{}, e
-		}
-		if Degree(s) >= 0 {
+		if e := BchSyndromes(m, prim, t, codeword, s); e != nil || Degree(s) >= 0 {
 			return BinaryDecoded{}, &DecodingFailureError{}
 		}
 	}

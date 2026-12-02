@@ -123,19 +123,15 @@ func (f ExtField) scalar(a []uint32, norm bool) (uint32, error) {
 
 // eliminate normalizes pivot k and clears its column; returns the signed pivot, or zero.
 func (f ExtField) eliminate(rows [][]uint32, k int) uint32 {
-	pivot := k
-	for pivot < f.m && rows[pivot][k] == 0 {
-		pivot++
-	}
-	if pivot >= f.m {
+	pivot := slices.IndexFunc(rows[k:], func(row []uint32) bool { return row[k] != 0 })
+	if pivot < 0 {
 		return 0
 	}
+	pivot += k
 	rows[k], rows[pivot] = rows[pivot], rows[k]
 	row, factor := rows[k], rows[k][k]
 	inverse := f.field.Pow(factor, uint64(f.field.p)-2)
-	for j, c := range row {
-		row[j] = f.field.Mul(c, inverse)
-	}
+	copy(row, polyMul(f.field, row, []uint32{inverse}))
 	for i, target := range rows {
 		if i != k {
 			scale := target[k]
