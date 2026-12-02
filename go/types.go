@@ -1,7 +1,12 @@
 package finitefieldscodes
 
-// MaxDegree and MaxLen bound degree and coefficient count (MaxDegree+1); unitless, no errors.
-const MaxDegree, MaxLen = 64, 65
+// MaxDegree bounds polynomial degree; unitless, no errors.
+const (
+	MaxDegree = 64
+	// MaxLen bounds coefficient count (MaxDegree+1); unitless, no errors.
+	MaxLen          = MaxDegree + 1
+	maxPrimeFactors = 15
+)
 
 // Factor represents Poly()^Multiplicity, lowest coefficient first; counts are unitless, no errors.
 type Factor struct {

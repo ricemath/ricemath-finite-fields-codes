@@ -8,3 +8,4 @@ Testing a smaller implementation using standard-library exact integer operations
 - 2026-12-02T17:57:58Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-bbb840fecd4549b4a47664db178bec63.md, go/field.go, go/field_test.go, go/replay_test.go, go/types.go, go/types_test.go.
 Focused tests passed, including large uint64 factor cases in 14 seconds. Lint exposed wrapped-error handling and size-conversion requirements; restored both while consolidating checks already covered by fixture error rows.
 Reduced duplicated test assertions and replaced the replay capture type with a function callback; validating the final budget and lint now.
+Five Go files reached 396 lines; final focused tests are running. Revive requires separate exported constant declarations, so the remaining adjustment must preserve the budget.
