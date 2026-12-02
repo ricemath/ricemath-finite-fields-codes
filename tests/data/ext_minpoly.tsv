@@ -6,8 +6,8 @@ ext::min_poly	0-1	p=2;modulus=[1,1,0,0,1];a=[1,0,0,0]	-	out=[1,1]	O,S
 ext::order	0-1	p=2;modulus=[1,1,0,0,1];a=[1,0,0,0]	-	value=1	O,S
 ext::min_poly	0-2	p=2;modulus=[1,1,0,0,1];a=[0,1,0,0]	-	out=[1,1,0,0,1]	O,S
 ext::order	0-2	p=2;modulus=[1,1,0,0,1];a=[0,1,0,0]	-	value=15	O,S
-ext::min_poly	0-3	p=2;modulus=[1,1,0,0,1];a=[1,0,1,0]	-	out=[1,1,0,0,1]	O,S
-ext::order	0-3	p=2;modulus=[1,1,0,0,1];a=[1,0,1,0]	-	value=15	O,S
+ext::min_poly	0-3	p=2;modulus=[1,1,0,0,1];a=[1,1,1,1]	-	out=[1,1,1,1,1]	O,S
+ext::order	0-3	p=2;modulus=[1,1,0,0,1];a=[1,1,1,1]	-	value=5	O,S
 ext::min_poly	0-4	p=2;modulus=[1,1,0,0,1];a=[0,1,1,0]	-	out=[1,1,1]	O,S
 ext::order	0-4	p=2;modulus=[1,1,0,0,1];a=[0,1,1,0]	-	value=3	O,S
 ext::min_poly	0-5	p=2;modulus=[1,1,0,0,1];a=[]	InvalidInput:a	-	O
@@ -20,8 +20,8 @@ ext::min_poly	1-1	p=2;modulus=[1,1,0,1,1,0,0,0,1];a=[1,0,0,0,0,0,0,0]	-	out=[1,1
 ext::order	1-1	p=2;modulus=[1,1,0,1,1,0,0,0,1];a=[1,0,0,0,0,0,0,0]	-	value=1	O,S
 ext::min_poly	1-2	p=2;modulus=[1,1,0,1,1,0,0,0,1];a=[0,1,0,0,0,0,0,0]	-	out=[1,1,0,1,1,0,0,0,1]	O,S
 ext::order	1-2	p=2;modulus=[1,1,0,1,1,0,0,0,1];a=[0,1,0,0,0,0,0,0]	-	value=51	O,S
-ext::min_poly	1-3	p=2;modulus=[1,1,0,1,1,0,0,0,1];a=[1,0,1,0,1,0,1,0]	-	out=[1,1,1,0,1,1,1,0,1]	O,S
-ext::order	1-3	p=2;modulus=[1,1,0,1,1,0,0,0,1];a=[1,0,1,0,1,0,1,0]	-	value=85	O,S
+ext::min_poly	1-3	p=2;modulus=[1,1,0,1,1,0,0,0,1];a=[1,1,1,1,1,1,1,1]	-	out=[1,0,0,1,0,1,1,0,1]	O,S
+ext::order	1-3	p=2;modulus=[1,1,0,1,1,0,0,0,1];a=[1,1,1,1,1,1,1,1]	-	value=255	O,S
 ext::min_poly	1-4	p=2;modulus=[1,1,0,1,1,0,0,0,1];a=[0,0,1,1,1,1,0,1]	-	out=[1,1,1]	O,S
 ext::order	1-4	p=2;modulus=[1,1,0,1,1,0,0,0,1];a=[0,0,1,1,1,1,0,1]	-	value=3	O,S
 ext::min_poly	1-5	p=2;modulus=[1,1,0,1,1,0,0,0,1];a=[]	InvalidInput:a	-	O
@@ -48,8 +48,8 @@ ext::min_poly	3-1	p=7;modulus=[1,1,0,1];a=[1,0,0]	-	out=[6,1]	O,S
 ext::order	3-1	p=7;modulus=[1,1,0,1];a=[1,0,0]	-	value=1	O,S
 ext::min_poly	3-2	p=7;modulus=[1,1,0,1];a=[0,1,0]	-	out=[1,1,0,1]	O,S
 ext::order	3-2	p=7;modulus=[1,1,0,1];a=[0,1,0]	-	value=114	O,S
-ext::min_poly	3-3	p=7;modulus=[1,1,0,1];a=[1,4,0]	-	out=[5,5,4,1]	O,S
-ext::order	3-3	p=7;modulus=[1,1,0,1];a=[1,4,0]	-	value=171	O,S
+ext::min_poly	3-3	p=7;modulus=[1,1,0,1];a=[1,1,1]	-	out=[4,4,6,1]	O,S
+ext::order	3-3	p=7;modulus=[1,1,0,1];a=[1,1,1]	-	value=342	O,S
 ext::min_poly	3-4	p=7;modulus=[1,1,0,1];a=[6,0,0]	-	out=[1,1]	O,S
 ext::order	3-4	p=7;modulus=[1,1,0,1];a=[6,0,0]	-	value=2	O,S
 ext::min_poly	3-5	p=7;modulus=[1,1,0,1];a=[]	InvalidInput:a	-	O
@@ -62,8 +62,8 @@ ext::min_poly	4-1	p=2;modulus=[1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 ext::order	4-1	p=2;modulus=[1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1];a=[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]	-	value=1	O,S
 ext::min_poly	4-2	p=2;modulus=[1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1];a=[0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]	-	out=[1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]	O,S
 ext::order	4-2	p=2;modulus=[1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1];a=[0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]	-	value=1431655765	O,S
-ext::min_poly	4-3	p=2;modulus=[1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1];a=[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0]	-	out=[1,1,0,1,1,1,0,0,1,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,1,0,1]	O,S
-ext::order	4-3	p=2;modulus=[1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1];a=[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0]	-	value=286331153	O,S
+ext::min_poly	4-3	p=2;modulus=[1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1];a=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]	-	out=[1,1,1,0,1,1,0,1,1,1,0,1,1,1,0,0,1,1,1,0,1,0,0,0,0,0,1,0,1,0,1,0,1]	O,S
+ext::order	4-3	p=2;modulus=[1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1];a=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]	-	value=4294967295	O,S
 ext::min_poly	4-4	p=2;modulus=[1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1];a=[1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,1,1,1,1,1,0,0,1,0,0,1,0,0,0,1,0,0]	-	out=[1,0,1,1,0,0,0,1,1,0,0,1,0,0,1,1,1]	O,S
 ext::order	4-4	p=2;modulus=[1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1];a=[1,0,0,1,1,1,1,0,0,0,1,0,0,0,0,1,1,1,1,1,0,0,1,0,0,1,0,0,0,1,0,0]	-	value=21845	O,S
 ext::min_poly	4-5	p=2;modulus=[1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1];a=[]	InvalidInput:a	-	O
@@ -76,8 +76,8 @@ ext::min_poly	5-1	p=2147483647;modulus=[1,0,1];a=[1,0]	-	out=[2147483646,1]	O,S
 ext::order	5-1	p=2147483647;modulus=[1,0,1];a=[1,0]	-	value=1	O,S
 ext::min_poly	5-2	p=2147483647;modulus=[1,0,1];a=[0,1]	-	out=[1,0,1]	O,S
 ext::order	5-2	p=2147483647;modulus=[1,0,1];a=[0,1]	-	value=4	O,S
-ext::min_poly	5-3	p=2147483647;modulus=[1,0,1];a=[1,4]	-	out=[17,2147483645,1]	O,S
-ext::order	5-3	p=2147483647;modulus=[1,0,1];a=[1,4]	-	value=2305843007066210304	O,S
+ext::min_poly	5-3	p=2147483647;modulus=[1,0,1];a=[1,1]	-	out=[2,2147483645,1]	O,S
+ext::order	5-3	p=2147483647;modulus=[1,0,1];a=[1,1]	-	value=248	O,S
 ext::min_poly	5-4	p=2147483647;modulus=[1,0,1];a=[1,0]	-	out=[2147483646,1]	O,S
 ext::order	5-4	p=2147483647;modulus=[1,0,1];a=[1,0]	-	value=1	O,S
 ext::min_poly	5-5	p=2147483647;modulus=[1,0,1];a=[]	InvalidInput:a	-	O
@@ -90,8 +90,8 @@ ext::min_poly	6-1	p=2;modulus=[0,0,1];a=[1,0]	-	out=[1,1]	O,S
 ext::order	6-1	p=2;modulus=[0,0,1];a=[1,0]	-	value=1	O,S
 ext::min_poly	6-2	p=2;modulus=[0,0,1];a=[0,1]	-	out=[0,0,1]	O,S
 ext::order	6-2	p=2;modulus=[0,0,1];a=[0,1]	NoValue	-	O,S
-ext::min_poly	6-3	p=2;modulus=[0,0,1];a=[1,0]	-	out=[1,1]	O,S
-ext::order	6-3	p=2;modulus=[0,0,1];a=[1,0]	-	value=1	O,S
+ext::min_poly	6-3	p=2;modulus=[0,0,1];a=[1,1]	-	out=[1,0,1]	O,S
+ext::order	6-3	p=2;modulus=[0,0,1];a=[1,1]	NoValue	-	O,S
 ext::min_poly	6-4	p=2;modulus=[0,0,1];a=[0,0]	-	out=[0,1]	O,S
 ext::order	6-4	p=2;modulus=[0,0,1];a=[0,0]	NoValue	-	O,S
 ext::min_poly	6-5	p=2;modulus=[0,0,1];a=[]	InvalidInput:a	-	O
@@ -104,8 +104,8 @@ ext::min_poly	7-1	p=2147483647;modulus=[2,2,2,1];a=[1,0,0]	-	out=[2147483646,1]	
 ext::order	7-1	p=2147483647;modulus=[2,2,2,1];a=[1,0,0]	Overflow	-	O
 ext::min_poly	7-2	p=2147483647;modulus=[2,2,2,1];a=[0,1,0]	-	out=[2,2,2,1]	O,S
 ext::order	7-2	p=2147483647;modulus=[2,2,2,1];a=[0,1,0]	Overflow	-	O
-ext::min_poly	7-3	p=2147483647;modulus=[2,2,2,1];a=[1,4,7]	-	out=[2147482854,2147483526,5,1]	O,S
-ext::order	7-3	p=2147483647;modulus=[2,2,2,1];a=[1,4,7]	Overflow	-	O
+ext::min_poly	7-3	p=2147483647;modulus=[2,2,2,1];a=[1,1,1]	-	out=[2147483646,2147483646,2147483646,1]	O,S
+ext::order	7-3	p=2147483647;modulus=[2,2,2,1];a=[1,1,1]	Overflow	-	O
 ext::min_poly	7-4	p=2147483647;modulus=[2,2,2,1];a=[2147483645,0,0]	-	out=[2,1]	O,S
 ext::order	7-4	p=2147483647;modulus=[2,2,2,1];a=[2147483645,0,0]	Overflow	-	O
 ext::min_poly	7-5	p=2147483647;modulus=[2,2,2,1];a=[]	InvalidInput:a	-	O
@@ -126,4 +126,4 @@ ext::min_poly	8-5	p=2;modulus=[0,1];a=[]	InvalidInput:a	-	O
 ext::order	8-5	p=2;modulus=[0,1];a=[]	InvalidInput:a	-	O
 ext::min_poly	8-6	p=2;modulus=[0,1];a=[2]	InvalidInput:a	-	O
 ext::order	8-6	p=2;modulus=[0,1];a=[2]	InvalidInput:a	-	O
-ext::min_poly	short	p=2;modulus=[1,1,1];a=[0,1];room=2	BufferTooSmall:out:3	-	O
+ext::min_poly	short	p=2;modulus=[1,1,1];a=[0,1];room=2	BufferTooSmall:out	-	O

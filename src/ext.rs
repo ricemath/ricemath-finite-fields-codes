@@ -599,17 +599,14 @@ impl ExtField {
     /// [`Self::min_poly`] gives an annihilating polynomial; [`Self::pow`] computes powers.
     pub fn order(&self, a: &[u32]) -> Result<u64, Error> {
         let a = self.check("a", a)?;
-        let size = u128::from(self.field.modulus())
-            .checked_pow(u32::try_from(self.m).map_err(|_| Error::Overflow {
-                reason: "p^m - 1 exceeds u64",
-            })?)
-            .and_then(|n| n.checked_sub(1))
-            .ok_or(Error::Overflow {
-                reason: "p^m - 1 exceeds u64",
-            })?;
-        let mut e = u64::try_from(size).map_err(|_| Error::Overflow {
+        let overflow = Error::Overflow {
             reason: "p^m - 1 exceeds u64",
-        })?;
+        };
+        let size = u128::from(self.field.modulus())
+            .checked_pow(u32::try_from(self.m).map_err(|_| overflow)?)
+            .and_then(|n| n.checked_sub(1))
+            .ok_or(overflow)?;
+        let mut e = u64::try_from(size).map_err(|_| overflow)?;
         let modulus = Buf::from_slice(&self.modulus);
         let is_one = |n| -> Result<bool, Error> {
             Ok(pow_mod_buf(self.field, &a, n, &modulus)?.as_slice() == [1])
