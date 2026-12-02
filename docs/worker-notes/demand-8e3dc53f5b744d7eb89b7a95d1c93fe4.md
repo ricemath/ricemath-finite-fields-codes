@@ -3,3 +3,5 @@ Read the repository plan and existing arithmetic before changing the allowed fil
 Start with failing Rust tests, generate exact values with independent validation, then implement.
 Run focused tests and the declared gate; keep the plan and shared seed files unchanged.
 The focused test fails with missing min_poly/order methods; use a fixed Krylov matrix and prime-factor reduction.
+Implemented the methods and independent generator; generation and focused property replay are running.
+Sympy is absent in isolated Python, so the header records that it is unused; both routes use exact integers.

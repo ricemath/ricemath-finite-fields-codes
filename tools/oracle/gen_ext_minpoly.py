@@ -6,7 +6,7 @@ import argparse
 import itertools
 import platform
 import runpy
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 O = runpy.run_path(str(Path(__file__).with_name("formulas.py")))
@@ -109,13 +109,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
+    try:
+        sympy_version = version("sympy")
+    except PackageNotFoundError:
+        sympy_version = "not installed (unused)"
     fields = [(2, [1, 1, 0, 0, 1]), (2, [1, 1, 0, 1, 1, 0, 0, 0, 1]),
               (3, O["first_irreducible"](5, 3)), (7, O["first_irreducible"](3, 7)),
               (2, [1, 0, 1, 1, 0, 0, 0, 1] + [0] * 24 + [1]),
               (2**31 - 1, [1, 0, 1]), (2, [0, 0, 1]),
-              (2**31 - 1, [1, 0, 0, 0, 1]), (2, [0, 1])]
+              (2**31 - 1, O["first_irreducible"](3, 2**31 - 1)), (2, [0, 1])]
     rows = [f"# generator: gen_ext_minpoly.py; python: {platform.python_version()}; "
-            f"sympy: {version('sympy')}; date: {args.date}",
+            f"sympy: {sympy_version}; date: {args.date}",
             "function\tcase\targs\terror\tout\troutes"]
     for index, (p, f) in enumerate(fields):
         m = len(f) - 1

@@ -574,7 +574,9 @@ impl ExtField {
                 }
             }
         }
-        Err(Error::NoValue)
+        Err(Error::NoValue {
+            reason: "no dependence found",
+        })
     }
     /// Multiplicative order among the divisors of `p^m - 1`.
     ///
@@ -598,15 +600,24 @@ impl ExtField {
     pub fn order(&self, a: &[u32]) -> Result<u64, Error> {
         let a = self.check("a", a)?;
         let size = u128::from(self.field.modulus())
-            .checked_pow(u32::try_from(self.m).map_err(|_| Error::Overflow)?)
-            .and_then(|n| n.checked_sub(1)).ok_or(Error::Overflow)?;
-        let mut e = u64::try_from(size).map_err(|_| Error::Overflow)?;
+            .checked_pow(u32::try_from(self.m).map_err(|_| Error::Overflow {
+                reason: "p^m - 1 exceeds u64",
+            })?)
+            .and_then(|n| n.checked_sub(1))
+            .ok_or(Error::Overflow {
+                reason: "p^m - 1 exceeds u64",
+            })?;
+        let mut e = u64::try_from(size).map_err(|_| Error::Overflow {
+            reason: "p^m - 1 exceeds u64",
+        })?;
         let modulus = Buf::from_slice(&self.modulus);
         let is_one = |n| -> Result<bool, Error> {
             Ok(pow_mod_buf(self.field, &a, n, &modulus)?.as_slice() == [1])
         };
         if !is_one(e)? {
-            return Err(Error::NoValue);
+            return Err(Error::NoValue {
+                reason: "a^(p^m - 1) must equal one",
+            });
         }
         let mut primes = [0; crate::field::MAX_PRIME_FACTORS];
         let count = crate::field::distinct_prime_factors(e, &mut primes);
@@ -617,5 +628,4 @@ impl ExtField {
         }
         Ok(e)
     }
-
 }
