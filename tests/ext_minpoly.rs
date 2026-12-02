@@ -101,5 +101,5 @@ fn replay_and_properties() {
             }
         }
     }
-    assert_eq!(counts, [64, 63, 73, 54]);
+    assert_eq!(counts, [64, 63, 72, 55]);
 }

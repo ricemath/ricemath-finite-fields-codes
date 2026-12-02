@@ -6,3 +6,4 @@ The focused test fails with missing min_poly/order methods; use a fixed Krylov m
 Implemented the methods and independent generator; generation and focused property replay are running.
 Sympy is absent in isolated Python, so the header records that it is unused; both routes use exact integers.
 All replay values and properties agreed; corrected the asserted row totals and added generated short-buffer coverage and nontrivial subfield elements.
+Added reducible-ring unit coverage and completed generator lint fixes; focused tests and the full gate are running.
