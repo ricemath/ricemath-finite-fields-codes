@@ -54,3 +54,21 @@ func TestGriesmerLengthSimplexAndSphereVolumeFull(t *testing.T) {
 		require(t, must(SphereVolume(c[0], c[1], c[1])).Cmp(new(big.Int).Exp(new(big.Int).SetUint64(uint64(c[0])), new(big.Int).SetUint64(uint64(c[1])), nil)) == 0, c)
 	}
 }
+
+func TestSphereVolumeInputChecksAndOverflowEdges(t *testing.T) {
+	for _, c := range []struct {
+		fn      func(uint32, uint32, uint32) (*big.Int, error)
+		q, n, d uint32
+		want    string
+	}{
+		{SphereVolume, 1, 1, 0, "InvalidInput:q"},
+		{SphereVolume, 2, 1, 2, "InvalidInput:r"},
+		{SingletonBound, 2, 0, 1, "InvalidInput:n"},
+		{HammingBound, 2, 5, 6, "InvalidInput:d"},
+		{SingletonBound, 2, 128, 1, "Overflow"},
+		{SphereVolume, 2, 128, 128, "Overflow"},
+	} {
+		_, e := c.fn(c.q, c.n, c.d)
+		require(t, errorText(e) == c.want, e)
+	}
+}

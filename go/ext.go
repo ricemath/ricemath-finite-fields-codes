@@ -2,16 +2,14 @@ package finitefieldscodes
 
 import "math/big"
 
-// ExtField represents GF(p)[x]/(modulus), with coefficient elements in GF(p); no errors on valid fields.
-// Reducible monic moduli are allowed; construct with NewExtField.
+// ExtField is GF(p)[x]/(modulus), with coefficient elements in GF(p); reducible moduli are allowed. Construct with NewExtField; no errors.
 type ExtField struct {
 	field   Fp
 	modulus []uint32
 	m       int
 }
 
-// NewExtField constructs the quotient by a monic degree-1..32 polynomial, coefficients lowest first.
-// Units are field coefficients; errors: InvalidInputError for modulus coefficients, then degree or leading coefficient.
+// NewExtField constructs the quotient by a monic degree-1..32 polynomial, coefficients lowest first. Units are field coefficients; errors: InvalidInputError for modulus coefficients, then degree or leading coefficient.
 func NewExtField(field Fp, modulus []uint32) (ExtField, error) {
 	for _, c := range modulus {
 		if c >= field.p {
@@ -55,20 +53,16 @@ func (f ExtField) run(a, b, out []uint32, op string) error {
 	return e
 }
 
-// Add writes a+b modulo p, clearing the tail; units are m coefficients.
-// Errors: InvalidInputError for a then b; BufferTooSmallError for out shorter than m.
+// Add writes a+b modulo p, clearing the tail; units are m coefficients. Errors: InvalidInputError for a then b; BufferTooSmallError for out shorter than m.
 func (f ExtField) Add(a, b, out []uint32) error { return f.run(a, b, out, "add") }
 
-// Sub writes a-b modulo p, clearing the tail; units are m coefficients.
-// Errors: InvalidInputError for a then b; BufferTooSmallError for out shorter than m.
+// Sub writes a-b modulo p, clearing the tail; units are m coefficients. Errors: InvalidInputError for a then b; BufferTooSmallError for out shorter than m.
 func (f ExtField) Sub(a, b, out []uint32) error { return f.run(a, b, out, "sub") }
 
-// Mul writes a*b mod modulus, clearing the tail; units are m coefficients.
-// Errors: InvalidInputError for a then b; BufferTooSmallError for out shorter than m.
+// Mul writes a*b mod modulus, clearing the tail; units are m coefficients. Errors: InvalidInputError for a then b; BufferTooSmallError for out shorter than m.
 func (f ExtField) Mul(a, b, out []uint32) error { return f.run(a, b, out, "mulmod") }
 
-// Inv writes a^(-1) mod modulus by Euclid, clearing the tail; units are m coefficients.
-// Errors: InvalidInputError for a, BufferTooSmallError for out, NoInverseError for a nonunit.
+// Inv writes a^(-1) mod modulus by Euclid, clearing the tail; units are m coefficients. Errors: InvalidInputError for a, BufferTooSmallError for out, NoInverseError for a nonunit.
 func (f ExtField) Inv(a, out []uint32) error {
 	if e := f.check("a", a); e != nil {
 		return e
@@ -93,8 +87,7 @@ func (f ExtField) Inv(a, out []uint32) error {
 	return e
 }
 
-// Pow writes a^e mod modulus (a^0=1), clearing the tail; e is unitless, elements have m coefficients.
-// Errors: InvalidInputError for a; BufferTooSmallError for out shorter than m.
+// Pow writes a^e mod modulus (a^0=1), clearing the tail; e is unitless, elements have m coefficients. Errors: InvalidInputError for a; BufferTooSmallError for out shorter than m.
 func (f ExtField) Pow(a []uint32, e uint64, out []uint32) error {
 	if err := f.check("a", a); err != nil {
 		return err
@@ -106,8 +99,7 @@ func (f ExtField) Pow(a []uint32, e uint64, out []uint32) error {
 	return err
 }
 
-// Frobenius writes a^p mod modulus, clearing the tail; units are m coefficients.
-// Errors: InvalidInputError for a; BufferTooSmallError for out shorter than m.
+// Frobenius writes a^p mod modulus, clearing the tail; units are m coefficients. Errors: InvalidInputError for a; BufferTooSmallError for out shorter than m.
 func (f ExtField) Frobenius(a, out []uint32) error { return f.Pow(a, uint64(f.field.p), out) }
 
 func (f ExtField) matrix(a []uint32) [][]uint32 {
@@ -125,8 +117,7 @@ func (f ExtField) matrix(a []uint32) [][]uint32 {
 	return rows
 }
 
-// Trace returns tr(M_a), the multiplication-map trace, in GF(p), including reducible quotients.
-// Errors: InvalidInputError for a not containing m coefficients below p.
+// Trace returns tr(M_a), the multiplication-map trace, in GF(p), including reducible quotients. Errors: InvalidInputError for a not containing m coefficients below p.
 func (f ExtField) Trace(a []uint32) (uint32, error) {
 	if e := f.check("a", a); e != nil {
 		return 0, e
@@ -138,8 +129,7 @@ func (f ExtField) Trace(a []uint32) (uint32, error) {
 	return sum, nil
 }
 
-// Norm returns det(M_a), the multiplication-map determinant, in GF(p), including reducible quotients.
-// Errors: InvalidInputError for a not containing m coefficients below p.
+// Norm returns det(M_a), the multiplication-map determinant, in GF(p), including reducible quotients. Errors: InvalidInputError for a not containing m coefficients below p.
 func (f ExtField) Norm(a []uint32) (uint32, error) {
 	if e := f.check("a", a); e != nil {
 		return 0, e
@@ -170,8 +160,7 @@ func (f ExtField) Norm(a []uint32) (uint32, error) {
 	return det, nil
 }
 
-// MinPoly writes the least monic polynomial annihilating a, clearing the tail; returns coefficient count.
-// Errors: InvalidInputError for a, BufferTooSmallError for out shorter than m+1, NoValueError if no dependence exists.
+// MinPoly writes the least monic polynomial annihilating a, clearing the tail; returns coefficient count. Errors: InvalidInputError for a, BufferTooSmallError for out shorter than m+1, NoValueError if no dependence exists.
 func (f ExtField) MinPoly(a, out []uint32) (int, error) {
 	if e := f.check("a", a); e != nil {
 		return 0, e
@@ -221,8 +210,7 @@ func (f ExtField) MinPoly(a, out []uint32) (int, error) {
 	return 0, &NoValueError{Reason: "no dependence found"}
 }
 
-// Order returns the least e>=1 with a^e=1, in powers, requiring a^(p^m-1)=1.
-// Errors: InvalidInputError for a, OverflowError if p^m-1 exceeds uint64, NoValueError if the group condition fails.
+// Order returns the least e>=1 with a^e=1, in powers, requiring a^(p^m-1)=1. Errors: InvalidInputError for a, OverflowError if p^m-1 exceeds uint64, NoValueError if the group condition fails.
 func (f ExtField) Order(a []uint32) (uint64, error) {
 	if e := f.check("a", a); e != nil {
 		return 0, e
