@@ -10,37 +10,42 @@ use ricemath_finite_fields_codes::{
 
 #[test]
 fn every_small_pattern() -> Result<(), Box<dyn core::error::Error>> {
-    let field = Fp::new(7)?;
-    let mut code = [0; 3];
-    rs_encode(field, 3, 1, 2, &[4], &mut code)?;
-    for mask in 0_u32..8 {
-        let erasures: Vec<usize> = (0..3).filter(|i| mask & (1 << i) != 0).collect();
-        if erasures.len() > 2 {
+    let field = Fp::new(5)?;
+    let mut code = [0; 4];
+    rs_encode(field, 4, 1, 2, &[4], &mut code)?;
+    for mask in 0_u32..16 {
+        let erasures: Vec<usize> = (0..4).filter(|i| mask & (1 << i) != 0).collect();
+        if erasures.len() > 3 {
             continue;
         }
-        for symbols in 0..343 {
-            let word = [symbols % 7, symbols / 7 % 7, symbols / 49];
+        for symbols in 0..625 {
+            let word = [
+                symbols % 5,
+                symbols / 5 % 5,
+                symbols / 25 % 5,
+                symbols / 125,
+            ];
             let errors = word
                 .iter()
                 .zip(code)
                 .enumerate()
                 .filter(|(i, (x, y))| !erasures.contains(i) && **x != *y)
                 .count();
-            let mut out = [9; 5];
-            if 2 * errors + erasures.len() <= 2 {
-                let changed = rs_decode_erasures(field, 3, 1, 2, &word, &erasures, &mut out)?;
-                assert_eq!(&out[..3], &code);
-                assert_eq!(&out[3..], &[0; 2]);
+            let mut out = [9; 6];
+            if 2 * errors + erasures.len() <= 3 {
+                let changed = rs_decode_erasures(field, 4, 1, 2, &word, &erasures, &mut out)?;
+                assert_eq!(&out[..4], &code);
+                assert_eq!(&out[4..], &[0; 2]);
                 assert_eq!(
                     changed,
                     word.iter().zip(code).filter(|(x, y)| **x != *y).count()
                 );
             }
             if erasures.is_empty() {
-                let mut plain = [9; 5];
+                let mut plain = [9; 6];
                 assert_eq!(
-                    rs_decode_erasures(field, 3, 1, 2, &word, &[], &mut out),
-                    rs_decode(field, 3, 1, 2, &word, &mut plain)
+                    rs_decode_erasures(field, 4, 1, 2, &word, &[], &mut out),
+                    rs_decode(field, 4, 1, 2, &word, &mut plain)
                 );
                 assert_eq!(out, plain);
             }

@@ -131,6 +131,11 @@ def main() -> None:
     for word in itertools.islice(itertools.product(range(7), repeat=3), 0, 343, 100):
         rows.extend(row(Case(7, 3, 1, 2, list(word), erased), None, f"search-{word}-{erased}")
                     for erased in ([], [2]))
+    for f in (61, 62, 63):
+        original = search.rs_encode(257, 64, 1, 81, [3])
+        word = [(x + i + 1) % 257 if i < f + (63 - f) // 2 else x
+                for i, x in enumerate(original)]
+        rows.append(row(Case(257, 64, 1, 81, word, list(range(f))), original, f"max-f{f}"))
     base = Case(7, 6, 2, 3, [0] * 6, [])
     for key, value in (("n", 1), ("k", 6), ("alpha", 0), ("alpha", 2),
                        ("word", [0]), ("word", [7] * 6), ("room", 5),
