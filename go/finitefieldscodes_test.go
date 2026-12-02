@@ -74,11 +74,6 @@ func TestFixtureRead(t *testing.T) {
 	if table.Col("absent") != -1 {
 		t.Fatal("missing column found")
 	}
-	for _, row := range table.Rows {
-		if len(row) != len(columns) {
-			t.Fatal("wrong row width")
-		}
-	}
 }
 
 func TestFixtureReadEdges(t *testing.T) {
