@@ -1,12 +1,10 @@
 //! Exact polynomial counts and independent enumeration properties (route P).
 #[cfg(test)]
 mod common;
-
 use ricemath_finite_fields_codes::Fp;
 use ricemath_finite_fields_codes::irreducible::{
     count_irreducible, count_primitive, is_irreducible, is_primitive,
 };
-
 #[test]
 fn enumerated_counts() {
     for p in [2_u32, 3] {
@@ -31,7 +29,6 @@ fn enumerated_counts() {
         }
     }
 }
-
 #[test]
 fn replay_counts() {
     let mut lines = include_str!("data/poly_counts.tsv")
@@ -69,9 +66,8 @@ fn replay_counts() {
             }
         }
     }
-    assert_eq!(counts, [0, 0, 0]); // Replace with measured generator row counts.
+    assert_eq!(counts, [88, 14, 4]);
 }
-
 #[test]
 fn degree_one() {
     for p in [2_u32, 3, 5, 7, 251, 65521] {

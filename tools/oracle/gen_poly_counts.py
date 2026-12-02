@@ -1,19 +1,15 @@
 """Generate counts: python3 -I tools/oracle/gen_poly_counts.py --date YYYY-MM-DD."""
-
 import argparse
 import importlib.util
 import pathlib
 import platform
-
 import sympy
-
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("brute", pathlib.Path(__file__).with_name("brute.py"))
 assert SPEC is not None
 assert SPEC.loader is not None
 brute = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(brute)
-
 
 def mobius(n: int) -> int:
     """Compute the Moebius function by trial division (route O)."""
@@ -26,7 +22,6 @@ def mobius(n: int) -> int:
                 return 0
     return sign
 
-
 def totient(n: int) -> int:
     """Count units by removing prime factors with trial division (route O)."""
     result, q = n, 2
@@ -37,7 +32,6 @@ def totient(n: int) -> int:
                 n //= q
         q = q + 1 if q == 2 else q + 2
     return result // n * (n - 1) if n > 1 else result
-
 
 def search(p: int, m: int) -> tuple[int, int]:
     """Enumerate monic polynomials using independent brute tests (route S)."""
@@ -52,7 +46,6 @@ def search(p: int, m: int) -> tuple[int, int]:
                 assert order is not None
                 primitive += order == p**m - 1
     return irreducible, primitive
-
 
 def rows(p: int, m: int) -> list[str]:
     """Compare all available routes and render the two function rows."""
@@ -86,7 +79,6 @@ def rows(p: int, m: int) -> list[str]:
         output.append(f"irreducible::{name}\tp{p}_m{m}\tp={p};m={m}\t{error}\t{out}\t{routes}")
     return output
 
-
 def main() -> None:
     """Write only tests/data/poly_counts.tsv, after every comparison passes."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -103,7 +95,6 @@ def main() -> None:
     path = ROOT / "tests" / "data" / "poly_counts.tsv"
     path.parent.mkdir(exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
 
 if __name__ == "__main__":
     main()

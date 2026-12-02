@@ -364,7 +364,6 @@ pub fn count_irreducible(field: Fp, m: usize) -> Result<u128, Error> {
         .checked_div(u128::try_from(m).map_err(|_| overflow())?)
         .ok_or_else(overflow)
 }
-
 /// The number of monic primitive polynomials of degree `m` over `field`.
 ///
 /// # Usage
