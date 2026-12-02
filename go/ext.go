@@ -1,8 +1,6 @@
 package finitefieldscodes
 
-import (
-	"slices"
-)
+import "slices"
 
 // ExtField is GF(p)[x]/(modulus), with coefficient elements in GF(p); reducible moduli are allowed. Construct with NewExtField; no errors.
 type ExtField struct {
@@ -103,10 +101,7 @@ func (f ExtField) scalar(a []uint32, norm bool) (uint32, error) {
 	if e := f.inputs(nil, 0, a); e != nil {
 		return 0, e
 	}
-	rows, result := f.matrix(a, []uint32{0, 1}, f.m), uint32(0)
-	if norm {
-		result = 1
-	}
+	rows, result := f.matrix(a, []uint32{0, 1}, f.m), map[bool]uint32{true: 1}[norm]
 	for k, row := range rows {
 		if norm {
 			result = f.field.Mul(result, f.eliminate(rows, k))
