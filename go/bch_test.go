@@ -135,7 +135,7 @@ func TestQrFactorizationAndDistance(t *testing.T) {
 		require(t, testProduct(testProduct(a, b), 3) == uint64(1)<<n|1, "factorization")
 		for _, g := range []uint64{a, b} {
 			d := n
-			degree := narrow(uint64(bits.Len64(g) - 1))
+			degree := narrow(uint64(max(0, bits.Len64(g)-1)))
 			messages := uint64(256)
 			if n <= 31 {
 				messages = uint64(1) << (n - degree)
@@ -144,7 +144,7 @@ func TestQrFactorizationAndDistance(t *testing.T) {
 				word := must(CyclicEncode(n, g, message))
 				require(t, testRemainder(word, g) == 0 && word>>degree == message && word < uint64(1)<<n, "codeword")
 				if message != 0 {
-					d = min(d, narrow(uint64(bits.OnesCount64(word))))
+					d = min(d, narrow(uint64(max(0, bits.OnesCount64(word)))))
 				}
 			}
 			if n <= 31 {
