@@ -45,10 +45,8 @@ func parseList[T ~uint32 | ~uint64](s string) []T {
 	if !strings.HasPrefix(s, "[") {
 		panic("not a list: " + s)
 	}
-	if err := json.Unmarshal([]byte(s), &values); err != nil {
-		panic(err)
-	}
-	return values
+	err := json.Unmarshal([]byte(s), &values)
+	return must(values, err)
 }
 func (r row) list(name string) []uint32   { return parseList[uint32](r.arg(name)) }
 func (r row) list64(name string) []uint64 { return parseList[uint64](r.arg(name)) }
@@ -87,7 +85,7 @@ func errorText(e error) string {
 }
 func value[T any](v T) string { return fmt.Sprint("value=", v) }
 func list[T any](v []T) string {
-	return "[" + strings.Join(strings.Fields(strings.Trim(fmt.Sprint(v), "[]")), ",") + "]"
+	return strings.ReplaceAll(fmt.Sprint(v), " ", ",")
 }
 func outList[T any](v []T) string { return "out=" + list(v) }
 func factors(f []Factor, count int) string {
@@ -105,13 +103,10 @@ func decoded(d BinaryDecoded) string {
 	return fmt.Sprintf("codeword=%d;message=%d;errors=%d", d.Codeword, d.Message, d.Errors)
 }
 
-type (
-	replayReport struct{ Rows, ErrorRows, WorstError int }
-	replayTester interface{ Errorf(string, ...any) }
-)
+type replayReport struct{ Rows, ErrorRows, WorstError int }
 
 // replay compares exact output text; WorstError is 1 on any mismatch, otherwise 0.
-func replay(t replayTester, function string, fn func(row) (string, error)) replayReport {
+func replay(fail func(string, ...any), function string, fn func(row) (string, error)) replayReport {
 	all := rows(function)
 	failed := make([]string, 0)
 	report := replayReport{ErrorRows: len(all)}
@@ -135,20 +130,14 @@ func replay(t replayTester, function string, fn func(row) (string, error)) repla
 	}
 	if len(failed) > 0 {
 		report.WorstError = 1
-		t.Errorf("failed rows: %s: %d\n%s", function, len(failed), strings.Join(failed, "\n"))
+		fail("failed rows: %s: %d\n%s", function, len(failed), strings.Join(failed, "\n"))
 	}
 	return report
 }
 
 // replayWith adapts an argument shape A and result B to exact fixture replay.
-func replayWith[A, B any](t replayTester, name string, args func(row) A, fn func(A) (B, error), format func(B) string) replayReport {
-	return replay(t, name, func(r row) (string, error) { v, e := fn(args(r)); return format(v), e })
-}
-
-type replayCapture struct{ messages []string }
-
-func (c *replayCapture) Errorf(f string, args ...any) {
-	c.messages = append(c.messages, fmt.Sprintf(f, args...))
+func replayWith[A, B any](fail func(string, ...any), name string, args func(row) A, fn func(A) (B, error), format func(B) string) replayReport {
+	return replay(fail, name, func(r row) (string, error) { v, e := fn(args(r)); return format(v), e })
 }
 
 func TestReplayGuardsAndHelpers(t *testing.T) {
@@ -162,9 +151,10 @@ func TestReplayGuardsAndHelpers(t *testing.T) {
 			return value(float64(r.field().Add(r.u32("a"), r.u32("b"))) * (1 + 1e-6)), nil
 		}},
 	} {
-		c := &replayCapture{}
-		report := replayWith(c, tc.name, func(r row) row { return r }, tc.fn, func(s string) string { return s })
-		require(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows") && report.WorstError == 1, c)
+		var messages []string
+		capture := func(f string, args ...any) { messages = append(messages, fmt.Sprintf(f, args...)) }
+		report := replayWith(capture, tc.name, func(r row) row { return r }, tc.fn, func(s string) string { return s })
+		require(t, len(messages) == 1 && strings.HasPrefix(messages[0], "failed rows") && report.WorstError == 1, messages)
 	}
 	r := rows("poly::add")[0]
 	require(t, len(r.list("a")) > 0 && len(r.list64("b")) > 0 && r.usize("p") > 0 && r[5] != "", r)
