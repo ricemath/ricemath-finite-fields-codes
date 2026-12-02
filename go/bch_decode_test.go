@@ -14,6 +14,7 @@ func TestBchDecodeReplay(t *testing.T) {
 	t.Logf("BCH: %+v", report)
 	require(t, report.Rows == 179 && report.ErrorRows == 35, report)
 }
+
 func TestBchDecodeValidationOrderMatchesSyndromes(t *testing.T) {
 	for _, r := range rows("bch_decode::bch_decode") {
 		if !strings.HasPrefix(r[3], "InvalidInput:") {
