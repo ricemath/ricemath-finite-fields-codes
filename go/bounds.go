@@ -23,8 +23,7 @@ func SphereVolume(q, n, r uint32) (*big.Int, error) {
 	for i := uint32(1); i <= r; i++ {
 		choose.Binomial(int64(n), int64(i))
 		power.Mul(power, new(big.Int).SetUint64(uint64(q-1)))
-		term := new(big.Int).Mul(choose, power)
-		sum.Add(sum, term)
+		sum.Add(sum, new(big.Int).Mul(choose, power))
 		if sum.BitLen() > 128 {
 			return nil, &OverflowError{Reason: "sphere volume"}
 		}
@@ -93,8 +92,7 @@ func GriesmerLength(q, k uint32, d uint64) (uint64, error) {
 		if total > ^uint64(0)-d {
 			return 0, &OverflowError{Reason: "length"}
 		}
-		total += d
-		d = (d-1)/uint64(q) + 1
+		total, d = total+d, (d-1)/uint64(q)+1
 	}
 	return total, nil
 }
