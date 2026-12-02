@@ -12,14 +12,6 @@ func boundInputs(names string, bad ...bool) error {
 	return nil
 }
 
-func boundPower(q, n uint32) (*big.Int, error) {
-	v := new(big.Int).Exp(new(big.Int).SetUint64(uint64(q)), big.NewInt(int64(min(n, 128))), nil)
-	if v.BitLen() > 128 {
-		return nil, &OverflowError{Reason: "bound"}
-	}
-	return v, nil
-}
-
 // SphereVolume returns sum C(n,i)*(q-1)^i for i=0..r, in words, limited to uint128. Errors: InvalidInputError for q<2 or r>n; OverflowError for a term or sum above uint128.
 func SphereVolume(q, n, r uint32) (*big.Int, error) {
 	if e := boundInputs("qr", q < 2, r > n); e != nil {
@@ -45,12 +37,16 @@ func sphereBound(q, n, d uint32, kind byte) (*big.Int, error) {
 	if e := boundInputs("qnd", q < 2, n == 0, d == 0 || d > n); e != nil {
 		return nil, e
 	}
+	exponent := n
 	if kind == 's' {
-		return boundPower(q, n-d+1)
+		exponent = n - d + 1
 	}
-	words, e := boundPower(q, n)
-	if e != nil {
-		return nil, e
+	words := new(big.Int).Exp(new(big.Int).SetUint64(uint64(q)), big.NewInt(int64(min(exponent, 128))), nil)
+	if words.BitLen() > 128 {
+		return nil, &OverflowError{Reason: "bound"}
+	}
+	if kind == 's' {
+		return words, nil
 	}
 	r := (d - 1) / 2
 	if kind == 'g' {
