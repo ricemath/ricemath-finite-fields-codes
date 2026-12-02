@@ -53,7 +53,7 @@ func TestExtFieldExhaustiveSmallFieldsAndLaws(t *testing.T) {
 			continue
 		}
 		fields++
-		m, count := f.Degree(), uint32(q.Uint64())
+		m, count := f.Degree(), narrow(q.Uint64())
 		for n := uint32(0); n < count; n++ {
 			a, inverse, out := extElement(n, p, m), make([]uint32, m), make([]uint32, m)
 			if n != 0 {
