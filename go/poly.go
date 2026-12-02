@@ -16,8 +16,7 @@ func trimPoly(a []uint32) []uint32 { return a[:Degree(a)+1] }
 // polyCheck validates arguments in signature order; uppercase names require a nonzero polynomial.
 func polyCheck(f Fp, names string, args ...[]uint32) error {
 	for i := range args {
-		a := args[i]
-		name := string(names[i] | 32)
+		a, name := args[i], string(names[i]|32)
 		for _, c := range a {
 			if c >= f.p {
 				return &InvalidInputError{Name: name, Reason: "each coefficient must be below p"}
@@ -112,12 +111,10 @@ func polyMul(f Fp, args ...[]uint32) []uint32 {
 }
 
 func polyDiv(f Fp, a, b []uint32) ([]uint32, []uint32) {
-	r := append([]uint32(nil), a...)
-	q := make([]uint32, max(0, len(a)-len(b)+1))
+	r, q := append([]uint32(nil), a...), make([]uint32, max(0, len(a)-len(b)+1))
 	inv := f.Pow(b[len(b)-1], uint64(f.p)-2)
 	for len(r) >= len(b) {
-		shift := len(r) - len(b)
-		t := f.Mul(r[len(r)-1], inv)
+		shift, t := len(r)-len(b), f.Mul(r[len(r)-1], inv)
 		q[shift] = t
 		for j, c := range b {
 			r[shift+j] = f.Sub(r[shift+j], f.Mul(t, c))
@@ -157,7 +154,7 @@ func DivRem(f Fp, a, b, q, r []uint32) (int, int, error) {
 	if e := polyCheck(f, "aB", v...); e != nil {
 		return 0, 0, e
 	}
-	qb, rb := polyDiv(f, trimPoly(v[0]), trimPoly(v[1]))
+	qb, rb := polyDiv(f, v[0], v[1])
 	nq, e := writePoly("q", qb, q)
 	if e != nil {
 		return 0, 0, e

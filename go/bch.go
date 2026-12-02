@@ -16,8 +16,7 @@ func bchMul(a, b, prim, m uint32) uint32 {
 
 // bchGenerator multiplies x+alpha^j for the union of the selected cyclotomic cosets.
 func bchGenerator(n, prim, m, t uint32) uint64 {
-	var coefficients [64]uint32
-	coefficients[0] = 1
+	coefficients := [64]uint32{1}
 	used, degree := uint64(0), 0
 	for e := uint32(1); e <= 2*t; e++ {
 		beta := narrow(binaryRem(uint64(1)<<e, uint64(prim)))
@@ -63,8 +62,7 @@ func checkBch(m, prim, t uint32) (uint32, uint64, error) {
 	return n, g, nil
 }
 
-// BchGenerator returns the product of distinct minimal polynomials of alpha^1..alpha^(2t), as coefficient bits.
-// Errors: InvalidInputError for m, prim, then t; m must be 2..6, prim primitive, and 0<deg(g)<2^m-1.
+// BchGenerator returns the minimal-polynomial product for alpha^1..alpha^(2t), in coefficient bits; errors: InvalidInputError for m/prim/t.
 func BchGenerator(m, prim, t uint32) (uint64, error) { _, g, e := checkBch(m, prim, t); return g, e }
 
 // BchDimension returns k=2^m-1-deg(g), in message bits; errors: InvalidInputError for m, prim, then t.
@@ -73,8 +71,7 @@ func BchDimension(m, prim, t uint32) (uint32, error) {
 	return n - narrow(uint64(max(0, bits.Len64(g)-1))), e
 }
 
-// BchEncode returns (message<<deg(g)) XOR its remainder mod g, in coordinate bits.
-// Errors: InvalidInputError for m, prim, t, then message (must be below 2^k).
+// BchEncode returns (message<<deg(g)) XOR its remainder mod g, in coordinate bits; errors: InvalidInputError for m/prim/t/message (message<2^k).
 func BchEncode(m, prim, t uint32, message uint64) (uint64, error) {
 	n, g, e := checkBch(m, prim, t)
 	if e != nil {
@@ -83,8 +80,7 @@ func BchEncode(m, prim, t uint32, message uint64) (uint64, error) {
 	return CyclicEncode(n, g, message)
 }
 
-// BchSyndromes writes word(alpha^j), j=1..2t, in GF(2^m), clearing the unused tail.
-// Errors: InvalidInputError for m/prim/t/word (word<2^n), then BufferTooSmallError for out.
+// BchSyndromes writes word(alpha^j), j=1..2t, in GF(2^m), clearing the tail; errors: InvalidInputError for m/prim/t/word, BufferTooSmallError for out.
 func BchSyndromes(m, prim, t uint32, word uint64, out []uint32) error {
 	n, _, e := checkBch(m, prim, t)
 	if e != nil {
@@ -115,8 +111,7 @@ func binaryRem(a, b uint64) uint64 {
 	return a
 }
 
-// QrGenerators returns the two degree-(n-1)/2 binary quadratic-residue generator masks, in increasing order.
-// Errors: InvalidInputError for nonprime n outside 7..63 or n mod 8 not 1/7; NoValueError if two generators are absent.
+// QrGenerators returns sorted degree-(n-1)/2 binary QR generator masks; errors: InvalidInputError for nonprime n outside 7..63 or n%8 not 1/7, NoValueError if absent.
 func QrGenerators(n uint32) (uint64, uint64, error) {
 	if n < 7 || n > 63 || (n%8 != 1 && n%8 != 7) || !IsPrime(n) {
 		return 0, 0, &InvalidInputError{Name: "n", Reason: "must be prime in 7..=63 and congruent to 1 or 7 modulo 8"}
@@ -143,8 +138,7 @@ func QrGenerators(n uint32) (uint64, uint64, error) {
 	return min(generators[0], generators[1]), max(generators[0], generators[1]), nil
 }
 
-// CyclicEncode returns (message<<deg(g)) XOR its remainder mod g, in coordinate bits.
-// Errors: InvalidInputError for n outside 2..63, g not a degree-1..n-1 divisor of x^n+1, then message>=2^(n-deg(g)).
+// CyclicEncode returns (message<<deg(g)) XOR its remainder mod g, in coordinate bits; errors: InvalidInputError for n outside 2..63, invalid g, or message>=2^k.
 func CyclicEncode(n uint32, g, message uint64) (uint64, error) {
 	if n < 2 || n > 63 {
 		return 0, &InvalidInputError{Name: "n", Reason: "must be in 2..=63"}
