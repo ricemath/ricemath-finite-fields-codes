@@ -14,7 +14,6 @@ func boundInputs(q, n, d uint32) error {
 	}
 	return nil
 }
-
 func boundPower(q, n uint32) (*big.Int, error) {
 	v, base := big.NewInt(1), new(big.Int).SetUint64(uint64(q))
 	for i := uint32(0); i < n; i++ {
@@ -37,13 +36,7 @@ func SphereVolume(q, n, r uint32) (*big.Int, error) {
 	}
 	choose, power, sum := big.NewInt(1), big.NewInt(1), big.NewInt(1)
 	for i := uint32(1); i <= r; i++ {
-		divisor := new(big.Int).SetUint64(uint64(i))
-		common := new(big.Int).GCD(nil, nil, choose, divisor)
-		choose.Quo(choose, common)
-		divisor.Quo(divisor, common)
-		numerator := new(big.Int).SetUint64(uint64(n - i + 1))
-		numerator.Quo(numerator, divisor)
-		choose.Mul(choose, numerator)
+		choose.Binomial(int64(n), int64(i))
 		power.Mul(power, new(big.Int).SetUint64(uint64(q-1)))
 		term := new(big.Int).Mul(choose, power)
 		sum.Add(sum, term)
@@ -62,7 +55,6 @@ func SingletonBound(q, n, d uint32) (*big.Int, error) {
 	}
 	return boundPower(q, n-d+1)
 }
-
 func sphereBound(q, n, d uint32, lower bool) (*big.Int, error) {
 	if e := boundInputs(q, n, d); e != nil {
 		return nil, e
@@ -105,11 +97,7 @@ func PlotkinBound(n, d uint32) (*big.Int, error) {
 		return nil, &OverflowError{Reason: "bound"}
 	}
 	distance, length := uint64(d), uint64(n)
-	threshold, numerator := 2*distance, distance
-	if d%2 != 0 {
-		threshold++
-		numerator++
-	}
+	threshold, numerator := 2*distance+uint64(d%2), distance+uint64(d%2)
 	switch {
 	case length < threshold:
 		return new(big.Int).SetUint64(2 * (numerator / (threshold - length))), nil
@@ -138,14 +126,7 @@ func GriesmerLength(q, k uint32, d uint64) (uint64, error) {
 			return 0, &OverflowError{Reason: "length"}
 		}
 		total += d
-		d = d/uint64(q) + uint64(boolBit(d%uint64(q) != 0))
+		d = (d-1)/uint64(q) + 1
 	}
 	return total, nil
-}
-
-func boolBit(v bool) uint32 {
-	if v {
-		return 1
-	}
-	return 0
 }

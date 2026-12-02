@@ -13,7 +13,6 @@ func TestBchDecodeReplay(t *testing.T) {
 	t.Logf("BCH: %+v", report)
 	require(t, report.Rows == 179 && report.ErrorRows == 35, report)
 }
-
 func TestBchDecodeValidationOrderMatchesSyndromes(t *testing.T) {
 	for _, c := range []struct {
 		m, p, t uint32
