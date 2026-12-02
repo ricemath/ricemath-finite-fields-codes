@@ -23,14 +23,6 @@ fn checks_before_arithmetic() {
     );
 }
 
-fn list(text: &str) -> Vec<u32> {
-    text.trim_matches(['[', ']'])
-        .split(',')
-        .filter(|s| !s.is_empty())
-        .map(|s| s.parse().unwrap())
-        .collect()
-}
-
 #[test]
 fn replay_and_properties() {
     let mut counts = [0; 4];
@@ -41,15 +33,23 @@ fn replay_and_properties() {
     {
         let cols: Vec<_> = line.split('\t').collect();
         assert_eq!(cols.len(), 6);
-        let arg = |key: &str| {
-            cols[2]
+        let row = common::Row {
+            function: cols[0].into(),
+            case: cols[1].into(),
+            args: cols[2]
                 .split(';')
-                .find_map(|s| s.split_once('=').filter(|(k, _)| *k == key).map(|(_, v)| v))
-                .unwrap()
+                .map(|s| {
+                    let (key, value) = s.split_once('=').unwrap();
+                    (key.into(), value.into())
+                })
+                .collect(),
+            error: cols[3].into(),
+            out: cols[4].into(),
+            routes: cols[5].into(),
         };
-        let p: u32 = arg("p").parse().unwrap();
-        let (modulus, a) = (list(arg("modulus")), list(arg("a")));
-        let fp = Fp::new(p).unwrap();
+        let p = row.u32("p");
+        let (modulus, a) = (row.list("modulus"), row.list("a"));
+        let fp = row.field();
         let f = ExtField::new(fp, &modulus).unwrap();
         let room = cols[2]
             .split(';')

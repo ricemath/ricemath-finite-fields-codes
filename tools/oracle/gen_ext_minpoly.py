@@ -11,28 +11,17 @@ from pathlib import Path
 
 ORACLE = runpy.run_path(str(Path(__file__).with_name("formulas.py")))
 
-
-def mul(a: list[int], b: list[int], p: int, f: list[int]) -> list[int]:
-    """Route S: convolution and descending monic reduction, independent of O."""
-    m = len(f) - 1
-    c = [0] * (2 * m)
-    for i, x in enumerate(a):
-        for j, y in enumerate(b):
-            c[i + j] = (c[i + j] + x * y) % p
-    for i in range(len(c) - 1, m - 1, -1):
-        for j in range(m):
-            c[i - m + j] = (c[i - m + j] - c[i] * f[j]) % p
-    return c[:m]
-
+BRUTE = runpy.run_path(str(Path(__file__).with_name("brute.py")))
+mul = BRUTE["mulmod_poly"]
 
 def power(a: list[int], e: int, p: int, f: list[int]) -> list[int]:
     """Route S: binary powers using independent multiplication."""
     b = [1] + [0] * (len(f) - 2)
     while e:
         if e % 2:
-            b = mul(b, a, p, f)
-        a, e = mul(a, a, p, f), e // 2
-    return b
+            b = mul(b, a, f, p)
+        a, e = mul(a, a, f, p), e // 2
+    return b + [0] * (len(f) - 1 - len(b))
 
 
 def minimum(a: list[int], p: int, f: list[int]) -> list[int]:
@@ -40,7 +29,7 @@ def minimum(a: list[int], p: int, f: list[int]) -> list[int]:
     m, basis = len(a), {}
     v = [1] + [0] * (len(a) - 1)
     for d in range(m + 1):
-        w, g = v[:], [0] * d + [1] + [0] * (m - d)
+        w, g = v.copy(), [0] * d + [1] + [0] * (m - d)
         for k, (b, h) in sorted(basis.items()):
             c = w[k]
             w = [(x - c * y) % p for x, y in zip(w, b, strict=True)]
@@ -54,33 +43,35 @@ def minimum(a: list[int], p: int, f: list[int]) -> list[int]:
     raise AssertionError
 
 
-def conjugates(a: list[int], p: int, f: list[int]) -> list[int]:
-    """Route S: product over distinct Frobenius conjugates (irreducible moduli)."""
-    one = [1] + [0] * (len(a) - 1)
-    poly, seen, b = [one], [], a
-    while b not in seen:
-        seen.append(b)
-        out = [[0] * len(a) for _ in range(len(poly) + 1)]
-        for i, c in enumerate(poly):
-            t = mul(c, b, p, f)
-            out[i] = [(x - y) % p for x, y in zip(out[i], t, strict=True)]
-            out[i + 1] = [(x + y) % p for x, y in zip(out[i + 1], c, strict=True)]
-        poly, b = out, power(b, p, p, f)
-    assert all(not any(c[1:]) for c in poly)
-    return [c[0] for c in poly]
-
-
-def search(a: list[int], p: int, f: list[int]) -> list[int]:
-    """Route S: enumerate monic annihilators by increasing degree."""
-    for d in range(1, len(a) + 1):
-        for lower in itertools.product(range(p), repeat=d):
-            g, value = [*lower, 1], [0] * len(a)
-            for c in reversed(g):
-                value = mul(value, a, p, f)
-                value[0] = (value[0] + c) % p
-            if not any(value):
-                return g
-    raise AssertionError
+def secondary(a: list[int], p: int, f: list[int]) -> list[int]:
+    """Route S: conjugate product for fields; monic search for small quotients."""
+    result = None
+    if ORACLE["rabin_irreducible"](f, p):
+        one = [1] + [0] * (len(a) - 1)
+        poly, seen, b = [one], [], a
+        while b not in seen:
+            seen.append(b)
+            out = [[0] * len(a) for _ in range(len(poly) + 1)]
+            for i, c in enumerate(poly):
+                t = mul(c, b, f, p)
+                out[i] = [(x - y) % p for x, y in itertools.zip_longest(out[i], t, fillvalue=0)]
+                out[i + 1] = [(x + y) % p for x, y in zip(out[i + 1], c, strict=True)]
+            poly, b = out, power(b, p, p, f)
+        assert all(not any(c[1:]) for c in poly)
+        result = [c[0] for c in poly]
+    if p ** len(a) <= 4096:
+        for d in range(1, len(a) + 1):
+            for g in BRUTE["monic_polys"](d, p):
+                value = []
+                for c in reversed(g):
+                    value = mul(value, a, f, p)
+                    value = [(value[0] if value else 0) + c, *value[1:]]
+                    value[0] %= p
+                if not any(value):
+                    assert result is None or result == g
+                    return g
+    assert result is not None
+    return result
 
 
 def orders(a: list[int], p: int, f: list[int]) -> int:
@@ -97,7 +88,7 @@ def orders(a: list[int], p: int, f: list[int]) -> int:
     for q in ORACLE["prime_factors_big"](n):
         while e % q == 0 and ORACLE["ext_pow"](p, f, a, e // q) == one:
             e //= q
-        base, t = divisors[:], n
+        base, t = divisors.copy(), n
         while t % q == 0:
             base = [d * q for d in base]
             divisors.extend(base)
@@ -139,11 +130,7 @@ def main() -> None:
                         out = f"value={orders(a, p, f)}"
                     else:
                         g = minimum(a, p, f)
-                        check = conjugates if ORACLE["rabin_irreducible"](f, p) else search
-                        s = check(a, p, f)
-                        assert g == s
-                        if p**m <= 4096:
-                            assert g == search(a, p, f)
+                        assert g == secondary(a, p, f)
                         out = "out=" + str(g).replace(" ", "")
                 except ORACLE["OracleError"] as exc:
                     error = str(exc)
