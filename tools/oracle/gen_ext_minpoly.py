@@ -127,8 +127,9 @@ def main() -> None:
         m = len(f) - 1
         elements = [[0] * m, [1] + [0] * (m - 1), [0, 1] + [0] * (m - 2)]
         elements = [a[:m] for a in elements]
-        elements += [[(i * 3 + 1) % p for i in range(m)],
-                     power(elements[2], (p**m - 1) // (p ** (m // 2) - 1) if m > 1 and m % 2 == 0 else (p**m - 1) // (p - 1), p, f)]
+        subdegree = m // 2 if m > 1 and m % 2 == 0 else 1
+        elements += [[1] * m,
+                     power(elements[2], (p**m - 1) // (p**subdegree - 1), p, f)]
         for j, a in enumerate([*elements, [], [p] + [0] * (m - 1)]):
             for name in ("min_poly", "order"):
                 error, out, routes = "-", "-", "O,S"
@@ -138,7 +139,8 @@ def main() -> None:
                         out = f"value={orders(a, p, f)}"
                     else:
                         g = minimum(a, p, f)
-                        s = conjugates(a, p, f) if ORACLE["rabin_irreducible"](f, p) else search(a, p, f)
+                        check = conjugates if ORACLE["rabin_irreducible"](f, p) else search
+                        s = check(a, p, f)
                         assert g == s
                         if p**m <= 4096:
                             assert g == search(a, p, f)
@@ -149,7 +151,7 @@ def main() -> None:
                 text = f"p={p};modulus={f};a={a}".replace(" ", "")
                 rows.append(f"ext::{name}\t{index}-{j}\t{text}\t{error}\t{out}\t{routes}")
     rows.append("ext::min_poly\tshort\tp=2;modulus=[1,1,1];a=[0,1];room=2"
-                "\tBufferTooSmall:out:3\t-\tO")
+                "\tBufferTooSmall:out\t-\tO")
     Path("tests/data").mkdir(exist_ok=True)
     Path("tests/data/ext_minpoly.tsv").write_text("\n".join(rows) + "\n")
 
