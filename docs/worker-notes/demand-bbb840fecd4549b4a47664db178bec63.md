@@ -8,3 +8,4 @@ Reduced repeated test assertions and checked deterministic 64-bit arithmetic and
 All 11 fixture replays and properties passed with race detection. Lint identified bounded conversion and formatting issues; made narrowing explicit and moved the lint cache to writable temporary storage.
 Mutation evidence for launcher commit message: temporarily inverted IsPrime; TestReplayField failed with “failed rows”, then restored the source. Permanent guard tests also reject perturbed results and missing functions.
 Go lint now reports zero issues. The gate is running with temporary writable lint caches; the remaining review covers scope, line budget, and replay coverage.
+Confirmed the deliberate IsPrime inversion fails fixture replay and restored it. The implementation currently exceeds the 400-line packet cap; this remains an unresolved delivery constraint while the full gate runs.
