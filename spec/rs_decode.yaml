@@ -3,14 +3,15 @@ name: rs_decode
 module: rs_decode
 status: implemented
 row: REED-SOLOMON-DECODE
-functions: [rs_decode]
-no_rows: []
+functions: [rs_decode, rs_decode_erasures]
+no_rows: [rs_decode_erasures]
 signatures: |
   pub fn rs_decode(field: Fp, n: usize, k: usize, alpha: u32, word: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn rs_decode_erasures(field: Fp, n: usize, k: usize, alpha: u32, word: &[u32], erasures: &[usize], out: &mut [u32]) -> Result<usize, Error>
 summary: "the bounded-distance decoder of the Reed-Solomon codes over GF(p): Berlekamp-Massey, Chien search and Forney's formula"
 fixture: values.tsv rs_decode
-formula: "Lambda from the syndromes by Berlekamp-Massey; the error positions where Lambda(alpha^-i) = 0; e_i = -Omega(X_i^-1) / Lambda'(X_i^-1) with Omega = S Lambda mod x^(n-k)"
-range_note: "as rs_syndromes; no codeword within floor((n - k)/2): DecodingFailure"
+formula: "Lambda from the syndromes by Berlekamp-Massey; the error positions where Lambda(alpha^-i) = 0; e_i = -Omega(X_i^-1) / Lambda'(X_i^-1) with Omega = S Lambda mod x^(n-k); erasures: Gamma = product(1-alpha^i*x), modified syndromes Gamma*S after f coefficients, Berlekamp-Massey seeded with Gamma, full-locator Chien and Forney, syndrome check"
+range_note: "as rs_syndromes; no codeword within floor((n - k)/2): DecodingFailure; rs_decode_erasures: distinct positions < n, f <= n-k, correct iff 2e+f <= n-k; counts changed symbols including erasures"
 citations:
   - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
     locator: "missing"
@@ -34,4 +35,14 @@ validation:
   - route: P
     what: "every pattern of up to t errors on a small code is corrected, a codeword decodes to itself"
     test: tests/rs_decode.rs
+  - route: O
+    what: "gen_rs_erasures.py: modified syndromes, Berlekamp-Massey, Chien and Forney"
+    test: tests/rs_erasures.rs
+  - route: S
+    what: "original codeword within radius; exhaustive codeword search on small codes"
+    test: tests/rs_erasures.rs
+  - route: P
+    what: "every small-code error and erasure pattern, empty erasures equal rs_decode"
+    test: tests/rs_erasures.rs
 types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]
+  # rs_decode_erasures rows live in tests/data/rs_erasures.tsv.
