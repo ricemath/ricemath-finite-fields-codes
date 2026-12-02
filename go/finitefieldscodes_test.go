@@ -43,7 +43,7 @@ func TestErrors(t *testing.T) {
 				t.Fatalf("text: %q", tc.err.Error())
 			}
 			for _, other := range cases {
-				if errors.Is(wrapped, other.sentinel) != (other.sentinel == tc.sentinel) {
+				if errors.Is(wrapped, other.sentinel) != errors.Is(other.sentinel, tc.sentinel) {
 					t.Fatalf("sentinel %v", other.sentinel)
 				}
 			}

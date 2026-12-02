@@ -45,9 +45,20 @@ func (e *NoValueError) Error() string       { return "no value: " + e.Reason }
 func (e *OverflowError) Error() string      { return "overflow: " + e.Reason }
 func (*DecodingFailureError) Error() string { return "no codeword within the correction radius" }
 
-func (*InvalidInputError) Is(target error) bool    { return target == ErrInvalidInput }
-func (*BufferTooSmallError) Is(target error) bool  { return target == ErrBufferTooSmall }
-func (*NoInverseError) Is(target error) bool       { return target == ErrNoInverse }
-func (*NoValueError) Is(target error) bool         { return target == ErrNoValue }
-func (*OverflowError) Is(target error) bool        { return target == ErrOverflow }
+// Is reports whether target is the corresponding sentinel.
+func (*InvalidInputError) Is(target error) bool { return target == ErrInvalidInput }
+
+// Is reports whether target is the corresponding sentinel.
+func (*BufferTooSmallError) Is(target error) bool { return target == ErrBufferTooSmall }
+
+// Is reports whether target is the corresponding sentinel.
+func (*NoInverseError) Is(target error) bool { return target == ErrNoInverse }
+
+// Is reports whether target is the corresponding sentinel.
+func (*NoValueError) Is(target error) bool { return target == ErrNoValue }
+
+// Is reports whether target is the corresponding sentinel.
+func (*OverflowError) Is(target error) bool { return target == ErrOverflow }
+
+// Is reports whether target is the corresponding sentinel.
 func (*DecodingFailureError) Is(target error) bool { return target == ErrDecodingFailure }
