@@ -10,3 +10,4 @@ Added reducible-ring unit coverage and completed generator lint fixes; focused t
 Focused suite passes all 127 generated rows and route P properties in 0.3 seconds; corrected spec checker formatting and started the gate again.
 Gate passed provenance checks, specification checks, rustdoc checks and all lints; full workspace compilation/tests are in progress.
 All workspace tests and 79 documentation examples pass; the committed validation report matches. The gate is now checking no_std mode and final documentation/target builds.
+Completed: tools/gate.sh ended GATE GREEN, including no_std host tests, warning-free docs and the microcontroller build. Both new methods, generated rows, replay/properties and spec are complete.
