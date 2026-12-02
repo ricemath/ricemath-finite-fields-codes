@@ -109,6 +109,11 @@ func TestAddInputChecksAndBuffers(t *testing.T) {
 	require(t, errors.Is(err, ErrInvalidInput), err)
 	n := must(Sub(f, []uint32{1, 2}, []uint32{1, 2}, out))
 	require(t, n == 0 && slices.Equal(out, []uint32{0, 0}), out)
+	_, _, err = DivRem(f, []uint32{1, 2, 3}, []uint32{1, 1}, out, nil)
+	require(t, errors.As(err, &small) && small.Name == "r" && small.Needed == 1, err)
+	require(t, slices.Equal(out, []uint32{4, 3}), out)
+	n = must(PowMod(f, []uint32{1, 2}, 0, []uint32{2}, out))
+	require(t, n == 0 && slices.Equal(out, []uint32{0, 0}), out)
 }
 
 func TestDivisionGcdDerivative(t *testing.T) {
