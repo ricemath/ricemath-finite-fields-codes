@@ -351,7 +351,10 @@ pub fn rm1_decode_ml(m: u32, word: u64) -> Result<BinaryDecoded, Error> {
 pub fn rm1_decode_soft(m: u32, soft: &[i32]) -> Result<BinaryDecoded, Error> {
     check_rm(1, m)?;
     if soft.len() != 1usize << m || soft.iter().any(|&x| !(-(1 << 20)..=1 << 20).contains(&x)) {
-        return Err(invalid("soft", "must have length 2^m and magnitude at most 2^20"));
+        return Err(invalid(
+            "soft",
+            "must have length 2^m and magnitude at most 2^20",
+        ));
     }
     let mut scores = [0i64; 64];
     let mut word = 0;
@@ -366,7 +369,9 @@ pub fn rm1_decode_soft(m: u32, soft: &[i32]) -> Result<BinaryDecoded, Error> {
 
 /// Transform and select the affine function with maximum correlation, then least word.
 fn decode_transform(m: u32, word: u64, scores: &mut [i64; 64]) -> Result<BinaryDecoded, Error> {
-    let overflow = Error::Overflow { reason: "Hadamard score" };
+    let overflow = Error::Overflow {
+        reason: "Hadamard score",
+    };
     let n = 1usize << m;
     for pass in 0..m {
         let half = 1usize << pass;
@@ -380,19 +385,35 @@ fn decode_transform(m: u32, word: u64, scores: &mut [i64; 64]) -> Result<BinaryD
         }
     }
     let mut basis = [0u64; 6];
-    for (i, row) in basis.iter_mut().take(usize::try_from(m).map_err(|_| overflow)?).enumerate() {
+    for (i, row) in basis
+        .iter_mut()
+        .take(usize::try_from(m).map_err(|_| overflow)?)
+        .enumerate()
+    {
         *row = row_of(1u32 << i, m);
     }
     let mask = if m == 6 { u64::MAX } else { (1u64 << n) - 1 };
-    let mut best = BinaryDecoded { codeword: u64::MAX, message: 0, errors: 0 };
+    let mut best = BinaryDecoded {
+        codeword: u64::MAX,
+        message: 0,
+        errors: 0,
+    };
     let mut best_score = i64::MIN;
     for (u, &score) in scores.iter().take(n).enumerate() {
-        let linear = basis.iter().enumerate().fold(0, |c, (i, &row)| {
-            if u & (1usize << i) == 0 { c } else { c ^ row }
-        });
+        let linear =
+            basis.iter().enumerate().fold(
+                0,
+                |c, (i, &row)| {
+                    if u & (1usize << i) == 0 { c } else { c ^ row }
+                },
+            );
         for constant in 0..=1 {
             let candidate = if constant == 0 { linear } else { linear ^ mask };
-            let value = if constant == 0 { score } else { score.checked_neg().ok_or(overflow)? };
+            let value = if constant == 0 {
+                score
+            } else {
+                score.checked_neg().ok_or(overflow)?
+            };
             if value > best_score || (value == best_score && candidate < best.codeword) {
                 best_score = value;
                 best.codeword = candidate;
