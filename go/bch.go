@@ -6,41 +6,26 @@ func bchMul(a, b, prim, _ uint32) uint32 {
 	return narrow(binaryRem(carrylessMul(uint64(a), uint64(b)), uint64(prim)))
 }
 
-func carrylessMul(a, b uint64) uint64 {
-	var result uint64
-	for b != 0 {
-		result ^= a * (b & 1)
-		a <<= 1
-		b >>= 1
-	}
-	return result
-}
-
+// bchGenerator multiplies x+alpha^j for the union of the selected cyclotomic cosets.
 func bchGenerator(n, prim, m, t uint32) uint64 {
-	used, g := uint64(0), uint64(1)
+	var coefficients [64]uint32
+	coefficients[0] = 1
+	used, degree := uint64(0), 0
 	for e := uint32(1); e <= 2*t; e++ {
-		if used&(uint64(1)<<e) != 0 {
-			continue
-		}
 		beta := narrow(binaryRem(uint64(1)<<e, uint64(prim)))
-		var coefficients [7]uint32
-		coefficients[0] = 1
-		degree := 0
 		for j := e; used&(uint64(1)<<j) == 0; j = (2 * j) % n {
 			used |= uint64(1) << j
 			previous := uint32(0)
 			for i, old := range coefficients[:degree+2] {
-				coefficients[i] = bchMul(old, beta, prim, m) ^ previous
-				previous = old
+				coefficients[i], previous = bchMul(old, beta, prim, m)^previous, old
 			}
 			degree++
 			beta = bchMul(beta, beta, prim, m)
 		}
-		var minimal uint64
-		for i, c := range coefficients {
-			minimal |= uint64(c) << uint(i)
-		}
-		g = carrylessMul(g, minimal)
+	}
+	var g uint64
+	for i, c := range coefficients {
+		g |= uint64(c) << uint(i)
 	}
 	return g
 }
@@ -134,21 +119,20 @@ func QrGenerators(n uint32) (uint64, uint64, error) {
 		squares |= uint64(1) << (r * r % n)
 	}
 	nonsquares := ((uint64(1) << n) - 2) ^ squares
-	first, second, count := uint64(0), uint64(0), 0
+	generators := make([]uint64, 0, 2)
 	for _, e := range []uint64{squares, squares ^ 1, nonsquares, nonsquares ^ 1} {
 		a, b := modulus, e
 		for b != 0 {
 			a, b = b, binaryRem(a, b)
 		}
 		if narrow(uint64(max(0, bits.Len64(a)-1))) == (n-1)/2 {
-			first, second = second, a
-			count++
+			generators = append(generators, a)
 		}
 	}
-	if count != 2 {
+	if len(generators) != 2 {
 		return 0, 0, &NoValueError{Reason: "expected two QR generators"}
 	}
-	return min(first, second), max(first, second), nil
+	return min(generators[0], generators[1]), max(generators[0], generators[1]), nil
 }
 
 // CyclicEncode returns (message<<deg(g)) XOR its remainder mod g, in coordinate bits.
