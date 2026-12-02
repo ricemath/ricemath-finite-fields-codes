@@ -9,7 +9,7 @@ import runpy
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
-O = runpy.run_path(str(Path(__file__).with_name("formulas.py")))
+ORACLE = runpy.run_path(str(Path(__file__).with_name("formulas.py")))
 
 
 def mul(a: list[int], b: list[int], p: int, f: list[int]) -> list[int]:
@@ -50,7 +50,7 @@ def minimum(a: list[int], p: int, f: list[int]) -> list[int]:
         k = next(i for i, c in enumerate(w) if c)
         inv = pow(w[k], -1, p)
         basis[k] = ([c * inv % p for c in w], [c * inv % p for c in g])
-        v = O["ext_mul"](p, f, v, a)
+        v = ORACLE["ext_mul"](p, f, v, a)
     raise AssertionError
 
 
@@ -87,13 +87,15 @@ def orders(a: list[int], p: int, f: list[int]) -> int:
     """Compare factor stripping (O) with all divisors in increasing order (S)."""
     n, one = p ** len(a) - 1, [1] + [0] * (len(a) - 1)
     if n > 2**64 - 1:
-        raise O["OracleError"]("Overflow")
-    assert O["ext_pow"](p, f, a, n) == power(a, n, p, f)
+        message = "Overflow"
+        raise ORACLE["OracleError"](message)
+    assert ORACLE["ext_pow"](p, f, a, n) == power(a, n, p, f)
     if power(a, n, p, f) != one:
-        raise O["OracleError"]("NoValue")
+        message = "NoValue"
+        raise ORACLE["OracleError"](message)
     e, divisors = n, [1]
-    for q in O["prime_factors_big"](n):
-        while e % q == 0 and O["ext_pow"](p, f, a, e // q) == one:
+    for q in ORACLE["prime_factors_big"](n):
+        while e % q == 0 and ORACLE["ext_pow"](p, f, a, e // q) == one:
             e //= q
         base, t = divisors[:], n
         while t % q == 0:
@@ -114,38 +116,40 @@ def main() -> None:
     except PackageNotFoundError:
         sympy_version = "not installed (unused)"
     fields = [(2, [1, 1, 0, 0, 1]), (2, [1, 1, 0, 1, 1, 0, 0, 0, 1]),
-              (3, O["first_irreducible"](5, 3)), (7, O["first_irreducible"](3, 7)),
+              (3, ORACLE["first_irreducible"](5, 3)), (7, ORACLE["first_irreducible"](3, 7)),
               (2, [1, 0, 1, 1, 0, 0, 0, 1] + [0] * 24 + [1]),
               (2**31 - 1, [1, 0, 1]), (2, [0, 0, 1]),
-              (2**31 - 1, O["first_irreducible"](3, 2**31 - 1)), (2, [0, 1])]
-    rows = [f"# generator: gen_ext_minpoly.py; python: {platform.python_version()}; "
-            f"sympy: {sympy_version}; date: {args.date}",
+              (2**31 - 1, ORACLE["first_irreducible"](3, 2**31 - 1)), (2, [0, 1])]
+    rows = [(f"# generator: gen_ext_minpoly.py; python: {platform.python_version()}; "
+            f"sympy: {sympy_version}; date: {args.date}"),
             "function\tcase\targs\terror\tout\troutes"]
     for index, (p, f) in enumerate(fields):
         m = len(f) - 1
         elements = [[0] * m, [1] + [0] * (m - 1), [0, 1] + [0] * (m - 2)]
         elements = [a[:m] for a in elements]
         elements += [[(i * 3 + 1) % p for i in range(m)],
-                     power(elements[2], (p**m - 1) // (p - 1), p, f)]
+                     power(elements[2], (p**m - 1) // (p ** (m // 2) - 1) if m > 1 and m % 2 == 0 else (p**m - 1) // (p - 1), p, f)]
         for j, a in enumerate([*elements, [], [p] + [0] * (m - 1)]):
             for name in ("min_poly", "order"):
                 error, out, routes = "-", "-", "O,S"
                 try:
-                    O["ext_elem"]("a", a, p, m)
+                    ORACLE["ext_elem"]("a", a, p, m)
                     if name == "order":
                         out = f"value={orders(a, p, f)}"
                     else:
                         g = minimum(a, p, f)
-                        s = conjugates(a, p, f) if O["rabin_irreducible"](f, p) else search(a, p, f)
+                        s = conjugates(a, p, f) if ORACLE["rabin_irreducible"](f, p) else search(a, p, f)
                         assert g == s
                         if p**m <= 4096:
                             assert g == search(a, p, f)
                         out = "out=" + str(g).replace(" ", "")
-                except O["OracleError"] as exc:
+                except ORACLE["OracleError"] as exc:
                     error = str(exc)
                     routes = "O" if error != "NoValue" else routes
                 text = f"p={p};modulus={f};a={a}".replace(" ", "")
                 rows.append(f"ext::{name}\t{index}-{j}\t{text}\t{error}\t{out}\t{routes}")
+    rows.append("ext::min_poly\tshort\tp=2;modulus=[1,1,1];a=[0,1];room=2"
+                "\tBufferTooSmall:out:3\t-\tO")
     Path("tests/data").mkdir(exist_ok=True)
     Path("tests/data/ext_minpoly.tsv").write_text("\n".join(rows) + "\n")
 
