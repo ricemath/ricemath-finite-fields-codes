@@ -11,6 +11,7 @@ func require(t *testing.T, ok bool, detail any) {
 		t.Fatal(detail)
 	}
 }
+
 func TestFactorAndBinaryDecoded(t *testing.T) {
 	f := Factor{}
 	require(t, len(f.Poly()) == 0, "empty factor")
