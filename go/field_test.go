@@ -52,10 +52,7 @@ func TestIsPrimeSmallAndPseudoprimes(t *testing.T) {
 	for n := uint32(0); n < 2000; n++ {
 		want := n >= 2
 		for d := uint32(2); d*d <= n; d++ {
-			if n%d == 0 {
-				want = false
-				break
-			}
+			want = want && n%d != 0
 		}
 		require(t, IsPrime(n) == want, n)
 	}

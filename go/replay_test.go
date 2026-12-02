@@ -135,7 +135,6 @@ func replay(fail func(string, ...any), function string, fn func(row) (string, er
 	return report
 }
 
-// replayWith adapts an argument shape A and result B to exact fixture replay.
 func replayWith[A, B any](fail func(string, ...any), name string, args func(row) A, fn func(A) (B, error), format func(B) string) replayReport {
 	return replay(fail, name, func(r row) (string, error) { v, e := fn(args(r)); return format(v), e })
 }
