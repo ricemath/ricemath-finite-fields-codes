@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import brute as search
 import formulas as oracle
 
+
 @dataclass
 class Case:
     """One decoder input, including output capacity."""
