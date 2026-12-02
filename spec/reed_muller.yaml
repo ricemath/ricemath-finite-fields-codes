@@ -4,7 +4,8 @@ module: reed_muller
 status: implemented
 row: REED-MULLER-CODES
 functions: [rm_dimension, rm_generator, rm_encode, rm_decode, rm1_decode_ml, rm1_decode_soft]
-no_rows: [rm1_decode_ml, rm1_decode_soft] # Exact rows in tests/data/rm1_ml.tsv
+# ML rows: tests/data/rm1_ml.tsv, replayed by tests/rm1_ml.rs.
+no_rows: [rm1_decode_ml, rm1_decode_soft]
 signatures: |
   pub fn rm_dimension(r: u32, m: u32) -> Result<u32, Error>
   pub fn rm_generator(r: u32, m: u32, rows: &mut [u64]) -> Result<usize, Error>
