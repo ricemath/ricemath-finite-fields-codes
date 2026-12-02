@@ -12,13 +12,6 @@ def rem(a: int, b: int) -> int:
     return a
 
 
-def gcd(a: int, b: int) -> int:
-    """Monic binary gcd."""
-    while b:
-        a, b = b, rem(a, b)
-    return a
-
-
 def qr(n: int) -> list[int]:
     """Route O: four idempotent gcds."""
     if not 7 <= n <= 63 or n % 8 not in (1, 7) or any(n % d == 0 for d in range(2, n)):
@@ -26,10 +19,15 @@ def qr(n: int) -> list[int]:
         raise ValueError(name)
     q = sum(1 << r for r in {i * i % n for i in range(1, n)})
     s = ((1 << n) - 2) ^ q
-    values = sorted(gcd(e, (1 << n) | 1) for e in (q, q ^ 1, s, s ^ 1)
-                    if gcd(e, (1 << n) | 1).bit_length() - 1 == (n - 1) // 2)
+    values = []
+    for e in (q, q ^ 1, s, s ^ 1):
+        a, b = (1 << n) | 1, e
+        while b:
+            a, b = b, rem(a, b)
+        if a.bit_length() - 1 == (n - 1) // 2:
+            values.append(a)
     assert len(values) == 2
-    return values
+    return sorted(values)
 
 
 def mul(a: int, b: int, f: int) -> int:

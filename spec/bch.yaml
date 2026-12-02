@@ -15,7 +15,7 @@ signatures: |
   pub fn cyclic_encode(n: u32, g: u64, message: u64) -> Result<u64, Error>
 summary: "binary primitive narrow-sense BCH codes of length 2^m - 1, m = 2..=6: generator polynomial, dimension, systematic encoder, syndromes"
 fixture: values.tsv bch
-formula: "QR: gcd(e, x^n + 1) for the four residue/nonresidue idempotents, select the two of degree (n-1)/2 and sort; cyclic: s = message << deg(g), c = s XOR (s mod g); g = lcm of the minimal polynomials of alpha^1..alpha^(2t) (the product over the distinct cyclotomic cosets); c = m x^(n-k) + (m x^(n-k) mod g); S_j = w(alpha^j)"
+formula: "QR: gcd(e, x^n + 1) for the four residue/nonresidue idempotents, select exactly two of degree (n-1)/2 and sort (else NoValue); cyclic: s = message << deg(g), c = s XOR (s mod g); g = lcm of the minimal polynomials of alpha^1..alpha^(2t) (the product over the distinct cyclotomic cosets); c = m x^(n-k) + (m x^(n-k) mod g); S_j = w(alpha^j)"
 range_note: "QR n prime in 7..=63, n = 1 or 7 mod 8 (InvalidInput n); cyclic n in 2..=63, 1 <= deg g < n and g divides x^n + 1 (InvalidInput g), message < 2^(n-deg g) (InvalidInput message); m in 2..=6 (else InvalidInput m); prim of degree m and primitive (InvalidInput prim); t >= 1 and deg g < n (InvalidInput t); message below 2^k; word below 2^n"
 citations:
   - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
