@@ -109,7 +109,7 @@ func distinctPrimeFactors(n uint64, out *[maxPrimeFactors]uint64) int {
 		out[0] = n
 		return 1
 	}
-	for q := uint64(2); q <= n/q; q = nextTrial(q) {
+	for q := uint64(2); q <= n/q; q += 1 + q%2 {
 		if n%q != 0 {
 			continue
 		}
@@ -127,13 +127,6 @@ func distinctPrimeFactors(n uint64, out *[maxPrimeFactors]uint64) int {
 		count++
 	}
 	return count
-}
-
-func nextTrial(q uint64) uint64 {
-	if q < 5 {
-		return 2*q - 1
-	}
-	return q + 7 - q%6
 }
 
 func narrow(a uint64) uint32 {
