@@ -84,7 +84,6 @@ func powModU64(a, e, n uint64) uint64 {
 	return base.Exp(base, exponent, modulus).Uint64()
 }
 
-// ProbablyPrime is deterministic for inputs below 2^64.
 func isPrimeU64(n uint64) bool { return new(big.Int).SetUint64(n).ProbablyPrime(0) }
 
 func distinctPrimeFactors(n uint64, out *[maxPrimeFactors]uint64) int {
