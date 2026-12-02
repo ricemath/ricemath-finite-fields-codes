@@ -1,15 +1,17 @@
 package finitefieldscodes
 
-import "math/big"
+import (
+	"math/big"
+	"slices"
+)
 
 func boundInputs(names string, bad ...bool) error {
 	reasons := map[byte]string{'q': "must be at least 2", 'n': "must be at least 1", 'k': "must be at least 1", 'D': "must be at least 1", 'd': "must be in 1..=n", 'r': "must be at most n"}
-	for i, invalid := range bad {
-		if invalid {
-			return &InvalidInputError{Name: string(names[i] | 32), Reason: reasons[names[i]]}
-		}
+	i := slices.Index(bad, true)
+	if i < 0 {
+		return nil
 	}
-	return nil
+	return &InvalidInputError{Name: string(names[i] | 32), Reason: reasons[names[i]]}
 }
 
 // SphereVolume returns sum C(n,i)*(q-1)^i for i=0..r, in words, limited to uint128. Errors: InvalidInputError for q<2 or r>n; OverflowError for a term or sum above uint128.
@@ -31,26 +33,15 @@ func SphereVolume(q, n, r uint32) (*big.Int, error) {
 }
 
 // SingletonBound returns q^(n-d+1), an upper bound in words limited to uint128. Errors: InvalidInputError for q, n, then d; OverflowError when the bound exceeds uint128.
-func SingletonBound(q, n, d uint32) (*big.Int, error) { return sphereBound(q, n, d, 's') }
+func SingletonBound(q, n, d uint32) (*big.Int, error) { return sphereBound(q, n, d, n-d+1, 0, false) }
 
-func sphereBound(q, n, d uint32, kind byte) (*big.Int, error) {
+func sphereBound(q, n, d, exponent, r uint32, ceil bool) (*big.Int, error) {
 	if e := boundInputs("qnd", q < 2, n == 0, d == 0 || d > n); e != nil {
 		return nil, e
-	}
-	exponent := n
-	if kind == 's' {
-		exponent = n - d + 1
 	}
 	words := new(big.Int).Exp(new(big.Int).SetUint64(uint64(q)), big.NewInt(int64(min(exponent, 128))), nil)
 	if words.BitLen() > 128 {
 		return nil, &OverflowError{Reason: "bound"}
-	}
-	if kind == 's' {
-		return words, nil
-	}
-	r := (d - 1) / 2
-	if kind == 'g' {
-		r = d - 1
 	}
 	volume, e := SphereVolume(q, n, r)
 	if e != nil {
@@ -58,17 +49,19 @@ func sphereBound(q, n, d uint32, kind byte) (*big.Int, error) {
 	}
 	remainder := new(big.Int)
 	words.QuoRem(words, volume, remainder)
-	if kind == 'g' && remainder.Sign() != 0 {
+	if ceil && remainder.Sign() != 0 {
 		words.Add(words, big.NewInt(1))
 	}
 	return words, nil
 }
 
 // HammingBound returns floor(q^n/V(q,n,(d-1)/2)), in words limited to uint128. Errors: InvalidInputError for q, n, then d; OverflowError for q^n or the sphere volume.
-func HammingBound(q, n, d uint32) (*big.Int, error) { return sphereBound(q, n, d, 'h') }
+func HammingBound(q, n, d uint32) (*big.Int, error) { return sphereBound(q, n, d, n, (d-1)/2, false) }
 
 // GilbertVarshamovBound returns ceil(q^n/V(q,n,d-1)), in words limited to uint128. Errors: InvalidInputError for q, n, then d; OverflowError for q^n or the sphere volume.
-func GilbertVarshamovBound(q, n, d uint32) (*big.Int, error) { return sphereBound(q, n, d, 'g') }
+func GilbertVarshamovBound(q, n, d uint32) (*big.Int, error) {
+	return sphereBound(q, n, d, n, d-1, true)
+}
 
 // PlotkinBound returns 2*floor(d/(2d-n)) for even d, or its odd-distance variant, in words. At equality it returns 4d (even) or 4d+4 (odd); errors: InvalidInputError for n/d, OverflowError, NoValueError.
 func PlotkinBound(n, d uint32) (*big.Int, error) {

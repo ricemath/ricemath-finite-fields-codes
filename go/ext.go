@@ -1,7 +1,6 @@
 package finitefieldscodes
 
 import (
-	"math/big"
 	"slices"
 )
 
@@ -86,10 +85,7 @@ func (f ExtField) Pow(a []uint32, e uint64, out []uint32) error {
 func (f ExtField) Frobenius(a, out []uint32) error { return f.Pow(a, uint64(f.field.p), out) }
 
 func (f ExtField) matrix(a, step []uint32, width int) [][]uint32 {
-	rows := make([][]uint32, f.m)
-	for i := range rows {
-		rows[i] = make([]uint32, width)
-	}
+	rows := slices.Collect(slices.Chunk(make([]uint32, f.m*width), width))
 	column := trimPoly(a)
 	for j := 0; j < width; j++ {
 		for i, c := range column {
@@ -149,23 +145,22 @@ func (f ExtField) eliminate(rows [][]uint32, k int) uint32 {
 // Norm returns det(M_a), the multiplication-map determinant, in GF(p), including reducible quotients. Errors: InvalidInputError for a not containing m coefficients below p.
 func (f ExtField) Norm(a []uint32) (uint32, error) { return f.scalar(a, true) }
 
-// MinPoly writes the least monic polynomial annihilating a, clearing the tail; returns coefficient count. Errors: InvalidInputError for a, BufferTooSmallError for out shorter than m+1, NoValueError if no dependence exists.
+// MinPoly writes the least monic polynomial annihilating a, clearing the tail; returns coefficient count. Errors: InvalidInputError for a, BufferTooSmallError for out shorter than m+1, a dependence exists by dimension.
 func (f ExtField) MinPoly(a, out []uint32) (int, error) {
 	if e := f.inputs(out, f.m+1, a); e != nil {
 		return 0, e
 	}
 	rows := f.matrix([]uint32{1}, trimPoly(a), f.m+1)
-	for k := 0; k <= f.m; k++ {
-		if f.eliminate(rows, k) == 0 {
-			clear(out)
-			for i := 0; i < k; i++ {
-				out[i] = f.field.Neg(rows[i][k])
-			}
-			out[k] = 1
-			return k + 1, nil
-		}
+	k := 0
+	for f.eliminate(rows, k) != 0 {
+		k++
 	}
-	return 0, &NoValueError{Reason: "no dependence found"}
+	clear(out)
+	for i := 0; i < k; i++ {
+		out[i] = f.field.Neg(rows[i][k])
+	}
+	out[k] = 1
+	return k + 1, nil
 }
 
 // Order returns the least e>=1 with a^e=1, in powers, requiring a^(p^m-1)=1. Errors: InvalidInputError for a, OverflowError if p^m-1 exceeds uint64, NoValueError if the group condition fails.
@@ -173,12 +168,11 @@ func (f ExtField) Order(a []uint32) (uint64, error) {
 	if e := f.inputs(nil, 0, a); e != nil {
 		return 0, e
 	}
-	size := new(big.Int).Exp(new(big.Int).SetUint64(uint64(f.field.p)), big.NewInt(int64(f.m)), nil)
-	size.Sub(size, big.NewInt(1))
-	if !size.IsUint64() {
+	size, err := SingletonBound(f.field.p, uint32(f.m), 1)
+	if err != nil || !size.IsUint64() {
 		return 0, &OverflowError{Reason: "p^m - 1 exceeds u64"}
 	}
-	e := size.Uint64()
+	e := size.Uint64() - 1
 	isOne := func(n uint64) bool { v := polyPow(f.field, trimPoly(a), n, f.modulus); return len(v) == 1 && v[0] == 1 }
 	if !isOne(e) {
 		return 0, &NoValueError{Reason: "a^(p^m - 1) must equal one"}
