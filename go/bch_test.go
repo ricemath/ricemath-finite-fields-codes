@@ -9,15 +9,10 @@ import (
 )
 
 func textValue[T any](v T, e error) (string, error) { return value(v), e }
-
 func TestBchGeneratorBchDimensionBchEncodeBchSyndromesReplay(t *testing.T) {
 	for name, fn := range map[string]func(row) (string, error){
-		"bch_generator": func(r row) (string, error) {
-			return textValue(BchGenerator(r.u32("m"), r.u32("prim"), r.u32("t")))
-		},
-		"bch_dimension": func(r row) (string, error) {
-			return textValue(BchDimension(r.u32("m"), r.u32("prim"), r.u32("t")))
-		},
+		"bch_generator": func(r row) (string, error) { return textValue(BchGenerator(r.u32("m"), r.u32("prim"), r.u32("t"))) },
+		"bch_dimension": func(r row) (string, error) { return textValue(BchDimension(r.u32("m"), r.u32("prim"), r.u32("t"))) },
 		"bch_encode": func(r row) (string, error) {
 			return textValue(BchEncode(r.u32("m"), r.u32("prim"), r.u32("t"), r.u64("message")))
 		},
