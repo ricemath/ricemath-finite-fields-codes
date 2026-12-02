@@ -101,4 +101,3 @@ if __name__ == "__main__":
     path = ROOT / "tests" / "data" / "poly_counts.tsv"
     path.parent.mkdir(exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
