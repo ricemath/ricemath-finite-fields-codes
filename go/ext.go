@@ -39,6 +39,7 @@ func (f ExtField) check(name string, a []uint32) error {
 	}
 	return nil
 }
+
 func (f ExtField) run(a, b, out []uint32, op string) error {
 	if e := f.check("a", a); e != nil {
 		return e
