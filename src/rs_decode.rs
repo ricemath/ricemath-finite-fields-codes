@@ -186,3 +186,105 @@ pub fn rs_decode(
     }
     Ok(roots)
 }
+
+/// Corrects errors and known erasures when `2e + f <= n - k`, where `e` counts
+/// changed positions outside the `f` erasures. Returns all changed positions.
+/// Writes the codeword to the first `n` entries of `out` and zeros the rest.
+///
+/// # Usage
+///
+/// Supply distinct erased positions, including positions whose received symbol
+/// may already be correct. Symbols, including erased symbols, must be below `p`.
+/// An empty erasure slice gives the same result as [`rs_decode`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_finite_fields_codes::{Fp, rs_decode::rs_decode_erasures};
+/// let mut out = [9; 6];
+/// let changed = rs_decode_erasures(Fp::new(7)?, 6, 2, 3,
+///     &[1, 2, 3, 4, 0, 0], &[0, 1, 2, 3], &mut out)?;
+/// assert_eq!((changed, out), (4, [0; 6]));
+/// # Ok::<(), ricemath_finite_fields_codes::Error>(())
+/// ```
+///
+/// # Errors
+///
+/// Checks code parameters, `word` and `out` as [`rs_decode`], then returns
+/// [`Error::InvalidInput`] for `erasures` if duplicated, outside `0..n`, or
+/// longer than `n - k`. Returns [`Error::DecodingFailure`] if no codeword
+/// satisfies the bound. Polynomial arithmetic can return [`Error::Overflow`].
+///
+/// # See also
+///
+/// [`rs_decode`], [`crate::reed_solomon::rs_encode`],
+/// [`crate::reed_solomon::rs_syndromes`].
+pub fn rs_decode_erasures(
+    field: Fp,
+    n: usize,
+    k: usize,
+    alpha: u32,
+    word: &[u32],
+    erasures: &[usize],
+    out: &mut [u32],
+) -> Result<usize, Error> {
+    check_code(field, n, k, alpha)?;
+    if word.len() != n {
+        return Err(invalid("word", "wrong number of symbols"));
+    }
+    if word.iter().any(|&c| c >= field.modulus()) {
+        return Err(invalid("word", "symbol not below p"));
+    }
+    check_room("out", out, n)?;
+    let count = n - k;
+    if erasures.len() > count || erasures.iter().enumerate().any(|(i, &v)| {
+        v >= n || erasures.iter().take(i).any(|&earlier| earlier == v)
+    }) {
+        return Err(invalid("erasures", "must be distinct positions, count <= n-k"));
+    }
+    if erasures.is_empty() {
+        return rs_decode(field, n, k, alpha, word, out);
+    }
+    let mut gamma = Buf::constant(1);
+    for &position in erasures {
+        let exponent = u64::try_from(position).map_err(|_| Error::Overflow { reason: "position" })?;
+        let mut factor = Buf::constant(1);
+        factor.set(1, field.neg(field.pow(alpha, exponent)));
+        gamma = mul_buf(field, &gamma, &factor)?;
+    }
+    let mut values = [0; MAX_DEGREE];
+    rs_syndromes(field, n, k, alpha, word, &mut values)?;
+    let syndromes = Buf::from_slice(&values);
+    // The first discrepancy is coefficient f of Gamma*S: the modified syndromes.
+    let (lambda, length) = seeded_locator(field, &syndromes, count, gamma, erasures.len())?;
+    if 2 * length > count + erasures.len() || lambda.degree() != Some(length) {
+        return Err(Error::DecodingFailure);
+    }
+    let mut omega = mul_buf(field, &syndromes, &lambda)?;
+    for i in (count..omega.len()).rev() { omega.set(i, 0); }
+    let derivative = derivative_buf(field, &lambda);
+    let mut corrected = Buf::from_slice(word);
+    let inverse = field.inv(alpha)?;
+    let (mut root, mut roots, mut changed, mut errors) = (1, 0, 0, 0);
+    for i in 0..n {
+        if eval_buf(field, &lambda, root) == 0 {
+            roots += 1;
+            let denominator = eval_buf(field, &derivative, root);
+            if denominator == 0 { return Err(Error::DecodingFailure); }
+            let magnitude = field.div(field.neg(eval_buf(field, &omega, root)), denominator)?;
+            corrected.set(i, field.sub(corrected.coeff(i), magnitude));
+            if magnitude != 0 {
+                changed += 1;
+                if !erasures.contains(&i) { errors += 1; }
+            }
+        }
+        root = field.mul(root, inverse);
+    }
+    if roots != length || 2 * errors + erasures.len() > count {
+        return Err(Error::DecodingFailure);
+    }
+    corrected.write_to("out", out)?;
+    rs_syndromes(field, n, k, alpha, out.get(..n).unwrap_or(&[]), &mut values)?;
+    if values.iter().any(|&s| s != 0) { return Err(Error::DecodingFailure); }
+    Ok(changed)
+}
