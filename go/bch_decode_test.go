@@ -18,7 +18,7 @@ func TestBchDecodeReplay(t *testing.T) {
 func assertBchCorrected(t *testing.T, m, prim, radius uint32, message, codeword, mask uint64) {
 	t.Helper()
 	d := must(BchDecode(m, prim, radius, codeword^mask))
-	require(t, d.Codeword == codeword && d.Message == message && d.Errors == uint32(bits.OnesCount64(mask)), d)
+	require(t, d.Codeword == codeword && d.Message == message && int(d.Errors) == bits.OnesCount64(mask), d)
 }
 
 func TestBchDecodeExhaustiveSmallCodeCorrection(t *testing.T) {
@@ -43,7 +43,7 @@ func nextBchSeed(seed *uint64) uint64 {
 
 func bchPattern(seed *uint64, n, weight uint32) uint64 {
 	var mask uint64
-	for uint32(bits.OnesCount64(mask)) < weight {
+	for bits.OnesCount64(mask) < int(weight) {
 		mask |= 1 << (nextBchSeed(seed) % uint64(n))
 	}
 	return mask
@@ -76,7 +76,7 @@ func TestBchDecodeBeyondRadiusIsBoundedOrFailure(t *testing.T) {
 				require(t, errors.Is(err, ErrDecodingFailure), err)
 				continue
 			}
-			require(t, d.Errors <= radius && uint32(bits.OnesCount64(word^d.Codeword)) == d.Errors, d)
+			require(t, d.Errors <= radius && bits.OnesCount64(word^d.Codeword) == int(d.Errors), d)
 			require(t, must(BchEncode(m, prim, radius, d.Message)) == d.Codeword, d)
 			syndromes := make([]uint32, 64)
 			require(t, BchSyndromes(m, prim, radius, d.Codeword, syndromes) == nil && Degree(syndromes) == -1, syndromes)

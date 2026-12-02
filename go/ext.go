@@ -14,7 +14,7 @@ func NewExtField(field Fp, modulus []uint32) (ExtField, error) {
 		return ExtField{}, &InvalidInputError{Name: "modulus", Reason: "each coefficient must be below p"}
 	}
 	m := Degree(modulus)
-	if m < 1 || m > 32 || modulus[m] != 1 {
+	if m < 1 || m > 32 || m >= len(modulus) || modulus[m] != 1 {
 		return ExtField{}, &InvalidInputError{Name: "modulus", Reason: "must be monic of degree 1..=32"}
 	}
 	return ExtField{field: field, modulus: append([]uint32(nil), modulus[:m+1]...)}, nil
