@@ -3,18 +3,20 @@ name: irreducible
 module: irreducible
 status: implemented
 row: IRREDUCIBLE-AND-PRIMITIVE-TESTS
-functions: [is_irreducible, order_of_x, is_primitive, first_irreducible, first_primitive]
-no_rows: []
+functions: [is_irreducible, order_of_x, is_primitive, first_irreducible, first_primitive, count_irreducible, count_primitive]
+no_rows: [count_irreducible, count_primitive]
 signatures: |
   pub fn is_irreducible(field: Fp, f: &[u32]) -> Result<bool, Error>
   pub fn order_of_x(field: Fp, f: &[u32]) -> Result<u64, Error>
   pub fn is_primitive(field: Fp, f: &[u32]) -> Result<bool, Error>
   pub fn first_irreducible(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Error>
   pub fn first_primitive(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Error>
+  pub fn count_irreducible(field: Fp, m: usize) -> Result<u128, Error>
+  pub fn count_primitive(field: Fp, m: usize) -> Result<u64, Error>
 summary: "irreducible and primitive polynomials over GF(p): Rabin's test, the order of x, the primitive test, and the first such polynomial of a degree"
 fixture: values.tsv irreducible
-formula: "Rabin: x^(p^n) = x mod f and gcd(x^(p^(n/q)) - x, f) = 1 for each prime q | n; order of x: p^m - 1 with each prime factor removed while x^(e/q) = 1; search order: height, then the integer of the lower coefficients"
-range_note: "f of degree 1..=MAX_DEGREE, coefficients below p (else InvalidInput f); m in 1..=MAX_DEGREE (InvalidInput m); p^m - 1 above u64: Overflow"
+formula: "Rabin: x^(p^n) = x mod f and gcd(x^(p^(n/q)) - x, f) = 1 for each prime q | n; order of x: p^m - 1 with each prime factor removed while x^(e/q) = 1; search order: height, then the integer of the lower coefficients; count_irreducible = sum_{d|m} mu(d) p^(m/d) / m, positive and negative sums separate; count_primitive = phi(p^m - 1) / m"
+range_note: "f of degree 1..=MAX_DEGREE, coefficients below p (else InvalidInput f); m in 1..=MAX_DEGREE (InvalidInput m); counts: m in 1..=MAX_DEGREE checked first; count_irreducible requires p^m and intermediate sums in u128; count_primitive requires p^m - 1 in u64 (Overflow)"
 citations:
   - source: "Lidl, R. and Niederreiter, H., Finite Fields (book; not read in the seed session)"
     locator: "missing"
@@ -30,15 +32,19 @@ citations:
     read: none
 validation:
   - route: O
-    what: "exact Python integers (formulas.py)"
+    what: "exact Python integers (formulas.py); gen_poly_counts.py Moebius and phi; rows in tests/data/poly_counts.tsv"
     test: tests/irreducible.rs
+    counts_test: tests/poly_counts.rs
   - route: S
-    what: "trial division by every monic polynomial of degree up to n/2, stepping x^e for the order (small cases)"
+    what: "trial division by every monic polynomial of degree up to n/2, stepping x^e for the order (small cases); counts by upward divisor recurrence and enumeration"
     test: tests/irreducible.rs
+    counts_test: tests/poly_counts.rs
   - route: X
-    what: "sympy gf_irreducible_p, factorint with gf_pow_mod"
+    what: "sympy gf_irreducible_p, factorint with gf_pow_mod; count_primitive via sympy totient"
     test: tests/irreducible.rs
+    counts_test: tests/poly_counts.rs
   - route: P
-    what: "a product of two polynomials is reducible, the number of monic irreducibles of small degrees (Gauss's formula), the order divides p^m - 1"
+    what: "a product of two polynomials is reducible, the number of monic irreducibles of small degrees (Gauss's formula), the order divides p^m - 1; counts by exhaustive GF(2), GF(3) degrees 1..8 and degree-one identities"
     test: tests/irreducible.rs
+    counts_test: tests/poly_counts.rs
 types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]
