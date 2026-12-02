@@ -32,12 +32,15 @@ def decode(c: Case) -> list[int]:
     """Route O: modified syndromes, locator, Chien search, Forney and check."""
     oracle.rs_check(c.p, c.n, c.k, c.alpha)
     if len(c.word) != c.n or any(x >= c.p for x in c.word):
-        raise oracle.bad("word")
+        msg = "word"
+        raise oracle.bad(msg)
     if c.room < c.n:
-        raise oracle.OracleError("BufferTooSmall:out")
+        msg = "BufferTooSmall:out"
+        raise oracle.OracleError(msg)
     f, count = len(c.erased), c.n - c.k
     if f > count or len(set(c.erased)) != f or any(i >= c.n for i in c.erased):
-        raise oracle.bad("erasures")
+        msg = "erasures"
+        raise oracle.bad(msg)
     syndrome = oracle.rs_syndromes(c.p, c.n, c.k, c.alpha, c.word)
     gamma = [1]
     for i in c.erased:
@@ -46,7 +49,8 @@ def decode(c: Case) -> list[int]:
     unknown, length = oracle.berlekamp_massey(modified, c.p)
     lam = oracle.pmul(gamma, unknown, c.p)
     if 2 * length + f > count or len(lam) != length + f + 1:
-        raise oracle.OracleError("DecodingFailure")
+        msg = "DecodingFailure"
+        raise oracle.OracleError(msg)
     omega = oracle.pmul(syndrome, lam, c.p)[:count]
     derivative = oracle.pderiv(lam, c.p)
     result, roots = list(c.word), 0
@@ -56,14 +60,16 @@ def decode(c: Case) -> list[int]:
             roots += 1
             denominator = oracle.peval(derivative, root, c.p)
             if denominator == 0:
-                raise oracle.OracleError("DecodingFailure")
+                msg = "DecodingFailure"
+                raise oracle.OracleError(msg)
             result[i] = (result[i] + oracle.peval(omega, root, c.p)
                          * pow(denominator, c.p - 2, c.p)) % c.p
     errors = sum(a != b and i not in c.erased
                  for i, (a, b) in enumerate(zip(result, c.word, strict=True)))
     if (roots != length + f or 2 * errors + f > count
             or any(oracle.rs_syndromes(c.p, c.n, c.k, c.alpha, result))):
-        raise oracle.OracleError("DecodingFailure")
+        msg = "DecodingFailure"
+        raise oracle.OracleError(msg)
     return result
 
 
@@ -84,7 +90,7 @@ def row(c: Case, expected: list[int] | None, label: str) -> str:
         result, error = decode(c), "-"
     except oracle.OracleError as exc:
         result, error = None, str(exc)
-    valid = error == "-" or error == "DecodingFailure"
+    valid = error in {"-", "DecodingFailure"}
     if valid and c.p**c.k <= 200:
         expected = brute(c)
     if valid:
@@ -95,7 +101,7 @@ def row(c: Case, expected: list[int] | None, label: str) -> str:
             f"erasures={c.erased};room={c.room}").replace(" ", "")
     changed = sum(a != b for a, b in zip(result or [], c.word, strict=False))
     out = f"out={result};errors={changed}".replace(" ", "") if result is not None else "-"
-    return "\t".join(("rs_decode::rs_decode_erasures", label, args, error, out, routes))
+    return f"rs_decode::rs_decode_erasures\t{label}\t{args}\t{error}\t{out}\t{routes}"
 
 
 def main() -> None:
@@ -104,6 +110,10 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     rows = []
+    try:
+        sympy_version = importlib.metadata.version("sympy")
+    except importlib.metadata.PackageNotFoundError:
+        sympy_version = "not installed (unused)"
     for p, n, k in ((7, 6, 2), (11, 10, 4), (13, 12, 6), (17, 16, 10), (257, 64, 56)):
         alpha = next(a for a in range(1, p) if search.order(a, p) == n)
         original = search.rs_encode(p, n, k, alpha, list(range(1, k + 1)))
@@ -119,8 +129,8 @@ def main() -> None:
                         word[i] = (word[i] + i + 1) % p
                 rows.append(row(Case(p, n, k, alpha, word, erased), original, f"p{p}-f{f}-{right}"))
     for word in itertools.islice(itertools.product(range(7), repeat=3), 0, 343, 31):
-        for erased in ([], [2]):
-            rows.append(row(Case(7, 3, 1, 2, list(word), erased), None, f"search-{word}-{erased}"))
+        rows.extend(row(Case(7, 3, 1, 2, list(word), erased), None, f"search-{word}-{erased}")
+                    for erased in ([], [2]))
     base = Case(7, 6, 2, 3, [0] * 6, [])
     for key, value in (("n", 1), ("k", 6), ("alpha", 0), ("alpha", 2),
                        ("word", [0]), ("word", [7] * 6), ("room", 5),
@@ -128,7 +138,7 @@ def main() -> None:
         invalid = Case(**(vars(base) | {key: value}))
         rows.append(row(invalid, None, f"invalid-{key}-{value}"))
     header = (f"# generator: tools/oracle/gen_rs_erasures.py\n# python: {platform.python_version()}"
-              f"; sympy: {importlib.metadata.version(sympy)}; date: {date}\n")
+              f"; sympy: {sympy_version}; date: {date}\n")
     path = Path(__file__).resolve().parents[2] / "tests/data/rs_erasures.tsv"
     path.parent.mkdir(exist_ok=True)
     path.write_text(header + "function\tcase\targs\terror\tout\troutes\n"
