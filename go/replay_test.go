@@ -1,0 +1,158 @@
+package finitefieldscodes
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"reflect"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/ricemath/ricemath-finite-fields-codes-rust/go/internal/fixture"
+)
+
+type row []string
+
+func must[T any](v T, e error) T {
+	if e != nil {
+		panic(e)
+	}
+	return v
+}
+
+func (r row) arg(name string) string {
+	_, tail, ok := strings.Cut(";"+r[2], ";"+name+"=")
+	if !ok {
+		panic("missing argument " + name)
+	}
+	v, _, _ := strings.Cut(tail, ";")
+	return v
+}
+func (r row) u32(name string) uint32 { return narrow(must(strconv.ParseUint(r.arg(name), 10, 32))) }
+func (r row) u64(name string) uint64 { return must(strconv.ParseUint(r.arg(name), 10, 64)) }
+func (r row) usize(name string) int {
+	n := must(strconv.Atoi(r.arg(name)))
+	if n < 0 {
+		panic("negative size")
+	}
+	return n
+}
+
+func parseList[T ~uint32 | ~uint64](s string) []T {
+	var values []T
+	if !strings.HasPrefix(s, "[") {
+		panic("not a list: " + s)
+	}
+	err := json.Unmarshal([]byte(s), &values)
+	return must(values, err)
+}
+func (r row) list(name string) []uint32   { return parseList[uint32](r.arg(name)) }
+func (r row) list64(name string) []uint64 { return parseList[uint64](r.arg(name)) }
+func (r row) field() Fp                   { return must(NewFp(r.u32("p"))) }
+func allRows() []row {
+	table := must(fixture.Read("../tests/fixtures/values.tsv"))
+	if !reflect.DeepEqual(table.Columns, []string{"function", "case", "args", "error", "out", "routes"}) {
+		panic("values.tsv: column line")
+	}
+	out := make([]row, len(table.Rows))
+	for i, f := range table.Rows {
+		out[i] = row(f)
+	}
+	return out
+}
+
+func rows(function string) []row {
+	return slices.DeleteFunc(allRows(), func(r row) bool { return r[0] != function })
+}
+
+func errorText(e error) string {
+	var invalid *InvalidInputError
+	var room *BufferTooSmallError
+	if errors.As(e, &invalid) {
+		return "InvalidInput:" + invalid.Name
+	}
+	if errors.As(e, &room) {
+		return "BufferTooSmall:" + room.Name
+	}
+	for kind, text := range map[error]string{ErrNoInverse: "NoInverse", ErrNoValue: "NoValue", ErrOverflow: "Overflow", ErrDecodingFailure: "DecodingFailure"} {
+		if errors.Is(e, kind) {
+			return text
+		}
+	}
+	return fmt.Sprint(e)
+}
+func value[T any](v T) string { return fmt.Sprint("value=", v) }
+func list[T any](v []T) string {
+	return strings.ReplaceAll(fmt.Sprint(v), " ", ",")
+}
+func outList[T any](v []T) string { return "out=" + list(v) }
+func factors(f []Factor, count int) string {
+	parts := make([]string, count)
+	for i, x := range f[:count] {
+		parts[i] = fmt.Sprintf("%s^%d", list(x.Poly()), x.Multiplicity)
+	}
+	if count == 0 {
+		return "factors=-"
+	}
+	return "factors=" + strings.Join(parts, "|")
+}
+
+func decoded(d BinaryDecoded) string {
+	return fmt.Sprintf("codeword=%d;message=%d;errors=%d", d.Codeword, d.Message, d.Errors)
+}
+
+type replayReport struct{ Rows, ErrorRows, WorstError int }
+
+// replay compares exact output text; WorstError is 1 on any mismatch, otherwise 0.
+func replay(fail func(string, ...any), function string, fn func(row) (string, error)) replayReport {
+	all := rows(function)
+	failed := make([]string, 0)
+	report := replayReport{ErrorRows: len(all)}
+	if len(all) == 0 {
+		failed = append(failed, function+": no fixture rows")
+	}
+	for _, r := range all {
+		text, err := fn(r)
+		et := "-"
+		if err != nil {
+			et = errorText(err)
+			text = "-"
+		}
+		if r[3] == "-" {
+			report.Rows++
+			report.ErrorRows--
+		}
+		if text != r[4] || et != r[3] {
+			failed = append(failed, fmt.Sprintf("%s [%s] args %v: want (%s, %s), got (%s, %s)", function, r[1], r[2], r[3], r[4], et, text))
+		}
+	}
+	if len(failed) > 0 {
+		report.WorstError = 1
+		fail("failed rows: %s: %d\n%s", function, len(failed), strings.Join(failed, "\n"))
+	}
+	return report
+}
+
+func replayWith[A, B any](fail func(string, ...any), name string, args func(row) A, fn func(A) (B, error), format func(B) string) replayReport {
+	return replay(fail, name, func(r row) (string, error) { v, e := fn(args(r)); return format(v), e })
+}
+
+func TestReplayGuardsAndHelpers(t *testing.T) {
+	for name, fn := range map[string]func(row) (string, error){
+		"field::is_prime": func(r row) (string, error) { return value(!IsPrime(r.u32("n"))), nil },
+		"absent":          func(row) (string, error) { return "", nil },
+		"field::add": func(r row) (string, error) {
+			return value(float64(r.field().Add(r.u32("a"), r.u32("b"))) * (1 + 1e-6)), nil
+		},
+	} {
+		var messages []string
+		capture := func(f string, args ...any) { messages = append(messages, fmt.Sprintf(f, args...)) }
+		report := replayWith(capture, name, func(r row) row { return r }, fn, func(s string) string { return s })
+		require(t, len(messages) == 1 && strings.HasPrefix(messages[0], "failed rows") && report.WorstError == 1, messages)
+	}
+	r := rows("poly::add")[0]
+	require(t, len(r.list("a")) > 0 && len(r.list64("b")) > 0 && r.usize("p") > 0 && r[5] != "", r)
+	require(t, outList([]uint32{1, 2}) == "out=[1,2]" && factors(nil, 0) == "factors=-" && factors([]Factor{{Multiplicity: 2, Len: 1, Coeffs: [MaxLen]uint32{1}}}, 1) == "factors=[1]^2", "formats")
+}
