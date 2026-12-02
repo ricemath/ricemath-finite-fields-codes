@@ -3,8 +3,9 @@ name: ext
 module: ext
 status: implemented
 row: EXT-FIELD-GF-P-M-ARITHMETIC
-functions: [new, degree, add, sub, mul, inv, pow, frobenius, trace, norm]
-no_rows: [degree]
+functions: [new, degree, add, sub, mul, inv, pow, frobenius, trace, norm, min_poly, order]
+# min_poly and order rows: tests/data/ext_minpoly.tsv
+no_rows: [degree, min_poly, order]
 signatures: |
   pub fn new(field: Fp, modulus: &[u32]) -> Result<Self, Error>
   pub const fn degree(&self) -> usize
@@ -16,10 +17,12 @@ signatures: |
   pub fn frobenius(&self, a: &[u32], out: &mut [u32]) -> Result<(), Error>
   pub fn trace(&self, a: &[u32]) -> Result<u32, Error>
   pub fn norm(&self, a: &[u32]) -> Result<u32, Error>
-summary: "the extension field GF(p^m) = GF(p)[x]/(f) for a monic modulus f of degree 1 to 32: arithmetic, inverse, power, Frobenius, trace and norm"
+  pub fn min_poly(&self, a: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn order(&self, a: &[u32]) -> Result<u64, Error>
+summary: "the extension field GF(p^m) = GF(p)[x]/(f) for a monic modulus f of degree 1 to 32: arithmetic, inverse, power, Frobenius, trace, norm, minimal polynomial and multiplicative order"
 fixture: values.tsv ext
-formula: "a b mod f; inverse by the extended Euclidean algorithm; trace and norm: the trace and the determinant of the matrix of y -> a y"
-range_note: "modulus monic, degree 1..=32, coefficients below p (else InvalidInput modulus); elements exactly m coefficients below p (InvalidInput a or b); a zero divisor: NoInverse"
+formula: "a b mod f; inverse by the extended Euclidean algorithm; trace and norm: the trace and the determinant of the matrix of y -> a y; min_poly: first dependence of 1,a,...,a^m by Gaussian elimination; order: strip prime factors from N=p^m-1 when a^N=1"
+range_note: "modulus monic, degree 1..=32, coefficients below p (else InvalidInput modulus); elements exactly m coefficients below p (InvalidInput a or b); a zero divisor: NoInverse; min_poly: out at least m+1, returns degree+1, remainder zero; order: N above u64 gives Overflow, a^N != 1 gives NoValue (also zero), including reducible moduli"
 citations:
   - source: "Lidl, R. and Niederreiter, H., Finite Fields (book; not read in the seed session)"
     locator: "missing"
@@ -32,15 +35,15 @@ citations:
     read: none
 validation:
   - route: O
-    what: "exact Python integers (formulas.py)"
-    test: tests/ext.rs
+    what: "exact Python integers (formulas.py); gen_ext_minpoly.py: dependence and factor stripping"
+    test: tests/ext_minpoly.rs
   - route: S
-    what: "Newton's power sums for the trace, the Sylvester resultant for the norm (m <= 8)"
-    test: tests/ext.rs
+    what: "Newton's power sums, Sylvester resultant (m <= 8); independent conjugate product, monic search (p^m <= 4096), all order divisors"
+    test: tests/ext_minpoly.rs
   - route: X
     what: "sympy gf_mul, gf_rem, gf_gcdex, gf_pow_mod; for an irreducible modulus the trace sum a^(p^i) and the norm a^((p^m-1)/(p-1))"
     test: tests/ext.rs
   - route: P
-    what: "field laws for an irreducible modulus, a a^-1 = 1, a^(p^m) = a, trace additive, norm multiplicative"
-    test: tests/ext.rs
+    what: "field laws, inverse, Frobenius, trace/norm laws; g(a)=0, irreducible g and degree divides m for fields; a^order=1, order divides p^m-1"
+    test: tests/ext_minpoly.rs
 types: [exact integers: u32 elements, u64 words and counts, u128 bounds, i128 Krawtchouk values]
