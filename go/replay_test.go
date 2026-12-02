@@ -23,6 +23,7 @@ func (r row) arg(name string) string {
 	}
 	return s
 }
+
 func parseInteger(s string, bits int) uint64 {
 	n, e := strconv.ParseUint(s, 10, bits)
 	if e != nil {
@@ -59,6 +60,7 @@ func (r row) field() Fp {
 	}
 	return f
 }
+
 func allRows() []row {
 	table, e := fixture.Read("../tests/fixtures/values.tsv")
 	if e != nil {
@@ -83,6 +85,7 @@ func allRows() []row {
 	}
 	return out
 }
+
 func rows(function string) []row {
 	out := []row{}
 	for _, r := range allRows() {
@@ -92,6 +95,7 @@ func rows(function string) []row {
 	}
 	return out
 }
+
 func errorText(e error) string {
 	var invalid *InvalidInputError
 	var room *BufferTooSmallError
@@ -132,12 +136,15 @@ func factors(f []Factor, count int) string {
 	}
 	return "factors=" + strings.Join(parts, "|")
 }
+
 func decoded(d BinaryDecoded) string {
 	return fmt.Sprintf("codeword=%d;message=%d;errors=%d", d.Codeword, d.Message, d.Errors)
 }
 
-type replayReport struct{ Rows, ErrorRows, WorstError int }
-type replayTester interface{ Errorf(string, ...any) }
+type (
+	replayReport struct{ Rows, ErrorRows, WorstError int }
+	replayTester interface{ Errorf(string, ...any) }
+)
 
 // replay compares exact output text; WorstError is 1 on any mismatch, otherwise 0.
 func replay(t replayTester, function string, fn func(row) (string, error)) replayReport {
@@ -180,6 +187,7 @@ type replayCapture struct{ messages []string }
 func (c *replayCapture) Errorf(f string, args ...any) {
 	c.messages = append(c.messages, fmt.Sprintf(f, args...))
 }
+
 func TestReplayGuardsAndHelpers(t *testing.T) {
 	c := &replayCapture{}
 	report := replay(c, "field::is_prime", func(r row) (string, error) { return value(!IsPrime(r.u32("n"))), nil })

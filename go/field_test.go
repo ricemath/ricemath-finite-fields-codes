@@ -27,52 +27,37 @@ func TestReplayField(t *testing.T) {
 	for _, tc := range tests {
 		report := replay(t, "field::"+tc.name, tc.fn)
 		t.Logf("%s: %+v", tc.name, report)
-		if report.Rows != tc.values || report.ErrorRows != tc.errs {
-			t.Fatal(report)
-		}
+		require(t, report.Rows == tc.values && report.ErrorRows == tc.errs, report)
 	}
 }
 
 func TestFpFieldLaws(t *testing.T) {
 	for _, p := range []uint32{2, 3, 7, 65521, 4294967291} {
 		f, err := NewFp(p)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, a := range []uint32{0, 1, 2 % p, p - 1, p / 2, 123456789 % p} {
-			if f.Add(a, f.Neg(a)) != 0 || f.Sub(a, a) != 0 || f.Pow(a, uint64(p)) != a {
-				t.Fatal("field laws", p, a)
-			}
+		require(t, err == nil, err)
+		xs := []uint32{0, 1, 2 % p, p - 1, p / 2, 123456789 % p}
+		for _, a := range xs {
+			require(t, f.Add(a, f.Neg(a)) == 0 && f.Sub(a, a) == 0 && f.Pow(a, uint64(p)) == a, []uint32{p, a})
 			if a != 0 {
 				inv, e := f.Inv(a)
 				order, oe := f.Order(a)
-				if e != nil || oe != nil || f.Mul(a, inv) != 1 || uint64(p-1)%order != 0 {
-					t.Fatal("inverse/order")
-				}
+				require(t, e == nil && oe == nil && f.Mul(a, inv) == 1 && uint64(p-1)%order == 0, "inverse/order")
 			}
-			for _, b := range []uint32{0, 1, 2 % p, p - 1, p / 2, 123456789 % p} {
-				if f.Mul(a, b) != f.Mul(b, a) || f.Add(f.Mul(a, b), a) != f.Mul(a, f.Add(b, 1)) {
-					t.Fatal("distributivity")
-				}
+			for _, b := range xs {
+				require(t, f.Mul(a, b) == f.Mul(b, a) && f.Add(f.Mul(a, b), a) == f.Mul(a, f.Add(b, 1)), "distributivity")
 			}
 		}
 		order, err := f.Order(f.PrimitiveRoot())
-		if err != nil || order != uint64(p-1) {
-			t.Fatal("primitive root")
-		}
+		require(t, err == nil && order == uint64(p-1), "primitive root")
 	}
 	f, _ := NewFp(7)
-	if _, err := f.Inv(0); !errors.Is(err, ErrNoInverse) {
-		t.Fatal(err)
-	}
-	if _, err := f.Order(14); !errors.Is(err, ErrInvalidInput) {
-		t.Fatal(err)
-	}
+	_, err := f.Inv(0)
+	require(t, errors.Is(err, ErrNoInverse), err)
+	_, err = f.Order(14)
+	require(t, errors.Is(err, ErrInvalidInput), err)
 	_, a := NewFp(4)
 	_, b := NewFp(1)
-	if !reflect.DeepEqual(a, b) {
-		t.Fatal("invalid modulus")
-	}
+	require(t, reflect.DeepEqual(a, b), "invalid modulus")
 }
 
 func TestIsPrimeSmallAndPseudoprimes(t *testing.T) {
@@ -84,14 +69,10 @@ func TestIsPrimeSmallAndPseudoprimes(t *testing.T) {
 				break
 			}
 		}
-		if IsPrime(n) != want {
-			t.Fatal(n)
-		}
+		require(t, IsPrime(n) == want, n)
 	}
 	for _, n := range []uint32{561, 1105, 1729, 25326001, 3215031751, 4294967295} {
-		if IsPrime(n) {
-			t.Fatal(n)
-		}
+		require(t, !IsPrime(n), n)
 	}
 }
 
@@ -99,14 +80,10 @@ func TestFpFactorsOfKnownNumbersAndPrimesU64(t *testing.T) {
 	for _, tc := range []struct {
 		n    uint64
 		want []uint64
-	}{{1, nil}, {360, []uint64{2, 3, 5}}, {^uint64(0), []uint64{3, 5, 17, 257, 641, 65537, 6700417}}, {uint64(2147483647) * 2147483629, []uint64{2147483629, 2147483647}}, {uint64(65537) * 65537 * 1000003, []uint64{65537, 1000003}}} {
+	}{{1, []uint64{}}, {360, []uint64{2, 3, 5}}, {^uint64(0), []uint64{3, 5, 17, 257, 641, 65537, 6700417}}, {uint64(2147483647) * 2147483629, []uint64{2147483629, 2147483647}}, {uint64(65537) * 65537 * 1000003, []uint64{65537, 1000003}}} {
 		var out [maxPrimeFactors]uint64
 		n := distinctPrimeFactors(tc.n, &out)
-		if !reflect.DeepEqual(out[:n], append([]uint64{}, tc.want...)) {
-			t.Fatal(tc.n, out, n)
-		}
+		require(t, reflect.DeepEqual(out[:n], tc.want), tc.n)
 	}
-	if !isPrimeU64(18446744073709551557) || isPrimeU64(3825123056546413051) || !isPrimeU64(2305843009213693951) || isPrimeU64(1) || powModU64(5, 0, 1) != 0 {
-		t.Fatal("u64 primes")
-	}
+	require(t, isPrimeU64(18446744073709551557) && !isPrimeU64(3825123056546413051) && isPrimeU64(2305843009213693951) && !isPrimeU64(1) && powModU64(5, 0, 1) == 0, "u64 primes")
 }
