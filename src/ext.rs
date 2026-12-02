@@ -511,4 +511,118 @@ impl ExtField {
         }
         Ok(det)
     }
+    /// Monic polynomial of least degree annihilating `a`, lowest coefficient first.
+    ///
+    /// # Usage
+    /// Pass exactly `m` coefficients below `p`; `out` needs at least `m + 1` entries.
+    /// Returns degree plus one and zeros the remaining output, for any monic modulus.
+    ///
+    /// # Errors
+    /// Checks `a` first ([`Error::InvalidInput`]), then `out` ([`Error::BufferTooSmall`]).
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_finite_fields_codes::{ExtField, Fp};
+    /// let f = ExtField::new(Fp::new(2)?, &[1, 1, 1])?;
+    /// let mut g = [0; 3];
+    /// assert_eq!(f.min_poly(&[0, 1], &mut g)?, 3);
+    /// assert_eq!(g, [1, 1, 1]);
+    /// # Ok::<(), ricemath_finite_fields_codes::Error>(())
+    /// ```
+    /// # See also
+    /// [`Self::order`] computes the multiplicative order; [`Self::pow`] evaluates powers.
+    pub fn min_poly(&self, a: &[u32], out: &mut [u32]) -> Result<usize, Error> {
+        let a = self.check("a", a)?;
+        check_room("out", out, self.m + 1)?;
+        let modulus = Buf::from_slice(&self.modulus);
+        let mut rows = [[0; MAX_EXT_DEGREE + 1]; MAX_EXT_DEGREE + 1];
+        let mut power = Buf::constant(1);
+        for j in 0..=self.m {
+            for (i, row) in rows.iter_mut().take(self.m).enumerate() {
+                if let Some(slot) = row.get_mut(j) {
+                    *slot = power.coeff(i);
+                }
+            }
+            power = mul_mod_buf(self.field, &power, &a, &modulus)?;
+        }
+        for k in 0..=self.m {
+            let pivot = (k..self.m).find(|&i| rows.get(i).and_then(|r| r.get(k)) != Some(&0));
+            let Some(pivot) = pivot else {
+                out.fill(0);
+                for (dst, row) in out.iter_mut().zip(rows).take(k) {
+                    *dst = self.field.neg(row.get(k).copied().unwrap_or(0));
+                }
+                if let Some(dst) = out.get_mut(k) {
+                    *dst = 1;
+                }
+                return Ok(k + 1);
+            };
+            rows.swap(k, pivot);
+            let mut row = rows.get(k).copied().unwrap_or([0; MAX_EXT_DEGREE + 1]);
+            let inverse = self.field.inv(row.get(k).copied().unwrap_or(0))?;
+            for c in &mut row {
+                *c = self.field.mul(*c, inverse);
+            }
+            for (i, target) in rows.iter_mut().take(self.m).enumerate() {
+                if i == k {
+                    *target = row;
+                } else {
+                    let scale = target.get(k).copied().unwrap_or(0);
+                    for (dst, src) in target.iter_mut().zip(row) {
+                        *dst = self.field.sub(*dst, self.field.mul(scale, src));
+                    }
+                }
+            }
+        }
+        Err(Error::NoValue {
+            reason: "no dependence found",
+        })
+    }
+    /// Multiplicative order among the divisors of `p^m - 1`.
+    ///
+    /// # Usage
+    /// Pass exactly `m` coefficients below `p`. For reducible moduli only elements
+    /// whose order divides `p^m - 1` have a result.
+    ///
+    /// # Errors
+    /// Checks `a` first ([`Error::InvalidInput`]); [`Error::Overflow`] if `p^m - 1`
+    /// exceeds `u64`; [`Error::NoValue`] if `a^(p^m - 1) != 1`, including zero.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_finite_fields_codes::{ExtField, Fp};
+    /// let f = ExtField::new(Fp::new(2)?, &[1, 1, 1])?;
+    /// assert_eq!(f.order(&[0, 1])?, 3);
+    /// # Ok::<(), ricemath_finite_fields_codes::Error>(())
+    /// ```
+    /// # See also
+    /// [`Self::min_poly`] gives an annihilating polynomial; [`Self::pow`] computes powers.
+    pub fn order(&self, a: &[u32]) -> Result<u64, Error> {
+        let a = self.check("a", a)?;
+        let overflow = Error::Overflow {
+            reason: "p^m - 1 exceeds u64",
+        };
+        let size = u128::from(self.field.modulus())
+            .checked_pow(u32::try_from(self.m).map_err(|_| overflow)?)
+            .and_then(|n| n.checked_sub(1))
+            .ok_or(overflow)?;
+        let mut e = u64::try_from(size).map_err(|_| overflow)?;
+        let modulus = Buf::from_slice(&self.modulus);
+        let is_one = |n| -> Result<bool, Error> {
+            Ok(pow_mod_buf(self.field, &a, n, &modulus)?.as_slice() == [1])
+        };
+        if !is_one(e)? {
+            return Err(Error::NoValue {
+                reason: "a^(p^m - 1) must equal one",
+            });
+        }
+        let mut primes = [0; crate::field::MAX_PRIME_FACTORS];
+        let count = crate::field::distinct_prime_factors(e, &mut primes);
+        for &q in primes.iter().take(count) {
+            while e % q == 0 && is_one(e / q)? {
+                e /= q;
+            }
+        }
+        Ok(e)
+    }
 }
