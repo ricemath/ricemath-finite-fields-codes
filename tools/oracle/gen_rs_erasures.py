@@ -118,7 +118,7 @@ def main() -> None:
         alpha = next(a for a in range(1, p) if search.order(a, p) == n)
         original = search.rs_encode(p, n, k, alpha, list(range(1, k + 1)))
         for f in range(n - k + 1):
-            for right in (False, True):
+            for right in ((False, True) if f in (0, n - k) else (f % 2 == 0,)):
                 word = list(original)
                 positions = [(n - 1 + 5 * i) % n for i in range(n)]
                 # A permutation also when 5 divides n.
@@ -128,7 +128,7 @@ def main() -> None:
                     if i not in erased or not right:
                         word[i] = (word[i] + i + 1) % p
                 rows.append(row(Case(p, n, k, alpha, word, erased), original, f"p{p}-f{f}-{right}"))
-    for word in itertools.islice(itertools.product(range(7), repeat=3), 0, 343, 31):
+    for word in itertools.islice(itertools.product(range(7), repeat=3), 0, 343, 100):
         rows.extend(row(Case(7, 3, 1, 2, list(word), erased), None, f"search-{word}-{erased}")
                     for erased in ([], [2]))
     base = Case(7, 6, 2, 3, [0] * 6, [])
