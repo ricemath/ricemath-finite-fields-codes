@@ -140,19 +140,16 @@ func replayWith[A, B any](fail func(string, ...any), name string, args func(row)
 }
 
 func TestReplayGuardsAndHelpers(t *testing.T) {
-	for _, tc := range []struct {
-		name string
-		fn   func(row) (string, error)
-	}{
-		{"field::is_prime", func(r row) (string, error) { return value(!IsPrime(r.u32("n"))), nil }},
-		{"absent", func(row) (string, error) { return "", nil }},
-		{"field::add", func(r row) (string, error) {
+	for name, fn := range map[string]func(row) (string, error){
+		"field::is_prime": func(r row) (string, error) { return value(!IsPrime(r.u32("n"))), nil },
+		"absent":          func(row) (string, error) { return "", nil },
+		"field::add": func(r row) (string, error) {
 			return value(float64(r.field().Add(r.u32("a"), r.u32("b"))) * (1 + 1e-6)), nil
-		}},
+		},
 	} {
 		var messages []string
 		capture := func(f string, args ...any) { messages = append(messages, fmt.Sprintf(f, args...)) }
-		report := replayWith(capture, tc.name, func(r row) row { return r }, tc.fn, func(s string) string { return s })
+		report := replayWith(capture, name, func(r row) row { return r }, fn, func(s string) string { return s })
 		require(t, len(messages) == 1 && strings.HasPrefix(messages[0], "failed rows") && report.WorstError == 1, messages)
 	}
 	r := rows("poly::add")[0]

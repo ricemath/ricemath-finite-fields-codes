@@ -79,8 +79,6 @@ func (f Fp) PrimitiveRoot() uint32 {
 // IsPrime reports whether n is prime, unitless, deterministically for every uint32; no errors.
 func IsPrime(n uint32) bool { return isPrimeU64(uint64(n)) }
 
-const maxPrimeFactors = 15
-
 func powModU64(a, e, n uint64) uint64 {
 	base, exponent, modulus := new(big.Int).SetUint64(a), new(big.Int).SetUint64(e), new(big.Int).SetUint64(max(n, 1))
 	return base.Exp(base, exponent, modulus).Uint64()
