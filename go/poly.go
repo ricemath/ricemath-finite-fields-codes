@@ -30,7 +30,6 @@ func polyCheck(f Fp, names string, args ...[]uint32) error {
 		if names[i] < 'a' && d < 0 {
 			return &InvalidInputError{Name: name, Reason: "is the zero polynomial"}
 		}
-		args[i] = trimPoly(a)
 	}
 	return nil
 }
@@ -47,6 +46,9 @@ func writePoly(name string, a, out []uint32) (int, error) {
 func polyRun(f Fp, out []uint32, names string, fn func(Fp, ...[]uint32) []uint32, args ...[]uint32) (int, error) {
 	if e := polyCheck(f, names, args...); e != nil {
 		return 0, e
+	}
+	for i := range args {
+		args[i] = trimPoly(args[i])
 	}
 	return writePoly("out", fn(f, args...), out)
 }
@@ -154,7 +156,7 @@ func DivRem(f Fp, a, b, q, r []uint32) (int, int, error) {
 	if e := polyCheck(f, "aB", v...); e != nil {
 		return 0, 0, e
 	}
-	qb, rb := polyDiv(f, v[0], v[1])
+	qb, rb := polyDiv(f, trimPoly(v[0]), trimPoly(v[1]))
 	nq, e := writePoly("q", qb, q)
 	if e != nil {
 		return 0, 0, e
