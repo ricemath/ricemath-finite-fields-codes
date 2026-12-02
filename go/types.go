@@ -1,10 +1,11 @@
 package finitefieldscodes
 
 // MaxDegree is the maximum input polynomial degree, in coefficients minus one; no errors.
-const MaxDegree = 64
-
-// MaxLen is MaxDegree+1 coefficients per factor; no errors.
-const MaxLen = MaxDegree + 1
+const (
+	MaxDegree = 64
+	// MaxLen is MaxDegree+1 coefficients per factor; no errors.
+	MaxLen = MaxDegree + 1
+)
 
 // Factor represents Poly()^Multiplicity, lowest coefficient first; counts are unitless, no errors.
 type Factor struct {
