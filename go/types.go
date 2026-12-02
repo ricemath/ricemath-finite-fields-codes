@@ -1,11 +1,7 @@
 package finitefieldscodes
 
-// MaxDegree is the maximum input polynomial degree, in coefficients minus one; no errors.
-const (
-	MaxDegree = 64
-	// MaxLen is MaxDegree+1 coefficients per factor; no errors.
-	MaxLen = MaxDegree + 1
-)
+// MaxDegree and MaxLen bound degree and coefficient count (MaxDegree+1); unitless, no errors.
+const MaxDegree, MaxLen = 64, 65
 
 // Factor represents Poly()^Multiplicity, lowest coefficient first; counts are unitless, no errors.
 type Factor struct {
@@ -27,10 +23,8 @@ func (f *Factor) Poly() []uint32 {
 
 // BinaryDecoded records a corrected binary word, its message, and Hamming distance; no errors.
 type BinaryDecoded struct {
-	// Codeword stores coordinate i in bit i; unitless, no errors.
-	Codeword uint64
-	// Message is the encoder input whose image is Codeword; unitless, no errors.
-	Message uint64
+	// Codeword and Message hold coordinate bits and encoder input, respectively; unitless, no errors.
+	Codeword, Message uint64
 	// Errors counts differing coordinates; unitless, no errors.
 	Errors uint32
 }
