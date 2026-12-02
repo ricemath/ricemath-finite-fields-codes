@@ -2,14 +2,6 @@ package finitefieldscodes
 
 import "math/bits"
 
-func bchInverse(a, n, prim, m uint32) uint32 {
-	power := uint32(1)
-	for i := uint32(1); i < n; i++ {
-		power = bchMul(power, a, prim, m)
-	}
-	return power
-}
-
 func bchLocator(s []uint32, n, prim, m uint32) ([65]uint32, int) {
 	lambda, previous := [65]uint32{1}, [65]uint32{1}
 	length, shift, last := 0, 1, uint32(1)
@@ -19,7 +11,11 @@ func bchLocator(s []uint32, n, prim, m uint32) ([65]uint32, int) {
 			discrepancy ^= bchMul(lambda[j], s[i-j], prim, m)
 		}
 		old := lambda
-		scale := bchMul(discrepancy, bchInverse(last, n, prim, m), prim, m)
+		inverse := uint32(1)
+		for j := uint32(1); j < n; j++ {
+			inverse = bchMul(inverse, last, prim, m)
+		}
+		scale := bchMul(discrepancy, inverse, prim, m)
 		for j := shift; j < len(lambda); j++ {
 			lambda[j] ^= bchMul(scale, previous[j-shift], prim, m)
 		}
@@ -32,8 +28,7 @@ func bchLocator(s []uint32, n, prim, m uint32) ([65]uint32, int) {
 	return lambda, length
 }
 
-// BchDecode returns the BCH codeword within distance t, message=codeword>>deg(g), and corrected bit count.
-// Units are coordinate bits; errors: InvalidInputError for m, prim, t, then word, or DecodingFailureError.
+// BchDecode returns the BCH codeword within distance t, message=codeword>>deg(g), and corrected bit count. Units are coordinate bits; errors: InvalidInputError for m, prim, t, then word, or DecodingFailureError.
 func BchDecode(m, prim, t uint32, word uint64) (BinaryDecoded, error) {
 	var syndromes [64]uint32
 	if e := BchSyndromes(m, prim, t, word, syndromes[:]); e != nil {
@@ -47,7 +42,7 @@ func BchDecode(m, prim, t uint32, word uint64) (BinaryDecoded, error) {
 		if length > int(t) || Degree(lambda[:]) != length {
 			return BinaryDecoded{}, &DecodingFailureError{}
 		}
-		step, point := bchInverse(2, n, prim, m), uint32(1)
+		step, point := narrow(binaryRem(uint64(1)<<(n-1), uint64(prim))), uint32(1)
 		for i := uint32(0); i < n; i++ {
 			v := uint32(0)
 			for j := length; j >= 0; j-- {
