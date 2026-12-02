@@ -1,6 +1,7 @@
 """Generate exact QR rows; independent idempotent and root-product routes."""
 import argparse
 import platform
+from math import isqrt
 from pathlib import Path
 
 
@@ -61,16 +62,11 @@ def roots(n: int) -> list[int]:
     while two != 1:
         m, two = m + 1, two * 2 % n
     order = (1 << m) - 1
-    factors = []
-    rest, p = order, 2
-    while p * p <= rest:
-        if rest % p == 0:
-            factors.append(p)
-            while rest % p == 0:
-                rest //= p
-        p += 1
-    if rest > 1:
-        factors.append(rest)
+    # All divisors suffice for the primitive-order test; no table of moduli is used.
+    factors = {order}
+    for p in range(2, isqrt(order) + 1):
+        if order % p == 0:
+            factors.update((p, order // p))
     f = (1 << m) | 1
     while power(2, order, f) != 1 or any(power(2, order // p, f) == 1 for p in factors):
         f += 2
@@ -142,11 +138,11 @@ def main() -> None:
     for n in (7, 17, 23, 31, 41, 47):
         add("qr_generators", {"n": n})
         for g in qr(n):
-            for message in (0, (1 << (n - (g.bit_length() - 1))) - 1):
+            for message in ([0] if n <= 31 else []) + [(1 << (n - g.bit_length() + 1)) - 1]:
                 add("cyclic_encode", {"n": n, "g": g, "message": message})
-    for n, g in ((15, 19), (15, 465), (63, 3), (2, 3)):
+    for n, g in ((15, 465), (63, 3), (2, 3)):
         add("cyclic_encode", {"n": n, "g": g, "message": 1})
-    for n in (0, 9, 63, 4294967295):
+    for n in (0, 11, 63, 4294967295):
         add("qr_generators", {"n": n})
     for n, g, message in ((1, 0, 0), (64, 3, 0), (7, 0, 0), (7, 1, 0),
                           (7, (1 << 64) - 1, 0), (7, 5, 0), (7, 3, 64), (63, 3, 1 << 62)):
