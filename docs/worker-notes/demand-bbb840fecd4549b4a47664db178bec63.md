@@ -11,3 +11,5 @@ Go lint now reports zero issues. The gate is running with temporary writable lin
 Confirmed the deliberate IsPrime inversion fails fixture replay and restored it. The implementation currently exceeds the 400-line packet cap; this remains an unresolved delivery constraint while the full gate runs.
 Scope review against the dependency head confirms only the five assigned Go files plus the mandatory worker notes. All functional tests and lint pass; the source remains 588 lines, exceeding the stated 400-line cap.
 The full gate has passed fixture integrity, specs, Rust lint, the Rust workspace tests, doctests, and validation-report comparison so far; waiting for no_std and Go gate stages.
+The final focused race run passed again after lint fixes; git diff --check is clean. Remaining delivery issue: 588 Go lines versus the 400-line cap; do not represent the row as fully compliant until this is resolved.
+The no_std test run is progressing without failures. No fixture, shared seed, module configuration, or gate file was modified; the mandated notes are the sole extra path.
