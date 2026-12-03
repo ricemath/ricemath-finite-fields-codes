@@ -34,8 +34,7 @@ Math::RiceMath::FiniteFieldsCodes - Pure-Perl finite fields and coding theory
 
 This distribution provides the pure-Perl port of RiceMath finite fields and
 codes, including primality, polynomial arithmetic and binary BCH/QR codes.
-See the Poly and Bch POD for signatures. Runtime requirements are the Perl
-core, with Perl 5.20 or newer.
+See the Poly and Bch POD for signatures. Requires only the Perl core, Perl 5.20 or newer.
 
 =head1 LICENSE
 

@@ -28,8 +28,7 @@ sub _gf_mul {
 
 sub _generator {
     my ( $n, $prim, $m, $t ) = @_;
-    my $used = 0;
-    my @c    = (1);
+    my ( $used, @c ) = ( 0, 1 );
     for my $e ( 1 .. 2 * $t ) {
         next if $used & ( 1 << $e );
         my $beta = 1;
@@ -43,9 +42,7 @@ sub _generator {
             $beta = _gf_mul( $beta, $beta, $prim, $m );
         }
     }
-    my $g = 0;
-    for my $i ( 0 .. $#c ) { $g |= $c[$i] << $i }
-    return $g;
+    return sum( map { $c[$_] << $_ } 0 .. $#c );
 }
 
 sub _code {
