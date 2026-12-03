@@ -1,13 +1,25 @@
 package finitefieldscodes
 
-import "math/big"
+import (
+	"math/big"
+	"slices"
+)
 
 func weightOverflow() error { return &OverflowError{Reason: "weight arithmetic"} }
 func weightFits(v *big.Int) bool {
-	if v.Sign() >= 0 {
-		return v.BitLen() <= 127
+	return v.BitLen() < 128 || v.Sign() < 0 && v.Cmp(new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))) == 0
+}
+
+func weightInputs(names string, bad ...bool) error {
+	if i := slices.Index(bad, true); i >= 0 {
+		v := map[byte][2]string{
+			'q': {"q", "must be at least 2"}, 'n': {"n", "must be at most 64"},
+			'N': {"n", "must be in 1..=64"}, 'k': {"k", "must be in 1..=n"},
+			'j': {"j", "must be at most n"}, 'x': {"x", "must be at most n"},
+		}[names[i]]
+		return &InvalidInputError{Name: v[0], Reason: v[1]}
 	}
-	return v.Cmp(new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))) >= 0
+	return nil
 }
 
 func weightInvalid(name, reason string) error { return &InvalidInputError{Name: name, Reason: reason} }
@@ -15,11 +27,8 @@ func weightInvalid(name, reason string) error { return &InvalidInputError{Name: 
 // WeightDistribution counts the p^k messages by Hamming weight of u*generator.
 // Units: message counts, including deficient-rank multiplicities. Errors: InvalidInputError for n, k (also p^k>2^24), then generator; BufferTooSmallError for out. Output beyond n clears.
 func WeightDistribution(field Fp, n, k int, generator []uint32, out []uint64) error {
-	if n < 1 || n > 64 {
-		return weightInvalid("n", "must be in 1..=64")
-	}
-	if k < 1 || k > n {
-		return weightInvalid("k", "must be in 1..=n")
+	if e := weightInputs("Nk", n < 1 || n > 64, k < 1 || k > n); e != nil {
+		return e
 	}
 	messages := uint64(1)
 	for i := 0; i < k; i++ {
@@ -28,13 +37,8 @@ func WeightDistribution(field Fp, n, k int, generator []uint32, out []uint64) er
 			return weightInvalid("k", "too many messages")
 		}
 	}
-	if len(generator) != k*n {
+	if len(generator) != k*n || slices.ContainsFunc(generator, func(v uint32) bool { return v >= field.p }) {
 		return weightInvalid("generator", "must have k*n entries below p")
-	}
-	for _, v := range generator {
-		if v >= field.p {
-			return weightInvalid("generator", "must have k*n entries below p")
-		}
 	}
 	if e := checkRoom("out", out, n+1); e != nil {
 		return e
@@ -66,35 +70,20 @@ func WeightDistribution(field Fp, n, k int, generator []uint32, out []uint64) er
 // Krawtchouk returns sum_s (-1)^s*(q-1)^(j-s)*C(x,s)*C(n-x,j-s), a unitless integer.
 // Errors: InvalidInputError for q<2, n>64, j>n, then x>n; OverflowError for a term or ascending partial sum beyond signed 128 bits.
 func Krawtchouk(q, n, j, x uint32) (*big.Int, error) {
-	if q < 2 {
-		return nil, weightInvalid("q", "must be at least 2")
-	}
-	if n > 64 {
-		return nil, weightInvalid("n", "must be at most 64")
-	}
-	if j > n {
-		return nil, weightInvalid("j", "must be at most n")
-	}
-	if x > n {
-		return nil, weightInvalid("x", "must be at most n")
+	if e := weightInputs("qnjx", q < 2, n > 64, j > n, x > n); e != nil {
+		return nil, e
 	}
 	sum := new(big.Int)
-	start := uint32(0)
-	if j > n-x {
-		start = j - (n - x)
-	}
+	start := uint32(max(0, int(j)-int(n-x)))
 	for s := start; s <= min(j, x); s++ {
 		term := new(big.Int).Exp(new(big.Int).SetUint64(uint64(q-1)), big.NewInt(int64(j-s)), nil)
 		if !weightFits(term) {
 			return nil, weightOverflow()
 		}
-		term.Mul(term, new(big.Int).Binomial(int64(x), int64(s)))
-		if !weightFits(term) {
-			return nil, weightOverflow()
-		}
-		term.Mul(term, new(big.Int).Binomial(int64(n-x), int64(j-s)))
-		if !weightFits(term) {
-			return nil, weightOverflow()
+		for _, choose := range []*big.Int{new(big.Int).Binomial(int64(x), int64(s)), new(big.Int).Binomial(int64(n-x), int64(j-s))} {
+			if term.Mul(term, choose); !weightFits(term) {
+				return nil, weightOverflow()
+			}
 		}
 		if s%2 == 0 {
 			sum.Add(sum, term)
@@ -111,11 +100,8 @@ func Krawtchouk(q, n, j, x uint32) (*big.Int, error) {
 // Macwilliams writes the dual distribution sum_i a[i]*K_j(i)/q^k in word counts.
 // Errors: InvalidInputError for q, n, then a (length, size, negative/nonintegral counts); BufferTooSmallError for out; OverflowError for signed-128 intermediates or counts above uint64. Output beyond n clears.
 func Macwilliams(q uint32, n int, k uint32, a []uint64, out []uint64) error {
-	if q < 2 {
-		return weightInvalid("q", "must be at least 2")
-	}
-	if n < 0 || n > 64 {
-		return weightInvalid("n", "must be at most 64")
+	if e := weightInputs("qn", q < 2, n < 0 || n > 64); e != nil {
+		return e
 	}
 	bad := func() error { return weightInvalid("a", "must be a distribution of size q^k") }
 	if len(a) != n+1 || k >= 128 {

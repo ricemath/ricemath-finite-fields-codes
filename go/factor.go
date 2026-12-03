@@ -35,23 +35,15 @@ func factorTrial(field Fp, u []uint32, d int, state *uint64) []uint32 {
 }
 
 func factorSplit(field Fp, h []uint32, d int, state *uint64, label uint32) []Factor {
-	stack := [][]uint32{h}
-	var parts []Factor
-	for len(stack) > 0 {
-		u := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		if len(u)-1 == d {
-			parts = append(parts, factorEntry(u, label))
-			continue
-		}
-		g := factorTrial(field, u, d, state)
-		if len(g) > 1 && len(g) < len(u) {
-			stack = append(stack, g, factorQuotient(field, u, g))
-		} else {
-			stack = append(stack, u)
+	if len(h)-1 == d {
+		return []Factor{factorEntry(h, label)}
+	}
+	for {
+		g := factorTrial(field, h, d, state)
+		if len(g) > 1 && len(g) < len(h) {
+			return append(factorSplit(field, g, d, state, label), factorSplit(field, factorQuotient(field, h, g), d, state, label)...)
 		}
 	}
-	return parts
 }
 
 func factorLess(a, b Factor) bool {
@@ -99,9 +91,6 @@ func EqualDegreeFactorization(field Fp, f []uint32, d int, out []Factor) (int, e
 // NewFactor factors f=lead(f)*product(g^multiplicity) into canonical monic irreducibles.
 // Count is unitless. Errors: InvalidInputError for invalid/zero f; BufferTooSmallError for out. Constants have no factors; unused entries clear.
 func NewFactor(field Fp, f []uint32, out []Factor) (int, error) {
-	if e := polyCheck(field, "F", f); e != nil {
-		return 0, e
-	}
 	squarefree := make([]Factor, 11)
 	n, e := SquarefreeFactorization(field, f, squarefree)
 	if e != nil {
