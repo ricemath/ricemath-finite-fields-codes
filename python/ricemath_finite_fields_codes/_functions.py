@@ -15,7 +15,6 @@ BinaryDecoded = make_dataclass(
     frozen=True,
 )
 QrGenerators = make_dataclass("QrGenerators", [(n, int) for n in ("g1", "g2")], frozen=True)
-NAMES = ["is_prime", "poly_degree", "poly_add", "poly_sub", "poly_scale", "poly_mul", "poly_div_rem", "poly_rem", "poly_monic", "poly_gcd", "poly_eval", "poly_derivative", "poly_mul_mod", "poly_pow_mod", "bch_generator", "bch_dimension", "bch_encode", "bch_syndromes", "qr_generators", "cyclic_encode", "bch_decode", "sphere_volume", "singleton_bound", "hamming_bound", "gilbert_varshamov_bound", "plotkin_bound", "griesmer_length"]
 FUNCTIONS = {
     name: " ".join(
         key
@@ -26,7 +25,9 @@ FUNCTIONS = {
         and (key != "out" or "out_cap" in layout)
     )
     for name, layout, _ in PROTOTYPES
-    if name in NAMES
+    if name.startswith(("poly_", "bch_"))
+    or name.endswith("_bound")
+    or name in ("is_prime", "qr_generators", "cyclic_encode", "sphere_volume", "griesmer_length")
 }
 
 
@@ -40,14 +41,11 @@ def integer(value: int, kind: str) -> int:
 
 def result_of(storage: dict, buffers: dict, name: str) -> object:
     """Convert scalar records and output counts after a successful call."""
-    if "q_len" in storage:
-        return storage["q_len"].value, storage["r_len"].value
-    if "out_len" in storage:
-        return storage["out_len"].value
+    if buffers:
+        lengths = [v.value for k, v in storage.items() if k.endswith("_len")]
+        return tuple(lengths) if "q" in buffers else next(iter(lengths), None)
     if "found" in storage:
         return storage["out"].value if storage["found"].value else None
-    if buffers:
-        return None
     result = storage["out"]
     converters = {
         "U128": lambda: (result.hi << 64) | result.lo,

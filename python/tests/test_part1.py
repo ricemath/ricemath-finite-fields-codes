@@ -126,7 +126,9 @@ def test_errors(name: str, args: tuple, native_args: tuple) -> None:
         "sphere_volume": _native.U128,
     }.get(name, ctypes.c_uint32)()
     code = getattr(_native.LIB, "rm_finitefieldscodes_" + name)(
-        *native_args, ctypes.byref(output), ctypes.byref(detail),
+        *native_args,
+        ctypes.byref(output),
+        ctypes.byref(detail),
     )
     error = caught.value
     same(
@@ -145,7 +147,8 @@ def test_surface() -> None:
     for name in api.__all__:
         same(list(inspect.signature(getattr(api, name)).parameters), signatures[name])
     same(
-        api.__version__, (ROOT / "Cargo.toml").read_text().split('version = "', 1)[1].split('"')[0],
+        api.__version__,
+        (ROOT / "Cargo.toml").read_text().split('version = "', 1)[1].split('"')[0],
     )
     env = {**os.environ, "RICEMATH_FINITE_FIELDS_CODES_LIB": str(ROOT / "target/missing-library")}
     child = subprocess.run(

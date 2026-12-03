@@ -2,8 +2,10 @@
 
 from collections.abc import MutableSequence, Sequence
 from dataclasses import dataclass
-from enum import IntEnum
 from typing import TypeAlias
+
+from ._errors import ErrorKind as ErrorKind
+from ._errors import FiniteFieldsCodesError as FiniteFieldsCodesError
 
 S: TypeAlias = Sequence[int]
 M: TypeAlias = MutableSequence[int]
@@ -48,25 +50,6 @@ class BinaryDecoded:
 class QrGenerators:
     g1: int
     g2: int
-
-class ErrorKind(IntEnum):
-    INVALID_INPUT = 1
-    BUFFER_TOO_SMALL = 2
-    NO_INVERSE = 3
-    NO_VALUE = 4
-    OVERFLOW = 5
-    DECODING_FAILURE = 6
-    NULL_POINTER = 7
-    PANIC = 8
-    UNKNOWN_ERROR = 9
-
-class FiniteFieldsCodesError(Exception):
-    status: int
-    kind: ErrorKind
-    kind_name: str
-    name: str
-    reason: str
-    position: int | None
 
 class LibraryNotFoundError(OSError): ...
 class InvalidInputError(FiniteFieldsCodesError, ValueError): ...
