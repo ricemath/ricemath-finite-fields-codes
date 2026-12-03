@@ -79,20 +79,15 @@ func RmEncode(r, m uint32, message uint64) (uint64, error) {
 	return word, nil
 }
 
+// rmVotes counts odd parities on the disjoint affine cosets of mask.
 func rmVotes(w uint64, mask, m uint32) uint32 {
+	outside := (uint32(1)<<m - 1) ^ mask
+	coset := rmRow(outside, m) >> outside
 	var ones uint32
 	for base := uint32(0); base < 1<<m; base++ {
-		if base&mask != 0 {
-			continue
+		if base&mask == 0 {
+			ones += narrow(uint64(bits.OnesCount64(w&(coset<<base)) & 1))
 		}
-		var vote uint64
-		for sub := mask; ; sub = (sub - 1) & mask {
-			vote ^= w >> (base | sub) & 1
-			if sub == 0 {
-				break
-			}
-		}
-		ones += narrow(vote)
 	}
 	return ones
 }
@@ -107,15 +102,13 @@ func RmDecode(r, m uint32, word uint64) (BinaryDecoded, error) {
 		return BinaryDecoded{}, &InvalidInputError{Name: "word", Reason: "must be below 2^(2^m)"}
 	}
 	masks := rmMonomials(r, m)
-	w, message, end := word, uint64(0), len(masks)
+	w, message := word, uint64(0)
 	for s := int(r); s >= 0; s-- {
-		start := end
-		for start > 0 && bits.OnesCount32(masks[start-1]) == s {
-			start--
-		}
 		var adjust uint64
-		for t := start; t < end; t++ {
-			mask := masks[t]
+		for t, mask := range masks {
+			if bits.OnesCount32(mask) != s {
+				continue
+			}
 			ones, total := rmVotes(w, mask, m), uint32(1)<<(m-narrow(uint64(max(s, 0))))
 			if 2*ones == total {
 				return BinaryDecoded{}, &DecodingFailureError{}
@@ -126,10 +119,8 @@ func RmDecode(r, m uint32, word uint64) (BinaryDecoded, error) {
 			}
 		}
 		w ^= adjust
-		end = start
 	}
-	codeword, e := RmEncode(r, m, message)
-	return BinaryDecoded{Codeword: codeword, Message: message, Errors: narrow(uint64(max(0, bits.OnesCount64(codeword^word))))}, e
+	return BinaryDecoded{Codeword: word ^ w, Message: message, Errors: narrow(uint64(bits.OnesCount64(w)))}, nil
 }
 
 // Rm1DecodeMl minimizes Hamming distance to RM(1,m), breaking ties by smallest codeword integer.
@@ -141,14 +132,11 @@ func Rm1DecodeMl(m uint32, word uint64) (BinaryDecoded, error) {
 	if m < 6 && word>>(1<<m) != 0 {
 		return BinaryDecoded{}, &InvalidInputError{Name: "word", Reason: "must be below 2^(2^m)"}
 	}
-	var scores [64]int64
-	for j := range 1 << m {
-		scores[j] = 1
-		if word>>j&1 != 0 {
-			scores[j] = -1
-		}
+	soft := make([]int32, 1<<m)
+	for j := range soft {
+		soft[j] = 1 - 2*int32(word>>j&1)
 	}
-	return rmTransform(m, word, scores), nil
+	return Rm1DecodeSoft(m, soft)
 }
 
 // Rm1DecodeSoft maximizes sum soft[j]*(-1)^codeword[j], breaking ties by smallest codeword.
@@ -191,9 +179,7 @@ func rmTransform(m uint32, word uint64, scores [64]int64) BinaryDecoded {
 	for u, v := range scores[:n] {
 		var linear uint64
 		for i := uint32(0); i < m; i++ {
-			if u&(1<<i) != 0 {
-				linear ^= rmRow(1<<i, m)
-			}
+			linear ^= rmRow(1<<i, m) * uint64(u>>i&1)
 		}
 		for constant := uint64(0); constant <= 1; constant++ {
 			candidate, value := linear, v

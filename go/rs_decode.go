@@ -2,7 +2,7 @@ package finitefieldscodes
 
 import "slices"
 
-func rsLocator(f Fp, s []uint32, lambda [MaxLen]uint32, erased int) ([MaxLen]uint32, int, error) {
+func rsLocator(f Fp, s []uint32, lambda [MaxLen]uint32, erased int) ([MaxLen]uint32, int) {
 	previous := lambda
 	length, shift, last := erased, 1, uint32(1)
 	for i := erased; i < len(s); i++ {
@@ -15,10 +15,8 @@ func rsLocator(f Fp, s []uint32, lambda [MaxLen]uint32, erased int) ([MaxLen]uin
 			continue
 		}
 		saved := lambda
-		scale, e := f.Div(discrepancy, last)
-		if e != nil {
-			return lambda, 0, e
-		}
+		// last is a previous nonzero discrepancy.
+		scale := f.Mul(discrepancy, f.Pow(last, uint64(f.p)-2))
 		for j := 0; j <= Degree(previous[:]); j++ {
 			degree := j + shift
 			if degree < len(lambda) {
@@ -31,7 +29,7 @@ func rsLocator(f Fp, s []uint32, lambda [MaxLen]uint32, erased int) ([MaxLen]uin
 			shift++
 		}
 	}
-	return lambda, length, nil
+	return lambda, length
 }
 
 // RsDecode uses Berlekamp–Massey, Chien search and Forney correction within floor((n-k)/2).
@@ -68,19 +66,13 @@ func RsDecodeErasures(field Fp, n, k int, alpha uint32, word []uint32, erasures 
 	}
 	var initial [MaxLen]uint32
 	copy(initial[:], gamma)
-	lambda, length, e := rsLocator(field, s, initial, len(erasures))
-	if e != nil {
-		return 0, e
-	}
+	lambda, length := rsLocator(field, s, initial, len(erasures))
 	if 2*length > n-k+len(erasures) || Degree(lambda[:]) != length {
 		return 0, &DecodingFailureError{}
 	}
 	omega := polyMul(field, s, trimPoly(lambda[:]))
 	omega = omega[:min(n-k, len(omega))]
-	derivative := make([]uint32, length)
-	for i := range derivative {
-		derivative[i] = field.Mul(field.Reduce(uint64(i+1)), lambda[i+1])
-	}
+	derivative := polyCalc(field, "derivative", 0, [3][]uint32{lambda[:length+1]})
 	corrected, changed, e := rsCorrect(field, n, n-k, alpha, word, erasures, lambda[:length+1], omega, derivative)
 	if e != nil {
 		return 0, e
@@ -111,10 +103,7 @@ func rsErasures(n, count int, erasures []int) error {
 
 func rsCorrect(f Fp, n, count int, alpha uint32, word []uint32, erasures []int, lambda, omega, derivative []uint32) ([]uint32, int, error) {
 	corrected := slices.Clone(word)
-	inverse, e := f.Inv(alpha)
-	if e != nil {
-		return nil, 0, e
-	}
+	inverse := f.Pow(alpha, uint64(f.p)-2)
 	root, roots, changed, errors := uint32(1), 0, 0, 0
 	for i := range n {
 		if rsEval(f, lambda, root) == 0 {
@@ -123,10 +112,7 @@ func rsCorrect(f Fp, n, count int, alpha uint32, word []uint32, erasures []int, 
 			if denominator == 0 {
 				return nil, 0, &DecodingFailureError{}
 			}
-			magnitude, e := f.Div(f.Neg(rsEval(f, omega, root)), denominator)
-			if e != nil {
-				return nil, 0, e
-			}
+			magnitude := f.Mul(f.Neg(rsEval(f, omega, root)), f.Pow(denominator, uint64(f.p)-2))
 			corrected[i] = f.Sub(corrected[i], magnitude)
 			if magnitude != 0 {
 				changed++
