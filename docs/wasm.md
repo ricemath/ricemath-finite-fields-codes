@@ -7,7 +7,7 @@
 | 1 | Crate, ABI, field, poly, BCH, decoder, bounds | done |
 | 2 | Remaining calls | done |
 | 3 | JavaScript wrapper | done |
-| 4 | Gate types check and fixture replay | pending |
+| 4 | Gate types check and fixture replay | done |
 | 5 | Document and example | pending |
 
 ## Module ABI
@@ -109,7 +109,7 @@ checks that the package is private and has no dependencies.
 native numbered dispatcher. It emits tab-separated `R` records containing the
 function number, case, argument bits, result bits, status and detail field, followed
 by `END <count>`. It rejects unexpected core errors and every `BadCall`.
-The current ABI covers 57 functions and emits 2135 records. Rows for functions
+The current ABI covers 57 functions and emits 2950 records. Rows for functions
 outside that ABI (including extension-field methods and `Fp` methods) and
 `BufferTooSmall` rows are omitted: the module owns its output buffers and exposes
 no capacity argument. The Rust fixture tests cover those rows; the replay proves
@@ -120,4 +120,4 @@ result bits and detail field, verifies the final count and coverage of all funct
 numbers, and compares three named wrapper members with numbered calls. Bitwise
 comparison preserves integer patterns carried in NaN slots. At most 20 differences
 are printed on failure. A passing run prints `types check:` and
-`wasm replay: 2135 fixture rows with equal bits`.
+`wasm replay: 2950 fixture rows with equal bits`.
