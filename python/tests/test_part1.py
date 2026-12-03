@@ -3,17 +3,17 @@
 """Given generated fixtures, calls preserve Rust core bits and C diagnostics."""
 
 import ast
-import ctypes
 import inspect
 import os
 import struct
 import subprocess
 import sys
+import unittest
 from pathlib import Path
 
 import pytest
 import ricemath_finite_fields_codes as api
-from ricemath_finite_fields_codes import _native
+from ricemath_finite_fields_codes import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = [name for name, _, _ in _native.PROTOTYPES[3:]]
@@ -34,10 +34,7 @@ for file in ("tests/fixtures/values.tsv", "tests/data/qr_codes.tsv"):
             ROWS.append((name, c, RESULTS[number].pop(0)))
 
 
-def same(actual: object, expected: object) -> None:
-    """Require exact equality without relying on optimized-away assertions."""
-    if actual != expected:
-        pytest.fail(f"{actual!r} != {expected!r}")
+same = unittest.TestCase().assertEqual
 
 
 @pytest.mark.parametrize(("name", "row", "expected"), ROWS)
@@ -79,35 +76,28 @@ def test_core_bits(name: str, row: list[str], expected: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("name", "args", "native_args"),
+    ("name", "args"),
     [
-        ("poly_eval", (4, [1], 0), (4, (ctypes.c_uint32 * 1)(1), 1, 0)),
-        ("bch_generator", (1, 3, 1), (1, 3, 1)),
-        ("bch_decode", (1, 3, 1, 0), (1, 3, 1, 0)),
-        ("sphere_volume", (1, 2, 1), (1, 2, 1)),
+        ("poly_eval", (4, [1], 0)),
+        ("bch_generator", (1, 3, 1)),
+        ("bch_decode", (1, 3, 1, 0)),
+        ("sphere_volume", (1, 2, 1)),
     ],
 )
-def test_errors(name: str, args: tuple, native_args: tuple) -> None:
-    """Given invalid inputs, the exception retains the C call's detail."""
-    with pytest.raises(api.FiniteFieldsCodesError) as caught:
+def test_errors(name: str, args: tuple, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given invalid input, the raised exception retains this C call's detail."""
+    observed = []
+
+    def capture(code: int, detail: _native.ErrorDetail) -> None:
+        observed.extend((code, detail.field.decode(), detail.reason.decode(), (code >> 8) - 1))
+        _errors.check(code, detail)
+
+    monkeypatch.setattr(_functions, "check", capture)
+    with pytest.raises(api.InvalidInputError) as caught:
         getattr(api, name)(*args)
-    detail = _native.ErrorDetail()
-    output = {
-        "bch_generator": ctypes.c_uint64,
-        "bch_decode": _native.BinaryDecoded,
-        "sphere_volume": _native.U128,
-    }.get(name, ctypes.c_uint32)()
-    code = getattr(_native.LIB, "rm_finitefieldscodes_" + name)(
-        *native_args,
-        ctypes.byref(output),
-        ctypes.byref(detail),
-    )
     error = caught.value
-    same(
-        (error.status, error.name, error.reason, error.position),
-        (code, detail.field.decode(), detail.reason.decode(), (code >> 8) - 1),
-    )
-    same(isinstance(error, ValueError), expected=True)
+    same((error.status, error.name, error.reason, error.position), tuple(observed))
+    same(error.kind_name, "invalid_input")
 
 
 def test_surface() -> None:
@@ -123,12 +113,7 @@ def test_surface() -> None:
         (ROOT / "Cargo.toml").read_text().split('version = "', 1)[1].split('"')[0],
     )
     env = {**os.environ, "RICEMATH_FINITE_FIELDS_CODES_LIB": str(ROOT / "target/missing-library")}
-    child = subprocess.run(
-        [sys.executable, "-c", "import ricemath_finite_fields_codes"],
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    same(child.returncode == 0, expected=False)
-    same("LibraryNotFoundError" in child.stderr, expected=True)
+    command = [sys.executable, "-c", "import ricemath_finite_fields_codes"]
+    child = subprocess.run(command, env=env, capture_output=True, check=False)
+    same(int(child.returncode == 0), 0)
+    same(int(b"LibraryNotFoundError" in child.stderr), 1)

@@ -72,8 +72,9 @@ rm1_decode_soft m:u soft:<i out:*BinaryDecoded
 ):
     name, *tokens = line.split()
     expanded = []
-    for token in tokens:
-        key, kind = token.split(":")
+    for original in tokens:
+        token = original
+        key, kind = original.split(":")
         if kind.startswith(("<", ">")):
             extra = f"{key}_len:s" if kind[0] == "<" else f"{key}_cap:s {key}_len:*s"
             token = f"{key}:*{kind[1:]} {extra}"
@@ -81,7 +82,7 @@ rm1_decode_soft m:u soft:<i out:*BinaryDecoded
     if name not in ("version", "error_kind", "error_kind_name"):
         expanded.append("detail:*ErrorDetail")
     PROTOTYPES.append(
-        (name, " ".join(expanded), "text" if name in ("version", "error_kind_name") else "i")
+        (name, " ".join(expanded), "text" if name in ("version", "error_kind_name") else "i"),
     )
 
 
