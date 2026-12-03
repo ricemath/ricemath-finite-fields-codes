@@ -1,6 +1,0 @@
-FFCODES-WASM-5: example script, docs/wasm.md sections, gate step, README/CHANGELOG/PLAN lines (partial)
-
-The example output block and the gate run were not done: node was refused approval.
-The changed-number try was not made.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
