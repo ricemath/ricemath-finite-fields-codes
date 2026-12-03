@@ -77,3 +77,15 @@ The targeted tool run also injected `factor::entry` field deletions at 72:9
 and the second was MISSED before `equal_degree_exact_output_preserves_factor_metadata`
 was added to check successful output lengths and multiplicities. These two additions
 to the tool output are outside the original count of 35.
+
+Verification uses cargo-mutants 27.1.0. The exact original-list selection ran 37
+cases because the tool also injected the two field deletions: 15 caught, 20 MISSED,
+and two TIMEOUT. One timeout was the already-proved equivalent upper-bound division
+at poly:211:32; the other was the injected entry length deletion. Every MISSED in
+that run is recorded above. The metadata regression was added after that run.
+
+The unrestricted command was attempted first; subsequent sweeps selected the
+library and affected integration suites for build and test. Shared `/tmp` filled,
+so later runs placed scratch directories under ignored `target/`. Short test
+limits produced resource-sensitive timeouts even on an unmutated affected-suite
+baseline; these are not evidence of a defect in the unchanged production code.
