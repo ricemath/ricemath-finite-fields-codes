@@ -2,13 +2,13 @@ package finitefieldscodes
 
 import "slices"
 
-func rsLocator(f Fp, s []uint32, lambda [MaxLen]uint32, erased int) ([MaxLen]uint32, int) {
+func rsLocator(f Fp, s []uint32, lambda []uint32, erased int) ([]uint32, int) {
 	previous := lambda
 	length, shift, last := erased, 1, uint32(1)
 	for i := erased; i < len(s); i++ {
 		discrepancy := s[i]
-		for j := 1; j <= length; j++ {
-			discrepancy = f.Add(discrepancy, f.Mul(lambda[j], s[i-j]))
+		for j, v := range lambda[1:] {
+			discrepancy = f.Add(discrepancy, f.Mul(v, s[i-j-1]))
 		}
 		if discrepancy == 0 {
 			shift++
@@ -17,12 +17,8 @@ func rsLocator(f Fp, s []uint32, lambda [MaxLen]uint32, erased int) ([MaxLen]uin
 		saved := lambda
 		// last is a previous nonzero discrepancy.
 		scale := f.Mul(discrepancy, f.Pow(last, uint64(f.p)-2))
-		for j := 0; j <= Degree(previous[:]); j++ {
-			degree := j + shift
-			if degree < len(lambda) {
-				lambda[degree] = f.Sub(lambda[degree], f.Mul(scale, previous[j]))
-			}
-		}
+		shifted := append(make([]uint32, shift), previous...)
+		lambda = polyCalc(f, "sub", 0, [3][]uint32{lambda, polyMul(f, shifted, []uint32{scale})})
 		if 2*length <= i+erased {
 			length, previous, last, shift = i+1+erased-length, saved, discrepancy, 1
 		} else {
@@ -33,16 +29,13 @@ func rsLocator(f Fp, s []uint32, lambda [MaxLen]uint32, erased int) ([MaxLen]uin
 }
 
 // RsDecode uses Berlekamp–Massey, Chien search and Forney correction within floor((n-k)/2).
-// Returns changed symbol count; units are GF(p) symbols. Errors: InvalidInputError for n/k/alpha/word,
-// BufferTooSmallError for out, or DecodingFailureError when correction fails.
+// Returns changed symbol count in GF(p) symbols; errors: InvalidInputError for n/k/alpha/word, BufferTooSmallError for out, or DecodingFailureError when correction fails.
 func RsDecode(field Fp, n, k int, alpha uint32, word, out []uint32) (int, error) {
 	return RsDecodeErasures(field, n, k, alpha, word, nil, out)
 }
 
 // RsDecodeErasures corrects 2*errors+len(erasures)<=n-k with an erasure-seeded locator.
-// Returns changed symbol count, including erased positions; units are GF(p) symbols.
-// Errors: InvalidInputError for n/k/alpha/word, BufferTooSmallError for out, InvalidInputError
-// for duplicate/out-of-range/excess erasures, or DecodingFailureError when correction fails.
+// Returns changed symbol count including erasures, in GF(p) symbols. Errors: InvalidInputError for n/k/alpha/word, BufferTooSmallError for out, InvalidInputError for duplicate/out-of-range/excess erasures, or DecodingFailureError when correction fails.
 func RsDecodeErasures(field Fp, n, k int, alpha uint32, word []uint32, erasures []int, out []uint32) (int, error) {
 	if e := rsCheck(field, n, k, alpha, "word", word, n, out, n); e != nil {
 		return 0, e
@@ -55,23 +48,21 @@ func RsDecodeErasures(field Fp, n, k int, alpha uint32, word []uint32, erasures 
 		gamma = polyMul(field, gamma, []uint32{1, field.Neg(field.Pow(alpha, uint64(max(position, 0))))})
 	}
 	s := make([]uint32, n-k)
-	rsSyndromes(field, n-k, alpha, word, s)
-	var initial [MaxLen]uint32
-	copy(initial[:], gamma)
-	lambda, length := rsLocator(field, s, initial, len(erasures))
-	if 2*length > n-k+len(erasures) || Degree(lambda[:]) != length {
+	_ = RsSyndromes(field, n, k, alpha, word, s)
+	lambda, length := rsLocator(field, s, gamma, len(erasures))
+	if 2*length > n-k+len(erasures) || Degree(lambda) != length {
 		return 0, &DecodingFailureError{}
 	}
-	omega := polyMul(field, s, trimPoly(lambda[:]))
+	omega := polyMul(field, s, trimPoly(lambda))
 	omega = omega[:min(n-k, len(omega))]
-	derivative := polyCalc(field, "derivative", 0, [3][]uint32{lambda[:length+1]})
-	corrected, changed, e := rsCorrect(field, n, n-k, alpha, word, erasures, lambda[:length+1], omega, derivative)
+	derivative := polyCalc(field, "derivative", 0, [3][]uint32{lambda})
+	corrected, changed, e := rsCorrect(field, n, n-k, alpha, word, erasures, lambda, omega, derivative)
 	if e != nil {
 		return 0, e
 	}
 	copy(out, corrected)
 	clear(out[n:])
-	rsSyndromes(field, n-k, alpha, out[:n], s)
+	_ = RsSyndromes(field, n, k, alpha, out[:n], s)
 	if Degree(s) >= 0 {
 		return 0, &DecodingFailureError{}
 	}
@@ -79,13 +70,7 @@ func RsDecodeErasures(field Fp, n, k int, alpha uint32, word []uint32, erasures 
 }
 
 func rsErasures(n, count int, erasures []int) error {
-	valid := len(erasures) <= count
-	for i, v := range erasures {
-		if v < 0 || v >= n || slices.Contains(erasures[:i], v) {
-			valid = false
-		}
-	}
-	if !valid {
+	if len(erasures) > count || slices.ContainsFunc(erasures, func(v int) bool { return v < 0 || v >= n || slices.Contains(erasures[slices.Index(erasures, v)+1:], v) }) {
 		return &InvalidInputError{Name: "erasures", Reason: "must be distinct positions, count <= n-k"}
 	}
 	return nil

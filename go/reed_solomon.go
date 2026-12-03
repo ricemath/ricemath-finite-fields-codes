@@ -2,25 +2,17 @@ package finitefieldscodes
 
 import "slices"
 
-func checkRs(f Fp, n, k int, alpha uint32) error {
-	if n < 2 || n > MaxDegree {
-		return &InvalidInputError{Name: "n", Reason: "must be in 2..=64"}
-	}
-	if k < 1 || k >= n {
-		return &InvalidInputError{Name: "k", Reason: "must be in 1..n"}
-	}
-	if alpha%f.p == 0 {
-		return &InvalidInputError{Name: "alpha", Reason: "must not be 0 mod p"}
-	}
-	if order, e := f.Order(alpha); e != nil || order != uint64(n) {
-		return &InvalidInputError{Name: "alpha", Reason: "must have multiplicative order exactly n"}
-	}
-	return nil
-}
-
 func rsCheck(f Fp, n, k int, a uint32, name string, s []uint32, count int, out []uint32, need int) error {
-	if e := checkRs(f, n, k, a); e != nil {
-		return e
+	for _, c := range []struct {
+		bad  bool
+		name string
+	}{{n < 2 || n > MaxDegree, "n"}, {k < 1 || k >= n, "k"}} {
+		if c.bad {
+			return &InvalidInputError{Name: c.name, Reason: "invalid RS parameters"}
+		}
+	}
+	if order, e := f.Order(a); e != nil || order != uint64(n) {
+		return &InvalidInputError{Name: "alpha", Reason: "must have multiplicative order exactly n"}
 	}
 	if name != "" && (len(s) != count || slices.ContainsFunc(s, func(v uint32) bool { return v >= f.p })) {
 		return &InvalidInputError{Name: name, Reason: "wrong symbol count or symbol not below p"}
@@ -36,16 +28,10 @@ func rsGenerator(f Fp, n, k int, alpha uint32) []uint32 {
 	return g
 }
 
-func rsEval(f Fp, p []uint32, x uint32) uint32 {
-	var value uint32
-	for i := len(p) - 1; i >= 0; i-- {
-		value = f.Add(f.Mul(value, x), p[i])
-	}
-	return value
-}
+// rsEval uses the shared Horner evaluator on already checked coefficients.
+func rsEval(f Fp, p []uint32, x uint32) uint32 { v, _ := Eval(f, p, x); return v }
 
-// RsGenerator writes g(x)=product_{i=1}^{n-k}(x-alpha^i), lowest degree first, zeroing the tail.
-// Returns coefficient count; units are GF(p) elements. Errors: InvalidInputError for n/k/alpha, then BufferTooSmallError for out.
+// RsGenerator writes g(x)=product_{i=1}^{n-k}(x-alpha^i), lowest degree first, zeroing the tail; returns coefficient count; units are GF(p) elements. Errors: InvalidInputError for n/k/alpha, then BufferTooSmallError for out.
 func RsGenerator(field Fp, n, k int, alpha uint32, out []uint32) (int, error) {
 	if e := rsCheck(field, n, k, alpha, "", nil, 0, out, n-k+1); e != nil {
 		return 0, e
@@ -53,8 +39,7 @@ func RsGenerator(field Fp, n, k int, alpha uint32, out []uint32) (int, error) {
 	return writePoly("out", rsGenerator(field, n, k, alpha), out)
 }
 
-// RsEncode writes x^(n-k)*message minus its remainder modulo g, zeroing the tail; units are GF(p) symbols.
-// Errors: InvalidInputError for n/k/alpha/message, then BufferTooSmallError for out.
+// RsEncode writes x^(n-k)*message minus its remainder modulo g, zeroing the tail; units are GF(p) symbols. Errors: InvalidInputError for n/k/alpha/message, then BufferTooSmallError for out.
 func RsEncode(field Fp, n, k int, alpha uint32, message, out []uint32) error {
 	if e := rsCheck(field, n, k, alpha, "message", message, k, out, n); e != nil {
 		return e
@@ -62,27 +47,19 @@ func RsEncode(field Fp, n, k int, alpha uint32, message, out []uint32) error {
 	shifted := make([]uint32, n)
 	copy(shifted[n-k:], message)
 	_, rem := polyDiv(field, trimPoly(shifted), rsGenerator(field, n, k, alpha))
-	for i, v := range rem {
-		shifted[i] = field.Sub(shifted[i], v)
-	}
-	copy(out, shifted)
-	clear(out[n:])
+	clear(out)
+	copy(out, polyCalc(field, "sub", 0, [3][]uint32{shifted, rem}))
 	return nil
 }
 
-// RsSyndromes writes word(alpha^j), j=1..n-k, zeroing the tail; units are GF(p) elements.
-// Errors: InvalidInputError for n/k/alpha/word, then BufferTooSmallError for out.
+// RsSyndromes writes word(alpha^j), j=1..n-k, zeroing the tail; units are GF(p) elements. Errors: InvalidInputError for n/k/alpha/word, then BufferTooSmallError for out.
 func RsSyndromes(field Fp, n, k int, alpha uint32, word, out []uint32) error {
 	if e := rsCheck(field, n, k, alpha, "word", word, n, out, n-k); e != nil {
 		return e
 	}
-	rsSyndromes(field, n-k, alpha, word, out)
-	return nil
-}
-
-func rsSyndromes(field Fp, count int, alpha uint32, word, out []uint32) {
 	clear(out)
-	for j := 1; j <= count; j++ {
+	for j := 1; j <= n-k; j++ {
 		out[j-1] = rsEval(field, word, field.Pow(alpha, uint64(j)))
 	}
+	return nil
 }
