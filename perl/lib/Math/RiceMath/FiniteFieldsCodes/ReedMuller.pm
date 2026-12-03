@@ -1,10 +1,12 @@
 package Math::RiceMath::FiniteFieldsCodes::ReedMuller;
 use strict;
 use warnings;
-use Exporter qw(import);
+use Exporter   qw(import);
+use List::Util qw(reduce sum);
 use Math::RiceMath::FiniteFieldsCodes::Types;
 my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $INVALID = $ERROR . 'InvalidInput';
+my $DECODED = 'Math::RiceMath::FiniteFieldsCodes::BinaryDecoded';
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(rm_dimension rm_generator rm_encode rm_decode rm1_decode_ml rm1_decode_soft);
 
@@ -16,19 +18,14 @@ sub _masks {
     my ( $r, $m ) = @_;
     _bad('m') if $m < 1 || $m > 6;
     _bad('r') if $r < 0 || $r > $m;
-    my @v;
-    for my $s ( 0 .. $r ) {
-        push @v, map { oct '0b' . reverse sprintf "%0${m}b", $_ }
-            grep { _weight($_) == $s } reverse 0 .. ( 1 << $m ) - 1;
-    }
-    return @v;
+    return map { oct '0b' . reverse sprintf "%0${m}b", $_ }
+        sort { _weight($a) <=> _weight($b) || $b <=> $a }
+        grep { _weight($_) <= $r } 0 .. ( 1 << $m ) - 1;
 }
 
 sub _row {
     my ( $mask, $m ) = @_;
-    my $v = 0;
-    for ( 0 .. ( 1 << $m ) - 1 ) { $v |= 1 << $_ if ( $_ & $mask ) == $mask }
-    return $v;
+    return reduce { $a | ( 1 << $b ) } 0, grep { ( $_ & $mask ) == $mask } 0 .. ( 1 << $m ) - 1;
 }
 sub rm_dimension { my @args = @_; return scalar _masks(@args) }
 
@@ -53,24 +50,16 @@ sub _word { my ( $m, $w ) = @_; _bad('word') if $w < 0 || ( $m < 6 && $w >> ( 1 
 
 sub _decoded {
     my ( $c, $msg, $w ) = @_;
-    return Math::RiceMath::FiniteFieldsCodes::BinaryDecoded->new(
-        codeword => $c,
-        message  => $msg,
-        errors   => _weight( $c ^ $w )
-    );
+    return $DECODED->new( codeword => $c, message => $msg, errors => _weight( $c ^ $w ) );
 }
 
 sub _vote {
     my ( $mask, $m, $w ) = @_;
-    my $ones = 0;
-    for my $base ( 0 .. ( 1 << $m ) - 1 ) {
-        next if $base & $mask;
-        my $vote = 0;
-        for ( grep { ( $_ & $mask ) == $_ } 0 .. ( 1 << $m ) - 1 ) {
-            $vote ^= ( $w >> ( $base | $_ ) ) & 1;
-        }
-        $ones += $vote;
-    }
+    my @subsets = grep { ( $_ & $mask ) == $_ } 0 .. ( 1 << $m ) - 1;
+    my $ones    = sum map {
+        my $base = $_;
+        ( sum map { ( $w >> ( $base | $_ ) ) & 1 } @subsets ) % 2;
+    } grep { !( $_ & $mask ) } 0 .. ( 1 << $m ) - 1;
     my $total = 1 << ( $m - _weight($mask) );
     _fail() if $ones * 2 == $total;
     return $ones * 2 > $total;
@@ -96,11 +85,9 @@ sub rm_decode {
 sub _transform {
     my ( $m, $word, $s ) = @_;
     for my $h ( map { 1 << $_ } 0 .. $m - 1 ) {
-        for ( my $b = 0; $b < 1 << $m; $b += 2 * $h ) {
-            for my $i ( $b .. $b + $h - 1 ) {
-                my ( $x, $y ) = @{$s}[ $i, $i + $h ];
-                @{$s}[ $i, $i + $h ] = ( $x + $y, $x - $y );
-            }
+        for my $i ( grep { !( $_ & $h ) } 0 .. ( 1 << $m ) - 1 ) {
+            my ( $x, $y ) = @{$s}[ $i, $i + $h ];
+            @{$s}[ $i, $i + $h ] = ( $x + $y, $x - $y );
         }
     }
     my ( $best, $message, $score ) = ( 0, 0, -( 1 << 30 ) );
