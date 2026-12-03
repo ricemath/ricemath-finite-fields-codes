@@ -1,5 +1,0 @@
-FFCODES-PERL-7-SQFREE-FACTOR-WEIGHTS: cut Perl port to the line budget
-
-Shorter POD, one-line Poly aliases, merged helpers. 150 fixture rows still replayed by t/17-sqfree.t.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
