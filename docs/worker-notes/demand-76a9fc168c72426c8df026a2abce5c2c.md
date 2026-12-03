@@ -5,3 +5,4 @@ Run focused Perl tests and the declared project gate before handing off.
 Baseline focused replay passes: 1,079 fixture rows, 1,562 assertions; reducing extension-field duplication next.
 Extension arithmetic now delegates to the existing public polynomial operations; replay remains the validation target. Perltidy requires its installed library path.
 Shared Gaussian reduction now serves both norm and minimal polynomial; redundant sphere-volume overflow checks are covered by the positive running sum. Running replay after these changes.
+The full gate reached Go staticcheck and failed because its cache is outside writable roots; rerun with tool caches in /tmp. Focused replay still passes after shared reduction.

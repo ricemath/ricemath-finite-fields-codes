@@ -81,8 +81,9 @@ sub pow       { my ( $s, @v ) = @_; return $s->_run( 'pow',       @v ) }
 sub frobenius { my ( $s, @v ) = @_; return $s->_run( 'frobenius', @v ) }
 
 sub _matrix {
-    my ( $s, $element, $powers ) = @_;
+    my ( $s, $element, $powers, $out ) = @_;
     $element = $s->_check( $element, 'a' );
+    $s->_room( $out, 1 ) if $out;
     my ( $p, $v ) = ( $s->{field}->modulus, $powers ? [1] : $element );
     my @rows = map { [] } 1 .. $s->{m};
     for my $j ( 0 .. $s->{m} - 1 + $powers ) {
@@ -98,18 +99,6 @@ sub trace {
     return sum( map { $r->[$_][$_] } 0 .. $#{$r} ) % $s->{field}->modulus;
 }
 
-sub _eliminate {
-    my ( $s, $r, $k, $pivot, $all ) = @_;
-    @{$r}[ $k, $pivot ] = @{$r}[ $pivot, $k ];
-    my ( $p, $lead ) = ( $s->{field}->modulus, $r->[$k][$k] );
-    _write( _mul( $p, $r->[$k], [ _inverse( $p, $lead ) ] ), $r->[$k], 'out' );
-    for my $i ( ( $all ? 0 : $k + 1 ) .. $#{$r} ) {
-        next if $i == $k;
-        _write( _sum( $p, $r->[$i], _mul( $p, $r->[$k], [ $r->[$i][$k] ] ), -1 ), $r->[$i], 'out' );
-    }
-    return $lead;
-}
-
 sub _reduce {
     my ( $s, $r, $out ) = @_;
     my ( $det, $p ) = ( 1, $s->{field}->modulus );
@@ -121,18 +110,21 @@ sub _reduce {
             return _write( [ @v, 1 ], $out, 'out' );
         }
         $det = ( $p - $det ) % $p if $pivot != $k;
-        $det = _mul( $p, [$det], [ $s->_eliminate( $r, $k, $pivot, !!$out ) ] )->[0] // 0;
+        @{$r}[ $k, $pivot ] = @{$r}[ $pivot, $k ];
+        my $lead = $r->[$k][$k];
+        $det = _mul( $p, [$det], [$lead] )->[0] // 0;
+        _write( _mul( $p, $r->[$k], [ _inverse( $p, $lead ) ] ), $r->[$k], 'out' );
+        for my $i ( 0 .. $#{$r} ) {
+            next if $i == $k;
+            my $scaled = _mul( $p, $r->[$k], [ $r->[$i][$k] ] );
+            _write( _sum( $p, $r->[$i], $scaled, -1 ), $r->[$i], 'out' );
+        }
     }
     return $det;
 }
 sub norm { my ( $s, $a ) = @_; return $s->_reduce( $s->_matrix( $a, 0 ) ) }
 
-sub min_poly {
-    my ( $s, $a, $out ) = @_;
-    $s->_check( $a, 'a' );
-    $s->_room( $out, 1 );
-    return $s->_reduce( $s->_matrix( $a, 1 ), $out );
-}
+sub min_poly { my ( $s, $a, $o ) = @_; return $s->_reduce( $s->_matrix( $a, 1, $o ), $o ) }
 
 sub order {
     my ( $s, $element ) = @_;
@@ -143,8 +135,7 @@ sub order {
         if $e >= Math::BigInt->new(2)->bpow(64);
     my $one = sub {
         my ($v) = @_;
-        my $r = _power( $p, $element, $v->bstr, $s->{modulus} );
-        return @{$r} == 1 && $r->[0] == 1;
+        return join( ',', @{ _power( $p, $element, $v->bstr, $s->{modulus} ) } ) eq '1';
     };
     ( $ERROR . 'NoValue' )->throw( reason => 'a^(p^m - 1) must equal one' ) if !$one->($e);
     my $remaining = $e->copy;
