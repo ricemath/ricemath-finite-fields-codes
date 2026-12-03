@@ -136,13 +136,12 @@ Math::RiceMath::FiniteFieldsCodes::Bch - Binary BCH and quadratic residue codes
 
 =head1 FUNCTIONS
 
-C<bch_generator(m,prim,t)> returns generator bits; C<bch_dimension(m,prim,t)>
-returns k; C<bch_encode(m,prim,t,message)> puts parity in the low bits.
+C<bch_generator(m,prim,t)> returns generator bits; C<bch_dimension(m,prim,t)> returns k;
+C<bch_encode(m,prim,t,message)> puts parity in the low bits.
 C<bch_syndromes(m,prim,t,word,out)> writes 2t syndromes, clears the tail, returns undef.
 Here m is 2..6, prim is primitive of degree m, t is positive and generator degree < n.
 C<qr_generators(n)> returns two ascending generators for prime n in 7..63, n mod 8 = 1 or 7.
 C<cyclic_encode(n,g,message)> needs n in 2..63 and nonconstant g dividing x^n+1.
-Messages fit k bits; words fit n bits. Results are exact integers;
-errors are C<InvalidInput>, C<BufferTooSmall> or C<NoValue>.
+Messages fit k bits; words fit n bits. Exact results; errors: C<InvalidInput>, C<BufferTooSmall>, C<NoValue>.
 
 =cut
