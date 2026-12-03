@@ -33,7 +33,6 @@ for file in ("tests/fixtures/values.tsv", "tests/data/qr_codes.tsv"):
         if name in api.__all__ and c[3] == "-" and sum(r[0] == name for r in ROWS) < VALID_CASES:
             ROWS.append((name, c, RESULTS[NAMES.index(name)].pop(0)))
 
-
 same = unittest.TestCase().assertEqual
 
 
@@ -71,11 +70,9 @@ def test_errors(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
     args = (4, [1], 0) if name == "poly_eval" else (1, 3, 1, 0)
     args = args[: len(inspect.signature(getattr(api, name)).parameters)]
     observed = []
-
     def capture(code: int, detail: _native.ErrorDetail) -> None:
         observed.extend((code, detail.field.decode(), detail.reason.decode(), (code >> 8) - 1))
         _errors.check(code, detail)
-
     monkeypatch.setattr(_functions, "check", capture)
     with pytest.raises(api.InvalidInputError) as caught:
         getattr(api, name)(*args)
@@ -95,10 +92,9 @@ def test_surface() -> None:
         same(list(inspect.signature(getattr(api, name)).parameters), signatures[name])
     version = (ROOT / "Cargo.toml").read_text().split('version = "', 1)[1].split('"')[0]
     same(api.__version__, version)
-    env = os.environ | {"RICEMATH_FINITE_FIELDS_CODES_LIB": str(ROOT / "target/missing-library")}
     child = subprocess.run(
         [sys.executable, "-c", "import ricemath_finite_fields_codes"],
-        env=env,
+        env=os.environ | {"RICEMATH_FINITE_FIELDS_CODES_LIB": str(ROOT / "target/missing-library")},
         capture_output=True,
         check=False,
     )
