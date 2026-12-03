@@ -12,6 +12,7 @@ func rsReplay(r row) (string, error) {
 	}
 	n, k, a, f := r.usize("n"), r.usize("k"), r.u32("alpha"), r.field()
 	var e error
+	suffix := ""
 	length := n
 	switch r[0] {
 	case "reed_solomon::rs_generator":
@@ -24,14 +25,9 @@ func rsReplay(r row) (string, error) {
 			erasures = jsonArg[[]int](r, "erasures")
 			out = out[:r.usize("room")]
 		}
-		length, e = RsDecodeErasures(f, n, k, a, r.list("word"), erasures, out)
-		if e == nil {
-			requireTail := Degree(out[n:]) == -1
-			if !requireTail {
-				return "nonzero tail", nil
-			}
-		}
-		return fmt.Sprintf("%s;errors=%d", outList(out[:min(n, len(out))]), length), e
+		var changed int
+		changed, e = RsDecodeErasures(f, n, k, a, r.list("word"), erasures, out)
+		suffix = fmt.Sprintf(";errors=%d", changed)
 	default:
 		length = n - k
 		e = RsSyndromes(f, n, k, a, r.list("word"), out)
@@ -42,7 +38,7 @@ func rsReplay(r row) (string, error) {
 	if Degree(out[length:]) != -1 {
 		return "nonzero tail", nil
 	}
-	return outList(out[:length]), nil
+	return outList(out[:length]) + suffix, nil
 }
 
 func TestRsGeneratorRsEncodeRsSyndromesReplay(t *testing.T) {
