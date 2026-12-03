@@ -24,8 +24,9 @@ use Math::RiceMath::FiniteFieldsCodes::ReedMuller
     qw(rm_dimension rm_generator rm_encode rm_decode rm1_decode_ml rm1_decode_soft);
 use Math::RiceMath::FiniteFieldsCodes::ReedSolomon qw(rs_generator rs_encode rs_syndromes);
 use Math::RiceMath::FiniteFieldsCodes::RsDecode    qw(rs_decode rs_decode_erasures);
-use Math::RiceMath::FiniteFieldsCodes::Sqfree qw(squarefree_factorization distinct_degree_factorization);
-use Math::RiceMath::FiniteFieldsCodes::Factor qw(equal_degree_factorization factor);
+use Math::RiceMath::FiniteFieldsCodes::Sqfree
+    qw(squarefree_factorization distinct_degree_factorization);
+use Math::RiceMath::FiniteFieldsCodes::Factor  qw(equal_degree_factorization factor);
 use Math::RiceMath::FiniteFieldsCodes::Weights qw(weight_distribution krawtchouk macwilliams);
 our @EXPORT_OK = (
     @Math::RiceMath::FiniteFieldsCodes::Sqfree::EXPORT_OK,
