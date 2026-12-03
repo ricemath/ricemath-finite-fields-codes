@@ -13,21 +13,18 @@ macro_rules! names { ($($n:literal),*) => {
     pub const FUNCTION_NAMES: [&CStr; 57] = [$($n),*];
 }; }
 names! {
-    c"is_prime", c"rs_generator", c"rs_encode", c"rs_syndromes",
-    c"rs_decode", c"rs_decode_erasures", c"squarefree_factorization", c"distinct_degree_factorization",
-    c"equal_degree_factorization", c"factor", c"weight_distribution", c"krawtchouk",
-    c"macwilliams", c"poly_degree", c"poly_add", c"poly_sub",
-    c"poly_mul", c"poly_rem", c"poly_gcd", c"poly_monic",
-    c"poly_derivative", c"poly_scale", c"poly_div_rem", c"poly_eval",
-    c"poly_mul_mod", c"poly_pow_mod", c"bch_generator", c"bch_dimension",
-    c"bch_encode", c"bch_syndromes", c"qr_generators", c"cyclic_encode",
-    c"bch_decode", c"sphere_volume", c"singleton_bound", c"hamming_bound",
-    c"gilbert_varshamov_bound", c"plotkin_bound", c"griesmer_length", c"hamming_encode",
-    c"hamming_syndrome", c"hamming_decode", c"extended_hamming_encode", c"extended_hamming_decode",
-    c"is_irreducible", c"order_of_x", c"is_primitive", c"first_irreducible",
-    c"first_primitive", c"count_irreducible", c"count_primitive", c"rm_dimension",
-    c"rm_generator", c"rm_encode", c"rm_decode", c"rm1_decode_ml",
-    c"rm1_decode_soft"
+    c"is_prime", c"rs_generator", c"rs_encode", c"rs_syndromes", c"rs_decode",
+    c"rs_decode_erasures", c"squarefree_factorization", c"distinct_degree_factorization", c"equal_degree_factorization", c"factor",
+    c"weight_distribution", c"krawtchouk", c"macwilliams", c"poly_degree", c"poly_add",
+    c"poly_sub", c"poly_mul", c"poly_rem", c"poly_gcd", c"poly_monic",
+    c"poly_derivative", c"poly_scale", c"poly_div_rem", c"poly_eval", c"poly_mul_mod",
+    c"poly_pow_mod", c"bch_generator", c"bch_dimension", c"bch_encode", c"bch_syndromes",
+    c"qr_generators", c"cyclic_encode", c"bch_decode", c"sphere_volume", c"singleton_bound",
+    c"hamming_bound", c"gilbert_varshamov_bound", c"plotkin_bound", c"griesmer_length", c"hamming_encode",
+    c"hamming_syndrome", c"hamming_decode", c"extended_hamming_encode", c"extended_hamming_decode", c"is_irreducible",
+    c"order_of_x", c"is_primitive", c"first_irreducible", c"first_primitive", c"count_irreducible",
+    c"count_primitive", c"rm_dimension", c"rm_generator", c"rm_encode", c"rm_decode",
+    c"rm1_decode_ml", c"rm1_decode_soft"
 }
 /// Why a call gave no result.
 #[derive(Debug)]
@@ -84,9 +81,6 @@ impl Cur<'_> {
         self.0 = t.iter();
         h.iter().map(|&x| to_u32(x).ok_or(BAD)).collect()
     }
-    fn end(&self) -> Result<(), Fault> {
-        self.0.as_slice().is_empty().then_some(()).ok_or(BAD)
-    }
 }
 trait Slots {
     fn emit(self, out: &mut Vec<f64>);
@@ -134,7 +128,7 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
         ($($id:literal: $names:literal; [$($arg:ident: $reader:ident($($p:expr),*)),*] => $kind:ident($expr:expr);)*) => {
             match function { $($id => {
                 $(let $arg = c.$reader($($p),*)?;)*
-                c.end()?;
+                if !c.0.as_slice().is_empty() { return Err(Fault::BadCall("too many values")); }
                 let value = lift($expr, $names)?;
                 encode!($kind, value, out, o, r);
                 Ok(())
