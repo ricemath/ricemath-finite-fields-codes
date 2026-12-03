@@ -8,3 +8,4 @@ Full workspace tests and the unchanged validation report passed; gate is checkin
 Host no_std tests, documentation, and microcontroller build passed; gate is now checking Go, Perl and C bindings.
 Gate stopped at staticcheck because its default cache is read-only in this sandbox; rerunning with XDG and Go lint caches under target/.
 Gate rerun continues with caches confined to target/; awaiting completion.
+Gate rerun continues with caches confined to target/; awaiting completion.
