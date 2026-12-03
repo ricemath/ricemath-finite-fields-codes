@@ -1,3 +1,3 @@
-# Worker notes: demand-a9b2c3eebcd840c4ab62785c610fa884
-
-- 2026-12-03T13:18:56Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+Tests-only field mutation coverage: inspect arithmetic and factor helpers, then add boundary tests.
+Verify surviving mutations by focused tests and document equivalent mutations and loop bounds.
+Keep production code unchanged; finish with the configured gate.
