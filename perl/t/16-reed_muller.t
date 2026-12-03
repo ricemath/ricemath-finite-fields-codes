@@ -5,8 +5,8 @@ use Test2::V0;
 use FindBin qw($Bin);
 use File::Spec;
 use lib File::Spec->catdir( $Bin, 'lib' );
-use Fixture qw(read_fixture);
-use Math::RiceMath::FiniteFieldsCodes;
+use Fixture                           qw(read_fixture);
+use Math::RiceMath::FiniteFieldsCodes qw(rm_encode rm_decode rs_encode rs_decode_erasures);
 my $api = 'Math::RiceMath::FiniteFieldsCodes';
 
 sub invoke {
@@ -36,7 +36,7 @@ sub invoke {
     return join ';', map { "$_=" . $v->$_ } qw(codeword message errors) if ref $v;
     return "value=$v";
 }
-my %counts;
+my ( %counts, %edges );
 for my $file (qw(fixtures/values.tsv data/rm1_ml.tsv data/rs_erasures.tsv)) {
     for my $row ( @{ read_fixture( File::Spec->catfile( $Bin, '..', '..', 'tests', $file ) ) } ) {
         my ($name) = $row->{function} =~ m{\A (?:reed_muller|reed_solomon|rs_decode)::(\w+) \z}xms;
@@ -47,6 +47,7 @@ for my $file (qw(fixtures/values.tsv data/rm1_ml.tsv data/rs_erasures.tsv)) {
         is( "$error|" . ( $got // '-' ), "$row->{error}|$row->{out}", "$name $row->{case}" );
         isa_ok( $err, [ "${api}::Error::" . ( split m{:}xms, $row->{error} )[0] ] ) if $err;
         $counts{$name}++;
+        $edges{$name}++ if $err;
     }
 }
 is( scalar keys %counts, 11, 'all eleven APIs replayed' );
@@ -54,46 +55,22 @@ my $total = 0;
 $total += $_ for values %counts;
 is( $total, 634, 'all fixture rows replayed' );
 
-# Given invalid Rust boundaries, when each API runs, then its error class and field agree.
-for my $case (
-    [ rm_dimension    => 'r=9;m=0',                                       'InvalidInput:m' ],
-    [ rm_generator    => 'r=1;m=3;room=0',                                'BufferTooSmall:rows' ],
-    [ rm_encode       => 'r=0;m=2;message=2',                             'InvalidInput:message' ],
-    [ rm_decode       => 'r=0;m=2;word=16',                               'InvalidInput:word' ],
-    [ rm1_decode_ml   => 'm=0;word=0',                                    'InvalidInput:m' ],
-    [ rm1_decode_soft => 'm=1;soft=[]',                                   'InvalidInput:soft' ],
-    [ rs_generator    => 'p=7;n=1;k=2;alpha=3;room=0',                    'InvalidInput:n' ],
-    [ rs_encode       => 'p=7;n=6;k=2;alpha=3;message=[1,7];room=0',      'InvalidInput:message' ],
-    [ rs_syndromes    => 'p=7;n=6;k=2;alpha=3;word=[0,0,0,0,0,0];room=0', 'BufferTooSmall:out' ],
-    [ rs_decode       => 'p=7;n=6;k=2;alpha=3;word=[0,0,0,0,0];room=0',   'InvalidInput:word' ],
-    [   rs_decode_erasures => 'p=7;n=6;k=2;alpha=3;word=[0,0,0,0,0,0];erasures=[0,0]',
-        'InvalidInput:erasures'
-    ]
-    )
-{
-    my ( $name, $args, $error ) = @{$case};
-    my $err = dies { invoke( $name, $args ) };
-    my ( $kind, $field ) = split m{:}xms, $error;
-    isa_ok( $err, ["${api}::Error::$kind"] );
-    is( $err->name, $field, "$name validation order" );
-}
+# Given boundary/error fixtures for each API, replay verifies the Rust error class and field.
+is( scalar keys %edges, 11, 'all APIs have boundary/error coverage' );
 
 # Given all 64 message bits, encoding and majority decoding preserve every digit.
-my $full   = '18446744073709551615';
-my $encode = $api->can('rm_encode');
-is( q{} . $encode->( 6, 6, 1 ), $full, 'full-width word' );
-is( $api->can('rm_decode')->( 6, 6, $encode->( 6, 6, $full ) )->message,
-    $full, 'full-width message' );
+my $full = '18446744073709551615';
+is( q{} . rm_encode( 6, 6, 1 ),                           $full, 'full-width word' );
+is( rm_decode( 6, 6, rm_encode( 6, 6, $full ) )->message, $full, 'full-width message' );
 
 # Given a prime near u32::MAX, exact modular products survive erasure correction.
 my $large = Math::RiceMath::FiniteFieldsCodes::Fp->new(4_294_967_291);
 my @sent  = (99) x 4;
-$api->can('rs_encode')->( $large, 2, 1, $large->modulus - 1, [ $large->modulus - 1 ], \@sent );
+rs_encode( $large, 2, 1, $large->modulus - 1, [ $large->modulus - 1 ], \@sent );
 my @received = @sent[ 0, 1 ];
 $received[0] = ( $received[0] + 1 ) % $large->modulus;
 my @corrected = (99) x 4;
-my $decode    = $api->can('rs_decode_erasures');
-is( $decode->( $large, 2, 1, $large->modulus - 1, \@received, [0], \@corrected ),
+is( rs_decode_erasures( $large, 2, 1, $large->modulus - 1, \@received, [0], \@corrected ),
     1, 'large field changed symbol' );
 is( \@corrected, \@sent, 'large field exact codeword and cleared tail' );
 done_testing();
