@@ -15,3 +15,4 @@ Raw diff confirms every src change is inside the existing test module; all new r
 Mutation scan has caught 39 mutations and confirmed one equivalent survivor; cache-adjusted gate is progressing through all language checks.
 Mutation progress: {'Success': 1, 'CaughtMutant': 48, 'MissedMutant': 1, 'Timeout': 4}. Waiting for remaining field sites.
 Added existing known u64 prime as a factorization boundary, exposing a removed trial cutoff through the bounded mutation timeout.
+- 2026-12-03T13:32:33Z launcher: no commit for 60 s; 907 s elapsed. Files changed so far: docs/mutants/1-field.md, docs/worker-notes/demand-a9b2c3eebcd840c4ab62785c610fa884.md, src/field.rs, tests/mutants_1_field.rs.
