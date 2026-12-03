@@ -18,3 +18,5 @@ The retry has passed the Rust suites again and is advancing through later langua
 Writable cache resolved staticcheck; Go static analysis reports zero issues. The gate has progressed to race tests, benchmarks and cross-builds before the final Perl steps.
 Go race tests and benchmarks passed. Cross-build checks are in progress; implementation remains unchanged and the 634-row replay remains green.
 The second gate stopped during Go cross-build compilation with no space left on device. Earlier Rust, Go analysis/race tests and focused Perl tests passed. Inspecting disk usage to determine whether task-created temporary caches can be safely reclaimed.
+The /tmp filesystem is full while the checkout filesystem has ample capacity. Rerunning the unchanged gate with TMPDIR, GOTMPDIR, GOCACHE and XDG_CACHE_HOME under ignored target/ build directories, avoiding cleanup of any other task's files.
+Reused only this task's existing Go build-cache entries in the new writable target/ cache to avoid redundant compilation. The final gate retry is running without project-source or gate changes.
