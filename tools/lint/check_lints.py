@@ -12,7 +12,7 @@ R4 per file, the lint names in expect attributes plus the C and Go exception mar
    equal tools/lint/baseline.txt.
 R5 tools/lint/ruff-baseline.toml holds only the extend line and the per-file table; when ruff
    is on PATH, the (file, code) pairs that ruff finds equal the pairs of that table.
-R6 --self-test: a copy of the repository passes, and fails after each of three changes.
+R6 --self-test: a copy of the repository passes, and fails after each rule-breaking change.
 
 Prints one line `check_lints: <path>: <fault>` per fault and exits 1, else prints
 `lint standard v1: ok, <N> baseline exceptions`.
@@ -296,7 +296,7 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 
 
 def self_test() -> list[str]:
-    """Return the faults of the self test (R6): one pass and three failing changes."""
+    """Return the faults of the self test (R6): one pass and failing changes."""
     out = []
     cases = [
         ('#[cfg_attr(test, expect(dead_code, reason = "x"), allow(unused))]',
@@ -317,6 +317,10 @@ def self_test() -> list[str]:
         lib, cargo = copy / "src" / "lib.rs", copy / "Cargo.toml"
         changes = [
             (lib, lambda t: t + "\n#[allow(dead_code)]\nconst _X: u8 = 0;\n", "an allow"),
+            (lib, lambda t: t + '\n#[cfg_attr(test, expect(dead_code, reason = "x"),'
+             ' allow(unused))]\nconst _Z: u8 = 0;\n', "an allow inside cfg_attr"),
+            (lib, lambda t: t + '\n#[expect(dead_code)]\nconst _Z: u8 = 0;\n',
+             "an expect without a reason"),
             (cargo, lambda t: t.replace('pedantic = { level = "deny"',
                                         'pedantic = { level = "warn"'), "pedantic set to warn"),
             (lib, lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\n'
