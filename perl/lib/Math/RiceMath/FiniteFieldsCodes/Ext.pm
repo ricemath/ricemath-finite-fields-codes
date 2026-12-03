@@ -4,7 +4,7 @@ use warnings;
 our $VERSION = '0.1.0';
 sub MAX_EXT_DEGREE { return 32 }
 
-package Math::RiceMath::FiniteFieldsCodes::ExtField;                                         ## no critic (Modules::ProhibitMultiplePackages) -- public quotient-algebra class belongs to Ext
+package Math::RiceMath::FiniteFieldsCodes::ExtField;    ## no critic (Modules::ProhibitMultiplePackages) -- public quotient-algebra class belongs to Ext
 use Math::BigInt;
 use List::Util                               qw(first sum);
 use Math::RiceMath::FiniteFieldsCodes::Poly  ();
@@ -12,19 +12,15 @@ use Math::RiceMath::FiniteFieldsCodes::Field ();
 my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $INVALID = $ERROR . 'InvalidInput';
 sub _invalid { my ( $n, $r ) = @_; return $INVALID->throw( name => $n, reason => $r ) }
-sub _trim    { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_trim(@v) }       ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial helper
-sub _sum     { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_sum(@v) }        ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial helper
-sub _mul     { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mul(@v) }        ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial helper
-sub _mod     { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mod(@v) }        ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial helper
-sub _power   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_power(@v) }      ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial helper
-sub _write   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_write(@v) }      ## no critic (Subroutines::ProtectPrivateSubs) -- shared exact buffer writer
-sub _inverse { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_inverse(@v) }    ## no critic (Subroutines::ProtectPrivateSubs) -- shared prime field inverse
+my ( $trim, $sum, $mul, $mod, $power, $write, $inverse )
+    = map { Math::RiceMath::FiniteFieldsCodes::Poly->can($_) }
+    qw(_trim _sum _mul _mod _power _write _inverse);
 
 sub new {
     my ( $class, $field, $modulus ) = @_;
     _invalid( 'modulus', 'each coefficient must be below p' )
         if grep { $_ >= $field->modulus } @{$modulus};
-    my $v = _trim( [ @{$modulus} ] );
+    my $v = $trim->( [ @{$modulus} ] );
     _invalid( 'modulus', 'must be monic of degree 1..=32' )
         if @{$v} < 2 || @{$v} > 33 || $v->[-1] != 1;
     return bless { field => $field, m => $#{$v}, modulus => $v }, $class;
@@ -35,7 +31,7 @@ sub _check {
     my ( $s, $element, $name ) = @_;
     _invalid( $name, 'must have m coefficients below p' )
         if @{$element} != $s->{m} || grep { $_ >= $s->{field}->modulus } @{$element};
-    return _trim( [ @{$element} ] );
+    return $trim->( [ @{$element} ] );
 }
 
 sub _room {
@@ -52,10 +48,10 @@ sub _inv {
     while ( @{$next} ) {
         ## no critic (Subroutines::ProtectPrivateSubs) -- Euclidean division from preceding port
         my ( $q, $rest ) = Math::RiceMath::FiniteFieldsCodes::Poly::_div( $p, $r, $next );
-        ( $r, $next, $v, $w ) = ( $next, $rest, $w, _sum( $p, $v, _mul( $p, $q, $w ), -1 ) );
+        ( $r, $next, $v, $w ) = ( $next, $rest, $w, $sum->( $p, $v, $mul->( $p, $q, $w ), -1 ) );
     }
     ( $ERROR . 'NoInverse' )->throw if @{$r} != 1;
-    return _mul( $p, $v, [ _inverse( $p, $r->[0] ) ] );
+    return $mul->( $p, $v, [ $inverse->( $p, $r->[0] ) ] );
 }
 
 sub _run {
@@ -64,7 +60,7 @@ sub _run {
     $element = $s->_check( $element, 'a' );
     $rest[0] = $s->_check( $rest[0], 'b' ) if $op =~ m{\A (?:add|sub|mul) \z}xms;
     $s->_room( $out, 0 );
-    return _write( $s->_inv($element), $out, 'out' ) if $op eq 'inv';
+    return $write->( $s->_inv($element), $out, 'out' ) if $op eq 'inv';
     push @rest, $s->{field}->modulus if $op eq 'frobenius';
     push @rest, $s->{modulus}        if $op =~ m{\A (?:mul|pow|frobenius) \z}xms;
     my $method = { mul => 'mul_mod', pow => 'pow_mod', frobenius => 'pow_mod' }->{$op} // $op;
@@ -87,7 +83,7 @@ sub _matrix {
     my @rows = map { [] } 1 .. $s->{m};
     for my $j ( 0 .. $s->{m} - 1 + $powers ) {
         $rows[$_][$j] = $v->[$_] // 0 for 0 .. $s->{m} - 1;
-        $v = _mod( $p, _mul( $p, $v, $powers ? $element : [ 0, 1 ] ), $s->{modulus} );
+        $v = $mod->( $p, $mul->( $p, $v, $powers ? $element : [ 0, 1 ] ), $s->{modulus} );
     }
     return \@rows;
 }
@@ -106,17 +102,17 @@ sub _reduce {
         if ( !defined $pivot ) {
             return 0 if !$out;
             my @v = map { ( $p - $r->[$_][$k] ) % $p } 0 .. $k - 1;
-            return _write( [ @v, 1 ], $out, 'out' );
+            return $write->( [ @v, 1 ], $out, 'out' );
         }
         $det = ( $p - $det ) % $p if $pivot != $k;
         @{$r}[ $k, $pivot ] = @{$r}[ $pivot, $k ];
         my $lead = $r->[$k][$k];
-        $det = _mul( $p, [$det], [$lead] )->[0] // 0;
-        _write( _mul( $p, $r->[$k], [ _inverse( $p, $lead ) ] ), $r->[$k], 'out' );
+        $det = $mul->( $p, [$det], [$lead] )->[0] // 0;
+        $write->( $mul->( $p, $r->[$k], [ $inverse->( $p, $lead ) ] ), $r->[$k], 'out' );
         for my $i ( 0 .. $#{$r} ) {
             next if $i == $k;
-            my $scaled = _mul( $p, $r->[$k], [ $r->[$i][$k] ] );
-            _write( _sum( $p, $r->[$i], $scaled, -1 ), $r->[$i], 'out' );
+            my $scaled = $mul->( $p, $r->[$k], [ $r->[$i][$k] ] );
+            $write->( $sum->( $p, $r->[$i], $scaled, -1 ), $r->[$i], 'out' );
         }
     }
     return $det;
@@ -134,7 +130,7 @@ sub order {
         if $e >= Math::BigInt->new(2)->bpow(64);
     my $one = sub {
         my ($v) = @_;
-        return join( ',', @{ _power( $p, $element, $v->bstr, $s->{modulus} ) } ) eq '1';
+        return join( ',', @{ $power->( $p, $element, $v->bstr, $s->{modulus} ) } ) eq '1';
     };
     ( $ERROR . 'NoValue' )->throw( reason => 'a^(p^m - 1) must equal one' ) if !$one->($e);
     my $remaining = $e->copy;
