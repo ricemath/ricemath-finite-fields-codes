@@ -45,3 +45,4 @@ Subtraction replay caught its mutant. Found exact retry counterexample 144757 * 
 Audit now separates assertion kills, timeouts, proven equivalents, and the single unresolved fallback mutation. Final production-byte and gate checks underway.
 Final changes remain tests plus audit and required worker notes. c-decrement replay and gate are running; one unresolved fallback survivor is explicitly documented.
 Both targeted replays caught their mutants. Final audit: 14 assertion kills, three timeout detections, ten proven equivalents, one unresolved fallback-condition mutation. Waiting for final gate completion.
+- 2026-12-03T13:55:52Z launcher: no commit for 60 s; 2306 s elapsed. Files changed so far: docs/mutants/1-field.md, docs/worker-notes/demand-a9b2c3eebcd840c4ab62785c610fa884.md, src/field.rs, tests/mutants_1_field.rs.
