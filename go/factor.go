@@ -7,6 +7,7 @@ func factorNext(state *uint64) uint64 {
 	z = (z ^ (z >> 27)) * 0x94d049bb133111eb
 	return z ^ (z >> 31)
 }
+
 func factorTrial(field Fp, u []uint32, d int, state *uint64) []uint32 {
 	a := make([]uint32, len(u)-1)
 	for i := range a {
@@ -32,6 +33,7 @@ func factorTrial(field Fp, u []uint32, d int, state *uint64) []uint32 {
 	}
 	return factorCalc(field, "gcd", b, u)
 }
+
 func factorSplit(field Fp, h []uint32, d int, state *uint64, label uint32) []Factor {
 	stack := [][]uint32{h}
 	var parts []Factor
@@ -51,6 +53,7 @@ func factorSplit(field Fp, h []uint32, d int, state *uint64, label uint32) []Fac
 	}
 	return parts
 }
+
 func factorLess(a, b Factor) bool {
 	if a.Len != b.Len {
 		return a.Len < b.Len

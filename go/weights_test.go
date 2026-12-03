@@ -60,6 +60,7 @@ func TestWeightDistributionMessageCountsAndDualInvolution(t *testing.T) {
 		}
 	}
 }
+
 func TestKrawtchoukOrthogonality(t *testing.T) {
 	for _, q := range []uint32{2, 3} {
 		for n := uint32(0); n <= 8; n++ {
@@ -85,6 +86,7 @@ func TestKrawtchoukOrthogonality(t *testing.T) {
 		}
 	}
 }
+
 func TestWeightDistributionInputChecks(t *testing.T) {
 	f := must(NewFp(2))
 	for _, tc := range []struct {
@@ -98,6 +100,7 @@ func TestWeightDistributionInputChecks(t *testing.T) {
 	require(t, WeightDistribution(f, 2, 2, []uint32{1, 0, 1, 0}, out) == nil, out)
 	require(t, slices.Equal(out[:3], []uint64{2, 2, 0}), out)
 }
+
 func TestKrawtchoukInputChecks(t *testing.T) {
 	for _, tc := range []struct {
 		q, n, j, x uint32
@@ -107,6 +110,7 @@ func TestKrawtchoukInputChecks(t *testing.T) {
 		require(t, errorText(e) == tc.want, e)
 	}
 }
+
 func TestMacwilliamsInputChecksAndOverflow(t *testing.T) {
 	for _, tc := range []struct {
 		q    uint32
@@ -131,6 +135,7 @@ func TestMacwilliamsInputChecksAndOverflow(t *testing.T) {
 	require(t, Macwilliams(2, 64, 0, a, out) == nil, out)
 	require(t, errorText(Macwilliams(3, 64, 0, a, out)) == "Overflow", out)
 }
+
 func TestMacwilliamsHammingDualInvolution(t *testing.T) {
 	g := []uint32{1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1}
 	a, dual, back := make([]uint64, 8), make([]uint64, 8), make([]uint64, 8)
@@ -139,6 +144,7 @@ func TestMacwilliamsHammingDualInvolution(t *testing.T) {
 	require(t, Macwilliams(2, 7, 4, a, dual) == nil, dual)
 	require(t, Macwilliams(2, 7, 3, dual, back) == nil && slices.Equal(a, back), back)
 }
+
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
 		"is_prime": IsPrime, "degree": Degree, "add": Add, "sub": Sub, "scale": Scale, "mul": Mul, "div_rem": DivRem, "rem": Rem, "monic": Monic, "gcd": Gcd, "eval": Eval, "derivative": Derivative, "mul_mod": MulMod, "pow_mod": PowMod,

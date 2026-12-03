@@ -9,6 +9,7 @@ func weightFits(v *big.Int) bool {
 	}
 	return v.Cmp(new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))) >= 0
 }
+
 func weightInvalid(name, reason string) error { return &InvalidInputError{Name: name, Reason: reason} }
 
 // WeightDistribution counts the p^k messages by Hamming weight of u*generator.
