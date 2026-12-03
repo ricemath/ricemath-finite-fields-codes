@@ -233,7 +233,8 @@ def field_rows() -> None:
                 lambda a=a, p=p: int(n_order(a % p, p)) if a % p else fail("InvalidInput:a")))
         for a, e in [(0, 0), (0, 5), (3, 0), (p - 1, (1 << 64) - 1), (u32, 12345),
                      (rng.randrange(1 << 32), rng.randrange(1 << 64))]:
-            add("field::pow", "power", {"p": p, "a": a, "e": e}, (lambda a=a, e=e, p=p: pow(a, e, p),
+            add("field::pow", "power", {"p": p, "a": a, "e": e},
+                (lambda a=a, e=e, p=p: pow(a, e, p),
                 lambda a=a, e=e, p=p: (1 % p if e == 0 else 0) if a % p == 0 else pow(
                     a % p, e % (p - 1), p)))
         add("field::primitive_root", "least generator", {"p": p},
@@ -366,10 +367,12 @@ def ext_rows() -> None:
             b = elems[(i + 3) % len(elems)]
             add("ext::add", "sum", {"p": p, "modulus": f, "a": a, "b": b},
                 (lambda a=a, b=b, p=p, m=m: fo.pad(fo.padd(a, b, p), m),
-                lambda a=a, b=b, p=p: [(x + y) % p for x, y in zip(a, b, strict=True)]), out=out_list)
+                lambda a=a, b=b, p=p: [(x + y) % p for x, y in zip(a, b, strict=True)]),
+                out=out_list)
             add("ext::sub", "difference", {"p": p, "modulus": f, "a": a, "b": b},
                 (lambda a=a, b=b, p=p, m=m: fo.pad(fo.psub(a, b, p), m),
-                lambda a=a, b=b, p=p: [(x - y) % p for x, y in zip(a, b, strict=True)]), out=out_list)
+                lambda a=a, b=b, p=p: [(x - y) % p for x, y in zip(a, b, strict=True)]),
+                out=out_list)
             add("ext::mul", "product", {"p": p, "modulus": f, "a": a, "b": b},
                 (lambda a=a, b=b, f=f, p=p: fo.ext_mul(p, f, a, b), None,
                 lambda a=a, b=b, xmul=xmul: xmul(a, b)), out=out_list)
@@ -903,7 +906,8 @@ def bch_rows() -> None:
                     known = (lambda c=c, msg=msg, e=e: (c, msg, e)) if e <= t else None
                     add("bch_decode::bch_decode", f"{e} errors", args,
                         (lambda m=m, prim=prim, t=t, w=w: fo.bch_decode(m, prim, t, w),
-                        (lambda m=m, prim=prim, t=t, w=w, n=n, k=k: decoded_message(brute.bch_decode(m, prim, t, w), n - k))
+                        (lambda m=m, prim=prim, t=t, w=w, n=n, k=k: decoded_message(
+                            brute.bch_decode(m, prim, t, w), n - k))
                         if e > t else known), out=out_dec)
     for m, prim, t in [(1, 0b11, 1), (7, 0b10001001, 1), (4, 0b11111, 1), (4, 0b10011, 0),
                        (4, 0b10011, 8), (4, 0b1011, 1), (4, 0b100011, 1)]:
@@ -937,7 +941,8 @@ def unbits(a: list[int]) -> int:
 def header(date: str, density: int = 1) -> list[str]:
     """Return the header lines of values.tsv (one more line when density is above 1)."""
     extra = [] if density == 1 else [
-        (f"# density: {density}; today's rows plus rows of {density - 1} more seeded passes of every"
+        (f"# density: {density}; today's rows plus rows of {density - 1} more seeded passes of"
+         " every"
         " family (same routes and checks, same file rules); a repeated row is kept once")]
     return [
         (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python "
