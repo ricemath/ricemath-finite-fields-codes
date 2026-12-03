@@ -292,6 +292,17 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 def self_test() -> list[str]:
     """Return the faults of the self test (R6): one pass and three failing changes."""
     out = []
+    cases = [
+        ('#[cfg_attr(test, expect(dead_code, reason = "x"), allow(unused))]',
+         [("expect", 'dead_code, reason = "x"'), ("allow", "unused")]),
+        ('#[expect(dead_code, reason = "closing ) and opening ( parentheses")]',
+         [("expect", 'dead_code, reason = "closing ) and opening ( parentheses"')]),
+        ('#![expect(dead_code, unused, reason = "x")]',
+         [("expect", 'dead_code, unused, reason = "x"')]),
+    ]
+    for text, wanted in cases:
+        if attributes(text) != wanted:
+            out.append("self-test: lint attribute parsing differs from expected bodies")
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "repo"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP))
