@@ -12,7 +12,9 @@ from ._native import LIB, PROTOTYPES, TYPES, ErrorDetail
 for name in ("BinaryDecoded", "QrGenerators"):
     globals()[name] = make_dataclass(name, [(n, int) for n, _ in TYPES[name]._fields_], frozen=True)
 Factor = make_dataclass(
-    "Factor", [("multiplicity", int), ("len", int), ("coeffs", tuple[int, ...])], frozen=True
+    "Factor",
+    [("multiplicity", int), ("len", int), ("coeffs", tuple[int, ...])],
+    frozen=True,
 )
 CALLS = """is_prime:n;poly_degree:a;poly_add:field a b out;poly_sub:field a b out
 poly_mul:field a b out;poly_rem:field a b out;poly_gcd:field a b out;poly_monic:field a out

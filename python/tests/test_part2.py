@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given generated inputs, Python bindings preserve Rust bits and C diagnostics."""
 
@@ -16,6 +15,7 @@ from ricemath_finite_fields_codes import _errors, _functions, _native
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = [name for name, _ in _native.PROTOTYPES[3:]]
 PART2 = NAMES[1:13] + NAMES[39:]
+VALID_CASES = 2
 FILES = (
     "tests/fixtures/values.tsv",
     "tests/data/poly_counts.tsv",
@@ -36,7 +36,7 @@ for file in FILES:
         if name in PART2 and columns[3] == "-":
             expected = RESULTS[NAMES.index(name)].pop(0)
             prior = [r[1][2] for r in ROWS if r[0] == name]
-            if len(prior) < 2 and columns[2] not in prior:
+            if len(prior) < VALID_CASES and columns[2] not in prior:
                 ROWS.append((name, columns, expected))
 
 same = unittest.TestCase().assertEqual
@@ -122,7 +122,7 @@ def test_errors(name: str, args: tuple, monkeypatch: pytest.MonkeyPatch) -> None
 
 def test_surface() -> None:
     """Given the part-two surface, all functions have two cases and matching stubs."""
-    same(sorted(r[0] for r in ROWS), sorted(PART2 * 2))
+    same(sorted(r[0] for r in ROWS), sorted(PART2 * VALID_CASES))
     tree = ast.parse((ROOT / "python/ricemath_finite_fields_codes/__init__.pyi").read_text())
     signatures = {
         n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
