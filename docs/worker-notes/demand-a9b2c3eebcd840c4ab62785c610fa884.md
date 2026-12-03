@@ -41,3 +41,4 @@ Final scan has 53 caught, 14 timeouts, and 11 survivors; ten survivor proofs are
 Large prime-square regression also detects linear rho round growth via timeout; now searching modular orbits of primes above 65536 for subtraction underflow.
 Derived prime 67961 from an exact x^2 - 1 orbit hitting zero after 91 steps; added its square and started the single subtraction mutant replay.
 About five minutes remain. Final 93-mutant scan finished: 58 caught, 22 timeouts, 13 missed; replaying the new subtraction boundary, with two other rho survivors still unresolved.
+Subtraction replay caught its mutant. Found exact retry counterexample 144757 * 868537; added it and started c-decrement replay plus final gate. One fallback-condition survivor remains unresolved.
