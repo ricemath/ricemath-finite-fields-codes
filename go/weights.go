@@ -30,12 +30,9 @@ func WeightDistribution(field Fp, n, k int, generator []uint32, out []uint64) er
 	if e := weightInputs("Nk", n < 1 || n > 64, k < 1 || k > n); e != nil {
 		return e
 	}
-	messages := uint64(1)
-	for i := 0; i < k; i++ {
-		messages *= uint64(field.p)
-		if messages > 1<<24 {
-			return weightInvalid("k", "too many messages")
-		}
+	messages := new(big.Int).Exp(big.NewInt(int64(field.p)), big.NewInt(int64(k)), nil)
+	if messages.BitLen() > 25 || messages.Uint64() > 1<<24 {
+		return weightInvalid("k", "too many messages")
 	}
 	if len(generator) != k*n || slices.ContainsFunc(generator, func(v uint32) bool { return v >= field.p }) {
 		return weightInvalid("generator", "must have k*n entries below p")
@@ -45,7 +42,7 @@ func WeightDistribution(field Fp, n, k int, generator []uint32, out []uint64) er
 	}
 	clear(out)
 	var digits, word [64]uint32
-	for m := uint64(0); m < messages; m++ {
+	for m := uint64(0); m < messages.Uint64(); m++ {
 		weight := 0
 		for _, v := range word[:n] {
 			if v != 0 {
@@ -77,20 +74,14 @@ func Krawtchouk(q, n, j, x uint32) (*big.Int, error) {
 	start := uint32(max(0, int(j)-int(n-x)))
 	for s := start; s <= min(j, x); s++ {
 		term := new(big.Int).Exp(new(big.Int).SetUint64(uint64(q-1)), big.NewInt(int64(j-s)), nil)
-		if !weightFits(term) {
-			return nil, weightOverflow()
-		}
-		for _, choose := range []*big.Int{new(big.Int).Binomial(int64(x), int64(s)), new(big.Int).Binomial(int64(n-x), int64(j-s))} {
-			if term.Mul(term, choose); !weightFits(term) {
-				return nil, weightOverflow()
-			}
-		}
+		term.Mul(term, new(big.Int).Binomial(int64(x), int64(s)))
+		term.Mul(term, new(big.Int).Binomial(int64(n-x), int64(j-s)))
 		if s%2 == 0 {
 			sum.Add(sum, term)
 		} else {
 			sum.Sub(sum, term)
 		}
-		if !weightFits(sum) {
+		if !weightFits(term) || !weightFits(sum) {
 			return nil, weightOverflow()
 		}
 	}
@@ -130,11 +121,8 @@ func Macwilliams(q uint32, n int, k uint32, a []uint64, out []uint64) error {
 				return e
 			}
 			v.Mul(v, new(big.Int).SetUint64(count))
-			if !weightFits(v) {
-				return weightOverflow()
-			}
 			sum.Add(sum, v)
-			if !weightFits(sum) {
+			if !weightFits(v) || !weightFits(sum) {
 				return weightOverflow()
 			}
 		}
