@@ -82,8 +82,7 @@ sub _encode {
 
 sub bch_encode {
     my ( $m, $prim, $t, $message ) = @_;
-    my ( $n, $g ) = _code( $m, $prim, $t );
-    return _encode( $n, $g, $message );
+    return _encode( _code( $m, $prim, $t ), $message );
 }
 
 sub bch_syndromes {

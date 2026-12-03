@@ -28,10 +28,8 @@ sub _check {
 
 sub _write {
     my ( $v, $out, $name ) = @_;
-    ( $ERROR . 'BufferTooSmall' )->throw(
-        name   => $name,
-        needed => scalar @{$v}
-    ) if @{$out} < @{$v};
+    my $needed = @{$v};
+    ( $ERROR . 'BufferTooSmall' )->throw( name => $name, needed => $needed ) if @{$out} < $needed;
     @{$out} = ( @{$v}, (0) x ( @{$out} - @{$v} ) );
     return scalar @{$v};
 }
@@ -39,11 +37,9 @@ sub _inverse { my ( $p, $v ) = @_; return 0 + Math::BigInt->new($v)->bmodinv($p)
 
 sub _sum {
     my ( $p, $v, $w, $sign ) = @_;
-    return _trim(
-        [   map { ( ( $v->[$_] // 0 ) + $sign * ( $w->[$_] // 0 ) + $p ) % $p }
-                0 .. max( $#{$v}, $#{$w} )
-        ]
-    );
+    my @r = map { ( ( $v->[$_] // 0 ) + $sign * ( $w->[$_] // 0 ) + $p ) % $p }
+        0 .. max( $#{$v}, $#{$w} );
+    return _trim( \@r );
 }
 
 sub _mul {
@@ -151,14 +147,12 @@ Math::RiceMath::FiniteFieldsCodes::Poly - Exact dense polynomials over GF(p)
 
 =head1 FUNCTIONS
 
-C<Fp> fields and arrays in increasing coefficient order are used below.
-Degree is at most 64; coefficients are below p. Errors: C<InvalidInput>,
-C<BufferTooSmall>. C<degree(a)> returns undef for zero; C<eval(field,a,x)> a value.
-C<add>, C<sub>, C<mul>, C<rem>, C<gcd> take (field,a,b,out);
-C<scale(field,a,c,out)>, C<monic(field,a,out)>, C<derivative(field,a,out)>,
-C<mul_mod(field,a,b,m,out)> and C<pow_mod(field,a,e,m,out)> also return lengths
-and clear the fixed-size output tails.
-C<div_rem(field,a,b,q,r)> returns both lengths. Divisors, moduli and C<monic>
-inputs must be nonzero; e may span u64.
+Fields are C<Fp>; arrays have increasing coefficient order, degree <= 64, coefficients < p.
+C<degree(a)> returns undef for zero; C<eval(field,a,x)> returns a value.
+C<add>, C<sub>, C<mul>, C<rem>, C<gcd> take (field,a,b,out); C<scale(field,a,c,out)>,
+C<monic(field,a,out)>, C<derivative(field,a,out)>, C<mul_mod(field,a,b,m,out)> and
+C<pow_mod(field,a,e,m,out)> return lengths and clear fixed-size output tails.
+C<div_rem(field,a,b,q,r)> returns both lengths. Divisors, moduli and C<monic> inputs
+must be nonzero; e may span u64. Errors: C<InvalidInput>, C<BufferTooSmall>.
 
 =cut
