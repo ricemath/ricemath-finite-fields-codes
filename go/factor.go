@@ -86,7 +86,7 @@ func EqualDegreeFactorization(field Fp, f []uint32, d int, out []Factor) (int, e
 	if e != nil {
 		return 0, e
 	}
-	if n != 1 || groups[0].Multiplicity != uint32(d) {
+	if n != 1 || int(groups[0].Multiplicity) != d {
 		return 0, &InvalidInputError{Name: "f", Reason: "all irreducible factors must have degree d"}
 	}
 	if e = checkRoom("out", out, degree/d); e != nil {

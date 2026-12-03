@@ -127,14 +127,11 @@ func Macwilliams(q uint32, n int, k uint32, a []uint64, out []uint64) error {
 		return bad()
 	}
 	size := new(big.Int).Exp(new(big.Int).SetUint64(uint64(q)), big.NewInt(int64(k)), nil)
-	if size.BitLen() > 128 {
-		return bad()
-	}
 	total := new(big.Int)
 	for _, v := range a {
 		total.Add(total, new(big.Int).SetUint64(v))
 	}
-	if total.Cmp(size) != 0 {
+	if size.BitLen() > 128 || total.Cmp(size) != 0 {
 		return bad()
 	}
 	if e := checkRoom("out", out, n+1); e != nil {
