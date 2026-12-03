@@ -37,10 +37,7 @@ sub invoke {
     return "value=$v";
 }
 my %counts;
-for my $file (
-    qw(fixtures/values.tsv data/ext_minpoly.tsv data/poly_counts.tsv data/qr_codes.tsv data/rm1_ml.tsv data/rs_erasures.tsv)
-    )
-{
+for my $file (qw(fixtures/values.tsv data/rm1_ml.tsv data/rs_erasures.tsv)) {
     for my $row ( @{ read_fixture( File::Spec->catfile( $Bin, '..', '..', 'tests', $file ) ) } ) {
         my ($name) = $row->{function} =~ m{\A (?:reed_muller|reed_solomon|rs_decode)::(\w+) \z}xms;
         next if !defined $name;
@@ -89,5 +86,19 @@ is( $api->can('rm_decode')->( 6, 6, $api->can('rm_encode')->( 6, 6, '18446744073
     '18446744073709551615',
     'full-width message'
 );
+
+# Given a prime near u32::MAX, exact modular products survive erasure correction.
+my $large = Math::RiceMath::FiniteFieldsCodes::Fp->new(4_294_967_291);
+my @sent  = (99) x 4;
+$api->can('rs_encode')->( $large, 2, 1, $large->modulus - 1, [ $large->modulus - 1 ], \@sent );
+my @received = @sent[ 0, 1 ];
+$received[0] = $large->modulus - 1;
+my @corrected = (99) x 4;
+is( $api->can('rs_decode_erasures')
+        ->( $large, 2, 1, $large->modulus - 1, \@received, [0], \@corrected ),
+    1,
+    'large field changed symbol'
+);
+is( \@corrected, \@sent, 'large field exact codeword and cleared tail' );
 done_testing();
 1;
