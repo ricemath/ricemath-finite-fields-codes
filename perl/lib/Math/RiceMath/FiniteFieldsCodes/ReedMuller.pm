@@ -72,12 +72,9 @@ sub rm_decode {
     _word( $m, $word );
     my ( $w, $message ) = ( $word, 0 );
     for my $s ( reverse 0 .. $r ) {
-        my $adjust = 0;
-        for my $t ( 0 .. $#v ) {
-            next if _weight( $v[$t] ) != $s;
-            if ( _vote( $v[$t], $m, $w ) ) { $message |= 1 << $t; $adjust ^= _row( $v[$t], $m ) }
-        }
-        $w ^= $adjust;
+        my @chosen = grep { _weight( $v[$_] ) == $s && _vote( $v[$_], $m, $w ) } 0 .. $#v;
+        $message |= 1 << $_ for @chosen;
+        $w ^= _row( $v[$_], $m ) for @chosen;
     }
     return _decoded( rm_encode( $r, $m, $message ), $message, $word );
 }
@@ -120,12 +117,10 @@ sub rm1_decode_soft {
 
 Math::RiceMath::FiniteFieldsCodes::ReedMuller - Binary Reed-Muller codes
 
-C<rm_dimension(r,m)> counts rows; C<rm_generator(r,m,rows)> writes them, clears the tail and returns
-the dimension. C<rm_encode(r,m,message)> XORs monomial rows in degree then lexicographic order.
-C<rm_decode(r,m,word)> uses Reed majority votes. C<rm1_decode_ml(m,word)> and
-C<rm1_decode_soft(m,soft)> use Hadamard correlation, choosing the least codeword on ties. Positive
-soft values favor zero; magnitudes are at most 2^20. All decoders return BinaryDecoded (codeword,
-message, errors). m=1..6, r=0..m; messages and words fit dimension and length respectively. Throws
-C<InvalidInput>, C<BufferTooSmall>, C<DecodingFailure> (tied votes).
+C<rm_dimension(r,m)> returns k; C<rm_generator(r,m,rows)> writes k rows, then zeros the tail.
+C<rm_encode(r,m,message)> encodes; C<rm_decode(r,m,word)> uses majority votes (ties fail).
+C<rm1_decode_ml(m,word)> and C<rm1_decode_soft(m,soft)> use Hadamard ML; ties choose least codeword.
+m=1..6,r=0..m; inputs fit code size; |soft|<=2^20, positive favors 0. Returns BinaryDecoded
+(codeword,message,errors). Throws C<InvalidInput>, C<BufferTooSmall>, C<DecodingFailure>.
 
 =cut

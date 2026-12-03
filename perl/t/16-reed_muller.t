@@ -3,8 +3,7 @@ use strict;
 use warnings;
 use Test2::V0;
 use FindBin qw($Bin);
-use File::Spec;
-use lib File::Spec->catdir( $Bin, 'lib' );
+use lib "$Bin/lib";
 use Fixture qw(read_fixture);
 use Math::RiceMath::FiniteFieldsCodes;
 my $api = 'Math::RiceMath::FiniteFieldsCodes';
@@ -38,7 +37,7 @@ sub invoke {
 }
 my %counts;
 for my $file (qw(fixtures/values.tsv data/rm1_ml.tsv data/rs_erasures.tsv)) {
-    for my $row ( @{ read_fixture( File::Spec->catfile( $Bin, '..', '..', 'tests', $file ) ) } ) {
+    for my $row ( @{ read_fixture("$Bin/../../tests/$file") } ) {
         my ($name) = $row->{function} =~ m{\A (?:reed_muller|reed_solomon|rs_decode)::(\w+) \z}xms;
         next if !defined $name;
         my $got;
