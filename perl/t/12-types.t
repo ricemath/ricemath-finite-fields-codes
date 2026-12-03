@@ -24,7 +24,7 @@ for my $row (@rows) {
 Test2::V0::is( is_prime(4_294_967_291), 1, 'largest u32 prime' );
 Test2::V0::is( is_prime(3_215_031_751), 0, 'strong pseudoprime to 2, 3, 5, 7' );
 
-my $err = Test2::V0::dies { Math::RiceMath::FiniteFieldsCodes::Fp->new(9) };
+my $err = eval { Math::RiceMath::FiniteFieldsCodes::Fp->new(9); 1 } ? undef : $@;
 Test2::V0::isa_ok( $err, ['Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput'], 'Fp->new(9)' );
 Test2::V0::is( "$err", 'invalid input p: must be a prime', 'Display text' );
 Test2::V0::is( Math::RiceMath::FiniteFieldsCodes::Fp->new(7)->modulus, 7, 'modulus' );
