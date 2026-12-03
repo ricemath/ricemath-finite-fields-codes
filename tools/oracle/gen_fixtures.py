@@ -680,14 +680,6 @@ def reed_muller_rows() -> None:
         (lambda: fo.rm_decode(1, 3, 256),), out=out_dec)
 
 
-def code_rows() -> None:
-    """Rows of the modules hamming, reed_muller, weights and bounds."""
-    hamming_rows()
-    reed_muller_rows()
-    weight_rows()
-    bound_rows()
-
-
 def weight_rows() -> None:
     """Rows of the module weights."""
     ham = [1, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1]
@@ -712,8 +704,8 @@ def weight_rows() -> None:
         add("weights::macwilliams", f"dual of [{n},{k}] over GF({p})",
             {"q": p, "n": n, "k": k, "a": a},
             (lambda p=p, k=k, n=n, a=a: fo.macwilliams(p, n, k, a),
-            lambda p=p, k=k, n=n, a=a: cap64(brute.macwilliams(p, n, k, a)),
-            lambda p=p, k=k, n=n, g=g: cap64(brute.dual_distribution(p, k, n, g))), out=out_list)
+            lambda p=p, k=k, n=n, a=a: cap_value(brute.macwilliams(p, n, k, a)),
+            lambda p=p, k=k, n=n, g=g: cap_value(brute.dual_distribution(p, k, n, g))), out=out_list)
     for p, n, k, g in [(2, 0, 1, []), (2, 65, 1, [1] * 65), (2, 3, 0, []), (2, 3, 4, [1] * 12),
                        (3, 20, 16, [1] * 320), (2, 3, 1, [1, 2, 1]), (2, 3, 1, [1, 1])]:
         add("weights::weight_distribution", "invalid input",
@@ -734,13 +726,6 @@ def weight_rows() -> None:
             j <= n and x <= n and abs(brute.krawtchouk(q, n, j, x)) <= fo.I128 else None))
 
 
-def cap_scalar(value: int, limit: int) -> int:
-    """Return a bounded scalar or raise the route error for overflow."""
-    if value > limit:
-        fail("Overflow")
-    return value
-
-
 def decoded_message(result: tuple[int, int] | None, shift: int) -> tuple[int, int, int] | None:
     """Add the systematic message to a route S decoder result, if available."""
     if result is None:
@@ -748,9 +733,10 @@ def decoded_message(result: tuple[int, int] | None, shift: int) -> tuple[int, in
     return (result[0], result[0] >> shift, result[1])
 
 
-def cap64(v: list[int] | None) -> list[int] | None:
-    """Return v, or raise Overflow when an entry is above 2^64 - 1 (the output type)."""
-    if v is not None and any(x > fo.U64 for x in v):
+def cap_value(v: int | list[int] | None, limit: int = fo.U64) -> int | list[int] | None:
+    """Return v, or raise Overflow when a scalar or list entry exceeds the output limit."""
+    values = [v] if isinstance(v, int) else v
+    if values is not None and any(x > limit for x in values):
         fail("Overflow")
     return v
 
@@ -787,7 +773,7 @@ def bound_rows() -> None:
                     (2, 128, 64), (65521, 9, 9), (4294967295, 5, 5), (1, 3, 1), (2, 3, 4)]:
         add("bounds::sphere_volume", "volume", {"q": q, "n": n, "r": r},
             (lambda q=q, n=n, r=r: fo.sphere_volume(q, n, r),
-            lambda q=q, n=n, r=r: cap_scalar(brute.sphere_volume(q, n, r), fo.U128)
+            lambda q=q, n=n, r=r: cap_value(brute.sphere_volume(q, n, r), fo.U128)
             if q >= 2 and r <= n else None))
     nds = [(7, 3), (23, 7), (24, 8), (11, 5), (15, 5), (16, 8), (31, 11), (127, 1), (128, 64),
            (127, 127), (10, 1)]
@@ -818,7 +804,7 @@ def bound_rows() -> None:
                     (2, 64, 1 << 62), (2, 100, (1 << 63) + 1), (1, 1, 1), (2, 0, 1), (2, 1, 0)]:
         add("bounds::griesmer_length", "Griesmer length", {"q": q, "k": k, "d": d},
             (lambda q=q, k=k, d=d: fo.griesmer_length(q, k, d),
-            lambda q=q, k=k, d=d: cap_scalar(brute.griesmer_length(q, k, d), fo.U64)
+            lambda q=q, k=k, d=d: cap_value(brute.griesmer_length(q, k, d), fo.U64)
             if q >= 2 and k >= 1 and d >= 1 else None))
 
 
@@ -971,7 +957,10 @@ def all_families() -> None:
     ext_rows()
     irreducible_rows()
     factor_rows()
-    code_rows()
+    hamming_rows()
+    reed_muller_rows()
+    weight_rows()
+    bound_rows()
     rs_rows()
     bch_rows()
 
