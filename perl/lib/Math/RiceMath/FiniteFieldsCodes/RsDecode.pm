@@ -98,5 +98,3 @@ C<rs_decode(field,n,k,alpha,word,out)> corrects up to floor((n-k)/2) errors.
 C<rs_decode_erasures(field,n,k,alpha,word,erasures,out)> allows distinct erasures, 2e+f<=n-k.
 Returns changed count; writes n symbols, clears tails. ReedSolomon validation, then erasures.
 Throws C<InvalidInput>, C<BufferTooSmall>, C<DecodingFailure>; BM/Chien/Forney over GF(p).
-
-=cut

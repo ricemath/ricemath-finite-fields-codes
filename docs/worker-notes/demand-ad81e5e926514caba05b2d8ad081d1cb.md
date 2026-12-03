@@ -11,3 +11,4 @@ Fixture replay covers ten API error boundaries; added the missing rm_generator s
 Shared algorithms and concise POD now reduce the patch near the 400-line cap; full gate is running and final size/lint checks follow.
 - 2026-12-03T13:53:30Z launcher: no commit for 61 s; 667 s elapsed. Files changed so far: docs/worker-notes/demand-ad81e5e926514caba05b2d8ad081d1cb.md, perl/MANIFEST, perl/lib/Math/RiceMath/FiniteFieldsCodes.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/ReedMuller.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/ReedSolomon.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/RsDecode.pm, perl/t/16-reed_muller.t.
 Focused replay passed all 634 rows; lint passes. The full gate reached documentation checks; final edits preserve validation before allocating decoder buffers.
+Gate cache failure was environmental; restarted with writable caches under target/. Final implementation reuses Poly for RM output as well; full patch is under 400 lines.

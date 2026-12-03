@@ -119,5 +119,3 @@ C<rm_encode(r,m,message)> encodes; C<rm_decode(r,m,word)> uses majority votes (t
 C<rm1_decode_ml(m,word)> and C<rm1_decode_soft(m,soft)> use Hadamard ML; ties choose least codeword.
 m=1..6,r=0..m; inputs fit code size; |soft|<=2^20, positive favors 0. Returns BinaryDecoded
 (codeword,message,errors). Throws C<InvalidInput>, C<BufferTooSmall>, C<DecodingFailure>.
-
-=cut
