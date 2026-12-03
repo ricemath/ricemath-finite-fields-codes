@@ -5,6 +5,7 @@ Exact finite field (Galois field, GF(p) and GF(p^m)) arithmetic, polynomial fact
 BCH) for engineers and scientists who need integer results with no floating point.
 
 A pure Go port of every function is in `go/` (package `finitefieldscodes`, standard library only); see [docs/go.md](docs/go.md).
+A pure-Perl port is in `perl/` (`Math::RiceMath::FiniteFieldsCodes`, core runtime modules only); see [docs/perl.md](docs/perl.md).
 
 The crate is `no_std`, allocates nothing, has no unsafe code and has no dependency.
 
