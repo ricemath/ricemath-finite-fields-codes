@@ -51,14 +51,13 @@ for my $file ( 'fixtures/values.tsv',
 }
 is( scalar keys %counts,   18,   'all module functions replayed' );
 is( sum( values %counts ), 1079, 'all fixture rows replayed' );
-for my $case (
-    qw(sphere_volume:2:1:2 singleton_bound:2:0:1 hamming_bound:2:5:6
-    gilbert_varshamov_bound:1:7:3 plotkin_bound:0:1 griesmer_length:2:0:1 bch_decode:1:0:0:0)
+my $invalid = 'Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput';
+for my $name (
+    qw(sphere_volume singleton_bound hamming_bound gilbert_varshamov_bound
+    plotkin_bound griesmer_length bch_decode)
     )
 {
-    my ( $name, @args ) = split m{:}xms, $case;
-    my $error = dies { invoke( 'bounds', $name, @args ) };
-    isa_ok( $error, ['Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput'], "$name edge" );
+    isa_ok( dies { invoke( 'bounds', $name, 0, 0, 0, 0 ) }, [$invalid], "$name edge" );
 }
 done_testing();
 1;

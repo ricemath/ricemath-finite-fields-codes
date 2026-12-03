@@ -44,22 +44,18 @@ sub sphere_volume {
     return $sum;
 }
 
-sub singleton_bound {
-    my ( $q, $n, $d ) = @_;
-    _check( $q, $n, $d );
-    return _power( $q, $n - $d + 1 );
-}
-
 sub _packing {
     my ( $q, $n, $d, $lower ) = @_;
     _check( $q, $n, $d );
+    return _power( $q, $n - $d + 1 ) if $lower < 0;
     my $v      = _power( $q, $n );
     my $volume = sphere_volume( $q, $n, $lower ? $d - 1 : int( ( $d - 1 ) / 2 ) );
     $v->badd($volume)->bdec if $lower;
     return scalar $v->bdiv($volume);
 }
-sub hamming_bound           { my @v = @_; return _packing( @v, 0 ) }
-sub gilbert_varshamov_bound { my @v = @_; return _packing( @v, 1 ) }
+sub singleton_bound         { my @v = @_; return _packing( @v, -1 ) }
+sub hamming_bound           { my @v = @_; return _packing( @v,  0 ) }
+sub gilbert_varshamov_bound { my @v = @_; return _packing( @v,  1 ) }
 
 sub plotkin_bound {
     my ( $n, $d ) = @_;

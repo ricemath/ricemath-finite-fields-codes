@@ -148,15 +148,12 @@ sub order {
     };
     ( $ERROR . 'NoValue' )->throw( reason => 'a^(p^m - 1) must equal one' ) if !$one->($e);
     my $remaining = $e->copy;
-    for ( my $q = 2; $q * $q <= $remaining; $q += $q == 2 ? 1 : 2 ) {
-        next if !$remaining->copy->bmod($q)->is_zero;
+    for ( my $q = 2; $remaining > 1; $q += $q == 2 ? 1 : 2 ) {
+        $q = 0 + $remaining->bstr if $q * $q > $remaining;
+        next                      if !$remaining->copy->bmod($q)->is_zero;
         $remaining->bdiv($q) while $remaining->copy->bmod($q)->is_zero;
         $e->bdiv($q)         while $e->copy->bmod($q)->is_zero && $one->( $e->copy->bdiv($q) );
     }
-    $e->bdiv($remaining)
-        while $remaining > 1
-        && $e->copy->bmod($remaining)->is_zero
-        && $one->( $e->copy->bdiv($remaining) );
     return $e;
 }
 1;
