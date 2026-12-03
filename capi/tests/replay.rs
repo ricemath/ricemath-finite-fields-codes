@@ -97,6 +97,49 @@ macro_rules! calls {
     }};
 }
 macro_rules! invoke {
+    (prime $ty:ty, $f:path, $c:ident, $r:ident, $pos:expr; [$($core:expr,)*] [$($abi:expr,)*]) => {{
+        let mut out = 99_u32; let mut detail = Detail::default();
+        let result = Ok(u32::from($f($($core,)*)));
+        // SAFETY: outputs are aligned, writable and distinct; inputs are scalar values.
+        let code = unsafe { $c($($abi,)* &raw mut out, &raw mut detail) };
+        compare(result,code,&out,&99,&detail,$pos)
+    }};
+    (degree $ty:ty, $f:path, $c:ident, $r:ident, $pos:expr; [$($core:expr,)*] [$($abi:expr,)*]) => {{
+        let (mut out,mut found,mut detail) = (99_usize,99_i32,Detail::default());
+        let want = $f($($core,)*);
+        let result = Ok((want.unwrap_or(0),i32::from(want.is_some())));
+        // SAFETY: slice inputs and distinct output objects live through the call.
+        let code = unsafe { $c($($abi,)* &raw mut out, &raw mut found, &raw mut detail) };
+        compare(result,code,&(out,found),&(99,99),&detail,$pos)
+    }};
+    (qr $ty:ty, $f:path, $c:ident, $r:ident, $pos:expr; [$($core:expr,)*] [$($abi:expr,)*]) => {{
+        let mut out = <$ty>::marker(); let before = out; let mut detail = Detail::default();
+        let result = $f($($core,)*).map(|(g1,g2)| RmFinitefieldscodesQrGenerators { g1,g2 });
+        // SAFETY: outputs are aligned, writable and distinct; inputs are scalar values.
+        let code = unsafe { $c($($abi,)* &raw mut out, &raw mut detail) };
+        compare(result,code,&out,&before,&detail,$pos)
+    }};
+    (factors $ty:ty, $f:path, $c:ident, $r:ident, $pos:expr; [$($core:expr,)*] [$($abi:expr,)*]) => {{
+        let marker = Factor { multiplicity: 99, len: 1, coeffs: [99;65] };
+        let mut core = vec![marker; $r.room()];
+        let mut out: Vec<RmFinitefieldscodesFactor> = core.iter().copied().map(Into::into).collect();
+        let before = (99_usize,out.clone()); let (mut len,mut detail) = (99,Detail::default());
+        let result = (|| { let n = $f($($core,)* &mut core)?;
+            Ok((n,core.into_iter().map(Into::into).collect())) })();
+        // SAFETY: buffers have their declared lengths; count and detail are separate objects.
+        let code = unsafe { $c($($abi,)* out.as_mut_ptr(),out.len(),&raw mut len,&raw mut detail) };
+        compare(result,code,&(len,out),&before,&detail,$pos)
+    }};
+    (division $ty:ty, $f:path, $c:ident, $r:ident, $pos:expr; [$($core:expr,)*] [$($abi:expr,)*]) => {{
+        let (mut q,mut rem) = (vec![99_u32;$r.room()],vec![99_u32;$r.room()]);
+        let (mut cq,mut cr) = (q.clone(),rem.clone());
+        let before = ((99_usize,99_usize),q.clone(),rem.clone());
+        let (mut qn,mut rn,mut detail) = (99,99,Detail::default());
+        let result = (|| { let lengths = $f($($core,)* &mut cq,&mut cr)?; Ok((lengths,cq,cr)) })();
+        // SAFETY: all four inputs/outputs are separate valid buffers; lengths and detail are writable.
+        let code = unsafe { $c($($abi,)* q.as_mut_ptr(),q.len(),&raw mut qn,rem.as_mut_ptr(),rem.len(),&raw mut rn,&raw mut detail) };
+        compare(result,code,&((qn,rn),q,rem),&before,&detail,$pos)
+    }};
     (scalar $ty:ty, $f:path, $c:ident, $r:ident, $pos:expr; [$($core:expr,)*] [$($abi:expr,)*]) => {{
         let mut out = <$ty>::marker(); let before = out; let mut detail = Detail::default();
         let result = (|| -> Result<$ty, Error> { $f($($core,)*).map(Into::into) })();
@@ -121,7 +164,7 @@ macro_rules! invoke {
         compare(result,code,&(len,out),&before,&detail,$pos)
     }};
 }
-fn replay_row(_: &Row<'_>) -> Option<Outcome> { None }
+
 #[test]
 fn replay_exported_fixtures() {
     let mut failures = Vec::new(); let mut total = 0;
@@ -138,4 +181,97 @@ fn replay_exported_fixtures() {
     }
     assert!(total > 0, "no exported fixture rows replayed");
     assert!(failures.is_empty(), "{} differences:\n{}",failures.len(),failures.into_iter().take(20).collect::<Vec<_>>().join("\n"));
+}
+// The sole binding table: fixture name, core path, C symbol, output shape, inputs and error positions.
+macro_rules! functions {
+    ($(($module:ident::$f:ident, $c:ident, $kind:ident $ty:ty, [$($args:tt)*], $pos:expr);)*) => {
+        fn replay_row(row: &Row<'_>) -> Option<Outcome> {
+            match row.function {
+                $(concat!(stringify!($module),"::",stringify!($f)) => Some(calls!(math::$module::$f,$c,row,$kind $ty,$pos; [] []; $($args)*)),)*
+                _ => None,
+            }
+        }
+    };
+}
+functions! {
+    (field::is_prime, rm_finitefieldscodes_is_prime, prime u32, [n:u32,], &[]);
+    (poly::degree, rm_finitefieldscodes_poly_degree, degree usize, [a:list u32,], &[]);
+    (poly::add, rm_finitefieldscodes_poly_add, length u32, [p:field,a:list u32,b:list u32,], &[("p",1),("a",2),("b",4),("out",6)]);
+    (poly::sub, rm_finitefieldscodes_poly_sub, length u32, [p:field,a:list u32,b:list u32,], &[("p",1),("a",2),("b",4),("out",6)]);
+    (poly::mul, rm_finitefieldscodes_poly_mul, length u32, [p:field,a:list u32,b:list u32,], &[("p",1),("a",2),("b",4),("out",6)]);
+    (poly::rem, rm_finitefieldscodes_poly_rem, length u32, [p:field,a:list u32,b:list u32,], &[("p",1),("a",2),("b",4),("out",6)]);
+    (poly::gcd, rm_finitefieldscodes_poly_gcd, length u32, [p:field,a:list u32,b:list u32,], &[("p",1),("a",2),("b",4),("out",6)]);
+    (poly::monic, rm_finitefieldscodes_poly_monic, length u32, [p:field,a:list u32,], &[("p",1),("a",2),("out",4)]);
+    (poly::derivative, rm_finitefieldscodes_poly_derivative, length u32, [p:field,a:list u32,], &[("p",1),("a",2),("out",4)]);
+    (poly::scale, rm_finitefieldscodes_poly_scale, length u32, [p:field,a:list u32,c:u32,], &[("p",1),("a",2),("c",4),("out",5)]);
+    (poly::eval, rm_finitefieldscodes_poly_eval, scalar u32, [p:field,a:list u32,x:u32,], &[("p",1),("a",2),("x",4)]);
+    (poly::div_rem, rm_finitefieldscodes_poly_div_rem, division u32, [p:field,a:list u32,b:list u32,], &[("p",1),("a",2),("b",4),("q",6),("r",9)]);
+    (poly::mul_mod, rm_finitefieldscodes_poly_mul_mod, length u32, [p:field,a:list u32,b:list u32,m:list u32,], &[("p",1),("a",2),("b",4),("m",6),("out",8)]);
+    (poly::pow_mod, rm_finitefieldscodes_poly_pow_mod, length u32, [p:field,a:list u32,e:u64,m:list u32,], &[("p",1),("a",2),("e",4),("m",5),("out",7)]);
+    (irreducible::is_irreducible, rm_finitefieldscodes_is_irreducible, scalar i32, [p:field,f:list u32,], &[("p",1),("f",2)]);
+    (irreducible::is_primitive, rm_finitefieldscodes_is_primitive, scalar i32, [p:field,f:list u32,], &[("p",1),("f",2)]);
+    (irreducible::order_of_x, rm_finitefieldscodes_order_of_x, scalar u64, [p:field,f:list u32,], &[("p",1),("f",2)]);
+    (irreducible::first_irreducible, rm_finitefieldscodes_first_irreducible, length u32, [p:field,m:usize,], &[("p",1),("m",2),("out",3)]);
+    (irreducible::first_primitive, rm_finitefieldscodes_first_primitive, length u32, [p:field,m:usize,], &[("p",1),("m",2),("out",3)]);
+    (irreducible::count_irreducible, rm_finitefieldscodes_count_irreducible, scalar RmFinitefieldscodesU128, [p:field,m:usize,], &[("p",1),("m",2)]);
+    (irreducible::count_primitive, rm_finitefieldscodes_count_primitive, scalar u64, [p:field,m:usize,], &[("p",1),("m",2)]);
+    (sqfree::squarefree_factorization, rm_finitefieldscodes_squarefree_factorization, factors u32, [p:field,f:list u32,], &[("p",1),("f",2),("out",4)]);
+    (sqfree::distinct_degree_factorization, rm_finitefieldscodes_distinct_degree_factorization, factors u32, [p:field,f:list u32,], &[("p",1),("f",2),("out",4)]);
+    (factor::equal_degree_factorization, rm_finitefieldscodes_equal_degree_factorization, factors u32, [p:field,f:list u32,d:usize,], &[("p",1),("f",2),("d",4),("out",5)]);
+    (factor::factor, rm_finitefieldscodes_factor, factors u32, [p:field,f:list u32,], &[("p",1),("f",2),("out",4)]);
+    (hamming::hamming_encode, rm_finitefieldscodes_hamming_encode, scalar u64, [r:u32,message:u64,], &[("r",1),("message",2)]);
+    (hamming::hamming_syndrome, rm_finitefieldscodes_hamming_syndrome, scalar u32, [r:u32,word:u64,], &[("r",1),("word",2)]);
+    (hamming::hamming_decode, rm_finitefieldscodes_hamming_decode, scalar RmFinitefieldscodesBinaryDecoded, [r:u32,word:u64,], &[("r",1),("word",2)]);
+    (hamming::extended_hamming_encode, rm_finitefieldscodes_extended_hamming_encode, scalar u64, [r:u32,message:u64,], &[("r",1),("message",2)]);
+    (hamming::extended_hamming_decode, rm_finitefieldscodes_extended_hamming_decode, scalar RmFinitefieldscodesBinaryDecoded, [r:u32,word:u64,], &[("r",1),("word",2)]);
+    (reed_muller::rm_dimension, rm_finitefieldscodes_rm_dimension, scalar u32, [r:u32,m:u32,], &[("r",1),("m",2)]);
+    (reed_muller::rm_generator, rm_finitefieldscodes_rm_generator, length u64, [r:u32,m:u32,], &[("r",1),("m",2),("rows",3)]);
+    (reed_muller::rm_encode, rm_finitefieldscodes_rm_encode, scalar u64, [r:u32,m:u32,message:u64,], &[("r",1),("m",2),("message",3)]);
+    (reed_muller::rm_decode, rm_finitefieldscodes_rm_decode, scalar RmFinitefieldscodesBinaryDecoded, [r:u32,m:u32,word:u64,], &[("r",1),("m",2),("word",3)]);
+    (reed_muller::rm1_decode_ml, rm_finitefieldscodes_rm1_decode_ml, scalar RmFinitefieldscodesBinaryDecoded, [m:u32,word:u64,], &[("m",1),("word",2)]);
+    (reed_muller::rm1_decode_soft, rm_finitefieldscodes_rm1_decode_soft, scalar RmFinitefieldscodesBinaryDecoded, [m:u32,soft:list i32,], &[("m",1),("soft",2)]);
+    (weights::weight_distribution, rm_finitefieldscodes_weight_distribution, buffer u64, [p:field,n:usize,k:usize,generator:list u32,], &[("p",1),("n",2),("k",3),("generator",4),("out",6)]);
+    (weights::krawtchouk, rm_finitefieldscodes_krawtchouk, scalar RmFinitefieldscodesI128, [q:u32,n:u32,j:u32,x:u32,], &[("q",1),("n",2),("j",3),("x",4)]);
+    (weights::macwilliams, rm_finitefieldscodes_macwilliams, buffer u64, [q:u32,n:usize,k:u32,a:list u64,], &[("q",1),("n",2),("k",3),("a",4),("out",6)]);
+    (bounds::sphere_volume, rm_finitefieldscodes_sphere_volume, scalar RmFinitefieldscodesU128, [q:u32,n:u32,r:u32,], &[("q",1),("n",2),("r",3)]);
+    (bounds::singleton_bound, rm_finitefieldscodes_singleton_bound, scalar RmFinitefieldscodesU128, [q:u32,n:u32,d:u32,], &[("q",1),("n",2),("d",3)]);
+    (bounds::hamming_bound, rm_finitefieldscodes_hamming_bound, scalar RmFinitefieldscodesU128, [q:u32,n:u32,d:u32,], &[("q",1),("n",2),("d",3)]);
+    (bounds::gilbert_varshamov_bound, rm_finitefieldscodes_gilbert_varshamov_bound, scalar RmFinitefieldscodesU128, [q:u32,n:u32,d:u32,], &[("q",1),("n",2),("d",3)]);
+    (bounds::plotkin_bound, rm_finitefieldscodes_plotkin_bound, scalar RmFinitefieldscodesU128, [n:u32,d:u32,], &[("n",1),("d",2)]);
+    (bounds::griesmer_length, rm_finitefieldscodes_griesmer_length, scalar u64, [q:u32,k:u32,d:u64,], &[("q",1),("k",2),("d",3)]);
+    (reed_solomon::rs_generator, rm_finitefieldscodes_rs_generator, length u32, [p:field,n:usize,k:usize,alpha:u32,], &[("p",1),("n",2),("k",3),("alpha",4),("out",5)]);
+    (reed_solomon::rs_encode, rm_finitefieldscodes_rs_encode, buffer u32, [p:field,n:usize,k:usize,alpha:u32,message:list u32,], &[("p",1),("n",2),("k",3),("alpha",4),("message",5),("out",7)]);
+    (reed_solomon::rs_syndromes, rm_finitefieldscodes_rs_syndromes, buffer u32, [p:field,n:usize,k:usize,alpha:u32,word:list u32,], &[("p",1),("n",2),("k",3),("alpha",4),("word",5),("out",7)]);
+    (rs_decode::rs_decode, rm_finitefieldscodes_rs_decode, length u32, [p:field,n:usize,k:usize,alpha:u32,word:list u32,], &[("p",1),("n",2),("k",3),("alpha",4),("word",5),("out",7)]);
+    (rs_decode::rs_decode_erasures, rm_finitefieldscodes_rs_decode_erasures, length u32, [p:field,n:usize,k:usize,alpha:u32,word:list u32,erasures:list usize,], &[("p",1),("n",2),("k",3),("alpha",4),("word",5),("erasures",7),("out",9)]);
+    (bch::bch_generator, rm_finitefieldscodes_bch_generator, scalar u64, [m:u32,prim:u32,t:u32,], &[("m",1),("prim",2),("t",3)]);
+    (bch::bch_dimension, rm_finitefieldscodes_bch_dimension, scalar u32, [m:u32,prim:u32,t:u32,], &[("m",1),("prim",2),("t",3)]);
+    (bch::bch_encode, rm_finitefieldscodes_bch_encode, scalar u64, [m:u32,prim:u32,t:u32,message:u64,], &[("m",1),("prim",2),("t",3),("message",4)]);
+    (bch::bch_syndromes, rm_finitefieldscodes_bch_syndromes, buffer u32, [m:u32,prim:u32,t:u32,word:u64,], &[("m",1),("prim",2),("t",3),("word",4),("out",5)]);
+    (bch::qr_generators, rm_finitefieldscodes_qr_generators, qr RmFinitefieldscodesQrGenerators, [n:u32,], &[("n",1)]);
+    (bch::cyclic_encode, rm_finitefieldscodes_cyclic_encode, scalar u64, [n:u32,g:u64,message:u64,], &[("n",1),("g",2),("message",3)]);
+    (bch_decode::bch_decode, rm_finitefieldscodes_bch_decode, scalar RmFinitefieldscodesBinaryDecoded, [m:u32,prim:u32,t:u32,word:u64,], &[("m",1),("prim",2),("t",3),("word",4)]);
+}
+
+#[test]
+fn threads_match_serial() {
+    let functions = ["poly::add","hamming::extended_hamming_decode","weights::krawtchouk","rs_decode::rs_decode_erasures"];
+    let rows: Vec<_> = fixtures().into_iter().flat_map(|(_,r)| r)
+        .filter(|r| functions.contains(&r.function)).collect();
+    for function in functions { assert!(rows.iter().any(|r| r.function == function)); }
+    let serial: Vec<_> = rows.iter().map(|r| replay_row(r).unwrap()).collect();
+    assert!(serial.iter().all(|o| o.difference.is_none()));
+    std::thread::scope(|scope| {
+        for start in 0..4 {
+            let (rows,serial) = (&rows,&serial);
+            scope.spawn(move || {
+                for repeat in 0..3 {
+                    for offset in 0..rows.len() {
+                        let i = (start + repeat + offset) % rows.len();
+                        assert_eq!(replay_row(&rows[i]).as_ref(),Some(&serial[i]),"{} [{}]",rows[i].function,rows[i].case);
+                    }
+                }
+            });
+        }
+    });
 }
