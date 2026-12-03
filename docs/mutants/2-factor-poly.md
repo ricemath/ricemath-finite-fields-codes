@@ -1,4 +1,4 @@
-Before: 35 uncaught mutants; killed by this row: 16; equivalent: 19.
+Before: 35 uncaught mutants; killed by this row: 15; equivalent: 20.
 
 Locations below use the original packet's line numbers and name the unchanged function.
 Only test modules in production source files are changed.
@@ -18,6 +18,7 @@ it does not assert equality on arbitrary malformed internal buffers.
 | factor::trial 113 | `-` to `/` | For odd prime p, `(p / 1) / 2 = (p - 1) / 2` in integer arithmetic, and characteristic two skips this branch. |
 | factor::write 153 | `>` to `>=` | Split stores only nonconstant factors, so parts have length zero or at least two. |
 | factor::write 161 | `>` to `>=` | Split stores only nonconstant factors, so no length-one entry can enter the copy filter. |
+| factor::equal_degree_factorization 217 | `/` to `%` | Valid d divides the degree, so the changed early check asks for zero slots, but write repeats the same capacity check using the actual factor count before changing out. |
 | poly::mul_buf 209 | `-` to `+` | The two extra high coefficients have empty summation ranges and setting zero beyond the result cannot change its length. |
 | poly::mul_buf 209 | `-` to `/` | Division by one adds one high coefficient with an empty summation range. |
 | poly::mul_buf 210 | `-` to `+` | The two extra lower summands read coefficients at or above `b.len()`, which are zero. |
@@ -33,13 +34,12 @@ it does not assert equality on arbitrary malformed internal buffers.
 | sqfree::distinct_degree_factorization 223 | `+` to `*` | Extra iterations cannot separate two remaining factors of degree at least d+1 when the remaining degree is below 2(d+1), and any extracted sole factor gets its actual degree. |
 | sqfree::distinct_degree_factorization 233 | `>` to `>=` | The added residual unit is filtered out by write_parts and one extra slot fits since eleven positive distinct degrees already exceed degree 64. |
 
-The 16 targeted non-equivalent changes are covered as follows:
+The 15 targeted non-equivalent changes are covered as follows:
 
 | Location | Mutation(s) | Test |
 |---|---|---|
 | factor::next 85, 86, 87 | Each `^` to `&` or `\|`, each `>>` to `<<` (9) | `prescribed_trial_sequence` |
 | factor::trial 92 | `-` to `+` or `/` (2) | `trial_draws_only_coefficients_below_the_degree` |
-| factor::equal_degree_factorization 217 | `/` to `%` | `equal_degree_short_output_is_unchanged` |
 | poly::mul_buf 202 | `-` to `/`, `>` to `==` or `>=` (3) | `scratch_product_capacity_and_monomial_identity` |
 | sqfree::squarefree_factorization 153 | `>` to `>=` | `multiplicity_beyond_part_capacity_does_not_store_units` |
 
@@ -71,3 +71,9 @@ a mutation can destroy that argument. An arithmetic overflow is not an iteration
 | sqfree::squarefree_factorization 150 | `>` to `>=` | No iteration cap; monic w=1 stays one forever, with checked i overflow only after an impractical number of iterations. |
 | sqfree::distinct_degree_factorization 223 | `*` to `/` | No explicit iteration cap; d still increases, but a zero bound can retain a constant residual indefinitely until arithmetic overflow. |
 | sqfree::distinct_degree_factorization 224 | `+=` to `*=` | No iteration limit; d starts at zero and stays zero, so an unremoved residual can loop forever. |
+
+The targeted tool run also injected `factor::entry` field deletions at 72:9
+(`len`) and 73:9 (`multiplicity`) outside the requested regex; the first timed out
+and the second was MISSED before `equal_degree_exact_output_preserves_factor_metadata`
+was added to check successful output lengths and multiplicities. These two additions
+to the tool output are outside the original count of 35.
