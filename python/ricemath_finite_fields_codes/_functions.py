@@ -24,7 +24,7 @@ FUNCTIONS = {
         and key not in ("detail", "found")
         and (key != "out" or "out_cap" in layout)
     )
-    for name, layout, _ in PROTOTYPES
+    for name, layout in PROTOTYPES
     if name.startswith(("poly_", "bch_"))
     or name.endswith("_bound")
     or name in ("is_prime", "qr_generators", "cyclic_encode", "sphere_volume", "griesmer_length")
@@ -47,33 +47,27 @@ def result_of(storage: dict, buffers: dict, name: str) -> object:
     if "found" in storage:
         return storage["out"].value if storage["found"].value else None
     result = storage["out"]
-    converters = {
-        "U128": lambda: (result.hi << 64) | result.lo,
-        "QrGenerators": lambda: QrGenerators(result.g1, result.g2),
-        "BinaryDecoded": lambda: BinaryDecoded(result.codeword, result.message, result.errors),
-    }
-    return converters.get(
-        type(result).__name__,
-        lambda: bool(result.value) if name == "is_prime" else result.value,
-    )()
+    if hasattr(result, "hi"):
+        return (result.hi << 64) | result.lo
+    if hasattr(result, "_fields_"):
+        record = globals()[type(result).__name__]
+        return record(*(getattr(result, field) for field, _ in result._fields_))
+    return bool(result.value) if name == "is_prime" else result.value
 
 
 def factory(name: str, parameters: str) -> Callable:
     """Build a typed native call with independent buffers and diagnostic storage."""
     signature = Signature(
-        [Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in parameters.split()],
+        [Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in parameters.split()]
     )
-    layout = next(params for n, params, _ in PROTOTYPES if n == name)
+    layout = next(params for n, params in PROTOTYPES if n == name)
 
     def function(*args: int, **kwargs: int) -> object:
         values = signature.bind(*args, **kwargs).arguments
-        storage, native, buffers = {}, [], {}
-        for token in layout.split():
+        storage, native, buffers = {"detail": ErrorDetail()}, [], {}
+        for token in layout.split()[:-1]:
             key, kind = token.split(":")
-            if key == "detail":
-                storage[key] = ErrorDetail()
-                native.append(ctypes.byref(storage[key]))
-            elif kind.startswith("*"):
+            if kind.startswith("*"):
                 ctype = TYPES[kind[1:]]
                 if key in values:
                     data = values[key]
@@ -89,6 +83,7 @@ def factory(name: str, parameters: str) -> Callable:
                 native.append(len(values[key.rsplit("_", 1)[0]]))
             else:
                 native.append(integer(values[key], kind))
+        native.append(ctypes.byref(storage["detail"]))
         check(getattr(LIB, "rm_finitefieldscodes_" + name)(*native), storage["detail"])
         for key, target in buffers.items():
             target[:] = list(storage[key])[: len(target)]

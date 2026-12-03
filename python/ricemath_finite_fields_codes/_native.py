@@ -16,15 +16,15 @@ TYPES = {
 }
 TYPES.update({"c32": ctypes.c_char * 32, "c128": ctypes.c_char * 128, "u65": ctypes.c_uint32 * 65})
 for declaration in (
-    (
-        "ErrorDetail code:i set:u expected:v found:v index:v expected_value:d "
-        "found_value:d field:c32 reason:c128"
-    ),
-    "U128 lo:v hi:v",
-    "QrGenerators g1:v g2:v",
-    "BinaryDecoded codeword:v message:v errors:u",
-    "I128 lo:v hi:j",
-    "Factor multiplicity:u len:s coeffs:u65",
+    """
+ErrorDetail code:i set:u expected:v found:v index:v expected_value:d
+ found_value:d field:c32 reason:c128
+U128 lo:v hi:v;QrGenerators g1:v g2:v;BinaryDecoded codeword:v message:v errors:u
+I128 lo:v hi:j;Factor multiplicity:u len:s coeffs:u65
+""".strip()
+    .replace("\n ", " ")
+    .replace("\n", ";")
+    .split(";")
 ):
     label, *fields = declaration.split()
     members = [(n, TYPES[k]) for field in fields for n, k in [field.split(":")]]
@@ -73,17 +73,14 @@ rm1_decode_soft m:u soft:<i out:*BinaryDecoded
     name, *tokens = line.split()
     expanded = []
     for original in tokens:
-        token = original
         key, kind = original.split(":")
         if kind.startswith(("<", ">")):
             extra = f"{key}_len:s" if kind[0] == "<" else f"{key}_cap:s {key}_len:*s"
             token = f"{key}:*{kind[1:]} {extra}"
-        expanded.append(token)
+        expanded.append(token if kind.startswith(("<", ">")) else original)
     if name not in ("version", "error_kind", "error_kind_name"):
         expanded.append("detail:*ErrorDetail")
-    PROTOTYPES.append(
-        (name, " ".join(expanded), "text" if name in ("version", "error_kind_name") else "i"),
-    )
+    PROTOTYPES.append((name, " ".join(expanded)))
 
 
 class LibraryNotFoundError(OSError):
@@ -93,25 +90,23 @@ class LibraryNotFoundError(OSError):
 def load() -> ctypes.CDLL:
     """Load and type every C export, reporting both library search locations."""
     suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
-    fallback = (
-        Path(__file__).resolve().parents[2]
-        / "target/release"
-        / ("libricemath_finite_fields_codes_capi" + suffix)
-    )
+    filename = "libricemath_finite_fields_codes_capi" + suffix
+    fallback = Path(__file__).resolve().parents[2] / "target/release" / filename
     configured = os.environ.get("RICEMATH_FINITE_FIELDS_CODES_LIB")
     try:
         lib = ctypes.CDLL(configured if configured is not None else str(fallback))
     except OSError as error:
         message = f"RICEMATH_FINITE_FIELDS_CODES_LIB={configured!r}; repository library: {fallback}"
         raise LibraryNotFoundError(message) from error
-    for name, params, result in PROTOTYPES:
+    for name, params in PROTOTYPES:
         function = getattr(lib, "rm_finitefieldscodes_" + name)
         function.argtypes = [
             ctypes.POINTER(TYPES[t[1:]]) if t.startswith("*") else TYPES[t]
             for token in params.split()
             for t in [token.split(":")[1]]
         ]
-        function.restype = ctypes.c_char_p if result == "text" else ctypes.c_int32
+        text_result = name in ("version", "error_kind_name")
+        function.restype = ctypes.c_char_p if text_result else ctypes.c_int32
     return lib
 
 
