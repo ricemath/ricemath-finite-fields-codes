@@ -6,20 +6,20 @@ sub MAX_EXT_DEGREE { return 32 }
 
 package Math::RiceMath::FiniteFieldsCodes::ExtField;    ## no critic (Modules::ProhibitMultiplePackages) -- public quotient-algebra class belongs to Ext
 use Math::BigInt;
-use List::Util                               qw(first);
+use List::Util                               qw(first sum);
 use Math::RiceMath::FiniteFieldsCodes::Poly  ();
 use Math::RiceMath::FiniteFieldsCodes::Field ();
 my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 
-sub _invalid {
-    my ( $n, $r ) = @_;
-    return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => $r );
-}
-sub _trim  { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_trim(@v) }     ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-sub _sum   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_sum(@v) }      ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-sub _mul   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mul(@v) }      ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-sub _mod   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mod(@v) }      ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-sub _power { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_power(@v) }    ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
+my $INVALID = $ERROR . 'InvalidInput';
+sub _invalid { my ( $n, $r ) = @_; return $INVALID->throw( name => $n, reason => $r ) }
+sub _trim    { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_trim(@v) }
+sub _sum     { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_sum(@v) }
+sub _mul     { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mul(@v) }
+sub _mod     { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mod(@v) }
+sub _power   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_power(@v) }
+sub _write   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_write(@v) }      ## no critic (Subroutines::ProtectPrivateSubs) -- shared exact buffer writer
+sub _inverse { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_inverse(@v) }    ## no critic (Subroutines::ProtectPrivateSubs) -- shared prime field inverse
 
 sub new {
     my ( $class, $field, $modulus ) = @_;
@@ -51,15 +51,14 @@ sub _inv {
     my $p = $s->{field}->modulus;
     my ( $r, $next, $v, $w ) = ( $s->{modulus}, $element, [], [1] );
     while ( @{$next} ) {
-        ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
+        ## no critic (Subroutines::ProtectPrivateSubs) -- Euclidean division from preceding port
         my ( $q, $rest ) = Math::RiceMath::FiniteFieldsCodes::Poly::_div( $p, $r, $next );
         ( $r, $next, $v, $w ) = (
             $next, $rest, $w, _sum( $p, $v, _mod( $p, _mul( $p, $q, $w ), $s->{modulus} ), -1 )
         );
     }
     ( $ERROR . 'NoInverse' )->throw if @{$r} != 1;
-    ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-    return _mul( $p, $v, [ Math::RiceMath::FiniteFieldsCodes::Poly::_inverse( $p, $r->[0] ) ] );
+    return _mul( $p, $v, [ _inverse( $p, $r->[0] ) ] );
 }
 
 sub _run {
@@ -77,8 +76,7 @@ sub _run {
         pow       => sub { _power( $p, $element, $b, $m ) },
         frobenius => sub { _power( $p, $element, $p, $m ) }
     );
-    ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-    Math::RiceMath::FiniteFieldsCodes::Poly::_write( $ops{$op}->(), $out, 'out' );
+    _write( $ops{$op}->(), $out, 'out' );
     return;
 }
 sub add { my ( $s, @v ) = @_; return $s->_run( 'add', @v ) }
@@ -105,9 +103,7 @@ sub _matrix {
 sub trace {
     my ( $s, $element ) = @_;
     my $r = $s->_matrix( $element, 0 );
-    my $v = 0;
-    $v = ( $v + $r->[$_][$_] ) % $s->{field}->modulus for 0 .. $s->{m} - 1;
-    return $v;
+    return sum( map { $r->[$_][$_] } 0 .. $s->{m} - 1 ) % $s->{field}->modulus;
 }
 
 sub _eliminate {
@@ -116,8 +112,7 @@ sub _eliminate {
     my $p    = $s->{field}->modulus;
     my $lead = $r->[$k][$k];
     my $v
-        ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-        = _mul( $p, $r->[$k], [ Math::RiceMath::FiniteFieldsCodes::Poly::_inverse( $p, $lead ) ] );
+        = _mul( $p, $r->[$k], [ _inverse( $p, $lead ) ] );
     $r->[$k] = [ map { $v->[$_] // 0 } 0 .. $#{ $r->[$k] } ];
     for my $i ( ( $all ? 0 : $k + 1 ) .. $#{$r} ) {
         next if $i == $k;
@@ -151,8 +146,7 @@ sub min_poly {
         if ( !defined $pivot ) {
             my @v = ( map { ( $s->{field}->modulus - $r->[$_][$k] ) % $s->{field}->modulus }
                     0 .. $k - 1 );
-            ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-            return Math::RiceMath::FiniteFieldsCodes::Poly::_write( [ @v, 1 ], $out, 'out' );
+            return _write( [ @v, 1 ], $out, 'out' );
         }
         $s->_eliminate( $r, $k, $pivot, 1 );
     }

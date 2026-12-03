@@ -13,3 +13,5 @@ First focused run passed BCH and bounds, found nine minimal-polynomial failures;
 All 1,086 fixture rows now pass exactly in about seven seconds; addressing localized Perl lint findings and running the full gate.
 
 Localized lint exceptions pass; reduced formatting overhead to respect the row size limit, and running all Perl importing tests.
+
+All four Perl test files pass (3,719 assertions, 21 seconds total); replay count is 1,079 rows, with 18 function/method names covered.
