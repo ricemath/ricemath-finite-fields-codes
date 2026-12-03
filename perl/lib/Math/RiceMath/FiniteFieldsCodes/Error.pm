@@ -26,7 +26,7 @@ sub kind { my ($self) = @_; return $self->{kind} }
 
 sub _kind {
     my ($class) = @_;
-    my ($kind) = $class =~ m{ ([^:]+) \z }xms;
+    my ($kind)  = $class =~ m{ ([^:]+) \z }xms;
     return $kind;
 }
 

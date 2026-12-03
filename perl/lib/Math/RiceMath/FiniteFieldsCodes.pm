@@ -2,7 +2,7 @@ package Math::RiceMath::FiniteFieldsCodes;
 
 use strict;
 use warnings;
-use Exporter qw(import);
+use Exporter                                 qw(import);
 use Math::RiceMath::FiniteFieldsCodes::Error ();
 use Math::RiceMath::FiniteFieldsCodes::Types ();
 use Math::RiceMath::FiniteFieldsCodes::Field qw(is_prime);
