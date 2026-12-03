@@ -10,3 +10,4 @@ Workspace core tests, including factor replay, reconstruction, factor mutation r
 All workspace tests and 86 doctests passed; validation-report comparison passed unchanged. Waiting for the gate's no_std build/test and remaining language binding checks; no further code changes are needed.
 The complete no_std host suite, warning-free rustdoc, and thumbv7em-none-eabihf build passed. The gate has reached Go build/vet and binding checks; source changes remain limited to the factor validation contract.
 Gate stopped at staticcheck because its default cache is read-only in the sandbox. Retrying the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ so checks can use writable caches.
+The gate retry is progressing with writable caches; fixture checks and the workspace tests pass again. Retained count regressions cover both reported dense totals and reject reduced coverage.
