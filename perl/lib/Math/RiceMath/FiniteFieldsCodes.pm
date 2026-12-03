@@ -20,6 +20,9 @@ use Math::RiceMath::FiniteFieldsCodes::Hamming
     qw(hamming_encode hamming_syndrome hamming_decode extended_hamming_encode extended_hamming_decode);
 use Math::RiceMath::FiniteFieldsCodes::Irreducible
     qw(is_irreducible order_of_x is_primitive first_irreducible first_primitive count_irreducible count_primitive);
+use Math::RiceMath::FiniteFieldsCodes::ReedMuller qw(rm_dimension rm_generator rm_encode rm_decode rm1_decode_ml rm1_decode_soft);
+use Math::RiceMath::FiniteFieldsCodes::ReedSolomon qw(rs_generator rs_encode rs_syndromes);
+use Math::RiceMath::FiniteFieldsCodes::RsDecode qw(rs_decode rs_decode_erasures);
 our @EXPORT_OK = (
     @Math::RiceMath::FiniteFieldsCodes::Field::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Poly::EXPORT_OK,
@@ -27,6 +30,9 @@ our @EXPORT_OK = (
     @Math::RiceMath::FiniteFieldsCodes::BchDecode::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Bounds::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Hamming::EXPORT_OK,
+    @Math::RiceMath::FiniteFieldsCodes::ReedMuller::EXPORT_OK,
+    @Math::RiceMath::FiniteFieldsCodes::ReedSolomon::EXPORT_OK,
+    @Math::RiceMath::FiniteFieldsCodes::RsDecode::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Irreducible::EXPORT_OK
 );
 
@@ -45,6 +51,7 @@ Math::RiceMath::FiniteFieldsCodes - Pure-Perl finite fields and coding theory
 =head1 DESCRIPTION
 
 Pure-Perl finite fields and coding theory: primality, polynomials, binary BCH/QR codes.
+See the ReedMuller, ReedSolomon and RsDecode POD for the eleven Reed code APIs.
 See the Hamming and Irreducible POD for the twelve Hamming and polynomial APIs.
 See the Poly, Bch, BchDecode, Bounds and Ext POD for signatures. Requires only the Perl core, Perl 5.20 or newer.
 
