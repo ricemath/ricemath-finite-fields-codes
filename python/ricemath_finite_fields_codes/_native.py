@@ -31,60 +31,46 @@ I128 lo:v hi:j;Factor multiplicity:u len:s coeffs:u65
     TYPES[label] = type(label, (ctypes.Structure,), {"_fields_": members})
 globals().update(TYPES)
 # C declaration order, with fixed helpers first; pointer outputs and detail retain their C order.
+TYPES.update(
+    {
+        alias: TYPES[name]
+        for name, alias in {
+            "ErrorDetail": "D",
+            "U128": "U",
+            "I128": "I",
+            "QrGenerators": "Q",
+            "BinaryDecoded": "B",
+            "Factor": "F",
+        }.items()
+    }
+)
 PROTOTYPES = tuple(
-    (name, kinds.split())
+    (name, kinds.split() + detail)
     for line in """
-error_kind,error_kind_name|i
-version|
-is_prime|u *u *ErrorDetail
-rs_generator|u s s u *u s *s *ErrorDetail
-rs_encode,rs_syndromes|u s s u *u s *u s *ErrorDetail
-rs_decode|u s s u *u s *u s *s *ErrorDetail
-rs_decode_erasures|u s s u *u s *s s *u s *s *ErrorDetail
-squarefree_factorization,distinct_degree_factorization|u *u s *Factor s *s *ErrorDetail
-equal_degree_factorization|u *u s s *Factor s *s *ErrorDetail
-factor|u *u s *Factor s *s *ErrorDetail
-weight_distribution|u s s *u s *v s *ErrorDetail
-krawtchouk|u u u u *I128 *ErrorDetail
-macwilliams|u s u *v s *v s *ErrorDetail
-poly_degree|*u s *s *i *ErrorDetail
-poly_add,poly_sub,poly_mul,poly_rem,poly_gcd|u *u s *u s *u s *s *ErrorDetail
-poly_monic,poly_derivative|u *u s *u s *s *ErrorDetail
-poly_scale|u *u s u *u s *s *ErrorDetail
-poly_div_rem|u *u s *u s *u s *s *u s *s *ErrorDetail
-poly_eval|u *u s u *u *ErrorDetail
-poly_mul_mod|u *u s *u s *u s *u s *s *ErrorDetail
-poly_pow_mod|u *u s v *u s *u s *s *ErrorDetail
-bch_generator|u u u *v *ErrorDetail
-bch_dimension|u u u *u *ErrorDetail
-bch_encode|u u u v *v *ErrorDetail
-bch_syndromes|u u u v *u s *ErrorDetail
-qr_generators|u *QrGenerators *ErrorDetail
-cyclic_encode|u v v *v *ErrorDetail
-bch_decode|u u u v *BinaryDecoded *ErrorDetail
-sphere_volume,singleton_bound,hamming_bound,gilbert_varshamov_bound|u u u *U128 *ErrorDetail
-plotkin_bound|u u *U128 *ErrorDetail
-griesmer_length|u u v *v *ErrorDetail
-hamming_encode|u v *v *ErrorDetail
-hamming_syndrome|u v *u *ErrorDetail
-hamming_decode|u v *BinaryDecoded *ErrorDetail
-extended_hamming_encode|u v *v *ErrorDetail
-extended_hamming_decode|u v *BinaryDecoded *ErrorDetail
-is_irreducible|u *u s *i *ErrorDetail
-order_of_x|u *u s *v *ErrorDetail
-is_primitive|u *u s *i *ErrorDetail
-first_irreducible,first_primitive|u s *u s *s *ErrorDetail
-count_irreducible|u s *U128 *ErrorDetail
-count_primitive|u s *v *ErrorDetail
-rm_dimension|u u *u *ErrorDetail
-rm_generator|u u *v s *s *ErrorDetail
-rm_encode|u u v *v *ErrorDetail
-rm_decode|u u v *BinaryDecoded *ErrorDetail
-rm1_decode_ml|u v *BinaryDecoded *ErrorDetail
-rm1_decode_soft|u *i s *BinaryDecoded *ErrorDetail
-""".strip().splitlines()
-    for names, kinds in [line.split("|")]
-    for name in names.split(",")
+error_kind|i;error_kind_name|i;version|;is_prime|u *u;rs_generator|u s s u *u s *s
+rs_encode|u s s u *u s *u s;rs_syndromes|u s s u *u s *u s;rs_decode|u s s u *u s *u s *s
+rs_decode_erasures|u s s u *u s *s s *u s *s;squarefree_factorization|u *u s *F s *s
+distinct_degree_factorization|u *u s *F s *s;equal_degree_factorization|u *u s s *F s *s
+factor|u *u s *F s *s;weight_distribution|u s s *u s *v s;krawtchouk|u u u u *I
+macwilliams|u s u *v s *v s;poly_degree|*u s *s *i;poly_add|u *u s *u s *u s *s
+poly_sub|u *u s *u s *u s *s;poly_mul|u *u s *u s *u s *s;poly_rem|u *u s *u s *u s *s
+poly_gcd|u *u s *u s *u s *s;poly_monic|u *u s *u s *s;poly_derivative|u *u s *u s *s
+poly_scale|u *u s u *u s *s;poly_div_rem|u *u s *u s *u s *s *u s *s;poly_eval|u *u s u *u
+poly_mul_mod|u *u s *u s *u s *u s *s;poly_pow_mod|u *u s v *u s *u s *s;bch_generator|u u u *v
+bch_dimension|u u u *u;bch_encode|u u u v *v;bch_syndromes|u u u v *u s;qr_generators|u *Q
+cyclic_encode|u v v *v;bch_decode|u u u v *B;sphere_volume|u u u *U;singleton_bound|u u u *U
+hamming_bound|u u u *U;gilbert_varshamov_bound|u u u *U;plotkin_bound|u u *U
+griesmer_length|u u v *v;hamming_encode|u v *v;hamming_syndrome|u v *u;hamming_decode|u v *B
+extended_hamming_encode|u v *v;extended_hamming_decode|u v *B;is_irreducible|u *u s *i
+order_of_x|u *u s *v;is_primitive|u *u s *i;first_irreducible|u s *u s *s
+first_primitive|u s *u s *s;count_irreducible|u s *U;count_primitive|u s *v;rm_dimension|u u *u
+rm_generator|u u *v s *s;rm_encode|u u v *v;rm_decode|u u v *B;rm1_decode_ml|u v *B
+rm1_decode_soft|u *i s *B
+""".strip()
+    .replace("\n", ";")
+    .split(";")
+    for name, kinds in [line.split("|")]
+    for detail in [["*D"] if name not in ("version", "error_kind", "error_kind_name") else []]
 )
 
 
