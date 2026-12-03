@@ -273,6 +273,86 @@ mod tests {
             38; &[2.0, 4.0, bits(3)] => &[bits(bounds::griesmer_length(2, 4, 3).unwrap_or(0))];
         }
     }
+    fn value<T: Slots>(v: Result<T, Error>) -> Vec<f64> {
+        let v = v.unwrap_or_else(|e| unreachable_value(e));
+        let mut out = Vec::new();
+        v.emit(&mut out);
+        out
+    }
+    fn unreachable_value<T>(e: Error) -> T {
+        assert!(Some(e).is_none(), "unexpected core error");
+        loop { core::hint::spin_loop(); }
+    }
+    fn factor_bits(f: impl FnOnce(&mut [ricemath_finite_fields_codes::Factor]) -> Result<usize, Error>) -> Vec<f64> {
+        let mut entries = [ricemath_finite_fields_codes::Factor::EMPTY; 64];
+        let n = f(&mut entries).unwrap_or_else(|e| unreachable_value(e));
+        let mut out = Vec::new();
+        for entry in entries.iter().take(n) {
+            out.extend([f64::from(entry.multiplicity), f64::from(u32::try_from(entry.len).unwrap_or(0))]);
+            out.extend(entry.poly().iter().copied().map(f64::from));
+        }
+        out
+    }
+    #[test]
+    fn remaining_30_functions_give_core_bits() {
+        use ricemath_finite_fields_codes::{hamming, irreducible, reed_muller, reed_solomon, rs_decode, sqfree, factor, weights};
+        let f = Fp::new(7).unwrap_or_else(|e| unreachable_value(e));
+        let binary = Fp::new(2).unwrap_or_else(|e| unreachable_value(e));
+        let message = [2, 4];
+        let mut word = [0; 6];
+        assert!(reed_solomon::rs_encode(f, 6, 2, 3, &message, &mut word).is_ok());
+        let mut damaged = word;
+        if let Some(x) = damaged.first_mut() { *x = (*x + 1) % 7; }
+        let rs_args = |w: &[u32]| fl(&[&[7, 6, 2, 3], w]);
+        let decode = |erasures: bool| {
+            let mut out = [0; 6];
+            let n = if erasures { rs_decode::rs_decode_erasures(f, 6, 2, 3, &damaged, &[0], &mut out) }
+                else { rs_decode::rs_decode(f, 6, 2, 3, &damaged, &mut out) };
+            [vec![f64::from(u32::try_from(n.unwrap_or_else(|e| unreachable_value(e))).unwrap_or(0))], fl(&[&out])].concat()
+        };
+        let mut rows = [0; 64];
+        let n = reed_muller::rm_generator(1, 3, &mut rows).unwrap_or_else(|e| unreachable_value(e));
+        let rows = rows.iter().take(n).copied().map(bits).collect::<Vec<_>>();
+        let soft = [i32::MIN, 2, 3, 4, 5, 6, 7, i32::MAX];
+        let soft_args = [vec![3.0], soft.iter().copied().map(f64::from).collect()].concat();
+        let mut counts = [0; 4];
+        assert!(weights::weight_distribution(binary, 3, 1, &[1, 1, 1], &mut counts).is_ok());
+        let mut dual = [0; 4];
+        assert!(weights::macwilliams(2, 3, 1, &counts, &mut dual).is_ok());
+        let mac_args = [vec![2.0, 3.0, 1.0], counts.iter().copied().map(bits).collect()].concat();
+        checks! {
+            1; &[7.0, 6.0, 2.0, 3.0] => &tr(|o| reed_solomon::rs_generator(f, 6, 2, 3, o));
+            2; &rs_args(&message) => &fl(&[&word]);
+            3; &rs_args(&damaged) => &tr(|o| reed_solomon::rs_syndromes(f, 6, 2, 3, &damaged, o).map(|()| 4));
+            4; &rs_args(&damaged) => &decode(false);
+            5; &fl(&[&[7, 6, 2, 3, 6], &damaged, &[0]]) => &decode(true);
+            6; &[2.0, 1.0, 0.0, 1.0] => &factor_bits(|o| sqfree::squarefree_factorization(binary, &[1, 0, 1], o));
+            7; &[2.0, 0.0, 1.0, 1.0] => &factor_bits(|o| sqfree::distinct_degree_factorization(binary, &[0, 1, 1], o));
+            8; &[2.0, 1.0, 0.0, 1.0, 1.0] => &factor_bits(|o| factor::equal_degree_factorization(binary, &[0, 1, 1], 1, o));
+            9; &[2.0, 0.0, 1.0, 0.0, 1.0] => &factor_bits(|o| factor::factor(binary, &[0, 1, 0, 1], o));
+            10; &[2.0, 3.0, 1.0, 1.0, 1.0, 1.0] => &counts.iter().copied().map(bits).collect::<Vec<_>>();
+            11; &[2.0, 7.0, 1.0, 6.0] => &wide(weights::krawtchouk(2, 7, 1, 6).map(|v| u128::from_ne_bytes(v.to_ne_bytes())));
+            12; &mac_args => &dual.iter().copied().map(bits).collect::<Vec<_>>();
+            39; &[3.0, bits(5)] => &value(hamming::hamming_encode(3, 5));
+            40; &[3.0, bits(21)] => &value(hamming::hamming_syndrome(3, 21));
+            41; &[3.0, bits(21)] => &value(hamming::hamming_decode(3, 21));
+            42; &[3.0, bits(5)] => &value(hamming::extended_hamming_encode(3, 5));
+            43; &[3.0, bits(0)] => &value(hamming::extended_hamming_decode(3, 0));
+            44; &[2.0, 1.0, 1.0, 1.0] => &[f64::from(u32::from(irreducible::is_irreducible(binary, &[1, 1, 1]).unwrap_or(false)))];
+            45; &[2.0, 1.0, 1.0, 1.0] => &value(irreducible::order_of_x(binary, &[1, 1, 1]));
+            46; &[2.0, 1.0, 1.0, 1.0] => &[f64::from(u32::from(irreducible::is_primitive(binary, &[1, 1, 1]).unwrap_or(false)))];
+            47; &[2.0, 3.0] => &tr(|o| irreducible::first_irreducible(binary, 3, o));
+            48; &[2.0, 3.0] => &tr(|o| irreducible::first_primitive(binary, 3, o));
+            49; &[2.0, 3.0] => &wide(irreducible::count_irreducible(binary, 3));
+            50; &[2.0, 3.0] => &value(irreducible::count_primitive(binary, 3));
+            51; &[1.0, 3.0] => &value(reed_muller::rm_dimension(1, 3));
+            52; &[1.0, 3.0] => &rows;
+            53; &[1.0, 3.0, bits(5)] => &value(reed_muller::rm_encode(1, 3, 5));
+            54; &[1.0, 3.0, bits(1)] => &value(reed_muller::rm_decode(1, 3, 1));
+            55; &[3.0, bits(1)] => &value(reed_muller::rm1_decode_ml(3, 1));
+            56; &soft_args => &value(reed_muller::rm1_decode_soft(3, &soft));
+        }
+    }
     #[test]
     fn core_errors_preserve_c_codes_and_details() {
         macro_rules! fault { ($($id:expr; $args:expr => $err:expr, $params:expr;)*) => { $(
