@@ -67,3 +67,16 @@ fn multiplicity_beyond_part_capacity_does_not_store_units() {
     assert_eq!(out[0].multiplicity, 12);
     assert_eq!(out[1], Factor::EMPTY);
 }
+
+#[test]
+fn equal_degree_exact_output_preserves_factor_metadata() {
+    let mut out = [Factor::EMPTY; 3];
+    assert_eq!(
+        equal_degree_factorization(Fp::new(2).unwrap(), &[0, 1, 1], 1, &mut out),
+        Ok(2)
+    );
+    assert_eq!(out[0].poly(), &[0, 1]);
+    assert_eq!(out[1].poly(), &[1, 1]);
+    assert!(out[..2].iter().all(|g| g.multiplicity == 1));
+    assert_eq!(out[2], Factor::EMPTY);
+}
