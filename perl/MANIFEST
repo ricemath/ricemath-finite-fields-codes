@@ -23,3 +23,7 @@ lib/Math/RiceMath/FiniteFieldsCodes/ReedMuller.pm
 lib/Math/RiceMath/FiniteFieldsCodes/ReedSolomon.pm
 lib/Math/RiceMath/FiniteFieldsCodes/RsDecode.pm
 t/16-reed_muller.t
+lib/Math/RiceMath/FiniteFieldsCodes/Sqfree.pm
+lib/Math/RiceMath/FiniteFieldsCodes/Factor.pm
+lib/Math/RiceMath/FiniteFieldsCodes/Weights.pm
+t/17-sqfree.t
