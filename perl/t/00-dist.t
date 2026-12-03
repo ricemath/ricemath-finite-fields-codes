@@ -48,6 +48,6 @@ close $cargo_handle or croak "Cannot close $cargo_path: $!";
 Test2::V0::is( $Math::RiceMath::FiniteFieldsCodes::VERSION,
     $cargo_version, 'Version matches Cargo.toml' );
 
-Test2::V0::done_testing;
+Test2::V0::done_testing();
 
 1;
