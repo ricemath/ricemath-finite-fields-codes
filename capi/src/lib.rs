@@ -2,7 +2,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_finite_fields_codes::{
-    BinaryDecoded, Error, Fp, bch, bch_decode, bounds, hamming, irreducible, poly, reed_muller,
+    BinaryDecoded, Error, Factor, Fp, bch, bch_decode, bounds, factor, hamming, irreducible, poly, reed_muller, reed_solomon, rs_decode, sqfree, weights,
 };
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -227,6 +227,10 @@ macro_rules! abi {
     (in_i32) => { *const i32 };
     (buf_u64) => { *mut u64 };
     (out_qr) => { *mut RmFinitefieldscodesQrGenerators };
+    (in_usize) => { *const usize };
+    (in_u64) => { *const u64 };
+    (out_factor) => { *mut RmFinitefieldscodesFactor };
+    (out_i128) => { *mut RmFinitefieldscodesI128 };
     (out_dec) => { *mut RmFinitefieldscodesBinaryDecoded };
 }
 /// A 128-bit unsigned value as two 64-bit halves (`value = hi * 2^64 + lo`).
@@ -273,6 +277,39 @@ impl From<BinaryDecoded> for RmFinitefieldscodesBinaryDecoded {
             message: d.message,
             errors: d.errors,
         }
+    }
+}
+/// Signed 128-bit integer: `hi * 2^64 + lo`.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RmFinitefieldscodesI128 {
+    /// Low unsigned half.
+    pub lo: u64,
+    /// High signed half.
+    pub hi: i64,
+}
+impl From<i128> for RmFinitefieldscodesI128 {
+    fn from(v: i128) -> Self {
+        Self {
+            lo: u64::try_from(u128::from_ne_bytes(v.to_ne_bytes()) & u128::from(u64::MAX)).unwrap_or_default(),
+            hi: i64::try_from(v >> 64).unwrap_or_default(),
+        }
+    }
+}
+/// One monic factor, with an exponent or irreducible degree label.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmFinitefieldscodesFactor {
+    /// Exponent, or the degree label for distinct-degree factorization.
+    pub multiplicity: u32,
+    /// Number of coefficients.
+    pub len: usize,
+    /// Coefficients, lowest first, padded with zeros.
+    pub coeffs: [u32; 65],
+}
+impl From<Factor> for RmFinitefieldscodesFactor {
+    fn from(f: Factor) -> Self {
+        Self { multiplicity: f.multiplicity, len: f.len, coeffs: f.coeffs }
     }
 }
 macro_rules! null {
@@ -368,6 +405,106 @@ pub extern "C" fn rm_finitefieldscodes_version() -> *const c_char {
 export!("Test primality of an unsigned 32-bit integer; out is 0 or 1 (dimensionless).", rm_finitefieldscodes_is_prime, (n: u32, out: out_u32), |_params| {
     // SAFETY: run checked out and the caller guarantees valid output storage.
     unsafe { put(out, Ok(u32::from(ricemath_finite_fields_codes::is_prime(n)))) }
+});
+// Stage mirror entries before writing any caller-owned result.
+fn factor_result(out: *mut RmFinitefieldscodesFactor, cap: usize, params: &[&[&str]],
+    body: impl FnOnce(&mut [Factor]) -> Result<usize, Error>) -> Result<usize, Fault> {
+    let mut entries = [Factor::EMPTY; 64];
+    let len = core_ok(body(&mut entries), params)?;
+    if cap < len {
+        return Err(fault_of(&Error::BufferTooSmall { name: "out", needed: len }, params));
+    }
+    // SAFETY: run checked out; the caller guarantees cap writable distinct entries.
+    let dst = unsafe { core::slice::from_raw_parts_mut(out, cap) };
+    for (i, slot) in dst.iter_mut().enumerate() {
+        *slot = entries.get(i).copied().unwrap_or(Factor::EMPTY).into();
+    }
+    Ok(len)
+}
+export!("RS generator coefficients, lowest first; out_len is their count.", rm_finitefieldscodes_rs_generator,
+    (field: u32, n: usize, k: usize, alpha: u32, out: buf, out_cap: usize, out_len: out_usize), |params| {
+    let field = fp(field, params)?;
+    // SAFETY: run checked the writable count.
+    unsafe { count(out_len, reed_solomon::rs_generator(field, n, k, alpha, outs(out, out_cap)), params) }
+});
+export!("rs_encode: writes symbols and zeros the remaining capacity.", rm_finitefieldscodes_rs_encode,
+    (field: u32, n: usize, k: usize, alpha: u32, message: in_u32, message_len: usize, out: buf, out_cap: usize), |params| {
+    let field = fp(field, params)?;
+    core_ok(reed_solomon::rs_encode(field, n, k, alpha, ins(message, message_len), outs(out, out_cap)), params)
+});
+export!("rs_syndromes: writes symbols and zeros the remaining capacity.", rm_finitefieldscodes_rs_syndromes,
+    (field: u32, n: usize, k: usize, alpha: u32, word: in_u32, word_len: usize, out: buf, out_cap: usize), |params| {
+    let field = fp(field, params)?;
+    core_ok(reed_solomon::rs_syndromes(field, n, k, alpha, ins(word, word_len), outs(out, out_cap)), params)
+});
+export!("rs_decode: writes symbols and zeros the remaining capacity; out_errors counts corrected symbols.", rm_finitefieldscodes_rs_decode,
+    (field: u32, n: usize, k: usize, alpha: u32, word: in_u32, word_len: usize, out: buf, out_cap: usize, out_errors: out_usize), |params| {
+    let field = fp(field, params)?;
+    // SAFETY: run checked the writable error count.
+    unsafe { count(out_errors, rs_decode::rs_decode(field, n, k, alpha, ins(word, word_len), outs(out, out_cap)), params) }
+});
+export!("rs_decode_erasures: writes symbols and zeros the remaining capacity; out_errors counts corrected symbols.", rm_finitefieldscodes_rs_decode_erasures,
+    (field: u32, n: usize, k: usize, alpha: u32, word: in_u32, word_len: usize, erasures: in_usize, erasures_len: usize, out: buf, out_cap: usize, out_errors: out_usize), |params| {
+    let field = fp(field, params)?;
+    // SAFETY: run checked erasures; the caller guarantees readable aligned entries.
+    let erasures = unsafe { core::slice::from_raw_parts(erasures, erasures_len) };
+    // SAFETY: run checked the writable error count.
+    unsafe { count(out_errors, rs_decode::rs_decode_erasures(field, n, k, alpha, ins(word, word_len), erasures, outs(out, out_cap)), params) }
+});
+export!("squarefree_factorization: writes padded factor entries; out_len counts entries.", rm_finitefieldscodes_squarefree_factorization,
+    (field: u32, f: in_u32, f_len: usize, out: out_factor, out_cap: usize, out_len: out_usize), |params| {
+    let field = fp(field, params)?;
+    let len = factor_result(out, out_cap, params, |o| sqfree::squarefree_factorization(field, ins(f, f_len), o))?;
+    // SAFETY: run checked the writable count.
+    unsafe { put(out_len, Ok(len)) }
+});
+export!("distinct_degree_factorization: writes padded factor entries; out_len counts entries.", rm_finitefieldscodes_distinct_degree_factorization,
+    (field: u32, f: in_u32, f_len: usize, out: out_factor, out_cap: usize, out_len: out_usize), |params| {
+    let field = fp(field, params)?;
+    let len = factor_result(out, out_cap, params, |o| sqfree::distinct_degree_factorization(field, ins(f, f_len), o))?;
+    // SAFETY: run checked the writable count.
+    unsafe { put(out_len, Ok(len)) }
+});
+export!("equal_degree_factorization: writes padded factor entries; out_len counts entries.", rm_finitefieldscodes_equal_degree_factorization,
+    (field: u32, f: in_u32, f_len: usize, d: usize, out: out_factor, out_cap: usize, out_len: out_usize), |params| {
+    let field = fp(field, params)?;
+    let len = factor_result(out, out_cap, params, |o| factor::equal_degree_factorization(field, ins(f, f_len), d, o))?;
+    // SAFETY: run checked the writable count.
+    unsafe { put(out_len, Ok(len)) }
+});
+export!("factor: writes padded factor entries; out_len counts entries.", rm_finitefieldscodes_factor,
+    (field: u32, f: in_u32, f_len: usize, out: out_factor, out_cap: usize, out_len: out_usize), |params| {
+    let field = fp(field, params)?;
+    let len = factor_result(out, out_cap, params, |o| factor::factor(field, ins(f, f_len), o))?;
+    // SAFETY: run checked the writable count.
+    unsafe { put(out_len, Ok(len)) }
+});
+export!("Weight distribution; writes n+1 counts and zeros remaining capacity.", rm_finitefieldscodes_weight_distribution,
+    (field: u32, n: usize, k: usize, generator: in_u32, generator_len: usize, out: buf_u64, out_cap: usize), |params| {
+    let field = fp(field, params)?;
+    let mut result = [0; 65];
+    core_ok(weights::weight_distribution(field, n, k, ins(generator, generator_len), result.get_mut(..out_cap.min(65)).unwrap_or_default()), params)?;
+    // SAFETY: run checked out; caller guarantees out_cap writable entries.
+    let dst = unsafe { core::slice::from_raw_parts_mut(out, out_cap) };
+    for (i, slot) in dst.iter_mut().enumerate() { *slot = result.get(i).copied().unwrap_or(0); }
+    Ok(())
+});
+export!("Krawtchouk value in signed high and unsigned low halves.", rm_finitefieldscodes_krawtchouk,
+    (q: u32, n: u32, j: u32, x: u32, out: out_i128), |params| {
+    let value = core_ok(weights::krawtchouk(q, n, j, x), params)?.into();
+    // SAFETY: run checked the writable result.
+    unsafe { put(out, Ok(value)) }
+});
+export!("MacWilliams dual distribution; writes n+1 counts and zeros remaining capacity.", rm_finitefieldscodes_macwilliams,
+    (q: u32, n: usize, k: u32, a: in_u64, a_len: usize, out: buf_u64, out_cap: usize), |params| {
+    // SAFETY: run checked a; caller guarantees a_len readable entries.
+    let a = unsafe { core::slice::from_raw_parts(a, a_len) };
+    let mut result = [0; 65];
+    core_ok(weights::macwilliams(q, n, k, a, result.get_mut(..out_cap.min(65)).unwrap_or_default()), params)?;
+    // SAFETY: run checked out; caller guarantees out_cap writable entries.
+    let dst = unsafe { core::slice::from_raw_parts_mut(out, out_cap) };
+    for (i, slot) in dst.iter_mut().enumerate() { *slot = result.get(i).copied().unwrap_or(0); }
+    Ok(())
 });
 macro_rules! poly2 {
     ($doc:literal, $name:ident, $f:path) => {
