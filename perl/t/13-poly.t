@@ -1,7 +1,6 @@
 package main;
 use strict;
 use warnings;
-use Carp qw(croak);
 use Test2::V0;
 use List::Util qw(sum);
 use FindBin    qw($Bin);
@@ -16,7 +15,6 @@ sub invoke {
     my ( @out,    @q,    @r )    = ( (9) x 133 );
     @q = @r = @out;
     my $call = "Math::RiceMath::FiniteFieldsCodes::$module"->can($name);
-    croak "missing $module function $name" if !$call;
     return "value=" . ( $call->(@args) // "none" ) if $name eq "degree" || $name eq "eval";
     if ( $name eq "div_rem" ) {
         my ( $lq, $lr ) = $call->( @args, \@q, \@r );
@@ -34,7 +32,7 @@ sub invoke {
 }
 
 my %counts;
-my $invalid = 'Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput';
+my $error_class = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 for my $file ( "fixtures/values.tsv",
     map {"data/$_.tsv"} qw(ext_minpoly poly_counts qr_codes rm1_ml rs_erasures) )
 {
@@ -50,20 +48,20 @@ for my $file ( "fixtures/values.tsv",
             $value = Math::RiceMath::FiniteFieldsCodes::Fp->new($value) if $key eq "p";
             push @args, $value;
         }
-        my $got   = eval { invoke( $module, $name, @args ) };
-        my $err   = $@;
-        my $error = '-';
-        if ($err) {
-            $error
-                = ref $err ? $err->kind . ( $err->can('name') ? ':' . $err->name : q{} ) : "$err";
-        }
+        my $got;
+        my $err   = dies { $got = invoke( $module, $name, @args ) };
+        my $error = $err ? $err->kind . ( $err->can('name') ? ':' . $err->name : q{} ) : '-';
         is( $error . '|' . ( $got // '-' ), "$row->{error}|$row->{out}", "$name $row->{case}" );
         if ( !$counts{$name}++ && $name ne 'degree' ) {
             ok( Math::RiceMath::FiniteFieldsCodes->can($name), "$name root export" );
             my @edge = @args;
             $edge[ $part eq 'poly' ? 1 : 0 ]
                 = $part eq 'poly' ? [ (1) x 66 ] : $name eq 'qr_generators' ? 63 : 1;
-            isa_ok( dies { invoke( $module, $name, @edge ) }, [$invalid], "$name edge input" );
+            isa_ok(
+                dies { invoke( $module, $name, @edge ) },
+                [ $error_class . 'InvalidInput' ],
+                "$name edge input"
+            );
         }
     }
 }
@@ -84,7 +82,7 @@ for my $case (
     my $call = "Math::RiceMath::FiniteFieldsCodes::$module"->can($name);
     isa_ok(
         dies { $call->( @{$args}, \@out ) },
-        ['Math::RiceMath::FiniteFieldsCodes::Error::BufferTooSmall'],
+        [ $error_class . 'BufferTooSmall' ],
         "$name short buffer"
     );
     is( \@out, [ (99) x $size ], "$name failure preserves output" );

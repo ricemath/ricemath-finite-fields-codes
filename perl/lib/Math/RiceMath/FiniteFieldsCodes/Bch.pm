@@ -37,12 +37,8 @@ sub _generator {
         my $j = $e;
         while ( !( $used & ( 1 << $j ) ) ) {
             $used |= 1 << $j;
-            my $previous = 0;
-            for my $i ( 0 .. scalar @c ) {
-                my $old = $c[$i] // 0;
-                $c[$i] = _gf_mul( $old, $beta, $prim, $m ) ^ $previous;
-                $previous = $old;
-            }
+            @c = map { _gf_mul( $c[$_] // 0, $beta, $prim, $m ) ^ ( $_ ? $c[ $_ - 1 ] : 0 ) }
+                0 .. scalar @c;
             $j    = ( 2 * $j ) % $n;
             $beta = _gf_mul( $beta, $beta, $prim, $m );
         }
@@ -93,16 +89,16 @@ sub bch_encode {
 sub bch_syndromes {
     my ( $m, $prim, $t, $word, $out ) = @_;
     my ($n) = _code( $m, $prim, $t );
-    _invalid( "word", "must be below 2^n" ) if $word >= 1 << $n;
-    my @syndromes = (0) x ( 2 * $t );
-    my $beta      = 1;
+    _invalid( "word", "must be below 2^n" )                                 if $word >= 1 << $n;
+    ( $ERROR . 'BufferTooSmall' )->throw( name => "out", needed => 2 * $t ) if @{$out} < 2 * $t;
+    @{$out} = (0) x @{$out};
+    my $beta = 1;
     for my $j ( 0 .. 2 * $t - 1 ) {
         $beta = _gf_mul( $beta, 2, $prim, $m );
         for my $i ( reverse 0 .. $n - 1 ) {
-            $syndromes[$j] = _gf_mul( $syndromes[$j], $beta, $prim, $m ) ^ ( ( $word >> $i ) & 1 );
+            $out->[$j] = _gf_mul( $out->[$j], $beta, $prim, $m ) ^ ( ( $word >> $i ) & 1 );
         }
     }
-    Math::RiceMath::FiniteFieldsCodes::Poly::_write( \@syndromes, $out, "out" );
     return;
 }
 
