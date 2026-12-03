@@ -37,7 +37,7 @@ func docExampleBlocks(doc, source string) error {
 		if !found {
 			return fmt.Errorf("example_test.go: missing docs:end")
 		}
-		code = strings.TrimSuffix(code, "\n")
+		code = strings.TrimRight(code, "\t\n")
 		lines := strings.Split(code, "\n")
 		for i, line := range lines {
 			lines[i] = strings.TrimPrefix(line, "\t")
