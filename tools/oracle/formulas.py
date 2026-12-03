@@ -11,6 +11,10 @@ from __future__ import annotations
 
 import itertools
 import math
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 MAX_DEGREE = 64
 MAX_EXT_DEGREE = 32
@@ -28,7 +32,7 @@ def bad(name: str) -> OracleError:
     return OracleError(f"InvalidInput:{name}")
 
 
-# ---------------------------------------------------------------- integers and GF(p)
+# Integer arithmetic and GF(p).
 
 
 def is_prime(n: int) -> bool:
@@ -60,7 +64,8 @@ def prime_factors(n: int) -> list[int]:
 def field_new(p: int) -> int:
     """Return p when it is a prime (Fp::new)."""
     if not is_prime(p):
-        raise bad("p")
+        error_message = "p"
+        raise bad(error_message)
     return p
 
 
@@ -68,7 +73,8 @@ def mult_order(a: int, p: int) -> int:
     """Return the multiplicative order of a nonzero a modulo the prime p."""
     a %= p
     if a == 0:
-        raise bad("a")
+        error_message = "a"
+        raise bad(error_message)
     e = p - 1
     for q in prime_factors(p - 1):
         while e % q == 0 and pow(a, e // q, p) == 1:
@@ -84,7 +90,8 @@ def primitive_root(p: int) -> int:
 def field_inv(a: int, p: int) -> int:
     """Return the inverse of a modulo p."""
     if a % p == 0:
-        raise OracleError("NoInverse")
+        error_message = "NoInverse"
+        raise OracleError(error_message)
     return pow(a, p - 2, p)
 
 
@@ -143,7 +150,8 @@ def pdivmod(a: list[int], b: list[int], p: int) -> tuple[list[int], list[int]]:
     """Return (q, r) with a = q b + r, deg r < deg b."""
     b = trim(b)
     if not b:
-        raise bad("b")
+        error_message = "b"
+        raise bad(error_message)
     inv = pow(b[-1], p - 2, p)
     r = trim(a)
     q = [0] * max(len(r) - len(b) + 1, 0)
@@ -233,10 +241,12 @@ def monic_of_index(n: int, m: int, p: int) -> list[int]:
 def ext_new(p: int, modulus: list[int]) -> int:
     """Check an extension field modulus (monic, degree 1..MAX_EXT_DEGREE); return m."""
     if any(c >= p for c in modulus):
-        raise bad("modulus")
+        error_message = "modulus"
+        raise bad(error_message)
     f = trim(modulus)
     if len(f) < 2 or len(f) - 1 > MAX_EXT_DEGREE or f[-1] != 1:
-        raise bad("modulus")
+        error_message = "modulus"
+        raise bad(error_message)
     return len(f) - 1
 
 
@@ -262,13 +272,15 @@ def ext_inv(p: int, f: list[int], a: list[int]) -> list[int]:
     r0, r1 = list(f), trim(a)
     s0, s1 = [], [1]
     if not r1:
-        raise OracleError("NoInverse")
+        error_message = "NoInverse"
+        raise OracleError(error_message)
     while r1:
         q, r = pdivmod(r0, r1, p)
         r0, r1 = r1, r
         s0, s1 = s1, psub(s0, pmul(q, s1, p), p)
     if len(r0) != 1:
-        raise OracleError("NoInverse")
+        error_message = "NoInverse"
+        raise OracleError(error_message)
     return pad(pscale(s0, pow(r0[0], p - 2, p), p), len(f) - 1)
 
 
@@ -321,7 +333,8 @@ def check_f(f: list[int], p: int) -> list[int]:
     """Check a polynomial argument f of degree >= 1."""
     f = check_poly("f", f, p)
     if len(f) < 2:
-        raise bad("f")
+        error_message = "f"
+        raise bad(error_message)
     return f
 
 
@@ -347,13 +360,16 @@ def order_of_x(f: list[int], p: int) -> int:
     """Return the order of x modulo an irreducible f with f(0) != 0."""
     f = check_f(f, p)
     if f[0] == 0:
-        raise bad("f")
+        error_message = "f"
+        raise bad(error_message)
     if not rabin_irreducible(f, p):
-        raise bad("f")
+        error_message = "f"
+        raise bad(error_message)
     m = len(f) - 1
     big = p**m - 1
     if big > U64:
-        raise OracleError("Overflow")
+        error_message = "Overflow"
+        raise OracleError(error_message)
     e = big
     for q in prime_factors_big(big):
         while e % q == 0 and ppowmod([0, 1], e // q, f, p) == [1]:
@@ -428,11 +444,12 @@ def is_primitive(f: list[int], p: int) -> bool:
         return False
     m = len(f) - 1
     if p**m - 1 > U64:
-        raise OracleError("Overflow")
+        error_message = "Overflow"
+        raise OracleError(error_message)
     return order_of_x(f, p) == p**m - 1
 
 
-def candidates(m: int, p: int):
+def candidates(m: int, p: int) -> Iterator[list[int]]:
     """Yield the monic polynomials of degree m in the search order of first_irreducible.
 
     Order: by the height h = the largest lower coefficient (h = 0, 1, ..., p - 1), then by
@@ -456,16 +473,19 @@ def candidates(m: int, p: int):
 def first_irreducible(m: int, p: int) -> list[int]:
     """Return the first monic irreducible polynomial of degree m (candidates order)."""
     if not 1 <= m <= MAX_DEGREE:
-        raise bad("m")
+        error_message = "m"
+        raise bad(error_message)
     return next(f for f in candidates(m, p) if rabin_irreducible(f, p))
 
 
 def first_primitive(m: int, p: int) -> list[int]:
     """Return the first monic primitive polynomial of degree m (candidates order)."""
     if not 1 <= m <= MAX_DEGREE:
-        raise bad("m")
+        error_message = "m"
+        raise bad(error_message)
     if p**m - 1 > U64:
-        raise OracleError("Overflow")
+        error_message = "Overflow"
+        raise OracleError(error_message)
     return next(f for f in candidates(m, p) if is_primitive(f, p))
 
 
@@ -481,7 +501,8 @@ def squarefree(f: list[int], p: int) -> list[tuple[list[int], int]]:
     """Return the square-free factorization [(g_i, i)] of f, sorted by i (Yun, char p form)."""
     f = check_poly("f", f, p)
     if not f:
-        raise bad("f")
+        error_message = "f"
+        raise bad(error_message)
     out: dict[int, list[int]] = {}
 
     def run(f: list[int], mult: int) -> None:
@@ -514,10 +535,12 @@ def ddf(f: list[int], p: int) -> list[tuple[list[int], int]]:
     """Return the distinct-degree factorization [(g_d, d)] of a square-free f."""
     f = check_poly("f", f, p)
     if not f:
-        raise bad("f")
+        error_message = "f"
+        raise bad(error_message)
     f = pmonic(f, p)
     if len(f) > 1 and pgcd(f, pderiv(f, p), p) != [1]:
-        raise bad("f")
+        error_message = "f"
+        raise bad(error_message)
     out = []
     h = prem([0, 1], f, p) if len(f) > 1 else []
     d = 0
@@ -554,8 +577,10 @@ def split_value(a: list[int], h: list[int], d: int, p: int) -> list[int]:
 
 
 class SplitMix64:
-    """The splitmix64 sequence (state + 0x9E3779B97F4A7C15, then two xor-shift-multiply
-    steps): the trial polynomials of the equal-degree split."""
+    """The splitmix64 sequence for the trial polynomials of the equal-degree split.
+
+    Add 0x9E3779B97F4A7C15 to the state, then apply two xor-shift-multiply steps.
+    """
 
     def __init__(self) -> None:
         """Start at state 0."""
@@ -579,14 +604,17 @@ def edf(f: list[int], d: int, p: int) -> list[list[int]]:
     """
     f = check_poly("f", f, p)
     if len(f) < 2:
-        raise bad("f")
+        error_message = "f"
+        raise bad(error_message)
     n = len(f) - 1
     if not 1 <= d <= n or n % d:
-        raise bad("d")
+        error_message = "d"
+        raise bad(error_message)
     f = pmonic(f, p)
     parts = ddf(f, p)
     if len(parts) != 1 or parts[0][1] != d:
-        raise bad("f")
+        error_message = "f"
+        raise bad(error_message)
     rng = SplitMix64()
     done, todo = [], [f]
     while todo:
@@ -627,7 +655,8 @@ def factor(f: list[int], p: int) -> list[tuple[list[int], int]]:
 def hamming_n(r: int) -> int:
     """Return n = 2^r - 1 after the range check of r."""
     if not 2 <= r <= 6:
-        raise bad("r")
+        error_message = "r"
+        raise bad(error_message)
     return (1 << r) - 1
 
 
@@ -642,7 +671,8 @@ def hamming_encode(r: int, msg: int) -> int:
     n = hamming_n(r)
     k = n - r
     if msg >> k:
-        raise bad("message")
+        error_message = "message"
+        raise bad(error_message)
     word = 0
     for j, pos in enumerate(data_positions(r)):
         if msg >> j & 1:
@@ -667,7 +697,8 @@ def hamming_syndrome(r: int, word: int) -> int:
     """Return the syndrome (XOR of positions of set bits)."""
     n = hamming_n(r)
     if word >> n:
-        raise bad("word")
+        error_message = "word"
+        raise bad(error_message)
     return hamming_syn_raw(r, word)
 
 
@@ -686,28 +717,32 @@ def hamming_decode(r: int, word: int) -> tuple[int, int, int]:
 def ext_hamming_encode(r: int, msg: int) -> int:
     """Return the Hamming codeword with the overall parity bit at bit 2^r - 1."""
     if not 2 <= r <= 6:
-        raise bad("r")
+        error_message = "r"
+        raise bad(error_message)
     c = hamming_encode(r, msg)
-    return c | (bin(c).count("1") & 1) << ((1 << r) - 1)
+    return c | (c.bit_count() & 1) << ((1 << r) - 1)
 
 
 def ext_hamming_decode(r: int, word: int) -> tuple[int, int, int]:
     """Return (codeword, message, errors) of the extended Hamming code; double error fails."""
     if not 2 <= r <= 6:
-        raise bad("r")
+        error_message = "r"
+        raise bad(error_message)
     n = 1 << r
     if n < 64 and word >> n:
-        raise bad("word")
+        error_message = "word"
+        raise bad(error_message)
     low = word & ((1 << (n - 1)) - 1)
     s = hamming_syn_raw(r, low)
-    par = bin(word).count("1") & 1
+    par = word.bit_count() & 1
     if s == 0 and par == 0:
         c = word
     elif par == 1:
         c = word ^ (1 << (s - 1)) if s else word ^ (1 << (n - 1))
     else:
-        raise OracleError("DecodingFailure")
-    return c, hamming_message(r, c & ((1 << (n - 1)) - 1)), bin(c ^ word).count("1")
+        error_message = "DecodingFailure"
+        raise OracleError(error_message)
+    return c, hamming_message(r, c & ((1 << (n - 1)) - 1)), (c ^ word).bit_count()
 
 
 # ---------------------------------------------------------------- Reed-Muller codes
@@ -716,9 +751,11 @@ def ext_hamming_decode(r: int, word: int) -> tuple[int, int, int]:
 def rm_check(r: int, m: int) -> None:
     """Check 1 <= m <= 6 and 0 <= r <= m."""
     if not 1 <= m <= 6:
-        raise bad("m")
+        error_message = "m"
+        raise bad(error_message)
     if not 0 <= r <= m:
-        raise bad("r")
+        error_message = "r"
+        raise bad(error_message)
 
 
 def rm_monomials(r: int, m: int) -> list[tuple[int, ...]]:
@@ -747,7 +784,8 @@ def rm_encode(r: int, m: int, msg: int) -> int:
     """Return the XOR of the rows of the set message bits."""
     rows = rm_generator(r, m)
     if msg >> len(rows):
-        raise bad("message")
+        error_message = "message"
+        raise bad(error_message)
     c = 0
     for t, row in enumerate(rows):
         if msg >> t & 1:
@@ -760,7 +798,8 @@ def rm_decode(r: int, m: int, word: int) -> tuple[int, int, int]:
     rm_check(r, m)
     n = 1 << m
     if n < 64 and word >> n:
-        raise bad("word")
+        error_message = "word"
+        raise bad(error_message)
     mons = rm_monomials(r, m)
     coef = {}
     w = word
@@ -777,14 +816,15 @@ def rm_decode(r: int, m: int, word: int) -> tuple[int, int, int]:
                 ones += v
             votes = 1 << len(rest)
             if 2 * ones == votes:
-                raise OracleError("DecodingFailure")
+                error_message = "DecodingFailure"
+                raise OracleError(error_message)
             coef[s] = int(2 * ones > votes)
         for s in [s for s in mons if len(s) == deg]:
             if coef[s]:
                 w ^= rm_row(s, m)
     msg = sum(coef[s] << t for t, s in enumerate(mons))
     c = rm_encode(r, m, msg)
-    return c, msg, bin(c ^ word).count("1")
+    return c, msg, (c ^ word).bit_count()
 
 
 # ---------------------------------------------------------------- weights and MacWilliams
@@ -793,13 +833,17 @@ def rm_decode(r: int, m: int, word: int) -> tuple[int, int, int]:
 def weight_distribution(p: int, k: int, n: int, gen: list[int]) -> list[int]:
     """Return A_0..A_n over all p^k messages."""
     if not 1 <= n <= 64:
-        raise bad("n")
+        error_message = "n"
+        raise bad(error_message)
     if not 1 <= k <= n:
-        raise bad("k")
+        error_message = "k"
+        raise bad(error_message)
     if p**k > 1 << 24:
-        raise bad("k")
+        error_message = "k"
+        raise bad(error_message)
     if len(gen) != k * n or any(c >= p for c in gen):
-        raise bad("generator")
+        error_message = "generator"
+        raise bad(error_message)
     a = [0] * (n + 1)
     for msg in itertools.product(range(p), repeat=k):
         w = sum(1 for j in range(n) if sum(msg[i] * gen[i * n + j] for i in range(k)) % p)
@@ -814,19 +858,24 @@ def krawtchouk(q: int, n: int, j: int, x: int) -> int:
     ascending; Overflow when a term or a partial sum is above 2^127 - 1 in absolute value.
     """
     if q < 2:
-        raise bad("q")
+        error_message = "q"
+        raise bad(error_message)
     if n > 64:
-        raise bad("n")
+        error_message = "n"
+        raise bad(error_message)
     if j > n:
-        raise bad("j")
+        error_message = "j"
+        raise bad(error_message)
     if x > n:
-        raise bad("x")
+        error_message = "x"
+        raise bad(error_message)
     v = 0
     for s in range(max(0, j - (n - x)), min(j, x) + 1):
         term = (q - 1) ** (j - s) * math.comb(x, s) * math.comb(n - x, j - s)
         v += -term if s % 2 else term
         if term > I128 or abs(v) > I128:
-            raise OracleError("Overflow")
+            error_message = "Overflow"
+            raise OracleError(error_message)
     return v
 
 
@@ -839,11 +888,14 @@ def macwilliams(q: int, n: int, k: int, a: list[int]) -> list[int]:
     nonnegative multiple of q^k.
     """
     if q < 2:
-        raise bad("q")
+        error_message = "q"
+        raise bad(error_message)
     if n > 64:
-        raise bad("n")
+        error_message = "n"
+        raise bad(error_message)
     if len(a) != n + 1 or sum(a) != q**k:
-        raise bad("a")
+        error_message = "a"
+        raise bad(error_message)
     out = []
     for j in range(n + 1):
         tot = 0
@@ -851,12 +903,15 @@ def macwilliams(q: int, n: int, k: int, a: list[int]) -> list[int]:
             term = a[i] * krawtchouk(q, n, j, i)
             tot += term
             if abs(term) > I128 or abs(tot) > I128:
-                raise OracleError("Overflow")
+                error_message = "Overflow"
+                raise OracleError(error_message)
         if tot % q**k or tot < 0:
-            raise bad("a")
+            error_message = "a"
+            raise bad(error_message)
         out.append(tot // q**k)
         if out[-1] > U64:
-            raise OracleError("Overflow")
+            error_message = "Overflow"
+            raise OracleError(error_message)
     return out
 
 
@@ -866,31 +921,37 @@ def macwilliams(q: int, n: int, k: int, a: list[int]) -> list[int]:
 def fit128(v: int) -> int:
     """Return v when it fits a u128, else raise Overflow."""
     if v > U128:
-        raise OracleError("Overflow")
+        error_message = "Overflow"
+        raise OracleError(error_message)
     return v
 
 
 def sphere_volume(q: int, n: int, r: int) -> int:
     """Return V_q(n, r) = sum_{i <= r} C(n, i) (q-1)^i."""
     if q < 2:
-        raise bad("q")
+        error_message = "q"
+        raise bad(error_message)
     if r > n:
-        raise bad("r")
+        error_message = "r"
+        raise bad(error_message)
     return fit128(sum(math.comb(n, i) * (q - 1)**i for i in range(r + 1)))
 
 
 def check_nd(n: int, d: int) -> None:
     """Check 1 <= d <= n."""
     if n < 1:
-        raise bad("n")
+        error_message = "n"
+        raise bad(error_message)
     if not 1 <= d <= n:
-        raise bad("d")
+        error_message = "d"
+        raise bad(error_message)
 
 
 def singleton_bound(q: int, n: int, d: int) -> int:
     """Return q^(n - d + 1)."""
     if q < 2:
-        raise bad("q")
+        error_message = "q"
+        raise bad(error_message)
     check_nd(n, d)
     return fit128(q**(n - d + 1))
 
@@ -898,7 +959,8 @@ def singleton_bound(q: int, n: int, d: int) -> int:
 def hamming_bound(q: int, n: int, d: int) -> int:
     """Return floor(q^n / V_q(n, floor((d - 1)/2)))."""
     if q < 2:
-        raise bad("q")
+        error_message = "q"
+        raise bad(error_message)
     check_nd(n, d)
     fit128(q**n)
     return q**n // sphere_volume(q, n, (d - 1) // 2)
@@ -907,7 +969,8 @@ def hamming_bound(q: int, n: int, d: int) -> int:
 def gilbert_varshamov_bound(q: int, n: int, d: int) -> int:
     """Return ceil(q^n / V_q(n, d - 1))."""
     if q < 2:
-        raise bad("q")
+        error_message = "q"
+        raise bad(error_message)
     check_nd(n, d)
     fit128(q**n)
     v = sphere_volume(q, n, d - 1)
@@ -927,20 +990,25 @@ def plotkin_bound(n: int, d: int) -> int:
             return 2 * ((d + 1) // (2 * d + 1 - n))
         if n == 2 * d + 1:
             return 4 * d + 4
-    raise OracleError("NoValue")
+    error_message = "NoValue"
+    raise OracleError(error_message)
 
 
 def griesmer_length(q: int, k: int, d: int) -> int:
     """Return sum_{i < k} ceil(d / q^i)."""
     if q < 2:
-        raise bad("q")
+        error_message = "q"
+        raise bad(error_message)
     if k < 1:
-        raise bad("k")
+        error_message = "k"
+        raise bad(error_message)
     if d < 1:
-        raise bad("d")
+        error_message = "d"
+        raise bad(error_message)
     v = sum(-(-d // q**i) for i in range(k))
     if v > U64:
-        raise OracleError("Overflow")
+        error_message = "Overflow"
+        raise OracleError(error_message)
     return v
 
 
@@ -950,11 +1018,14 @@ def griesmer_length(q: int, k: int, d: int) -> int:
 def rs_check(p: int, n: int, k: int, alpha: int) -> None:
     """Check 2 <= n <= 64, 1 <= k < n, alpha of order n."""
     if not 2 <= n <= MAX_DEGREE:
-        raise bad("n")
+        error_message = "n"
+        raise bad(error_message)
     if not 1 <= k < n:
-        raise bad("k")
+        error_message = "k"
+        raise bad(error_message)
     if alpha % p == 0 or mult_order(alpha, p) != n:
-        raise bad("alpha")
+        error_message = "alpha"
+        raise bad(error_message)
 
 
 def rs_generator(p: int, n: int, k: int, alpha: int) -> list[int]:
@@ -970,7 +1041,8 @@ def rs_encode(p: int, n: int, k: int, alpha: int, msg: list[int]) -> list[int]:
     """Return the systematic codeword: parity at 0..n-k-1, message at n-k..n-1."""
     g = rs_generator(p, n, k, alpha)
     if len(msg) != k or any(c >= p for c in msg):
-        raise bad("message")
+        error_message = "message"
+        raise bad(error_message)
     shifted = [0] * (n - k) + list(msg)
     r = prem(shifted, g, p)
     return pad(psub(trim(shifted), r, p), n)
@@ -980,7 +1052,8 @@ def rs_syndromes(p: int, n: int, k: int, alpha: int, word: list[int]) -> list[in
     """Return S_j = w(alpha^j), j = 1..n-k."""
     rs_check(p, n, k, alpha)
     if len(word) != n or any(c >= p for c in word):
-        raise bad("word")
+        error_message = "word"
+        raise bad(error_message)
     return [peval(trim(word), pow(alpha, j, p), p) for j in range(1, n - k + 1)]
 
 
@@ -1014,11 +1087,13 @@ def rs_decode(p: int, n: int, k: int, alpha: int, word: list[int]) -> tuple[list
         return list(word), 0
     lam, nu = berlekamp_massey(s, p)
     if nu > t or len(lam) - 1 != nu:
-        raise OracleError("DecodingFailure")
+        error_message = "DecodingFailure"
+        raise OracleError(error_message)
     # Error positions: Lambda(alpha^-i) = 0.
     pos = [i for i in range(n) if peval(lam, pow(alpha, (n - i) % n, p), p) == 0]
     if len(pos) != nu:
-        raise OracleError("DecodingFailure")
+        error_message = "DecodingFailure"
+        raise OracleError(error_message)
     # Omega = S(x) Lambda(x) mod x^(n-k), S(x) = sum S_{j+1} x^j.
     omega = trim(pmul(s, lam, p)[: n - k])
     dlam = pderiv(lam, p)
@@ -1028,12 +1103,14 @@ def rs_decode(p: int, n: int, k: int, alpha: int, word: list[int]) -> tuple[list
         num = peval(omega, xinv, p)
         den = peval(dlam, xinv, p)
         if den == 0:
-            raise OracleError("DecodingFailure")
+            error_message = "DecodingFailure"
+            raise OracleError(error_message)
         # e_i = -X_i^(1 - b) Omega(X_i^-1) / Lambda'(X_i^-1) with b = 1: e_i = -Omega/Lambda'.
         e = (-num * pow(den, p - 2, p)) % p
         c[i] = (c[i] - e) % p
     if any(rs_syndromes(p, n, k, alpha, c)):
-        raise OracleError("DecodingFailure")
+        error_message = "DecodingFailure"
+        raise OracleError(error_message)
     return c, sum(1 for a, b in zip(c, word, strict=True) if a != b)
 
 
@@ -1064,10 +1141,12 @@ def gf2_pow(a: int, e: int, prim: int, m: int) -> int:
 def bch_check(m: int, prim: int, t: int) -> tuple[int, int]:
     """Check m, prim and t; return (n, the generator bit mask)."""
     if not 2 <= m <= 6:
-        raise bad("m")
+        error_message = "m"
+        raise bad(error_message)
     n = (1 << m) - 1
     if prim >> m != 1:
-        raise bad("prim")
+        error_message = "prim"
+        raise bad(error_message)
     # x has order n modulo prim (prim primitive).
     order = None
     v = 1
@@ -1077,12 +1156,15 @@ def bch_check(m: int, prim: int, t: int) -> tuple[int, int]:
             order = e
             break
     if order != n:
-        raise bad("prim")
+        error_message = "prim"
+        raise bad(error_message)
     if t < 1:
-        raise bad("t")
+        error_message = "t"
+        raise bad(error_message)
     g = bch_gen_raw(m, prim, t)
     if g.bit_length() - 1 >= n:
-        raise bad("t")
+        error_message = "t"
+        raise bad(error_message)
     return n, g
 
 
@@ -1150,7 +1232,8 @@ def bch_encode(m: int, prim: int, t: int, msg: int) -> int:
     n, g = bch_check(m, prim, t)
     k = n - (g.bit_length() - 1)
     if msg >> k:
-        raise bad("message")
+        error_message = "message"
+        raise bad(error_message)
     s = msg << (n - k)
     return s ^ clmod(s, g)
 
@@ -1159,7 +1242,8 @@ def bch_syndromes(m: int, prim: int, t: int, word: int) -> list[int]:
     """Return S_j = w(alpha^j), j = 1..2t, as bit masks."""
     n, _ = bch_check(m, prim, t)
     if word >> n:
-        raise bad("word")
+        error_message = "word"
+        raise bad(error_message)
     out = []
     for j in range(1, 2 * t + 1):
         s = 0
@@ -1170,20 +1254,20 @@ def bch_syndromes(m: int, prim: int, t: int, word: int) -> list[int]:
     return out
 
 
-def bch_decode(m: int, prim: int, t: int, word: int) -> tuple[int, int, int]:
-    """Return (codeword, message, errors): the codeword within t of word, by BM and Chien."""
-    n, g = bch_check(m, prim, t)
-    k = n - (g.bit_length() - 1)
-    s = bch_syndromes(m, prim, t, word)
-    if not any(s):
-        return word, word >> (n - k), 0
-    # Berlekamp-Massey over GF(2^m).
+def _bch_inverses(m: int, prim: int) -> dict[int, int]:
+    """Return the nonzero field inverses by exhaustive multiplication."""
     inv = {}
     for a in range(1, 1 << m):
         for b in range(1, 1 << m):
             if gf2_mulmod(a, b, prim, m) == 1:
                 inv[a] = b
                 break
+    return inv
+
+
+def _bch_locator(s: list[int], m: int, prim: int, t: int) -> tuple[list[int], int]:
+    """Return the error locator and its degree by Berlekamp-Massey over GF(2^m)."""
+    inv = _bch_inverses(m, prim)
     lam, b = [1], [1]
     ell, mm, bb = 0, 1, 1
     for i in range(2 * t):
@@ -1206,9 +1290,21 @@ def bch_decode(m: int, prim: int, t: int, word: int) -> tuple[int, int, int]:
             mm += 1
     while lam and lam[-1] == 0:
         lam.pop()
+    return lam, ell
+
+
+def bch_decode(m: int, prim: int, t: int, word: int) -> tuple[int, int, int]:
+    """Return (codeword, message, errors): the codeword within t of word, by BM and Chien."""
+    n, g = bch_check(m, prim, t)
+    k = n - (g.bit_length() - 1)
+    s = bch_syndromes(m, prim, t, word)
+    if not any(s):
+        return word, word >> (n - k), 0
+    lam, ell = _bch_locator(s, m, prim, t)
     nu = ell
     if nu > t or len(lam) - 1 != nu:
-        raise OracleError("DecodingFailure")
+        error_message = "DecodingFailure"
+        raise OracleError(error_message)
     pos = []
     for i in range(n):
         xinv = gf2_pow(2, (n - i) % n, prim, m)
@@ -1219,10 +1315,12 @@ def bch_decode(m: int, prim: int, t: int, word: int) -> tuple[int, int, int]:
         if v == 0:
             pos.append(i)
     if len(pos) != nu:
-        raise OracleError("DecodingFailure")
+        error_message = "DecodingFailure"
+        raise OracleError(error_message)
     c = word
     for i in pos:
         c ^= 1 << i
     if any(bch_syndromes(m, prim, t, c)):
-        raise OracleError("DecodingFailure")
+        error_message = "DecodingFailure"
+        raise OracleError(error_message)
     return c, c >> (n - k), len(pos)
