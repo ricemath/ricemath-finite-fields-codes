@@ -9,7 +9,6 @@ my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $INVALID = $ERROR . 'InvalidInput';
 our $VERSION   = "0.1.0";
 our @EXPORT_OK = qw(degree add sub scale mul div_rem rem monic gcd eval derivative mul_mod pow_mod);
-
 sub _invalid { my ( $n, $r ) = @_; return $INVALID->throw( name => $n, reason => $r ) }
 
 sub degree {
@@ -36,18 +35,15 @@ sub _write {
     @{$out} = ( @{$xv}, (0) x ( @{$out} - @{$xv} ) );
     return scalar @{$xv};
 }
-
 sub _inverse { my ( $p, $xv ) = @_; return 0 + Math::BigInt->new($xv)->bmodinv($p)->bstr }
 
 sub _sum {
     my ( $p, $xv, $yv, $sign ) = @_;
-    return _trim( [ map { ( ( $xv->[$_] // 0 ) + $sign * ( $yv->[$_] // 0 ) + $p ) % $p }
-            0 .. max( $#{$xv}, $#{$yv} ) ] );
-}
-
-sub _scale {
-    my ( $p, $v, $c ) = @_;
-    return _trim( [ map { ( $_ * $c ) % $p } @{$v} ] );
+    return _trim(
+        [   map { ( ( $xv->[$_] // 0 ) + $sign * ( $yv->[$_] // 0 ) + $p ) % $p }
+                0 .. max( $#{$xv}, $#{$yv} )
+        ]
+    );
 }
 
 sub _mul {
@@ -65,7 +61,7 @@ sub _mul {
 sub _div {
     my ( $p, $xv, $yv ) = @_;
     my @q;
-    my @r = @{$xv};
+    my @r   = @{$xv};
     my $inv = _inverse( $p, $yv->[-1] );
     while ( @r >= @{$yv} ) {
         my $shift = @r - @{$yv};
@@ -78,13 +74,12 @@ sub _div {
     }
     return ( [ map { $_ // 0 } @q ], \@r );
 }
-
 sub _mod { my @v = @_; my ( undef, $r ) = _div(@v); return $r }
 
 sub _gcd {
     my ( $p, $xv, $yv ) = @_;
     while ( @{$yv} ) { ( $xv, $yv ) = ( $yv, _mod( $p, $xv, $yv ) ) }
-    return @{$xv} ? _scale( $p, $xv, _inverse( $p, $xv->[-1] ) ) : [];
+    return @{$xv} ? _mul( $p, $xv, [ _inverse( $p, $xv->[-1] ) ] ) : [];
 }
 
 sub _power {
@@ -114,8 +109,8 @@ sub _run {
         mul        => sub { _mul( $p, $xv, $yv ) },
         gcd        => sub { _gcd( $p, $xv, $yv ) },
         rem        => sub { _mod( $p, $xv, $yv ) },
-        scale      => sub { _scale( $p, $xv, $yv ) },
-        monic      => sub { _scale( $p, $xv, _inverse( $p, $xv->[-1] ) ) },
+        scale      => sub { _mul( $p, $xv, [$yv] ) },
+        monic      => sub { _mul( $p, $xv, [ _inverse( $p, $xv->[-1] ) ] ) },
         derivative => sub {
             _trim( [ map { ( $_ * $xv->[$_] ) % $p } 1 .. $#{$xv} ] );
         },
@@ -162,15 +157,14 @@ Math::RiceMath::FiniteFieldsCodes::Poly - Exact dense polynomials over GF(p)
 
 =head1 FUNCTIONS
 
-Arrays list coefficients lowest degree first; fields are C<Fp> objects.
-Inputs have degree at most 64 and coefficients below p. Caller arrays keep
-size and clear their tails; errors are C<InvalidInput> and C<BufferTooSmall>.
-C<degree(a)> returns undef for zero; C<eval(field,a,x)> returns a value.
+C<Fp> fields and arrays in increasing coefficient order are used below.
+Degree is at most 64; coefficients are below p. Errors: C<InvalidInput>,
+C<BufferTooSmall>. C<degree(a)> returns undef for zero; C<eval(field,a,x)> a value.
 C<add(field,a,b,out)>, C<sub(field,a,b,out)>, C<scale(field,a,c,out)>,
 C<mul(field,a,b,out)>, C<rem(field,a,b,out)>, C<monic(field,a,out)>,
 C<gcd(field,a,b,out)>, C<derivative(field,a,out)>, C<mul_mod(field,a,b,m,out)>,
-and C<pow_mod(field,a,e,m,out)> return trimmed lengths; e may span u64.
-C<div_rem(field,a,b,q,r)> returns both lengths as a list. Divisors, moduli,
-and the input to C<monic> must be nonzero.
+and C<pow_mod(field,a,e,m,out)> return lengths, clearing the fixed-size output tails.
+C<div_rem(field,a,b,q,r)> returns both lengths. Divisors, moduli and C<monic>
+inputs must be nonzero; e may span u64.
 
 =cut

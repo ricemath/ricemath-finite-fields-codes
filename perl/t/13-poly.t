@@ -9,8 +9,6 @@ use File::Spec;
 use lib File::Spec->catdir( $Bin, "lib" );
 use Fixture qw(read_fixture);
 use Math::RiceMath::FiniteFieldsCodes;
-use Math::RiceMath::FiniteFieldsCodes::Poly ();
-use Math::RiceMath::FiniteFieldsCodes::Bch  ();
 sub list_text { my ( $a, $len ) = @_; return q{[} . join( q{,}, @{$a}[ 0 .. $len - 1 ] ) . q{]} }
 
 sub invoke {
@@ -61,10 +59,9 @@ sub replay_fixtures {
                 $error = ref $err ? $err->kind : "$err";
                 $error .= ':' . $err->name if ref $err && $err->can('name');
             }
-            my $want = "$row->{error}|$row->{out}";
-            is( $error . '|' . ( $got // '-' ), $want, "$name $row->{case}" );
-            ok( Math::RiceMath::FiniteFieldsCodes->can($name), "$name root export" );
+            is( $error . '|' . ( $got // '-' ), "$row->{error}|$row->{out}", "$name $row->{case}" );
             if ( !$counts{$name}++ ) {
+                ok( Math::RiceMath::FiniteFieldsCodes->can($name), "$name root export" );
                 if ( $name eq 'degree' ) {
                     is( invoke( $module, $name, [ 0, 0 ] ), 'value=none', 'zero degree' );
                 }
@@ -72,8 +69,8 @@ sub replay_fixtures {
                     my @edge = @args;
                     $edge[ $part eq 'poly' ? 1 : 0 ]
                         = $part eq 'poly' ? [ (1) x 66 ] : $name eq 'qr_generators' ? 63 : 1;
-                    my $edge_error = eval { invoke( $module, $name, @edge ); 1 } ? undef : $@;
-                    isa_ok( $edge_error, [$invalid], "$name edge input" );
+                    isa_ok( dies { invoke( $module, $name, @edge ) },
+                        [$invalid], "$name edge input" );
                 }
             }
         }
@@ -83,10 +80,8 @@ sub replay_fixtures {
     return;
 }
 replay_fixtures();
-is( invoke( "Bch", "cyclic_encode", 63, ( 1 << 63 ) - 1, 1 ),
-    "value=" . ( ( 1 << 63 ) - 1 ),
-    "63-bit cyclic code"
-);
+my $maxword = ( 1 << 63 ) - 1;
+is( invoke( "Bch", "cyclic_encode", 63, $maxword, 1 ), "value=$maxword", "63-bit cyclic code" );
 my $fp = Math::RiceMath::FiniteFieldsCodes::Fp->new(5);
 for my $case (
     [ Poly => 'mul', [ $fp, [ 1, 1 ], [ 1, 1 ] ], 2 ],
@@ -94,11 +89,10 @@ for my $case (
     )
 {
     my ( $module, $name, $args, $size ) = @{$case};
-    my @out   = (99) x $size;
-    my $call  = "Math::RiceMath::FiniteFieldsCodes::$module"->can($name);
-    my $error = eval { $call->( @{$args}, \@out ); 1 } ? undef : $@;
+    my @out  = (99) x $size;
+    my $call = "Math::RiceMath::FiniteFieldsCodes::$module"->can($name);
     isa_ok(
-        $error,
+        dies { $call->( @{$args}, \@out ) },
         ['Math::RiceMath::FiniteFieldsCodes::Error::BufferTooSmall'],
         "$name short buffer"
     );
