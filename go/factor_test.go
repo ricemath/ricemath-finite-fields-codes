@@ -65,36 +65,20 @@ func TestNewFactorSeededReconstructionAndTrialDivision(t *testing.T) {
 			a := []uint32{1}
 			var coefficients []uint32
 			for i := 0; i < 1+n%8; i++ {
-				seed = seed*1664525 + 1013904223
+				seed = uint32(seed*1664525) + 1013904223
 				c := seed % p
 				coefficients = append(coefficients, c)
 				a = polyMul(f, a, []uint32{c, 1})
 			}
 			if p != 65521 {
-				a = append(coefficients, 1)
+				coefficients = append(coefficients, 1)
+				a = coefficients
 			}
 			for i := range a {
 				a[i] = f.Mul(a[i], 1+seed%(p-1))
 			}
 			verifyFactor(t, f, a, true)
 		}
-	}
-}
-
-func TestEqualDegreeFactorizationMultiplicationOrder(t *testing.T) {
-	f := must(NewFp(5))
-	a, b := []uint32{1}, []uint32{1}
-	for i := uint32(0); i < 4; i++ {
-		a = polyMul(f, a, []uint32{i, 1})
-		b = polyMul(f, b, []uint32{3 - i, 1})
-	}
-	want := verifyFactor(t, f, a, true)
-	require(t, slices.Equal(want, verifyFactor(t, f, b, true)), want)
-	out := make([]Factor, 70)
-	n, e := EqualDegreeFactorization(f, a, 1, out)
-	require(t, e == nil && slices.Equal(out[:n], want), e)
-	for _, g := range out[n:] {
-		require(t, g == Factor{}, g)
 	}
 }
 

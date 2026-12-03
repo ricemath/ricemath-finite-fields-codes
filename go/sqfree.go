@@ -100,7 +100,7 @@ func DistinctDegreeFactorization(field Fp, f []uint32, out []Factor) (int, error
 		}
 	}
 	if len(f) > 1 {
-		parts = addFactorPart(field, parts, f, uint32(len(f)-1))
+		parts = addFactorPart(field, parts, f, narrow(uint64(len(f)-1)))
 	}
 	return writeLabeled(parts, out)
 }

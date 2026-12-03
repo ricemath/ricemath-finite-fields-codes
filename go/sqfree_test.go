@@ -20,7 +20,7 @@ func TestSquarefreeFactorizationReplay(t *testing.T) {
 func factorSeed(f Fp, seed *uint32, degree int) []uint32 {
 	a := make([]uint32, degree+1)
 	for i := range a[:degree] {
-		*seed = *seed*1664525 + 1013904223
+		*seed = uint32(*seed*1664525) + 1013904223
 		a[i] = (*seed >> 16) % f.p
 	}
 	a[degree] = 1 + *seed%(f.p-1)

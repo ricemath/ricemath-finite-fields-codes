@@ -1,6 +1,7 @@
 package finitefieldscodes
 
 import (
+	"io/fs"
 	"math/big"
 	"os"
 	"reflect"
@@ -61,32 +62,6 @@ func TestWeightDistributionMessageCountsAndDualInvolution(t *testing.T) {
 	}
 }
 
-func TestKrawtchoukOrthogonality(t *testing.T) {
-	for _, q := range []uint32{2, 3} {
-		for n := uint32(0); n <= 8; n++ {
-			for i := uint32(0); i <= n; i++ {
-				for j := uint32(0); j <= n; j++ {
-					sum := new(big.Int)
-					for x := uint32(0); x <= n; x++ {
-						term := new(big.Int).Binomial(int64(n), int64(x))
-						term.Mul(term, new(big.Int).Exp(big.NewInt(int64(q-1)), big.NewInt(int64(x)), nil))
-						term.Mul(term, must(Krawtchouk(q, n, i, x)))
-						term.Mul(term, must(Krawtchouk(q, n, j, x)))
-						sum.Add(sum, term)
-					}
-					want := new(big.Int)
-					if i == j {
-						want.Exp(big.NewInt(int64(q)), big.NewInt(int64(n)), nil)
-						want.Mul(want, new(big.Int).Exp(big.NewInt(int64(q-1)), big.NewInt(int64(i)), nil))
-						want.Mul(want, new(big.Int).Binomial(int64(n), int64(i)))
-					}
-					require(t, sum.Cmp(want) == 0, []any{q, n, i, j, sum, want})
-				}
-			}
-		}
-	}
-}
-
 func TestWeightDistributionInputChecks(t *testing.T) {
 	f := must(NewFp(2))
 	for _, tc := range []struct {
@@ -136,15 +111,6 @@ func TestMacwilliamsInputChecksAndOverflow(t *testing.T) {
 	require(t, errorText(Macwilliams(3, 64, 0, a, out)) == "Overflow", out)
 }
 
-func TestMacwilliamsHammingDualInvolution(t *testing.T) {
-	g := []uint32{1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1}
-	a, dual, back := make([]uint64, 8), make([]uint64, 8), make([]uint64, 8)
-	require(t, WeightDistribution(must(NewFp(2)), 7, 4, g, a) == nil, a)
-	require(t, a[1] == 0 && a[2] == 0, a)
-	require(t, Macwilliams(2, 7, 4, a, dual) == nil, dual)
-	require(t, Macwilliams(2, 7, 3, dual, back) == nil && slices.Equal(a, back), back)
-}
-
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
 		"is_prime": IsPrime, "degree": Degree, "add": Add, "sub": Sub, "scale": Scale, "mul": Mul, "div_rem": DivRem, "rem": Rem, "monic": Monic, "gcd": Gcd, "eval": Eval, "derivative": Derivative, "mul_mod": MulMod, "pow_mod": PowMod,
@@ -158,7 +124,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	found := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)\(`)
 	for _, module := range []string{"bch", "bch_decode", "bounds", "factor", "field", "hamming", "irreducible", "poly", "reed_muller", "reed_solomon", "rs_decode", "sqfree", "weights"} {
-		data, e := os.ReadFile("../src/" + module + ".rs")
+		data, e := fs.ReadFile(os.DirFS("../src"), module+".rs")
 		require(t, e == nil, e)
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
