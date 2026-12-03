@@ -16,3 +16,5 @@ The full-gate retry uses only an environment cache override, with no gate or pro
 The cache-adjusted retry continues through the Rust suites with passing results. Focused Perl replay, edge cases, formatting and lint are already verified; waiting for the full gate to finish.
 The retry has passed the Rust suites again and is advancing through later language checks. Keeping all implementation files stable for the final gate result.
 Writable cache resolved staticcheck; Go static analysis reports zero issues. The gate has progressed to race tests, benchmarks and cross-builds before the final Perl steps.
+Go race tests and benchmarks passed. Cross-build checks are in progress; implementation remains unchanged and the 634-row replay remains green.
+The second gate stopped during Go cross-build compilation with no space left on device. Earlier Rust, Go analysis/race tests and focused Perl tests passed. Inspecting disk usage to determine whether task-created temporary caches can be safely reclaimed.
