@@ -4,13 +4,12 @@ use warnings;
 our $VERSION = '0.1.0';
 sub MAX_EXT_DEGREE { return 32 }
 
-package Math::RiceMath::FiniteFieldsCodes::ExtField;    ## no critic (Modules::ProhibitMultiplePackages) -- public quotient-algebra class belongs to Ext
+package Math::RiceMath::FiniteFieldsCodes::ExtField;                                         ## no critic (Modules::ProhibitMultiplePackages) -- public quotient-algebra class belongs to Ext
 use Math::BigInt;
 use List::Util                               qw(first sum);
 use Math::RiceMath::FiniteFieldsCodes::Poly  ();
 use Math::RiceMath::FiniteFieldsCodes::Field ();
-my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
-
+my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $INVALID = $ERROR . 'InvalidInput';
 sub _invalid { my ( $n, $r ) = @_; return $INVALID->throw( name => $n, reason => $r ) }
 sub _trim    { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_trim(@v) }       ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial helper
@@ -20,6 +19,7 @@ sub _mod     { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mod(
 sub _power   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_power(@v) }      ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial helper
 sub _write   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_write(@v) }      ## no critic (Subroutines::ProtectPrivateSubs) -- shared exact buffer writer
 sub _inverse { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_inverse(@v) }    ## no critic (Subroutines::ProtectPrivateSubs) -- shared prime field inverse
+
 sub new {
     my ( $class, $field, $modulus ) = @_;
     _invalid( 'modulus', 'each coefficient must be below p' )
@@ -30,18 +30,21 @@ sub new {
     return bless { field => $field, m => $#{$v}, modulus => $v }, $class;
 }
 sub degree { my ($s) = @_; return $s->{m} }
+
 sub _check {
     my ( $s, $element, $name ) = @_;
     _invalid( $name, 'must have m coefficients below p' )
         if @{$element} != $s->{m} || grep { $_ >= $s->{field}->modulus } @{$element};
     return _trim( [ @{$element} ] );
 }
+
 sub _room {
     my ( $s, $out, $extra ) = @_;
     my $needed = $s->{m} + $extra;
     ( $ERROR . 'BufferTooSmall' )->throw( name => 'out', needed => $needed ) if @{$out} < $needed;
     return;
 }
+
 sub _inv {
     my ( $s, $element ) = @_;
     my $p = $s->{field}->modulus;
@@ -56,6 +59,7 @@ sub _inv {
     ( $ERROR . 'NoInverse' )->throw if @{$r} != 1;
     return _mul( $p, $v, [ _inverse( $p, $r->[0] ) ] );
 }
+
 sub _run {
     my ( $s, $op, $element, @rest ) = @_;
     my $out = pop @rest;
@@ -64,7 +68,7 @@ sub _run {
     $s->_room( $out, 0 );
     return _write( $s->_inv($element), $out, 'out' ) if $op eq 'inv';
     push @rest, $s->{field}->modulus if $op eq 'frobenius';
-    push @rest, $s->{modulus} if $op =~ m{\A (?:mul|pow|frobenius) \z}xms;
+    push @rest, $s->{modulus}        if $op =~ m{\A (?:mul|pow|frobenius) \z}xms;
     my $method = { mul => 'mul_mod', pow => 'pow_mod', frobenius => 'pow_mod' }->{$op} // $op;
     Math::RiceMath::FiniteFieldsCodes::Poly->can($method)->( $s->{field}, $element, @rest, $out );
     return;
@@ -76,6 +80,7 @@ sub mul       { my ( $s, @v ) = @_; return $s->_run( 'mul',       @v ) }
 sub inv       { my ( $s, @v ) = @_; return $s->_run( 'inv',       @v ) }
 sub pow       { my ( $s, @v ) = @_; return $s->_run( 'pow',       @v ) }
 sub frobenius { my ( $s, @v ) = @_; return $s->_run( 'frobenius', @v ) }
+
 sub _matrix {
     my ( $s, $element, $powers ) = @_;
     $element = $s->_check( $element, 'a' );
@@ -88,11 +93,13 @@ sub _matrix {
     }
     return \@rows;
 }
+
 sub trace {
     my ( $s, $element ) = @_;
     my $r = $s->_matrix( $element, 0 );
     return sum( map { $r->[$_][$_] } 0 .. $s->{m} - 1 ) % $s->{field}->modulus;
 }
+
 sub _eliminate {
     my ( $s, $r, $k, $pivot, $all ) = @_;
     @{$r}[ $k, $pivot ] = @{$r}[ $pivot, $k ];
@@ -107,6 +114,7 @@ sub _eliminate {
     }
     return $lead;
 }
+
 sub norm {
     my ( $s, $element ) = @_;
     my $r   = $s->_matrix( $element, 0 );
@@ -120,6 +128,7 @@ sub norm {
     }
     return $det;
 }
+
 sub min_poly {
     my ( $s, $element, $out ) = @_;
     $s->_check( $element, 'a' );
@@ -136,6 +145,7 @@ sub min_poly {
     }
     return ( $ERROR . 'NoValue' )->throw( reason => 'no dependence found' );
 }
+
 sub order {
     my ( $s, $element ) = @_;
     $element = $s->_check( $element, 'a' );
@@ -170,16 +180,14 @@ Math::RiceMath::FiniteFieldsCodes::Ext - Quotient algebras over prime fields
 
 =head1 CLASS
 
-C<Math::RiceMath::FiniteFieldsCodes::ExtField->new(field,modulus)> stores field,
-m and modulus. Coefficients are lowest first, below p; trimmed modulus is monic
-of degree 1..32. Reducible moduli are accepted. C<degree> returns m.
-C<add(a,b,out)>, C<sub(a,b,out)>, C<mul(a,b,out)>, C<inv(a,out)>,
-C<pow(a,e,out)> and C<frobenius(a,out)> require exactly m input coefficients;
-out has at least m entries and its tail is cleared. Exponents span u64.
-C<trace(a)> and C<norm(a)> use the multiplication matrix, even for reducible moduli.
-C<min_poly(a,out)> writes the least monic annihilator, requires m+1 output entries,
-and returns its length. C<order(a)> returns the order dividing p^m-1 (must fit u64).
-Errors: C<InvalidInput>, C<BufferTooSmall>, C<NoInverse> for zero divisors,
-C<Overflow> and C<NoValue> for undefined orders.
+C<Math::RiceMath::FiniteFieldsCodes::ExtField->new(field,modulus)> stores field, m and modulus.
+Coefficients are lowest first, below p; trimmed modulus is monic of degree 1..32. Reducible moduli
+are accepted. C<degree> returns m. C<add(a,b,out)>, C<sub(a,b,out)>, C<mul(a,b,out)>, C<inv(a,out)>,
+C<pow(a,e,out)> and C<frobenius(a,out)> require exactly m input coefficients; out has at least m
+entries and its tail is cleared. Exponents span u64. C<trace(a)> and C<norm(a)> use the
+multiplication matrix, even for reducible moduli. C<min_poly(a,out)> writes the least monic
+annihilator, requires m+1 output entries, and returns its length. C<order(a)> returns the order
+dividing p^m-1 (must fit u64). Errors: C<InvalidInput>, C<BufferTooSmall>, C<NoInverse> for zero
+divisors, C<Overflow> and C<NoValue> for undefined orders.
 
 =cut

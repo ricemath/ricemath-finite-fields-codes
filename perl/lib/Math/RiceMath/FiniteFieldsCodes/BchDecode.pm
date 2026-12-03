@@ -1,6 +1,7 @@
 package Math::RiceMath::FiniteFieldsCodes::BchDecode;
 use strict;
 use warnings;
+use List::Util                             qw(first);
 use Exporter                               qw(import);
 use Math::RiceMath::FiniteFieldsCodes::Bch qw(bch_syndromes);
 use Math::RiceMath::FiniteFieldsCodes::Types;
@@ -8,12 +9,12 @@ our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(bch_decode);
 sub _mul  { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Bch::_gf_mul(@v) }    ## no critic (Subroutines::ProtectPrivateSubs) -- shared binary field arithmetic from the preceding port
 sub _fail { return Math::RiceMath::FiniteFieldsCodes::Error::DecodingFailure->throw }
+
 sub _inverse {
     my ( $a, $n, $prim, $m ) = @_;
-    my $v = 1;
-    for ( 1 .. $n - 1 ) { $v = _mul( $v, $a, $prim, $m ) }
-    return $v;
+    return first { _mul( $a, $_, $prim, $m ) == 1 } 1 .. $n;
 }
+
 sub _locator {
     my ( $s, $n, $prim, $m ) = @_;
     my ( @lambda, @previous );
@@ -38,6 +39,7 @@ sub _locator {
     _fail() if !$lambda[$length];
     return [ @lambda[ 0 .. $length ] ];
 }
+
 sub bch_decode {
     my ( $m, $prim, $t, $word ) = @_;
     ## no critic (Subroutines::ProtectPrivateSubs) -- preserve shared BCH validation order
@@ -74,10 +76,9 @@ Math::RiceMath::FiniteFieldsCodes::BchDecode - Bounded-distance binary BCH decod
 
 =head1 FUNCTIONS
 
-C<bch_decode(m,prim,t,word)> returns C<BinaryDecoded> with codeword, systematic
-message and corrected bit count. Uses Berlekamp-Massey and Chien search.
-m=2..6, prim primitive of degree m, t positive with generator degree<n,
-word below 2^n. Throws C<InvalidInput> or C<DecodingFailure>.
+C<bch_decode(m,prim,t,word)> returns C<BinaryDecoded> with codeword, systematic message and
+corrected bit count. Uses Berlekamp-Massey and Chien search. m=2..6, prim primitive of degree m, t
+positive with generator degree<n, word below 2^n. Throws C<InvalidInput> or C<DecodingFailure>.
 Beyond radius t it may return another nearby codeword.
 
 =cut

@@ -2,7 +2,6 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp       qw(croak);
 use List::Util qw(sum);
 use FindBin    qw($Bin);
 use File::Spec;
@@ -24,9 +23,8 @@ sub invoke {
         return 'out=[' . join( ',', @out[ 0 .. $len - 1 ] ) . ']';
     }
     my $call = Math::RiceMath::FiniteFieldsCodes->can($name);
-    croak "missing $name" if !$call;
-    my $v = $call->(@args);
-    return "codeword=" . $v->codeword . ';message=' . $v->message . ';errors=' . $v->errors
+    my $v    = $call->(@args);
+    return join ';', map { "$_=" . $v->$_ } qw(codeword message errors)
         if $name eq 'bch_decode';
     return "value=$v";
 }
@@ -46,12 +44,8 @@ for my $file ( 'fixtures/values.tsv',
         }
         my $got;
         my $err   = dies { $got = invoke( $part, $name, @args ) };
-        my $error = '-';
-        $error = $err->kind . ( $err->can('name') ? ':' . $err->name : '' ) if $err;
-        is( $error . '|' . ( $got // '-' ),
-            "$row->{error}|$row->{out}",
-            "$part $name $row->{case}"
-        );
+        my $error = $err ? $err->kind . ( $err->can('name') ? ':' . $err->name : '' ) : '-';
+        is( $error . '|' . ( $got // '-' ), "$row->{error}|$row->{out}", "$name $row->{case}" );
         $counts{"$part\::$name"}++;
     }
 }
@@ -63,11 +57,8 @@ for my $case (
     )
 {
     my ( $name, @args ) = split m{:}xms, $case;
-    isa_ok(
-        dies { invoke( 'bounds', $name, @args ) },
-        ['Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput'],
-        "$name edge"
-    );
+    my $error = dies { invoke( 'bounds', $name, @args ) };
+    isa_ok( $error, ['Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput'], "$name edge" );
 }
 done_testing();
 1;
