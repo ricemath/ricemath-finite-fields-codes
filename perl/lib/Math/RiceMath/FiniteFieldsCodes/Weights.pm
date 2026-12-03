@@ -1,14 +1,11 @@
 package Math::RiceMath::FiniteFieldsCodes::Weights;
-
 use strict;
 use warnings;
 use Exporter qw(import);
 use Math::BigInt;
 use Math::RiceMath::FiniteFieldsCodes::Error;
-
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(weight_distribution krawtchouk macwilliams);
-
 my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $I_MAX = Math::BigInt->new(2)->bpow(127)->bdec;
 my $I_MIN = Math::BigInt->new(2)->bpow(127)->bneg;
@@ -35,25 +32,22 @@ sub weight_distribution {
     my ( $field, $n, $k, $generator, $out ) = @_;
     my $p = $field->modulus;
     _invalid( 'n', 'must be in 1..=64' ) if $n < 1 || $n > 64;
-    _invalid( 'k', 'must be in 1..=n' ) if $k < 1 || $k > $n;
+    _invalid( 'k', 'must be in 1..=n' )  if $k < 1 || $k > $n;
     my $messages = 1;
     for ( 1 .. $k ) {
         $messages *= $p;
         _invalid( 'k', 'too many messages' ) if $messages > 1 << 24;
     }
-    if ( @{$generator} != $k * $n || grep { $_ >= $p } @{$generator} ) {
-        _invalid( 'generator', 'must have k*n entries below p' );
-    }
+    _invalid( 'generator', 'must have k*n entries below p' ) if @{$generator} != $k * $n || grep { $_ >= $p } @{$generator};
     _room( $out, $n + 1 );
     @{$out} = (0) x @{$out};
-    my @rows = map { my $r = $_ * $n; [ @{$generator}[ $r .. $r + $n - 1 ] ] } 0 .. $k - 1;
-    my ( @digit, @word ) = ( (0) x $k );
-    @word = (0) x $n;
+    my @rows = map { [ @{$generator}[ $_ * $n .. $_ * $n + $n - 1 ] ] } 0 .. $k - 1;
+    my @digit = (0) x $k;
+    my @word  = (0) x $n;
     for ( 1 .. $messages ) {
         $out->[ scalar grep { $_ } @word ]++;
         for my $r ( 0 .. $k - 1 ) {
-            my $row = $rows[$r];
-            $word[$_] = ( $word[$_] + $row->[$_] ) % $p for 0 .. $n - 1;
+            $word[$_] = ( $word[$_] + $rows[$r][$_] ) % $p for 0 .. $n - 1;
             last if ++$digit[$r] < $p;
             $digit[$r] = 0;
         }
@@ -61,20 +55,21 @@ sub weight_distribution {
     return;
 }
 
-sub _binomials {
-    my ($n) = @_;
+sub _tables {
+    my ( $q, $n ) = @_;
+    _invalid( 'q', 'must be at least 2' ) if $q < 2;
+    _invalid( 'n', 'must be at most 64' ) if $n > 64;
     my @c = ( [1] );
     for my $i ( 1 .. $n ) {
         $c[$i] = [ 1, ( map { $c[ $i - 1 ][ $_ - 1 ] + ( $c[ $i - 1 ][$_] // 0 ) } 1 .. $i - 1 ), 1 ];
     }
-    return \@c;
+    return ( \@c, [ map { Math::BigInt->new( $q - 1 )->bpow($_) } 0 .. $n ] );
 }
 
 sub _kraw {
-    my ( $q, $n, $j, $x, $c, $pw ) = @_;
+    my ( $n, $j, $x, $c, $pw ) = @_;
     my $sum = Math::BigInt->bzero;
-    my ( $lo, $hi ) = ( $j > $n - $x ? $j - ( $n - $x ) : 0, $j < $x ? $j : $x );
-    for my $s ( $lo .. $hi ) {
+    for my $s ( ( $j > $n - $x ? $j - ( $n - $x ) : 0 ) .. ( $j < $x ? $j : $x ) ) {
         my $term = _fit( $pw->[ $j - $s ]->copy->bmul( $c->[$x][$s] ) );
         $term = _fit( $term->bmul( $c->[ $n - $x ][ $j - $s ] ) );
         $sum  = _fit( $s % 2 ? $sum->bsub($term) : $sum->badd($term) );
@@ -82,45 +77,27 @@ sub _kraw {
     return $sum;
 }
 
-sub _powers {
-    my ( $q, $n ) = @_;
-    return [ map { Math::BigInt->new( $q - 1 )->bpow($_) } 0 .. $n ];
-}
-
-sub _check_range {
-    my ( $q, $n ) = @_;
-    _invalid( 'q', 'must be at least 2' ) if $q < 2;
-    _invalid( 'n', 'must be at most 64' ) if $n > 64;
-    return;
-}
-
 sub krawtchouk {
     my ( $q, $n, $j, $x ) = @_;
-    _check_range( $q, $n );
+    my @t = _tables( $q, $n );
     _invalid( 'j', 'must be at most n' ) if $j > $n;
     _invalid( 'x', 'must be at most n' ) if $x > $n;
-    return _kraw( $q, $n, $j, $x, _binomials($n), _powers( $q, $n ) );
+    return _kraw( $n, $j, $x, @t );
 }
 
 sub macwilliams {
     my ( $q, $n, $k, $a, $out ) = @_;
-    _check_range( $q, $n );
+    my @t     = _tables( $q, $n );
     my $total = Math::BigInt->bzero;
     my $size  = Math::BigInt->new($q)->bpow($k);
     $total->badd($_) for @{$a};
-    if ( @{$a} != $n + 1 || $size->bcmp($U_MAX) > 0 || $total->bcmp($size) != 0 ) {
-        _invalid( 'a', 'must be a distribution of size q^k' );
-    }
+    _invalid( 'a', 'must be a distribution of size q^k' ) if @{$a} != $n + 1 || $size->bcmp($U_MAX) > 0 || $total->bcmp($size) != 0;
     _room( $out, $n + 1 );
     _fit($size);
     @{$out} = (0) x @{$out};
-    my ( $c, $pw ) = ( _binomials($n), _powers( $q, $n ) );
     for my $j ( 0 .. $n ) {
         my $sum = Math::BigInt->bzero;
-        for my $i ( 0 .. $n ) {
-            my $term = _fit( _kraw( $q, $n, $j, $i, $c, $pw )->bmul( $a->[$i] ) );
-            $sum = _fit( $sum->badd($term) );
-        }
+        $sum = _fit( $sum->badd( _fit( _kraw( $n, $j, $_, @t )->bmul( $a->[$_] ) ) ) ) for 0 .. $n;
         _invalid( 'a', 'must be a distribution of size q^k' ) if $sum->is_neg || !$sum->copy->bmod($size)->is_zero;
         my $value = $sum->bdiv($size);
         ( $ERROR . 'Overflow' )->throw( reason => 'weight arithmetic' ) if $value->bcmp( Math::BigInt->new(2)->bpow(64) ) >= 0;
@@ -128,7 +105,6 @@ sub macwilliams {
     }
     return;
 }
-
 1;
 
 __END__
