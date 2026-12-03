@@ -5,3 +5,4 @@ Preserved all API mappings and example checks; shortened the document setup and 
 Grouped API mappings with identical units; the row now totals 391 lines including README and this note. Focused tests passed before edits; rerunning from go/ after correcting a root-directory invocation.
 The five examples and both document tests pass after the reduction; the full gate has passed Rust tests and is checking the validation report.
 The gate stopped at staticcheck because its default cache is read-only; rerunning with writable tool caches under /tmp.
+The retry exposed a second read-only Go cache; placing Go, staticcheck and lint caches under /tmp for the final gate run.
