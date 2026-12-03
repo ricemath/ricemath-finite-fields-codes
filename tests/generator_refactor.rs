@@ -7,8 +7,7 @@ use std::process::Command;
 
 #[test]
 fn given_generator_when_linted_then_no_baseline_is_needed() {
-    let available = Command::new("ruff").arg("--version").output();
-    if available.is_err() {
+    if !command_available(Command::new("ruff").arg("--version")) {
         return;
     }
     let output = Command::new("ruff")
@@ -24,6 +23,28 @@ fn given_generator_when_linted_then_no_baseline_is_needed() {
         .output()
         .unwrap_or_else(|error| panic!("Ruff failed: {error}"));
     assert!(output.status.success(), "{output:?}");
+}
+
+// Optional tools must execute successfully, including through a subprocess runner.
+fn command_available(command: &mut Command) -> bool {
+    command.output().is_ok()
+}
+
+#[test]
+fn given_unusable_linter_when_probed_then_it_is_unavailable() {
+    for code in [1, 127] {
+        assert!(!command_available(
+            Command::new("python3")
+                .args(["-I", "-c", "import sys; sys.exit(int(sys.argv[1]))"])
+                .arg(code.to_string())
+        ));
+    }
+    assert!(command_available(
+        Command::new("python3").args(["-I", "-c", "pass"])
+    ));
+    assert!(!command_available(&mut Command::new(
+        "./tools/nonexistent-generator-refactor-linter"
+    )));
 }
 
 const HELPER_CHECK: &str = r#"
