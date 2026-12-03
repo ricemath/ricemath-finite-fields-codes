@@ -17,37 +17,24 @@ The pure Go port is complete. Nothing is published.
 
 ## Use
 
-Module: `github.com/ricemath/ricemath-finite-fields-codes-rust/go`.
-Package: `finitefieldscodes`. Requires Go 1.24 or newer and the standard library
-only; there are no third-party module requirements.
-
-The module is not published. Clone this repository and use a local replacement
-in your application's `go.mod` (adjust the relative directory to your clone):
+Module `github.com/ricemath/ricemath-finite-fields-codes-rust/go`, package `finitefieldscodes`: Go 1.24 or newer, standard library only.
+The module is not published. Clone the repository and add a local replacement to your application's `go.mod` (adjust the clone path):
 
 ```gomod
 require github.com/ricemath/ricemath-finite-fields-codes-rust/go v0.0.0
-
 replace github.com/ricemath/ricemath-finite-fields-codes-rust/go => ../ricemath-finite-fields-codes-rust/go
 ```
-
-Import it with:
 
 ```go
 import "github.com/ricemath/ricemath-finite-fields-codes-rust/go"
 ```
 
-Construct prime fields with `NewFp` and quotient fields with `NewExtField`.
-Use initialized field values. Extension moduli may be reducible; in that case
-some elements have no inverse. See [the mathematical scope](../PLAN.md).
+Construct initialized fields with `NewFp` or `NewExtField`; extension moduli may be reducible, so some elements have no inverse.
 
 ## API
 
-All mathematical quantities are unitless exact integers. Coefficients are
-lowest degree first and must be below the field modulus; trailing zeros are
-accepted. Field methods reduce their scalar arguments modulo p. Binary word
-bit i is coordinate i. Reed-Solomon symbol i is the coefficient of x^i.
-Polynomial writers return the coefficient count and clear unused output entries;
-`Degree` returns -1 for the zero polynomial (Rust returns `None`).
+Quantities are unitless exact integers. Polynomial coefficients are lowest degree first, below p; trailing zeros are accepted. Scalar field arguments are reduced modulo p.
+Binary bit i is coordinate i; Reed-Solomon symbol i is the coefficient of x^i. Polynomial writers return coefficient counts and clear unused output entries.
 
 | Rust type or constant | Go name | Representation / units |
 |---|---|---|
@@ -145,22 +132,13 @@ Polynomial writers return the coefficient count and clear unused output entries;
 | `ExtField::min_poly` (ext) | `ExtField.MinPoly` | GF(p) coefficients; coefficient count |
 | `ExtField::order` (ext) | `ExtField.Order` | power |
 
-The tables include all 57 free functions in the Rust-to-Go parity test, plus
-field constructors and methods. Go uses `NewFactor` for Rust `factor` because
-`Factor` names the public result type. Encoders use the Rust coordinate order:
-parity in the low positions for BCH and Reed-Solomon, power-of-two positions
-for Hamming, and monomial evaluation order for Reed-Muller.
+The tables cover all 57 free functions in the parity test plus field constructors and methods. `NewFactor` avoids the `Factor` type name.
+BCH and Reed-Solomon parity occupies low positions; Hamming parity uses power-of-two positions; Reed-Muller uses monomial evaluation order.
 
 ## Errors
 
-Functions return errors rather than panic for rejected arguments, insufficient
-output space, undefined results, overflow or decoding failure. Check categories
-with `errors.Is(err, sentinel)`, including wrapped errors. Read details with
-`errors.As(err, &target)`, where target is a pointer to the matching concrete
-error type. Each typed error implements `Is` for its sentinel.
-
-The following are the exact Rust `Display` templates and Go `Error()` texts;
-braces stand for the corresponding fields.
+Rejected arguments, insufficient buffers, undefined results, overflow and decoding failure return errors. Use `errors.Is(err, sentinel)` for categories, including wrapped errors, and `errors.As(err, &target)` for typed details.
+Each typed error implements `Is`; detail fields are `Name`, `Reason` and `Needed`, as applicable. These are the exact Rust `Display` templates and Go `Error()` texts:
 
 | Rust error variant | Go sentinel | Go type (pointer) | Text |
 |---|---|---|---|
@@ -171,53 +149,30 @@ braces stand for the corresponding fields.
 | `Overflow { reason }` | `ErrOverflow` | `OverflowError` | `overflow: {reason}` |
 | `DecodingFailure` | `ErrDecodingFailure` | `DecodingFailureError` | `no codeword within the correction radius` |
 
-Go detail fields are `Name`, `Reason` and `Needed`, as applicable.
-Decode results are meaningful only when the error is nil. Bounded-distance
-BCH and Reed-Solomon decoders can return decoding failure beyond their radius.
+Decode results require a nil error. Bounded-distance decoders can report failure beyond their correction radius.
 
 ## Results
 
-The Go functions follow the mathematical steps of the Rust implementations,
-using the same exact integer ranges. Neither implementation uses floating
-point for mathematical results, so there is no rounding or ten-significant-digit
-formatting. Rust `u32`, `u64` and `i32` correspond to Go `uint32`, `uint64` and
-`int32`; slice sizes use Go `int` in place of Rust `usize`. Rust `u128` and `i128`
-results use standard-library `*big.Int`, with the Rust 128-bit range checks.
-Go may allocate slices and big integers; the Rust crate uses fixed buffers.
-
-The Go tests replay the same generated fixture rows as the Rust tests, comparing
-exact result text and error categories. They also check field laws, code
-correction, factor reconstruction and related properties. Fixture generation
-and provenance are described in [PLAN.md](../PLAN.md) and
-[PROVENANCE.md](../PROVENANCE.md).
+Go follows the mathematical steps of Rust with exact integer ranges; neither uses floats, rounding or ten-significant-digit formatting.
+Rust `u32`, `u64`, `i32` map to Go `uint32`, `uint64`, `int32`; slice sizes use `int` for `usize`. Rust `u128`/`i128` results use standard-library `*big.Int` with Rust range checks.
+Go may allocate; Rust uses fixed buffers. `Degree` returns -1 for the zero polynomial (Rust `None`).
+Go tests replay the same generated fixture rows as Rust, comparing exact result text and error categories, plus algebraic and correction properties. See [PLAN.md](../PLAN.md) and [PROVENANCE.md](../PROVENANCE.md).
 
 ## Tests
 
-The shared replay file is `tests/fixtures/values.tsv`; its generator sources and
-hashes are checked through `tests/fixtures/MANIFEST`. There is no floating-point
-fixture file. Examples below use the first valid row for each function;
-`Example_errors` uses the rejected modulus p = 0. Empty-polynomial degree is
-printed as -1, the Go representation of Rust `None`.
-
-Run the project gate from the repository root:
+Replays use `tests/fixtures/values.tsv`, checked with generator hashes in `tests/fixtures/MANIFEST`; there is no floating-point fixture file.
+The examples use each function's first valid fixture row; `Example_errors` uses rejected modulus p = 0.
+Run `nice -n 10 tools/gate.sh` from the root. Its Go steps are below (optional tools run when installed):
 
 ```sh
-nice -n 10 tools/gate.sh
-```
-
-The Go steps below run from `go/`, except the formatter checks, which run from
-the root. Optional tools run when installed; the gate reports skipped tools.
-
-```sh
-# From the root; both commands must print nothing:
+# From the root; formatter checks must print nothing:
 gofumpt -l go
 goimports -l go
-
-# From go/:
+# From go/ (golangci-lint reads go/.golangci.yml):
 go build ./...
 go vet ./...
 staticcheck ./...
-golangci-lint run ./... # reads go/.golangci.yml from this directory
+golangci-lint run ./...
 CGO_ENABLED=1 go test -race -count=1 ./...
 CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
@@ -226,29 +181,13 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The race detector needs a C compiler; without one the gate runs tests and
-benchmarks with `CGO_ENABLED=0`. The s390x build and vet check big-endian
-compilation; cross builds do not execute tests on those targets.
-The module check also rejects `go.sum` and `require` lines in the library's
-`go.mod`.
-
-To check only the examples and document from `go/`:
-
-```sh
-go test -race -run 'Example|Docs' -v ./...
-```
-
-`TestDocsGoHoldsTheExample` checks both marked snippets and their combined
-output, diagnoses changed output by document line, and checks required sections.
-`TestDocsGoNamesEveryFunction` reads the existing parity map so newly ported
-functions must also appear here.
+Without a C compiler, the gate runs tests and benchmarks with `CGO_ENABLED=0`. Cross builds check compilation, including big-endian s390x; they do not execute target tests. The gate also rejects library `require` lines and `go.sum`.
+Run `go test -race -run 'Example|Docs' -v ./...` from `go/` for the examples and document checks.
+`TestDocsGoHoldsTheExample` checks snippets, output (reporting changed document lines), required sections and unfinished text. `TestDocsGoNamesEveryFunction` reads the existing parity map.
 
 ## Example
 
-These snippets are function bodies from `go/example_test.go`. Use the import
-above; the error example also imports `errors` and `fmt`, and the prime example
-imports `fmt`. The test file also contains checked degree, BCH decode and
-Hamming encode examples.
+These are function bodies from `go/example_test.go`; import the package above, `fmt`, and (for the error example) `errors`. The file also checks degree, BCH decode and Hamming encode examples.
 
 ```go
 fmt.Printf("IsPrime(0) = %t\n", finitefieldscodes.IsPrime(0))
