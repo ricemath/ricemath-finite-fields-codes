@@ -201,40 +201,6 @@ thread_local! { static STATE: RefCell<State> = RefCell::new(State::default()); }
 fn addr<T>(p: *const T) -> u32 {
     u32::try_from(p.addr()).unwrap_or(0)
 }
-/// Make room for `count` argument values; returns the address of the list, or 0 above the limit.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_finitefieldscodes_wasm_args(count: u32) -> u32 {
-    let Ok(n) = usize::try_from(count) else {
-        return 0;
-    };
-    if n > MAX_ARGS {
-        return 0;
-    }
-    STATE.with_borrow_mut(|s| {
-        s.args.clear();
-        s.args.resize(n, 0.0);
-        addr(s.args.as_ptr())
-    })
-}
-/// Call function number `function` on the argument list; returns the status (0, a C code or 100).
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_finitefieldscodes_wasm_call(function: u32) -> i32 {
-    STATE.with_borrow_mut(|s| {
-        let r = call(function, &s.args, &mut s.result);
-        s.detail = Detail::default();
-        match r {
-            Ok(()) => 0,
-            Err(Fault::Core(f)) => {
-                s.detail = f.detail();
-                s.detail.code
-            }
-            Err(Fault::BadCall(_)) => {
-                s.detail.code = RM_FINITEFIELDSCODES_WASM_BAD_CALL;
-                RM_FINITEFIELDSCODES_WASM_BAD_CALL
-            }
-        }
-    })
-}
 macro_rules! accessors {
     ($($doc:literal $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty $body:block)*) => { $(
         #[doc = $doc]
@@ -243,6 +209,8 @@ macro_rules! accessors {
     )* };
 }
 accessors! {
+    "Make room for `count` argument values; returns the address of the list, or 0 above the limit." rm_finitefieldscodes_wasm_args(count: u32) -> u32 { let Ok(n) = usize::try_from(count) else { return 0; }; if n > MAX_ARGS { return 0; } STATE.with_borrow_mut(|s| { s.args.clear(); s.args.resize(n, 0.0); addr(s.args.as_ptr()) }) }
+    "Call function number `function` on the argument list; returns the status (0, a C code or 100)." rm_finitefieldscodes_wasm_call(function: u32) -> i32 { STATE.with_borrow_mut(|s| { let r = call(function, &s.args, &mut s.result); s.detail = Detail::default(); match r { Ok(()) => 0, Err(Fault::Core(f)) => { s.detail = f.detail(); s.detail.code } Err(Fault::BadCall(_)) => { s.detail.code = RM_FINITEFIELDSCODES_WASM_BAD_CALL; RM_FINITEFIELDSCODES_WASM_BAD_CALL } } }) }
     "Address of the result list of the last call." rm_finitefieldscodes_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| addr(s.result.as_ptr())) }
     "Number of values in the result list of the last call." rm_finitefieldscodes_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.result.len()).unwrap_or(u32::MAX)) }
     "Address of the detail record of the last call (the layout of the C library detail struct)." rm_finitefieldscodes_wasm_error_ptr() -> u32 { STATE.with_borrow(|s| addr(core::ptr::from_ref(&s.detail))) }
@@ -260,148 +228,106 @@ accessors! {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    type P2 = fn(Fp, &[u32], &[u32], &mut [u32]) -> Result<usize, Error>;
-    type P1 = fn(Fp, &[u32], &mut [u32]) -> Result<usize, Error>;
     const A: [u32; 3] = [1, 0, 1];
     const B: [u32; 2] = [1, 1];
     fn fl(parts: &[&[u32]]) -> Vec<f64> {
         parts
             .iter()
-            .flat_map(|p| p.iter().map(|&x| f64::from(x)))
+            .flat_map(|p| p.iter().copied().map(f64::from))
             .collect()
     }
     fn tr(f: impl FnOnce(&mut [u32]) -> Result<usize, Error>) -> Vec<f64> {
-        let mut o = [0_u32; 16];
-        let k = f(&mut o).unwrap_or(0);
-        o.iter().take(k).map(|&x| f64::from(x)).collect()
+        let mut o = [0; 129];
+        let n = f(&mut o);
+        assert!(n.is_ok());
+        fl(&[o.get(..n.unwrap_or(0)).unwrap_or_default()])
     }
     fn bits(x: u64) -> f64 {
         f64::from_bits(x)
     }
-    fn hi_lo(v: Result<u128, Error>) -> Vec<f64> {
+    fn wide(v: Result<u128, Error>) -> Vec<f64> {
+        assert!(v.is_ok());
         let v = v.unwrap_or(0);
         vec![
             bits(u64::try_from(v >> 64).unwrap_or(0)),
             bits(u64::try_from(v & u128::from(u64::MAX)).unwrap_or(0)),
         ]
     }
-    fn same(function: u32, args: &[f64], want: &[f64]) {
-        let mut got = Vec::new();
-        assert!(
-            call(function, args, &mut got).is_ok(),
-            "function {function}"
-        );
-        let g: Vec<u64> = got.iter().map(|x| x.to_bits()).collect();
-        let w: Vec<u64> = want.iter().map(|x| x.to_bits()).collect();
-        assert_eq!(g, w, "function {function}");
-    }
-    macro_rules! check {
-        ($n:expr; $args:expr => $want:expr) => {
-            same($n, $args, $want)
-        };
+    macro_rules! checks {
+        ($($id:expr; $args:expr => $want:expr;)*) => { $(
+            let mut got = Vec::new();
+            assert!(call($id, $args, &mut got).is_ok(), "function {}", $id);
+            let bits = |v: &[f64]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+            assert_eq!(bits(&got), bits($want), "function {}", $id);
+        )* };
     }
     #[test]
-    fn poly_functions_give_core_bits() {
-        let f = Fp::new(5).unwrap_or_else(|e| {
-            assert!(false, "{e}");
-            std::process::abort()
-        });
+    fn all_27_functions_give_core_bits() {
+        let Ok(f) = Fp::new(5) else { return };
         let ab = fl(&[&[5, 3], &A, &B]);
-        let calls: [(u32, P2); 5] = [
-            (14, poly::add),
-            (15, poly::sub),
-            (16, poly::mul),
-            (17, poly::rem),
-            (18, poly::gcd),
-        ];
-        for (n, g) in calls {
-            check!(n; &ab => &tr(|o| g(f, &A, &B, o)));
-        }
-        let calls: [(u32, P1); 2] = [(19, poly::monic), (20, poly::derivative)];
-        for (n, g) in calls {
-            check!(n; &fl(&[&[5], &A]) => &tr(|o| g(f, &A, o)));
-        }
-        check!(21; &fl(&[&[5, 3], &A]) => &tr(|o| poly::scale(f, &A, 3, o)));
-        check!(13; &fl(&[&A]) => &[2.0, 1.0]);
-        check!(13; &[] => &[0.0, 0.0]);
-        let (mut q, mut r) = ([0_u32; 8], [0_u32; 8]);
+        macro_rules! binary { ($($id:literal: $f:ident),*) => { checks! { $( $id; &ab => &tr(|o| poly::$f(f, &A, &B, o)); )* } }; }
+        binary! { 14: add, 15: sub, 16: mul, 17: rem, 18: gcd }
+        let (mut q, mut r) = ([0; 129], [0; 129]);
         let (qn, rn) = poly::div_rem(f, &A, &B, &mut q, &mut r).unwrap_or((0, 0));
-        let mut want = vec![f64::from(u32::try_from(qn).unwrap_or(0))];
-        want.extend(q.iter().take(qn).map(|&x| f64::from(x)));
-        want.extend(r.iter().take(rn).map(|&x| f64::from(x)));
-        check!(22; &ab => &want);
-        check!(23; &fl(&[&[5, 2], &A]) => &[f64::from(poly::eval(f, &A, 2).unwrap_or(9))]);
-        let m = [2_u32, 1, 1];
-        check!(24; &fl(&[&[5, 3, 2], &A, &B, &m]) => &tr(|o| poly::mul_mod(f, &A, &B, &m, o)));
-        let mut args = fl(&[&[5, 2]]);
-        args.push(bits(6));
-        args.extend(fl(&[&B, &m]));
-        check!(25; &args => &tr(|o| poly::pow_mod(f, &B, 6, &m, o)));
-        check!(0; &[7.0] => &[f64::from(u32::from(is_prime(7)))]);
-    }
-    #[test]
-    fn bch_and_bound_functions_give_core_bits() {
-        let p = fl(&[&[4, 19, 2]]);
-        let with = |x: u64| [p.clone(), vec![bits(x)]].concat();
-        check!(26; &p => &[bits(bch::bch_generator(4, 19, 2).unwrap_or(0))]);
-        check!(27; &p => &[f64::from(bch::bch_dimension(4, 19, 2).unwrap_or(0))]);
-        check!(28; &with(5) => &[bits(bch::bch_encode(4, 19, 2, 5).unwrap_or(0))]);
-        let mut s = [0_u32; 4];
-        assert!(bch::bch_syndromes(4, 19, 2, 21, &mut s).is_ok());
-        check!(29; &with(21) => &fl(&[&s]));
+        let mut qr = vec![f64::from(u32::try_from(qn).unwrap_or(0))];
+        qr.extend(fl(&[
+            q.get(..qn).unwrap_or_default(),
+            r.get(..rn).unwrap_or_default(),
+        ]));
+        let m = [2, 1, 1];
+        let pow = [fl(&[&[5, 2]]), vec![bits(6)], fl(&[&B, &m])].concat();
+        let p = [4.0, 19.0, 2.0];
+        let with = |w| [p.to_vec(), vec![bits(w)]].concat();
         let (g1, g2) = bch::qr_generators(7).unwrap_or((0, 0));
-        check!(30; &[7.0] => &[bits(g1), bits(g2)]);
-        check!(31; &[7.0, bits(g1), bits(3)] => &[bits(bch::cyclic_encode(7, g1, 3).unwrap_or(0))]);
-        let d = bch_decode(4, 19, 2, 21).unwrap_or_else(|e| {
-            assert!(false, "{e}");
-            std::process::abort()
-        });
-        check!(32; &with(21) => &[bits(d.codeword), bits(d.message), f64::from(d.errors)]);
-        let qnd = [2.0, 7.0, 3.0];
-        check!(33; &qnd => &hi_lo(bounds::sphere_volume(2, 7, 3)));
-        check!(34; &qnd => &hi_lo(bounds::singleton_bound(2, 7, 3)));
-        check!(35; &qnd => &hi_lo(bounds::hamming_bound(2, 7, 3)));
-        check!(36; &qnd => &hi_lo(bounds::gilbert_varshamov_bound(2, 7, 3)));
-        check!(37; &[7.0, 4.0] => &hi_lo(bounds::plotkin_bound(7, 4)));
-        check!(38; &[2.0, 4.0, bits(3)] => &[bits(bounds::griesmer_length(2, 4, 3).unwrap_or(0))]);
-    }
-    #[test]
-    fn core_errors_give_the_c_code_and_field() {
-        for (id, args, error, params) in [
-            (14, vec![4.0, 1.0, 1.0, 1.0], Fp::new(4).err(), "field,p"),
-            (
-                27,
-                vec![4.0, 19.0, 100.0],
-                bch::bch_dimension(4, 19, 100).err(),
-                "m prim t out",
-            ),
-            (
-                32,
-                vec![1.0, 3.0, 1.0, bits(0)],
-                bch_decode(1, 3, 1, 0).err(),
-                "m prim t word out",
-            ),
-            (
-                33,
-                vec![1.0, 7.0, 3.0],
-                bounds::sphere_volume(1, 7, 3).err(),
-                "q n r out",
-            ),
-        ] {
-            assert!(error.is_some());
-            let expected: Result<(), Error> = Err(error.unwrap_or(Error::NoInverse));
-            let Err(Fault::Core(want)) = lift(expected, params) else {
-                return;
-            };
-            STATE.with_borrow_mut(|s| s.args = args);
-            assert_eq!(rm_finitefieldscodes_wasm_call(id), want.detail().code);
-            STATE.with_borrow(|s| assert_eq!(s.detail, want.detail()));
+        let Ok(d) = bch_decode(4, 19, 2, 21) else {
+            return;
+        };
+        let degree = poly::degree(&A);
+        checks! {
+            0; &[7.0] => &[f64::from(u32::from(is_prime(7)))];
+            13; &fl(&[&A]) => &[f64::from(u32::try_from(degree.unwrap_or(0)).unwrap_or(0)), f64::from(u32::from(degree.is_some()))];
+            13; &[] => &[0.0, 0.0];
+            19; &fl(&[&[5], &A]) => &tr(|o| poly::monic(f, &A, o));
+            20; &fl(&[&[5], &A]) => &tr(|o| poly::derivative(f, &A, o));
+            21; &fl(&[&[5, 3], &A]) => &tr(|o| poly::scale(f, &A, 3, o));
+            22; &ab => &qr;
+            23; &fl(&[&[5, 2], &A]) => &[f64::from(poly::eval(f, &A, 2).unwrap_or(9))];
+            24; &fl(&[&[5, 3, 2], &A, &B, &m]) => &tr(|o| poly::mul_mod(f, &A, &B, &m, o));
+            25; &pow => &tr(|o| poly::pow_mod(f, &B, 6, &m, o));
+            26; &p => &[bits(bch::bch_generator(4, 19, 2).unwrap_or(0))];
+            27; &p => &[f64::from(bch::bch_dimension(4, 19, 2).unwrap_or(0))];
+            28; &with(5) => &[bits(bch::bch_encode(4, 19, 2, 5).unwrap_or(0))];
+            29; &with(21) => &tr(|o| bch::bch_syndromes(4, 19, 2, 21, o).map(|()| 4));
+            30; &[7.0] => &[bits(g1), bits(g2)];
+            31; &[7.0, bits(g1), bits(3)] => &[bits(bch::cyclic_encode(7, g1, 3).unwrap_or(0))];
+            32; &with(21) => &[bits(d.codeword), bits(d.message), f64::from(d.errors)];
+            33; &[2.0, 7.0, 3.0] => &wide(bounds::sphere_volume(2, 7, 3));
+            34; &[2.0, 7.0, 3.0] => &wide(bounds::singleton_bound(2, 7, 3));
+            35; &[2.0, 7.0, 3.0] => &wide(bounds::hamming_bound(2, 7, 3));
+            36; &[2.0, 7.0, 3.0] => &wide(bounds::gilbert_varshamov_bound(2, 7, 3));
+            37; &[7.0, 4.0] => &wide(bounds::plotkin_bound(7, 4));
+            38; &[2.0, 4.0, bits(3)] => &[bits(bounds::griesmer_length(2, 4, 3).unwrap_or(0))];
         }
     }
     #[test]
-    fn wrong_calls_give_100_and_an_empty_result() {
-        for (function, args) in [
+    fn core_errors_preserve_c_codes_and_details() {
+        macro_rules! fault { ($($id:expr; $args:expr => $err:expr, $params:expr;)*) => { $(
+            assert!($err.is_err());
+            let want = fault_of(&$err.err().unwrap_or(Error::NoInverse), $params).detail();
+            STATE.with_borrow_mut(|s| s.args = $args);
+            assert_eq!(rm_finitefieldscodes_wasm_call($id), want.code);
+            STATE.with_borrow(|s| assert_eq!(s.detail, want));
+        )* }; }
+        fault! {
+            14; vec![4.0, 1.0, 1.0, 1.0] => Fp::new(4), &[&["field", "p"]];
+            27; vec![4.0, 19.0, 100.0] => bch::bch_dimension(4, 19, 100), &[&["m"], &["prim"], &["t"], &["out"]];
+            32; vec![1.0, 3.0, 1.0, bits(0)] => bch_decode(1, 3, 1, 0), &[&["m"], &["prim"], &["t"], &["word"], &["out"]];
+            33; vec![1.0, 7.0, 3.0] => bounds::sphere_volume(1, 7, 3), &[&["q"], &["n"], &["r"], &["out"]];
+        }
+    }
+    #[test]
+    fn wrong_calls_give_100_and_empty_results() {
+        for (id, args) in [
             (14, vec![5.0]),
             (0, vec![]),
             (0, vec![7.0, 1.0]),
@@ -409,32 +335,19 @@ mod tests {
             (6, vec![]),
             (13, vec![1.5]),
             (0, vec![-1.0]),
+            (27, vec![4.0, 19.0, 2.0, 0.0]),
         ] {
-            let mut out = vec![1.0];
-            assert!(
-                matches!(call(function, &args, &mut out), Err(Fault::BadCall(_))),
-                "{function}"
-            );
-            assert_eq!(out, []);
+            STATE.with_borrow_mut(|s| {
+                s.args = args;
+                s.result = vec![1.0];
+            });
+            assert_eq!(rm_finitefieldscodes_wasm_call(id), 100);
+            assert_eq!(rm_finitefieldscodes_wasm_result_len(), 0);
         }
         assert_eq!(rm_finitefieldscodes_wasm_args(16_777_217), 0);
     }
     #[test]
-    fn exports_run_the_same_call() {
-        // A native address may not fit in u32; only the list size matters here.
-        let _ = rm_finitefieldscodes_wasm_args(1);
-        STATE.with_borrow_mut(|s| s.args = vec![7.0]);
-        assert_eq!(rm_finitefieldscodes_wasm_call(0), 0);
-        assert_eq!(rm_finitefieldscodes_wasm_result_len(), 1);
-        assert_eq!(
-            rm_finitefieldscodes_wasm_call(999),
-            RM_FINITEFIELDSCODES_WASM_BAD_CALL
-        );
-        assert_eq!(rm_finitefieldscodes_wasm_result_len(), 0);
-        assert_eq!(rm_finitefieldscodes_wasm_function_count(), 57);
-    }
-    #[test]
-    fn function_names_follow_the_c_export_lines() {
+    fn function_names_follow_c_exports() {
         let src = include_str!("../../capi/src/lib.rs");
         let mut last = 0;
         for name in FUNCTION_NAMES {
@@ -443,10 +356,11 @@ mod tests {
             assert!(at.is_some_and(|i| i >= last), "{key}");
             last = at.unwrap_or(0);
         }
-        let exports = src.matches("export!(\"").count()
-            + src.matches("poly1!(\n").count()
-            + src.matches("poly2!(\n").count()
-            + src.matches("bound3!(\n").count();
+        let exports: usize = ["export!(\"", "poly1!(\n", "poly2!(\n", "bound3!(\n"]
+            .iter()
+            .map(|s| src.matches(s).count())
+            .sum();
         assert_eq!(exports, FUNCTION_NAMES.len());
+        assert_eq!(rm_finitefieldscodes_wasm_function_count(), 57);
     }
 }
