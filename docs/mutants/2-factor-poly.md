@@ -98,3 +98,7 @@ recorded 121 of 261 mutations: 82 caught, 6 MISSED, 18 TIMEOUT, 15 unviable.
 Its six MISSED entries were the two mutations each at poly:209:36, poly:210:43,
 and poly:211:32, all documented above. The complete 261-mutant sweep is unverified;
 the original 35 are covered by the targeted runs and the equivalence table.
+The declared `tools/gate.sh` exited zero and ended with `GATE GREEN`, including
+standard/no_std Rust tests, microcontroller build, Go checks, and Perl checks.
+It used writable `XDG_CACHE_HOME` and `TMPDIR` under ignored `target/`; the gate
+script and repository configuration were unchanged.
