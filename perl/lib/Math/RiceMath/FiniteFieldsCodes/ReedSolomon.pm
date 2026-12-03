@@ -3,15 +3,15 @@ use strict;
 use warnings;
 use Exporter qw(import);
 use Math::BigInt;
+use Math::RiceMath::FiniteFieldsCodes::Poly ();
+my $write = Math::RiceMath::FiniteFieldsCodes::Poly->can('_write');
 use Math::RiceMath::FiniteFieldsCodes::Error;
-my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
+my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
+my $INVALID = $ERROR . 'InvalidInput';
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(rs_generator rs_encode rs_syndromes);
 
-sub invalid {
-    my ($n) = @_;
-    return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => 'out of range' );
-}
+sub invalid { my ($n) = @_; return $INVALID->throw( name => $n, reason => 'out of range' ) }
 
 sub product {
     my ( $p, $a, $b ) = @_;
@@ -45,11 +45,7 @@ sub room {
     return;
 }
 
-sub write_out {
-    my ( $v, $out ) = @_;
-    @{$out} = ( @{$v}, (0) x ( @{$out} - @{$v} ) );
-    return scalar @{$v};
-}
+sub write_out { my ( $v, $out ) = @_; return $write->( $v, $out, 'out' ) }
 
 sub multiply {
     my ( $p, $a, $b ) = @_;
