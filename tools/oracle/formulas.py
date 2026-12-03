@@ -720,7 +720,7 @@ def ext_hamming_encode(r: int, msg: int) -> int:
         error_message = "r"
         raise bad(error_message)
     c = hamming_encode(r, msg)
-    return c | ((c).bit_count() & 1) << ((1 << r) - 1)
+    return c | (c.bit_count() & 1) << ((1 << r) - 1)
 
 
 def ext_hamming_decode(r: int, word: int) -> tuple[int, int, int]:
@@ -734,7 +734,7 @@ def ext_hamming_decode(r: int, word: int) -> tuple[int, int, int]:
         raise bad(error_message)
     low = word & ((1 << (n - 1)) - 1)
     s = hamming_syn_raw(r, low)
-    par = (word).bit_count() & 1
+    par = word.bit_count() & 1
     if s == 0 and par == 0:
         c = word
     elif par == 1:
