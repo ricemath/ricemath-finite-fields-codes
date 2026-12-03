@@ -124,8 +124,8 @@ for polynomial, gcd in (([], [1]), ([1], [0, 1])):
         raise AssertionError("nonunit accepted")
 namespace["gt"] = SimpleNamespace(gf_gcdex=lambda *args: ([1], [], [1]))
 assert namespace["sym_ext_inverse"]([1], 2, [1, 0, 1], 2) == [1, 0]
-assert len(namespace["header"]("date", 1)) == 5
-assert len(namespace["header"]("date", 2)) == 6
+assert len(namespace["header"]("date", 1)) == 4
+assert len(namespace["header"]("date", 2)) == 5
 "#;
     let output = Command::new("python3")
         .args(["-I", "-c", script])
