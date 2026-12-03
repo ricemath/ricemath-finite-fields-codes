@@ -1779,6 +1779,7 @@ mod tests {
     #[test]
     fn part5_errors_preserve_outputs_and_details() {
         let (f, mut count) = ([0_u32], 99);
+        error!(rm_finitefieldscodes_rs_generator; (4, 6, 2, 3); 99_u32; (1, &raw mut count); 257; "p"; "must be a prime");
         error!(rm_finitefieldscodes_rs_generator; (7, 0, 2, 3); 99_u32; (1, &raw mut count); 513; "n"; "must be in 2..=64");
         error!(rm_finitefieldscodes_rs_decode; (7, 0, 2, 3, f.as_ptr(), 1); 99_u32; (1, &raw mut count); 513; "n"; "must be in 2..=64");
         assert_eq!(count, 99);
@@ -1789,12 +1790,6 @@ mod tests {
         error!(rm_finitefieldscodes_squarefree_factorization; (2, f.as_ptr(), 1); RmFinitefieldscodesFactor::from(Factor::EMPTY); (1, &raw mut count); 513; "f"; "is the zero polynomial");
         error!(rm_finitefieldscodes_factor; (2, f.as_ptr(), 1); RmFinitefieldscodesFactor::from(Factor::EMPTY); (1, &raw mut count); 513; "f"; "is the zero polynomial");
         error!(rm_finitefieldscodes_weight_distribution; (2, 0, 1, f.as_ptr(), 1); 99_u64; (1); 513; "n"; "must be in 1..=64");
-        assert_eq!(count, 99);
-    }
-    #[test]
-    fn part5_invalid_field_is_positioned() {
-        let mut count = 99;
-        error!(rm_finitefieldscodes_rs_generator; (4, 6, 2, 3); 99_u32; (1, &raw mut count); 257; "p"; "must be a prime");
         assert_eq!(count, 99);
     }
     #[test]
