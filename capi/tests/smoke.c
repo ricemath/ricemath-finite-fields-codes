@@ -87,21 +87,21 @@ static void values_rs_decode_0(void)
 
 static void values_sqfree_0(void)
 {
-    /* tests/fixtures/values.tsv: sqfree::squarefree_factorization, square-free parts. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t f[4] = {1, 1, 1, 1}; RmFinitefieldscodesFactor out[65] = {0}; size_t out_len = {0};
-        memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_squarefree_factorization(2, f, 4, out, 65, &out_len, &detail), &detail);
+    /* tests/fixtures/values.tsv: sqfree::squarefree_factorization, square-free parts. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t f[4] = {1, 1, 1, 1}; RmFinitefieldscodesFactor out[1] = {0}; size_t out_len = {0};
+        memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_squarefree_factorization(2, f, 4, out, 1, &out_len, &detail), &detail);
         CHECK(out_len == 1); CHECK(out[0].multiplicity == 3 && out[0].len == 2); CHECK(out[0].coeffs[0] == 1); CHECK(out[0].coeffs[1] == 1); CHECK(out[0].coeffs[64] == 0); }
-    /* tests/fixtures/values.tsv: sqfree::distinct_degree_factorization, distinct-degree parts. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t f[2] = {1, 1}; RmFinitefieldscodesFactor out[65] = {0}; size_t out_len = {0};
-        memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_distinct_degree_factorization(2, f, 2, out, 65, &out_len, &detail), &detail);
+    /* tests/fixtures/values.tsv: sqfree::distinct_degree_factorization, distinct-degree parts. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t f[2] = {1, 1}; RmFinitefieldscodesFactor out[1] = {0}; size_t out_len = {0};
+        memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_distinct_degree_factorization(2, f, 2, out, 1, &out_len, &detail), &detail);
         CHECK(out_len == 1); CHECK(out[0].multiplicity == 1 && out[0].len == 2); CHECK(out[0].coeffs[0] == 1); CHECK(out[0].coeffs[1] == 1); CHECK(out[0].coeffs[64] == 0); }
 }
 
 static void values_factor_0(void)
 {
-    /* tests/fixtures/values.tsv: factor::equal_degree_factorization, equal-degree split. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t f[7] = {1, 1, 1, 1, 1, 1, 1}; RmFinitefieldscodesFactor out[65] = {0}; size_t out_len = {0};
-        memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_equal_degree_factorization(2, f, 7, 3, out, 65, &out_len, &detail), &detail);
+    /* tests/fixtures/values.tsv: factor::equal_degree_factorization, equal-degree split. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t f[7] = {1, 1, 1, 1, 1, 1, 1}; RmFinitefieldscodesFactor out[2] = {0}; size_t out_len = {0};
+        memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_equal_degree_factorization(2, f, 7, 3, out, 2, &out_len, &detail), &detail);
         CHECK(out_len == 2); CHECK(out[0].multiplicity == 1 && out[0].len == 4); CHECK(out[0].coeffs[0] == 1); CHECK(out[0].coeffs[1] == 1); CHECK(out[0].coeffs[2] == 0); CHECK(out[0].coeffs[3] == 1); CHECK(out[1].multiplicity == 1 && out[1].len == 4); CHECK(out[1].coeffs[0] == 1); CHECK(out[1].coeffs[1] == 0); CHECK(out[1].coeffs[2] == 1); CHECK(out[1].coeffs[3] == 1); CHECK(out[0].coeffs[64] == 0); }
-    /* tests/fixtures/values.tsv: factor::factor, full factorization. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t f[4] = {1, 1, 1, 1}; RmFinitefieldscodesFactor out[65] = {0}; size_t out_len = {0};
-        memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_factor(2, f, 4, out, 65, &out_len, &detail), &detail);
+    /* tests/fixtures/values.tsv: factor::factor, full factorization. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t f[4] = {1, 1, 1, 1}; RmFinitefieldscodesFactor out[1] = {0}; size_t out_len = {0};
+        memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_factor(2, f, 4, out, 1, &out_len, &detail), &detail);
         CHECK(out_len == 1); CHECK(out[0].multiplicity == 3 && out[0].len == 2); CHECK(out[0].coeffs[0] == 1); CHECK(out[0].coeffs[1] == 1); CHECK(out[0].coeffs[64] == 0); }
 }
 
@@ -299,7 +299,8 @@ static void errors(void)
     uint32_t out = 99;
     uint64_t word = 99;
     size_t count = 99;
-    const uint32_t zero[1] = {0}, one[1] = {1};
+    const uint32_t zero[1] = {0};
+    const uint32_t one[1] = {1};
     RmFinitefieldscodesU128 big = {99, 98};
     RmFinitefieldscodesBinaryDecoded decoded = {99, 98, 97};
     RmFinitefieldscodesFactor factor = {99, 98, {97}};
