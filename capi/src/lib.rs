@@ -511,7 +511,7 @@ export!("Krawtchouk value in signed high and unsigned low halves.", rm_finitefie
     // SAFETY: run checked the writable result.
     unsafe { put(out, Ok(value)) }
 });
-export!("MacWilliams dual distribution; writes n+1 counts and zeros remaining capacity.", rm_finitefieldscodes_macwilliams,
+export!("Mac Williams dual distribution; writes n+1 counts and zeros remaining capacity.", rm_finitefieldscodes_macwilliams,
     (q: u32, n: usize, k: u32, a: in_u64, a_len: usize, out: buf_u64, out_cap: usize), |params| {
     // SAFETY: run checked a; caller guarantees a_len readable entries.
     let a = unsafe { core::slice::from_raw_parts(a, a_len) };
@@ -1720,25 +1720,14 @@ mod tests {
     }
     #[test]
     fn new_result_layouts() {
-        assert_eq!(
-            (
-                size_of::<RmFinitefieldscodesI128>(),
-                offset_of!(RmFinitefieldscodesI128, lo),
-                offset_of!(RmFinitefieldscodesI128, hi)
-            ),
-            (16, 0, 8)
-        );
-        assert_eq!(
-            (
-                size_of::<RmFinitefieldscodesFactor>(),
-                offset_of!(RmFinitefieldscodesFactor, multiplicity),
-                offset_of!(RmFinitefieldscodesFactor, len),
-                offset_of!(RmFinitefieldscodesFactor, coeffs)
-            ),
-            (280, 0, 8, 16)
-        );
+        type Signed = RmFinitefieldscodesI128;
+        type Entry = RmFinitefieldscodesFactor;
+        assert_eq!(size_of::<Signed>(), 16);
+        assert_eq!((offset_of!(Signed, lo), offset_of!(Signed, hi)), (0, 8));
+        assert_eq!(size_of::<Entry>(), 280);
+        assert_eq!(offset_of!(Entry, multiplicity), 0);
+        assert_eq!((offset_of!(Entry, len), offset_of!(Entry, coeffs)), (8, 16));
     }
-
     #[test]
     fn part5_null_outputs_are_positioned() {
         let (input, erased, mut count) = ([0_u32], [0_usize], 99);
