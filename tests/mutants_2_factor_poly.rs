@@ -11,11 +11,19 @@ use ricemath_finite_fields_codes::{
 
 #[test]
 fn equal_degree_short_output_is_unchanged() {
-    let marker = Factor { multiplicity: 91, ..Factor::EMPTY };
+    let marker = Factor {
+        multiplicity: 91,
+        ..Factor::EMPTY
+    };
     let mut out = [marker; 1];
     // x(x + 1) has exactly two linear factors over GF(2).
-    assert_eq!(equal_degree_factorization(Fp::new(2).unwrap(), &[0, 1, 1], 1, &mut out),
-        Err(Error::BufferTooSmall { name: "out", needed: 2 }));
+    assert_eq!(
+        equal_degree_factorization(Fp::new(2).unwrap(), &[0, 1, 1], 1, &mut out),
+        Err(Error::BufferTooSmall {
+            name: "out",
+            needed: 2
+        })
+    );
     assert_eq!(out, [marker]);
 }
 
@@ -46,4 +54,16 @@ fn constant_and_linear_degree_groups() {
         assert_eq!(out[0].multiplicity, 1);
         assert_eq!(&out[1..], &[Factor::EMPTY; 2]);
     }
+}
+
+#[test]
+fn multiplicity_beyond_part_capacity_does_not_store_units() {
+    let field = Fp::new(13).unwrap();
+    // (x - 1)^12 = 1 + x + ... + x^12 in GF(13), since
+    // (x - 1)^13 = x^13 - 1 and the geometric sum divides by x - 1.
+    let mut out = [Factor::EMPTY; 2];
+    assert_eq!(squarefree_factorization(field, &[1; 13], &mut out), Ok(1));
+    assert_eq!(out[0].poly(), &[12, 1]);
+    assert_eq!(out[0].multiplicity, 12);
+    assert_eq!(out[1], Factor::EMPTY);
 }
