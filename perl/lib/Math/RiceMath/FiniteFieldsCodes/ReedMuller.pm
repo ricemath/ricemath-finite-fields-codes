@@ -6,9 +6,14 @@ use Math::RiceMath::FiniteFieldsCodes::Types;
 my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(rm_dimension rm_generator rm_encode rm_decode rm1_decode_ml rm1_decode_soft);
-sub _bad { my ($n) = @_; return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => 'out of range' ) }
-sub _fail { return ( $ERROR . 'DecodingFailure' )->throw }
+
+sub _bad {
+    my ($n) = @_;
+    return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => 'out of range' );
+}
+sub _fail   { return ( $ERROR . 'DecodingFailure' )->throw }
 sub _weight { my ($w) = @_; return unpack '%32b*', pack 'Q', $w }
+
 sub _masks {
     my ( $r, $m ) = @_;
     _bad('m') if $m < 1 || $m > 6;
@@ -24,6 +29,7 @@ sub _masks {
     }
     return @v;
 }
+
 sub _row {
     my ( $mask, $m ) = @_;
     my $v = 0;
@@ -31,6 +37,7 @@ sub _row {
     return $v;
 }
 sub rm_dimension { my @args = @_; return scalar _masks(@args) }
+
 sub rm_generator {
     my ( $r, $m, $rows ) = @_;
     my @v = _masks( $r, $m );
@@ -38,6 +45,7 @@ sub rm_generator {
     @{$rows} = ( map( { _row( $_, $m ) } @v ), (0) x ( @{$rows} - @v ) );
     return scalar @v;
 }
+
 sub rm_encode {
     my ( $r, $m, $message ) = @_;
     my @v = _masks( $r, $m );
@@ -48,11 +56,16 @@ sub rm_encode {
     return $w;
 }
 sub _word { my ( $m, $w ) = @_; _bad('word') if $w < 0 || ( $m < 6 && $w >> ( 1 << $m ) ); return }
+
 sub _decoded {
     my ( $c, $msg, $w ) = @_;
     return Math::RiceMath::FiniteFieldsCodes::BinaryDecoded->new(
-        codeword => $c, message => $msg, errors => _weight( $c ^ $w ) );
+        codeword => $c,
+        message  => $msg,
+        errors   => _weight( $c ^ $w )
+    );
 }
+
 sub _vote {
     my ( $mask, $m, $w ) = @_;
     my $ones = 0;
@@ -70,6 +83,7 @@ sub _vote {
     _fail() if $ones * 2 == $total;
     return $ones * 2 > $total;
 }
+
 sub rm_decode {
     my ( $r, $m, $word ) = @_;
     my @v = _masks( $r, $m );
@@ -86,6 +100,7 @@ sub rm_decode {
     }
     return _decoded( rm_encode( $r, $m, $message ), $message, $word );
 }
+
 sub _transform {
     my ( $m, $word, $s ) = @_;
     for my $pass ( 0 .. $m - 1 ) {
@@ -109,6 +124,7 @@ sub _transform {
     }
     return _decoded( $best, $message, $word );
 }
+
 sub rm1_decode_ml {
     my ( $m, $word ) = @_;
     _masks( 1, $m );
@@ -117,6 +133,7 @@ sub rm1_decode_ml {
     my @s = map { ( ( $word >> $_ ) & 1 ) ? -1 : 1 } 0 .. ( 1 << $m ) - 1;
     return _transform( $m, $word, \@s );
 }
+
 sub rm1_decode_soft {
     my ( $m, $soft ) = @_;
     _masks( 1, $m );

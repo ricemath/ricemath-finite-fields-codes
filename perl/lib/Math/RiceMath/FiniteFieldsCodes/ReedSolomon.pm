@@ -7,7 +7,12 @@ use Math::RiceMath::FiniteFieldsCodes::Error;
 my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(rs_generator rs_encode rs_syndromes);
-sub invalid { my ($n) = @_; return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => 'out of range' ) }
+
+sub invalid {
+    my ($n) = @_;
+    return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => 'out of range' );
+}
+
 sub product {
     my ( $p, $a, $b ) = @_;
     return $p > 2_147_483_647
@@ -15,6 +20,7 @@ sub product {
         : ( $a * $b ) % $p;
 }
 sub power { my ( $p, $a, $e ) = @_; return 0 + Math::BigInt->new($a)->bmodpow( $e, $p )->bstr }
+
 sub check_code {
     my ( $f, $n, $k, $a ) = @_;
     invalid('n') if $n < 2 || $n > 64;
@@ -26,22 +32,25 @@ sub check_code {
     }
     return invalid('alpha');
 }
+
 sub symbols {
     my ( $p, $v, $len, $name ) = @_;
     invalid($name) if @{$v} != $len || grep { $_ < 0 || $_ >= $p } @{$v};
     return;
 }
+
 sub room {
     my ( $v, $n ) = @_;
-    ( $ERROR . 'BufferTooSmall' )->throw( name => 'out', needed => $n )
-        if @{$v} < $n;
+    ( $ERROR . 'BufferTooSmall' )->throw( name => 'out', needed => $n ) if @{$v} < $n;
     return;
 }
+
 sub write_out {
     my ( $v, $out ) = @_;
     @{$out} = ( @{$v}, (0) x ( @{$out} - @{$v} ) );
     return scalar @{$v};
 }
+
 sub multiply {
     my ( $p, $a, $b ) = @_;
     my @c = (0) x ( @{$a} + @{$b} - 1 );
@@ -52,12 +61,14 @@ sub multiply {
     }
     return \@c;
 }
+
 sub evaluate {
     my ( $p, $a, $x ) = @_;
     my $v = 0;
     for ( reverse @{$a} ) { $v = ( product( $p, $v, $x ) + $_ ) % $p }
     return $v;
 }
+
 sub rs_generator {
     my ( $f, $n, $k, $a, $out ) = @_;
     my $p = check_code( $f, $n, $k, $a );
@@ -66,6 +77,7 @@ sub rs_generator {
     for ( 1 .. $n - $k ) { $g = multiply( $p, $g, [ ( $p - power( $p, $a, $_ ) ) % $p, 1 ] ) }
     return write_out( $g, $out );
 }
+
 sub rs_encode {    ## no critic (Subroutines::ProhibitManyArgs) -- preserve the public Rust signature
     my ( $f, $n, $k, $a, $message, $out ) = @_;
     my $p = check_code( $f, $n, $k, $a );
@@ -84,6 +96,7 @@ sub rs_encode {    ## no critic (Subroutines::ProhibitManyArgs) -- preserve the 
     write_out( [ ( map { ( $p - $r[$_] ) % $p } 0 .. $n - $k - 1 ), @{$message} ], $out );
     return;
 }
+
 sub rs_syndromes {    ## no critic (Subroutines::ProhibitManyArgs) -- preserve the public Rust signature
     my ( $f, $n, $k, $a, $word, $out ) = @_;
     my $p = check_code( $f, $n, $k, $a );
