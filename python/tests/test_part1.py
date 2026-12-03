@@ -65,17 +65,11 @@ def test_core_bits(name: str, row: list[str], expected: str) -> None:
     same(",".join(encoded) or "-", expected)
 
 
-@pytest.mark.parametrize(
-    ("name", "args"),
-    [
-        ("poly_eval", (4, [1], 0)),
-        ("bch_generator", (1, 3, 1)),
-        ("bch_decode", (1, 3, 1, 0)),
-        ("sphere_volume", (1, 2, 1)),
-    ],
-)
-def test_errors(name: str, args: tuple, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("name", ["poly_eval", "bch_generator", "bch_decode", "sphere_volume"])
+def test_errors(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
     """Given invalid input, the raised exception retains this C call's detail."""
+    args = (4, [1], 0) if name == "poly_eval" else (1, 3, 1, 0)
+    args = args[: len(inspect.signature(getattr(api, name)).parameters)]
     observed = []
 
     def capture(code: int, detail: _native.ErrorDetail) -> None:
