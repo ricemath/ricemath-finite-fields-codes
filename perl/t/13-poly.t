@@ -1,6 +1,7 @@
 package main;
 use strict;
 use warnings;
+use Carp qw(croak);
 require Test2::V0;
 use FindBin qw($Bin);
 use File::Spec;
@@ -9,7 +10,6 @@ use Fixture qw(read_fixture);
 use Math::RiceMath::FiniteFieldsCodes;
 use Math::RiceMath::FiniteFieldsCodes::Poly ();
 use Math::RiceMath::FiniteFieldsCodes::Bch  ();
-
 sub list_text { my ( $a, $len ) = @_; return q{[} . join( q{,}, @{$a}[ 0 .. $len - 1 ] ) . q{]} }
 
 sub invoke {
@@ -17,7 +17,7 @@ sub invoke {
     my ( @out,    @q,    @r )    = ( (9) x 133 );
     @q = @r = @out;
     my $call = "Math::RiceMath::FiniteFieldsCodes::$module"->can($name);
-    die "missing $module function $name" if !$call;
+    croak "missing $module function $name" if !$call;
     return "value=" . ( $call->(@args) // "none" ) if $name eq "degree" || $name eq "eval";
     if ( $name eq "div_rem" ) {
         my ( $lq, $lr ) = $call->( @args, \@q, \@r );
@@ -38,8 +38,9 @@ for my $file ( "fixtures/values.tsv",
     map {"data/$_.tsv"} qw(ext_minpoly poly_counts qr_codes rm1_ml rs_erasures) )
 {
     for my $row ( @{ read_fixture( File::Spec->catfile( $Bin, "..", "..", "tests", $file ) ) } ) {
-        next if $row->{function} !~ m{\A (poly|bch)::(\w+) \z}xms;
-        my ( $module, $name ) = ( $1 eq "poly" ? "Poly" : "Bch", $2 );
+        my ( $part, $name ) = $row->{function} =~ m{\A (poly|bch)::(\w+) \z}xms;
+        next if !defined $part;
+        my $module = $part eq "poly" ? "Poly" : "Bch";
         my @args;
         for my $pair ( split m{;}xms, $row->{args} ) {
             my ( $key, $value ) = split m{=}xms, $pair, 2;
@@ -95,7 +96,9 @@ for my $name (qw(bch_generator bch_dimension bch_encode bch_syndromes)) {
         "$name m boundary"
     );
 }
-Test2::V0::is( invoke( "Bch", "qr_generators", 7 ), "g1=11;g2=13", "QR ordering" );
+my $qrerr = eval { invoke( "Bch", "qr_generators", 63 ); 1 } ? undef : $@;
+Test2::V0::isa_ok( $qrerr, ["Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput"],
+    "QR composite" );
 Test2::V0::is(
     invoke( "Bch", "cyclic_encode", 63, ( 1 << 63 ) - 1, 1 ),
     "value=" . ( ( 1 << 63 ) - 1 ),
