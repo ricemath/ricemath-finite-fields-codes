@@ -1,5 +1,4 @@
 # Copyright (c) 2026 Kevin J. Rice
-
 from collections.abc import MutableSequence as M
 from collections.abc import Sequence as Seq
 from dataclasses import dataclass

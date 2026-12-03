@@ -10,8 +10,7 @@ from pathlib import Path
 SCALARS = "uint32 uint64 int32 size_t int64 double char"
 TYPES = {k: getattr(ctypes, "c_" + v) for k, v in zip("uvisjdc", SCALARS.split(), strict=True)}
 TYPES.update({"c32": ctypes.c_char * 32, "c128": ctypes.c_char * 128, "u65": ctypes.c_uint32 * 65})
-LAYOUTS = """
-D=ErrorDetail code:i set:u expected:v found:v index:v expected_value:d
+LAYOUTS = """D=ErrorDetail code:i set:u expected:v found:v index:v expected_value:d
  found_value:d field:c32 reason:c128
 U=U128 lo:v hi:v;Q=QrGenerators g1:v g2:v;B=BinaryDecoded codeword:v message:v errors:u
 I=I128 lo:v hi:j;F=Factor multiplicity:u len:s coeffs:u65
