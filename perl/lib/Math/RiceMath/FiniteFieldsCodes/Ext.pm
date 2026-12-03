@@ -155,13 +155,12 @@ Math::RiceMath::FiniteFieldsCodes::Ext - Quotient algebras over prime fields
 
 =head1 CLASS
 
-C<Math::RiceMath::FiniteFieldsCodes::ExtField->new(field,modulus)> stores field, m,
-and modulus (monic degree 1..32, lowest coefficients first, each below p; reducible allowed).
-C<degree> returns m. C<add(a,b,out)>, C<sub(a,b,out)>, C<mul(a,b,out)>, C<inv(a,out)>,
-C<pow(a,e,out)>, C<frobenius(a,out)> take m coefficients, write m entries and clear tails;
-e spans u64. C<trace(a)> and C<norm(a)> use the multiplication matrix.
-C<min_poly(a,out)> writes the least monic annihilator into m+1 entries and returns its length.
-C<order(a)> returns the order dividing p^m-1 (must fit u64). Errors: C<InvalidInput>,
-C<BufferTooSmall>, C<NoInverse> (zero divisors), C<Overflow>, C<NoValue> (undefined order).
+C<Math::RiceMath::FiniteFieldsCodes::ExtField->new(field,modulus)> stores field, m, modulus:
+monic degree 1..32, coefficients lowest first and below p; reducible allowed. C<degree> returns m.
+C<add(a,b,out)>, C<sub(a,b,out)>, C<mul(a,b,out)>, C<inv(a,out)>, C<pow(a,e,out)> (e: u64),
+C<frobenius(a,out)> take/write m coefficients, clearing tails. C<trace(a)>, C<norm(a)> use matrices.
+C<min_poly(a,out)> writes the least monic annihilator into m+1 entries, returns its length.
+C<order(a)> divides p^m-1 (u64). Errors: C<InvalidInput>, C<BufferTooSmall>, C<NoInverse>
+(zero divisors), C<Overflow>, C<NoValue> (undefined order).
 
 =cut

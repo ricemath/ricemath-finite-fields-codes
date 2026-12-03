@@ -44,17 +44,14 @@ for my $row ( map { @{ read_fixture( File::Spec->catfile( $Bin, '..', '..', 'tes
     my $err   = dies { $got = invoke( $part, $name, @args ) };
     my $error = $err ? $err->kind . ( $err->can('name') ? ':' . $err->name : '' ) : '-';
     is( $error . '|' . ( $got // '-' ), "$row->{error}|$row->{out}", "$name $row->{case}" );
+    isa_ok(
+        $err,
+        [ 'Math::RiceMath::FiniteFieldsCodes::Error::' . ( split m{:}xms, $row->{error} )[0] ],
+        "$name edge error class"
+    ) if $err;
     $counts{"$part\::$name"}++;
 }
 is( scalar keys %counts,   18,   'all module functions replayed' );
 is( sum( values %counts ), 1079, 'all fixture rows replayed' );
-my $invalid = 'Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput';
-for my $name (
-    qw(sphere_volume singleton_bound hamming_bound gilbert_varshamov_bound
-    plotkin_bound griesmer_length bch_decode)
-    )
-{
-    isa_ok( dies { invoke( 'bounds', $name, 0, 0, 0, 0 ) }, [$invalid], "$name edge" );
-}
 done_testing();
 1;

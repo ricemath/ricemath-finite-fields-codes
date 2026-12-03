@@ -10,7 +10,7 @@ our @EXPORT_OK = qw(bch_decode);
 sub _mul  { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Bch::_gf_mul(@v) }    ## no critic (Subroutines::ProtectPrivateSubs) -- shared binary field arithmetic from the preceding port
 sub _fail { return Math::RiceMath::FiniteFieldsCodes::Error::DecodingFailure->throw }
 
-sub _inverse {
+sub _inv {
     my ( $a, $n, $p, $m ) = @_;
     return first { _mul( $a, $_, $p, $m ) == 1 } 1 .. $n;
 }
@@ -25,7 +25,7 @@ sub _locator {
         for my $j ( 1 .. $length ) { $d ^= _mul( $lambda[$j], $s->[ $i - $j ], $prim, $m ) }
         if ( !$d ) { $shift++; next }
         my @old   = @lambda;
-        my $scale = _mul( $d, _inverse( $prior, $n, $prim, $m ), $prim, $m );
+        my $scale = _mul( $d, _inv( $prior, $n, $prim, $m ), $prim, $m );
         $lambda[$_] ^= _mul( $scale, $previous[ $_ - $shift ], $prim, $m ) for $shift .. 64;
         if ( 2 * $length <= $i ) {
             ( $length, $prior, $shift ) = ( $i + 1 - $length, $d, 1 );
@@ -47,7 +47,7 @@ sub bch_decode {
     my ( $codeword, $errors ) = ( $word, 0 );
     if ( grep {$_} @s ) {
         my $lambda = _locator( \@s, $n, $prim, $m );
-        my ( $point, $step ) = ( 1, _inverse( 2, $n, $prim, $m ) );
+        my ( $point, $step ) = ( 1, _inv( 2, $n, $prim, $m ) );
         for my $i ( 0 .. $n - 1 ) {
             my $v = 0;
             for my $c ( reverse @{$lambda} ) { $v = _mul( $v, $point, $prim, $m ) ^ $c }
@@ -75,8 +75,8 @@ Math::RiceMath::FiniteFieldsCodes::BchDecode - Bounded-distance binary BCH decod
 =head1 FUNCTIONS
 
 C<bch_decode(m,prim,t,word)> returns C<BinaryDecoded> (codeword, message, errors).
-Berlekamp-Massey/Chien decoding: m=2..6, prim primitive of degree m, t>0 with
-generator degree<n=2^m-1, word<2^n. Throws C<InvalidInput> or C<DecodingFailure>.
+m=2..6, prim primitive of degree m, t>0, generator degree<n=2^m-1, word<2^n.
+Throws C<InvalidInput> or C<DecodingFailure>.
 Beyond radius t it may return another nearby codeword.
 
 =cut
