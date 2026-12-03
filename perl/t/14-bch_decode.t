@@ -2,6 +2,7 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use List::Util qw(sum);
 use FindBin qw($Bin);
 use File::Spec;
 use lib File::Spec->catdir($Bin, 'lib');
@@ -14,7 +15,7 @@ sub invoke {
         return 'm='.$f->degree if $name eq 'new';
         splice @args, 0, 2;
         return 'value='.$f->$name(@args) if $name =~ m{\A (?:trace|norm|order) \z}xms;
-        my @out = (99) x 40;
+        my @out = (99) x (@args > 1 && !ref $args[-1] && $name eq 'min_poly' ? pop @args : 40);
         my $len = $f->$name(@args, \@out);
         $len = $f->degree if $name ne 'min_poly';
         ok(!grep({$_ != 0} @out[$len..$#out]), "$name clears tail");
@@ -47,7 +48,7 @@ for my $file ('fixtures/values.tsv', map {"data/$_.tsv"} qw(ext_minpoly poly_cou
     }
 }
 is(scalar keys %counts, 18, 'all module functions replayed');
-note('Replayed '.(eval join '+', values %counts).' fixture rows');
+note('Replayed '.(sum(values %counts)).' fixture rows');
 for my $case (['sphere_volume',2,1,2], ['singleton_bound',2,0,1], ['hamming_bound',2,5,6],
     ['gilbert_varshamov_bound',1,7,3], ['plotkin_bound',0,1], ['griesmer_length',2,0,1], ['bch_decode',1,0,0,0]) {
     my ($name,@args) = @{$case};
