@@ -13,9 +13,7 @@ func weightFits(v *big.Int) bool {
 func weightInvalid(name, reason string) error { return &InvalidInputError{Name: name, Reason: reason} }
 
 // WeightDistribution counts the p^k messages by Hamming weight of u*generator.
-// Output units are message counts, including multiplicities for deficient rank.
-// Errors: InvalidInputError for n, k (including p^k>2^24), then generator;
-// BufferTooSmallError for out. Output entries beyond n are cleared.
+// Units: message counts, including deficient-rank multiplicities. Errors: InvalidInputError for n, k (also p^k>2^24), then generator; BufferTooSmallError for out. Output beyond n clears.
 func WeightDistribution(field Fp, n, k int, generator []uint32, out []uint64) error {
 	if n < 1 || n > 64 {
 		return weightInvalid("n", "must be in 1..=64")
@@ -66,8 +64,7 @@ func WeightDistribution(field Fp, n, k int, generator []uint32, out []uint64) er
 }
 
 // Krawtchouk returns sum_s (-1)^s*(q-1)^(j-s)*C(x,s)*C(n-x,j-s), a unitless integer.
-// Errors: InvalidInputError for q<2, n>64, j>n, then x>n; OverflowError
-// when any term or ascending partial sum exceeds signed 128 bits.
+// Errors: InvalidInputError for q<2, n>64, j>n, then x>n; OverflowError for a term or ascending partial sum beyond signed 128 bits.
 func Krawtchouk(q, n, j, x uint32) (*big.Int, error) {
 	if q < 2 {
 		return nil, weightInvalid("q", "must be at least 2")
@@ -112,9 +109,7 @@ func Krawtchouk(q, n, j, x uint32) (*big.Int, error) {
 }
 
 // Macwilliams writes the dual distribution sum_i a[i]*K_j(i)/q^k in word counts.
-// Errors: InvalidInputError for q, n, then a with wrong length, size, or nonintegral
-// or negative transformed counts; BufferTooSmallError for out; OverflowError for
-// signed-128 intermediates or counts above uint64. Output entries beyond n clear.
+// Errors: InvalidInputError for q, n, then a (length, size, negative/nonintegral counts); BufferTooSmallError for out; OverflowError for signed-128 intermediates or counts above uint64. Output beyond n clears.
 func Macwilliams(q uint32, n int, k uint32, a []uint64, out []uint64) error {
 	if q < 2 {
 		return weightInvalid("q", "must be at least 2")
