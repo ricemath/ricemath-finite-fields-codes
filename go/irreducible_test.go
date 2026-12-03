@@ -155,7 +155,7 @@ func TestCountPrimitiveReplay(t *testing.T) {
 }
 
 func TestCountPrimitiveDegreeOne(t *testing.T) {
-	for p, phi := range map[uint32]uint64{2: 1, 3: 1, 5: 2, 7: 2, 251: 100, 65521: 16384} {
+	for p, phi := range map[uint32]uint64{2: 1, 3: 1, 5: 2, 7: 2, 251: 100, 65521: 13824} {
 		field := must(NewFp(p))
 		require(t, must(CountIrreducible(field, 1)).Cmp(big.NewInt(int64(p))) == 0, p)
 		require(t, must(CountPrimitive(field, 1)) == phi, p)
