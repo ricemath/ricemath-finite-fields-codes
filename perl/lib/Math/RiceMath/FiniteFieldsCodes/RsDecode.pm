@@ -10,7 +10,6 @@ sub _power { my @args = @_; return Math::RiceMath::FiniteFieldsCodes::ReedSolomo
 sub _poly  { my @args = @_; return Math::RiceMath::FiniteFieldsCodes::ReedSolomon::multiply(@args) }
 sub _eval  { my @args = @_; return Math::RiceMath::FiniteFieldsCodes::ReedSolomon::evaluate(@args) }
 sub _fail  { return Math::RiceMath::FiniteFieldsCodes::Error::DecodingFailure->throw }
-
 sub _locator {
     my ( $p, $s, $lambda, $erased ) = @_;
     my @previous = @{$lambda};
@@ -38,13 +37,10 @@ sub _locator {
     _fail() if 2 * $length > @{$s} + $erased || $#{$lambda} != $length;
     return [ map { $_ // 0 } @{$lambda} ];
 }
-
 sub rs_decode {    ## no critic (Subroutines::ProhibitManyArgs) -- preserve the public Rust signature
-
     my ( $f, $n, $k, $a, $w, $out ) = @_;
     return rs_decode_erasures( $f, $n, $k, $a, $w, [], $out );
 }
-
 sub _correct {
     my ( $code, $word, $erasures, $s, $lambda ) = @_;
     my ( $p, $n, $a ) = @{$code};
@@ -55,7 +51,6 @@ sub _correct {
     my @w      = @{$word};
     my %erased = map { $_ => 1 } @{$erasures};
     my $inv    = _power( $p, $a, $p - 2 );
-
     for my $i ( 0 .. $n - 1 ) {
         if ( !_eval( $p, $lambda, $root ) ) {
             $roots++;
@@ -71,9 +66,7 @@ sub _correct {
     _fail() if $roots != $#{$lambda} || 2 * $errors + @{$erasures} > @{$s};
     return ( \@w, $changed );
 }
-
 sub rs_decode_erasures {    ## no critic (Subroutines::ProhibitManyArgs) -- preserve the public Rust signature
-
     my ( $f, $n, $k, $a, $word, $erasures, $out ) = @_;
     my $p = Math::RiceMath::FiniteFieldsCodes::ReedSolomon::check_code( $f, $n, $k, $a );
     Math::RiceMath::FiniteFieldsCodes::ReedSolomon::symbols( $p, $word, $n, 'word' );

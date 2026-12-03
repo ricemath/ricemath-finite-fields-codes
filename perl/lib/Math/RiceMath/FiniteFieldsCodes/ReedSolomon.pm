@@ -4,17 +4,10 @@ use warnings;
 use Exporter qw(import);
 use Math::BigInt;
 use Math::RiceMath::FiniteFieldsCodes::Error;
+my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(rs_generator rs_encode rs_syndromes);
-
-sub invalid {
-    my ($n) = @_;
-    return Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput->throw(
-        name   => $n,
-        reason => 'out of range'
-    );
-}
-
+sub invalid { my ($n) = @_; return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => 'out of range' ) }
 sub product {
     my ( $p, $a, $b ) = @_;
     return $p > 2_147_483_647
@@ -22,39 +15,33 @@ sub product {
         : ( $a * $b ) % $p;
 }
 sub power { my ( $p, $a, $e ) = @_; return 0 + Math::BigInt->new($a)->bmodpow( $e, $p )->bstr }
-
 sub check_code {
     my ( $f, $n, $k, $a ) = @_;
     invalid('n') if $n < 2 || $n > 64;
     invalid('k') if $k < 1 || $k >= $n;
-    my $p = $f->modulus;
-    my $v = 1;
+    my ( $p, $v ) = ( $f->modulus, 1 );
     for my $i ( 1 .. $n ) {
         $v = product( $p, $v, $a % $p );
         if ( $v == 1 ) { invalid('alpha') if $i != $n; return $p }
     }
     return invalid('alpha');
 }
-
 sub symbols {
     my ( $p, $v, $len, $name ) = @_;
     invalid($name) if @{$v} != $len || grep { $_ < 0 || $_ >= $p } @{$v};
     return;
 }
-
 sub room {
     my ( $v, $n ) = @_;
-    Math::RiceMath::FiniteFieldsCodes::Error::BufferTooSmall->throw( name => 'out', needed => $n )
+    ( $ERROR . 'BufferTooSmall' )->throw( name => 'out', needed => $n )
         if @{$v} < $n;
     return;
 }
-
 sub write_out {
     my ( $v, $out ) = @_;
     @{$out} = ( @{$v}, (0) x ( @{$out} - @{$v} ) );
     return scalar @{$v};
 }
-
 sub multiply {
     my ( $p, $a, $b ) = @_;
     my @c = (0) x ( @{$a} + @{$b} - 1 );
@@ -65,14 +52,12 @@ sub multiply {
     }
     return \@c;
 }
-
 sub evaluate {
     my ( $p, $a, $x ) = @_;
     my $v = 0;
     for ( reverse @{$a} ) { $v = ( product( $p, $v, $x ) + $_ ) % $p }
     return $v;
 }
-
 sub rs_generator {
     my ( $f, $n, $k, $a, $out ) = @_;
     my $p = check_code( $f, $n, $k, $a );
@@ -81,18 +66,14 @@ sub rs_generator {
     for ( 1 .. $n - $k ) { $g = multiply( $p, $g, [ ( $p - power( $p, $a, $_ ) ) % $p, 1 ] ) }
     return write_out( $g, $out );
 }
-
 sub rs_encode {    ## no critic (Subroutines::ProhibitManyArgs) -- preserve the public Rust signature
-
     my ( $f, $n, $k, $a, $message, $out ) = @_;
     my $p = check_code( $f, $n, $k, $a );
     symbols( $p, $message, $k, 'message' );
     room( $out, $n );
     my @g = (0) x ( $n - $k + 1 );
     rs_generator( $f, $n, $k, $a, \@g );
-    my @w = ( (0) x ( $n - $k ), @{$message} );
-    my @r = @w;
-
+    my @r = ( (0) x ( $n - $k ), @{$message} );
     for my $i ( reverse $n - $k .. $n - 1 ) {
         my $t = $r[$i];
         for my $j ( 0 .. $#g ) {
@@ -100,13 +81,10 @@ sub rs_encode {    ## no critic (Subroutines::ProhibitManyArgs) -- preserve the 
             $r[$at] = ( $r[$at] - product( $p, $t, $g[$j] ) + $p ) % $p;
         }
     }
-    $w[$_] = ( $p - $r[$_] ) % $p for 0 .. $n - $k - 1;
-    write_out( \@w, $out );
+    write_out( [ ( map { ( $p - $r[$_] ) % $p } 0 .. $n - $k - 1 ), @{$message} ], $out );
     return;
 }
-
 sub rs_syndromes {    ## no critic (Subroutines::ProhibitManyArgs) -- preserve the public Rust signature
-
     my ( $f, $n, $k, $a, $word, $out ) = @_;
     my $p = check_code( $f, $n, $k, $a );
     symbols( $p, $word, $n, 'word' );
