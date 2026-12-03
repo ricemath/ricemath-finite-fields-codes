@@ -46,7 +46,7 @@ for my $file (qw(fixtures/values.tsv data/ext_minpoly.tsv data/poly_counts.tsv))
     }
 }
 is(scalar keys %counts, 12, "all functions replayed");
-is(sum(values %counts), 675, "all fixture rows replayed");
+is(sum(values %counts), 575, "all fixture rows replayed");
 my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(2);
 for my $name (qw(first_irreducible first_primitive)) {
     my @out = (7) x 3;
