@@ -636,7 +636,7 @@ mod tests {
     /// A proper divisor must split the input even when a rho batch collapses.
     #[test]
     fn mutant_rho_proper_divisors() {
-        for (p, q) in [(67_u64, 71), (101, 103), (257, 257), (65_537, 65_539)] {
+        for (p, q) in [(65_537_u64, 65_537), (65_537, 65_539), (4_294_967_291, 4_294_967_291)] {
             let n = p * q;
             let d = rho_divisor(n);
             assert!(d > 1 && d < n, "{n}: {d}");
