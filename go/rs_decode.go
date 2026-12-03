@@ -81,7 +81,7 @@ func RsDecodeErasures(field Fp, n, k int, alpha uint32, word []uint32, erasures 
 	for i := range derivative {
 		derivative[i] = field.Mul(field.Reduce(uint64(i+1)), lambda[i+1])
 	}
-	corrected, changed, e := rsCorrect(field, n, alpha, word, erasures, lambda[:length+1], omega, derivative)
+	corrected, changed, e := rsCorrect(field, n, n-k, alpha, word, erasures, lambda[:length+1], omega, derivative)
 	if e != nil {
 		return 0, e
 	}
@@ -109,7 +109,7 @@ func rsErasures(n, count int, erasures []int) error {
 	return nil
 }
 
-func rsCorrect(f Fp, n int, alpha uint32, word []uint32, erasures []int, lambda, omega, derivative []uint32) ([]uint32, int, error) {
+func rsCorrect(f Fp, n, count int, alpha uint32, word []uint32, erasures []int, lambda, omega, derivative []uint32) ([]uint32, int, error) {
 	corrected := slices.Clone(word)
 	inverse, e := f.Inv(alpha)
 	if e != nil {
@@ -137,7 +137,7 @@ func rsCorrect(f Fp, n int, alpha uint32, word []uint32, erasures []int, lambda,
 		}
 		root = f.Mul(root, inverse)
 	}
-	if roots != len(lambda)-1 || 2*errors+len(erasures) > len(omega) {
+	if roots != len(lambda)-1 || 2*errors+len(erasures) > count {
 		return nil, 0, &DecodingFailureError{}
 	}
 	return corrected, changed, nil
