@@ -123,7 +123,7 @@ fn put_u128(out: &mut Vec<f64>, v: u128) {
     }
 }
 struct Cur<'a>(&'a [f64]);
-impl<'a> Cur<'a> {
+impl Cur<'_> {
     fn f(&mut self) -> Result<f64, Fault> {
         let (h, t) = self
             .0
@@ -623,7 +623,7 @@ mod tests {
                 matches!(call(function, &args, &mut out), Err(Fault::BadCall(_))),
                 "{function}"
             );
-            assert!(out.is_empty());
+            assert_eq!(out, []);
         }
         assert_eq!(rm_finitefieldscodes_wasm_args(16_777_217), 0);
     }
