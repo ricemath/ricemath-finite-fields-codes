@@ -1,7 +1,7 @@
 //! Stateless C boundary with caller-owned outputs and error details.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_finite_fields_codes::Error;
+use ricemath_finite_fields_codes::{Error, Fp, poly};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -204,14 +204,58 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmFinitefieldscodesErro
     }
     code
 }
-macro_rules! abi { (u32) => { u32 }; (out_u32) => { *mut u32 }; }
+/// C argument rules: `f64` is `double`; integers keep their width (`u64` is `uint64_t`,
+/// `i64` is `int64_t`, `usize` is `size_t`, `u32` is `uint32_t`); `bool` is `int32_t` 0 or 1.
+/// A slice is a pointer and a `size_t` length (an empty slice is a non-null pointer with
+/// length 0). A result struct is a `#[repr(C)]` mirror with a `From` of the core struct.
+/// An `Option` result is the value and an `int32_t` flag. A `Vec` result is a caller
+/// buffer, its capacity and a written count. A callback is a C function pointer with a
+/// `void *ctx`. An enum without data is an `int32_t` code.
+macro_rules! abi {
+    (u32) => { u32 };
+    (u64) => { u64 };
+    (usize) => { usize };
+    (out_u32) => { *mut u32 };
+    (in_u32) => { *const u32 };
+    (buf) => { *mut u32 };
+    (out_usize) => { *mut usize };
+    (out_flag) => { *mut i32 };
+}
 macro_rules! null {
     ($p:ident, u32) => {
         false
     };
-    ($p:ident, out_u32) => {
+    ($p:ident, u64) => {
+        false
+    };
+    ($p:ident, usize) => {
+        false
+    };
+    ($p:ident, $kind:ident) => {
         $p.is_null()
     };
+}
+fn fp(p: u32, params: &[&[&str]]) -> Result<Fp, Fault> {
+    Fp::new(p).map_err(|e| fault_of(&e, params))
+}
+/// Build a slice from a checked non-null pointer and its length.
+unsafe fn ins<'a>(p: *const u32, n: usize) -> &'a [u32] {
+    // SAFETY: the caller checked p and guarantees n readable elements.
+    unsafe { core::slice::from_raw_parts(p, n) }
+}
+/// Build a mutable slice from a checked non-null pointer and its capacity.
+unsafe fn outs<'a>(p: *mut u32, n: usize) -> &'a mut [u32] {
+    // SAFETY: the caller checked p and guarantees n writable elements.
+    unsafe { core::slice::from_raw_parts_mut(p, n) }
+}
+/// Write a written count after a core result.
+unsafe fn count(
+    len: *mut usize,
+    result: Result<usize, Error>,
+    params: &[&[&str]],
+) -> Result<(), Fault> {
+    // SAFETY: run checked len and the caller guarantees writable storage.
+    unsafe { put(len, result.map_err(|e| fault_of(&e, params))) }
 }
 macro_rules! names {
     ($p:ident, $kind:ident) => {
