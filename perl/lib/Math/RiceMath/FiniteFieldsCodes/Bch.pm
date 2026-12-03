@@ -9,34 +9,19 @@ our $VERSION = "0.1.0";
 our @EXPORT_OK
     = qw(bch_generator bch_dimension bch_encode bch_syndromes qr_generators cyclic_encode);
 
-sub _invalid {
-    my ( $n, $why ) = @_;
-    return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => $why );
-}
+sub _invalid { my ( $n, $why ) = @_; return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => $why ); }
 
-sub _degree {
-    my ($v) = @_;
-    my $d = -1;
-    while ($v) { $v >>= 1; $d++ }
-    return $d;
-}
+sub _degree { my ($v) = @_; my $d = -1; while ($v) { $v >>= 1; $d++ } return $d; }
 
 sub _gf_mul {
-    my ( $pa, $pb, $prim, $m ) = @_;
+    my ( $v, $w, $prim, $m ) = @_;
     my $r = 0;
-    while ($pb) {
-        $r ^= $pa if $pb & 1;
-        $pb >>= 1;
-        $pa <<= 1;
-        $pa ^= $prim if $pa & ( 1 << $m );
+    while ($w) {
+        $r ^= $v if $w & 1;
+        $w >>= 1;
+        $v <<= 1;
+        $v ^= $prim if $v & ( 1 << $m );
     }
-    return $r;
-}
-
-sub _carryless {
-    my ( $pa, $pb ) = @_;
-    my $r = 0;
-    while ($pb) { $r ^= $pa if $pb & 1; $pa <<= 1; $pb >>= 1 }
     return $r;
 }
 
@@ -47,24 +32,23 @@ sub _generator {
         next if $used & ( 1 << $e );
         my $beta = 1;
         for ( 1 .. $e ) { $beta = _gf_mul( $beta, 2, $prim, $m ) }
-        my @c = ( 1, (0) x 6 );
-        my ( $degree, $j ) = ( 0, $e );
+        my @c=(1);
+        my $j=$e;
         while (1) {
             $used |= 1 << $j;
             my $previous = 0;
-            for my $i ( 0 .. $degree + 1 ) {
-                my $old = $c[$i];
+            for my $i (0..scalar @c) {
+                my $old=$c[$i]//0;
                 $c[$i] = _gf_mul( $old, $beta, $prim, $m ) ^ $previous;
                 $previous = $old;
             }
-            $degree++;
             $j    = ( 2 * $j ) % $n;
             $beta = _gf_mul( $beta, $beta, $prim, $m );
             last if $j == $e;
         }
         my $minimal = 0;
         for my $i ( 0 .. $#c ) { $minimal |= $c[$i] << $i }
-        $g = _carryless( $g, $minimal );
+        $g = _gf_mul( $g, $minimal, 0, 64 );
     }
     return $g;
 }
@@ -90,10 +74,10 @@ sub bch_generator { my @args = @_; my ( undef, $g ) = _code(@args); return $g }
 sub bch_dimension { my @args = @_; my ( $n,    $g ) = _code(@args); return $n - _degree($g) }
 
 sub _rem {
-    my ( $pa, $pb ) = @_;
-    my $db = _degree($pb);
-    while ( $pa && _degree($pa) >= $db ) { $pa ^= $pb << ( _degree($pa) - $db ) }
-    return $pa;
+    my ( $v, $w ) = @_;
+    my $db = _degree($w);
+    while ( $v && _degree($v) >= $db ) { $v ^= $w << ( _degree($v) - $db ) }
+    return $v;
 }
 
 sub _encode {
@@ -133,15 +117,14 @@ sub qr_generators {
     my ($n) = @_;
     _invalid( "n", "must be prime in 7..=63 and congruent to 1 or 7 modulo 8" )
         if $n < 7 || $n > 63 || ( $n % 8 != 1 && $n % 8 != 7 ) || !is_prime($n);
-    my $modulus = ( 1 << $n ) | 1;
-    my $squares = 0;
+    my ($modulus,$squares)=((1 << $n)|1,0);
     for my $r ( 1 .. $n - 1 ) { $squares |= 1 << ( $r * $r % $n ) }
     my $nonsquares = ( ( 1 << $n ) - 2 ) ^ $squares;
     my @g;
     for my $e ( $squares, $squares ^ 1, $nonsquares, $nonsquares ^ 1 ) {
-        my ( $pa, $pb ) = ( $modulus, $e );
-        while ($pb) { ( $pa, $pb ) = ( $pb, _rem( $pa, $pb ) ) }
-        push @g, $pa if _degree($pa) == ( $n - 1 ) / 2;
+        my ( $v, $w ) = ( $modulus, $e );
+        while ($w) { ( $v, $w ) = ( $w, _rem( $v, $w ) ) }
+        push @g, $v if _degree($v) == ( $n - 1 ) / 2;
     }
     ( $ERROR . 'NoValue' )->throw( reason => "expected two QR generators" )
         if @g != 2;
@@ -169,8 +152,8 @@ C<bch_generator(m,prim,t)> returns generator bits; C<bch_dimension(m,prim,t)>
 returns k. C<bch_encode(m,prim,t,message)> returns a systematic codeword,
 with parity in the low positions. C<bch_syndromes(m,prim,t,word,out)>
 writes 2t syndromes to a caller array and clears its tail, returning undef.
-The primitive polynomial must have degree m and x of order 2^m-1;
-m is 2 through 6 and t is positive with generator degree below n.
+C<prim> has degree m and x of order 2^m-1; m is 2..6, t is positive
+with generator degree below n.
 
 C<qr_generators(n)> returns two generator words in ascending order, as a list,
 for prime n from 7 through 63 congruent to 1 or 7 modulo 8.
