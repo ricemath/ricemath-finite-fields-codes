@@ -19,3 +19,7 @@ t/14-bch_decode.t
 lib/Math/RiceMath/FiniteFieldsCodes/Hamming.pm
 lib/Math/RiceMath/FiniteFieldsCodes/Irreducible.pm
 t/15-hamming.t
+lib/Math/RiceMath/FiniteFieldsCodes/ReedMuller.pm
+lib/Math/RiceMath/FiniteFieldsCodes/ReedSolomon.pm
+lib/Math/RiceMath/FiniteFieldsCodes/RsDecode.pm
+t/16-reed_muller.t
