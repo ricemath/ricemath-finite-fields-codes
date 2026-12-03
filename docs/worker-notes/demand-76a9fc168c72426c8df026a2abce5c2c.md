@@ -8,3 +8,4 @@ Shared Gaussian reduction now serves both norm and minimal polynomial; redundant
 The full gate reached Go staticcheck and failed because its cache is outside writable roots; rerun with tool caches in /tmp. Focused replay still passes after shared reduction.
 All Perl tests pass (3,719 assertions, 19 seconds). Eliminating duplicate helper work and irrelevant fixture-file reads while keeping the asserted 1,079-row total.
 Gate rerun now passes Go staticcheck with /tmp caches; all Perl lint checks and the complete Perl suite have passed.
+- 2026-12-03T12:20:30Z launcher: no commit for 61 s; 644 s elapsed. Files changed so far: docs/worker-notes/demand-76a9fc168c72426c8df026a2abce5c2c.md, perl/MANIFEST, perl/lib/Math/RiceMath/FiniteFieldsCodes.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/BchDecode.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/Bounds.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/Ext.pm, perl/t/14-bch_decode.t.
