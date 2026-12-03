@@ -13,7 +13,8 @@ use Math::RiceMath::FiniteFieldsCodes::Poly
 use Math::RiceMath::FiniteFieldsCodes::Bch
     qw(bch_generator bch_dimension bch_encode bch_syndromes qr_generators cyclic_encode);
 use Math::RiceMath::FiniteFieldsCodes::BchDecode qw(bch_decode);
-use Math::RiceMath::FiniteFieldsCodes::Bounds qw(sphere_volume singleton_bound hamming_bound gilbert_varshamov_bound plotkin_bound griesmer_length);
+use Math::RiceMath::FiniteFieldsCodes::Bounds
+    qw(sphere_volume singleton_bound hamming_bound gilbert_varshamov_bound plotkin_bound griesmer_length);
 use Math::RiceMath::FiniteFieldsCodes::Ext ();
 our @EXPORT_OK = (
     @Math::RiceMath::FiniteFieldsCodes::Field::EXPORT_OK,

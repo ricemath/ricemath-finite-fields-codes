@@ -1,59 +1,70 @@
 package Math::RiceMath::FiniteFieldsCodes::BchDecode;
 use strict;
 use warnings;
-use Exporter qw(import);
+use Exporter                               qw(import);
 use Math::RiceMath::FiniteFieldsCodes::Bch qw(bch_syndromes);
 use Math::RiceMath::FiniteFieldsCodes::Types;
-our $VERSION = '0.1.0';
+our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(bch_decode);
-sub _mul { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Bch::_gf_mul(@v) }
+sub _mul  { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Bch::_gf_mul(@v) }
 sub _fail { return Math::RiceMath::FiniteFieldsCodes::Error::DecodingFailure->throw }
+
 sub _inverse {
-    my ($a,$n,$prim,$m) = @_;
+    my ( $a, $n, $prim, $m ) = @_;
     my $v = 1;
-    for (1..$n-1) { $v = _mul($v,$a,$prim,$m) }
+    for ( 1 .. $n - 1 ) { $v = _mul( $v, $a, $prim, $m ) }
     return $v;
 }
+
 sub _locator {
-    my ($s,$n,$prim,$m) = @_;
-    my (@lambda,@previous);
-    @lambda = @previous = (1,(0)x64);
-    my ($length,$shift,$last) = (0,1,1);
-    for my $i (0..$#{$s}) {
+    my ( $s, $n, $prim, $m ) = @_;
+    my ( @lambda, @previous );
+    @lambda = @previous = ( 1, (0) x 64 );
+    my ( $length, $shift, $last ) = ( 0, 1, 1 );
+    for my $i ( 0 .. $#{$s} ) {
         my $d = $s->[$i];
-        for my $j (1..$length) { $d ^= _mul($lambda[$j],$s->[$i-$j],$prim,$m) }
-        if (!$d) { $shift++; next }
-        my @old = @lambda;
-        my $scale = _mul($d,_inverse($last,$n,$prim,$m),$prim,$m);
-        for my $j ($shift..64) { $lambda[$j] ^= _mul($scale,$previous[$j-$shift],$prim,$m) }
-        if (2*$length <= $i) { ($length,$last,$shift) = ($i+1-$length,$d,1); @previous = @old }
+        for my $j ( 1 .. $length ) { $d ^= _mul( $lambda[$j], $s->[ $i - $j ], $prim, $m ) }
+        if ( !$d ) { $shift++; next }
+        my @old   = @lambda;
+        my $scale = _mul( $d, _inverse( $last, $n, $prim, $m ), $prim, $m );
+        for my $j ( $shift .. 64 ) {
+            $lambda[$j] ^= _mul( $scale, $previous[ $j - $shift ], $prim, $m );
+        }
+        if ( 2 * $length <= $i ) {
+            ( $length, $last, $shift ) = ( $i + 1 - $length, $d, 1 );
+            @previous = @old;
+        }
         else { $shift++ }
     }
-    _fail() if $length > @{$s}/2 || grep {$_} @lambda[$length+1..64];
+    _fail() if $length > @{$s} / 2 || grep {$_} @lambda[ $length + 1 .. 64 ];
     _fail() if !$lambda[$length];
-    return [@lambda[0..$length]];
+    return [ @lambda[ 0 .. $length ] ];
 }
+
 sub bch_decode {
-    my ($m,$prim,$t,$word) = @_;
-    my ($n,$g) = Math::RiceMath::FiniteFieldsCodes::Bch::_code($m,$prim,$t);
-    my @s = (0)x(2*$t);
-    bch_syndromes($m,$prim,$t,$word,\@s);
-    my ($codeword,$errors) = ($word,0);
-    if (grep {$_} @s) {
-        my $lambda = _locator(\@s,$n,$prim,$m);
-        my ($point,$step) = (1,_inverse(2,$n,$prim,$m));
-        for my $i (0..$n-1) {
+    my ( $m, $prim, $t, $word ) = @_;
+    my ( $n, $g ) = Math::RiceMath::FiniteFieldsCodes::Bch::_code( $m, $prim, $t );
+    my @s = (0) x ( 2 * $t );
+    bch_syndromes( $m, $prim, $t, $word, \@s );
+    my ( $codeword, $errors ) = ( $word, 0 );
+    if ( grep {$_} @s ) {
+        my $lambda = _locator( \@s, $n, $prim, $m );
+        my ( $point, $step ) = ( 1, _inverse( 2, $n, $prim, $m ) );
+        for my $i ( 0 .. $n - 1 ) {
             my $v = 0;
-            for my $c (reverse @{$lambda}) { $v = _mul($v,$point,$prim,$m)^$c }
-            if (!$v) { $codeword ^= 1 << $i; $errors++ }
-            $point = _mul($point,$step,$prim,$m);
+            for my $c ( reverse @{$lambda} ) { $v = _mul( $v, $point, $prim, $m ) ^ $c }
+            if ( !$v ) { $codeword ^= 1 << $i; $errors++ }
+            $point = _mul( $point, $step, $prim, $m );
         }
         _fail() if $errors != $#{$lambda};
-        bch_syndromes($m,$prim,$t,$codeword,\@s);
+        bch_syndromes( $m, $prim, $t, $codeword, \@s );
         _fail() if grep {$_} @s;
     }
-    return Math::RiceMath::FiniteFieldsCodes::BinaryDecoded->new(codeword=>$codeword,
-        message=>$codeword >> Math::RiceMath::FiniteFieldsCodes::Bch::_degree($g),errors=>$errors);
+    return Math::RiceMath::FiniteFieldsCodes::BinaryDecoded->new(
+        codeword => $codeword,
+        message  => $codeword >> Math::RiceMath::FiniteFieldsCodes::Bch::_degree($g),
+        errors   => $errors
+    );
 }
 1;
 __END__
