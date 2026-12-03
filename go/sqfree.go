@@ -36,13 +36,28 @@ func writeLabeled(parts, out []Factor) (int, error) {
 	return writeFactorParts(parts, out, func(a, b Factor) bool { return a.Multiplicity < b.Multiplicity })
 }
 
+func factorMonic(field Fp, f []uint32, squarefree bool) ([]uint32, error) {
+	if e := polyCheck(field, "F", f); e != nil {
+		return nil, e
+	}
+	f = trimPoly(f)
+	if squarefree && len(factorCalc(field, "gcd", f, factorCalc(field, "derivative", f, nil))) > 1 {
+		return nil, &InvalidInputError{Name: "f", Reason: "must be square-free"}
+	}
+	return factorCalc(field, "monic", f, nil), nil
+}
+
 // SquarefreeFactorization returns monic parts g_i with f=lead(f)*product(g_i^i), sorted by i.
 // Multiplicity is a unitless exponent. Errors: InvalidInputError for invalid/zero f; BufferTooSmallError for out. Unused entries clear.
 func SquarefreeFactorization(field Fp, f []uint32, out []Factor) (int, error) {
-	if e := polyCheck(field, "F", f); e != nil {
+	f, e := factorMonic(field, f, false)
+	if e != nil {
 		return 0, e
 	}
-	f = factorCalc(field, "monic", trimPoly(f), nil)
+	return writeLabeled(squarefreeParts(field, f), out)
+}
+
+func squarefreeParts(field Fp, f []uint32) []Factor {
 	var parts []Factor
 	k := uint32(1)
 	for len(f) > 1 {
@@ -69,20 +84,20 @@ func SquarefreeFactorization(field Fp, f []uint32, out []Factor) (int, error) {
 		f = trimPoly(root)
 		k *= field.p
 	}
-	return writeLabeled(parts, out)
+	return parts
 }
 
 // DistinctDegreeFactorization groups square-free f as product(h_d) in ascending d.
 // Multiplicity is the unitless degree d. Errors: InvalidInputError for invalid/zero/nonsquare-free f; BufferTooSmallError for out.
 func DistinctDegreeFactorization(field Fp, f []uint32, out []Factor) (int, error) {
-	if e := polyCheck(field, "F", f); e != nil {
+	f, e := factorMonic(field, f, true)
+	if e != nil {
 		return 0, e
 	}
-	f = trimPoly(f)
-	if len(f) > 1 && len(factorCalc(field, "gcd", f, factorCalc(field, "derivative", f, nil))) > 1 {
-		return 0, &InvalidInputError{Name: "f", Reason: "must be square-free"}
-	}
-	f = factorCalc(field, "monic", f, nil)
+	return writeLabeled(distinctParts(field, f), out)
+}
+
+func distinctParts(field Fp, f []uint32) []Factor {
 	var parts []Factor
 	x := []uint32{0, 1}
 	_, h := polyDiv(field, x, f)
@@ -92,13 +107,13 @@ func DistinctDegreeFactorization(field Fp, f []uint32, out []Factor) (int, error
 		h = polyPow(field, h, uint64(field.p), f)
 		g := factorCalc(field, "gcd", factorCalc(field, "sub", h, x), f)
 		if len(g) > 1 {
-			parts = addFactorPart(field, parts, g, uint32(d))
+			parts = append(parts, factorEntry(g, uint32(d)))
 			f = factorQuotient(field, f, g)
 			_, h = polyDiv(field, h, f)
 		}
 	}
 	if degree := len(f) - 1; degree > 0 && degree <= MaxDegree {
-		parts = addFactorPart(field, parts, f, uint32(degree))
+		parts = append(parts, factorEntry(f, uint32(degree)))
 	}
-	return writeLabeled(parts, out)
+	return parts
 }

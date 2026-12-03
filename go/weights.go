@@ -7,7 +7,7 @@ import (
 
 func weightOverflow() error { return &OverflowError{Reason: "weight arithmetic"} }
 func weightFits(v *big.Int) bool {
-	return v.BitLen() < 128 || v.Sign() < 0 && v.Cmp(new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))) == 0
+	return v.BitLen() < 128 || v.Sign() < 0 && v.BitLen() == 128 && v.TrailingZeroBits() == 127
 }
 
 func weightInputs(names string, bad ...bool) error {
@@ -76,11 +76,7 @@ func Krawtchouk(q, n, j, x uint32) (*big.Int, error) {
 		term := new(big.Int).Exp(new(big.Int).SetUint64(uint64(q-1)), big.NewInt(int64(j-s)), nil)
 		term.Mul(term, new(big.Int).Binomial(int64(x), int64(s)))
 		term.Mul(term, new(big.Int).Binomial(int64(n-x), int64(j-s)))
-		if s%2 == 0 {
-			sum.Add(sum, term)
-		} else {
-			sum.Sub(sum, term)
-		}
+		sum.Add(sum, new(big.Int).Mul(term, big.NewInt(1-2*int64(s%2))))
 		if !weightFits(term) || !weightFits(sum) {
 			return nil, weightOverflow()
 		}
@@ -109,9 +105,6 @@ func Macwilliams(q uint32, n int, k uint32, a []uint64, out []uint64) error {
 	if e := checkRoom("out", out, n+1); e != nil {
 		return e
 	}
-	if !weightFits(size) {
-		return weightOverflow()
-	}
 	clear(out)
 	for j := 0; j <= n; j++ {
 		sum := new(big.Int)
@@ -126,15 +119,15 @@ func Macwilliams(q uint32, n int, k uint32, a []uint64, out []uint64) error {
 				return weightOverflow()
 			}
 		}
-		quotient, remainder := new(big.Int), new(big.Int)
-		quotient.QuoRem(sum, size, remainder)
+		remainder := new(big.Int)
+		sum.QuoRem(sum, size, remainder)
 		if sum.Sign() < 0 || remainder.Sign() != 0 {
 			return bad()
 		}
-		if !quotient.IsUint64() {
+		if !sum.IsUint64() {
 			return weightOverflow()
 		}
-		out[j] = quotient.Uint64()
+		out[j] = sum.Uint64()
 	}
 	return nil
 }
