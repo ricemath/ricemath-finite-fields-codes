@@ -20,3 +20,4 @@ Go race tests and benchmarks passed. Cross-build checks are in progress; impleme
 The second gate stopped during Go cross-build compilation with no space left on device. Earlier Rust, Go analysis/race tests and focused Perl tests passed. Inspecting disk usage to determine whether task-created temporary caches can be safely reclaimed.
 The /tmp filesystem is full while the checkout filesystem has ample capacity. Rerunning the unchanged gate with TMPDIR, GOTMPDIR, GOCACHE and XDG_CACHE_HOME under ignored target/ build directories, avoiding cleanup of any other task's files.
 Reused only this task's existing Go build-cache entries in the new writable target/ cache to avoid redundant compilation. The final gate retry is running without project-source or gate changes.
+The final retry has passed the fixture/spec/lint checks and is rerunning the existing Rust tests. Build-cache relocation is working on the checkout filesystem; all task implementation files remain stable.
