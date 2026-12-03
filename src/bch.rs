@@ -238,11 +238,7 @@ pub fn bch_encode(m: u32, prim: u32, t: u32, message: u64) -> Result<u64, Error>
         return Err(invalid("message", "must be below 2^k"));
     }
     let shifted = message << degree;
-    let mut rem = shifted;
-    while rem != 0 && rem.leading_zeros() <= g.leading_zeros() {
-        rem ^= g << (g.leading_zeros() - rem.leading_zeros());
-    }
-    Ok(shifted ^ rem)
+    Ok(shifted ^ binary_rem(shifted, g))
 }
 
 /// Writes word(alpha^j) for j = 1..=2t and zeros the rest of out.

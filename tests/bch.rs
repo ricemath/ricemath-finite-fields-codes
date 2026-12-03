@@ -62,6 +62,23 @@ fn replay_encode() {
 }
 
 #[test]
+fn bch_encoding_matches_cyclic_encoding() {
+    // Given each valid fixture message, both systematic encoders return identical bits.
+    for row in common::rows("bch::bch_encode")
+        .iter()
+        .filter(|row| row.error == "-")
+    {
+        let (m, prim, t) = (row.u32("m"), row.u32("prim"), row.u32("t"));
+        let message = row.u64("message");
+        let generator = bch_generator(m, prim, t).unwrap();
+        assert_eq!(
+            bch_encode(m, prim, t, message),
+            ricemath_finite_fields_codes::bch::cyclic_encode((1 << m) - 1, generator, message)
+        );
+    }
+}
+
+#[test]
 fn replay_syndromes() {
     let c = common::replay("bch::bch_syndromes", |r| {
         let mut out = [u32::MAX; 20];
