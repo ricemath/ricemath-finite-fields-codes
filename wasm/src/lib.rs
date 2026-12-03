@@ -38,7 +38,7 @@ pub enum Fault {
 const BAD: Fault = Fault::BadCall("argument is not a u32");
 static FIELD: [&str; 2] = ["field", "p"];
 
-fn core<T>(r: Result<T, Error>, names: &[&'static str]) -> Result<T, Fault> {
+fn lift<T>(r: Result<T, Error>, names: &[&'static str]) -> Result<T, Fault> {
     r.map_err(|e| {
         let ps: Vec<&[&str]> = names
             .iter()
@@ -108,18 +108,18 @@ fn poly2(f: P2, c: &mut Cur<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let fld = c.u32()?;
     let n = c.len()?;
     let (a, b) = (c.poly(Some(n))?, c.poly(None)?);
-    let fp = core(Fp::new(fld), &N2)?;
+    let fp = lift(Fp::new(fld), &N2)?;
     let mut o = vec![0; a.len() + b.len() + 1];
-    let k = core(f(fp, &a, &b, &mut o), &N2)?;
+    let k = lift(f(fp, &a, &b, &mut o), &N2)?;
     put(out, o.get(..k).unwrap_or_default());
     Ok(())
 }
 fn poly1(f: P1, c: &mut Cur<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let fld = c.u32()?;
     let a = c.poly(None)?;
-    let fp = core(Fp::new(fld), &N1)?;
+    let fp = lift(Fp::new(fld), &N1)?;
     let mut o = vec![0; a.len() + 1];
-    let k = core(f(fp, &a, &mut o), &N1)?;
+    let k = lift(f(fp, &a, &mut o), &N1)?;
     put(out, o.get(..k).unwrap_or_default());
     Ok(())
 }
@@ -134,9 +134,9 @@ fn poly_other(function: u32, c: &mut Cur<'_>, out: &mut Vec<f64>) -> Result<(), 
             let (fld, k) = (c.u32()?, c.u32()?);
             let a = c.poly(None)?;
             let names = ["field", "a", "a_len", "c", "out", "out_cap", "out_len"];
-            let fp = core(Fp::new(fld), &names)?;
+            let fp = lift(Fp::new(fld), &names)?;
             let mut o = vec![0; a.len() + 1];
-            let n = core(poly::scale(fp, &a, k, &mut o), &names)?;
+            let n = lift(poly::scale(fp, &a, k, &mut o), &names)?;
             put(out, o.get(..n).unwrap_or_default());
         }
         22 => {
@@ -144,9 +144,9 @@ fn poly_other(function: u32, c: &mut Cur<'_>, out: &mut Vec<f64>) -> Result<(), 
             let n = c.len()?;
             let (a, b) = (c.poly(Some(n))?, c.poly(None)?);
             let names = ["field", "a", "a_len", "b", "b_len", "q", "q_cap", "q_len", "r", "r_cap", "r_len"];
-            let fp = core(Fp::new(fld), &names)?;
+            let fp = lift(Fp::new(fld), &names)?;
             let (mut q, mut r) = (vec![0; a.len() + b.len() + 1], vec![0; a.len() + b.len() + 1]);
-            let (qn, rn) = core(poly::div_rem(fp, &a, &b, &mut q, &mut r), &names)?;
+            let (qn, rn) = lift(poly::div_rem(fp, &a, &b, &mut q, &mut r), &names)?;
             out.push(f64::from(u32::try_from(qn).unwrap_or(u32::MAX)));
             put(out, q.get(..qn).unwrap_or_default());
             put(out, r.get(..rn).unwrap_or_default());
@@ -155,17 +155,17 @@ fn poly_other(function: u32, c: &mut Cur<'_>, out: &mut Vec<f64>) -> Result<(), 
             let (fld, x) = (c.u32()?, c.u32()?);
             let a = c.poly(None)?;
             let names = ["field", "a", "a_len", "x", "out"];
-            let fp = core(Fp::new(fld), &names)?;
-            put(out, &[core(poly::eval(fp, &a, x), &names)?]);
+            let fp = lift(Fp::new(fld), &names)?;
+            put(out, &[lift(poly::eval(fp, &a, x), &names)?]);
         }
         24 => {
             let fld = c.u32()?;
             let (na, nb) = (c.len()?, c.len()?);
             let (a, b, m) = (c.poly(Some(na))?, c.poly(Some(nb))?, c.poly(None)?);
             let names = ["field", "a", "a_len", "b", "b_len", "m", "m_len", "out", "out_cap", "out_len"];
-            let fp = core(Fp::new(fld), &names)?;
+            let fp = lift(Fp::new(fld), &names)?;
             let mut o = vec![0; a.len() + b.len() + m.len() + 1];
-            let n = core(poly::mul_mod(fp, &a, &b, &m, &mut o), &names)?;
+            let n = lift(poly::mul_mod(fp, &a, &b, &m, &mut o), &names)?;
             put(out, o.get(..n).unwrap_or_default());
         }
         _ => {
@@ -174,47 +174,47 @@ fn poly_other(function: u32, c: &mut Cur<'_>, out: &mut Vec<f64>) -> Result<(), 
             let e = c.u64()?;
             let (a, m) = (c.poly(Some(na))?, c.poly(None)?);
             let names = ["field", "a", "a_len", "e", "m", "m_len", "out", "out_cap", "out_len"];
-            let fp = core(Fp::new(fld), &names)?;
+            let fp = lift(Fp::new(fld), &names)?;
             let mut o = vec![0; a.len() + m.len() + 1];
-            let n = core(poly::pow_mod(fp, &a, e, &m, &mut o), &names)?;
+            let n = lift(poly::pow_mod(fp, &a, e, &m, &mut o), &names)?;
             put(out, o.get(..n).unwrap_or_default());
         }
     }
     c.end()
 }
 fn bch_call(function: u32, c: &mut Cur<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
-    let names = ["m", "prim", "t", "word", "out", "out_cap"];
+    let names = ["m", "prim", "t", "word", "out"];
     if function == 30 {
         let n = c.u32()?;
         c.end()?;
-        let (g1, g2) = core(bch::qr_generators(n), &["n", "out"])?;
+        let (g1, g2) = lift(bch::qr_generators(n), &["n", "out"])?;
         out.extend([f64::from_bits(g1), f64::from_bits(g2)]);
         return Ok(());
     }
     if function == 31 {
         let (n, g, msg) = (c.u32()?, c.u64()?, c.u64()?);
         c.end()?;
-        let w = core(bch::cyclic_encode(n, g, msg), &["n", "g", "message", "out"])?;
+        let w = lift(bch::cyclic_encode(n, g, msg), &["n", "g", "message", "out"])?;
         out.push(f64::from_bits(w));
         return Ok(());
     }
     let (m, prim, t) = (c.u32()?, c.u32()?, c.u32()?);
-    let names = &names[..4.min(names.len())];
+    let names = &names;
     match function {
-        26 => out.push(f64::from_bits(core(bch::bch_generator(m, prim, t), names)?)),
-        27 => out.push(f64::from(core(bch::bch_dimension(m, prim, t), names)?)),
+        26 => out.push(f64::from_bits(lift(bch::bch_generator(m, prim, t), names)?)),
+        27 => out.push(f64::from(lift(bch::bch_dimension(m, prim, t), names)?)),
         28 => {
             let msg = c.u64()?;
-            out.push(f64::from_bits(core(bch::bch_encode(m, prim, t, msg), names)?));
+            out.push(f64::from_bits(lift(bch::bch_encode(m, prim, t, msg), names)?));
         }
         29 => {
             let word = c.u64()?;
             let mut o = vec![0; usize::try_from(t).unwrap_or(0).saturating_mul(2).min(256)];
-            core(bch::bch_syndromes(m, prim, t, word, &mut o), names)?;
+            lift(bch::bch_syndromes(m, prim, t, word, &mut o), names)?;
             put(out, &o);
         }
         _ => {
-            let d = core(bch_decode(m, prim, t, c.u64()?), names)?;
+            let d = lift(bch_decode(m, prim, t, c.u64()?), names)?;
             out.extend([f64::from_bits(d.codeword), f64::from_bits(d.message), f64::from(d.errors)]);
         }
     }
@@ -225,12 +225,12 @@ fn bounds_call(function: u32, c: &mut Cur<'_>, out: &mut Vec<f64>) -> Result<(),
     let v = match function {
         37 => {
             let d = c.u32()?;
-            core(bounds::plotkin_bound(q, d), &["n", "d", "out"])?
+            lift(bounds::plotkin_bound(q, d), &["n", "d", "out"])?
         }
         38 => {
             let (k, d) = (c.u32()?, c.u64()?);
             c.end()?;
-            let v = core(bounds::griesmer_length(q, k, d), &["q", "k", "d", "out"])?;
+            let v = lift(bounds::griesmer_length(q, k, d), &["q", "k", "d", "out"])?;
             out.push(f64::from_bits(v));
             return Ok(());
         }
@@ -243,7 +243,7 @@ fn bounds_call(function: u32, c: &mut Cur<'_>, out: &mut Vec<f64>) -> Result<(),
                 35 => bounds::hamming_bound,
                 _ => bounds::gilbert_varshamov_bound,
             };
-            core(f(q, n, d), &names)?
+            lift(f(q, n, d), &names)?
         }
     };
     c.end()?;
@@ -507,7 +507,7 @@ mod tests {
             assert!(at.is_some_and(|i| i >= last), "{key}");
             last = at.unwrap_or(0);
         }
-        let exports = src.matches("export!(").count() + src.matches("poly1!(\n").count() + src.matches("poly2!(\n").count() + src.matches("bound3!(\n").count();
+        let exports = src.matches("export!(\"").count() + src.matches("poly1!(\n").count() + src.matches("poly2!(\n").count() + src.matches("bound3!(\n").count();
         assert_eq!(exports, FUNCTION_NAMES.len());
     }
 }
