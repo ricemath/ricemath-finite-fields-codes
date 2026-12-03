@@ -56,10 +56,10 @@ sub _decoded {
 sub _vote {
     my ( $mask, $m, $w ) = @_;
     my @subsets = grep { ( $_ & $mask ) == $_ } 0 .. ( 1 << $m ) - 1;
-    my $ones    = sum map {
-        my $base = $_;
-        ( sum map { ( $w >> ( $base | $_ ) ) & 1 } @subsets ) % 2;
-    } grep { !( $_ & $mask ) } 0 .. ( 1 << $m ) - 1;
+    my $ones    = 0;
+    for my $base ( grep { !( $_ & $mask ) } 0 .. ( 1 << $m ) - 1 ) {
+        $ones += ( sum map { ( $w >> ( $base | $_ ) ) & 1 } @subsets ) % 2;
+    }
     my $total = 1 << ( $m - _weight($mask) );
     _fail() if $ones * 2 == $total;
     return $ones * 2 > $total;
@@ -90,15 +90,11 @@ sub _transform {
             @{$s}[ $i, $i + $h ] = ( $x + $y, $x - $y );
         }
     }
-    my ( $best, $message, $score ) = ( 0, 0, -( 1 << 30 ) );
-    for my $msg ( 0 .. ( 2 << $m ) - 1 ) {
-        my $c = rm_encode( 1, $m, $msg );
-        my $v = $msg & 1 ? -$s->[ $msg >> 1 ] : $s->[ $msg >> 1 ];
-        if ( $v > $score || ( $v == $score && $c < $best ) ) {
-            ( $best, $message, $score ) = ( $c, $msg, $v );
-        }
-    }
-    return _decoded( $best, $message, $word );
+    my @ranked
+        = map { [ rm_encode( 1, $m, $_ ), $_, ( $_ & 1 ? -$s->[ $_ >> 1 ] : $s->[ $_ >> 1 ] ) ] }
+        0 .. ( 2 << $m ) - 1;
+    my ($best) = sort { $b->[2] <=> $a->[2] || $a->[0] <=> $b->[0] } @ranked;
+    return _decoded( $best->[0], $best->[1], $word );
 }
 
 sub rm1_decode_ml {
@@ -119,7 +115,6 @@ sub rm1_decode_soft {
     return _transform( $m, $w, [ @{$soft} ] );
 }
 1;
-__END__
 
 =head1 NAME
 
