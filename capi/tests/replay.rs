@@ -6,36 +6,84 @@ use ricemath_finite_fields_codes_capi::*;
 
 type Detail = RmFinitefieldscodesErrorDetail;
 #[derive(Debug)]
-struct Row<'a> { function: &'a str, case: &'a str, args: &'a str }
+struct Row<'a> {
+    function: &'a str,
+    case: &'a str,
+    args: &'a str,
+}
 impl Row<'_> {
     fn arg(&self, key: &str) -> Option<&str> {
-        self.args.split(';').find_map(|s| { let (k,v) = s.split_once('=')?; (k == key).then_some(v) })
+        self.args.split(';').find_map(|s| {
+            let (k, v) = s.split_once('=')?;
+            (k == key).then_some(v)
+        })
     }
-    fn num<T: FromStr>(&self, key: &str) -> T where T::Err: Debug {
+    fn num<T: FromStr>(&self, key: &str) -> T
+    where
+        T::Err: Debug,
+    {
         self.arg(key).unwrap().parse().unwrap()
     }
-    fn list<T: FromStr>(&self, key: &str) -> Vec<T> where T::Err: Debug {
-        self.arg(key).unwrap().strip_prefix('[').unwrap().strip_suffix(']').unwrap()
-            .split(',').filter(|s| !s.is_empty()).map(|s| s.parse().unwrap()).collect()
+    fn list<T: FromStr>(&self, key: &str) -> Vec<T>
+    where
+        T::Err: Debug,
+    {
+        self.arg(key)
+            .unwrap()
+            .strip_prefix('[')
+            .unwrap()
+            .strip_suffix(']')
+            .unwrap()
+            .split(',')
+            .filter(|s| !s.is_empty())
+            .map(|s| s.parse().unwrap())
+            .collect()
     }
-    fn room(&self) -> usize { self.arg("room").map_or(135, |s| s.parse().unwrap()) }
+    fn room(&self) -> usize {
+        self.arg("room").map_or(135, |s| s.parse().unwrap())
+    }
 }
 fn fixtures() -> Vec<(&'static str, Vec<Row<'static>>)> {
     [
         ("values", include_str!("../../tests/fixtures/values.tsv")),
-        ("ext_minpoly", include_str!("../../tests/data/ext_minpoly.tsv")),
-        ("poly_counts", include_str!("../../tests/data/poly_counts.tsv")),
+        (
+            "ext_minpoly",
+            include_str!("../../tests/data/ext_minpoly.tsv"),
+        ),
+        (
+            "poly_counts",
+            include_str!("../../tests/data/poly_counts.tsv"),
+        ),
         ("qr_codes", include_str!("../../tests/data/qr_codes.tsv")),
         ("rm1_ml", include_str!("../../tests/data/rm1_ml.tsv")),
-        ("rs_erasures", include_str!("../../tests/data/rs_erasures.tsv")),
-    ].into_iter().map(|(name,text)| {
+        (
+            "rs_erasures",
+            include_str!("../../tests/data/rs_erasures.tsv"),
+        ),
+    ]
+    .into_iter()
+    .map(|(name, text)| {
         let mut lines = text.lines().filter(|s| !s.starts_with('#'));
-        assert_eq!(lines.next(), Some("function\tcase\targs\terror\tout\troutes"));
-        (name, lines.map(|line| {
-            let c: Vec<_> = line.split('\t').collect(); assert_eq!(c.len(), 6);
-            Row { function: c[0], case: c[1], args: c[2] }
-        }).collect())
-    }).collect()
+        assert_eq!(
+            lines.next(),
+            Some("function\tcase\targs\terror\tout\troutes")
+        );
+        (
+            name,
+            lines
+                .map(|line| {
+                    let c: Vec<_> = line.split('\t').collect();
+                    assert_eq!(c.len(), 6);
+                    Row {
+                        function: c[0],
+                        case: c[1],
+                        args: c[2],
+                    }
+                })
+                .collect(),
+        )
+    })
+    .collect()
 }
 // Positions are one-based C argument positions, including slice lengths.
 // Unknown names fail rather than silently dropping the position from the code.
@@ -43,29 +91,60 @@ fn expected(error: &Error, positions: &[(&str, i32)]) -> (i32, &'static str) {
     let (kind, name) = match *error {
         Error::InvalidInput { name, .. } => (1, name),
         Error::BufferTooSmall { name, .. } => (2, name),
-        Error::NoInverse => (3, ""), Error::NoValue { .. } => (4, ""),
-        Error::Overflow { .. } => (5, ""), Error::DecodingFailure => (6, ""),
+        Error::NoInverse => (3, ""),
+        Error::NoValue { .. } => (4, ""),
+        Error::Overflow { .. } => (5, ""),
+        Error::DecodingFailure => (6, ""),
         _ => panic!("unmapped core error: {error:?}"),
     };
-    let position = if name.is_empty() { 0 } else {
-        positions.iter().find(|(n,_)| *n == name).unwrap_or_else(|| panic!("unmapped core field: {name}")).1
+    let position = if name.is_empty() {
+        0
+    } else {
+        positions
+            .iter()
+            .find(|(n, _)| *n == name)
+            .unwrap_or_else(|| panic!("unmapped core field: {name}"))
+            .1
     };
     (kind + 256 * position, name)
 }
 #[derive(Debug, PartialEq, Eq)]
-struct Outcome { code: i32, bits: String, difference: Option<String> }
-fn compare<T: Debug + PartialEq>(result: Result<T, Error>, code: i32, actual: &T,
-    untouched: &T, detail: &Detail, positions: &[(&str,i32)]) -> Outcome {
-    let field: Vec<u8> = detail.field.iter().take_while(|&&c| c != 0).map(|c| c.to_ne_bytes()[0]).collect();
+struct Outcome {
+    code: i32,
+    bits: String,
+    difference: Option<String>,
+}
+fn compare<T: Debug + PartialEq>(
+    result: Result<T, Error>,
+    code: i32,
+    actual: &T,
+    untouched: &T,
+    detail: &Detail,
+    positions: &[(&str, i32)],
+) -> Outcome {
+    let field: Vec<u8> = detail
+        .field
+        .iter()
+        .take_while(|&&c| c != 0)
+        .map(|c| c.to_ne_bytes()[0])
+        .collect();
     let good = match &result {
         Ok(want) => code == 0 && actual == want && *detail == Detail::default(),
-        Err(e) => { let (want, name) = expected(e, positions);
-            code == want && detail.code == want && actual == untouched && field == name.as_bytes() }
+        Err(e) => {
+            let (want, name) = expected(e, positions);
+            code == want && detail.code == want && actual == untouched && field == name.as_bytes()
+        }
     };
-    Outcome { code, bits: format!("{actual:?}"), difference: (!good).then(||
-        format!("core={result:?}; C code={code}, out={actual:?}, detail={detail:?}")) }
+    Outcome {
+        code,
+        bits: format!("{actual:?}"),
+        difference: (!good)
+            .then(|| format!("core={result:?}; C code={code}, out={actual:?}, detail={detail:?}")),
+    }
 }
-trait Marker { fn marker() -> Self; }
+trait Marker {
+    fn marker() -> Self;
+}
 macro_rules! markers {
     ($($t:ty),*) => { $(impl Marker for $t { fn marker() -> Self { Self::from(99_u8) } })* };
 }
@@ -167,20 +246,33 @@ macro_rules! invoke {
 
 #[test]
 fn replay_exported_fixtures() {
-    let mut failures = Vec::new(); let mut total = 0;
-    for (file,rows) in fixtures() {
-        let (mut used,mut skipped) = (0,0);
+    let mut failures = Vec::new();
+    let mut total = 0;
+    for (file, rows) in fixtures() {
+        let (mut used, mut skipped) = (0, 0);
         for row in rows {
             if let Some(outcome) = replay_row(&row) {
                 used += 1;
-                if let Some(difference) = outcome.difference { failures.push(format!("{} [{}]: {difference}",row.function,row.case)); }
-            } else { skipped += 1; }
+                if let Some(difference) = outcome.difference {
+                    failures.push(format!("{} [{}]: {difference}", row.function, row.case));
+                }
+            } else {
+                skipped += 1;
+            }
         }
-        println!("{file}: replayed={used}, skipped={skipped}, total={}",used+skipped);
+        println!(
+            "{file}: replayed={used}, skipped={skipped}, total={}",
+            used + skipped
+        );
         total += used;
     }
     assert!(total > 0, "no exported fixture rows replayed");
-    assert!(failures.is_empty(), "{} differences:\n{}",failures.len(),failures.into_iter().take(20).collect::<Vec<_>>().join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{} differences:\n{}",
+        failures.len(),
+        failures.into_iter().take(20).collect::<Vec<_>>().join("\n")
+    );
 }
 // The sole binding table: fixture name, core path, C symbol, output shape, inputs and error positions.
 macro_rules! functions {
@@ -255,20 +347,36 @@ functions! {
 
 #[test]
 fn threads_match_serial() {
-    let functions = ["poly::add","hamming::extended_hamming_decode","weights::krawtchouk","rs_decode::rs_decode_erasures"];
-    let rows: Vec<_> = fixtures().into_iter().flat_map(|(_,r)| r)
-        .filter(|r| functions.contains(&r.function)).collect();
-    for function in functions { assert!(rows.iter().any(|r| r.function == function)); }
+    let functions = [
+        "poly::add",
+        "hamming::extended_hamming_decode",
+        "weights::krawtchouk",
+        "rs_decode::rs_decode_erasures",
+    ];
+    let rows: Vec<_> = fixtures()
+        .into_iter()
+        .flat_map(|(_, r)| r)
+        .filter(|r| functions.contains(&r.function))
+        .collect();
+    for function in functions {
+        assert!(rows.iter().any(|r| r.function == function));
+    }
     let serial: Vec<_> = rows.iter().map(|r| replay_row(r).unwrap()).collect();
     assert!(serial.iter().all(|o| o.difference.is_none()));
     std::thread::scope(|scope| {
         for start in 0..4 {
-            let (rows,serial) = (&rows,&serial);
+            let (rows, serial) = (&rows, &serial);
             scope.spawn(move || {
                 for repeat in 0..3 {
                     for offset in 0..rows.len() {
                         let i = (start + repeat + offset) % rows.len();
-                        assert_eq!(replay_row(&rows[i]).as_ref(),Some(&serial[i]),"{} [{}]",rows[i].function,rows[i].case);
+                        assert_eq!(
+                            replay_row(&rows[i]).as_ref(),
+                            Some(&serial[i]),
+                            "{} [{}]",
+                            rows[i].function,
+                            rows[i].case
+                        );
                     }
                 }
             });
