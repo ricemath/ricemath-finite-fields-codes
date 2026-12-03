@@ -191,4 +191,9 @@ if have cc && have c++; then
   c++ -std=c++11 -Wall -Wextra -Werror -pedantic -Icapi/include -fsyntax-only target/capi/check.cpp
 fi
 
+step "C library: C99 smoke test"
+if have cc; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
+fi
+
 printf '\nGATE GREEN\n'

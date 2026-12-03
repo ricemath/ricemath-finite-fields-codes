@@ -57,8 +57,7 @@ static void layouts(void)
 
 static void values_field_0(void)
 {
-    /* tests/fixtures/values.tsv: field::is_prime, prime check. */
-    { RmFinitefieldscodesErrorDetail detail; uint32_t out;
+    /* tests/fixtures/values.tsv: field::is_prime, prime check. */ { RmFinitefieldscodesErrorDetail detail; uint32_t out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_is_prime(2, &out, &detail), &detail);
         CHECK(out == 1);
     }
@@ -66,18 +65,15 @@ static void values_field_0(void)
 
 static void values_reed_solomon_0(void)
 {
-    /* tests/fixtures/values.tsv: reed_solomon::rs_generator, generator. */
-    { RmFinitefieldscodesErrorDetail detail; uint32_t out[65]; const uint32_t expected_out[65] = {4, 2, 3, 6, 1}; size_t out_len;
+    /* tests/fixtures/values.tsv: reed_solomon::rs_generator, generator. */ { RmFinitefieldscodesErrorDetail detail; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {4, 2, 3, 6, 1}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_rs_generator(7, 6, 2, 3, out, 65, &out_len, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0); CHECK(out_len == 5);
     }
-    /* tests/fixtures/values.tsv: reed_solomon::rs_encode, systematic encode. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t message[2] = {0, 0}; uint32_t out[65]; const uint32_t expected_out[65] = {0, 0, 0, 0, 0, 0};
+    /* tests/fixtures/values.tsv: reed_solomon::rs_encode, systematic encode. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t message[2] = {0, 0}; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {0, 0, 0, 0, 0, 0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_rs_encode(7, 6, 2, 3, message, 2, out, 65, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0);
     }
-    /* tests/fixtures/values.tsv: reed_solomon::rs_syndromes, 0 errors. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t word[6] = {0, 0, 0, 0, 0, 0}; uint32_t out[65]; const uint32_t expected_out[65] = {0, 0, 0, 0};
+    /* tests/fixtures/values.tsv: reed_solomon::rs_syndromes, 0 errors. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t word[6] = {0, 0, 0, 0, 0, 0}; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {0, 0, 0, 0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_rs_syndromes(7, 6, 2, 3, word, 6, out, 65, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0);
     }
@@ -85,13 +81,11 @@ static void values_reed_solomon_0(void)
 
 static void values_rs_decode_0(void)
 {
-    /* tests/fixtures/values.tsv: rs_decode::rs_decode, 0 errors. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t word[6] = {0, 0, 0, 0, 0, 0}; uint32_t out[65]; const uint32_t expected_out[65] = {0, 0, 0, 0, 0, 0}; size_t out_errors;
+    /* tests/fixtures/values.tsv: rs_decode::rs_decode, 0 errors. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t word[6] = {0, 0, 0, 0, 0, 0}; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {0, 0, 0, 0, 0, 0}; size_t out_errors = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_rs_decode(7, 6, 2, 3, word, 6, out, 65, &out_errors, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0); CHECK(out_errors == 0);
     }
-    /* tests/data/rs_erasures.tsv: rs_decode::rs_decode_erasures, p7-f1-False. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t word[6] = {5, 0, 6, 3, 6, 1}; const size_t erasures[1] = {5}; uint32_t out[65]; const uint32_t expected_out[65] = {5, 0, 6, 3, 1, 2}; size_t out_errors;
+    /* tests/data/rs_erasures.tsv: rs_decode::rs_decode_erasures, p7-f1-False. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t word[6] = {5, 0, 6, 3, 6, 1}; const size_t erasures[1] = {5}; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {5, 0, 6, 3, 1, 2}; size_t out_errors = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_rs_decode_erasures(7, 6, 2, 3, word, 6, erasures, 1, out, 65, &out_errors, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0); CHECK(out_errors == 2);
     }
@@ -99,13 +93,11 @@ static void values_rs_decode_0(void)
 
 static void values_sqfree_0(void)
 {
-    /* tests/fixtures/values.tsv: sqfree::squarefree_factorization, square-free parts. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t f[4] = {1, 1, 1, 1}; RmFinitefieldscodesFactor out[65]; size_t out_len;
+    /* tests/fixtures/values.tsv: sqfree::squarefree_factorization, square-free parts. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t f[4] = {1, 1, 1, 1}; RmFinitefieldscodesFactor out[65] = {0}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_squarefree_factorization(2, f, 4, out, 65, &out_len, &detail), &detail);
         CHECK(out_len == 1); CHECK(out[0].multiplicity == 3 && out[0].len == 2); CHECK(out[0].coeffs[0] == 1); CHECK(out[0].coeffs[1] == 1); CHECK(out[0].coeffs[64] == 0);
     }
-    /* tests/fixtures/values.tsv: sqfree::distinct_degree_factorization, distinct-degree parts. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t f[2] = {1, 1}; RmFinitefieldscodesFactor out[65]; size_t out_len;
+    /* tests/fixtures/values.tsv: sqfree::distinct_degree_factorization, distinct-degree parts. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t f[2] = {1, 1}; RmFinitefieldscodesFactor out[65] = {0}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_distinct_degree_factorization(2, f, 2, out, 65, &out_len, &detail), &detail);
         CHECK(out_len == 1); CHECK(out[0].multiplicity == 1 && out[0].len == 2); CHECK(out[0].coeffs[0] == 1); CHECK(out[0].coeffs[1] == 1); CHECK(out[0].coeffs[64] == 0);
     }
@@ -113,13 +105,11 @@ static void values_sqfree_0(void)
 
 static void values_factor_0(void)
 {
-    /* tests/fixtures/values.tsv: factor::equal_degree_factorization, equal-degree split. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t f[7] = {1, 1, 1, 1, 1, 1, 1}; RmFinitefieldscodesFactor out[65]; size_t out_len;
+    /* tests/fixtures/values.tsv: factor::equal_degree_factorization, equal-degree split. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t f[7] = {1, 1, 1, 1, 1, 1, 1}; RmFinitefieldscodesFactor out[65] = {0}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_equal_degree_factorization(2, f, 7, 3, out, 65, &out_len, &detail), &detail);
         CHECK(out_len == 2); CHECK(out[0].multiplicity == 1 && out[0].len == 4); CHECK(out[0].coeffs[0] == 1); CHECK(out[0].coeffs[1] == 1); CHECK(out[0].coeffs[2] == 0); CHECK(out[0].coeffs[3] == 1); CHECK(out[1].multiplicity == 1 && out[1].len == 4); CHECK(out[1].coeffs[0] == 1); CHECK(out[1].coeffs[1] == 0); CHECK(out[1].coeffs[2] == 1); CHECK(out[1].coeffs[3] == 1); CHECK(out[0].coeffs[64] == 0);
     }
-    /* tests/fixtures/values.tsv: factor::factor, full factorization. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t f[4] = {1, 1, 1, 1}; RmFinitefieldscodesFactor out[65]; size_t out_len;
+    /* tests/fixtures/values.tsv: factor::factor, full factorization. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t f[4] = {1, 1, 1, 1}; RmFinitefieldscodesFactor out[65] = {0}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_factor(2, f, 4, out, 65, &out_len, &detail), &detail);
         CHECK(out_len == 1); CHECK(out[0].multiplicity == 3 && out[0].len == 2); CHECK(out[0].coeffs[0] == 1); CHECK(out[0].coeffs[1] == 1); CHECK(out[0].coeffs[64] == 0);
     }
@@ -127,18 +117,15 @@ static void values_factor_0(void)
 
 static void values_weights_0(void)
 {
-    /* tests/fixtures/values.tsv: weights::weight_distribution, [7,4] over GF(2). */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t generator[28] = {1, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1}; uint64_t out[65]; const uint64_t expected_out[65] = {1, 0, 1, 6, 5, 2, 1, 0};
+    /* tests/fixtures/values.tsv: weights::weight_distribution, [7,4] over GF(2). */ { RmFinitefieldscodesErrorDetail detail; const uint32_t generator[28] = {1, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1}; uint64_t out[65] = {0}; const uint64_t expected_out[65] = {1, 0, 1, 6, 5, 2, 1, 0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_weight_distribution(2, 7, 4, generator, 28, out, 65, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0);
     }
-    /* tests/fixtures/values.tsv: weights::krawtchouk, Krawtchouk value. */
-    { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesI128 out;
+    /* tests/fixtures/values.tsv: weights::krawtchouk, Krawtchouk value. */ { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesI128 out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_krawtchouk(2, 7, 3, 3, &out, &detail), &detail);
         CHECK(out.lo == UINT64_C(18446744073709551613) && out.hi == -1);
     }
-    /* tests/fixtures/values.tsv: weights::macwilliams, dual of [7,4] over GF(2). */
-    { RmFinitefieldscodesErrorDetail detail; const uint64_t a[8] = {1, 0, 1, 6, 5, 2, 1, 0}; uint64_t out[65]; const uint64_t expected_out[65] = {1, 0, 0, 2, 3, 2, 0, 0};
+    /* tests/fixtures/values.tsv: weights::macwilliams, dual of [7,4] over GF(2). */ { RmFinitefieldscodesErrorDetail detail; const uint64_t a[8] = {1, 0, 1, 6, 5, 2, 1, 0}; uint64_t out[65] = {0}; const uint64_t expected_out[65] = {1, 0, 0, 2, 3, 2, 0, 0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_macwilliams(2, 7, 4, a, 8, out, 65, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0);
     }
@@ -146,43 +133,35 @@ static void values_weights_0(void)
 
 static void values_poly_0(void)
 {
-    /* tests/fixtures/values.tsv: poly::degree, degree. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {0}; size_t out; int32_t found;
+    /* tests/fixtures/values.tsv: poly::degree, degree. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {0}; size_t out = {0}; int32_t found = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_poly_degree(a, 0, &out, &found, &detail), &detail);
         CHECK(found == 0);
     }
-    /* tests/fixtures/values.tsv: poly::scale, scalar multiple. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; uint32_t out[65]; const uint32_t expected_out[65] = {1}; size_t out_len;
+    /* tests/fixtures/values.tsv: poly::scale, scalar multiple. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {1}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_poly_scale(2, a, 1, UINT64_C(3592852217), out, 65, &out_len, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0); CHECK(out_len == 1);
     }
-    /* tests/fixtures/values.tsv: poly::div_rem, quotient and remainder. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; const uint32_t b[1] = {1}; uint32_t q[65]; const uint32_t expected_q[65] = {1}; size_t q_len; uint32_t r[65]; const uint32_t expected_r[65] = {0}; size_t r_len;
+    /* tests/fixtures/values.tsv: poly::div_rem, quotient and remainder. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; const uint32_t b[1] = {1}; uint32_t q[65] = {0}; const uint32_t expected_q[65] = {1}; size_t q_len = {0}; uint32_t r[65] = {0}; const uint32_t expected_r[65] = {0}; size_t r_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_poly_div_rem(2, a, 1, b, 1, q, 65, &q_len, r, 65, &r_len, &detail), &detail);
         CHECK(memcmp(q, expected_q, sizeof(q)) == 0); CHECK(q_len == 1); CHECK(memcmp(r, expected_r, sizeof(r)) == 0); CHECK(r_len == 0);
     }
-    /* tests/fixtures/values.tsv: poly::eval, value. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; uint32_t out;
+    /* tests/fixtures/values.tsv: poly::eval, value. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; uint32_t out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_poly_eval(2, a, 1, 1121065205, &out, &detail), &detail);
         CHECK(out == 1);
     }
-    /* tests/fixtures/values.tsv: poly::mul_mod, product modulo m. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; const uint32_t b[1] = {1}; const uint32_t m[65] = {1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 1}; uint32_t out[65]; const uint32_t expected_out[65] = {1}; size_t out_len;
+    /* tests/fixtures/values.tsv: poly::mul_mod, product modulo m. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; const uint32_t b[1] = {1}; const uint32_t m[65] = {1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 1}; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {1}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_poly_mul_mod(2, a, 1, b, 1, m, 65, out, 65, &out_len, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0); CHECK(out_len == 1);
     }
-    /* tests/fixtures/values.tsv: poly::pow_mod, power modulo m. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; const uint32_t m[65] = {1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 1}; uint32_t out[65]; const uint32_t expected_out[65] = {1}; size_t out_len;
+    /* tests/fixtures/values.tsv: poly::pow_mod, power modulo m. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; const uint32_t m[65] = {1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 1}; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {1}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_poly_pow_mod(2, a, 1, 0, m, 65, out, 65, &out_len, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0); CHECK(out_len == 1);
     }
-    /* tests/fixtures/values.tsv: poly::add, sum. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; const uint32_t b[1] = {1}; uint32_t out[65]; const uint32_t expected_out[65] = {0}; size_t out_len;
+    /* tests/fixtures/values.tsv: poly::add, sum. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; const uint32_t b[1] = {1}; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {0}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_poly_add(2, a, 1, b, 1, out, 65, &out_len, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0); CHECK(out_len == 0);
     }
-    /* tests/fixtures/values.tsv: poly::sub, difference. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; const uint32_t b[1] = {1}; uint32_t out[65]; const uint32_t expected_out[65] = {0}; size_t out_len;
+    /* tests/fixtures/values.tsv: poly::sub, difference. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; const uint32_t b[1] = {1}; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {0}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_poly_sub(2, a, 1, b, 1, out, 65, &out_len, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0); CHECK(out_len == 0);
     }
@@ -190,28 +169,23 @@ static void values_poly_0(void)
 
 static void values_poly_1(void)
 {
-    /* tests/fixtures/values.tsv: poly::mul, product. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; const uint32_t b[1] = {1}; uint32_t out[65]; const uint32_t expected_out[65] = {1}; size_t out_len;
+    /* tests/fixtures/values.tsv: poly::mul, product. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; const uint32_t b[1] = {1}; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {1}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_poly_mul(2, a, 1, b, 1, out, 65, &out_len, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0); CHECK(out_len == 1);
     }
-    /* tests/fixtures/values.tsv: poly::rem, remainder. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; const uint32_t b[1] = {1}; uint32_t out[65]; const uint32_t expected_out[65] = {0}; size_t out_len;
+    /* tests/fixtures/values.tsv: poly::rem, remainder. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; const uint32_t b[1] = {1}; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {0}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_poly_rem(2, a, 1, b, 1, out, 65, &out_len, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0); CHECK(out_len == 0);
     }
-    /* tests/fixtures/values.tsv: poly::gcd, monic gcd. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; const uint32_t b[1] = {1}; uint32_t out[65]; const uint32_t expected_out[65] = {1}; size_t out_len;
+    /* tests/fixtures/values.tsv: poly::gcd, monic gcd. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; const uint32_t b[1] = {1}; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {1}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_poly_gcd(2, a, 1, b, 1, out, 65, &out_len, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0); CHECK(out_len == 1);
     }
-    /* tests/fixtures/values.tsv: poly::monic, monic. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; uint32_t out[65]; const uint32_t expected_out[65] = {1}; size_t out_len;
+    /* tests/fixtures/values.tsv: poly::monic, monic. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {1}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_poly_monic(2, a, 1, out, 65, &out_len, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0); CHECK(out_len == 1);
     }
-    /* tests/fixtures/values.tsv: poly::derivative, derivative. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; uint32_t out[65]; const uint32_t expected_out[65] = {0}; size_t out_len;
+    /* tests/fixtures/values.tsv: poly::derivative, derivative. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t a[1] = {1}; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {0}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_poly_derivative(2, a, 1, out, 65, &out_len, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0); CHECK(out_len == 0);
     }
@@ -219,33 +193,27 @@ static void values_poly_1(void)
 
 static void values_bch_0(void)
 {
-    /* tests/fixtures/values.tsv: bch::bch_generator, generator. */
-    { RmFinitefieldscodesErrorDetail detail; uint64_t out;
+    /* tests/fixtures/values.tsv: bch::bch_generator, generator. */ { RmFinitefieldscodesErrorDetail detail; uint64_t out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_bch_generator(2, 7, 1, &out, &detail), &detail);
         CHECK(out == 7);
     }
-    /* tests/fixtures/values.tsv: bch::bch_dimension, dimension. */
-    { RmFinitefieldscodesErrorDetail detail; uint32_t out;
+    /* tests/fixtures/values.tsv: bch::bch_dimension, dimension. */ { RmFinitefieldscodesErrorDetail detail; uint32_t out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_bch_dimension(2, 7, 1, &out, &detail), &detail);
         CHECK(out == 1);
     }
-    /* tests/fixtures/values.tsv: bch::bch_encode, systematic encode. */
-    { RmFinitefieldscodesErrorDetail detail; uint64_t out;
+    /* tests/fixtures/values.tsv: bch::bch_encode, systematic encode. */ { RmFinitefieldscodesErrorDetail detail; uint64_t out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_bch_encode(2, 7, 1, 1, &out, &detail), &detail);
         CHECK(out == 7);
     }
-    /* tests/fixtures/values.tsv: bch::bch_syndromes, 0 errors. */
-    { RmFinitefieldscodesErrorDetail detail; uint32_t out[65]; const uint32_t expected_out[65] = {0, 0};
+    /* tests/fixtures/values.tsv: bch::bch_syndromes, 0 errors. */ { RmFinitefieldscodesErrorDetail detail; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {0, 0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_bch_syndromes(2, 7, 1, 7, out, 65, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0);
     }
-    /* tests/data/qr_codes.tsv: bch::qr_generators, case1. */
-    { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesQrGenerators out;
+    /* tests/data/qr_codes.tsv: bch::qr_generators, case1. */ { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesQrGenerators out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_qr_generators(7, &out, &detail), &detail);
         CHECK(out.g1 == 11 && out.g2 == 13);
     }
-    /* tests/data/qr_codes.tsv: bch::cyclic_encode, case2. */
-    { RmFinitefieldscodesErrorDetail detail; uint64_t out;
+    /* tests/data/qr_codes.tsv: bch::cyclic_encode, case2. */ { RmFinitefieldscodesErrorDetail detail; uint64_t out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_cyclic_encode(7, 11, 0, &out, &detail), &detail);
         CHECK(out == 0);
     }
@@ -253,8 +221,7 @@ static void values_bch_0(void)
 
 static void values_bch_decode_0(void)
 {
-    /* tests/fixtures/values.tsv: bch_decode::bch_decode, 0 errors. */
-    { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesBinaryDecoded out;
+    /* tests/fixtures/values.tsv: bch_decode::bch_decode, 0 errors. */ { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesBinaryDecoded out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_bch_decode(2, 7, 1, 7, &out, &detail), &detail);
         CHECK(out.codeword == 7 && out.message == 1 && out.errors == 0);
     }
@@ -262,33 +229,27 @@ static void values_bch_decode_0(void)
 
 static void values_bounds_0(void)
 {
-    /* tests/fixtures/values.tsv: bounds::sphere_volume, volume. */
-    { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesU128 out;
+    /* tests/fixtures/values.tsv: bounds::sphere_volume, volume. */ { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesU128 out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_sphere_volume(2, 7, 1, &out, &detail), &detail);
         CHECK(out.lo == 8 && out.hi == 0);
     }
-    /* tests/fixtures/values.tsv: bounds::plotkin_bound, binary Plotkin bound. */
-    { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesU128 out;
+    /* tests/fixtures/values.tsv: bounds::plotkin_bound, binary Plotkin bound. */ { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesU128 out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_plotkin_bound(7, 4, &out, &detail), &detail);
         CHECK(out.lo == 8 && out.hi == 0);
     }
-    /* tests/fixtures/values.tsv: bounds::griesmer_length, Griesmer length. */
-    { RmFinitefieldscodesErrorDetail detail; uint64_t out;
+    /* tests/fixtures/values.tsv: bounds::griesmer_length, Griesmer length. */ { RmFinitefieldscodesErrorDetail detail; uint64_t out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_griesmer_length(2, 4, 3, &out, &detail), &detail);
         CHECK(out == 7);
     }
-    /* tests/fixtures/values.tsv: bounds::singleton_bound, bound. */
-    { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesU128 out;
+    /* tests/fixtures/values.tsv: bounds::singleton_bound, bound. */ { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesU128 out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_singleton_bound(2, 7, 3, &out, &detail), &detail);
         CHECK(out.lo == 32 && out.hi == 0);
     }
-    /* tests/fixtures/values.tsv: bounds::hamming_bound, bound. */
-    { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesU128 out;
+    /* tests/fixtures/values.tsv: bounds::hamming_bound, bound. */ { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesU128 out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_hamming_bound(2, 7, 3, &out, &detail), &detail);
         CHECK(out.lo == 16 && out.hi == 0);
     }
-    /* tests/fixtures/values.tsv: bounds::gilbert_varshamov_bound, bound. */
-    { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesU128 out;
+    /* tests/fixtures/values.tsv: bounds::gilbert_varshamov_bound, bound. */ { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesU128 out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_gilbert_varshamov_bound(2, 7, 3, &out, &detail), &detail);
         CHECK(out.lo == 5 && out.hi == 0);
     }
@@ -296,28 +257,23 @@ static void values_bounds_0(void)
 
 static void values_hamming_0(void)
 {
-    /* tests/fixtures/values.tsv: hamming::hamming_encode, encode. */
-    { RmFinitefieldscodesErrorDetail detail; uint64_t out;
+    /* tests/fixtures/values.tsv: hamming::hamming_encode, encode. */ { RmFinitefieldscodesErrorDetail detail; uint64_t out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_hamming_encode(2, 0, &out, &detail), &detail);
         CHECK(out == 0);
     }
-    /* tests/fixtures/values.tsv: hamming::hamming_syndrome, 0 flips. */
-    { RmFinitefieldscodesErrorDetail detail; uint32_t out;
+    /* tests/fixtures/values.tsv: hamming::hamming_syndrome, 0 flips. */ { RmFinitefieldscodesErrorDetail detail; uint32_t out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_hamming_syndrome(2, 0, &out, &detail), &detail);
         CHECK(out == 0);
     }
-    /* tests/fixtures/values.tsv: hamming::hamming_decode, 1 flips. */
-    { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesBinaryDecoded out;
+    /* tests/fixtures/values.tsv: hamming::hamming_decode, 1 flips. */ { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesBinaryDecoded out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_hamming_decode(2, 4, &out, &detail), &detail);
         CHECK(out.codeword == 0 && out.message == 0 && out.errors == 1);
     }
-    /* tests/fixtures/values.tsv: hamming::extended_hamming_encode, encode. */
-    { RmFinitefieldscodesErrorDetail detail; uint64_t out;
+    /* tests/fixtures/values.tsv: hamming::extended_hamming_encode, encode. */ { RmFinitefieldscodesErrorDetail detail; uint64_t out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_extended_hamming_encode(2, 0, &out, &detail), &detail);
         CHECK(out == 0);
     }
-    /* tests/fixtures/values.tsv: hamming::extended_hamming_decode, 1 flips. */
-    { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesBinaryDecoded out;
+    /* tests/fixtures/values.tsv: hamming::extended_hamming_decode, 1 flips. */ { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesBinaryDecoded out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_extended_hamming_decode(2, 4, &out, &detail), &detail);
         CHECK(out.codeword == 0 && out.message == 0 && out.errors == 1);
     }
@@ -325,38 +281,31 @@ static void values_hamming_0(void)
 
 static void values_irreducible_0(void)
 {
-    /* tests/fixtures/values.tsv: irreducible::is_irreducible, Rabin test. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t f[2] = {1, 1}; int32_t out;
+    /* tests/fixtures/values.tsv: irreducible::is_irreducible, Rabin test. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t f[2] = {1, 1}; int32_t out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_is_irreducible(2, f, 2, &out, &detail), &detail);
         CHECK(out == 1);
     }
-    /* tests/fixtures/values.tsv: irreducible::order_of_x, order of x. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t f[2] = {1, 1}; uint64_t out;
+    /* tests/fixtures/values.tsv: irreducible::order_of_x, order of x. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t f[2] = {1, 1}; uint64_t out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_order_of_x(2, f, 2, &out, &detail), &detail);
         CHECK(out == 1);
     }
-    /* tests/fixtures/values.tsv: irreducible::is_primitive, primitive test. */
-    { RmFinitefieldscodesErrorDetail detail; const uint32_t f[2] = {1, 1}; int32_t out;
+    /* tests/fixtures/values.tsv: irreducible::is_primitive, primitive test. */ { RmFinitefieldscodesErrorDetail detail; const uint32_t f[2] = {1, 1}; int32_t out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_is_primitive(2, f, 2, &out, &detail), &detail);
         CHECK(out == 1);
     }
-    /* tests/fixtures/values.tsv: irreducible::first_irreducible, first monic irreducible. */
-    { RmFinitefieldscodesErrorDetail detail; uint32_t out[65]; const uint32_t expected_out[65] = {0, 1}; size_t out_len;
+    /* tests/fixtures/values.tsv: irreducible::first_irreducible, first monic irreducible. */ { RmFinitefieldscodesErrorDetail detail; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {0, 1}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_first_irreducible(2, 1, out, 65, &out_len, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0); CHECK(out_len == 2);
     }
-    /* tests/fixtures/values.tsv: irreducible::first_primitive, first monic primitive. */
-    { RmFinitefieldscodesErrorDetail detail; uint32_t out[65]; const uint32_t expected_out[65] = {1, 1}; size_t out_len;
+    /* tests/fixtures/values.tsv: irreducible::first_primitive, first monic primitive. */ { RmFinitefieldscodesErrorDetail detail; uint32_t out[65] = {0}; const uint32_t expected_out[65] = {1, 1}; size_t out_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_first_primitive(2, 1, out, 65, &out_len, &detail), &detail);
         CHECK(memcmp(out, expected_out, sizeof(out)) == 0); CHECK(out_len == 2);
     }
-    /* tests/data/poly_counts.tsv: irreducible::count_irreducible, p2_m1. */
-    { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesU128 out;
+    /* tests/data/poly_counts.tsv: irreducible::count_irreducible, p2_m1. */ { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesU128 out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_count_irreducible(2, 1, &out, &detail), &detail);
         CHECK(out.lo == 2 && out.hi == 0);
     }
-    /* tests/data/poly_counts.tsv: irreducible::count_primitive, p2_m1. */
-    { RmFinitefieldscodesErrorDetail detail; uint64_t out;
+    /* tests/data/poly_counts.tsv: irreducible::count_primitive, p2_m1. */ { RmFinitefieldscodesErrorDetail detail; uint64_t out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_count_primitive(2, 1, &out, &detail), &detail);
         CHECK(out == 1);
     }
@@ -364,33 +313,27 @@ static void values_irreducible_0(void)
 
 static void values_reed_muller_0(void)
 {
-    /* tests/fixtures/values.tsv: reed_muller::rm_dimension, dimension. */
-    { RmFinitefieldscodesErrorDetail detail; uint32_t out;
+    /* tests/fixtures/values.tsv: reed_muller::rm_dimension, dimension. */ { RmFinitefieldscodesErrorDetail detail; uint32_t out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_rm_dimension(0, 1, &out, &detail), &detail);
         CHECK(out == 1);
     }
-    /* tests/fixtures/values.tsv: reed_muller::rm_generator, generator rows. */
-    { RmFinitefieldscodesErrorDetail detail; uint64_t rows[65]; const uint64_t expected_rows[65] = {3}; size_t rows_len;
+    /* tests/fixtures/values.tsv: reed_muller::rm_generator, generator rows. */ { RmFinitefieldscodesErrorDetail detail; uint64_t rows[65] = {0}; const uint64_t expected_rows[65] = {3}; size_t rows_len = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_rm_generator(0, 1, rows, 65, &rows_len, &detail), &detail);
         CHECK(memcmp(rows, expected_rows, sizeof(rows)) == 0); CHECK(rows_len == 1);
     }
-    /* tests/fixtures/values.tsv: reed_muller::rm_encode, encode. */
-    { RmFinitefieldscodesErrorDetail detail; uint64_t out;
+    /* tests/fixtures/values.tsv: reed_muller::rm_encode, encode. */ { RmFinitefieldscodesErrorDetail detail; uint64_t out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_rm_encode(0, 1, 0, &out, &detail), &detail);
         CHECK(out == 0);
     }
-    /* tests/fixtures/values.tsv: reed_muller::rm_decode, 1 errors. */
-    { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesBinaryDecoded out;
+    /* tests/fixtures/values.tsv: reed_muller::rm_decode, 1 errors. */ { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesBinaryDecoded out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_rm_decode(0, 3, 2, &out, &detail), &detail);
         CHECK(out.codeword == 0 && out.message == 0 && out.errors == 1);
     }
-    /* tests/data/rm1_ml.tsv: reed_muller::rm1_decode_ml, codeword. */
-    { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesBinaryDecoded out;
+    /* tests/data/rm1_ml.tsv: reed_muller::rm1_decode_ml, codeword. */ { RmFinitefieldscodesErrorDetail detail; RmFinitefieldscodesBinaryDecoded out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_rm1_decode_ml(1, 1, &out, &detail), &detail);
         CHECK(out.codeword == 1 && out.message == 3 && out.errors == 0);
     }
-    /* tests/data/rm1_ml.tsv: reed_muller::rm1_decode_soft, zeros. */
-    { RmFinitefieldscodesErrorDetail detail; const int32_t soft[2] = {0, 0}; RmFinitefieldscodesBinaryDecoded out;
+    /* tests/data/rm1_ml.tsv: reed_muller::rm1_decode_soft, zeros. */ { RmFinitefieldscodesErrorDetail detail; const int32_t soft[2] = {0, 0}; RmFinitefieldscodesBinaryDecoded out = {0};
         memset(&detail, 0x5a, sizeof(detail)); success(rm_finitefieldscodes_rm1_decode_soft(1, soft, 2, &out, &detail), &detail);
         CHECK(out.codeword == 0 && out.message == 0 && out.errors == 0);
     }
