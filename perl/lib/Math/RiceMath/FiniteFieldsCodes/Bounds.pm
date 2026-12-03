@@ -9,6 +9,7 @@ our @EXPORT_OK
     = qw(sphere_volume singleton_bound hamming_bound gilbert_varshamov_bound plotkin_bound griesmer_length);
 my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $INVALID = $ERROR . 'InvalidInput';
+sub _big { my ($n) = @_; return Math::BigInt->new($n) }
 sub _invalid { my ( $n, $r ) = @_; return $INVALID->throw( name => $n, reason => $r ) }
 
 sub _check {
@@ -22,13 +23,13 @@ sub _check {
 
 sub _limit {
     my ( $v, $bits, $why ) = @_;
-    ( $ERROR . 'Overflow' )->throw( reason => $why ) if $v >= Math::BigInt->new(2)->bpow($bits);
+    ( $ERROR . 'Overflow' )->throw( reason => $why ) if $v >= _big(2)->bpow($bits);
     return $v;
 }
 
 sub _power {
     my ( $q, $n ) = @_;
-    return _limit( Math::BigInt->new($q)->bpow( $n < 128 ? $n : 128 ), 128, 'bound' );
+    return _limit( _big($q)->bpow( $n > 127 ? 128 : $n ), 128, 'bound' );
 }
 
 sub sphere_volume {
@@ -60,12 +61,12 @@ sub gilbert_varshamov_bound { my @v = @_; return _packing( @v,  1 ) }
 sub plotkin_bound {
     my ( $n, $d ) = @_;
     _check( 2, $n, $d );
-    _limit( Math::BigInt->new($d)->bmul(2), 32, 'bound' ) if $d % 2 == 0;
+    _limit( _big($d)->bmul(2), 32, 'bound' ) if $d % 2 == 0;
     my ( $top, $edge ) = ( $d + $d % 2, 2 * $d + $d % 2 );
-    return Math::BigInt->new(4)->bmul($top) if $n == $edge;
+    return _big(4)->bmul($top) if $n == $edge;
     ( $ERROR . 'NoValue' )->throw( reason => 'Plotkin bound condition does not hold' )
         if $n > $edge;
-    return Math::BigInt->new($top)->bdiv( $edge - $n )->bmul(2);
+    return _big($top)->bdiv( $edge - $n )->bmul(2);
 }
 
 sub griesmer_length {
@@ -73,7 +74,7 @@ sub griesmer_length {
     _check($q);
     _invalid( 'k', 'must be at least 1' ) if !$k;
     _invalid( 'd', 'must be at least 1' ) if !$d;
-    my ( $v, $sum ) = ( Math::BigInt->new($d), Math::BigInt->bzero );
+    my ( $v, $sum ) = ( _big($d), Math::BigInt->bzero );
     for my $i ( 1 .. $k ) {
         _limit( $sum->badd($v), 64, 'length' );
         return _limit( $sum->badd( $k - $i ), 64, 'length' ) if $v == 1;
