@@ -814,12 +814,7 @@ mod bch_tests {
         assert_eq!(e, "Overflow");
         assert_eq!(
             (c, det.code, field_of(&det), big),
-            (
-                5,
-                5,
-                Vec::new(),
-                RmFinitefieldscodesU128 { lo: 1, hi: 2 }
-            )
+            (5, 5, Vec::new(), RmFinitefieldscodesU128 { lo: 1, hi: 2 })
         );
         assert!(reason_len(&det) > 0);
     }
