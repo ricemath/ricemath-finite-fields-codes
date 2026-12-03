@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Replay every native fixture call with identical transport bits and error fields."""
 
@@ -13,6 +14,7 @@ import ricemath_finite_fields_codes as api
 
 same = unittest.TestCase().assertEqual
 MASK = (1 << 64) - 1
+MAX_DIFFERENCES = 10
 # Call-number order from wasm/src/lib.rs. A :q or ...q slot is raw u64;
 # other slots are numeric f64 (including signed soft samples). # names list lengths.
 LAYOUTS = """is_prime:n
@@ -118,7 +120,7 @@ def read_rows() -> tuple[list[Row], int]:
 def numeric(bits: int) -> int:
     """Decode an integer stored numerically in an f64 transport slot."""
     value = struct.unpack(">d", bits.to_bytes(8, "big"))[0]
-    same(value.is_integer(), True)
+    same(int(value), value)
     return int(value)
 
 
@@ -168,7 +170,6 @@ def scalar_result(name: str, result: object) -> tuple[int, ...]:
         "gilbert_varshamov_bound",
         "plotkin_bound",
         "count_irreducible",
-        "count_primitive",
         "krawtchouk",
     }:
         return transport([value >> 64, value & MASK], 2)
@@ -179,6 +180,8 @@ def scalar_result(name: str, result: object) -> tuple[int, ...]:
         "hamming_encode",
         "extended_hamming_encode",
         "order_of_x",
+        "griesmer_length",
+        "count_primitive",
         "rm_encode",
     }
     return transport([value], int(raw))
@@ -218,7 +221,7 @@ def compare_call(row: Row) -> None:
     buffers = {
         key: [0] * (64 if "factor" in name else 65 if key == "rows" else 129)
         for key in ("out", "q", "r", "rows")
-        if key in parameters
+        if key in parameters and key not in values
     }
     try:
         result = function(**(values | buffers))
@@ -240,9 +243,10 @@ def test_fixture_rows_replay() -> None:
         try:
             compare_call(row)
         except (AssertionError, ValueError, TypeError, IndexError) as error:
-            if len(differences) < 10:
+            if len(differences) < MAX_DIFFERENCES:
                 differences.append(f"function {row.number} [{row.case}]: {error}")
-    same(differences, [])
+    if differences:
+        pytest.fail("\n".join(differences))
 
 
 def test_every_function_covered() -> None:
