@@ -1178,26 +1178,37 @@ mod tests {
         );
     }
     fn row(function: &str) -> &'static str {
-        let found = [include_str!("../../tests/fixtures/values.tsv"), include_str!("../../tests/data/rm1_ml.tsv")]
-            .iter().flat_map(|s| s.lines()).find_map(|line| {
-                let mut cols = line.split('\t');
-                let name = cols.next()?;
-                let _ = cols.next()?;
-                let args = cols.next()?;
-                (name == function && cols.next()? == "-").then_some(args)
-            });
+        let found = [
+            include_str!("../../tests/fixtures/values.tsv"),
+            include_str!("../../tests/data/rm1_ml.tsv"),
+        ]
+        .iter()
+        .flat_map(|s| s.lines())
+        .find_map(|line| {
+            let mut cols = line.split('\t');
+            let name = cols.next()?;
+            let _ = cols.next()?;
+            let args = cols.next()?;
+            (name == function && cols.next()? == "-").then_some(args)
+        });
         assert!(found.is_some(), "missing fixture for {function}");
         found.unwrap_or_default()
     }
     fn arg<T: core::str::FromStr + Default>(args: &str, key: &str) -> T {
-        let value = args.split(';').find_map(|s| s.strip_prefix(key)?.strip_prefix('='))
+        let value = args
+            .split(';')
+            .find_map(|s| s.strip_prefix(key)?.strip_prefix('='))
             .and_then(|s| s.parse().ok());
         assert!(value.is_some(), "missing argument {key}");
         value.unwrap_or_default()
     }
     fn list<T: core::str::FromStr>(args: &str, key: &str) -> Vec<T> {
-        args.split(';').find_map(|s| s.strip_prefix(key)?.strip_prefix("=[")?.strip_suffix(']'))
-            .unwrap_or_default().split(',').filter_map(|s| s.parse().ok()).collect()
+        args.split(';')
+            .find_map(|s| s.strip_prefix(key)?.strip_prefix("=[")?.strip_suffix(']'))
+            .unwrap_or_default()
+            .split(',')
+            .filter_map(|s| s.parse().ok())
+            .collect()
     }
     macro_rules! value {
         ($c:ident, $core:path, $ty:ty, $fixture:literal, ($($key:literal),*)) => {{
@@ -1213,15 +1224,69 @@ mod tests {
     }
     #[test]
     fn hamming_and_rm_values_match_core() {
-        value!(rm_finitefieldscodes_hamming_encode, ricemath_finite_fields_codes::hamming::hamming_encode, u64, "hamming::hamming_encode", ("r", "message"));
-        value!(rm_finitefieldscodes_hamming_syndrome, ricemath_finite_fields_codes::hamming::hamming_syndrome, u32, "hamming::hamming_syndrome", ("r", "word"));
-        value!(rm_finitefieldscodes_hamming_decode, ricemath_finite_fields_codes::hamming::hamming_decode, RmFinitefieldscodesBinaryDecoded, "hamming::hamming_decode", ("r", "word"));
-        value!(rm_finitefieldscodes_extended_hamming_encode, ricemath_finite_fields_codes::hamming::extended_hamming_encode, u64, "hamming::extended_hamming_encode", ("r", "message"));
-        value!(rm_finitefieldscodes_extended_hamming_decode, ricemath_finite_fields_codes::hamming::extended_hamming_decode, RmFinitefieldscodesBinaryDecoded, "hamming::extended_hamming_decode", ("r", "word"));
-        value!(rm_finitefieldscodes_rm_dimension, ricemath_finite_fields_codes::reed_muller::rm_dimension, u32, "reed_muller::rm_dimension", ("r", "m"));
-        value!(rm_finitefieldscodes_rm_encode, ricemath_finite_fields_codes::reed_muller::rm_encode, u64, "reed_muller::rm_encode", ("r", "m", "message"));
-        value!(rm_finitefieldscodes_rm_decode, ricemath_finite_fields_codes::reed_muller::rm_decode, RmFinitefieldscodesBinaryDecoded, "reed_muller::rm_decode", ("r", "m", "word"));
-        value!(rm_finitefieldscodes_rm1_decode_ml, ricemath_finite_fields_codes::reed_muller::rm1_decode_ml, RmFinitefieldscodesBinaryDecoded, "reed_muller::rm1_decode_ml", ("m", "word"));
+        value!(
+            rm_finitefieldscodes_hamming_encode,
+            hamming::hamming_encode,
+            u64,
+            "hamming::hamming_encode",
+            ("r", "message")
+        );
+        value!(
+            rm_finitefieldscodes_hamming_syndrome,
+            hamming::hamming_syndrome,
+            u32,
+            "hamming::hamming_syndrome",
+            ("r", "word")
+        );
+        value!(
+            rm_finitefieldscodes_hamming_decode,
+            hamming::hamming_decode,
+            RmFinitefieldscodesBinaryDecoded,
+            "hamming::hamming_decode",
+            ("r", "word")
+        );
+        value!(
+            rm_finitefieldscodes_extended_hamming_encode,
+            hamming::extended_hamming_encode,
+            u64,
+            "hamming::extended_hamming_encode",
+            ("r", "message")
+        );
+        value!(
+            rm_finitefieldscodes_extended_hamming_decode,
+            hamming::extended_hamming_decode,
+            RmFinitefieldscodesBinaryDecoded,
+            "hamming::extended_hamming_decode",
+            ("r", "word")
+        );
+        value!(
+            rm_finitefieldscodes_rm_dimension,
+            reed_muller::rm_dimension,
+            u32,
+            "reed_muller::rm_dimension",
+            ("r", "m")
+        );
+        value!(
+            rm_finitefieldscodes_rm_encode,
+            reed_muller::rm_encode,
+            u64,
+            "reed_muller::rm_encode",
+            ("r", "m", "message")
+        );
+        value!(
+            rm_finitefieldscodes_rm_decode,
+            reed_muller::rm_decode,
+            RmFinitefieldscodesBinaryDecoded,
+            "reed_muller::rm_decode",
+            ("r", "m", "word")
+        );
+        value!(
+            rm_finitefieldscodes_rm1_decode_ml,
+            reed_muller::rm1_decode_ml,
+            RmFinitefieldscodesBinaryDecoded,
+            "reed_muller::rm1_decode_ml",
+            ("m", "word")
+        );
     }
     #[test]
     fn irreducible_values_match_core() {
@@ -1236,7 +1301,10 @@ mod tests {
                 let mut out = <$ty>::default();
                 // SAFETY: the input slice and output are valid and distinct.
                 let code = unsafe { $c(p, f.as_ptr(), f.len(), &raw mut out, ptr::null_mut()) };
-                assert_eq!((code, Ok(out)), (0, ricemath_finite_fields_codes::irreducible::$name(field, &f).map(<$ty>::from)));
+                assert_eq!(
+                    (code, Ok(out)),
+                    (0, irreducible::$name(field, &f).map(<$ty>::from))
+                );
             }};
         }
         polynomial!(is_irreducible, rm_finitefieldscodes_is_irreducible, i32);
@@ -1250,12 +1318,16 @@ mod tests {
                 let mut out = <$ty>::default();
                 // SAFETY: output is valid and null detail is allowed.
                 let code = unsafe { $c(p, m, &raw mut out, ptr::null_mut()) };
-                let expected = ricemath_finite_fields_codes::irreducible::$name(field, m).map(<$ty>::from);
+                let expected = irreducible::$name(field, m).map(<$ty>::from);
                 assert!(expected.is_ok());
                 assert_eq!((code, Ok(out)), (0, expected));
             }};
         }
-        degree!(count_irreducible, rm_finitefieldscodes_count_irreducible, RmFinitefieldscodesU128);
+        degree!(
+            count_irreducible,
+            rm_finitefieldscodes_count_irreducible,
+            RmFinitefieldscodesU128
+        );
         degree!(count_primitive, rm_finitefieldscodes_count_primitive, u64);
     }
     #[test]
@@ -1267,8 +1339,17 @@ mod tests {
                 let Ok(field) = Fp::new(p) else { return };
                 let (mut out, mut expected, mut n) = ([99; 65], [99; 65], 99);
                 // SAFETY: buffer and count are writable and distinct.
-                let code = unsafe { $c(p, m, out.as_mut_ptr(), out.len(), &raw mut n, ptr::null_mut()) };
-                let len = ricemath_finite_fields_codes::irreducible::$name(field, m, &mut expected);
+                let code = unsafe {
+                    $c(
+                        p,
+                        m,
+                        out.as_mut_ptr(),
+                        out.len(),
+                        &raw mut n,
+                        ptr::null_mut(),
+                    )
+                };
+                let len = irreducible::$name(field, m, &mut expected);
                 assert!(len.is_ok());
                 assert_eq!((code, Ok(n), out), (0, len, expected));
             }};
@@ -1279,18 +1360,92 @@ mod tests {
         let (r, m) = (arg(a, "r"), arg(a, "m"));
         let (mut rows, mut expected, mut n) = ([99; 64], [99; 64], 99);
         // SAFETY: buffer and count are writable and distinct.
-        let code = unsafe { rm_finitefieldscodes_rm_generator(r, m, rows.as_mut_ptr(), rows.len(), &raw mut n, ptr::null_mut()) };
-        assert_eq!((code, Ok(n)), (0, ricemath_finite_fields_codes::reed_muller::rm_generator(r, m, &mut expected)));
+        let code = unsafe {
+            rm_finitefieldscodes_rm_generator(
+                r,
+                m,
+                rows.as_mut_ptr(),
+                rows.len(),
+                &raw mut n,
+                ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            (code, Ok(n)),
+            (0, reed_muller::rm_generator(r, m, &mut expected))
+        );
         assert_eq!(rows, expected);
         let a = row("reed_muller::rm1_decode_soft");
         let m = arg(a, "m");
         let soft = list::<i32>(a, "soft");
         let mut out = RmFinitefieldscodesBinaryDecoded::default();
         // SAFETY: the input slice and output are valid and distinct.
-        let code = unsafe { rm_finitefieldscodes_rm1_decode_soft(m, soft.as_ptr(), soft.len(), &raw mut out, ptr::null_mut()) };
-        let expected = ricemath_finite_fields_codes::reed_muller::rm1_decode_soft(m, &soft).map(Into::into);
+        let code = unsafe {
+            rm_finitefieldscodes_rm1_decode_soft(
+                m,
+                soft.as_ptr(),
+                soft.len(),
+                &raw mut out,
+                ptr::null_mut(),
+            )
+        };
+        let expected = reed_muller::rm1_decode_soft(m, &soft).map(Into::into);
         assert!(expected.is_ok());
         assert_eq!((code, Ok(out)), (0, expected));
     }
 
+    macro_rules! null_result {
+        ($c:ident; ($($a:expr),*); $pos:literal; $field:literal; ($($tail:expr),*)) => {{
+            let mut d = Detail::default();
+            // SAFETY: null outputs are rejected before inputs are examined.
+            let code = unsafe { $c($($a,)* ptr::null_mut(), $($tail,)* &raw mut d) };
+            assert_eq!(code, ($pos + 1) * 256 + RM_FINITEFIELDSCODES_NULL_POINTER);
+            assert_eq!((d.code, c_text(&d.field), c_text(&d.reason)), (code, $field.as_bytes(), b"the pointer is null".as_slice()));
+            // SAFETY: null detail is allowed and null output is rejected.
+            assert_eq!(unsafe { $c($($a,)* ptr::null_mut(), $($tail,)* ptr::null_mut()) }, code);
+        }};
+    }
+    #[test]
+    fn all_new_null_outputs_are_positioned() {
+        null_result!(rm_finitefieldscodes_hamming_encode; (0, 0); 2; "out"; ());
+        null_result!(rm_finitefieldscodes_hamming_syndrome; (0, 0); 2; "out"; ());
+        null_result!(rm_finitefieldscodes_hamming_decode; (0, 0); 2; "out"; ());
+        null_result!(rm_finitefieldscodes_extended_hamming_encode; (0, 0); 2; "out"; ());
+        null_result!(rm_finitefieldscodes_extended_hamming_decode; (0, 0); 2; "out"; ());
+        null_result!(rm_finitefieldscodes_is_irreducible; (0, ptr::NonNull::<u32>::dangling().as_ptr(), 0); 3; "out"; ());
+        null_result!(rm_finitefieldscodes_order_of_x; (0, ptr::NonNull::<u32>::dangling().as_ptr(), 0); 3; "out"; ());
+        null_result!(rm_finitefieldscodes_is_primitive; (0, ptr::NonNull::<u32>::dangling().as_ptr(), 0); 3; "out"; ());
+        null_result!(rm_finitefieldscodes_count_irreducible; (0, 0); 2; "out"; ());
+        null_result!(rm_finitefieldscodes_count_primitive; (0, 0); 2; "out"; ());
+        null_result!(rm_finitefieldscodes_rm_dimension; (0, 0); 2; "out"; ());
+        null_result!(rm_finitefieldscodes_rm_encode; (0, 0, 0); 3; "out"; ());
+        null_result!(rm_finitefieldscodes_rm_decode; (0, 0, 0); 3; "out"; ());
+        null_result!(rm_finitefieldscodes_rm1_decode_ml; (0, 0); 2; "out"; ());
+        null_result!(rm_finitefieldscodes_rm1_decode_soft; (0, ptr::NonNull::<i32>::dangling().as_ptr(), 0); 3; "out"; ());
+        let mut n = 99;
+        null_result!(rm_finitefieldscodes_first_irreducible; (0, 0); 2; "out"; (0, &raw mut n));
+        null_result!(rm_finitefieldscodes_first_primitive; (0, 0); 2; "out"; (0, &raw mut n));
+        null_result!(rm_finitefieldscodes_rm_generator; (0, 0); 2; "rows"; (0, &raw mut n));
+        assert_eq!(n, 99);
+    }
+    #[test]
+    fn new_errors_preserve_outputs_and_full_details() {
+        macro_rules! invalid {
+            ($c:ident; ($($a:expr),*); $ty:ty; $code:expr; $field:literal; $reason:literal) => {{
+                let mut out = <$ty>::from(99_u8);
+                let mut d = Detail::default();
+                // SAFETY: outputs are valid and distinct.
+                let code = unsafe { $c($($a,)* &raw mut out, &raw mut d) };
+                assert_eq!((code, out), ($code, <$ty>::from(99_u8)));
+                assert_eq!((d.code, c_text(&d.field), c_text(&d.reason)), (code, $field.as_bytes(), $reason.as_bytes()));
+                // SAFETY: output is valid and null detail is allowed.
+                assert_eq!(unsafe { $c($($a,)* &raw mut out, ptr::null_mut()) }, code);
+                assert_eq!(out, <$ty>::from(99_u8));
+            }};
+        }
+        invalid!(rm_finitefieldscodes_hamming_encode; (1, 0); u64; 257; "r"; "must be in 2..=6");
+        let f = [1_u32];
+        invalid!(rm_finitefieldscodes_order_of_x; (2, f.as_ptr(), 1); u64; 513; "f"; "degree must be at least 1");
+        invalid!(rm_finitefieldscodes_rm_dimension; (0, 0); u32; 513; "m"; "must be in 1..=6");
+    }
 }
