@@ -14,3 +14,4 @@ Gate failed only because staticcheck default cache is read-only; rerunning with 
 Raw diff confirms every src change is inside the existing test module; all new regression tests pass. Cache-adjusted gate rerun is in progress.
 Mutation scan has caught 39 mutations and confirmed one equivalent survivor; cache-adjusted gate is progressing through all language checks.
 Mutation progress: {'Success': 1, 'CaughtMutant': 48, 'MissedMutant': 1, 'Timeout': 4}. Waiting for remaining field sites.
+Added existing known u64 prime as a factorization boundary, exposing a removed trial cutoff through the bounded mutation timeout.
