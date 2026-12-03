@@ -48,8 +48,7 @@ func RsDecodeErasures(field Fp, n, k int, alpha uint32, word []uint32, erasures 
 	omega := polyMul(field, s, trimPoly(lambda))
 	omega = omega[:min(n-k, len(omega))]
 	derivative := polyCalc(field, "derivative", 0, [3][]uint32{lambda})
-	corrected := slices.Clone(word)
-	roots, changed, errors := 0, 0, 0
+	corrected, roots, changed, errors := slices.Clone(word), 0, 0, 0
 	for i := range n {
 		root := field.Pow(alpha, uint64(max(n-i, 0)))
 		if rsEval(field, lambda, root) == 0 {
