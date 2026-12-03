@@ -8,3 +8,4 @@ Focused race tests pass: five examples and two document tests, including deliber
 Go lint passes with zero issues using a writable temporary cache. Verified README differs from the base only by the required paragraph; reviewed API units and refined each function's result description.
 The first gate passed Rust and no_std tests but stopped because staticcheck's default cache is read-only. Rerunning unchanged gate with temporary writable lint caches; corrected status-table groupings against completed task titles.
 Final focused race run covers all five examples and both document tests; waiting for the complete gate, with lint caches redirected only through environment variables.
+The rerun passes all lint checks, Rust tests, no_std tests and documentation checks; Go race tests and cross builds are running. Git diff confirms exactly the requested two added README lines and only authorized task files plus this record.
