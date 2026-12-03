@@ -11,7 +11,6 @@ our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(rm_dimension rm_generator rm_encode rm_decode rm1_decode_ml rm1_decode_soft);
 
 sub _bad    { my ($n) = @_; return $INVALID->throw( name => $n, reason => 'out of range' ) }
-sub _fail   { return ( $ERROR . 'DecodingFailure' )->throw }
 sub _weight { my ($w) = @_; return unpack '%32b*', pack 'Q', $w }
 
 sub _masks {
@@ -46,7 +45,6 @@ sub rm_encode {
     for ( 0 .. $#v ) { $w ^= _row( $v[$_], $m ) if ( $message >> $_ ) & 1 }
     return $w;
 }
-sub _word { my ( $m, $w ) = @_; _bad('word') if $w < 0 || ( $m < 6 && $w >> ( 1 << $m ) ); return }
 
 sub _decoded {
     my ( $c, $msg, $w ) = @_;
@@ -61,7 +59,7 @@ sub _vote {
         $ones += ( sum map { ( $w >> ( $base | $_ ) ) & 1 } @subsets ) % 2;
     }
     my $total = 1 << ( $m - _weight($mask) );
-    _fail() if $ones * 2 == $total;
+    ( $ERROR . 'DecodingFailure' )->throw if $ones * 2 == $total;
     return $ones * 2 > $total;
 }
 
@@ -69,7 +67,7 @@ sub rm_decode {
     my ( $r, $m, $word ) = @_;
     my @v = _masks( $r, $m );
     $word = 0 + $word;
-    _word( $m, $word );
+    _bad('word') if $word < 0 || ( $m < 6 && $word >> ( 1 << $m ) );
     my ( $w, $message ) = ( $word, 0 );
     for my $s ( reverse 0 .. $r ) {
         my @chosen = grep { _weight( $v[$_] ) == $s && _vote( $v[$_], $m, $w ) } 0 .. $#v;
@@ -98,7 +96,7 @@ sub rm1_decode_ml {
     my ( $m, $word ) = @_;
     _masks( 1, $m );
     $word = 0 + $word;
-    _word( $m, $word );
+    _bad('word') if $word < 0 || ( $m < 6 && $word >> ( 1 << $m ) );
     my @s = map { ( ( $word >> $_ ) & 1 ) ? -1 : 1 } 0 .. ( 1 << $m ) - 1;
     return _transform( $m, $word, \@s );
 }

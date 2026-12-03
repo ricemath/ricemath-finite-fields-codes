@@ -2,7 +2,8 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use FindBin qw($Bin);
+use List::Util qw(sum);
+use FindBin    qw($Bin);
 use lib "$Bin/lib";
 use Fixture qw(read_fixture);
 use Math::RiceMath::FiniteFieldsCodes;
@@ -48,10 +49,8 @@ for my $file (qw(fixtures/values.tsv data/rm1_ml.tsv data/rs_erasures.tsv)) {
         $counts{$name}++;
     }
 }
-is( scalar keys %counts, 11, 'all eleven APIs replayed' );
-my $total = 0;
-$total += $_ for values %counts;
-is( $total, 634, 'all fixture rows replayed' );
+is( scalar keys %counts,   11,  'all eleven APIs replayed' );
+is( sum( values %counts ), 634, 'all fixture rows replayed' );
 
 # Given an undersized generator buffer, when called, then the Rust error class is thrown.
 isa_ok( dies { invoke( 'rm_generator', 'r=1;m=3;room=0' ) }, ["${api}::Error::BufferTooSmall"] );

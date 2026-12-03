@@ -5,9 +5,9 @@ use Exporter                                       qw(import);
 use Math::RiceMath::FiniteFieldsCodes::ReedSolomon ();
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(rs_decode rs_decode_erasures);
-my ( $mul, $power, $poly, $eval, $room, $invalid, $write, $syndromes )
+my ( $mul, $power, $poly, $eval, $check, $room, $invalid, $write, $syndromes )
     = map { Math::RiceMath::FiniteFieldsCodes::ReedSolomon->can($_) }
-    qw(product power multiply evaluate room invalid write_out rs_syndromes);
+    qw(product power multiply evaluate check_code room invalid write_out rs_syndromes);
 sub _fail { return Math::RiceMath::FiniteFieldsCodes::Error::DecodingFailure->throw }
 
 sub _locator {
@@ -69,10 +69,10 @@ sub _correct {
 
 sub rs_decode_erasures {    ## no critic (Subroutines::ProhibitManyArgs) -- preserve the public Rust signature
     my ( $f, $n, $k, $a, $word, $erasures, $out ) = @_;
-    my @s = (0) x ( $n - $k > 0 ? $n - $k : 0 );
+    my $p = $check->( $f, $n, $k, $a );
+    my @s = (0) x ( $n - $k );
     $syndromes->( $f, $n, $k, $a, $word, \@s );
     $room->( $out, $n );
-    my $p = $f->modulus;
     my %seen;
     $invalid->('erasures')
         if @{$erasures} > $n - $k || grep { $_ < 0 || $_ >= $n || $seen{$_}++ } @{$erasures};
@@ -95,9 +95,8 @@ sub rs_decode_erasures {    ## no critic (Subroutines::ProhibitManyArgs) -- pres
 Math::RiceMath::FiniteFieldsCodes::RsDecode - Reed-Solomon error and erasure decoding
 
 C<rs_decode(field,n,k,alpha,word,out)> corrects up to floor((n-k)/2) errors.
-C<rs_decode_erasures(field,n,k,alpha,word,erasures,out)> accepts distinct positions and 2e+f<=n-k.
-Both return changed-symbol counts, write n symbols and clear tails. ReedSolomon checks apply;
-erasures follow output capacity. Throws C<InvalidInput>, C<BufferTooSmall>, C<DecodingFailure>.
-Berlekamp-Massey, Chien and Forney over the prime field.
+C<rs_decode_erasures(field,n,k,alpha,word,erasures,out)> allows distinct erasures, 2e+f<=n-k.
+Returns changed count; writes n symbols, clears tails. ReedSolomon validation, then erasures.
+Throws C<InvalidInput>, C<BufferTooSmall>, C<DecodingFailure>; BM/Chien/Forney over GF(p).
 
 =cut
