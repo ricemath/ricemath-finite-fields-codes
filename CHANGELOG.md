@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `capi/`: 60 C functions, caller-owned error details, replay and thread tests, and a documented example checked with static and shared libraries.
+
 ## 0.1.0
 
 - Exact finite-field and coding-theory functions with no allocation, no unsafe code, no float,
