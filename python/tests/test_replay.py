@@ -5,6 +5,7 @@
 import os
 import struct
 import unittest
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
@@ -124,7 +125,7 @@ def numeric(bits: int) -> int:
     return int(value)
 
 
-def arguments(layout: list[str], slots: tuple[int, ...]) -> dict:
+def arguments(layout: Sequence[str], slots: tuple[int, ...]) -> dict:
     """Recover scalar arguments and list boundaries from a function's layout."""
     values, lengths, offset = {}, {}, 0
     for token in layout:
@@ -149,7 +150,7 @@ def arguments(layout: list[str], slots: tuple[int, ...]) -> dict:
 def transport(numbers: list[int], raw_count: int = 0) -> tuple[int, ...]:
     """Encode numeric slots and leading raw u64 patterns exactly as Rust emits."""
     return tuple(
-        (int(value) & MASK)
+        (value & MASK)
         if index < raw_count
         else int.from_bytes(struct.pack(">d", float(value)), "big")
         for index, value in enumerate(numbers)
