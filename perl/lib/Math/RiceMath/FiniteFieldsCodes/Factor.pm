@@ -62,16 +62,13 @@ sub _split {
 
 sub _compare {
     my ( $x, $y ) = @_;
-    for my $i ( reverse 0 .. $#{$x} ) {
-        return $x->[$i] <=> $y->[$i] if $x->[$i] != $y->[$i];
-    }
-    return 0;
+    my ($i) = grep { $x->[$_] != $y->[$_] } reverse 0 .. $#{$x};
+    return defined $i ? $x->[$i] <=> $y->[$i] : 0;
 }
 
 sub _finish {
     my ( $parts, $out ) = @_;
-    my @sorted = sort { @{ $a->[1] } <=> @{ $b->[1] } or _compare( $a->[1], $b->[1] ) } @{$parts};
-    return $write->( \@sorted, $out );
+    return $write->( [ sort { @{ $a->[1] } <=> @{ $b->[1] } or _compare( $a->[1], $b->[1] ) } @{$parts} ], $out );
 }
 
 sub _invalid {
