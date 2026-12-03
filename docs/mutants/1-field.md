@@ -1,4 +1,4 @@
-Previously missed: 28; detected by this row: 17 (14 caught, 3 timeouts); equivalent: 10; unresolved: 1.
+Previously missed: 28; killed by this row: 14; equivalent: 10; timed out: 3; unresolved: 1.
 
 # Field mutation audit
 

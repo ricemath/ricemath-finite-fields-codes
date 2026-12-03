@@ -42,3 +42,4 @@ Large prime-square regression also detects linear rho round growth via timeout; 
 Derived prime 67961 from an exact x^2 - 1 orbit hitting zero after 91 steps; added its square and started the single subtraction mutant replay.
 About five minutes remain. Final 93-mutant scan finished: 58 caught, 22 timeouts, 13 missed; replaying the new subtraction boundary, with two other rho survivors still unresolved.
 Subtraction replay caught its mutant. Found exact retry counterexample 144757 * 868537; added it and started c-decrement replay plus final gate. One fallback-condition survivor remains unresolved.
+Audit now separates assertion kills, timeouts, proven equivalents, and the single unresolved fallback mutation. Final production-byte and gate checks underway.
