@@ -16,3 +16,6 @@ lib/Math/RiceMath/FiniteFieldsCodes/BchDecode.pm
 lib/Math/RiceMath/FiniteFieldsCodes/Bounds.pm
 lib/Math/RiceMath/FiniteFieldsCodes/Ext.pm
 t/14-bch_decode.t
+lib/Math/RiceMath/FiniteFieldsCodes/Hamming.pm
+lib/Math/RiceMath/FiniteFieldsCodes/Irreducible.pm
+t/15-hamming.t
