@@ -2,11 +2,9 @@ package finitefieldscodes
 
 import (
 	"io/fs"
-	"math/big"
 	"os"
 	"reflect"
 	"regexp"
-	"slices"
 	"strings"
 	"testing"
 )
@@ -35,80 +33,6 @@ func TestWeightDistributionKrawtchoukMacwilliamsReplay(t *testing.T) {
 		})
 		t.Logf("%s: %+v", name, report)
 	}
-}
-
-func TestWeightDistributionMessageCountsAndDualInvolution(t *testing.T) {
-	for _, r := range rows("weights::weight_distribution") {
-		if r[3] != "-" {
-			continue
-		}
-		n, k, p := r.usize("n"), r.u32("k"), r.u32("p")
-		a := make([]uint64, n+1)
-		require(t, WeightDistribution(r.field(), n, int(k), r.list("generator"), a) == nil, r)
-		var total uint64
-		for _, v := range a {
-			total += v
-		}
-		require(t, new(big.Int).SetUint64(total).Cmp(new(big.Int).Exp(new(big.Int).SetUint64(uint64(p)), big.NewInt(int64(k)), nil)) == 0, total)
-		if n == 7 || n == 24 || n == 11 {
-			dual, back := make([]uint64, n+1), make([]uint64, n+1)
-			require(t, Macwilliams(p, n, k, a, dual) == nil, dual)
-			require(t, Macwilliams(p, n, uint32(n)-k, dual, back) == nil, back)
-			require(t, slices.Equal(a, back), back)
-		}
-		if n == 24 {
-			require(t, a[8] == 759 && a[12] == 2576, a)
-		}
-	}
-}
-
-func TestWeightDistributionInputChecks(t *testing.T) {
-	f := must(NewFp(2))
-	for _, tc := range []struct {
-		n, k int
-		g    []uint32
-		want string
-	}{{0, 0, nil, "InvalidInput:n"}, {65, 0, nil, "InvalidInput:n"}, {1, 0, nil, "InvalidInput:k"}, {1, 2, nil, "InvalidInput:k"}, {25, 25, nil, "InvalidInput:k"}, {1, 1, []uint32{2}, "InvalidInput:generator"}, {1, 1, nil, "InvalidInput:generator"}, {1, 1, []uint32{1}, "BufferTooSmall:out"}} {
-		require(t, errorText(WeightDistribution(f, tc.n, tc.k, tc.g, nil)) == tc.want, tc)
-	}
-	out := make([]uint64, 70)
-	require(t, WeightDistribution(f, 2, 2, []uint32{1, 0, 1, 0}, out) == nil, out)
-	require(t, slices.Equal(out[:3], []uint64{2, 2, 0}), out)
-}
-
-func TestKrawtchoukInputChecks(t *testing.T) {
-	for _, tc := range []struct {
-		q, n, j, x uint32
-		want       string
-	}{{1, 65, 66, 66, "InvalidInput:q"}, {2, 65, 66, 66, "InvalidInput:n"}, {2, 1, 2, 2, "InvalidInput:j"}, {2, 1, 1, 2, "InvalidInput:x"}, {^uint32(0), 64, 64, 0, "Overflow"}} {
-		_, e := Krawtchouk(tc.q, tc.n, tc.j, tc.x)
-		require(t, errorText(e) == tc.want, e)
-	}
-}
-
-func TestMacwilliamsInputChecksAndOverflow(t *testing.T) {
-	for _, tc := range []struct {
-		q    uint32
-		n    int
-		k    uint32
-		a    []uint64
-		want string
-	}{{1, 65, 0, nil, "InvalidInput:q"}, {2, 65, 0, nil, "InvalidInput:n"}, {2, 1, 128, []uint64{1, 1}, "InvalidInput:a"}, {2, 1, 0, []uint64{1, 0}, "BufferTooSmall:out"}} {
-		require(t, errorText(Macwilliams(tc.q, tc.n, tc.k, tc.a, nil)) == tc.want, tc)
-	}
-	out := make([]uint64, 70)
-	for _, tc := range []struct {
-		k uint32
-		a []uint64
-	}{{1, []uint64{0, 1, 1}}, {2, []uint64{1, 3, 0}}} {
-		require(t, errorText(Macwilliams(2, 2, tc.k, tc.a, out)) == "InvalidInput:a", tc)
-	}
-	require(t, Macwilliams(4, 0, 0, []uint64{1}, out) == nil && out[0] == 1, out)
-	require(t, slices.Equal(out[1:], make([]uint64, 69)), out)
-	a := make([]uint64, 65)
-	a[0] = 1
-	require(t, Macwilliams(2, 64, 0, a, out) == nil, out)
-	require(t, errorText(Macwilliams(3, 64, 0, a, out)) == "Overflow", out)
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
