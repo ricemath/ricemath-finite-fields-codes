@@ -13,7 +13,7 @@ my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my ( $check, $trim, $mul, $div, $mod, $gcd, $pow, $sum, $inverse )
     = map { Math::RiceMath::FiniteFieldsCodes::Poly->can($_) }
     qw(_check _trim _mul _div _mod _gcd _power _sum _inverse);
-my $write = \&Math::RiceMath::FiniteFieldsCodes::Sqfree::_write_parts;
+my $write = Math::RiceMath::FiniteFieldsCodes::Sqfree->can('_write_parts');
 my ( $GAMMA, $M1, $M2, $MASK )
     = map { Math::BigInt->from_hex($_) }
     qw(0x9E3779B97F4A7C15 0xBF58476D1CE4E5B9 0x94D049BB133111EB 0xFFFFFFFFFFFFFFFF);
@@ -29,18 +29,22 @@ sub _next {
 
 sub _trial {
     my ( $p, $u, $d, $state ) = @_;
-    my $a = $trim->( [ map { _next($state)->bmod($p)->numify } 1 .. $#{$u} ] );
-    my $b = $p == 2 ? [] : [1];
+    my $trial = $trim->( [ map { _next($state)->bmod($p)->numify } 1 .. $#{$u} ] );
+    my $acc   = $p == 2 ? [] : [1];
     for my $i ( 0 .. $d - 1 ) {
-        $b = $p == 2 ? $sum->( $p, $b, $a, 1 ) : $mod->( $p, $mul->( $p, $b, $a ), $u );
-        $a = $pow->( $p, $a, $p, $u ) if $i + 1 < $d;
+        $acc
+            = $p == 2
+            ? $sum->( $p, $acc, $trial, 1 )
+            : $mod->( $p, $mul->( $p, $acc, $trial ), $u );
+        $trial = $pow->( $p, $trial, $p, $u ) if $i + 1 < $d;
     }
-    $b = $sum->( $p, $pow->( $p, $b, ( $p - 1 ) / 2, $u ), [1], -1 ) if $p != 2;
-    return $gcd->( $p, $b, $u );
+    $acc = $sum->( $p, $pow->( $p, $acc, ( $p - 1 ) / 2, $u ), [1], -1 ) if $p != 2;
+    return $gcd->( $p, $acc, $u );
 }
 
 sub _split {
-    my ( $p, $h, $d, $state, $parts, $multiplicity ) = @_;
+    my ( $p, $h, $group, $state, $parts ) = @_;
+    my ( $d, $multiplicity ) = @{$group};
     my @stack = ($h);
     while (@stack) {
         my $u = pop @stack;
@@ -85,7 +89,7 @@ sub equal_degree_factorization {
         if @{$out} < $degree / $d;
     my @parts;
     my $state = Math::BigInt->bzero;
-    _split( $p, $mul->( $p, $t, [ $inverse->( $p, $t->[-1] ) ] ), $d, \$state, \@parts, 1 );
+    _split( $p, $mul->( $p, $t, [ $inverse->( $p, $t->[-1] ) ] ), [ $d, 1 ], \$state, \@parts );
     return _finish( \@parts, $out );
 }
 
@@ -100,7 +104,7 @@ sub factor {
     for my $g ( @free[ 0 .. $count - 1 ] ) {
         my @groups = (undef) x 11;
         my $n      = distinct_degree_factorization( $field, $g->{poly}, \@groups );
-        _split( $p, $_->{poly}, $_->{multiplicity}, \$state, \@parts, $g->{multiplicity} )
+        _split( $p, $_->{poly}, [ $_->{multiplicity}, $g->{multiplicity} ], \$state, \@parts )
             for @groups[ 0 .. $n - 1 ];
     }
     return _finish( \@parts, $out );

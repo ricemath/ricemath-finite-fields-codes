@@ -78,3 +78,4 @@ my @dual = (99) x 4;
 $api->can('macwilliams')->( 2, 3, 2, [ 1, 0, 3, 0 ], \@dual );
 is( \@dual, [ 1, 0, 0, 1 ], 'macwilliams dual' );
 done_testing();
+1;
