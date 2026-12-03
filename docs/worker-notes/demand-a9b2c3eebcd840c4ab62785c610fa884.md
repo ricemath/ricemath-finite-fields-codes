@@ -24,3 +24,4 @@ Go race tests passed; gate now cross-compiles Go targets. Mutation scan has reac
 Mutation scan progress: {'Success': 1, 'CaughtMutant': 66, 'MissedMutant': 5, 'Timeout': 24}; continue classification.
 Five observed survivors match proven equivalents. Scan has tested 95 mutations; Go cross builds continue after successful race tests.
 Checking additional exact prime-power families for loss of distinct factors when trial division is bypassed; no false equivalence claim will rest only on passing tests.
+Two more factor-loop mutations have bounded, result-preserving extra work; recorded their proofs. Awaiting rho and trial-cutoff mutation outcomes.
