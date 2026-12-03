@@ -112,17 +112,24 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 		if !ok || fn.Name.Name != "TestEveryRustFunctionHasAGoFunction" {
 			continue
 		}
+		count := 0
 		ast.Inspect(fn.Body, func(node ast.Node) bool {
 			pair, ok := node.(*ast.KeyValueExpr)
 			if !ok {
 				return true
 			}
 			name, ok := pair.Value.(*ast.Ident)
-			if ok && !strings.Contains(doc, "`"+name.Name+"`") {
-				t.Errorf("docs/go.md: missing %s", name.Name)
+			if ok {
+				count++
+				if !strings.Contains(doc, "`"+name.Name+"`") {
+					t.Errorf("docs/go.md: missing %s", name.Name)
+				}
 			}
 			return true
 		})
+		if count < 57 {
+			t.Fatalf("function parity map has %d functions, want at least 57", count)
+		}
 		return
 	}
 	t.Fatal("function parity map not found")
