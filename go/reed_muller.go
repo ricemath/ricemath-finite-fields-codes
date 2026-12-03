@@ -1,12 +1,15 @@
 package finitefieldscodes
 
-import "math/bits"
+import (
+	"math/bits"
+	"slices"
+)
 
 func checkRm(r, m uint32) error {
-	if m < 1 || m > 6 {
+	switch {
+	case m < 1 || m > 6:
 		return &InvalidInputError{Name: "m", Reason: "must be in 1..=6"}
-	}
-	if r > m {
+	case r > m:
 		return &InvalidInputError{Name: "r", Reason: "must be at most m"}
 	}
 	return nil
@@ -14,14 +17,12 @@ func checkRm(r, m uint32) error {
 
 func rmMonomials(r, m uint32) []uint32 {
 	masks := make([]uint32, 0, 64)
-	for s := uint32(0); s <= r; s++ {
-		for rev := uint32(1) << m; rev > 0; rev-- {
-			v := rev - 1
-			if bits.OnesCount32(v) == int(s) {
-				masks = append(masks, bits.Reverse32(v)>>(32-m))
-			}
+	for rev := uint32(1) << m; rev > 0; rev-- {
+		if v := rev - 1; bits.OnesCount32(v) <= int(r) {
+			masks = append(masks, bits.Reverse32(v)>>(32-m))
 		}
 	}
+	slices.SortStableFunc(masks, func(a, b uint32) int { return bits.OnesCount32(a) - bits.OnesCount32(b) })
 	return masks
 }
 
@@ -148,24 +149,17 @@ func Rm1DecodeSoft(m uint32, soft []int32) (BinaryDecoded, error) {
 	if e := checkRm(1, m); e != nil {
 		return BinaryDecoded{}, e
 	}
-	if len(soft) != 1<<m {
+	if len(soft) != 1<<m || slices.ContainsFunc(soft, func(v int32) bool { return v < -(1<<20) || v > 1<<20 }) {
 		return BinaryDecoded{}, &InvalidInputError{Name: "soft", Reason: "must have length 2^m and magnitude at most 2^20"}
 	}
 	var scores [64]int64
 	var word uint64
 	for j, v := range soft {
-		if v < -(1<<20) || v > 1<<20 {
-			return BinaryDecoded{}, &InvalidInputError{Name: "soft", Reason: "must have length 2^m and magnitude at most 2^20"}
-		}
 		scores[j] = int64(v)
 		if v < 0 {
 			word |= 1 << j
 		}
 	}
-	return rmTransform(m, word, scores), nil
-}
-
-func rmTransform(m uint32, word uint64, scores [64]int64) BinaryDecoded {
 	n := 1 << m
 	// Every intermediate has magnitude <=64*2^20, so int64 operations cannot overflow.
 	for half := 1; half < n; half *= 2 {
@@ -178,16 +172,16 @@ func rmTransform(m uint32, word uint64, scores [64]int64) BinaryDecoded {
 	}
 	best, score := BinaryDecoded{Codeword: ^uint64(0)}, int64(-1<<63)
 	for u, v := range scores[:n] {
-		for constant := uint64(0); constant <= 1; constant++ {
-			candidate, _ := RmEncode(1, m, uint64(u)<<1|constant)
-			value := v * (1 - 2*int64(constant))
-			if value > score || value == score && candidate < best.Codeword {
-				score = value
-				best.Codeword = candidate
-				best.Message = uint64(u)<<1 | constant
-			}
+		constant := uint64(0)
+		if v < 0 {
+			constant, v = 1, -v
+		}
+		message := uint64(u)<<1 | constant
+		candidate, _ := RmEncode(1, m, message)
+		if v > score || v == score && candidate < best.Codeword {
+			score, best = v, BinaryDecoded{Codeword: candidate, Message: message}
 		}
 	}
 	best.Errors = narrow(uint64(max(0, bits.OnesCount64(best.Codeword^word))))
-	return best
+	return best, nil
 }
