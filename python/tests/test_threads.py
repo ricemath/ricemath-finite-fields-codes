@@ -44,7 +44,6 @@ def test_threads_equal_serial() -> None:
     with ThreadPoolExecutor(max_workers=THREADS) as pool:
         parallel = list(pool.map(outcome, rows * REPEATS))
     elapsed = time.monotonic() - start
-    assert parallel == serial * REPEATS
-    assert elapsed < LIMIT_SECONDS
-    assert any(item[0] == "error" for item in serial)
-    assert any(item[0] == "value" for item in serial)
+    same(parallel, serial * REPEATS)
+    same(elapsed < LIMIT_SECONDS, True)
+    same({item[0] for item in serial}, {"error", "value"})
