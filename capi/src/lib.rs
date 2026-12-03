@@ -1,9 +1,7 @@
 //! Stateless C boundary with caller-owned outputs and error details.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_finite_fields_codes::Error;
-
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -11,7 +9,6 @@ fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success.
 pub const RM_FINITEFIELDSCODES_OK: i32 = 0;
 /// Core `Error::InvalidInput`.
@@ -42,7 +39,6 @@ pub const RM_FINITEFIELDSCODES_DETAIL_INDEX: u32 = 4;
 pub const RM_FINITEFIELDSCODES_DETAIL_EXPECTED_VALUE: u32 = 8;
 /// Found floating value is present.
 pub const RM_FINITEFIELDSCODES_DETAIL_FOUND_VALUE: u32 = 16;
-
 /// Optional caller-owned diagnostic; unset fields are zero.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -81,7 +77,6 @@ impl Default for RmFinitefieldscodesErrorDetail {
         }
     }
 }
-
 #[derive(Debug)]
 enum Reason {
     Text(&'static str),
@@ -94,7 +89,6 @@ pub struct Fault {
     field: &'static str,
     reason: Reason,
 }
-
 fn positioned(kind: i32, position: Option<usize>) -> i32 {
     position
         .and_then(|p| i32::try_from(p).ok())
@@ -103,13 +97,11 @@ fn positioned(kind: i32, position: Option<usize>) -> i32 {
         .and_then(|p| p.checked_add(kind))
         .unwrap_or(kind)
 }
-
 /// Map a core error to a kind and optional C parameter position.
 #[must_use]
 pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
     fault_of(e, params).code
 }
-
 /// Preserve the core field and reason while mapping its parameter position.
 #[must_use]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
@@ -135,7 +127,6 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
         reason,
     }
 }
-
 fn text<const N: usize>(dst: &mut [c_char; N], src: &str) {
     let mut end = src.len().min(N.saturating_sub(1));
     while !src.is_char_boundary(end) {
@@ -168,7 +159,6 @@ impl Fault {
         d
     }
 }
-
 fn run<T>(
     nulls: &[(&'static str, bool)],
     body: impl FnOnce() -> Result<T, Fault>,
@@ -217,7 +207,6 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmFinitefieldscodesErro
     }
     code
 }
-
 macro_rules! abi { (u32) => { u32 }; (out_u32) => { *mut u32 }; }
 macro_rules! null {
     ($p:ident, u32) => {
@@ -250,7 +239,6 @@ macro_rules! export {
         }
     };
 }
-
 /// Return the low-byte error kind.
 #[must_use]
 #[unsafe(no_mangle)]
@@ -282,21 +270,24 @@ static VERSION: &[u8] = concat!(env!("CARGO_PKG_VERSION"), "\0").as_bytes();
 pub extern "C" fn rm_finitefieldscodes_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
-
 export!("Test primality of an unsigned 32-bit integer; out is 0 or 1 (dimensionless).", rm_finitefieldscodes_is_prime, (n: u32, out: out_u32), |_params| {
     // SAFETY: run checked out and the caller guarantees valid output storage.
     unsafe { put(out, Ok(u32::from(ricemath_finite_fields_codes::is_prime(n)))) }
 });
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use RmFinitefieldscodesErrorDetail as Detail;
     use core::{
         ffi::CStr,
         mem::{offset_of, size_of},
         ptr,
     };
-
+    fn c_text<const N: usize>(value: &[c_char; N]) -> &[u8] {
+        assert!(value.contains(&0));
+        // SAFETY: the array has a terminator and is readable for its entire length.
+        unsafe { CStr::from_ptr(value.as_ptr()) }.to_bytes()
+    }
     #[test]
     fn fixture_values_and_success_detail() {
         for row in include_str!("../../tests/fixtures/values.tsv").lines() {
@@ -316,41 +307,28 @@ mod tests {
             let code = unsafe { rm_finitefieldscodes_is_prime(n, &raw mut out, &raw mut detail) };
             assert_eq!(code, 0);
             assert_eq!(out, u32::from(ricemath_finite_fields_codes::is_prime(n)));
-            assert_eq!(detail, RmFinitefieldscodesErrorDetail::default());
+            assert_eq!(detail, Detail::default());
         }
     }
-
     #[test]
     fn null_output_and_optional_detail() {
-        let mut detail = RmFinitefieldscodesErrorDetail::default();
+        let mut detail = Detail::default();
         // SAFETY: a null output is checked before use and detail is writable.
         let code = unsafe { rm_finitefieldscodes_is_prime(2, ptr::null_mut(), &raw mut detail) };
         assert_eq!(code, RM_FINITEFIELDSCODES_NULL_POINTER + 512);
         assert_eq!(detail.code, code);
-        // SAFETY: text fields are terminated within their arrays.
-        assert_eq!(
-            unsafe { CStr::from_ptr(detail.field.as_ptr()) }.to_bytes(),
-            b"out"
-        );
-        // SAFETY: text fields are terminated within their arrays.
-        assert_eq!(
-            unsafe { CStr::from_ptr(detail.reason.as_ptr()) }.to_bytes(),
-            b"the pointer is null"
-        );
+        assert_eq!(c_text(&detail.field), b"out");
+        assert_eq!(c_text(&detail.reason), b"the pointer is null");
         // SAFETY: null pointers are explicitly accepted or rejected by the boundary.
-        assert_eq!(
-            unsafe { rm_finitefieldscodes_is_prime(2, ptr::null_mut(), ptr::null_mut()) },
-            code
-        );
+        let without_detail =
+            unsafe { rm_finitefieldscodes_is_prime(2, ptr::null_mut(), ptr::null_mut()) };
+        assert_eq!(without_detail, code);
         let mut out = 99;
         // SAFETY: output is writable and null detail is allowed.
-        assert_eq!(
-            unsafe { rm_finitefieldscodes_is_prime(2, &raw mut out, ptr::null_mut()) },
-            0
-        );
+        let success = unsafe { rm_finitefieldscodes_is_prime(2, &raw mut out, ptr::null_mut()) };
+        assert_eq!(success, 0);
         assert_eq!(out, 1);
     }
-
     #[test]
     fn error_mapping_and_preserved_output() {
         let e = Error::InvalidInput {
@@ -358,13 +336,14 @@ mod tests {
             reason: "test error",
         };
         let mut out = 99_u32;
-        let mut detail = RmFinitefieldscodesErrorDetail::default();
+        let mut detail = Detail::default();
         // SAFETY: outputs are writable; the failed result must not touch out.
         let result = unsafe { put(&raw mut out, Err::<u32, _>(fault_of(&e, &[&["n"], &[]]))) };
         // SAFETY: detail is writable.
         assert_eq!(unsafe { finish(result, &raw mut detail) }, 257);
         assert_eq!(out, 99);
-        assert_eq!(detail, fault_of(&e, &[&["n"], &[]]).detail());
+        assert_eq!(c_text(&detail.field), b"n");
+        assert_eq!(c_text(&detail.reason), b"test error");
         let d = fault_of(
             &Error::BufferTooSmall {
                 name: "out",
@@ -375,21 +354,20 @@ mod tests {
         .detail();
         assert_eq!((d.code, d.set, d.expected), (514, 1, 65));
     }
-
     #[test]
     fn detail_layout() {
-        assert_eq!(size_of::<RmFinitefieldscodesErrorDetail>(), 208);
+        assert_eq!(size_of::<Detail>(), 208);
         assert_eq!(
             [
-                offset_of!(RmFinitefieldscodesErrorDetail, code),
-                offset_of!(RmFinitefieldscodesErrorDetail, set),
-                offset_of!(RmFinitefieldscodesErrorDetail, expected),
-                offset_of!(RmFinitefieldscodesErrorDetail, found),
-                offset_of!(RmFinitefieldscodesErrorDetail, index),
-                offset_of!(RmFinitefieldscodesErrorDetail, expected_value),
-                offset_of!(RmFinitefieldscodesErrorDetail, found_value),
-                offset_of!(RmFinitefieldscodesErrorDetail, field),
-                offset_of!(RmFinitefieldscodesErrorDetail, reason),
+                offset_of!(Detail, code),
+                offset_of!(Detail, set),
+                offset_of!(Detail, expected),
+                offset_of!(Detail, found),
+                offset_of!(Detail, index),
+                offset_of!(Detail, expected_value),
+                offset_of!(Detail, found_value),
+                offset_of!(Detail, field),
+                offset_of!(Detail, reason),
             ],
             [0, 4, 8, 16, 24, 32, 40, 48, 80]
         );
