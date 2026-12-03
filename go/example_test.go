@@ -11,6 +11,7 @@ func ExampleIsPrime() {
 	// docs:start
 	fmt.Printf("IsPrime(0) = %t\n", finitefieldscodes.IsPrime(0))
 	// docs:end
+
 	// Output:
 	// IsPrime(0) = false
 }
@@ -53,6 +54,7 @@ func Example_errors() {
 	}
 	fmt.Printf("error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// argument=p reason=must be a prime
