@@ -22,3 +22,4 @@ Mutation scan progress: {'Success': 1, 'CaughtMutant': 61, 'MissedMutant': 1, 'T
 Go race tests passed; gate now cross-compiles Go targets. Mutation scan has reached primality helpers; checking whether trial-skipping mutants can lose factors before deduplication.
 - 2026-12-03T13:36:07Z launcher: no commit for 61 s; 1121 s elapsed. Files changed so far: docs/mutants/1-field.md, docs/worker-notes/demand-a9b2c3eebcd840c4ab62785c610fa884.md, src/field.rs, tests/mutants_1_field.rs.
 Mutation scan progress: {'Success': 1, 'CaughtMutant': 66, 'MissedMutant': 5, 'Timeout': 24}; continue classification.
+Five observed survivors match proven equivalents. Scan has tested 95 mutations; Go cross builds continue after successful race tests.
