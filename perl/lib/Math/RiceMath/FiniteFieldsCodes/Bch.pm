@@ -3,42 +3,40 @@ use strict;
 use warnings;
 use Exporter                                 qw(import);
 use Math::RiceMath::FiniteFieldsCodes::Field qw(is_prime);
-use Math::RiceMath::FiniteFieldsCodes::Poly  ();
+use Math::RiceMath::FiniteFieldsCodes::Error ();
+my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 our $VERSION = "0.1.0";
 our @EXPORT_OK
     = qw(bch_generator bch_dimension bch_encode bch_syndromes qr_generators cyclic_encode);
 
 sub _invalid {
-    my ( $name, $reason ) = @_;
-    return Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput->throw(
-        name   => $name,
-        reason => $reason
-    );
+    my ( $n, $why ) = @_;
+    return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => $why );
 }
 
 sub _degree {
-    my ($left) = @_;
+    my ($v) = @_;
     my $d = -1;
-    while ($left) { $left >>= 1; $d++ }
+    while ($v) { $v >>= 1; $d++ }
     return $d;
 }
 
 sub _gf_mul {
-    my ( $left, $right, $prim, $m ) = @_;
+    my ( $pa, $pb, $prim, $m ) = @_;
     my $r = 0;
-    while ($right) {
-        $r ^= $left if $right & 1;
-        $right >>= 1;
-        $left <<= 1;
-        $left ^= $prim if $left & ( 1 << $m );
+    while ($pb) {
+        $r ^= $pa if $pb & 1;
+        $pb >>= 1;
+        $pa <<= 1;
+        $pa ^= $prim if $pa & ( 1 << $m );
     }
     return $r;
 }
 
 sub _carryless {
-    my ( $left, $right ) = @_;
+    my ( $pa, $pb ) = @_;
     my $r = 0;
-    while ($right) { $r ^= $left if $right & 1; $left <<= 1; $right >>= 1 }
+    while ($pb) { $r ^= $pa if $pb & 1; $pa <<= 1; $pb >>= 1 }
     return $r;
 }
 
@@ -92,10 +90,10 @@ sub bch_generator { my @args = @_; my ( undef, $g ) = _code(@args); return $g }
 sub bch_dimension { my @args = @_; my ( $n,    $g ) = _code(@args); return $n - _degree($g) }
 
 sub _rem {
-    my ( $left, $right ) = @_;
-    my $db = _degree($right);
-    while ( $left && _degree($left) >= $db ) { $left ^= $right << ( _degree($left) - $db ) }
-    return $left;
+    my ( $pa, $pb ) = @_;
+    my $db = _degree($pb);
+    while ( $pa && _degree($pa) >= $db ) { $pa ^= $pb << ( _degree($pa) - $db ) }
+    return $pa;
 }
 
 sub _encode {
@@ -116,7 +114,7 @@ sub bch_syndromes {
     my ( $m, $prim, $t, $word, $out ) = @_;
     my ($n) = _code( $m, $prim, $t );
     _invalid( "word", "must be below 2^n" ) if $word >= 1 << $n;
-    Math::RiceMath::FiniteFieldsCodes::Error::BufferTooSmall->throw(
+    ( $ERROR . 'BufferTooSmall' )->throw(
         name   => "out",
         needed => 2 * $t
     ) if @{$out} < 2 * $t;
@@ -141,12 +139,11 @@ sub qr_generators {
     my $nonsquares = ( ( 1 << $n ) - 2 ) ^ $squares;
     my @g;
     for my $e ( $squares, $squares ^ 1, $nonsquares, $nonsquares ^ 1 ) {
-        my ( $left, $right ) = ( $modulus, $e );
-        while ($right) { ( $left, $right ) = ( $right, _rem( $left, $right ) ) }
-        push @g, $left if _degree($left) == ( $n - 1 ) / 2;
+        my ( $pa, $pb ) = ( $modulus, $e );
+        while ($pb) { ( $pa, $pb ) = ( $pb, _rem( $pa, $pb ) ) }
+        push @g, $pa if _degree($pa) == ( $n - 1 ) / 2;
     }
-    Math::RiceMath::FiniteFieldsCodes::Error::NoValue->throw(
-        reason => "expected two QR generators" )
+    ( $ERROR . 'NoValue' )->throw( reason => "expected two QR generators" )
         if @g != 2;
     @g = sort { $a <=> $b } @g;
     return @g;

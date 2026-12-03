@@ -34,6 +34,7 @@ sub invoke {
     return "out=" . list_text( \@out, $len );
 }
 my %counts;
+my $invalid = 'Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput';
 for my $file ( "fixtures/values.tsv",
     map {"data/$_.tsv"} qw(ext_minpoly poly_counts qr_codes rm1_ml rs_erasures) )
 {
@@ -51,16 +52,16 @@ for my $file ( "fixtures/values.tsv",
         }
         my $got   = eval { invoke( $module, $name, @args ) };
         my $err   = $@;
-        my $label = "$row->{function}: $row->{case}";
-        if ( $row->{error} eq "-" ) {
-            Test2::V0::is( $err, q{},         "$label succeeds" );
-            Test2::V0::is( $got, $row->{out}, $label );
+        my $error = '-';
+        if ($err) {
+            $error = ref $err ? $err->kind : "$err";
+            $error .= ':' . $err->name if ref $err && $err->can('name');
         }
-        else {
-            my ( $kind, $field ) = split m{:}xms, $row->{error}, 2;
-            Test2::V0::isa_ok( $err, ["Math::RiceMath::FiniteFieldsCodes::Error::$kind"], $label );
-            Test2::V0::is( $err->name, $field, "$label field" ) if defined $field && ref $err;
-        }
+        Test2::V0::is(
+            [ $error,        $got // '-' ],
+            [ $row->{error}, $row->{out} ],
+            "$name $row->{case}"
+        );
         $counts{$name}++;
     }
 }
@@ -81,24 +82,15 @@ for my $name (qw(add sub mul gcd rem div_rem scale monic eval derivative mul_mod
     );
     my @args = ( $f, [ (1) x 66 ], @{ $extra{$name} // [ [1] ] } );
     my $err  = eval { invoke( "Poly", $name, @args ); 1 } ? undef : $@;
-    Test2::V0::isa_ok(
-        $err,
-        ["Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput"],
-        "$name degree boundary"
-    );
+    Test2::V0::isa_ok( $err, [$invalid], "$name degree boundary" );
 }
 Test2::V0::is( invoke( "Poly", "degree", [ 0, 0 ] ), "value=none", "zero degree" );
 for my $name (qw(bch_generator bch_dimension bch_encode bch_syndromes)) {
     my $err = eval { invoke( "Bch", $name, 1, 0, 0, 0 ); 1 } ? undef : $@;
-    Test2::V0::isa_ok(
-        $err,
-        ["Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput"],
-        "$name m boundary"
-    );
+    Test2::V0::isa_ok( $err, [$invalid], "$name m boundary" );
 }
 my $qrerr = eval { invoke( "Bch", "qr_generators", 63 ); 1 } ? undef : $@;
-Test2::V0::isa_ok( $qrerr, ["Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput"],
-    "QR composite" );
+Test2::V0::isa_ok( $qrerr, [$invalid], "QR composite" );
 Test2::V0::is(
     invoke( "Bch", "cyclic_encode", 63, ( 1 << 63 ) - 1, 1 ),
     "value=" . ( ( 1 << 63 ) - 1 ),
