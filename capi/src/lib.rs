@@ -560,6 +560,7 @@ mod bch_tests {
         str::FromStr,
     };
     type Detail = RmFinitefieldscodesErrorDetail;
+    type F = unsafe extern "C" fn(u32, u32, u32, *mut RmFinitefieldscodesU128, *mut Detail) -> i32;
     /// First fixture row of `function` that succeeds (or fails): (args, error, out).
     fn first(function: &str, fail: bool) -> (&'static str, &'static str, &'static str) {
         let files = [
@@ -569,13 +570,12 @@ mod bch_tests {
         files
             .iter()
             .flat_map(|f| f.lines())
-            .filter_map(|l| {
+            .find_map(|l| {
                 let mut c = l.split('\t');
                 let (name, _, args, err, out) =
                     (c.next()?, c.next()?, c.next()?, c.next()?, c.next()?);
                 (name == function && (err != "-") == fail).then_some((args, err, out))
             })
-            .next()
             .unwrap_or_default()
     }
     fn kv<T: FromStr + Default>(s: &str, key: &str) -> T {
@@ -655,6 +655,10 @@ mod bch_tests {
             .collect::<Vec<_>>()
             .join(",");
         assert_eq!((c, format!("out=[{list}]")), (0, o.to_string()));
+    }
+    #[test]
+    fn qr_cyclic_decode_match_fixtures() {
+        let mut v = 0_u64;
         let (a, _, o) = first("bch::qr_generators", false);
         let mut q = RmFinitefieldscodesQrGenerators::default();
         // SAFETY: outputs are valid and distinct.
@@ -706,8 +710,6 @@ mod bch_tests {
             )
         };
         assert_eq!((c, v), (0, want(o)));
-        type F =
-            unsafe extern "C" fn(u32, u32, u32, *mut RmFinitefieldscodesU128, *mut Detail) -> i32;
         let three: [(&str, F); 3] = [
             (
                 "bounds::singleton_bound",
@@ -821,26 +823,38 @@ mod bch_tests {
         );
         assert!(reason_len(&det) > 0);
     }
+    // Each null `out` gives the code of its position; the name is the C argument.
+    macro_rules! nul {
+        ($det:ident, $f:ident, ($($a:expr),*), $pos:literal) => {{
+            // SAFETY: the null output is checked before any use.
+            let c = unsafe { $f($($a,)* null_mut(), from_mut(&mut $det)) };
+            assert_eq!((c, $det.code, field_of(&$det)), (($pos + 1) * 256 + 7, c, b"out".to_vec()));
+            // SAFETY: a null detail is allowed.
+            let c2 = unsafe { $f($($a,)* null_mut(), null_mut()) };
+            assert_eq!(c2, c);
+        }};
+    }
     #[test]
-    fn null_out_and_null_detail() {
+    fn null_out_bch() {
         let mut det = Detail::default();
-        // Each null `out` gives the code of its position; the name is the C argument.
-        macro_rules! nul {
-            ($f:ident, ($($a:expr),*), $pos:literal) => {{
-                // SAFETY: the null output is checked before any use.
-                let c = unsafe { $f($($a,)* null_mut(), from_mut(&mut det)) };
-                assert_eq!((c, det.code, field_of(&det)), (($pos + 1) * 256 + 7, c, b"out".to_vec()));
-                // SAFETY: a null detail is allowed.
-                let c2 = unsafe { $f($($a,)* null_mut(), null_mut()) };
-                assert_eq!(c2, c);
-            }};
-        }
-        nul!(rm_finitefieldscodes_bch_generator, (0, 0, 0), 3);
-        nul!(rm_finitefieldscodes_bch_dimension, (0, 0, 0), 3);
-        nul!(rm_finitefieldscodes_bch_encode, (0, 0, 0, 0), 4);
-        nul!(rm_finitefieldscodes_qr_generators, (0), 1);
-        nul!(rm_finitefieldscodes_cyclic_encode, (0, 0, 0), 3);
-        nul!(rm_finitefieldscodes_bch_decode, (0, 0, 0, 0), 4);
+        nul!(det, rm_finitefieldscodes_bch_generator, (0, 0, 0), 3);
+        nul!(det, rm_finitefieldscodes_bch_dimension, (0, 0, 0), 3);
+        nul!(det, rm_finitefieldscodes_bch_encode, (0, 0, 0, 0), 4);
+        nul!(det, rm_finitefieldscodes_qr_generators, (0), 1);
+        nul!(det, rm_finitefieldscodes_cyclic_encode, (0, 0, 0), 3);
+        nul!(det, rm_finitefieldscodes_bch_decode, (0, 0, 0, 0), 4);
+        // SAFETY: the null output is checked before any use.
+        let c = unsafe {
+            rm_finitefieldscodes_bch_syndromes(0, 0, 0, 0, null_mut(), 0, from_mut(&mut det))
+        };
+        assert_eq!(
+            (c, det.code, field_of(&det)),
+            (5 * 256 + 7, c, b"out".to_vec())
+        );
+    }
+    #[test]
+    fn null_out_bounds() {
+        let mut det = Detail::default();
         nul!(rm_finitefieldscodes_sphere_volume, (0, 0, 0), 3);
         nul!(rm_finitefieldscodes_singleton_bound, (0, 0, 0), 3);
         nul!(rm_finitefieldscodes_hamming_bound, (0, 0, 0), 3);
