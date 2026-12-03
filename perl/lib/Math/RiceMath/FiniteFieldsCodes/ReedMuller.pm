@@ -140,14 +140,12 @@ Math::RiceMath::FiniteFieldsCodes::ReedMuller - Binary Reed-Muller codes
 
 =head1 FUNCTIONS
 
-C<rm_dimension(r,m)> counts rows; C<rm_generator(r,m,rows)> writes them,
-clears the tail and returns the dimension. C<rm_encode(r,m,message)> XORs
-monomial rows in degree then lexicographic order. C<rm_decode(r,m,word)>
-uses Reed majority votes. C<rm1_decode_ml(m,word)> and
-C<rm1_decode_soft(m,soft)> use Hadamard correlation, choosing the least
-codeword on ties. Positive soft values favor zero; magnitudes are at most 2^20.
-All decoders return BinaryDecoded (codeword, message, errors).
-m=1..6, r=0..m; messages and words fit dimension and length respectively.
-Throws C<InvalidInput>, C<BufferTooSmall>, C<DecodingFailure> (tied votes).
+C<rm_dimension(r,m)> counts rows; C<rm_generator(r,m,rows)> writes them, clears the tail and returns
+the dimension. C<rm_encode(r,m,message)> XORs monomial rows in degree then lexicographic order.
+C<rm_decode(r,m,word)> uses Reed majority votes. C<rm1_decode_ml(m,word)> and
+C<rm1_decode_soft(m,soft)> use Hadamard correlation, choosing the least codeword on ties. Positive
+soft values favor zero; magnitudes are at most 2^20. All decoders return BinaryDecoded (codeword,
+message, errors). m=1..6, r=0..m; messages and words fit dimension and length respectively. Throws
+C<InvalidInput>, C<BufferTooSmall>, C<DecodingFailure> (tied votes).
 
 =cut

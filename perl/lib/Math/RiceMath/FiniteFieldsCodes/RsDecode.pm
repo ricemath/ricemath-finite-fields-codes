@@ -103,12 +103,11 @@ Math::RiceMath::FiniteFieldsCodes::RsDecode - Reed-Solomon error and erasure dec
 
 =head1 FUNCTIONS
 
-C<rs_decode(field,n,k,alpha,word,out)> corrects at most floor((n-k)/2)
-errors. C<rs_decode_erasures(field,n,k,alpha,word,erasures,out)> accepts
-distinct erased positions and corrects 2e+f <= n-k. Both return the number
-of changed symbols, write n symbols and clear output tails. Parameters and
-validation match ReedSolomon, with erasures checked after output capacity.
-Throws C<InvalidInput>, C<BufferTooSmall> or C<DecodingFailure>.
-Uses Berlekamp-Massey, Chien search and Forney magnitudes over the prime field.
+C<rs_decode(field,n,k,alpha,word,out)> corrects at most floor((n-k)/2) errors.
+C<rs_decode_erasures(field,n,k,alpha,word,erasures,out)> accepts distinct erased positions and
+corrects 2e+f <= n-k. Both return the number of changed symbols, write n symbols and clear output
+tails. Parameters and validation match ReedSolomon, with erasures checked after output capacity.
+Throws C<InvalidInput>, C<BufferTooSmall> or C<DecodingFailure>. Uses Berlekamp-Massey, Chien search
+and Forney magnitudes over the prime field.
 
 =cut
