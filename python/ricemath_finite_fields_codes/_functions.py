@@ -45,15 +45,13 @@ def result_of(storage: dict, buffers: dict, name: str) -> object:
     if hasattr(result, "hi"):
         return (result.hi << 64) | result.lo
     if hasattr(result, "_fields_"):
-        record = globals()[type(result).__name__]
-        return record(*(getattr(result, field) for field, _ in result._fields_))
+        return globals()[type(result).__name__](*(getattr(result, f) for f, _ in result._fields_))
     return bool(result.value) if name == "is_prime" else result.value
 
 
 def factory(name: str, parameters: str) -> Callable:
     """Build a typed native call with independent buffers and diagnostic storage."""
-    params = [Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in parameters.split()]
-    signature = Signature(params)
+    signature = Signature(Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in parameters.split())
     kinds = dict(PROTOTYPES)[name]
 
     def function(*args: object, **kwargs: object) -> object:
