@@ -154,8 +154,7 @@ def test_small_buffer(name: str, args: tuple) -> None:
     error = caught.value
     same(output, [])
     same(error.name, "rows" if name == "rm_generator" else "out")
-    unittest.TestCase().assertGreater(error.expected, 0)
-    unittest.TestCase().assertTrue(error.reason)
+    same((error.expected > 0, bool(error.reason)), (True, True))
 
 
 @pytest.mark.parametrize("value", [-(1 << 31) - 1, 1 << 31, 1.5])
