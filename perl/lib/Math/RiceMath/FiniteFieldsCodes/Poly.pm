@@ -67,10 +67,7 @@ sub _div {
         my $shift = @r - @{$yv};
         my $t     = ( $r[-1] * $inv ) % $p;
         $q[$shift] = $t;
-        for my $j ( 0 .. $#{$yv} ) {
-            $r[ $shift + $j ] = ( $r[ $shift + $j ] + $p - ( $t * $yv->[$j] ) % $p ) % $p;
-        }
-        _trim( \@r );
+        @r = @{ _sum( $p, \@r, [ (0) x $shift, @{ _mul( $p, $yv, [$t] ) } ], -1 ) };
     }
     return ( [ map { $_ // 0 } @q ], \@r );
 }
@@ -160,10 +157,10 @@ Math::RiceMath::FiniteFieldsCodes::Poly - Exact dense polynomials over GF(p)
 C<Fp> fields and arrays in increasing coefficient order are used below.
 Degree is at most 64; coefficients are below p. Errors: C<InvalidInput>,
 C<BufferTooSmall>. C<degree(a)> returns undef for zero; C<eval(field,a,x)> a value.
-C<add(field,a,b,out)>, C<sub(field,a,b,out)>, C<scale(field,a,c,out)>,
-C<mul(field,a,b,out)>, C<rem(field,a,b,out)>, C<monic(field,a,out)>,
-C<gcd(field,a,b,out)>, C<derivative(field,a,out)>, C<mul_mod(field,a,b,m,out)>,
-and C<pow_mod(field,a,e,m,out)> return lengths, clearing the fixed-size output tails.
+C<add>, C<sub>, C<mul>, C<rem>, C<gcd> take (field,a,b,out);
+C<scale(field,a,c,out)>, C<monic(field,a,out)>, C<derivative(field,a,out)>,
+C<mul_mod(field,a,b,m,out)> and C<pow_mod(field,a,e,m,out)> also return lengths
+and clear the fixed-size output tails.
 C<div_rem(field,a,b,q,r)> returns both lengths. Divisors, moduli and C<monic>
 inputs must be nonzero; e may span u64.
 

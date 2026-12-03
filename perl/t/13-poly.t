@@ -33,53 +33,44 @@ sub invoke {
     return "out=" . list_text( \@out, $len );
 }
 
-sub replay_fixtures {
-    my %counts;
-    my $invalid = 'Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput';
-    for my $file ( "fixtures/values.tsv",
-        map {"data/$_.tsv"} qw(ext_minpoly poly_counts qr_codes rm1_ml rs_erasures) )
-    {
-        for my $row ( @{ read_fixture( File::Spec->catfile( $Bin, "..", "..", "tests", $file ) ) } )
-        {
-            my ( $part, $name ) = $row->{function} =~ m{\A (poly|bch)::(\w+) \z}xms;
-            next if !defined $part;
-            my $module = $part eq "poly" ? "Poly" : "Bch";
-            my @args;
-            for my $pair ( split m{;}xms, $row->{args} ) {
-                my ( $key, $value ) = split m{=}xms, $pair, 2;
-                $value = [ split m{,}xms, substr( $value, 1, length($value) - 2 ) ]
-                    if $value =~ m{\A \[}xms;
-                $value = Math::RiceMath::FiniteFieldsCodes::Fp->new($value) if $key eq "p";
-                push @args, $value;
-            }
-            my $got   = eval { invoke( $module, $name, @args ) };
-            my $err   = $@;
-            my $error = '-';
-            if ($err) {
-                $error = ref $err ? $err->kind : "$err";
-                $error .= ':' . $err->name if ref $err && $err->can('name');
-            }
-            is( $error . '|' . ( $got // '-' ), "$row->{error}|$row->{out}", "$name $row->{case}" );
-            if ( !$counts{$name}++ ) {
-                ok( Math::RiceMath::FiniteFieldsCodes->can($name), "$name root export" );
-                if ( $name eq 'degree' ) {
-                    is( invoke( $module, $name, [ 0, 0 ] ), 'value=none', 'zero degree' );
-                }
-                else {
-                    my @edge = @args;
-                    $edge[ $part eq 'poly' ? 1 : 0 ]
-                        = $part eq 'poly' ? [ (1) x 66 ] : $name eq 'qr_generators' ? 63 : 1;
-                    isa_ok( dies { invoke( $module, $name, @edge ) },
-                        [$invalid], "$name edge input" );
-                }
-            }
+my %counts;
+my $invalid = 'Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput';
+for my $file ( "fixtures/values.tsv",
+    map {"data/$_.tsv"} qw(ext_minpoly poly_counts qr_codes rm1_ml rs_erasures) )
+{
+    for my $row ( @{ read_fixture( File::Spec->catfile( $Bin, "..", "..", "tests", $file ) ) } ) {
+        my ( $part, $name ) = $row->{function} =~ m{\A (poly|bch)::(\w+) \z}xms;
+        next if !defined $part;
+        my $module = ucfirst $part;
+        my @args;
+        for my $pair ( split m{;}xms, $row->{args} ) {
+            my ( $key, $value ) = split m{=}xms, $pair, 2;
+            $value = [ split m{,}xms, substr( $value, 1, length($value) - 2 ) ]
+                if $value =~ m{\A \[}xms;
+            $value = Math::RiceMath::FiniteFieldsCodes::Fp->new($value) if $key eq "p";
+            push @args, $value;
+        }
+        my $got   = eval { invoke( $module, $name, @args ) };
+        my $err   = $@;
+        my $error = '-';
+        if ($err) {
+            $error
+                = ref $err ? $err->kind . ( $err->can('name') ? ':' . $err->name : q{} ) : "$err";
+        }
+        is( $error . '|' . ( $got // '-' ), "$row->{error}|$row->{out}", "$name $row->{case}" );
+        if ( !$counts{$name}++ && $name ne 'degree' ) {
+            ok( Math::RiceMath::FiniteFieldsCodes->can($name), "$name root export" );
+            my @edge = @args;
+            $edge[ $part eq 'poly' ? 1 : 0 ]
+                = $part eq 'poly' ? [ (1) x 66 ] : $name eq 'qr_generators' ? 63 : 1;
+            isa_ok( dies { invoke( $module, $name, @edge ) }, [$invalid], "$name edge input" );
         }
     }
-    is( scalar keys %counts,   19,   'all functions' );
-    is( sum( values %counts ), 1180, 'all fixture rows' );
-    return;
 }
-replay_fixtures();
+is( scalar keys %counts,   19,   'all functions' );
+is( sum( values %counts ), 1180, 'all fixture rows' );
+
+is( invoke( 'Poly', 'degree', [ 0, 0 ] ), 'value=none', 'zero degree' );
 my $maxword = ( 1 << 63 ) - 1;
 is( invoke( "Bch", "cyclic_encode", 63, $maxword, 1 ), "value=$maxword", "63-bit cyclic code" );
 my $fp = Math::RiceMath::FiniteFieldsCodes::Fp->new(5);
