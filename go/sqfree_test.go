@@ -2,7 +2,6 @@ package finitefieldscodes
 
 import (
 	"errors"
-	"slices"
 	"testing"
 )
 
