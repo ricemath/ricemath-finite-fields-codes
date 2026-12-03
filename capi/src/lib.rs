@@ -2,7 +2,8 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_finite_fields_codes::{
-    BinaryDecoded, Error, Factor, Fp, bch, bch_decode, bounds, factor, hamming, irreducible, poly, reed_muller, reed_solomon, rs_decode, sqfree, weights,
+    BinaryDecoded, Error, Factor, Fp, bch, bch_decode, bounds, factor, hamming, irreducible, poly,
+    reed_muller, reed_solomon, rs_decode, sqfree, weights,
 };
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -291,7 +292,8 @@ pub struct RmFinitefieldscodesI128 {
 impl From<i128> for RmFinitefieldscodesI128 {
     fn from(v: i128) -> Self {
         Self {
-            lo: u64::try_from(u128::from_ne_bytes(v.to_ne_bytes()) & u128::from(u64::MAX)).unwrap_or_default(),
+            lo: u64::try_from(u128::from_ne_bytes(v.to_ne_bytes()) & u128::from(u64::MAX))
+                .unwrap_or_default(),
             hi: i64::try_from(v >> 64).unwrap_or_default(),
         }
     }
@@ -309,7 +311,11 @@ pub struct RmFinitefieldscodesFactor {
 }
 impl From<Factor> for RmFinitefieldscodesFactor {
     fn from(f: Factor) -> Self {
-        Self { multiplicity: f.multiplicity, len: f.len, coeffs: f.coeffs }
+        Self {
+            multiplicity: f.multiplicity,
+            len: f.len,
+            coeffs: f.coeffs,
+        }
     }
 }
 macro_rules! null {
@@ -407,12 +413,22 @@ export!("Test primality of an unsigned 32-bit integer; out is 0 or 1 (dimensionl
     unsafe { put(out, Ok(u32::from(ricemath_finite_fields_codes::is_prime(n)))) }
 });
 // Stage mirror entries before writing any caller-owned result.
-fn factor_result(out: *mut RmFinitefieldscodesFactor, cap: usize, params: &[&[&str]],
-    body: impl FnOnce(&mut [Factor]) -> Result<usize, Error>) -> Result<usize, Fault> {
+fn factor_result(
+    out: *mut RmFinitefieldscodesFactor,
+    cap: usize,
+    params: &[&[&str]],
+    body: impl FnOnce(&mut [Factor]) -> Result<usize, Error>,
+) -> Result<usize, Fault> {
     let mut entries = [Factor::EMPTY; 64];
     let len = core_ok(body(&mut entries), params)?;
     if cap < len {
-        return Err(fault_of(&Error::BufferTooSmall { name: "out", needed: len }, params));
+        return Err(fault_of(
+            &Error::BufferTooSmall {
+                name: "out",
+                needed: len,
+            },
+            params,
+        ));
     }
     // SAFETY: run checked out; the caller guarantees cap writable distinct entries.
     let dst = unsafe { core::slice::from_raw_parts_mut(out, cap) };
@@ -441,7 +457,7 @@ export!("rs_decode: writes symbols and zeros the remaining capacity; out_errors 
     (field: u32, n: usize, k: usize, alpha: u32, word: in_u32, word_len: usize, out: buf, out_cap: usize, out_errors: out_usize), |params| {
     let field = fp(field, params)?;
     // SAFETY: run checked the writable error count.
-    unsafe { count(out_errors, rs_decode::rs_decode(field, n, k, alpha, ins(word, word_len), outs(out, out_cap)), params) }
+    unsafe { count(out_errors, rs_decode(field, n, k, alpha, ins(word, word_len), outs(out, out_cap)), params) }
 });
 export!("rs_decode_erasures: writes symbols and zeros the remaining capacity; out_errors counts corrected symbols.", rm_finitefieldscodes_rs_decode_erasures,
     (field: u32, n: usize, k: usize, alpha: u32, word: in_u32, word_len: usize, erasures: in_usize, erasures_len: usize, out: buf, out_cap: usize, out_errors: out_usize), |params| {
@@ -475,7 +491,7 @@ export!("equal_degree_factorization: writes padded factor entries; out_len count
 export!("factor: writes padded factor entries; out_len counts entries.", rm_finitefieldscodes_factor,
     (field: u32, f: in_u32, f_len: usize, out: out_factor, out_cap: usize, out_len: out_usize), |params| {
     let field = fp(field, params)?;
-    let len = factor_result(out, out_cap, params, |o| factor::factor(field, ins(f, f_len), o))?;
+    let len = factor_result(out, out_cap, params, |o| factor(field, ins(f, f_len), o))?;
     // SAFETY: run checked the writable count.
     unsafe { put(out_len, Ok(len)) }
 });
@@ -1590,23 +1606,84 @@ mod tests {
                 macro_rules! call {
                     (generator) => {{
                         // SAFETY: buffer and count are valid and distinct.
-                        let code = unsafe { $c(p, n, k, alpha, out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut()) };
+                        let code = unsafe {
+                            $c(
+                                p,
+                                n,
+                                k,
+                                alpha,
+                                out.as_mut_ptr(),
+                                65,
+                                &raw mut count,
+                                ptr::null_mut(),
+                            )
+                        };
                         (code, reed_solomon::$name(field, n, k, alpha, &mut expected))
                     }};
                     (plain) => {{
                         // SAFETY: slices are valid and outputs are distinct.
-                        let code = unsafe { $c(p, n, k, alpha, input.as_ptr(), input.len(), out.as_mut_ptr(), 65, ptr::null_mut()) };
-                        (code, reed_solomon::$name(field, n, k, alpha, &input, &mut expected).map(|()| 99))
+                        let code = unsafe {
+                            $c(
+                                p,
+                                n,
+                                k,
+                                alpha,
+                                input.as_ptr(),
+                                input.len(),
+                                out.as_mut_ptr(),
+                                65,
+                                ptr::null_mut(),
+                            )
+                        };
+                        (
+                            code,
+                            reed_solomon::$name(field, n, k, alpha, &input, &mut expected)
+                                .map(|()| 99),
+                        )
                     }};
                     (decode) => {{
                         // SAFETY: slices and count are valid and distinct.
-                        let code = unsafe { $c(p, n, k, alpha, input.as_ptr(), input.len(), out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut()) };
-                        (code, rs_decode::$name(field, n, k, alpha, &input, &mut expected))
+                        let code = unsafe {
+                            $c(
+                                p,
+                                n,
+                                k,
+                                alpha,
+                                input.as_ptr(),
+                                input.len(),
+                                out.as_mut_ptr(),
+                                65,
+                                &raw mut count,
+                                ptr::null_mut(),
+                            )
+                        };
+                        (
+                            code,
+                            rs_decode::$name(field, n, k, alpha, &input, &mut expected),
+                        )
                     }};
                     (erasures) => {{
                         // SAFETY: all slices and outputs are valid and distinct.
-                        let code = unsafe { $c(p, n, k, alpha, input.as_ptr(), input.len(), erasures.as_ptr(), erasures.len(), out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut()) };
-                        (code, rs_decode::$name(field, n, k, alpha, &input, &erasures, &mut expected))
+                        let code = unsafe {
+                            $c(
+                                p,
+                                n,
+                                k,
+                                alpha,
+                                input.as_ptr(),
+                                input.len(),
+                                erasures.as_ptr(),
+                                erasures.len(),
+                                out.as_mut_ptr(),
+                                65,
+                                &raw mut count,
+                                ptr::null_mut(),
+                            )
+                        };
+                        (
+                            code,
+                            rs_decode::$name(field, n, k, alpha, &input, &erasures, &mut expected),
+                        )
                     }};
                 }
                 let _ = (&input, &erasures, &mut count);
@@ -1615,11 +1692,41 @@ mod tests {
                 assert_eq!((code, Ok(count), out), (0, result, expected));
             }};
         }
-        rs!(reed_solomon, rs_generator, rm_finitefieldscodes_rs_generator, "", generator);
-        rs!(reed_solomon, rs_encode, rm_finitefieldscodes_rs_encode, "message", plain);
-        rs!(reed_solomon, rs_syndromes, rm_finitefieldscodes_rs_syndromes, "word", plain);
-        rs!(rs_decode, rs_decode, rm_finitefieldscodes_rs_decode, "word", decode);
-        rs!(rs_decode, rs_decode_erasures, rm_finitefieldscodes_rs_decode_erasures, "word", erasures);
+        rs!(
+            reed_solomon,
+            rs_generator,
+            rm_finitefieldscodes_rs_generator,
+            "",
+            generator
+        );
+        rs!(
+            reed_solomon,
+            rs_encode,
+            rm_finitefieldscodes_rs_encode,
+            "message",
+            plain
+        );
+        rs!(
+            reed_solomon,
+            rs_syndromes,
+            rm_finitefieldscodes_rs_syndromes,
+            "word",
+            plain
+        );
+        rs!(
+            rs_decode,
+            rs_decode,
+            rm_finitefieldscodes_rs_decode,
+            "word",
+            decode
+        );
+        rs!(
+            rs_decode,
+            rs_decode_erasures,
+            rm_finitefieldscodes_rs_decode_erasures,
+            "word",
+            erasures
+        );
     }
     #[test]
     fn factor_buffers_match_fixture_core() {
@@ -1636,9 +1743,22 @@ mod tests {
                 assert_eq!((code, Ok(count), out), (0, result, expected.map(Into::into)));
             }};
         }
-        factors!(sqfree, squarefree_factorization, rm_finitefieldscodes_squarefree_factorization);
-        factors!(sqfree, distinct_degree_factorization, rm_finitefieldscodes_distinct_degree_factorization);
-        factors!(factor, equal_degree_factorization, rm_finitefieldscodes_equal_degree_factorization, "d");
+        factors!(
+            sqfree,
+            squarefree_factorization,
+            rm_finitefieldscodes_squarefree_factorization
+        );
+        factors!(
+            sqfree,
+            distinct_degree_factorization,
+            rm_finitefieldscodes_distinct_degree_factorization
+        );
+        factors!(
+            factor,
+            equal_degree_factorization,
+            rm_finitefieldscodes_equal_degree_factorization,
+            "d"
+        );
         factors!(factor, factor, rm_finitefieldscodes_factor);
     }
     #[test]
@@ -1647,31 +1767,130 @@ mod tests {
         let (q, n, j, x) = (arg(a, "q"), arg(a, "n"), arg(a, "j"), arg(a, "x"));
         let mut out = RmFinitefieldscodesI128::default();
         // SAFETY: output is writable; null detail is allowed.
-        let code = unsafe { rm_finitefieldscodes_krawtchouk(q, n, j, x, &raw mut out, ptr::null_mut()) };
-        assert_eq!((code, Ok(out)), (0, weights::krawtchouk(q, n, j, x).map(Into::into)));
+        let code =
+            unsafe { rm_finitefieldscodes_krawtchouk(q, n, j, x, &raw mut out, ptr::null_mut()) };
+        assert_eq!(
+            (code, Ok(out)),
+            (0, weights::krawtchouk(q, n, j, x).map(Into::into))
+        );
         for v in [i128::MIN, -1, 0, i128::MAX] {
             let mirrored = RmFinitefieldscodesI128::from(v);
-            assert_eq!(i128::from(mirrored.hi) * (1_i128 << 64) + i128::from(mirrored.lo), v);
+            assert_eq!(
+                i128::from(mirrored.hi) * (1_i128 << 64) + i128::from(mirrored.lo),
+                v
+            );
         }
         let a = row("weights::weight_distribution");
         let (p, n, k) = (arg(a, "p"), arg(a, "n"), arg(a, "k"));
         let generator = list::<u32>(a, "generator");
         let (mut out, mut expected) = ([99; 65], [99; 65]);
         // SAFETY: slices are valid and distinct.
-        let code = unsafe { rm_finitefieldscodes_weight_distribution(p, n, k, generator.as_ptr(), generator.len(), out.as_mut_ptr(), 65, ptr::null_mut()) };
-        assert_eq!((code, weights::weight_distribution(Fp::new(p).expect("fixture field"), n, k, &generator, &mut expected)), (0, Ok(())));
+        let code = unsafe {
+            rm_finitefieldscodes_weight_distribution(
+                p,
+                n,
+                k,
+                generator.as_ptr(),
+                generator.len(),
+                out.as_mut_ptr(),
+                65,
+                ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            (
+                code,
+                weights::weight_distribution(
+                    Fp::new(p).expect("fixture field"),
+                    n,
+                    k,
+                    &generator,
+                    &mut expected
+                )
+            ),
+            (0, Ok(()))
+        );
         assert_eq!(out, expected);
         let a = row("weights::macwilliams");
         let (q, n, k) = (arg(a, "q"), arg(a, "n"), arg(a, "k"));
         let input = list::<u64>(a, "a");
         // SAFETY: slices are valid and distinct.
-        let code = unsafe { rm_finitefieldscodes_macwilliams(q, n, k, input.as_ptr(), input.len(), out.as_mut_ptr(), 65, ptr::null_mut()) };
-        assert_eq!((code, weights::macwilliams(q, n, k, &input, &mut expected)), (0, Ok(())));
+        let code = unsafe {
+            rm_finitefieldscodes_macwilliams(
+                q,
+                n,
+                k,
+                input.as_ptr(),
+                input.len(),
+                out.as_mut_ptr(),
+                65,
+                ptr::null_mut(),
+            )
+        };
+        assert_eq!(
+            (code, weights::macwilliams(q, n, k, &input, &mut expected)),
+            (0, Ok(()))
+        );
         assert_eq!(out, expected);
     }
     #[test]
     fn new_result_layouts() {
-        assert_eq!((size_of::<RmFinitefieldscodesI128>(), offset_of!(RmFinitefieldscodesI128, lo), offset_of!(RmFinitefieldscodesI128, hi)), (16, 0, 8));
-        assert_eq!((size_of::<RmFinitefieldscodesFactor>(), offset_of!(RmFinitefieldscodesFactor, multiplicity), offset_of!(RmFinitefieldscodesFactor, len), offset_of!(RmFinitefieldscodesFactor, coeffs)), (280, 0, 8, 16));
+        assert_eq!(
+            (
+                size_of::<RmFinitefieldscodesI128>(),
+                offset_of!(RmFinitefieldscodesI128, lo),
+                offset_of!(RmFinitefieldscodesI128, hi)
+            ),
+            (16, 0, 8)
+        );
+        assert_eq!(
+            (
+                size_of::<RmFinitefieldscodesFactor>(),
+                offset_of!(RmFinitefieldscodesFactor, multiplicity),
+                offset_of!(RmFinitefieldscodesFactor, len),
+                offset_of!(RmFinitefieldscodesFactor, coeffs)
+            ),
+            (280, 0, 8, 16)
+        );
+    }
+
+    #[test]
+    fn part5_null_outputs_are_positioned() {
+        let (input, erased, distribution, mut count) = ([0_u32], [0_usize], [0_u64], 99);
+        null_result!(rm_finitefieldscodes_rs_generator; (0, 0, 0, 0); 4; "out"; (0, &raw mut count));
+        null_result!(rm_finitefieldscodes_rs_encode; (0, 0, 0, 0, input.as_ptr(), 1); 6; "out"; (0));
+        null_result!(rm_finitefieldscodes_rs_syndromes; (0, 0, 0, 0, input.as_ptr(), 1); 6; "out"; (0));
+        null_result!(rm_finitefieldscodes_rs_decode; (0, 0, 0, 0, input.as_ptr(), 1); 6; "out"; (0, &raw mut count));
+        null_result!(rm_finitefieldscodes_rs_decode_erasures; (0, 0, 0, 0, input.as_ptr(), 1, erased.as_ptr(), 1); 8; "out"; (0, &raw mut count));
+        null_result!(rm_finitefieldscodes_squarefree_factorization; (0, input.as_ptr(), 1); 3; "out"; (0, &raw mut count));
+        null_result!(rm_finitefieldscodes_distinct_degree_factorization; (0, input.as_ptr(), 1); 3; "out"; (0, &raw mut count));
+        null_result!(rm_finitefieldscodes_equal_degree_factorization; (0, input.as_ptr(), 1, 0); 4; "out"; (0, &raw mut count));
+        null_result!(rm_finitefieldscodes_factor; (0, input.as_ptr(), 1); 3; "out"; (0, &raw mut count));
+        null_result!(rm_finitefieldscodes_weight_distribution; (0, 0, 0, input.as_ptr(), 1); 5; "out"; (0));
+        null_result!(rm_finitefieldscodes_krawtchouk; (0, 0, 0, 0); 4; "out"; ());
+        null_result!(rm_finitefieldscodes_macwilliams; (0, 0, 0, distribution.as_ptr(), 1); 5; "out"; (0));
+        assert_eq!(count, 99);
+    }
+    #[test]
+    fn part5_errors_preserve_outputs_and_details() {
+        macro_rules! error {
+            ($c:ident; ($($a:expr),*); $initial:expr; ($($tail:expr),*); $code:expr; $field:literal; $reason:literal) => {{
+                let (mut out, mut d) = ($initial, Detail::default());
+                // SAFETY: all input slices and distinct output objects are valid.
+                let code = unsafe { $c($($a,)* &raw mut out, $($tail,)* &raw mut d) };
+                assert_eq!((code, out), ($code, $initial));
+                assert_eq!((d.code, c_text(&d.field), c_text(&d.reason)), (code, $field.as_bytes(), $reason.as_bytes()));
+                // SAFETY: outputs are valid and null detail is allowed.
+                assert_eq!(unsafe { $c($($a,)* &raw mut out, $($tail,)* ptr::null_mut()) }, code);
+                assert_eq!(out, $initial);
+            }};
+        }
+        let (f, mut count) = ([0_u32], 99);
+        error!(rm_finitefieldscodes_rs_generator; (7, 0, 2, 3); 99_u32; (1, &raw mut count); 513; "n"; "must be in 2..=64");
+        error!(rm_finitefieldscodes_rs_decode; (7, 0, 2, 3, f.as_ptr(), 1); 99_u32; (1, &raw mut count); 513; "n"; "must be in 2..=64");
+        error!(rm_finitefieldscodes_squarefree_factorization; (2, f.as_ptr(), 1); RmFinitefieldscodesFactor::from(Factor::EMPTY); (1, &raw mut count); 513; "f"; "must be nonzero");
+        error!(rm_finitefieldscodes_factor; (2, f.as_ptr(), 1); RmFinitefieldscodesFactor::from(Factor::EMPTY); (1, &raw mut count); 513; "f"; "must be nonzero");
+        error!(rm_finitefieldscodes_weight_distribution; (2, 0, 1, f.as_ptr(), 1); 99_u64; (1); 513; "n"; "must be in 1..=64");
+        assert_eq!(count, 99);
     }
 }
