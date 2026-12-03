@@ -1,5 +1,0 @@
-FFCODES-PERL-2: fix perlcritic findings in Fixture.pm
-
-Bare return instead of return undef, slurp then close the handle, loop instead of a complex map.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
