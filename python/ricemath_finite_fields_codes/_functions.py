@@ -10,9 +10,7 @@ from ._errors import check
 from ._native import LIB, PROTOTYPES, TYPES, ErrorDetail
 
 BinaryDecoded = make_dataclass(
-    "BinaryDecoded",
-    [(n, int) for n in ("codeword", "message", "errors")],
-    frozen=True,
+    "BinaryDecoded", [(n, int) for n in "codeword message errors".split()], frozen=True
 )
 QrGenerators = make_dataclass("QrGenerators", [("g1", int), ("g2", int)], frozen=True)
 CALLS = """is_prime:n;poly_degree:a;poly_add:field a b out;poly_sub:field a b out
@@ -23,11 +21,7 @@ bch_dimension:m prim t;bch_encode:m prim t message;bch_syndromes:m prim t word o
 cyclic_encode:n g message;bch_decode:m prim t word;sphere_volume:q n r;singleton_bound:q n d
 hamming_bound:q n d;gilbert_varshamov_bound:q n d;plotkin_bound:n d;griesmer_length:q k d
 """
-FUNCTIONS: dict[str, str] = {
-    name: params
-    for line in CALLS.strip().replace("\n", ";").split(";")
-    for name, params in (line.split(":"),)
-}
+FUNCTIONS = dict(line.split(":") for line in CALLS.strip().replace("\n", ";").split(";"))
 
 
 def integer(value: int, kind: str) -> int:
@@ -91,63 +85,5 @@ def factory(name: str, parameters: str) -> Callable:
     return function
 
 
-__all__ = [
-    "bch_decode",
-    "bch_dimension",
-    "bch_encode",
-    "bch_generator",
-    "bch_syndromes",
-    "cyclic_encode",
-    "gilbert_varshamov_bound",
-    "griesmer_length",
-    "hamming_bound",
-    "is_prime",
-    "plotkin_bound",
-    "poly_add",
-    "poly_degree",
-    "poly_derivative",
-    "poly_div_rem",
-    "poly_eval",
-    "poly_gcd",
-    "poly_monic",
-    "poly_mul",
-    "poly_mul_mod",
-    "poly_pow_mod",
-    "poly_rem",
-    "poly_scale",
-    "poly_sub",
-    "qr_generators",
-    "singleton_bound",
-    "sphere_volume",
-]
-
-
-(
-    bch_decode,
-    bch_dimension,
-    bch_encode,
-    bch_generator,
-    bch_syndromes,
-    cyclic_encode,
-    gilbert_varshamov_bound,
-    griesmer_length,
-    hamming_bound,
-    is_prime,
-    plotkin_bound,
-    poly_add,
-    poly_degree,
-    poly_derivative,
-    poly_div_rem,
-    poly_eval,
-    poly_gcd,
-    poly_monic,
-    poly_mul,
-    poly_mul_mod,
-    poly_pow_mod,
-    poly_rem,
-    poly_scale,
-    poly_sub,
-    qr_generators,
-    singleton_bound,
-    sphere_volume,
-) = (factory(name, FUNCTIONS[name]) for name in __all__)
+__all__ = list(FUNCTIONS)
+globals().update({name: factory(name, params) for name, params in FUNCTIONS.items()})
