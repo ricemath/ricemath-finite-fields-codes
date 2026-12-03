@@ -1,6 +1,0 @@
-capi: cut bch/bounds tests to the 400-line budget
-
-Shared helper for the m/prim/t arguments and a table for the bounds
-calls; no change to exported functions.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
