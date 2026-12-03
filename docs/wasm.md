@@ -12,18 +12,35 @@
 
 ## Build
 
-Adding the target is an owner step: `rustup target add wasm32-unknown-unknown`. Then run `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-finite-fields-codes-wasm`. The module is `target/wasm32-unknown-unknown/release/ricemath_finite_fields_codes_wasm.wasm`.
+Adding the target is an owner step: `rustup target add wasm32-unknown-unknown`.
+Then build from the repository root:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-finite-fields-codes-wasm
+```
+
+The module is `target/wasm32-unknown-unknown/release/ricemath_finite_fields_codes_wasm.wasm`.
 
 ## Use from Node
 
-Import `load` from `wasm/js/finite-fields-codes.js`, pass the bytes of the `.wasm` file, and call the members of `f64`. See the JavaScript wrapper section and the example below.
+With Node 22, import `load` from `wasm/js/finite-fields-codes.js`, pass the bytes
+of the `.wasm` file, and call the members of `f64`. Use `BigInt` for `u64`
+arguments and results; polynomial coefficients and other `u32` values are numbers.
+Run the example from the repository root:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_finite_fields_codes_wasm.wasm
+```
 
 ## Rules
 
 - Use one module instance per thread. The module has one set of buffers and is not thread safe.
-- The module has no imports. Pass an empty import list.
-- Soft samples are `i32` values sent as exact numbers. (The f32 rounding rule is not written yet.)
-- Argument lists have at most 16777216 values; more gives status 100.
+- The module import list is empty; `load` instantiates it with `{}`.
+- There is no f32 interface or f32 rounding: `f64` carries exact integers. Soft
+  samples are `i32` values sent as exact numbers. Do not round them through f32,
+  which cannot represent every `i32` exactly.
+- Calls have at most 16777216 argument slots, including scalars, list lengths
+  and list entries; more gives status 100 (`bad_call`).
 - A panic in the module is a `WebAssembly.RuntimeError`. Make a new instance after it.
 - The package is private and is not published.
 
@@ -33,7 +50,7 @@ Build `cargo build --offline --locked --release --target wasm32-unknown-unknown 
 Call `args(count) -> u32`, write the argument slots at its returned address, then `call(function) -> i32`. `args` returns 0 above 16777216 values. Read `result_ptr() -> u32` and `result_len() -> u32`; the result is valid until the next `args` or `call`. Each call clears previous results.
 `error_ptr() -> u32` addresses the last detail record: C library `RmFinitefieldscodesErrorDetail`, in field order `code`, `set`, `expected`, `found`, `index`, `expected_value`, `found_value`, `field`, `reason` (see [C ABI](c-api.md)). Success clears the record. `function_count() -> u32` returns 57; `function_name(function) -> u32` gives its name, or 0 for an unknown number. `version() -> u32` gives the version string.
 `status_name(status) -> u32` gives the C kind name, or `bad_call` for 100 (`RM_FINITEFIELDSCODES_WASM_BAD_CALL`). Status 0 is success; core errors use the C code (kind in low byte, parameter position plus one in next byte). Status 100 means a wrong count, unknown or pending function number, invalid integer slot or oversized argument list; the result is empty. Part 2 calls return 100 until implemented.
-Arguments and results are `f64` slots: `u32` is its exact numeric value; `u64` travels as `f64::from_bits` (the planned JavaScript wrapper returns `BigInt`). A `u128` uses two bit-pattern slots, high then low. An `i128` uses the same order with two’s-complement bits; signed `i32` soft samples use exact numeric slots.
+Arguments and results are `f64` slots: `u32` is its exact numeric value; `u64` travels as `f64::from_bits` (the JavaScript wrapper returns `BigInt`). A `u128` uses two bit-pattern slots, high then low. An `i128` uses the same order with two’s-complement bits; signed `i32` soft samples use exact numeric slots.
 Arguments put scalars and slice lengths first in Rust parameter order, then slices consecutively; the last slice consumes the remaining slots. Polynomial results contain trimmed coefficients; records use field order.
 Numbers follow computation-export order in `capi/src/lib.rs`; the 57 names are available through `function_name`. Implemented calls:
 
@@ -114,7 +131,7 @@ console.log(m.f64.isPrime(7), m.f64.sphereVolume(2, 7, 3));
 
 ## Tests and proof of equal bits
 
-The last step of `tools/gate.sh` builds the release module for
+The WebAssembly step of `tools/gate.sh` builds the release module for
 `wasm32-unknown-unknown`, copies it into `target/wasm/`, and runs two Node scripts.
 It prints `SKIPPED:` if Node or the Rust target is missing.
 
