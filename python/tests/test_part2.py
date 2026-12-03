@@ -27,14 +27,17 @@ RESULTS = {}
 for line in Path(os.environ["RICEMATH_FINITE_FIELDS_CODES_RESULTS"]).read_text().splitlines():
     columns = line.split("\t")
     if columns[0] == "R" and columns[5] == "0":
-        RESULTS[int(columns[1]), columns[2]] = columns[4]
+        RESULTS.setdefault(int(columns[1]), []).append(columns[4])
 ROWS = []
 for file in FILES:
     for line in (ROOT / file).read_text().splitlines()[1:]:
         columns = line.split("\t")
         name = columns[0].rsplit("::", 1)[-1]
-        if name in PART2 and columns[3] == "-" and sum(r[0] == name for r in ROWS) < 2:
-            ROWS.append((name, columns, RESULTS[NAMES.index(name), columns[1]]))
+        if name in PART2 and columns[3] == "-":
+            expected = RESULTS[NAMES.index(name)].pop(0)
+            prior = [r[1][2] for r in ROWS if r[0] == name]
+            if len(prior) < 2 and columns[2] not in prior:
+                ROWS.append((name, columns, expected))
 
 same = unittest.TestCase().assertEqual
 
@@ -59,13 +62,16 @@ def encoded_result(name: str, result: object, values: dict, buffers: dict) -> st
             length, raw_count = values["n"] + 1, values["n"] + 1
         numbers = buffers["out"][:length]
         if name in ("rs_decode", "rs_decode_erasures"):
-            numbers = [*numbers, result]
+            numbers = [result, *numbers]
         if "factor" in name:
             numbers = [v for f in numbers for v in (f.multiplicity, f.len, *f.coeffs[: f.len])]
-    return ",".join(
-        f"{int(v):016x}" if i < raw_count else struct.pack(">d", float(v)).hex()
-        for i, v in enumerate(numbers)
-    ) or "-"
+    return (
+        ",".join(
+            f"{int(v):016x}" if i < raw_count else struct.pack(">d", float(v)).hex()
+            for i, v in enumerate(numbers)
+        )
+        or "-"
+    )
 
 
 @pytest.mark.parametrize(("name", "row", "expected"), ROWS)
@@ -74,7 +80,11 @@ def test_core_bits(name: str, row: list[str], expected: str) -> None:
     values = {k: ast.literal_eval(v) for pair in row[2].split(";") for k, v in [pair.split("=")]}
     values["field"] = values.get("p")
     function = getattr(api, name)
-    buffers = {key: [None] * 129 for key in ("out", "rows") if key in inspect.signature(function).parameters}
+    buffers = {
+        key: [None] * 129
+        for key in ("out", "rows")
+        if key in inspect.signature(function).parameters
+    }
     values.update(buffers)
     result = function(**{p: values[p] for p in inspect.signature(function).parameters})
     same(encoded_result(name, result, values, buffers), expected)
