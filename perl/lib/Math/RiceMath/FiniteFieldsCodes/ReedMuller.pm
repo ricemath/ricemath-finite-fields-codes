@@ -4,6 +4,8 @@ use warnings;
 use Exporter   qw(import);
 use List::Util qw(reduce sum);
 use Math::RiceMath::FiniteFieldsCodes::Types;
+use Math::RiceMath::FiniteFieldsCodes::Poly ();
+my $write   = Math::RiceMath::FiniteFieldsCodes::Poly->can('_write');
 my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $INVALID = $ERROR . 'InvalidInput';
 my $DECODED = 'Math::RiceMath::FiniteFieldsCodes::BinaryDecoded';
@@ -30,10 +32,7 @@ sub rm_dimension { my @args = @_; return scalar _masks(@args) }
 
 sub rm_generator {
     my ( $r, $m, $rows ) = @_;
-    my @v = _masks( $r, $m );
-    ( $ERROR . 'BufferTooSmall' )->throw( name => 'rows', needed => scalar @v ) if @{$rows} < @v;
-    @{$rows} = ( map( { _row( $_, $m ) } @v ), (0) x ( @{$rows} - @v ) );
-    return scalar @v;
+    return $write->( [ map { _row( $_, $m ) } _masks( $r, $m ) ], $rows, 'rows' );
 }
 
 sub rm_encode {
