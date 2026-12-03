@@ -93,7 +93,7 @@ def test_errors(name: str, args: tuple, monkeypatch: pytest.MonkeyPatch) -> None
 
 def test_surface() -> None:
     """Given the package, its stub signatures and version match the checked-in API."""
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="unsigned"):
         api.is_prime(-1)
     tree = ast.parse((ROOT / "python/ricemath_finite_fields_codes/__init__.pyi").read_text())
     signatures = {

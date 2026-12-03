@@ -11,9 +11,9 @@ from ._native import LIB, PROTOTYPES, TYPES, ErrorDetail
 
 for label, fields in (("BinaryDecoded", "codeword message errors"), ("QrGenerators", "g1 g2")):
     globals()[label] = make_dataclass(label, [(n, int) for n in fields.split()], frozen=True)
-CALLS = """is_prime:n;poly_degree:a;poly_add:field a b out;poly_sub:field a b out;poly_mul:field a b out
-poly_rem:field a b out;poly_gcd:field a b out;poly_monic:field a out;poly_derivative:field a out
-poly_scale:field a c out;poly_div_rem:field a b q r;poly_eval:field a x
+CALLS = """is_prime:n;poly_degree:a;poly_add:field a b out;poly_sub:field a b out
+poly_mul:field a b out;poly_rem:field a b out;poly_gcd:field a b out;poly_monic:field a out
+poly_derivative:field a out;poly_scale:field a c out;poly_div_rem:field a b q r;poly_eval:field a x
 poly_mul_mod:field a b m out;poly_pow_mod:field a e m out;bch_generator:m prim t
 bch_dimension:m prim t;bch_encode:m prim t message;bch_syndromes:m prim t word out;qr_generators:n
 cyclic_encode:n g message;bch_decode:m prim t word;sphere_volume:q n r;singleton_bound:q n d
