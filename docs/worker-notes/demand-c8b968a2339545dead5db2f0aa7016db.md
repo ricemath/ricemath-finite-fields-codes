@@ -8,3 +8,4 @@ Implemented all twelve exports and the two C result mirrors. Added null-output c
 Value and layout checks pass. Corrected the test's expected zero-polynomial diagnostic to match the core text; added count-pointer, small-buffer, null-input, and late MacWilliams error checks. Kept the implementation and tests within the row's 400-line budget.
 First gate stopped at strict Clippy checks: replaced large array literals with from_fn, fixed documentation markup, and split test tables to meet cognitive complexity limits without exceptions. Rechecking Clippy before the gate.
 Clippy and lint standard v1 now pass with no baseline edits or exceptions. The full gate is running workspace tests, documentation, and language checks; final changes remain below 400 added lines including these notes.
+- 2026-12-03T12:09:08Z launcher: no commit for 61 s; 530 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-c8b968a2339545dead5db2f0aa7016db.md.
