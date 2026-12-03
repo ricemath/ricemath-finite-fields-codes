@@ -175,6 +175,7 @@ step of the method that differs. The owner then decides on a new generator run.
 | BINARY-BCH-DECODE | `bch_decode` | BCH row | done |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
+| C-LIBRARY-1 to -9 | C library: 60 functions, error details, header, tests and checked document example | Rust core | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 nine rows without a dependency run in parallel on disjoint files.
