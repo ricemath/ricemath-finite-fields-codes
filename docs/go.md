@@ -63,87 +63,87 @@ Polynomial writers return the coefficient count and clear unused output entries;
 
 | Rust function | Go name | Result units |
 |---|---|---|
-| `bounds::sphere_volume` | `SphereVolume` | words (Griesmer: symbols) |
-| `bounds::singleton_bound` | `SingletonBound` | words (Griesmer: symbols) |
-| `bounds::hamming_bound` | `HammingBound` | words (Griesmer: symbols) |
-| `bounds::gilbert_varshamov_bound` | `GilbertVarshamovBound` | words (Griesmer: symbols) |
-| `bounds::plotkin_bound` | `PlotkinBound` | words (Griesmer: symbols) |
-| `bounds::griesmer_length` | `GriesmerLength` | words (Griesmer: symbols) |
-| `weights::weight_distribution` | `WeightDistribution` | word counts (Krawtchouk: signed integer) |
-| `weights::krawtchouk` | `Krawtchouk` | word counts (Krawtchouk: signed integer) |
-| `weights::macwilliams` | `Macwilliams` | word counts (Krawtchouk: signed integer) |
-| `hamming::hamming_encode` | `HammingEncode` | coordinate bits / differing bit count |
-| `hamming::hamming_syndrome` | `HammingSyndrome` | coordinate bits / differing bit count |
-| `hamming::hamming_decode` | `HammingDecode` | coordinate bits / differing bit count |
-| `hamming::extended_hamming_encode` | `ExtendedHammingEncode` | coordinate bits / differing bit count |
-| `hamming::extended_hamming_decode` | `ExtendedHammingDecode` | coordinate bits / differing bit count |
-| `reed_muller::rm_dimension` | `RmDimension` | bits / row count / differing bit count |
-| `reed_muller::rm_generator` | `RmGenerator` | bits / row count / differing bit count |
-| `reed_muller::rm_encode` | `RmEncode` | bits / row count / differing bit count |
-| `reed_muller::rm_decode` | `RmDecode` | bits / row count / differing bit count |
-| `reed_muller::rm1_decode_ml` | `Rm1DecodeMl` | bits / row count / differing bit count |
-| `reed_muller::rm1_decode_soft` | `Rm1DecodeSoft` | bits / row count / differing bit count |
-| `bch::bch_generator` | `BchGenerator` | coefficient bits / message bits / field syndromes |
-| `bch::bch_dimension` | `BchDimension` | coefficient bits / message bits / field syndromes |
-| `bch::bch_encode` | `BchEncode` | coefficient bits / message bits / field syndromes |
-| `bch::bch_syndromes` | `BchSyndromes` | coefficient bits / message bits / field syndromes |
-| `bch::qr_generators` | `QrGenerators` | coefficient bits / message bits / field syndromes |
-| `bch::cyclic_encode` | `CyclicEncode` | coefficient bits / message bits / field syndromes |
-| `bch_decode::bch_decode` | `BchDecode` | coordinate bits / differing bit count |
-| `reed_solomon::rs_generator` | `RsGenerator` | GF(p) symbols / coefficient count |
-| `reed_solomon::rs_encode` | `RsEncode` | GF(p) symbols / coefficient count |
-| `reed_solomon::rs_syndromes` | `RsSyndromes` | GF(p) symbols / coefficient count |
+| `bounds::sphere_volume` | `SphereVolume` | word count |
+| `bounds::singleton_bound` | `SingletonBound` | word count |
+| `bounds::hamming_bound` | `HammingBound` | word count |
+| `bounds::gilbert_varshamov_bound` | `GilbertVarshamovBound` | word count |
+| `bounds::plotkin_bound` | `PlotkinBound` | word count |
+| `bounds::griesmer_length` | `GriesmerLength` | symbol count |
+| `weights::weight_distribution` | `WeightDistribution` | word counts by Hamming weight |
+| `weights::krawtchouk` | `Krawtchouk` | signed integer |
+| `weights::macwilliams` | `Macwilliams` | dual word counts by Hamming weight |
+| `hamming::hamming_encode` | `HammingEncode` | coordinate bits |
+| `hamming::hamming_syndrome` | `HammingSyndrome` | parity-check position |
+| `hamming::hamming_decode` | `HammingDecode` | codeword and message bits; differing bit count |
+| `hamming::extended_hamming_encode` | `ExtendedHammingEncode` | coordinate bits |
+| `hamming::extended_hamming_decode` | `ExtendedHammingDecode` | codeword and message bits; differing bit count |
+| `reed_muller::rm_dimension` | `RmDimension` | message bit count |
+| `reed_muller::rm_generator` | `RmGenerator` | binary generator rows; row count |
+| `reed_muller::rm_encode` | `RmEncode` | coordinate bits |
+| `reed_muller::rm_decode` | `RmDecode` | codeword and message bits; differing bit count |
+| `reed_muller::rm1_decode_ml` | `Rm1DecodeMl` | codeword and message bits; differing bit count |
+| `reed_muller::rm1_decode_soft` | `Rm1DecodeSoft` | codeword and message bits; differing bit count (input: integer reliabilities) |
+| `bch::bch_generator` | `BchGenerator` | binary polynomial coefficient bits |
+| `bch::bch_dimension` | `BchDimension` | message bit count |
+| `bch::bch_encode` | `BchEncode` | coordinate bits |
+| `bch::bch_syndromes` | `BchSyndromes` | GF(2^m) elements |
+| `bch::qr_generators` | `QrGenerators` | two binary generator polynomial masks |
+| `bch::cyclic_encode` | `CyclicEncode` | coordinate bits |
+| `bch_decode::bch_decode` | `BchDecode` | codeword and message bits; differing bit count |
+| `reed_solomon::rs_generator` | `RsGenerator` | GF(p) coefficients; coefficient count |
+| `reed_solomon::rs_encode` | `RsEncode` | GF(p) symbols |
+| `reed_solomon::rs_syndromes` | `RsSyndromes` | GF(p) elements |
 | `rs_decode::rs_decode` | `RsDecode` | changed symbol count |
 | `rs_decode::rs_decode_erasures` | `RsDecodeErasures` | changed symbol count |
-| `sqfree::squarefree_factorization` | `SquarefreeFactorization` | factor count; multiplicity or irreducible degree |
-| `sqfree::distinct_degree_factorization` | `DistinctDegreeFactorization` | factor count; multiplicity or irreducible degree |
+| `sqfree::squarefree_factorization` | `SquarefreeFactorization` | factor count; labels are multiplicities |
+| `sqfree::distinct_degree_factorization` | `DistinctDegreeFactorization` | factor count; labels are irreducible degrees |
 | `factor::equal_degree_factorization` | `EqualDegreeFactorization` | factor count and multiplicities |
 | `factor::factor` | `NewFactor` | factor count and multiplicities |
-| `irreducible::is_irreducible` | `IsIrreducible` | truth value / power / coefficients / polynomial count |
-| `irreducible::order_of_x` | `OrderOfX` | truth value / power / coefficients / polynomial count |
-| `irreducible::is_primitive` | `IsPrimitive` | truth value / power / coefficients / polynomial count |
-| `irreducible::first_irreducible` | `FirstIrreducible` | truth value / power / coefficients / polynomial count |
-| `irreducible::first_primitive` | `FirstPrimitive` | truth value / power / coefficients / polynomial count |
-| `irreducible::count_irreducible` | `CountIrreducible` | truth value / power / coefficients / polynomial count |
-| `irreducible::count_primitive` | `CountPrimitive` | truth value / power / coefficients / polynomial count |
-| `poly::degree` | `Degree` | GF(p) coefficients / coefficient count / degree |
-| `poly::add` | `Add` | GF(p) coefficients / coefficient count / degree |
-| `poly::sub` | `Sub` | GF(p) coefficients / coefficient count / degree |
-| `poly::scale` | `Scale` | GF(p) coefficients / coefficient count / degree |
-| `poly::mul` | `Mul` | GF(p) coefficients / coefficient count / degree |
-| `poly::div_rem` | `DivRem` | GF(p) coefficients / coefficient count / degree |
-| `poly::rem` | `Rem` | GF(p) coefficients / coefficient count / degree |
-| `poly::monic` | `Monic` | GF(p) coefficients / coefficient count / degree |
-| `poly::gcd` | `Gcd` | GF(p) coefficients / coefficient count / degree |
-| `poly::eval` | `Eval` | GF(p) coefficients / coefficient count / degree |
-| `poly::derivative` | `Derivative` | GF(p) coefficients / coefficient count / degree |
-| `poly::mul_mod` | `MulMod` | GF(p) coefficients / coefficient count / degree |
-| `poly::pow_mod` | `PowMod` | GF(p) coefficients / coefficient count / degree |
+| `irreducible::is_irreducible` | `IsIrreducible` | truth value |
+| `irreducible::order_of_x` | `OrderOfX` | power of x |
+| `irreducible::is_primitive` | `IsPrimitive` | truth value |
+| `irreducible::first_irreducible` | `FirstIrreducible` | GF(p) coefficients; coefficient count |
+| `irreducible::first_primitive` | `FirstPrimitive` | GF(p) coefficients; coefficient count |
+| `irreducible::count_irreducible` | `CountIrreducible` | polynomial count |
+| `irreducible::count_primitive` | `CountPrimitive` | polynomial count |
+| `poly::degree` | `Degree` | degree (-1 for zero) |
+| `poly::add` | `Add` | GF(p) coefficients; coefficient count(s) |
+| `poly::sub` | `Sub` | GF(p) coefficients; coefficient count(s) |
+| `poly::scale` | `Scale` | GF(p) coefficients; coefficient count(s) |
+| `poly::mul` | `Mul` | GF(p) coefficients; coefficient count(s) |
+| `poly::div_rem` | `DivRem` | GF(p) coefficients; coefficient count(s) |
+| `poly::rem` | `Rem` | GF(p) coefficients; coefficient count(s) |
+| `poly::monic` | `Monic` | GF(p) coefficients; coefficient count(s) |
+| `poly::gcd` | `Gcd` | GF(p) coefficients; coefficient count(s) |
+| `poly::eval` | `Eval` | GF(p) element |
+| `poly::derivative` | `Derivative` | GF(p) coefficients; coefficient count(s) |
+| `poly::mul_mod` | `MulMod` | GF(p) coefficients; coefficient count(s) |
+| `poly::pow_mod` | `PowMod` | GF(p) coefficients; coefficient count(s) |
 | `field::is_prime` | `IsPrime` | truth value |
-| `Fp::new` (field) | `NewFp` | field / modulus / GF(p) element / power |
-| `Fp::modulus` (field) | `Fp.Modulus` | field / modulus / GF(p) element / power |
-| `Fp::reduce` (field) | `Fp.Reduce` | field / modulus / GF(p) element / power |
-| `Fp::add` (field) | `Fp.Add` | field / modulus / GF(p) element / power |
-| `Fp::sub` (field) | `Fp.Sub` | field / modulus / GF(p) element / power |
-| `Fp::neg` (field) | `Fp.Neg` | field / modulus / GF(p) element / power |
-| `Fp::mul` (field) | `Fp.Mul` | field / modulus / GF(p) element / power |
-| `Fp::pow` (field) | `Fp.Pow` | field / modulus / GF(p) element / power |
-| `Fp::inv` (field) | `Fp.Inv` | field / modulus / GF(p) element / power |
-| `Fp::div` (field) | `Fp.Div` | field / modulus / GF(p) element / power |
-| `Fp::order` (field) | `Fp.Order` | field / modulus / GF(p) element / power |
-| `Fp::primitive_root` (field) | `Fp.PrimitiveRoot` | field / modulus / GF(p) element / power |
-| `ExtField::new` (ext) | `NewExtField` | field / degree / GF(p) coefficients / power |
-| `ExtField::degree` (ext) | `ExtField.Degree` | field / degree / GF(p) coefficients / power |
-| `ExtField::add` (ext) | `ExtField.Add` | field / degree / GF(p) coefficients / power |
-| `ExtField::sub` (ext) | `ExtField.Sub` | field / degree / GF(p) coefficients / power |
-| `ExtField::mul` (ext) | `ExtField.Mul` | field / degree / GF(p) coefficients / power |
-| `ExtField::inv` (ext) | `ExtField.Inv` | field / degree / GF(p) coefficients / power |
-| `ExtField::pow` (ext) | `ExtField.Pow` | field / degree / GF(p) coefficients / power |
-| `ExtField::frobenius` (ext) | `ExtField.Frobenius` | field / degree / GF(p) coefficients / power |
-| `ExtField::trace` (ext) | `ExtField.Trace` | field / degree / GF(p) coefficients / power |
-| `ExtField::norm` (ext) | `ExtField.Norm` | field / degree / GF(p) coefficients / power |
-| `ExtField::min_poly` (ext) | `ExtField.MinPoly` | field / degree / GF(p) coefficients / power |
-| `ExtField::order` (ext) | `ExtField.Order` | field / degree / GF(p) coefficients / power |
+| `Fp::new` (field) | `NewFp` | field |
+| `Fp::modulus` (field) | `Fp.Modulus` | prime modulus |
+| `Fp::reduce` (field) | `Fp.Reduce` | GF(p) element |
+| `Fp::add` (field) | `Fp.Add` | GF(p) element |
+| `Fp::sub` (field) | `Fp.Sub` | GF(p) element |
+| `Fp::neg` (field) | `Fp.Neg` | GF(p) element |
+| `Fp::mul` (field) | `Fp.Mul` | GF(p) element |
+| `Fp::pow` (field) | `Fp.Pow` | GF(p) element |
+| `Fp::inv` (field) | `Fp.Inv` | GF(p) element |
+| `Fp::div` (field) | `Fp.Div` | GF(p) element |
+| `Fp::order` (field) | `Fp.Order` | power |
+| `Fp::primitive_root` (field) | `Fp.PrimitiveRoot` | GF(p) element |
+| `ExtField::new` (ext) | `NewExtField` | quotient field |
+| `ExtField::degree` (ext) | `ExtField.Degree` | degree |
+| `ExtField::add` (ext) | `ExtField.Add` | m GF(p) coefficients |
+| `ExtField::sub` (ext) | `ExtField.Sub` | m GF(p) coefficients |
+| `ExtField::mul` (ext) | `ExtField.Mul` | m GF(p) coefficients |
+| `ExtField::inv` (ext) | `ExtField.Inv` | m GF(p) coefficients |
+| `ExtField::pow` (ext) | `ExtField.Pow` | m GF(p) coefficients |
+| `ExtField::frobenius` (ext) | `ExtField.Frobenius` | m GF(p) coefficients |
+| `ExtField::trace` (ext) | `ExtField.Trace` | GF(p) element |
+| `ExtField::norm` (ext) | `ExtField.Norm` | GF(p) element |
+| `ExtField::min_poly` (ext) | `ExtField.MinPoly` | GF(p) coefficients; coefficient count |
+| `ExtField::order` (ext) | `ExtField.Order` | power |
 
 The tables include all 57 free functions in the Rust-to-Go parity test, plus
 field constructors and methods. Go uses `NewFactor` for Rust `factor` because
