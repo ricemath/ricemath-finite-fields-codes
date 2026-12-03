@@ -15,20 +15,20 @@ BinaryDecoded = make_dataclass(
     frozen=True,
 )
 QrGenerators = make_dataclass("QrGenerators", [(n, int) for n in ("g1", "g2")], frozen=True)
-FUNCTIONS = {
-    name: " ".join(
-        key
-        for token in layout.split()
-        for key in [token.split(":")[0]]
-        if not key.endswith(("_len", "_cap"))
-        and key not in ("detail", "found")
-        and (key != "out" or "out_cap" in layout)
-    )
-    for name, layout in PROTOTYPES
-    if name.startswith(("poly_", "bch_"))
-    or name.endswith("_bound")
-    or name in ("is_prime", "qr_generators", "cyclic_encode", "sphere_volume", "griesmer_length")
-}
+FUNCTIONS = dict(
+    line.split(":")
+    for line in """
+is_prime:n;poly_degree:a;poly_add:field a b out;poly_sub:field a b out;poly_mul:field a b out
+poly_rem:field a b out;poly_gcd:field a b out;poly_monic:field a out;poly_derivative:field a out
+poly_scale:field a c out;poly_div_rem:field a b q r;poly_eval:field a x
+poly_mul_mod:field a b m out;poly_pow_mod:field a e m out;bch_generator:m prim t
+bch_dimension:m prim t;bch_encode:m prim t message;bch_syndromes:m prim t word out;qr_generators:n
+cyclic_encode:n g message;bch_decode:m prim t word;sphere_volume:q n r;singleton_bound:q n d
+hamming_bound:q n d;gilbert_varshamov_bound:q n d;plotkin_bound:n d;griesmer_length:q k d
+""".strip()
+    .replace("\n", ";")
+    .split(";")
+)
 
 
 def integer(value: int, kind: str) -> int:
@@ -58,31 +58,28 @@ def result_of(storage: dict, buffers: dict, name: str) -> object:
 def factory(name: str, parameters: str) -> Callable:
     """Build a typed native call with independent buffers and diagnostic storage."""
     signature = Signature(
-        [Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in parameters.split()]
+        [Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in parameters.split()],
     )
-    layout = next(params for n, params in PROTOTYPES if n == name)
+    kinds = dict(PROTOTYPES)[name]
 
-    def function(*args: int, **kwargs: int) -> object:
+    def function(*args: object, **kwargs: object) -> object:
         values = signature.bind(*args, **kwargs).arguments
         storage, native, buffers = {"detail": ErrorDetail()}, [], {}
-        for token in layout.split()[:-1]:
-            key, kind = token.split(":")
-            if kind.startswith("*"):
-                ctype = TYPES[kind[1:]]
-                if key in values:
-                    data = values[key]
-                    array = (ctype * max(1, len(data)))(*(integer(x, kind[1:]) for x in data))
-                    storage[key] = array
-                    native.append(array)
-                    if key in ("out", "q", "r"):
-                        buffers[key] = data
-                else:
-                    storage[key] = ctype()
-                    native.append(ctypes.byref(storage[key]))
-            elif key.endswith(("_len", "_cap")):
-                native.append(len(values[key.rsplit("_", 1)[0]]))
-            else:
-                native.append(integer(values[key], kind))
+        for key, value in values.items():
+            kind = kinds[len(native)]
+            if not kind.startswith("*"):
+                native.append(integer(value, kind))
+                continue
+            array = (TYPES[kind[1:]] * max(1, len(value)))(*(integer(x, kind[1:]) for x in value))
+            native.extend((array, len(value)))
+            if key in ("out", "q", "r"):
+                storage[key], buffers[key] = array, value
+                if name.startswith("poly_"):
+                    storage[key + "_len"] = ctypes.c_size_t()
+                    native.append(ctypes.byref(storage[key + "_len"]))
+        for key in ("out", "found")[: len(kinds) - len(native) - 1]:
+            storage[key] = TYPES[kinds[len(native)][1:]]()
+            native.append(ctypes.byref(storage[key]))
         native.append(ctypes.byref(storage["detail"]))
         check(getattr(LIB, "rm_finitefieldscodes_" + name)(*native), storage["detail"])
         for key, target in buffers.items():
