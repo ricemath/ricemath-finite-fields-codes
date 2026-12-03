@@ -1,6 +1,9 @@
 //! WebAssembly module: a plain C ABI with one numbered call export; argument and result lists are `f64`.
 use core::{cell::RefCell, ffi::CStr};
-use ricemath_finite_fields_codes::{Error, Factor, Fp, bch, bch_decode, bounds, factor, hamming, irreducible, is_prime, poly, reed_muller, reed_solomon, rs_decode, sqfree, weights};
+use ricemath_finite_fields_codes::{
+    Error, Factor, Fp, bch, bch_decode, bounds, factor, hamming, irreducible, is_prime, poly,
+    reed_muller, reed_solomon, rs_decode, sqfree, weights,
+};
 use ricemath_finite_fields_codes_capi::{
     Fault as CFault, RmFinitefieldscodesErrorDetail as Detail, fault_of,
     rm_finitefieldscodes_error_kind_name, rm_finitefieldscodes_version,
@@ -79,15 +82,21 @@ impl Cur<'_> {
         Ok(self.0.by_ref().map(|x| x.to_bits()).collect())
     }
     fn indices(&mut self) -> Result<Vec<usize>, Fault> {
-        self.poly(None)?.into_iter().map(|x| usize::try_from(x).map_err(|_| BAD)).collect()
+        self.poly(None)?
+            .into_iter()
+            .map(|x| usize::try_from(x).map_err(|_| BAD))
+            .collect()
     }
     fn soft(&mut self) -> Result<Vec<i32>, Fault> {
-        self.0.by_ref().map(|x| {
-            let b = x.to_bits();
-            let magnitude = to_u32(f64::from_bits(b & !(1_u64 << 63))).ok_or(BAD)?;
-            let v = i64::from(magnitude);
-            i32::try_from(if b >> 63 == 0 { v } else { -v }).map_err(|_| BAD)
-        }).collect()
+        self.0
+            .by_ref()
+            .map(|x| {
+                let b = x.to_bits();
+                let magnitude = to_u32(f64::from_bits(b & !(1_u64 << 63))).ok_or(BAD)?;
+                let v = i64::from(magnitude);
+                i32::try_from(if b >> 63 == 0 { v } else { -v }).map_err(|_| BAD)
+            })
+            .collect()
     }
     fn poly(&mut self, n: Option<usize>) -> Result<Vec<u32>, Fault> {
         let tail = self.0.as_slice();
@@ -106,7 +115,10 @@ fn factor_result(f: impl FnOnce(&mut [Factor]) -> Result<usize, Error>) -> Resul
     let n = f(&mut out)?;
     let mut slots = Vec::new();
     for entry in out.iter().take(n) {
-        slots.extend([f64::from(entry.multiplicity), f64::from(u32::try_from(entry.len).unwrap_or(0))]);
+        slots.extend([
+            f64::from(entry.multiplicity),
+            f64::from(u32::try_from(entry.len).unwrap_or(0)),
+        ]);
         put(&mut slots, entry.poly());
     }
     Ok(slots)
@@ -343,35 +355,51 @@ mod tests {
     fn value<T: Slots>(v: Result<T, Error>) -> Vec<f64> {
         assert!(v.is_ok());
         let mut out = Vec::new();
-        if let Ok(v) = v { v.emit(&mut out); }
+        if let Ok(v) = v {
+            v.emit(&mut out);
+        }
         out
     }
-    fn factor_bits(f: impl FnOnce(&mut [ricemath_finite_fields_codes::Factor]) -> Result<usize, Error>) -> Vec<f64> {
-        let mut entries = [ricemath_finite_fields_codes::Factor::EMPTY; 64];
+    fn factor_bits(f: impl FnOnce(&mut [Factor]) -> Result<usize, Error>) -> Vec<f64> {
+        let mut entries = [Factor::EMPTY; 64];
         let n = f(&mut entries).unwrap_or(0);
         let mut out = Vec::new();
         for entry in entries.iter().take(n) {
-            out.extend([f64::from(entry.multiplicity), f64::from(u32::try_from(entry.len).unwrap_or(0))]);
+            out.extend([
+                f64::from(entry.multiplicity),
+                f64::from(u32::try_from(entry.len).unwrap_or(0)),
+            ]);
             out.extend(entry.poly().iter().copied().map(f64::from));
         }
         out
     }
     #[test]
     fn remaining_30_functions_give_core_bits() {
-        use ricemath_finite_fields_codes::{hamming, irreducible, reed_muller, reed_solomon, rs_decode, sqfree, factor, weights};
+        use ricemath_finite_fields_codes::{
+            factor, hamming, irreducible, reed_muller, reed_solomon, rs_decode, sqfree, weights,
+        };
         let Ok(f) = Fp::new(7) else { return };
         let Ok(binary) = Fp::new(2) else { return };
         let message = [2, 4];
         let mut word = [0; 6];
         assert!(reed_solomon::rs_encode(f, 6, 2, 3, &message, &mut word).is_ok());
         let mut damaged = word;
-        if let Some(x) = damaged.first_mut() { *x = (*x + 1) % 7; }
+        if let Some(x) = damaged.first_mut() {
+            *x = (*x + 1) % 7;
+        }
         let rs_args = |w: &[u32]| fl(&[&[7, 6, 2, 3], w]);
         let decode = |erasures: bool| {
             let mut out = [0; 6];
-            let n = if erasures { rs_decode::rs_decode_erasures(f, 6, 2, 3, &damaged, &[0], &mut out) }
-                else { rs_decode(f, 6, 2, 3, &damaged, &mut out) };
-            [vec![f64::from(u32::try_from(n.unwrap_or(0)).unwrap_or(0))], fl(&[&out])].concat()
+            let n = if erasures {
+                rs_decode::rs_decode_erasures(f, 6, 2, 3, &damaged, &[0], &mut out)
+            } else {
+                rs_decode(f, 6, 2, 3, &damaged, &mut out)
+            };
+            [
+                vec![f64::from(u32::try_from(n.unwrap_or(0)).unwrap_or(0))],
+                fl(&[&out]),
+            ]
+            .concat()
         };
         let mut rows = [0; 64];
         let n = reed_muller::rm_generator(1, 3, &mut rows).unwrap_or(0);
@@ -382,7 +410,11 @@ mod tests {
         assert!(weights::weight_distribution(binary, 3, 1, &[1, 1, 1], &mut counts).is_ok());
         let mut dual = [0; 4];
         assert!(weights::macwilliams(2, 3, 1, &counts, &mut dual).is_ok());
-        let mac_args = [vec![2.0, 3.0, 1.0], counts.iter().copied().map(bits).collect()].concat();
+        let mac_args = [
+            vec![2.0, 3.0, 1.0],
+            counts.iter().copied().map(bits).collect(),
+        ]
+        .concat();
         checks! {
             1; &[7.0, 6.0, 2.0, 3.0] => &tr(|o| reed_solomon::rs_generator(f, 6, 2, 3, o));
             2; &rs_args(&message) => &fl(&[&word]);
@@ -434,26 +466,78 @@ mod tests {
     }
     #[test]
     fn remaining_modules_preserve_c_errors() {
-        use ricemath_finite_fields_codes::{hamming, irreducible, reed_muller, reed_solomon, rs_decode, sqfree, factor, weights};
+        use ricemath_finite_fields_codes::{
+            factor, hamming, irreducible, reed_muller, reed_solomon, rs_decode, sqfree, weights,
+        };
         let Ok(f) = Fp::new(2) else { return };
         let mut o = [0; 65];
-        let mut factors = [ricemath_finite_fields_codes::Factor::EMPTY; 64];
-        macro_rules! error { ($id:expr, $args:expr, $err:expr, $names:literal) => {{
-            let err = $err;
-            assert!(err.is_err());
-            let Err(Fault::Core(want)) = lift(err, $names) else { return };
-            STATE.with_borrow_mut(|s| { s.args = $args; s.result = vec![1.0]; });
-            assert_eq!(rm_finitefieldscodes_wasm_call($id), want.detail().code);
-            STATE.with_borrow(|s| { assert_eq!(s.detail, want.detail()); assert!(s.result.is_empty()); });
-        }}; }
-        error!(39, vec![1.0, bits(0)], hamming::hamming_encode(1, 0), "r message out");
-        error!(44, vec![2.0, 2.0], irreducible::is_irreducible(f, &[2]), "field,p f f_len out");
-        error!(51, vec![0.0, 0.0], reed_muller::rm_dimension(0, 0), "r m out");
-        error!(1, vec![2.0, 0.0, 0.0, 1.0], reed_solomon::rs_generator(f, 0, 0, 1, &mut o), "field,p n k alpha out out_cap out_len");
-        error!(4, vec![2.0, 0.0, 0.0, 1.0], rs_decode(f, 0, 0, 1, &[], &mut o), "field,p n k alpha word word_len out out_cap out_errors");
-        error!(6, vec![2.0, 0.0], sqfree::squarefree_factorization(f, &[0], &mut factors), "field,p f f_len out out_cap out_len");
-        error!(9, vec![2.0, 0.0], factor(f, &[0], &mut factors), "field,p f f_len out out_cap out_len");
-        error!(11, vec![1.0, 7.0, 1.0, 0.0], weights::krawtchouk(1, 7, 1, 0), "q n j x out");
+        let mut factors = [Factor::EMPTY; 64];
+        macro_rules! error {
+            ($id:expr, $args:expr, $err:expr, $names:literal) => {{
+                let err = $err;
+                assert!(err.is_err());
+                let Err(Fault::Core(want)) = lift(err, $names) else {
+                    return;
+                };
+                STATE.with_borrow_mut(|s| {
+                    s.args = $args;
+                    s.result = vec![1.0];
+                });
+                assert_eq!(rm_finitefieldscodes_wasm_call($id), want.detail().code);
+                STATE.with_borrow(|s| {
+                    assert_eq!(s.detail, want.detail());
+                    assert!(s.result.is_empty());
+                });
+            }};
+        }
+        error!(
+            39,
+            vec![1.0, bits(0)],
+            hamming::hamming_encode(1, 0),
+            "r message out"
+        );
+        error!(
+            44,
+            vec![2.0, 2.0],
+            irreducible::is_irreducible(f, &[2]),
+            "field,p f f_len out"
+        );
+        error!(
+            51,
+            vec![0.0, 0.0],
+            reed_muller::rm_dimension(0, 0),
+            "r m out"
+        );
+        error!(
+            1,
+            vec![2.0, 0.0, 0.0, 1.0],
+            reed_solomon::rs_generator(f, 0, 0, 1, &mut o),
+            "field,p n k alpha out out_cap out_len"
+        );
+        error!(
+            4,
+            vec![2.0, 0.0, 0.0, 1.0],
+            rs_decode(f, 0, 0, 1, &[], &mut o),
+            "field,p n k alpha word word_len out out_cap out_errors"
+        );
+        error!(
+            6,
+            vec![2.0, 0.0],
+            sqfree::squarefree_factorization(f, &[0], &mut factors),
+            "field,p f f_len out out_cap out_len"
+        );
+        error!(
+            9,
+            vec![2.0, 0.0],
+            factor(f, &[0], &mut factors),
+            "field,p f f_len out out_cap out_len"
+        );
+        error!(
+            11,
+            vec![1.0, 7.0, 1.0, 0.0],
+            weights::krawtchouk(1, 7, 1, 0),
+            "q n j x out"
+        );
     }
     #[test]
     fn wrong_calls_give_100_and_empty_results() {
