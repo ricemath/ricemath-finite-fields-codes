@@ -17,3 +17,4 @@ Gate rerun continues with caches confined to target/; awaiting completion.
 Gate rerun continues with caches confined to target/; awaiting completion.
 Gate rerun continues with caches confined to target/; awaiting completion.
 Gate rerun continues with caches confined to target/; awaiting completion.
+Complete: tools/gate.sh exited 0 with final line GATE GREEN using writable caches under target/. Regression tests cover both reported dense totals and missing coverage; arithmetic, oracle sources and fixtures are unchanged.
