@@ -124,7 +124,7 @@ sub macwilliams {
         _invalid( 'a', 'must be a distribution of size q^k' ) if $sum->is_neg || !$sum->copy->bmod($size)->is_zero;
         my $value = $sum->bdiv($size);
         ( $ERROR . 'Overflow' )->throw( reason => 'weight arithmetic' ) if $value->bcmp( Math::BigInt->new(2)->bpow(64) ) >= 0;
-        $out->[$j] = $value->bstr;
+        $out->[$j] = 0 + $value->bstr;
     }
     return;
 }
@@ -148,7 +148,7 @@ Math::RiceMath::FiniteFieldsCodes::Weights - Weight distribution, Krawtchouk val
 Port of C<src/weights.rs>. C<weight_distribution(field, n, k, generator, out)> counts the
 C<p^k> messages by codeword weight. C<krawtchouk(q, n, j, x)> returns a C<Math::BigInt>
 checked to the C<i128> range. C<macwilliams(q, n, k, a, out)> fills C<out> with the dual
-distribution; C<out> entries are exact decimal strings of the C<u64> value.
+distribution as exact 64-bit integers.
 Errors: C<InvalidInput> (C<n>, C<k>, C<generator>, C<q>, C<j>, C<x>, C<a>),
 C<BufferTooSmall> (C<out>), C<Overflow>.
 
