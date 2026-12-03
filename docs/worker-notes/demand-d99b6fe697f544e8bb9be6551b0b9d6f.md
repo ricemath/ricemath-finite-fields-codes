@@ -4,3 +4,4 @@ I will run the focused Go tests and the declared project gate, keeping edits wit
 Preserved all API mappings and example checks; shortened the document setup and validation prose to meet the line budget.
 Grouped API mappings with identical units; the row now totals 391 lines including README and this note. Focused tests passed before edits; rerunning from go/ after correcting a root-directory invocation.
 The five examples and both document tests pass after the reduction; the full gate has passed Rust tests and is checking the validation report.
+The gate stopped at staticcheck because its default cache is read-only; rerunning with writable tool caches under /tmp.
