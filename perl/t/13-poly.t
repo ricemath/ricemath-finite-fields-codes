@@ -34,49 +34,55 @@ sub invoke {
     ok( !grep( { $_ != 0 } @out[ $len .. $#out ] ), "$name clears tail" );
     return "out=" . list_text( \@out, $len );
 }
-my %counts;
-my $invalid = 'Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput';
-for my $file ( "fixtures/values.tsv",
-    map {"data/$_.tsv"} qw(ext_minpoly poly_counts qr_codes rm1_ml rs_erasures) )
-{
-    for my $row ( @{ read_fixture( File::Spec->catfile( $Bin, "..", "..", "tests", $file ) ) } ) {
-        my ( $part, $name ) = $row->{function} =~ m{\A (poly|bch)::(\w+) \z}xms;
-        next if !defined $part;
-        my $module = $part eq "poly" ? "Poly" : "Bch";
-        my @args;
-        for my $pair ( split m{;}xms, $row->{args} ) {
-            my ( $key, $value ) = split m{=}xms, $pair, 2;
-            $value = [ split m{,}xms, substr( $value, 1, length($value) - 2 ) ]
-                if $value =~ m{\A \[}xms;
-            $value = Math::RiceMath::FiniteFieldsCodes::Fp->new($value) if $key eq "p";
-            push @args, $value;
-        }
-        my $got   = eval { invoke( $module, $name, @args ) };
-        my $err   = $@;
-        my $error = '-';
-        if ($err) {
-            $error = ref $err ? $err->kind : "$err";
-            $error .= ':' . $err->name if ref $err && $err->can('name');
-        }
-        my $want = "$row->{error}|$row->{out}";
-        is( $error . '|' . ( $got // '-' ), $want, "$name $row->{case}" );
-        ok( Math::RiceMath::FiniteFieldsCodes->can($name), "$name root export" );
-        if ( !$counts{$name}++ ) {
-            if ( $name eq 'degree' ) {
-                is( invoke( $module, $name, [ 0, 0 ] ), 'value=none', 'zero degree' );
+
+sub replay_fixtures {
+    my %counts;
+    my $invalid = 'Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput';
+    for my $file ( "fixtures/values.tsv",
+        map {"data/$_.tsv"} qw(ext_minpoly poly_counts qr_codes rm1_ml rs_erasures) )
+    {
+        for my $row ( @{ read_fixture( File::Spec->catfile( $Bin, "..", "..", "tests", $file ) ) } )
+        {
+            my ( $part, $name ) = $row->{function} =~ m{\A (poly|bch)::(\w+) \z}xms;
+            next if !defined $part;
+            my $module = $part eq "poly" ? "Poly" : "Bch";
+            my @args;
+            for my $pair ( split m{;}xms, $row->{args} ) {
+                my ( $key, $value ) = split m{=}xms, $pair, 2;
+                $value = [ split m{,}xms, substr( $value, 1, length($value) - 2 ) ]
+                    if $value =~ m{\A \[}xms;
+                $value = Math::RiceMath::FiniteFieldsCodes::Fp->new($value) if $key eq "p";
+                push @args, $value;
             }
-            else {
-                my @edge = @args;
-                $edge[ $part eq 'poly' ? 1 : 0 ]
-                    = $part eq 'poly' ? [ (1) x 66 ] : $name eq 'qr_generators' ? 63 : 1;
-                my $edge_error = eval { invoke( $module, $name, @edge ); 1 } ? undef : $@;
-                isa_ok( $edge_error, [$invalid], "$name edge input" );
+            my $got   = eval { invoke( $module, $name, @args ) };
+            my $err   = $@;
+            my $error = '-';
+            if ($err) {
+                $error = ref $err ? $err->kind : "$err";
+                $error .= ':' . $err->name if ref $err && $err->can('name');
+            }
+            my $want = "$row->{error}|$row->{out}";
+            is( $error . '|' . ( $got // '-' ), $want, "$name $row->{case}" );
+            ok( Math::RiceMath::FiniteFieldsCodes->can($name), "$name root export" );
+            if ( !$counts{$name}++ ) {
+                if ( $name eq 'degree' ) {
+                    is( invoke( $module, $name, [ 0, 0 ] ), 'value=none', 'zero degree' );
+                }
+                else {
+                    my @edge = @args;
+                    $edge[ $part eq 'poly' ? 1 : 0 ]
+                        = $part eq 'poly' ? [ (1) x 66 ] : $name eq 'qr_generators' ? 63 : 1;
+                    my $edge_error = eval { invoke( $module, $name, @edge ); 1 } ? undef : $@;
+                    isa_ok( $edge_error, [$invalid], "$name edge input" );
+                }
             }
         }
     }
+    is( scalar keys %counts,   19,   'all functions' );
+    is( sum( values %counts ), 1180, 'all fixture rows' );
+    return;
 }
-is( scalar keys %counts,   19,   'all functions' );
-is( sum( values %counts ), 1180, 'all fixture rows' );
+replay_fixtures();
 is( invoke( "Bch", "cyclic_encode", 63, ( 1 << 63 ) - 1, 1 ),
     "value=" . ( ( 1 << 63 ) - 1 ),
     "63-bit cyclic code"
