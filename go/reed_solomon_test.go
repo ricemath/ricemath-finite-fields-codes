@@ -2,14 +2,12 @@ package finitefieldscodes
 
 import (
 	"fmt"
+	"slices"
 	"testing"
 )
 
 func rsReplay(r row) (string, error) {
-	out := make([]uint32, 70)
-	for i := range out {
-		out[i] = 9
-	}
+	out := slices.Repeat([]uint32{9}, 70)
 	n, k, a, f := r.usize("n"), r.usize("k"), r.u32("alpha"), r.field()
 	var e error
 	suffix := ""
@@ -32,13 +30,10 @@ func rsReplay(r row) (string, error) {
 		length = n - k
 		e = RsSyndromes(f, n, k, a, r.list("word"), out)
 	}
-	if e != nil {
-		return "", e
-	}
-	if Degree(out[length:]) != -1 {
+	if e == nil && Degree(out[length:]) != -1 {
 		return "nonzero tail", nil
 	}
-	return outList(out[:length]) + suffix, nil
+	return outList(out[:max(0, min(length, len(out)))]) + suffix, e
 }
 
 func TestRsGeneratorRsEncodeRsSyndromesReplay(t *testing.T) {
