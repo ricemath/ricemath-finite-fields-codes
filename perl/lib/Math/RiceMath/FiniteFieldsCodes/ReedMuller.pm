@@ -44,7 +44,7 @@ sub _row {
     for ( 0 .. ( 1 << $m ) - 1 ) { $v |= 1 << $_ if ( $_ & $mask ) == $mask }
     return $v;
 }
-sub rm_dimension { return scalar _masks(@_) }
+sub rm_dimension { my @args = @_; return scalar _masks(@args) }
 
 sub rm_generator {
     my ( $r, $m, $rows ) = @_;
