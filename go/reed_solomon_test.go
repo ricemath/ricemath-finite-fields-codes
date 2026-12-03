@@ -27,6 +27,7 @@ func rsReplay(r row) (string, error) {
 	}
 	return outList(out[:length]), nil
 }
+
 func TestRsGeneratorRsEncodeRsSyndromesReplay(t *testing.T) {
 	for _, name := range []string{"rs_generator", "rs_encode", "rs_syndromes"} {
 		t.Logf("%s: %+v", name, replay(t.Errorf, "reed_solomon::"+name, rsReplay))

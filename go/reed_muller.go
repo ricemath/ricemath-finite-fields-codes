@@ -177,18 +177,10 @@ func rmTransform(m uint32, word uint64, scores [64]int64) BinaryDecoded {
 		}
 	}
 	best, score := BinaryDecoded{Codeword: ^uint64(0)}, int64(-1<<63)
-	mask := ^uint64(0) >> (64 - n)
 	for u, v := range scores[:n] {
-		var linear uint64
-		for i := uint32(0); i < m; i++ {
-			linear ^= rmRow(1<<i, m) * uint64(u>>i&1)
-		}
 		for constant := uint64(0); constant <= 1; constant++ {
-			candidate, value := linear, v
-			if constant == 1 {
-				candidate ^= mask
-				value = -v
-			}
+			candidate, _ := RmEncode(1, m, uint64(u)<<1|constant)
+			value := v * (1 - 2*int64(constant))
 			if value > score || value == score && candidate < best.Codeword {
 				score = value
 				best.Codeword = candidate

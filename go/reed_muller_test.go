@@ -3,8 +3,9 @@ package finitefieldscodes
 import (
 	"encoding/json"
 	"errors"
-	"github.com/ricemath/ricemath-finite-fields-codes-rust/go/internal/fixture"
 	"testing"
+
+	"github.com/ricemath/ricemath-finite-fields-codes-rust/go/internal/fixture"
 )
 
 func rmReplay(r row) (string, error) {
@@ -34,6 +35,7 @@ func rmReplay(r row) (string, error) {
 		return decoded(v), e
 	}
 }
+
 func TestRmDimensionRmGeneratorRmEncodeRmDecodeRm1DecodeMlRm1DecodeSoft(t *testing.T) {
 	for _, name := range []string{"rm_dimension", "rm_generator", "rm_encode", "rm_decode"} {
 		t.Logf("%s: %+v", name, replay(t.Errorf, "reed_muller::"+name, rmReplay))
@@ -48,6 +50,7 @@ func TestRmDimensionRmGeneratorRmEncodeRmDecodeRm1DecodeMlRm1DecodeSoft(t *testi
 		require(t, errors.As(e, &invalid) && invalid.Name == c.name, e)
 	}
 }
+
 func replayData(t *testing.T, path string, count int, fn func(row) (string, error)) {
 	t.Helper()
 	table := must(fixture.Read("../tests/data/" + path))
