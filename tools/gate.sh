@@ -124,7 +124,10 @@ while IFS= read -r -d '' f; do
   perl -Iperl/lib -c "$f"
 done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0)
 while IFS= read -r -d '' f; do
-  pod_output=$(podchecker -warnings -warnings "$f" 2>&1)
+  if ! pod_output=$(podchecker -warnings -warnings "$f" 2>&1); then
+    printf '%s\n' "$pod_output" >&2
+    exit 1
+  fi
   printf '%s\n' "$pod_output"
   case "$pod_output" in *WARNING*|*ERROR*) exit 1 ;; esac
 done < <(find perl -type f -name '*.pm' -print0)
