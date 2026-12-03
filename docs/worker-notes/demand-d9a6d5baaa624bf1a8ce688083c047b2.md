@@ -10,3 +10,4 @@ Gate stopped at staticcheck because its default cache is read-only in this sandb
 Gate rerun continues with caches confined to target/; awaiting completion.
 Gate rerun continues with caches confined to target/; awaiting completion.
 Gate rerun continues with caches confined to target/; awaiting completion.
+Gate rerun continues with caches confined to target/; awaiting completion.
