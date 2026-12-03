@@ -1,0 +1,5 @@
+FFCODES-C-LIBRARY-2-FIELD-POLY: 13 poly C exports
+
+Add the poly functions to capi with slice, buffer and count argument kinds, and unit tests.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
