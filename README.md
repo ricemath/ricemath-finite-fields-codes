@@ -267,6 +267,11 @@ textbook method in Python integers. S is a second method, such as brute-force se
 algebra. X is sympy 1.14.0. These fixtures show agreement on these cases, not a proof for all
 inputs. Speed is not measured.
 
+## C library
+
+The `capi/` library exposes 60 C functions with caller-owned outputs and error details.
+It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking and a checked example.
+
 ## Citations and licence
 
 The code is written from the mathematical definitions. The specs in `spec/` cite these sources with
