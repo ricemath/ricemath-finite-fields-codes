@@ -6,8 +6,7 @@ func hammingDims(r uint32) (n, k uint32, err error) {
 	if r < 2 || r > 6 {
 		return 0, 0, &InvalidInputError{Name: "r", Reason: "must be in 2..=6"}
 	}
-	n = 1<<r - 1
-	return n, n - r, nil
+	return 1<<r - 1, 1<<r - 1 - r, nil
 }
 
 func hammingMask(width uint32) uint64 {
@@ -21,47 +20,6 @@ func hammingBit(position uint32) uint64 { return 1 << (position - 1) }
 
 func isPowerOfTwo(x uint32) bool { return x != 0 && x&(x-1) == 0 }
 
-func hammingBody(n uint32, message uint64) uint64 {
-	var word uint64
-	var source uint32
-	for position := uint32(1); position <= n; position++ {
-		if isPowerOfTwo(position) {
-			continue
-		}
-		if message>>source&1 != 0 {
-			word |= hammingBit(position)
-		}
-		source++
-	}
-	for parityPosition := uint32(1); parityPosition <= n; parityPosition <<= 1 {
-		var parity uint32
-		for position := uint32(1); position <= n; position++ {
-			if position&parityPosition != 0 && word&hammingBit(position) != 0 {
-				parity ^= 1
-			}
-		}
-		if parity != 0 {
-			word |= hammingBit(parityPosition)
-		}
-	}
-	return word
-}
-
-func hammingMessage(n uint32, word uint64) uint64 {
-	var message uint64
-	var target uint32
-	for position := uint32(1); position <= n; position++ {
-		if isPowerOfTwo(position) {
-			continue
-		}
-		if word&hammingBit(position) != 0 {
-			message |= 1 << target
-		}
-		target++
-	}
-	return message
-}
-
 func hammingSyndromeOf(n uint32, word uint64) uint32 {
 	var syndrome uint32
 	for position := uint32(1); position <= n; position++ {
@@ -72,19 +30,46 @@ func hammingSyndromeOf(n uint32, word uint64) uint32 {
 	return syndrome
 }
 
-func hammingCheckedMessage(r uint32, message uint64) (uint32, error) {
-	n, k, err := hammingDims(r)
-	if err != nil {
-		return 0, err
+func hammingBody(n uint32, message uint64) uint64 {
+	var word uint64
+	var source uint32
+	for position := uint32(1); position <= n; position++ {
+		if !isPowerOfTwo(position) {
+			word |= (message >> source & 1) << (position - 1)
+			source++
+		}
 	}
-	if message > hammingMask(k) {
-		return 0, &InvalidInputError{Name: "message", Reason: "out of range"}
+	syndrome := hammingSyndromeOf(n, word)
+	for parity := uint32(1); parity <= n; parity <<= 1 {
+		if syndrome&parity != 0 {
+			word |= hammingBit(parity)
+		}
 	}
-	return n, nil
+	return word
 }
 
-// HammingEncode returns the [2^r-1, 2^r-1-r, 3] codeword of message: bit i-1 is position i,
-// parity bits sit at positions 2^b and the syndrome is 0; the unit is one bit per coordinate.
+func hammingMessage(n uint32, word uint64) uint64 {
+	var message uint64
+	var target uint32
+	for position := uint32(1); position <= n; position++ {
+		if !isPowerOfTwo(position) {
+			message |= (word >> (position - 1) & 1) << target
+			target++
+		}
+	}
+	return message
+}
+
+func hammingCheckedMessage(r uint32, message uint64) (uint32, error) {
+	n, k, err := hammingDims(r)
+	if err == nil && message > hammingMask(k) {
+		err = &InvalidInputError{Name: "message", Reason: "out of range"}
+	}
+	return n, err
+}
+
+// HammingEncode returns the [2^r-1, 2^r-1-r, 3] codeword of message (bit i-1 is position i, parity
+// at positions 2^b); the unit is a bit.
 // Errors: InvalidInputError "r" outside 2..=6, then "message" at or above 2^k.
 func HammingEncode(r uint32, message uint64) (uint64, error) {
 	n, err := hammingCheckedMessage(r, message)
@@ -94,7 +79,7 @@ func HammingEncode(r uint32, message uint64) (uint64, error) {
 	return hammingBody(n, message), nil
 }
 
-// HammingSyndrome returns the XOR of the positions i of the set bits of word; the unit is a position.
+// HammingSyndrome returns the XOR of the positions of the set bits of word; the unit is a position.
 // Errors: InvalidInputError "r" outside 2..=6, then "word" at or above 2^n.
 func HammingSyndrome(r uint32, word uint64) (uint32, error) {
 	n, _, err := hammingDims(r)
@@ -107,9 +92,8 @@ func HammingSyndrome(r uint32, word uint64) (uint32, error) {
 	return hammingSyndromeOf(n, word), nil
 }
 
-// HammingDecode flips the bit at position s when the syndrome s is not 0 (Errors 1), else keeps word
-// (Errors 0); it returns the codeword and its message; the unit is a bit.
-// Errors: the errors of HammingSyndrome; it never fails to decode.
+// HammingDecode flips the bit at position s when syndrome s is not 0; the unit is a bit.
+// Errors: those of HammingSyndrome.
 func HammingDecode(r uint32, word uint64) (BinaryDecoded, error) {
 	syndrome, err := HammingSyndrome(r, word)
 	if err != nil {
@@ -120,12 +104,11 @@ func HammingDecode(r uint32, word uint64) (BinaryDecoded, error) {
 		word ^= hammingBit(syndrome)
 		flipped = 1
 	}
-	n := uint32(1)<<r - 1
-	return BinaryDecoded{Codeword: word, Message: hammingMessage(n, word), Errors: flipped}, nil
+	return BinaryDecoded{Codeword: word, Message: hammingMessage(1<<r-1, word), Errors: flipped}, nil
 }
 
-// ExtendedHammingEncode returns the [2^r, 2^r-1-r, 4] codeword: HammingEncode plus the overall
-// parity bit at bit 2^r-1, so the weight is even; the unit is one bit per coordinate.
+// ExtendedHammingEncode returns the [2^r, 2^r-1-r, 4] codeword: HammingEncode plus an overall
+// parity bit at bit 2^r-1; the unit is a bit.
 // Errors: InvalidInputError "r" outside 2..=6, then "message" at or above 2^k.
 func ExtendedHammingEncode(r uint32, message uint64) (uint64, error) {
 	n, err := hammingCheckedMessage(r, message)
@@ -136,10 +119,10 @@ func ExtendedHammingEncode(r uint32, message uint64) (uint64, error) {
 	return word | uint64(bits.OnesCount64(word)%2)<<n, nil
 }
 
-// ExtendedHammingDecode takes syndrome s of bits 0..n-1 and parity q of all bits: q=1, s!=0 flips
+// ExtendedHammingDecode uses syndrome s of bits 0..n-1 and parity q of all bits: q=1, s!=0 flips
 // position s; q=1, s=0 flips bit n; q=0, s=0 keeps word; the unit is a bit.
-// Errors: InvalidInputError "r" outside 2..=6, then "word" at or above 2^(n+1) (no check at 2^64);
-// DecodingFailureError when q=0 and s!=0 (two errors).
+// Errors: InvalidInputError "r" outside 2..=6, then "word" at or above 2^(n+1);
+// DecodingFailureError when q=0 and s!=0.
 func ExtendedHammingDecode(r uint32, word uint64) (BinaryDecoded, error) {
 	n, _, err := hammingDims(r)
 	if err != nil {
