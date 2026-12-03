@@ -6,3 +6,4 @@ Focused replay passed 634 rows. Reusing the existing Poly buffer writer and shar
 Consolidated Reed-Solomon entry-point validation and replayed the unchanged 634 fixture rows plus all eleven validation edges; tightening remaining duplication next.
 Replaced redundant standalone error cases with explicit per-API error coverage assertions over the fixture replay; retained full-width and large-prime properties.
 Reused Poly multiplication and division with BigInt operands for exact modular arithmetic; checking lint and fixture replay after the size reduction.
+- 2026-12-03T13:50:50Z launcher: no commit for 60 s; 507 s elapsed. Files changed so far: docs/worker-notes/demand-ad81e5e926514caba05b2d8ad081d1cb.md, perl/MANIFEST, perl/lib/Math/RiceMath/FiniteFieldsCodes.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/ReedMuller.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/ReedSolomon.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/RsDecode.pm, perl/t/16-reed_muller.t.
