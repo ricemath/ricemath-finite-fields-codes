@@ -38,17 +38,15 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"rm_dimension": RmDimension, "rm_generator": RmGenerator, "rm_encode": RmEncode, "rm_decode": RmDecode, "rm1_decode_ml": Rm1DecodeMl, "rm1_decode_soft": Rm1DecodeSoft, "rs_generator": RsGenerator, "rs_encode": RsEncode, "rs_syndromes": RsSyndromes, "rs_decode": RsDecode, "rs_decode_erasures": RsDecodeErasures,
 		"squarefree_factorization": SquarefreeFactorization, "distinct_degree_factorization": DistinctDegreeFactorization, "equal_degree_factorization": EqualDegreeFactorization, "factor": NewFactor, "weight_distribution": WeightDistribution, "krawtchouk": Krawtchouk, "macwilliams": Macwilliams,
 	}
-	count := 0
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)\(`)
 	for _, module := range []string{"bch", "bch_decode", "bounds", "factor", "field", "hamming", "irreducible", "poly", "reed_muller", "reed_solomon", "rs_decode", "sqfree", "weights"} {
 		data, e := os.ReadFile("../src/" + module + ".rs")
 		require(t, e == nil, e)
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
-			count++
 			require(t, ports[m[1]] != nil && reflect.TypeOf(ports[m[1]]).Kind() == reflect.Func, m[1])
 			delete(ports, m[1])
 		}
 	}
-	require(t, count == 57 && len(ports) == 0, count)
+	require(t, len(ports) == 0, ports)
 }

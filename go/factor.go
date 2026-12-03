@@ -84,7 +84,7 @@ func factorRun(field Fp, f []uint32, d int, out []Factor, stage string) (int, er
 	less := factorLess
 	switch stage {
 	case "squarefree", "distinct":
-		parts = distinctOrSquarefree(field, f, stage)
+		parts = map[string]func(Fp, []uint32) []Factor{"squarefree": squarefreeParts, "distinct": distinctParts}[stage](field, f)
 		less = func(a, b Factor) bool { return a.Multiplicity < b.Multiplicity }
 	case "equal":
 		groups := distinctParts(field, f)
@@ -103,11 +103,4 @@ func factorRun(field Fp, f []uint32, d int, out []Factor, stage string) (int, er
 		}
 	}
 	return writeFactorParts(parts, out, less)
-}
-
-func distinctOrSquarefree(field Fp, f []uint32, stage string) []Factor {
-	if stage == "distinct" {
-		return distinctParts(field, f)
-	}
-	return squarefreeParts(field, f)
 }
