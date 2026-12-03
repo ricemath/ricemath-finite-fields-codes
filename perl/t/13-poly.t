@@ -68,8 +68,8 @@ for my $file ( "fixtures/values.tsv",
                 my @edge = @args;
                 $edge[ $part eq 'poly' ? 1 : 0 ]
                     = $part eq 'poly' ? [ (1) x 66 ] : $name eq 'qr_generators' ? 63 : 1;
-                my $err = eval { invoke( $module, $name, @edge ); 1 } ? undef : $@;
-                isa_ok( $err, [$invalid], "$name edge input" );
+                my $edge_error = eval { invoke( $module, $name, @edge ); 1 } ? undef : $@;
+                isa_ok( $edge_error, [$invalid], "$name edge input" );
             }
         }
     }
