@@ -16,8 +16,10 @@ use Math::RiceMath::FiniteFieldsCodes::BchDecode qw(bch_decode);
 use Math::RiceMath::FiniteFieldsCodes::Bounds
     qw(sphere_volume singleton_bound hamming_bound gilbert_varshamov_bound plotkin_bound griesmer_length);
 use Math::RiceMath::FiniteFieldsCodes::Ext ();
-use Math::RiceMath::FiniteFieldsCodes::Hamming qw(hamming_encode hamming_syndrome hamming_decode extended_hamming_encode extended_hamming_decode);
-use Math::RiceMath::FiniteFieldsCodes::Irreducible qw(is_irreducible order_of_x is_primitive first_irreducible first_primitive count_irreducible count_primitive);
+use Math::RiceMath::FiniteFieldsCodes::Hamming
+    qw(hamming_encode hamming_syndrome hamming_decode extended_hamming_encode extended_hamming_decode);
+use Math::RiceMath::FiniteFieldsCodes::Irreducible
+    qw(is_irreducible order_of_x is_primitive first_irreducible first_primitive count_irreducible count_primitive);
 our @EXPORT_OK = (
     @Math::RiceMath::FiniteFieldsCodes::Field::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Poly::EXPORT_OK,
