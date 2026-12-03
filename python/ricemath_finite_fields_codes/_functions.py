@@ -9,9 +9,8 @@ from inspect import Parameter, Signature
 from ._errors import check
 from ._native import LIB, PROTOTYPES, TYPES, ErrorDetail
 
-for record_name in ("BinaryDecoded", "QrGenerators"):
-    fields = [(n, int) for n, _ in TYPES[record_name]._fields_]
-    globals()[record_name] = make_dataclass(record_name, fields, frozen=True)
+for name in ("BinaryDecoded", "QrGenerators"):
+    globals()[name] = make_dataclass(name, [(n, int) for n, _ in TYPES[name]._fields_], frozen=True)
 CALLS = """is_prime:n;poly_degree:a;poly_add:field a b out;poly_sub:field a b out
 poly_mul:field a b out;poly_rem:field a b out;poly_gcd:field a b out;poly_monic:field a out
 poly_derivative:field a out;poly_scale:field a c out;poly_div_rem:field a b q r;poly_eval:field a x
@@ -74,6 +73,7 @@ def factory(name: str, parameters: str) -> Callable:
         for key, target in buffers.items():
             target[:] = list(storage[key])[: len(target)]
         return result_of(storage, buffers, name)
+
     function.__name__ = name
     function.__doc__ = f"Call {name}({', '.join(parameters.split())}); integers are exact."
     function.__signature__ = signature

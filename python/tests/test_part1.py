@@ -70,9 +70,11 @@ def test_errors(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
     args = (4, [1], 0) if name == "poly_eval" else (1, 3, 1, 0)
     args = args[: len(inspect.signature(getattr(api, name)).parameters)]
     observed = []
+
     def capture(code: int, detail: _native.ErrorDetail) -> None:
         observed.extend((code, detail.field.decode(), detail.reason.decode(), (code >> 8) - 1))
         _errors.check(code, detail)
+
     monkeypatch.setattr(_functions, "check", capture)
     with pytest.raises(api.InvalidInputError) as caught:
         getattr(api, name)(*args)
