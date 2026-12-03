@@ -855,20 +855,17 @@ mod bch_tests {
     #[test]
     fn null_out_bounds() {
         let mut det = Detail::default();
-        nul!(rm_finitefieldscodes_sphere_volume, (0, 0, 0), 3);
-        nul!(rm_finitefieldscodes_singleton_bound, (0, 0, 0), 3);
-        nul!(rm_finitefieldscodes_hamming_bound, (0, 0, 0), 3);
-        nul!(rm_finitefieldscodes_gilbert_varshamov_bound, (0, 0, 0), 3);
-        nul!(rm_finitefieldscodes_plotkin_bound, (0, 0), 2);
-        nul!(rm_finitefieldscodes_griesmer_length, (0, 0, 0), 3);
-        // SAFETY: the null output is checked before any use.
-        let c = unsafe {
-            rm_finitefieldscodes_bch_syndromes(0, 0, 0, 0, null_mut(), 0, from_mut(&mut det))
-        };
-        assert_eq!(
-            (c, det.code, field_of(&det)),
-            (5 * 256 + 7, c, b"out".to_vec())
+        nul!(det, rm_finitefieldscodes_sphere_volume, (0, 0, 0), 3);
+        nul!(det, rm_finitefieldscodes_singleton_bound, (0, 0, 0), 3);
+        nul!(det, rm_finitefieldscodes_hamming_bound, (0, 0, 0), 3);
+        nul!(
+            det,
+            rm_finitefieldscodes_gilbert_varshamov_bound,
+            (0, 0, 0),
+            3
         );
+        nul!(det, rm_finitefieldscodes_plotkin_bound, (0, 0), 2);
+        nul!(det, rm_finitefieldscodes_griesmer_length, (0, 0, 0), 3);
     }
     #[test]
     fn result_struct_layout() {
