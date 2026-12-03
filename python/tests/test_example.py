@@ -20,18 +20,22 @@ C_MARKER = "<!-- expected output of capi/examples/example.c -->"
 def block(path: Path, marker: str) -> str:
     """Return the text block that follows a marker comment."""
     text = path.read_text()
-    unittest.TestCase().assertIn(marker, text)
+    same(text.count(marker), 1)
     found = re.search(r"```text\n(.*?)```", text.split(marker, 1)[1], re.DOTALL)
-    unittest.TestCase().assertIsNotNone(found)
+    same(len(found.groups()) if found else 0, 1)
     return found.group(1) if found else ""
 
 
 def test_example_output_equals_document_block() -> None:
     """Given the example, when run, then its output equals the block of docs/python.md."""
     expected = block(ROOT / "docs/python.md", PYTHON_MARKER)
-    unittest.TestCase().assertTrue(expected.strip())
+    same(min(len(expected.strip()), 1), 1)
     child = subprocess.run(
-        [sys.executable, "-c", "import os, runpy; runpy.run_path(os.environ['EXAMPLE'], run_name='__main__')"],
+        [
+            sys.executable,
+            "-c",
+            "import os, runpy; runpy.run_path(os.environ['EXAMPLE'], run_name='__main__')",
+        ],
         env=os.environ | {"EXAMPLE": str(ROOT / "python/examples/example.py")},
         capture_output=True,
         text=True,

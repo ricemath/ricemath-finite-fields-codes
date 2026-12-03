@@ -47,5 +47,5 @@ def test_threads_equal_serial() -> None:
         parallel = list(pool.map(outcome, rows * REPEATS))
     elapsed = time.monotonic() - start
     same(parallel, serial * REPEATS)
-    unittest.TestCase().assertLess(elapsed, LIMIT_SECONDS)
+    same(int(elapsed // LIMIT_SECONDS), 0)
     same({item[0] for item in serial}, {"error", "value"})
