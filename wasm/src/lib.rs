@@ -5,10 +5,8 @@ use ricemath_finite_fields_codes_capi::{
     Fault as CFault, RmFinitefieldscodesErrorDetail as Detail, fault_of,
     rm_finitefieldscodes_error_kind_name, rm_finitefieldscodes_version,
 };
-
 /// Status of a call that the module itself refuses (wrong count, number or value).
 pub const RM_FINITEFIELDSCODES_WASM_BAD_CALL: i32 = 100;
-/// Largest argument list, in values.
 const MAX_ARGS: usize = 16_777_216;
 macro_rules! names { ($($n:literal),*) => {
     /// Function names indexed by call number.
@@ -50,7 +48,6 @@ fn lift<T>(r: Result<T, Error>, names: &str) -> Result<T, Fault> {
         Fault::Core(fault_of(&e, &refs))
     })
 }
-/// An `f64` that holds an exact integer in `0..2^32`.
 fn to_u32(x: f64) -> Option<u32> {
     let b = x.to_bits();
     if b == 0 {
@@ -101,12 +98,6 @@ impl Cur<'_> {
 }
 // Each route declares its scalar readers, then its slices, then its core call.
 macro_rules! encode {
-    (number, $v:expr, $o:ident, $a:ident, $b:ident) => {
-        $o.push(f64::from($v))
-    };
-    (word, $v:expr, $o:ident, $a:ident, $b:ident) => {
-        $o.push(f64::from_bits($v))
-    };
     (wide, $v:expr, $o:ident, $a:ident, $b:ident) => {
         put_u128($o, $v)
     };
@@ -138,6 +129,9 @@ macro_rules! encode {
             f64::from(d.errors),
         ]);
     }};
+    ($convert:ident, $v:expr, $o:ident, $a:ident, $b:ident) => {
+        $o.push(f64::$convert($v))
+    };
 }
 /// Call a function number, replacing `out` with its result slots.
 ///
@@ -162,7 +156,7 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
         };
     }
     routes! {
-        0: "n"; [n:u32()] => number(Ok(u32::from(is_prime(n))));
+        0: "n"; [n:u32()] => from(Ok(u32::from(is_prime(n))));
         13: "a a_len"; [a:poly(None)] => degree(Ok(poly::degree(&a)));
         14: "field,p a a_len b b_len out out_cap out_len"; [p:u32(), n:len(), a:poly(Some(n)), b:poly(None)] => poly(poly::add(lift(Fp::new(p), "field,p")?, &a, &b, &mut o));
         15: "field,p a a_len b b_len out out_cap out_len"; [p:u32(), n:len(), a:poly(Some(n)), b:poly(None)] => poly(poly::sub(lift(Fp::new(p), "field,p")?, &a, &b, &mut o));
@@ -173,22 +167,22 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
         20: "field,p a a_len out out_cap out_len"; [p:u32(), a:poly(None)] => poly(poly::derivative(lift(Fp::new(p), "field,p")?, &a, &mut o));
         21: "field,p a a_len c out out_cap out_len"; [p:u32(), k:u32(), a:poly(None)] => poly(poly::scale(lift(Fp::new(p), "field,p")?, &a, k, &mut o));
         22: "field,p a a_len b b_len q q_cap q_len r r_cap r_len"; [p:u32(), n:len(), a:poly(Some(n)), b:poly(None)] => division(poly::div_rem(lift(Fp::new(p), "field,p")?, &a, &b, &mut o, &mut r));
-        23: "field,p a a_len x out"; [p:u32(), x:u32(), a:poly(None)] => number(poly::eval(lift(Fp::new(p), "field,p")?, &a, x));
+        23: "field,p a a_len x out"; [p:u32(), x:u32(), a:poly(None)] => from(poly::eval(lift(Fp::new(p), "field,p")?, &a, x));
         24: "field,p a a_len b b_len m m_len out out_cap out_len"; [p:u32(), na:len(), nb:len(), a:poly(Some(na)), b:poly(Some(nb)), m:poly(None)] => poly(poly::mul_mod(lift(Fp::new(p), "field,p")?, &a, &b, &m, &mut o));
         25: "field,p a a_len e m m_len out out_cap out_len"; [p:u32(), n:len(), e:u64(), a:poly(Some(n)), m:poly(None)] => poly(poly::pow_mod(lift(Fp::new(p), "field,p")?, &a, e, &m, &mut o));
-        26: "m prim t out"; [m:u32(), prim:u32(), t:u32()] => word(bch::bch_generator(m, prim, t));
-        27: "m prim t out"; [m:u32(), prim:u32(), t:u32()] => number(bch::bch_dimension(m, prim, t));
-        28: "m prim t message out"; [m:u32(), prim:u32(), t:u32(), msg:u64()] => word(bch::bch_encode(m, prim, t, msg));
+        26: "m prim t out"; [m:u32(), prim:u32(), t:u32()] => from_bits(bch::bch_generator(m, prim, t));
+        27: "m prim t out"; [m:u32(), prim:u32(), t:u32()] => from(bch::bch_dimension(m, prim, t));
+        28: "m prim t message out"; [m:u32(), prim:u32(), t:u32(), msg:u64()] => from_bits(bch::bch_encode(m, prim, t, msg));
         29: "m prim t word out out_cap"; [m:u32(), prim:u32(), t:u32(), word:u64()] => poly(bch::bch_syndromes(m, prim, t, word, &mut o).map(|()| usize::try_from(t).unwrap_or(0) * 2));
         30: "n out"; [n:u32()] => pair(bch::qr_generators(n));
-        31: "n g message out"; [n:u32(), g:u64(), msg:u64()] => word(bch::cyclic_encode(n, g, msg));
+        31: "n g message out"; [n:u32(), g:u64(), msg:u64()] => from_bits(bch::cyclic_encode(n, g, msg));
         32: "m prim t word out"; [m:u32(), prim:u32(), t:u32(), word:u64()] => decoded(bch_decode(m, prim, t, word));
         33: "q n r out"; [q:u32(), n:u32(), r:u32()] => wide(bounds::sphere_volume(q, n, r));
         34: "q n d out"; [q:u32(), n:u32(), d:u32()] => wide(bounds::singleton_bound(q, n, d));
         35: "q n d out"; [q:u32(), n:u32(), d:u32()] => wide(bounds::hamming_bound(q, n, d));
         36: "q n d out"; [q:u32(), n:u32(), d:u32()] => wide(bounds::gilbert_varshamov_bound(q, n, d));
         37: "n d out"; [n:u32(), d:u32()] => wide(bounds::plotkin_bound(n, d));
-        38: "q k d out"; [q:u32(), k:u32(), d:u64()] => word(bounds::griesmer_length(q, k, d));
+        38: "q k d out"; [q:u32(), k:u32(), d:u64()] => from_bits(bounds::griesmer_length(q, k, d));
     }
 }
 #[derive(Default)]
@@ -253,14 +247,13 @@ mod tests {
             bits(u64::try_from(v & u128::from(u64::MAX)).unwrap_or(0)),
         ]
     }
-    macro_rules! checks {
-        ($($id:expr; $args:expr => $want:expr;)*) => { $(
-            let mut got = Vec::new();
-            assert!(call($id, $args, &mut got).is_ok(), "function {}", $id);
-            let bits = |v: &[f64]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
-            assert_eq!(bits(&got), bits($want), "function {}", $id);
-        )* };
+    fn same(id: u32, args: &[f64], want: &[f64]) {
+        let mut got = Vec::new();
+        assert!(call(id, args, &mut got).is_ok(), "function {id}");
+        let bits = |v: &[f64]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+        assert_eq!(bits(&got), bits(want), "function {id}");
     }
+    macro_rules! checks { ($($id:expr; $args:expr => $want:expr;)*) => { $(same($id, $args, $want);)* }; }
     #[test]
     fn all_27_functions_give_core_bits() {
         let Ok(f) = Fp::new(5) else { return };
@@ -327,23 +320,13 @@ mod tests {
     }
     #[test]
     fn wrong_calls_give_100_and_empty_results() {
-        for (id, args) in [
-            (14, vec![5.0]),
-            (0, vec![]),
-            (0, vec![7.0, 1.0]),
-            (999, vec![]),
-            (6, vec![]),
-            (13, vec![1.5]),
-            (0, vec![-1.0]),
-            (27, vec![4.0, 19.0, 2.0, 0.0]),
-        ] {
-            STATE.with_borrow_mut(|s| {
-                s.args = args;
-                s.result = vec![1.0];
-            });
-            assert_eq!(rm_finitefieldscodes_wasm_call(id), 100);
+        macro_rules! bad { ($($id:expr => $args:expr;)*) => { $(
+            STATE.with_borrow_mut(|s| { s.args = $args; s.result = vec![1.0]; });
+            assert_eq!(rm_finitefieldscodes_wasm_call($id), 100);
             assert_eq!(rm_finitefieldscodes_wasm_result_len(), 0);
-        }
+        )* }; }
+        bad! { 14 => vec![5.0]; 0 => vec![]; 0 => vec![7.0, 1.0]; 999 => vec![];
+        6 => vec![]; 13 => vec![1.5]; 0 => vec![-1.0]; 27 => vec![4.0, 19.0, 2.0, 0.0]; }
         assert_eq!(rm_finitefieldscodes_wasm_args(16_777_217), 0);
     }
     #[test]
