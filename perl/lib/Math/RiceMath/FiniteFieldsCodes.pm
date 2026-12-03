@@ -2,10 +2,13 @@ package Math::RiceMath::FiniteFieldsCodes;
 
 use strict;
 use warnings;
-use Exporter qw(import);
+use Exporter                                 qw(import);
+use Math::RiceMath::FiniteFieldsCodes::Error ();
+use Math::RiceMath::FiniteFieldsCodes::Types ();
+use Math::RiceMath::FiniteFieldsCodes::Field qw(is_prime);
 
 our $VERSION   = '0.1.0';
-our @EXPORT_OK = ();
+our @EXPORT_OK = qw(is_prime);
 
 1;
 
