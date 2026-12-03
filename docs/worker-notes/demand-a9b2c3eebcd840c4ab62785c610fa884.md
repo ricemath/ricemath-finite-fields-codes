@@ -11,3 +11,4 @@ Expanded high-multiplicity coverage across exponents 16 through 56; no productio
 First observed survivor is the documented equivalent subtraction reduction mutation; focused tests and clippy pass.
 Expanded unit regression group passes in under 0.1 seconds; waiting for mutation classification and gate completion.
 Gate failed only because staticcheck default cache is read-only; rerunning with XDG_CACHE_HOME and linter cache under target/. Production prefix verified unchanged.
+Raw diff confirms every src change is inside the existing test module; all new regression tests pass. Cache-adjusted gate rerun is in progress.
