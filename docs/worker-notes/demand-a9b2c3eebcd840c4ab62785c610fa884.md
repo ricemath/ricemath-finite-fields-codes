@@ -29,3 +29,4 @@ GATE GREEN with writable target caches. Found exact counterexample 5^18 * 79: by
 Restarted scan with --iterate so newly found counterexample is included; prior caught mutations remain skipped. Tests-only scope still holds.
 - 2026-12-03T13:41:10Z launcher: no commit for 60 s; 1424 s elapsed. Files changed so far: docs/mutants/1-field.md, docs/worker-notes/demand-a9b2c3eebcd840c4ab62785c610fa884.md, src/field.rs, tests/mutants_1_field.rs.
 Repeated-fives regression passes. Final focused scan includes latest cases; auditing c-decrement retry separately rather than assuming it is equivalent.
+- 2026-12-03T13:43:11Z launcher: no commit for 60 s; 1545 s elapsed. Files changed so far: docs/mutants/1-field.md, docs/worker-notes/demand-a9b2c3eebcd840c4ab62785c610fa884.md, src/field.rs, tests/mutants_1_field.rs.
