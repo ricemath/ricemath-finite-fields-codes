@@ -1,5 +1,0 @@
-FFCODES-PERL-2: Error.pm perlcritic fixes (arg unpacking, parent, one-file packages)
-
-Fixture.pm findings were already fixed at the head. Gate green.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
