@@ -19,3 +19,5 @@ All four Perl test files pass (3,719 assertions, 21 seconds total); replay count
 The gate passed Rust std/no_std tests and documentation and is progressing through Go; Perl formatting and full-distribution lint are clean.
 
 Full gate stopped only because Staticcheck tried its read-only default cache; rerunning with Staticcheck and golangci-lint caches under /tmp.
+
+Final focused replay still passes after lint cleanup (1,562 assertions, six seconds); no fixture or non-Perl implementation files changed.
