@@ -10,7 +10,9 @@ from ._errors import check
 from ._native import LIB, PROTOTYPES, TYPES, ErrorDetail
 
 BinaryDecoded = make_dataclass(
-    "BinaryDecoded", [(n, int) for n in ("codeword", "message", "errors")], frozen=True
+    "BinaryDecoded",
+    [(n, int) for n in ("codeword", "message", "errors")],
+    frozen=True,
 )
 QrGenerators = make_dataclass("QrGenerators", [("g1", int), ("g2", int)], frozen=True)
 CALLS = """is_prime:n;poly_degree:a;poly_add:field a b out;poly_sub:field a b out
@@ -60,7 +62,8 @@ def factory(name: str, parameters: str) -> Callable:
 
     def function(*args: object, **kwargs: object) -> object:
         values = signature.bind(*args, **kwargs).arguments
-        storage, native, buffers = {"detail": ErrorDetail()}, [], {}
+        storage: dict = {"detail": ErrorDetail()}
+        native, buffers = [], {}
         for key, value in values.items():
             kind = kinds[len(native)]
             if not kind.startswith("*"):
