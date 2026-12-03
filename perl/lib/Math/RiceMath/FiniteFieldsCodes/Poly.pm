@@ -16,171 +16,164 @@ sub _invalid {
 }
 
 sub degree {
-    my ($a) = @_;
-    for ( my $i = $#{$a}; $i >= 0; $i-- ) { return $i if $a->[$i] != 0 }
+    my ($left) = @_;
+    for ( my $i = $#{$left}; $i >= 0; $i-- ) { return $i if $left->[$i] != 0 }
     return;
 }
-sub _trim { my ($a) = @_; pop @{$a} while @{$a} && $a->[-1] == 0; return $a }
+sub _trim { my ($left) = @_; pop @{$left} while @{$left} && $left->[-1] == 0; return $left }
 
 sub _check {
-    my ( $p, $a, $name, $nonzero ) = @_;
-    _invalid( $name, "each coefficient must be below p" ) if grep { $_ >= $p } @{$a};
-    my $d = degree($a);
+    my ( $p, $left, $name, $nonzero ) = @_;
+    _invalid( $name, "each coefficient must be below p" ) if grep { $_ >= $p } @{$left};
+    my $d = degree($left);
     _invalid( $name, "degree above MAX_DEGREE" ) if defined $d && $d > 64;
     _invalid( $name, "is the zero polynomial" )  if $nonzero   && !defined $d;
-    return _trim( [ @{$a} ] );
+    return _trim( [ @{$left} ] );
 }
 
 sub _write {
-    my ( $a, $out, $name ) = @_;
+    my ( $left, $out, $name ) = @_;
     Math::RiceMath::FiniteFieldsCodes::Error::BufferTooSmall->throw(
         name   => $name,
-        needed => scalar @{$a}
-    ) if @{$out} < @{$a};
-    @{$out} = ( @{$a}, (0) x ( @{$out} - @{$a} ) );
-    return scalar @{$a};
+        needed => scalar @{$left}
+    ) if @{$out} < @{$left};
+    @{$out} = ( @{$left}, (0) x ( @{$out} - @{$left} ) );
+    return scalar @{$left};
 }
-sub _times { my ( $p, $a, $b ) = @_; return ( $a * $b ) % $p }
-sub _inverse { my ( $p, $a ) = @_; return 0 + Math::BigInt->new($a)->bmodinv($p)->bstr }
+sub _times { my ( $p, $left, $right ) = @_; return ( $left * $right ) % $p }
+sub _inverse { my ( $p, $left ) = @_; return 0 + Math::BigInt->new($left)->bmodinv($p)->bstr }
 
 sub _sum {
-    my ( $p, $a, $b, $sign ) = @_;
+    my ( $p, $left, $right, $sign ) = @_;
     my @r;
-    for my $i ( 0 .. ( @{$a} > @{$b} ? $#{$a} : $#{$b} ) ) {
-        push @r, ( ( $a->[$i] // 0 ) + $sign * ( $b->[$i] // 0 ) + $p ) % $p;
+    for my $i ( 0 .. ( @{$left} > @{$right} ? $#{$left} : $#{$right} ) ) {
+        push @r, ( ( $left->[$i] // 0 ) + $sign * ( $right->[$i] // 0 ) + $p ) % $p;
     }
     return _trim( \@r );
 }
 
 sub _scale {
-    my ( $p, $a, $c ) = @_;
-    return _trim( [ map { _times( $p, $_, $c % $p ) } @{$a} ] );
+    my ( $p, $left, $c ) = @_;
+    return _trim( [ map { _times( $p, $_, $c % $p ) } @{$left} ] );
 }
 
 sub _mul {
-    my ( $p, $a, $b ) = @_;
-    return [] if !@{$a} || !@{$b};
-    my @r = (0) x ( @{$a} + @{$b} - 1 );
-    for my $i ( 0 .. $#{$a} ) {
-        for my $j ( 0 .. $#{$b} ) {
-            $r[ $i + $j ] = ( $r[ $i + $j ] + _times( $p, $a->[$i], $b->[$j] ) ) % $p;
+    my ( $p, $left, $right ) = @_;
+    return [] if !@{$left} || !@{$right};
+    my @r = (0) x ( @{$left} + @{$right} - 1 );
+    for my $i ( 0 .. $#{$left} ) {
+        for my $j ( 0 .. $#{$right} ) {
+            $r[ $i + $j ] = ( $r[ $i + $j ] + _times( $p, $left->[$i], $right->[$j] ) ) % $p;
         }
     }
     return _trim( \@r );
 }
 
 sub _divide {
-    my ( $p, $a, $b ) = @_;
+    my ( $p, $left, $right ) = @_;
     my ( @q, @r );
-    @r = @{$a};
-    my $inv = _inverse( $p, $b->[-1] );
-    while ( @r >= @{$b} ) {
-        my $shift = @r - @{$b};
+    @r = @{$left};
+    my $inv = _inverse( $p, $right->[-1] );
+    while ( @r >= @{$right} ) {
+        my $shift = @r - @{$right};
         my $t     = _times( $p, $r[-1], $inv );
         $q[$shift] = $t;
-        for my $j ( 0 .. $#{$b} ) {
-            $r[ $shift + $j ] = ( $r[ $shift + $j ] + $p - _times( $p, $t, $b->[$j] ) ) % $p;
+        for my $j ( 0 .. $#{$right} ) {
+            $r[ $shift + $j ] = ( $r[ $shift + $j ] + $p - _times( $p, $t, $right->[$j] ) ) % $p;
         }
         _trim( \@r );
     }
     return ( [ map { $_ // 0 } @q ], \@r );
 }
-sub _remainder { my ( $p, $a, $b ) = @_; my ( undef, $r ) = _divide( $p, $a, $b ); return $r }
-sub _monic { my ( $p, $a ) = @_; return @{$a} ? _scale( $p, $a, _inverse( $p, $a->[-1] ) ) : [] }
+
+sub _remainder {
+    my ( $p, $left, $right ) = @_;
+    my ( undef, $r ) = _divide( $p, $left, $right );
+    return $r;
+}
+
+sub _monic {
+    my ( $p, $left ) = @_;
+    return @{$left} ? _scale( $p, $left, _inverse( $p, $left->[-1] ) ) : [];
+}
 
 sub _gcd {
-    my ( $p, $a, $b ) = @_;
-    while ( @{$b} ) { ( $a, $b ) = ( $b, _remainder( $p, $a, $b ) ) }
-    return _monic( $p, $a );
+    my ( $p, $left, $right ) = @_;
+    while ( @{$right} ) { ( $left, $right ) = ( $right, _remainder( $p, $left, $right ) ) }
+    return _monic( $p, $left );
 }
 
 sub _power {
-    my ( $p, $a, $e, $m ) = @_;
-    my $base = _remainder( $p, $a,  $m );
-    my $r    = _remainder( $p, [1], $m );
-    my $bits = Math::BigInt->new($e)->as_bin;
-    $bits = substr( $bits, 2 );
-    for my $bit ( split m{}xms, $bits ) {
-        $r = _remainder( $p, _mul( $p, $r, $r ),    $m );
-        $r = _remainder( $p, _mul( $p, $r, $base ), $m ) if $bit eq "1";
+    my ( $p, $left, $e, $m ) = @_;
+    my $rightase = _remainder( $p, $left, $m );
+    my $r        = _remainder( $p, [1],   $m );
+    my $rightits = Math::BigInt->new($e)->as_bin;
+    $rightits = substr( $rightits, 2 );
+    for my $rightit ( split m{}xms, $rightits ) {
+        $r = _remainder( $p, _mul( $p, $r, $r ),        $m );
+        $r = _remainder( $p, _mul( $p, $r, $rightase ), $m ) if $rightit eq "1";
     }
     return $r;
 }
 
-sub _binary {
-    my ( $op, $field, $a, $b, $out ) = @_;
-    my $p = $field->modulus;
-    $a = _check( $p, $a, "a", 0 );
-    $b = _check( $p, $b, "b", $op eq "rem" );
+sub _run {
+    my ( $op, $field, $left, @rest ) = @_;
+    my $out = pop @rest;
+    my $p   = $field->modulus;
+    $left = _check( $p, $left, "a", $op eq "monic" );
+    my %names = ( scale => ["c"], pow_mod => [ "e", "m" ], mul_mod => [ "b", "m" ] );
+    my $names = $names{$op} // ["b"];
+    for my $i ( 0 .. $#rest ) {
+        my $name = $names->[$i];
+        $rest[$i] = _check( $p, $rest[$i], $name, $name eq "m" || $op eq "rem" ) if ref $rest[$i];
+    }
+    my ( $right, $m ) = @rest;
     my %ops = (
-        add => sub { _sum( $p, $a, $b,  1 ) },
-        sub => sub { _sum( $p, $a, $b, -1 ) },
-        mul => sub { _mul( $p, $a, $b ) },
-        gcd => sub { _gcd( $p, $a, $b ) },
-        rem => sub { _remainder( $p, $a, $b ) }
+        add        => sub { _sum( $p, $left, $right,  1 ) },
+        sub        => sub { _sum( $p, $left, $right, -1 ) },
+        mul        => sub { _mul( $p, $left, $right ) },
+        gcd        => sub { _gcd( $p, $left, $right ) },
+        rem        => sub { _remainder( $p, $left, $right ) },
+        scale      => sub { _scale( $p, $left, $right ) },
+        monic      => sub { _monic( $p, $left ) },
+        derivative => sub {
+            _trim( [ map { _times( $p, $_, $left->[$_] ) } 1 .. $#{$left} ] );
+        },
+        mul_mod => sub { _remainder( $p, _mul( $p, $left, $right ), $m ) },
+        pow_mod => sub { _power( $p, $left, $right, $m ) }
     );
     return _write( $ops{$op}->(), $out, "out" );
 }
-sub add { return _binary( "add", @_ ) }
-sub sub { return _binary( "sub", @_ ) }
-sub mul { return _binary( "mul", @_ ) }
-sub gcd { return _binary( "gcd", @_ ) }
-sub rem { return _binary( "rem", @_ ) }
-
-sub scale {
-    my ( $f, $a, $c, $out ) = @_;
-    my $p = $f->modulus;
-    return _write( _scale( $p, _check( $p, $a, "a", 0 ), $c ), $out, "out" );
-}
-
-sub monic {
-    my ( $f, $a, $out ) = @_;
-    my $p = $f->modulus;
-    return _write( _monic( $p, _check( $p, $a, "a", 1 ) ), $out, "out" );
-}
+sub add { my @args = @_; return _run( "add", @args ) }
+## no critic (Subroutines::ProhibitBuiltinHomonyms) -- public Rust API name
+sub sub        { my @args = @_; return _run( "sub",        @args ) }
+sub mul        { my @args = @_; return _run( "mul",        @args ) }
+sub gcd        { my @args = @_; return _run( "gcd",        @args ) }
+sub rem        { my @args = @_; return _run( "rem",        @args ) }
+sub scale      { my @args = @_; return _run( "scale",      @args ) }
+sub monic      { my @args = @_; return _run( "monic",      @args ) }
+sub derivative { my @args = @_; return _run( "derivative", @args ) }
+sub mul_mod    { my @args = @_; return _run( "mul_mod",    @args ) }
+sub pow_mod    { my @args = @_; return _run( "pow_mod",    @args ) }
 
 sub div_rem {
-    my ( $f, $a, $b, $q, $r ) = @_;
+    my ( $f, $left, $right, $q, $r ) = @_;
     my $p = $f->modulus;
-    $a = _check( $p, $a, "a", 0 );
-    $b = _check( $p, $b, "b", 1 );
-    my ( $qb, $rb ) = _divide( $p, $a, $b );
+    $left  = _check( $p, $left,  "a", 0 );
+    $right = _check( $p, $right, "b", 1 );
+    my ( $qb, $rb ) = _divide( $p, $left, $right );
     my $lq = _write( $qb, $q, "q" );
     my $lr = _write( $rb, $r, "r" );
     return ( $lq, $lr );
 }
-
+## no critic (Subroutines::ProhibitBuiltinHomonyms, ErrorHandling::RequireCheckingReturnValueOfEval) -- public Rust API name, not an eval block
 sub eval {
-    my ( $f, $a, $x ) = @_;
+    my ( $f, $left, $x ) = @_;
     my $p = $f->modulus;
-    $a = _check( $p, $a, "a", 0 );
+    $left = _check( $p, $left, "a", 0 );
     my $r = 0;
-    for my $c ( reverse @{$a} ) { $r = ( _times( $p, $r, $x % $p ) + $c ) % $p }
+    for my $c ( reverse @{$left} ) { $r = ( _times( $p, $r, $x % $p ) + $c ) % $p }
     return $r;
-}
-
-sub derivative {
-    my ( $f, $a, $out ) = @_;
-    my $p = $f->modulus;
-    $a = _check( $p, $a, "a", 0 );
-    return _write( _trim( [ map { _times( $p, $_, $a->[$_] ) } 1 .. $#{$a} ] ), $out, "out" );
-}
-
-sub mul_mod {
-    my ( $f, $a, $b, $m, $out ) = @_;
-    my $p = $f->modulus;
-    $a = _check( $p, $a, "a", 0 );
-    $b = _check( $p, $b, "b", 0 );
-    $m = _check( $p, $m, "m", 1 );
-    return _write( _remainder( $p, _mul( $p, $a, $b ), $m ), $out, "out" );
-}
-
-sub pow_mod {
-    my ( $f, $a, $e, $m, $out ) = @_;
-    my $p = $f->modulus;
-    $a = _check( $p, $a, "a", 0 );
-    $m = _check( $p, $m, "m", 1 );
-    return _write( _power( $p, $a, $e, $m ), $out, "out" );
 }
 1;
 __END__
