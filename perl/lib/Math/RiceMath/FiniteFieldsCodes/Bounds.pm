@@ -9,10 +9,8 @@ our @EXPORT_OK
     = qw(sphere_volume singleton_bound hamming_bound gilbert_varshamov_bound plotkin_bound griesmer_length);
 my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 
-sub _invalid {
-    my ( $n, $r ) = @_;
-    return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => $r );
-}
+my $INVALID = $ERROR . 'InvalidInput';
+sub _invalid { my ( $n, $r ) = @_; return $INVALID->throw( name => $n, reason => $r ) }
 
 sub _check {
     my ( $q, $n, $d ) = @_;
