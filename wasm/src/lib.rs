@@ -79,11 +79,8 @@ impl Cur<'_> {
         usize::try_from(self.u32()?).map_err(|_| BAD)
     }
     fn poly(&mut self, n: Option<usize>) -> Result<Vec<u32>, Fault> {
-        let (h, t) = self
-            .0
-            .as_slice()
-            .split_at_checked(n.unwrap_or(self.0.len()))
-            .ok_or(BAD)?;
+        let tail = self.0.as_slice();
+        let (h, t) = tail.split_at_checked(n.unwrap_or(tail.len())).ok_or(BAD)?;
         self.0 = t.iter();
         h.iter().map(|&x| to_u32(x).ok_or(BAD)).collect()
     }
@@ -198,14 +195,8 @@ accessors! {
     "Number of values in the result list of the last call." rm_finitefieldscodes_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.result.len()).unwrap_or(u32::MAX)) }
     "Address of the detail record of the last call (the layout of the C library detail struct)." rm_finitefieldscodes_wasm_error_ptr() -> u32 { STATE.with_borrow(|s| addr(core::ptr::from_ref(&s.detail))) }
     "Number of function numbers." rm_finitefieldscodes_wasm_function_count() -> u32 { u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0) }
-    "Address of the null-terminated name of a function number, or 0." rm_finitefieldscodes_wasm_function_name(function: u32) -> u32 { let name = usize::try_from(function)
-        .ok()
-        .and_then(|i| FUNCTION_NAMES.get(i));
-    name.map_or(0, |n| addr(n.as_ptr())) }
-    "Address of the null-terminated name of a status (`bad_call` for 100)." rm_finitefieldscodes_wasm_status_name(status: i32) -> u32 { if status == RM_FINITEFIELDSCODES_WASM_BAD_CALL {
-        return addr(c"bad_call".as_ptr());
-    }
-    addr(rm_finitefieldscodes_error_kind_name(status)) }
+    "Address of the null-terminated name of a function number, or 0." rm_finitefieldscodes_wasm_function_name(function: u32) -> u32 { usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |n| addr(n.as_ptr())) }
+    "Address of the null-terminated name of a status (`bad_call` for 100)." rm_finitefieldscodes_wasm_status_name(status: i32) -> u32 { addr(if status == RM_FINITEFIELDSCODES_WASM_BAD_CALL { c"bad_call".as_ptr() } else { rm_finitefieldscodes_error_kind_name(status) }) }
     "Address of the null-terminated version text." rm_finitefieldscodes_wasm_version() -> u32 { addr(rm_finitefieldscodes_version()) }
 }
 #[cfg(test)]
@@ -214,10 +205,7 @@ mod tests {
     const A: [u32; 3] = [1, 0, 1];
     const B: [u32; 2] = [1, 1];
     fn fl(parts: &[&[u32]]) -> Vec<f64> {
-        parts
-            .iter()
-            .flat_map(|p| p.iter().copied().map(f64::from))
-            .collect()
+        parts.concat().into_iter().map(f64::from).collect()
     }
     fn tr(f: impl FnOnce(&mut [u32]) -> Result<usize, Error>) -> Vec<f64> {
         let mut o = [0; 129];
