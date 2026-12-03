@@ -8,10 +8,9 @@ const show = (label, value) =>
 
 show("isPrime(97)", f64.isPrime(97));
 show("sphereVolume(2, 7, 3)", f64.sphereVolume(2, 7, 3));
-show("singletonBound(2, 7, 3)", f64.singletonBound(2, 7, 3));
-show("hammingEncode(3, 11)", f64.hammingEncode(3, 11));
-show("hammingDecode(3, 0x55)", f64.hammingDecode(3, 0x55));
-show("bchDecode(4, 19, 2, 0x1234)", f64.bchDecode(4, 19, 2, 0x1234));
+show("polyMul(5, [1, 2], [3, 4])", f64.polyMul(5, [1, 2], [3, 4]));
+show("hammingEncode(3, 11)", f64.hammingEncode(3, 11n));
+show("rmDimension(1, 3)", f64.rmDimension(1, 3));
 
 try {
   f64.sphereVolume(1, 7, 3);
