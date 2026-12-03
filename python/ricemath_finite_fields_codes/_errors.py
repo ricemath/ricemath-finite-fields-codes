@@ -31,7 +31,7 @@ class FiniteFieldsCodesError(Exception):
 ERRORS = tuple(
     type(name, (FiniteFieldsCodesError, base), {"__doc__": f"Native {name} failure."})
     for name, base in zip(
-        (
+        [
             "InvalidInputError",
             "BufferTooSmallError",
             "NoInverseError",
@@ -41,21 +41,12 @@ ERRORS = tuple(
             "NullPointerError",
             "PanicError",
             "UnknownError",
-        ),
-        (
-            ValueError,
-            ValueError,
-            ArithmeticError,
-            ArithmeticError,
-            ArithmeticError,
-            ArithmeticError,
-            ValueError,
-            RuntimeError,
-            RuntimeError,
-        ),
+        ],
+        (ValueError,) * 2 + (ArithmeticError,) * 4 + (ValueError, RuntimeError, RuntimeError),
         strict=True,
     )
 )
+
 globals().update({error.__name__: error for error in ERRORS})
 
 
