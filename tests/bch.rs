@@ -6,7 +6,8 @@ use ricemath_finite_fields_codes::Error;
 use ricemath_finite_fields_codes::bch::{bch_dimension, bch_encode, bch_generator, bch_syndromes};
 
 fn assert_replay_coverage(counts: common::Replay, minimum_rows: usize) {
-    assert_eq!((counts.rows, counts.error_rows), (minimum_rows, 1));
+    assert!(counts.rows >= minimum_rows);
+    assert_eq!(counts.error_rows, 1);
 }
 
 #[test]
@@ -19,6 +20,19 @@ fn replay_coverage_accepts_denser_fixtures() {
                 error_rows: 1,
             },
             minimum_rows,
+        );
+    }
+}
+
+#[test]
+fn replay_coverage_rejects_missing_rows() {
+    // Given missing coverage, when replay completes, then its count check still fails.
+    for (rows, error_rows, minimum_rows) in [(56, 1, 57), (212, 1, 213), (328, 0, 57)] {
+        assert!(
+            std::panic::catch_unwind(|| {
+                assert_replay_coverage(common::Replay { rows, error_rows }, minimum_rows);
+            })
+            .is_err()
         );
     }
 }
