@@ -38,8 +38,7 @@ sub sphere_volume {
     my ( $choose, $term, $sum ) = map { Math::BigInt->bone } 1 .. 3;
     for my $i ( 1 .. $r ) {
         $choose->bmul( $n - $i + 1 )->bdiv($i);
-        _limit( $term->bmul( $q - 1 ),                    128, 'sphere volume' );
-        _limit( $choose->copy->bmul($term),               128, 'sphere volume' );
+        $term->bmul( $q - 1 );
         _limit( $sum->badd( $choose->copy->bmul($term) ), 128, 'sphere volume' );
     }
     return $sum;
