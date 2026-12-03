@@ -46,3 +46,5 @@ Audit now separates assertion kills, timeouts, proven equivalents, and the singl
 Final changes remain tests plus audit and required worker notes. c-decrement replay and gate are running; one unresolved fallback survivor is explicitly documented.
 Both targeted replays caught their mutants. Final audit: 14 assertion kills, three timeout detections, ten proven equivalents, one unresolved fallback-condition mutation. Waiting for final gate completion.
 - 2026-12-03T13:55:52Z launcher: no commit for 60 s; 2306 s elapsed. Files changed so far: docs/mutants/1-field.md, docs/worker-notes/demand-a9b2c3eebcd840c4ab62785c610fa884.md, src/field.rs, tests/mutants_1_field.rs.
+Final handoff retains one unresolved mutant at rho_divisor:548 and the incomplete unrestricted mutation run; all other original entries have tests or equivalence proofs, and all 65 timeout entries have loop analysis.
+Stopped with final GATE GREEN and clean diff checks. Seven new regression tests pass; 14 original misses killed, three detected by timeout, ten proven equivalent. Remaining: rho fallback mutation at line 548 and unrestricted mutation run.
