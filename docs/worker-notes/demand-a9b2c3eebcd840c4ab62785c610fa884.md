@@ -10,3 +10,4 @@ Documented eight provable equivalents and all 65 supplied timeout entries. Remai
 Expanded high-multiplicity coverage across exponents 16 through 56; no production lines changed. Full scan continues.
 First observed survivor is the documented equivalent subtraction reduction mutation; focused tests and clippy pass.
 Expanded unit regression group passes in under 0.1 seconds; waiting for mutation classification and gate completion.
+Gate failed only because staticcheck default cache is read-only; rerunning with XDG_CACHE_HOME and linter cache under target/. Production prefix verified unchanged.
