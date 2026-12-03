@@ -811,13 +811,13 @@ mod bch_tests {
                 &raw mut det,
             )
         };
-        assert_eq!(e, "InvalidInput:q");
+        assert_eq!(e, "Overflow");
         assert_eq!(
             (c, det.code, field_of(&det), big),
             (
-                257,
-                257,
-                b"q".to_vec(),
+                5,
+                5,
+                Vec::new(),
                 RmFinitefieldscodesU128 { lo: 1, hi: 2 }
             )
         );
