@@ -4,6 +4,7 @@
 
 - `capi/`: 60 C functions, caller-owned error details, replay and thread tests, and a documented example checked with static and shared libraries.
 - `wasm/`: WebAssembly module with 57 functions, a JavaScript wrapper, a fixture replay with equal bits, and a documented Node example checked by the gate.
+- `python/`: ctypes package over the C library, a fixture replay with equal bits, a thread test, and a documented example checked by pytest (`docs/python.md`); not published.
 
 ## 0.1.0
 
