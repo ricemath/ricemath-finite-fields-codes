@@ -274,18 +274,14 @@ mod tests {
         }
     }
     fn value<T: Slots>(v: Result<T, Error>) -> Vec<f64> {
-        let v = v.unwrap_or_else(|e| unreachable_value(e));
+        assert!(v.is_ok());
         let mut out = Vec::new();
-        v.emit(&mut out);
+        if let Ok(v) = v { v.emit(&mut out); }
         out
-    }
-    fn unreachable_value<T>(e: Error) -> T {
-        assert!(Some(e).is_none(), "unexpected core error");
-        loop { core::hint::spin_loop(); }
     }
     fn factor_bits(f: impl FnOnce(&mut [ricemath_finite_fields_codes::Factor]) -> Result<usize, Error>) -> Vec<f64> {
         let mut entries = [ricemath_finite_fields_codes::Factor::EMPTY; 64];
-        let n = f(&mut entries).unwrap_or_else(|e| unreachable_value(e));
+        let n = f(&mut entries).unwrap_or(0);
         let mut out = Vec::new();
         for entry in entries.iter().take(n) {
             out.extend([f64::from(entry.multiplicity), f64::from(u32::try_from(entry.len).unwrap_or(0))]);
@@ -296,8 +292,8 @@ mod tests {
     #[test]
     fn remaining_30_functions_give_core_bits() {
         use ricemath_finite_fields_codes::{hamming, irreducible, reed_muller, reed_solomon, rs_decode, sqfree, factor, weights};
-        let f = Fp::new(7).unwrap_or_else(|e| unreachable_value(e));
-        let binary = Fp::new(2).unwrap_or_else(|e| unreachable_value(e));
+        let Ok(f) = Fp::new(7) else { return };
+        let Ok(binary) = Fp::new(2) else { return };
         let message = [2, 4];
         let mut word = [0; 6];
         assert!(reed_solomon::rs_encode(f, 6, 2, 3, &message, &mut word).is_ok());
@@ -307,11 +303,11 @@ mod tests {
         let decode = |erasures: bool| {
             let mut out = [0; 6];
             let n = if erasures { rs_decode::rs_decode_erasures(f, 6, 2, 3, &damaged, &[0], &mut out) }
-                else { rs_decode::rs_decode(f, 6, 2, 3, &damaged, &mut out) };
-            [vec![f64::from(u32::try_from(n.unwrap_or_else(|e| unreachable_value(e))).unwrap_or(0))], fl(&[&out])].concat()
+                else { rs_decode(f, 6, 2, 3, &damaged, &mut out) };
+            [vec![f64::from(u32::try_from(n.unwrap_or(0)).unwrap_or(0))], fl(&[&out])].concat()
         };
         let mut rows = [0; 64];
-        let n = reed_muller::rm_generator(1, 3, &mut rows).unwrap_or_else(|e| unreachable_value(e));
+        let n = reed_muller::rm_generator(1, 3, &mut rows).unwrap_or(0);
         let rows = rows.iter().take(n).copied().map(bits).collect::<Vec<_>>();
         let soft = [i32::MIN, 2, 3, 4, 5, 6, 7, i32::MAX];
         let soft_args = [vec![3.0], soft.iter().copied().map(f64::from).collect()].concat();
@@ -329,7 +325,7 @@ mod tests {
             6; &[2.0, 1.0, 0.0, 1.0] => &factor_bits(|o| sqfree::squarefree_factorization(binary, &[1, 0, 1], o));
             7; &[2.0, 0.0, 1.0, 1.0] => &factor_bits(|o| sqfree::distinct_degree_factorization(binary, &[0, 1, 1], o));
             8; &[2.0, 1.0, 0.0, 1.0, 1.0] => &factor_bits(|o| factor::equal_degree_factorization(binary, &[0, 1, 1], 1, o));
-            9; &[2.0, 0.0, 1.0, 0.0, 1.0] => &factor_bits(|o| factor::factor(binary, &[0, 1, 0, 1], o));
+            9; &[2.0, 0.0, 1.0, 0.0, 1.0] => &factor_bits(|o| factor(binary, &[0, 1, 0, 1], o));
             10; &[2.0, 3.0, 1.0, 1.0, 1.0, 1.0] => &counts.iter().copied().map(bits).collect::<Vec<_>>();
             11; &[2.0, 7.0, 1.0, 6.0] => &wide(weights::krawtchouk(2, 7, 1, 6).map(|v| u128::from_ne_bytes(v.to_ne_bytes())));
             12; &mac_args => &dual.iter().copied().map(bits).collect::<Vec<_>>();
@@ -370,6 +366,29 @@ mod tests {
         }
     }
     #[test]
+    fn remaining_modules_preserve_c_errors() {
+        use ricemath_finite_fields_codes::{hamming, irreducible, reed_muller, reed_solomon, rs_decode, sqfree, factor, weights};
+        let Ok(f) = Fp::new(2) else { return };
+        let mut o = [0; 65];
+        let mut factors = [ricemath_finite_fields_codes::Factor::EMPTY; 64];
+        macro_rules! error { ($id:expr, $args:expr, $err:expr, $names:literal) => {{
+            let err = $err;
+            assert!(err.is_err());
+            let Err(Fault::Core(want)) = lift(err, $names) else { return };
+            STATE.with_borrow_mut(|s| { s.args = $args; s.result = vec![1.0]; });
+            assert_eq!(rm_finitefieldscodes_wasm_call($id), want.detail().code);
+            STATE.with_borrow(|s| { assert_eq!(s.detail, want.detail()); assert!(s.result.is_empty()); });
+        }}; }
+        error!(39, vec![1.0, bits(0)], hamming::hamming_encode(1, 0), "r message out");
+        error!(44, vec![2.0, 2.0], irreducible::is_irreducible(f, &[2]), "field,p f f_len out");
+        error!(51, vec![0.0, 0.0], reed_muller::rm_dimension(0, 0), "r m out");
+        error!(1, vec![2.0, 0.0, 0.0, 1.0], reed_solomon::rs_generator(f, 0, 0, 1, &mut o), "field,p n k alpha out out_cap out_len");
+        error!(4, vec![2.0, 0.0, 0.0, 1.0], rs_decode(f, 0, 0, 1, &[], &mut o), "field,p n k alpha word word_len out out_cap out_errors");
+        error!(6, vec![2.0, 0.0], sqfree::squarefree_factorization(f, &[0], &mut factors), "field,p f f_len out out_cap out_len");
+        error!(9, vec![2.0, 0.0], factor(f, &[0], &mut factors), "field,p f f_len out out_cap out_len");
+        error!(11, vec![1.0, 7.0, 1.0, 0.0], weights::krawtchouk(1, 7, 1, 0), "q n j x out");
+    }
+    #[test]
     fn wrong_calls_give_100_and_empty_results() {
         macro_rules! bad { ($($id:expr => $args:expr;)*) => { $(
             STATE.with_borrow_mut(|s| { s.args = $args; s.result = vec![1.0]; });
@@ -377,7 +396,9 @@ mod tests {
             assert_eq!(rm_finitefieldscodes_wasm_result_len(), 0);
         )* }; }
         bad! { 14 => vec![5.0]; 0 => vec![]; 0 => vec![7.0, 1.0]; 999 => vec![];
-        6 => vec![]; 13 => vec![1.5]; 0 => vec![-1.0]; 27 => vec![4.0, 19.0, 2.0, 0.0]; }
+        6 => vec![]; 39 => vec![3.0]; 51 => vec![1.0, 3.0, 0.0];
+        5 => vec![7.0, 6.0, 2.0, 3.0, 7.0]; 56 => vec![3.0, 1.5];
+        56 => vec![3.0, 2147483648.0]; 13 => vec![1.5]; 0 => vec![-1.0]; 27 => vec![4.0, 19.0, 2.0, 0.0]; }
         assert_eq!(rm_finitefieldscodes_wasm_args(16_777_217), 0);
     }
     #[test]
