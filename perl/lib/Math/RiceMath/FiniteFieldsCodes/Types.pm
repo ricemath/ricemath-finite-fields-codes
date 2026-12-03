@@ -66,37 +66,8 @@ defined here.
 
 =head1 METHODS
 
-=head2 new
-
-Builds an object from named fields; unnamed fields are zero.
-
-=head2 multiplicity
-
-The exponent of the factor, or the degree of its irreducible factors.
-
-=head2 len
-
-The number of coefficients.
-
-=head2 coeffs
-
-The coefficients, lowest degree first, zero from C<len> on.
-
-=head2 poly
-
-The polynomial as an array ref of C<len> coefficients; empty when C<len> is
-above C<MAX_LEN>.
-
-=head2 codeword
-
-The codeword the decoder chose.
-
-=head2 message
-
-The message of that codeword.
-
-=head2 errors
-
-The number of differing coordinates.
+C<new> builds an object from named fields (unnamed fields are zero); each
+field has a reader of the same name. C<poly> gives the first C<len>
+coefficients as an array ref, empty when C<len> is above C<MAX_LEN>.
 
 =cut
