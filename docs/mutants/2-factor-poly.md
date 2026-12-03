@@ -93,3 +93,8 @@ The separate 30-second recheck of poly:211:32 (`-` to `/`) completed as MISSED
 with the unit tests, confirming the zero-coefficient equivalence without a timeout.
 A subsequent separate metadata sweep ran both injected entry-field deletions against
 the finished integration test and caught both (2 tested, 2 caught).
+The broad affected-suite scan was interrupted for the session limit after its report
+recorded 121 of 261 mutations: 82 caught, 6 MISSED, 18 TIMEOUT, 15 unviable.
+Its six MISSED entries were the two mutations each at poly:209:36, poly:210:43,
+and poly:211:32, all documented above. The complete 261-mutant sweep is unverified;
+the original 35 are covered by the targeted runs and the equivalence table.
