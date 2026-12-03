@@ -121,3 +121,21 @@ macro_rules! invoke {
         compare(result,code,&(len,out),&before,&detail,$pos)
     }};
 }
+fn replay_row(_: &Row<'_>) -> Option<Outcome> { None }
+#[test]
+fn replay_exported_fixtures() {
+    let mut failures = Vec::new(); let mut total = 0;
+    for (file,rows) in fixtures() {
+        let (mut used,mut skipped) = (0,0);
+        for row in rows {
+            if let Some(outcome) = replay_row(&row) {
+                used += 1;
+                if let Some(difference) = outcome.difference { failures.push(format!("{} [{}]: {difference}",row.function,row.case)); }
+            } else { skipped += 1; }
+        }
+        println!("{file}: replayed={used}, skipped={skipped}, total={}",used+skipped);
+        total += used;
+    }
+    assert!(total > 0, "no exported fixture rows replayed");
+    assert!(failures.is_empty(), "{} differences:\n{}",failures.len(),failures.into_iter().take(20).collect::<Vec<_>>().join("\n"));
+}
