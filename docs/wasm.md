@@ -94,3 +94,30 @@ import { load } from "./finite-fields-codes.js";
 const m = await load(await readFile("ricemath_finite_fields_codes_wasm.wasm"));
 console.log(m.f64.isPrime(7), m.f64.sphereVolume(2, 7, 3));
 ```
+
+## Tests and proof of equal bits
+
+The last step of `tools/gate.sh` builds the release module for
+`wasm32-unknown-unknown`, copies it into `target/wasm/`, and runs two Node scripts.
+It prints `SKIPPED:` if Node or the Rust target is missing.
+
+`wasm/tests/check-types.mjs` compares the JavaScript value exports with the imported
+module and the declarations, compares every `Functions` member with `f64`, and
+checks that the package is private and has no dependencies.
+
+`wasm/examples/fixture_results.rs` embeds all six fixture tables and calls the
+native numbered dispatcher. It emits tab-separated `R` records containing the
+function number, case, argument bits, result bits, status and detail field, followed
+by `END <count>`. It rejects unexpected core errors and every `BadCall`.
+The current ABI covers 57 functions and emits 2135 records. Rows for functions
+outside that ABI (including extension-field methods and `Fp` methods) and
+`BufferTooSmall` rows are omitted: the module owns its output buffers and exposes
+no capacity argument. The Rust fixture tests cover those rows; the replay proves
+equal bits for the records emitted by the native dispatcher.
+
+`wasm/tests/replay.mjs` rejects module imports, compares each record's status,
+result bits and detail field, verifies the final count and coverage of all function
+numbers, and compares three named wrapper members with numbered calls. Bitwise
+comparison preserves integer patterns carried in NaN slots. At most 20 differences
+are printed on failure. A passing run prints `types check:` and
+`wasm replay: 2135 fixture rows with equal bits`.
