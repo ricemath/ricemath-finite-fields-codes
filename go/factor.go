@@ -67,8 +67,7 @@ func factorLess(a, b Factor) bool {
 }
 
 // EqualDegreeFactorization splits square-free f into monic degree-d factors of multiplicity one.
-// Degrees and the returned count are unitless. Errors: InvalidInputError for f, then d,
-// then factors of the wrong degree; BufferTooSmallError for out. Unused entries are cleared.
+// Count is unitless. Errors: InvalidInputError for f, then d, then wrong-degree factors; BufferTooSmallError for out. Unused entries clear.
 func EqualDegreeFactorization(field Fp, f []uint32, d int, out []Factor) (int, error) {
 	if e := polyCheck(field, "F", f); e != nil {
 		return 0, e
@@ -98,8 +97,7 @@ func EqualDegreeFactorization(field Fp, f []uint32, d int, out []Factor) (int, e
 }
 
 // NewFactor factors f=lead(f)*product(g^multiplicity) into canonical monic irreducibles.
-// Multiplicities and the returned count are unitless. Errors: InvalidInputError for
-// invalid or zero f; BufferTooSmallError for out. Constants have no factors; unused entries clear.
+// Count is unitless. Errors: InvalidInputError for invalid/zero f; BufferTooSmallError for out. Constants have no factors; unused entries clear.
 func NewFactor(field Fp, f []uint32, out []Factor) (int, error) {
 	if e := polyCheck(field, "F", f); e != nil {
 		return 0, e

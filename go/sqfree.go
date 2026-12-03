@@ -37,8 +37,7 @@ func writeLabeled(parts, out []Factor) (int, error) {
 }
 
 // SquarefreeFactorization returns monic parts g_i with f=lead(f)*product(g_i^i), sorted by i.
-// Multiplicity is a unitless exponent. Errors: InvalidInputError for invalid or zero f,
-// BufferTooSmallError for out; unused output entries are cleared.
+// Multiplicity is a unitless exponent. Errors: InvalidInputError for invalid/zero f; BufferTooSmallError for out. Unused entries clear.
 func SquarefreeFactorization(field Fp, f []uint32, out []Factor) (int, error) {
 	if e := polyCheck(field, "F", f); e != nil {
 		return 0, e
@@ -74,8 +73,7 @@ func SquarefreeFactorization(field Fp, f []uint32, out []Factor) (int, error) {
 }
 
 // DistinctDegreeFactorization groups square-free f as product(h_d) in ascending d.
-// Multiplicity stores the unitless irreducible degree d. Errors: InvalidInputError
-// for invalid, zero or nonsquare-free f; BufferTooSmallError for out.
+// Multiplicity is the unitless degree d. Errors: InvalidInputError for invalid/zero/nonsquare-free f; BufferTooSmallError for out.
 func DistinctDegreeFactorization(field Fp, f []uint32, out []Factor) (int, error) {
 	if e := polyCheck(field, "F", f); e != nil {
 		return 0, e
@@ -99,8 +97,8 @@ func DistinctDegreeFactorization(field Fp, f []uint32, out []Factor) (int, error
 			_, h = polyDiv(field, h, f)
 		}
 	}
-	if len(f) > 1 {
-		parts = addFactorPart(field, parts, f, narrow(uint64(len(f)-1)))
+	if degree := len(f) - 1; degree > 0 && degree <= MaxDegree {
+		parts = addFactorPart(field, parts, f, uint32(degree))
 	}
 	return writeLabeled(parts, out)
 }
