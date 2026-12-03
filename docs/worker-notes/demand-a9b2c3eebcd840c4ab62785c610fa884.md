@@ -37,3 +37,4 @@ Latest gate is GATE GREEN. All trial-skipping mutants are detected; eight proven
 - 2026-12-03T13:47:44Z launcher: no commit for 60 s; 1818 s elapsed. Files changed so far: docs/mutants/1-field.md, docs/worker-notes/demand-a9b2c3eebcd840c4ab62785c610fa884.md, src/field.rs, tests/mutants_1_field.rs.
 Final scan progress: {'Success': 1, 'CaughtMutant': 50, 'MissedMutant': 9, 'Timeout': 9}; gate is green and all production lines remain unchanged.
 Rho x^2 - c survives; deriving a prime-square input from a factor of the x^2 - 1 orbit to expose subtraction underflow.
+Final scan has 53 caught, 14 timeouts, and 11 survivors; ten survivor proofs are already recorded, and polynomial subtraction still needs a counterexample.
