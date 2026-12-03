@@ -643,5 +643,4 @@ mod tests {
             assert_eq!(n % d, 0);
         }
     }
-
 }
