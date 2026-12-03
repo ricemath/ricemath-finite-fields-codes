@@ -66,9 +66,11 @@ def check_text(where: str, text: str, errors: list[str]) -> None:
         errors.append(f"{where}: needs the routes O and P and S or X, each once with a test")
 
 
-def check_status(where: str, mod: str, status: str, listed: list[str], have: set[str],
-                 text: str, errors: list[str]) -> None:
+def _check_status(where: str, top: dict[str, str], have: set[str], text: str,
+                  errors: list[str]) -> None:
     """Check implementation status, test paths and coverage of public functions."""
+    mod, status = top["module"], top["status"]
+    listed = names(top["functions"])
     exist = [f in have for f in listed]
     if status not in {"planned", "implemented"}:
         errors.append(f"{where}: status must be planned or implemented")
@@ -113,7 +115,7 @@ def check_spec(spec: pathlib.Path, fns: dict[str, set[str]], fixture: set[str],
     errors.extend(f"{where}: fixture function {x} is not in functions" for x in sorted(fixture)
                   if x.split("::")[0] == mod and x.split("::")[1] not in listed)
     check_text(where, text, errors)
-    check_status(where, mod, top["status"], listed, fns.get(mod, set()), text, errors)
+    _check_status(where, top, fns.get(mod, set()), text, errors)
     return listed
 
 
