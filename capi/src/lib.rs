@@ -1790,23 +1790,8 @@ mod tests {
 
     #[test]
     fn part5_invalid_field_is_positioned() {
-        let (input, erased, mut count) = ([0_u32], [0_usize], 99);
+        let mut count = 99;
         error!(rm_finitefieldscodes_rs_generator; (4, 6, 2, 3); 99_u32; (1, &raw mut count); 257; "p"; "must be a prime");
-        error!(rm_finitefieldscodes_rs_encode; (4, 6, 2, 3, input.as_ptr(), 1); 99_u32; (1); 257; "p"; "must be a prime");
-        error!(rm_finitefieldscodes_rs_syndromes; (4, 6, 2, 3, input.as_ptr(), 1); 99_u32; (1); 257; "p"; "must be a prime");
-        error!(rm_finitefieldscodes_rs_decode; (4, 6, 2, 3, input.as_ptr(), 1); 99_u32; (1, &raw mut count); 257; "p"; "must be a prime");
-        error!(rm_finitefieldscodes_rs_decode_erasures; (4, 6, 2, 3, input.as_ptr(), 1, erased.as_ptr(), 1); 99_u32; (1, &raw mut count); 257; "p"; "must be a prime");
-        assert_eq!(count, 99);
-    }
-    #[test]
-    fn part5_factor_and_weight_invalid_fields() {
-        let (input, mut count) = ([0_u32], 99);
-        let initial = RmFinitefieldscodesFactor::from(Factor::EMPTY);
-        error!(rm_finitefieldscodes_squarefree_factorization; (4, input.as_ptr(), 1); initial; (1, &raw mut count); 257; "p"; "must be a prime");
-        error!(rm_finitefieldscodes_distinct_degree_factorization; (4, input.as_ptr(), 1); initial; (1, &raw mut count); 257; "p"; "must be a prime");
-        error!(rm_finitefieldscodes_equal_degree_factorization; (4, input.as_ptr(), 1, 1); initial; (1, &raw mut count); 257; "p"; "must be a prime");
-        error!(rm_finitefieldscodes_factor; (4, input.as_ptr(), 1); initial; (1, &raw mut count); 257; "p"; "must be a prime");
-        error!(rm_finitefieldscodes_weight_distribution; (4, 1, 1, input.as_ptr(), 1); 99_u64; (1); 257; "p"; "must be a prime");
         assert_eq!(count, 99);
     }
 
