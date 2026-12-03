@@ -13,3 +13,4 @@ Gate stopped because staticcheck tried to write its default cache outside the sa
 Gate rerun remains active with writable temporary caches; waiting for the remaining configured checks.
 Gate rerun remains active with writable temporary caches; waiting for the remaining configured checks.
 Gate rerun remains active with writable temporary caches; waiting for the remaining configured checks.
+Gate rerun remains active with writable temporary caches; waiting for the remaining configured checks.
