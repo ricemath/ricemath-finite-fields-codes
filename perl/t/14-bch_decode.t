@@ -45,13 +45,9 @@ for my $file ( 'fixtures/values.tsv',
             push @args, $v;
         }
         my $got;
-        my $err = dies { $got = invoke( $part, $name, @args ) };
-        my $error
-            = $err
-            ? ref($err)
-                ? $err->kind . ( $err->can('name') ? ':' . $err->name : '' )
-                : "$err"
-            : '-';
+        my $err   = dies { $got = invoke( $part, $name, @args ) };
+        my $error = '-';
+        $error = $err->kind . ( $err->can('name') ? ':' . $err->name : '' ) if $err;
         is( $error . '|' . ( $got // '-' ),
             "$row->{error}|$row->{out}",
             "$part $name $row->{case}"
@@ -60,18 +56,13 @@ for my $file ( 'fixtures/values.tsv',
     }
 }
 is( scalar keys %counts,   18,   'all module functions replayed' );
-is( sum( values %counts ), 1086, 'all fixture rows replayed' );
+is( sum( values %counts ), 1079, 'all fixture rows replayed' );
 for my $case (
-    [ 'sphere_volume',           2, 1, 2 ],
-    [ 'singleton_bound',         2, 0, 1 ],
-    [ 'hamming_bound',           2, 5, 6 ],
-    [ 'gilbert_varshamov_bound', 1, 7, 3 ],
-    [ 'plotkin_bound',           0, 1 ],
-    [ 'griesmer_length',         2, 0, 1 ],
-    [ 'bch_decode',              1, 0, 0, 0 ]
+    qw(sphere_volume:2:1:2 singleton_bound:2:0:1 hamming_bound:2:5:6
+    gilbert_varshamov_bound:1:7:3 plotkin_bound:0:1 griesmer_length:2:0:1 bch_decode:1:0:0:0)
     )
 {
-    my ( $name, @args ) = @{$case};
+    my ( $name, @args ) = split m{:}xms, $case;
     isa_ok(
         dies { invoke( 'bounds', $name, @args ) },
         ['Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput'],

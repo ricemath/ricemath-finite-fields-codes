@@ -6,8 +6,7 @@ use Math::RiceMath::FiniteFieldsCodes::Bch qw(bch_syndromes);
 use Math::RiceMath::FiniteFieldsCodes::Types;
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(bch_decode);
-## no critic (Subroutines::ProtectPrivateSubs) -- shared binary field arithmetic from the preceding port
-sub _mul  { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Bch::_gf_mul(@v) }
+sub _mul  { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Bch::_gf_mul(@v) }    ## no critic (Subroutines::ProtectPrivateSubs) -- shared binary field arithmetic from the preceding port
 sub _fail { return Math::RiceMath::FiniteFieldsCodes::Error::DecodingFailure->throw }
 
 sub _inverse {

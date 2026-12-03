@@ -15,16 +15,11 @@ sub _invalid {
     my ( $n, $r ) = @_;
     return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => $r );
 }
-## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-sub _trim { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_trim(@v) }
-## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-sub _sum { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_sum(@v) }
-## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-sub _mul { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mul(@v) }
-## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-sub _mod { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mod(@v) }
-## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-sub _power { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_power(@v) }
+sub _trim  { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_trim(@v) }     ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
+sub _sum   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_sum(@v) }      ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
+sub _mul   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mul(@v) }      ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
+sub _mod   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mod(@v) }      ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
+sub _power { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_power(@v) }    ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
 
 sub new {
     my ( $class, $field, $modulus ) = @_;
