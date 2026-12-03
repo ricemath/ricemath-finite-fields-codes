@@ -13,8 +13,7 @@ TYPES.update({"c32": ctypes.c_char * 32, "c128": ctypes.c_char * 128, "u65": cty
 LAYOUTS = """D=ErrorDetail code:i set:u expected:v found:v index:v expected_value:d
  found_value:d field:c32 reason:c128
 U=U128 lo:v hi:v;Q=QrGenerators g1:v g2:v;B=BinaryDecoded codeword:v message:v errors:u
-I=I128 lo:v hi:j;F=Factor multiplicity:u len:s coeffs:u65
-"""
+I=I128 lo:v hi:j;F=Factor multiplicity:u len:s coeffs:u65"""
 for declaration in LAYOUTS.strip().replace("\n ", " ").replace("\n", ";").split(";"):
     label, *fields = declaration.split()
     members = [(n, TYPES[k]) for field in fields for n, k in (field.split(":"),)]
@@ -22,8 +21,7 @@ for declaration in LAYOUTS.strip().replace("\n ", " ").replace("\n", ";").split(
     TYPES[alias] = TYPES[label] = type(label, (ctypes.Structure,), {"_fields_": members})
 
 ErrorDetail = TYPES["D"]
-EXPORTS = """
-error_kind,error_kind_name|i;version|;is_prime|u*u;rs_generator|ussu*us*s
+EXPORTS = """error_kind,error_kind_name|i;version|;is_prime|u*u;rs_generator|ussu*us*s
 rs_encode,rs_syndromes|ussu*us*us;rs_decode|ussu*us*us*s;rs_decode_erasures|ussu*us*ss*us*s
 squarefree_factorization,distinct_degree_factorization|u*us*Fs*s
 equal_degree_factorization|u*uss*Fs*s;factor|u*us*Fs*s;weight_distribution|uss*us*vs
@@ -37,8 +35,7 @@ griesmer_length|uuv*v;hamming_encode|uv*v;hamming_syndrome|uv*u;hamming_decode|u
 extended_hamming_encode|uv*v;extended_hamming_decode|uv*B;is_irreducible|u*us*i;order_of_x|u*us*v
 is_primitive|u*us*i;first_irreducible,first_primitive|us*us*s;count_irreducible|us*U
 count_primitive|us*v;rm_dimension|uu*u;rm_generator|uu*vs*s;rm_encode|uuv*v;rm_decode|uuv*B
-rm1_decode_ml|uv*B;rm1_decode_soft|u*is*B
-"""
+rm1_decode_ml|uv*B;rm1_decode_soft|u*is*B"""
 PROTOTYPES = tuple(
     (name, re.findall(r"\*?[a-zA-Z]", kinds) + detail)
     for line in EXPORTS.strip().replace("\n", ";").split(";")
