@@ -1,0 +1,6 @@
+FFCODES-WASM-3: cut the JavaScript wrapper to fit the 400-line budget
+
+Merged the argument-size passes in run() and shortened the error and
+return code. Total of the four files: 398 lines. tools/gate.sh: GATE GREEN.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
