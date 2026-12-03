@@ -36,13 +36,35 @@ __all__ = [
 ]
 
 
-def __getattr__(name: str) -> object:
-    """Resolve the public functions generated from the signature table."""
-    if name in _functions.FUNCTIONS:
-        return getattr(_functions, name)
-    raise AttributeError(name)
-
-
+(
+    bch_decode,
+    bch_dimension,
+    bch_encode,
+    bch_generator,
+    bch_syndromes,
+    cyclic_encode,
+    gilbert_varshamov_bound,
+    griesmer_length,
+    hamming_bound,
+    is_prime,
+    plotkin_bound,
+    poly_add,
+    poly_degree,
+    poly_derivative,
+    poly_div_rem,
+    poly_eval,
+    poly_gcd,
+    poly_monic,
+    poly_mul,
+    poly_mul_mod,
+    poly_pow_mod,
+    poly_rem,
+    poly_scale,
+    poly_sub,
+    qr_generators,
+    singleton_bound,
+    sphere_volume,
+) = (getattr(_functions, name) for name in __all__)
 globals().update({error.__name__: error for error in _errors.ERRORS})
 FiniteFieldsCodesError, ErrorKind = _errors.FiniteFieldsCodesError, _errors.ErrorKind
 BinaryDecoded, QrGenerators = _functions.BinaryDecoded, _functions.QrGenerators

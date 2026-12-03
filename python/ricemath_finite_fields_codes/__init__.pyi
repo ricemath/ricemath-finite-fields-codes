@@ -7,7 +7,35 @@ from ._errors import ErrorKind as ErrorKind
 from ._errors import FiniteFieldsCodesError as FiniteFieldsCodesError
 
 __version__: str
-__all__: list[str] = ...
+__all__ = [
+    "bch_decode",
+    "bch_dimension",
+    "bch_encode",
+    "bch_generator",
+    "bch_syndromes",
+    "cyclic_encode",
+    "gilbert_varshamov_bound",
+    "griesmer_length",
+    "hamming_bound",
+    "is_prime",
+    "plotkin_bound",
+    "poly_add",
+    "poly_degree",
+    "poly_derivative",
+    "poly_div_rem",
+    "poly_eval",
+    "poly_gcd",
+    "poly_monic",
+    "poly_mul",
+    "poly_mul_mod",
+    "poly_pow_mod",
+    "poly_rem",
+    "poly_scale",
+    "poly_sub",
+    "qr_generators",
+    "singleton_bound",
+    "sphere_volume",
+]
 
 def is_prime(n: int) -> bool: ...
 def poly_degree(a: Seq[int]) -> int | None: ...
