@@ -8,39 +8,31 @@ import (
 	"github.com/ricemath/ricemath-finite-fields-codes-rust/go/internal/fixture"
 )
 
-func rmReplay(r row) (string, error) {
-	switch r[0] {
-	case "reed_muller::rm_dimension":
-		v, e := RmDimension(r.u32("r"), r.u32("m"))
-		return value(v), e
-	case "reed_muller::rm_generator":
-		v := make([]uint64, 66)
-		k, e := RmGenerator(r.u32("r"), r.u32("m"), v)
-		return "rows=" + list(v[:k]), e
-	case "reed_muller::rm_encode":
-		v, e := RmEncode(r.u32("r"), r.u32("m"), r.u64("message"))
-		return value(v), e
-	case "reed_muller::rm_decode":
-		v, e := RmDecode(r.u32("r"), r.u32("m"), r.u64("word"))
-		return decoded(v), e
-	case "reed_muller::rm1_decode_ml":
-		v, e := Rm1DecodeMl(r.u32("m"), r.u64("word"))
-		return decoded(v), e
-	default:
-		var soft []int32
-		if e := json.Unmarshal([]byte(r.arg("soft")), &soft); e != nil {
-			return "", e
-		}
-		v, e := Rm1DecodeSoft(r.u32("m"), soft)
-		return decoded(v), e
-	}
+func jsonArg[T any](r row, name string) T {
+	var v T
+	e := json.Unmarshal([]byte(r.arg(name)), &v)
+	return must(v, e)
 }
-
+func textDecoded(v BinaryDecoded, e error) (string, error) { return decoded(v), e }
 func TestRmDimensionRmGeneratorRmEncodeRmDecodeRm1DecodeMlRm1DecodeSoft(t *testing.T) {
-	for _, name := range []string{"rm_dimension", "rm_generator", "rm_encode", "rm_decode"} {
-		t.Logf("%s: %+v", name, replay(t.Errorf, "reed_muller::"+name, rmReplay))
+	functions := map[string]func(row) (string, error){
+		"rm_dimension": func(r row) (string, error) { return textValue(RmDimension(r.u32("r"), r.u32("m"))) },
+		"rm_generator": func(r row) (string, error) {
+			v := make([]uint64, 66)
+			k, e := RmGenerator(r.u32("r"), r.u32("m"), v)
+			return "rows=" + list(v[:k]), e
+		},
+		"rm_encode":     func(r row) (string, error) { return textValue(RmEncode(r.u32("r"), r.u32("m"), r.u64("message"))) },
+		"rm_decode":     func(r row) (string, error) { return textDecoded(RmDecode(r.u32("r"), r.u32("m"), r.u64("word"))) },
+		"rm1_decode_ml": func(r row) (string, error) { return textDecoded(Rm1DecodeMl(r.u32("m"), r.u64("word"))) },
+		"rm1_decode_soft": func(r row) (string, error) {
+			return textDecoded(Rm1DecodeSoft(r.u32("m"), jsonArg[[]int32](r, "soft")))
+		},
 	}
-	replayData(t, "rm1_ml.tsv", 47, rmReplay)
+	for _, name := range []string{"rm_dimension", "rm_generator", "rm_encode", "rm_decode"} {
+		t.Logf("%s: %+v", name, replay(t.Errorf, "reed_muller::"+name, functions[name]))
+	}
+	replayData(t, "rm1_ml.tsv", 47, func(r row) (string, error) { return functions[r[0][13:]](r) })
 	for _, c := range []struct {
 		r, m uint32
 		name string
@@ -60,8 +52,7 @@ func replayData(t *testing.T, path string, count int, fn func(row) (string, erro
 		s, e := fn(r)
 		et := "-"
 		if e != nil {
-			et = errorText(e)
-			s = "-"
+			et, s = errorText(e), "-"
 			report.ErrorRows++
 		} else {
 			report.Rows++

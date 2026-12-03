@@ -1,6 +1,9 @@
 package finitefieldscodes
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 func rsReplay(r row) (string, error) {
 	out := make([]uint32, 70)
@@ -15,6 +18,20 @@ func rsReplay(r row) (string, error) {
 		length, e = RsGenerator(f, n, k, a, out)
 	case "reed_solomon::rs_encode":
 		e = RsEncode(f, n, k, a, r.list("message"), out)
+	case "rs_decode::rs_decode", "rs_decode::rs_decode_erasures":
+		var erasures []int
+		if r[0] == "rs_decode::rs_decode_erasures" {
+			erasures = jsonArg[[]int](r, "erasures")
+			out = out[:r.usize("room")]
+		}
+		length, e = RsDecodeErasures(f, n, k, a, r.list("word"), erasures, out)
+		if e == nil {
+			requireTail := Degree(out[n:]) == -1
+			if !requireTail {
+				return "nonzero tail", nil
+			}
+		}
+		return fmt.Sprintf("%s;errors=%d", outList(out[:min(n, len(out))]), length), e
 	default:
 		length = n - k
 		e = RsSyndromes(f, n, k, a, r.list("word"), out)
