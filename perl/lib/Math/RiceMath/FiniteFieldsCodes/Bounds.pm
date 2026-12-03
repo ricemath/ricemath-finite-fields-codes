@@ -7,10 +7,10 @@ use Math::RiceMath::FiniteFieldsCodes::Error;
 our $VERSION = '0.1.0';
 our @EXPORT_OK
     = qw(sphere_volume singleton_bound hamming_bound gilbert_varshamov_bound plotkin_bound griesmer_length);
-my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
-
+my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $INVALID = $ERROR . 'InvalidInput';
 sub _invalid { my ( $n, $r ) = @_; return $INVALID->throw( name => $n, reason => $r ) }
+
 sub _check {
     my ( $q, $n, $d ) = @_;
     _invalid( 'q', 'must be at least 2' ) if $q < 2;
@@ -19,17 +19,18 @@ sub _check {
     _invalid( 'd', 'must be in 1..=n' )   if !$d || $d > $n;
     return;
 }
+
 sub _limit {
     my ( $v, $bits, $why ) = @_;
     ( $ERROR . 'Overflow' )->throw( reason => $why ) if $v >= Math::BigInt->new(2)->bpow($bits);
     return $v;
 }
+
 sub _power {
     my ( $q, $n ) = @_;
-    my $v = Math::BigInt->bone;
-    for ( 1 .. $n ) { _limit( $v->bmul($q), 128, 'bound' ) }
-    return $v;
+    return _limit( Math::BigInt->new($q)->bpow( $n < 128 ? $n : 128 ), 128, 'bound' );
 }
+
 sub sphere_volume {
     my ( $q, $n, $r ) = @_;
     _check($q);
@@ -43,11 +44,13 @@ sub sphere_volume {
     }
     return $sum;
 }
+
 sub singleton_bound {
     my ( $q, $n, $d ) = @_;
     _check( $q, $n, $d );
     return _power( $q, $n - $d + 1 );
 }
+
 sub _packing {
     my ( $q, $n, $d, $lower ) = @_;
     _check( $q, $n, $d );
@@ -58,6 +61,7 @@ sub _packing {
 }
 sub hamming_bound           { my @v = @_; return _packing( @v, 0 ) }
 sub gilbert_varshamov_bound { my @v = @_; return _packing( @v, 1 ) }
+
 sub plotkin_bound {
     my ( $n, $d ) = @_;
     _check( 2, $n, $d );
@@ -68,6 +72,7 @@ sub plotkin_bound {
         if $n > $edge;
     return Math::BigInt->new($top)->bdiv( $edge - $n )->bmul(2);
 }
+
 sub griesmer_length {
     my ( $q, $k, $d ) = @_;
     _check($q);
@@ -90,13 +95,11 @@ Math::RiceMath::FiniteFieldsCodes::Bounds - Exact code bounds
 
 =head1 FUNCTIONS
 
-C<sphere_volume(q,n,r)> sums the Hamming ball (q>=2, 0<=r<=n).
-C<singleton_bound(q,n,d)>, C<hamming_bound(q,n,d)> and
-C<gilbert_varshamov_bound(q,n,d)> give Singleton and packing upper bounds
-and the Gilbert-Varshamov lower bound. Require q>=2, n>=1, 1<=d<=n.
-C<plotkin_bound(n,d)> is binary, requiring n<=2d for even d, n<=2d+1 for odd d;
-otherwise throws C<NoValue>. Results are core C<Math::BigInt> objects fitting u128.
-C<griesmer_length(q,k,d)> sums ceil(d/q^i), q>=2, k,d>=1; result fits u64.
-Invalid inputs throw C<InvalidInput>; checked arithmetic throws C<Overflow>.
+C<sphere_volume(q,n,r)> sums the Hamming ball (q>=2, 0<=r<=n). C<singleton_bound(q,n,d)>,
+C<hamming_bound(q,n,d)> and C<gilbert_varshamov_bound(q,n,d)> give Singleton and packing upper
+bounds and the Gilbert-Varshamov lower bound. Require q>=2, n>=1, 1<=d<=n. C<plotkin_bound(n,d)> is
+binary, requiring n<=2d for even d, n<=2d+1 for odd d; otherwise throws C<NoValue>. Results are core
+C<Math::BigInt> objects fitting u128. C<griesmer_length(q,k,d)> sums ceil(d/q^i), q>=2, k,d>=1;
+result fits u64. Invalid inputs throw C<InvalidInput>; checked arithmetic throws C<Overflow>.
 
 =cut
