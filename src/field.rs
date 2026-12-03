@@ -659,4 +659,13 @@ mod tests {
             assert_eq!(out.get(1), Some(&67));
         }
     }
+
+    /// A large prime must survive trial division without changing the factor list.
+    #[test]
+    fn mutant_factors_large_prime() {
+        let p = 18_446_744_073_709_551_557;
+        let (out, count) = factors(p);
+        assert_eq!(count, 1);
+        assert_eq!(out.first(), Some(&p));
+    }
 }
