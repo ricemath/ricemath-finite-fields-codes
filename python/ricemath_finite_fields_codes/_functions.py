@@ -15,38 +15,19 @@ BinaryDecoded = make_dataclass(
     frozen=True,
 )
 QrGenerators = make_dataclass("QrGenerators", [(n, int) for n in ("g1", "g2")], frozen=True)
-FUNCTIONS = dict(
-    line.split(":")
-    for line in """
-is_prime:n
-poly_degree:a
-poly_add:field a b out
-poly_sub:field a b out
-poly_scale:field a c out
-poly_mul:field a b out
-poly_div_rem:field a b q r
-poly_rem:field a b out
-poly_monic:field a out
-poly_gcd:field a b out
-poly_eval:field a x
-poly_derivative:field a out
-poly_mul_mod:field a b m out
-poly_pow_mod:field a e m out
-bch_generator:m prim t
-bch_dimension:m prim t
-bch_encode:m prim t message
-bch_syndromes:m prim t word out
-qr_generators:n
-cyclic_encode:n g message
-bch_decode:m prim t word
-sphere_volume:q n r
-singleton_bound:q n d
-hamming_bound:q n d
-gilbert_varshamov_bound:q n d
-plotkin_bound:n d
-griesmer_length:q k d
-""".strip().splitlines()
-)
+NAMES = ["is_prime", "poly_degree", "poly_add", "poly_sub", "poly_scale", "poly_mul", "poly_div_rem", "poly_rem", "poly_monic", "poly_gcd", "poly_eval", "poly_derivative", "poly_mul_mod", "poly_pow_mod", "bch_generator", "bch_dimension", "bch_encode", "bch_syndromes", "qr_generators", "cyclic_encode", "bch_decode", "sphere_volume", "singleton_bound", "hamming_bound", "gilbert_varshamov_bound", "plotkin_bound", "griesmer_length"]
+FUNCTIONS = {
+    name: " ".join(
+        key
+        for token in layout.split()
+        for key in [token.split(":")[0]]
+        if not key.endswith(("_len", "_cap"))
+        and key not in ("detail", "found")
+        and (key != "out" or "out_cap" in layout)
+    )
+    for name, layout, _ in PROTOTYPES
+    if name in NAMES
+}
 
 
 def integer(value: int, kind: str) -> int:
