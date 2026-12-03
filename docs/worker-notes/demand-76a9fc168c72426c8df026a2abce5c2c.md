@@ -10,3 +10,4 @@ All Perl tests pass (3,719 assertions, 19 seconds). Eliminating duplicate helper
 Gate rerun now passes Go staticcheck with /tmp caches; all Perl lint checks and the complete Perl suite have passed.
 - 2026-12-03T12:20:30Z launcher: no commit for 61 s; 644 s elapsed. Files changed so far: docs/worker-notes/demand-76a9fc168c72426c8df026a2abce5c2c.md, perl/MANIFEST, perl/lib/Math/RiceMath/FiniteFieldsCodes.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/BchDecode.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/Bounds.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/Ext.pm, perl/t/14-bch_decode.t.
 The declared gate completed successfully with /tmp caches. Consolidated helper references removed seven wrapper functions; checking the final budget and rerunning final Perl checks.
+Final Perl patch is 400 net added lines, down from 480; all 1,079 fixture rows and concrete error classes pass. Preserved the void return of extension inversion during final review.
