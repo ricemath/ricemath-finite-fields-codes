@@ -14,3 +14,4 @@ The gate retry is progressing with writable caches; fixture checks and the works
 Gate retry passed workspace/no_std tests, report comparison, docs and microcontroller build; it reached Go staticcheck with the writable cache. No source or fixture changes occurred during verification.
 Writable-cache retry resolved the infrastructure failure: Go static analysis reports 0 issues. Go race tests and benchmarks are running before cross-build, Perl and C smoke checks.
 Go race tests passed (32.980 s) and benchmark invocation passed. Gate is now building the five Go target architectures and checking big-endian vet.
+No new failures: Go cross builds remain in progress after race tests passed. Waiting for the configured gate to finish; fixtures and exact factorization behavior are unchanged.
