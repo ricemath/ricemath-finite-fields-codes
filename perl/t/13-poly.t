@@ -11,20 +11,18 @@ use Math::RiceMath::FiniteFieldsCodes;
 sub list_text { my ( $a, $len ) = @_; return q{[} . join( q{,}, @{$a}[ 0 .. $len - 1 ] ) . q{]} }
 
 sub invoke {
-    my ( $module, $name, @args ) = @_;
-    my ( @out,    @q,    @r )    = ( (9) x 133 );
+    my ( $name, @args ) = @_;
+    my ( @out, @q, @r ) = ( (9) x 133 );
     @q = @r = @out;
-    my $call = "Math::RiceMath::FiniteFieldsCodes::$module"->can($name);
+    my $call = Math::RiceMath::FiniteFieldsCodes->can($name);
     return "value=" . ( $call->(@args) // "none" ) if $name eq "degree" || $name eq "eval";
     if ( $name eq "div_rem" ) {
         my ( $lq, $lr ) = $call->( @args, \@q, \@r );
         return "q=" . list_text( \@q, $lq ) . ";r=" . list_text( \@r, $lr );
     }
-    if ( $name eq "qr_generators" ) {
-        my ( $g1, $g2 ) = $call->(@args);
-        return "g1=$g1;g2=$g2";
-    }
-    return "value=" . $call->(@args) if $module eq "Bch" && $name ne "bch_syndromes";
+    return sprintf 'g1=%s;g2=%s', $call->(@args) if $name eq "qr_generators";
+    return "value=" . $call->(@args)
+        if $name =~ m{\A (?:bch_(?:generator|dimension|encode)|cyclic_encode) \z}xms;
     my $len = $call->( @args, \@out );
     $len = 2 * $args[2] if $name eq "bch_syndromes";
     ok( !grep( { $_ != 0 } @out[ $len .. $#out ] ), "$name clears tail" );
@@ -39,7 +37,6 @@ for my $file ( "fixtures/values.tsv",
     for my $row ( @{ read_fixture( File::Spec->catfile( $Bin, "..", "..", "tests", $file ) ) } ) {
         my ( $part, $name ) = $row->{function} =~ m{\A (poly|bch)::(\w+) \z}xms;
         next if !defined $part;
-        my $module = ucfirst $part;
         my @args;
         for my $pair ( split m{;}xms, $row->{args} ) {
             my ( $key, $value ) = split m{=}xms, $pair, 2;
@@ -49,16 +46,15 @@ for my $file ( "fixtures/values.tsv",
             push @args, $value;
         }
         my $got;
-        my $err   = dies { $got = invoke( $module, $name, @args ) };
+        my $err   = dies { $got = invoke( $name, @args ) };
         my $error = $err ? $err->kind . ( $err->can('name') ? ':' . $err->name : q{} ) : '-';
         is( $error . '|' . ( $got // '-' ), "$row->{error}|$row->{out}", "$name $row->{case}" );
         if ( !$counts{$name}++ && $name ne 'degree' ) {
-            ok( Math::RiceMath::FiniteFieldsCodes->can($name), "$name root export" );
             my @edge = @args;
             $edge[ $part eq 'poly' ? 1 : 0 ]
                 = $part eq 'poly' ? [ (1) x 66 ] : $name eq 'qr_generators' ? 63 : 1;
             isa_ok(
-                dies { invoke( $module, $name, @edge ) },
+                dies { invoke( $name, @edge ) },
                 [ $error_class . 'InvalidInput' ],
                 "$name edge input"
             );
@@ -68,18 +64,15 @@ for my $file ( "fixtures/values.tsv",
 is( scalar keys %counts,   19,   'all functions' );
 is( sum( values %counts ), 1180, 'all fixture rows' );
 
-is( invoke( 'Poly', 'degree', [ 0, 0 ] ), 'value=none', 'zero degree' );
+is( invoke( 'degree', [ 0, 0 ] ), 'value=none', 'zero degree' );
 my $maxword = ( 1 << 63 ) - 1;
-is( invoke( "Bch", "cyclic_encode", 63, $maxword, 1 ), "value=$maxword", "63-bit cyclic code" );
+is( invoke( "cyclic_encode", 63, $maxword, 1 ), "value=$maxword", "63-bit cyclic code" );
 my $fp = Math::RiceMath::FiniteFieldsCodes::Fp->new(5);
-for my $case (
-    [ Poly => 'mul', [ $fp, [ 1, 1 ], [ 1, 1 ] ], 2 ],
-    [ Bch  => 'bch_syndromes', [ 4, 19, 2, 0 ], 3 ]
-    )
+for my $case ( [ 'mul', [ $fp, [ 1, 1 ], [ 1, 1 ] ], 2 ], [ 'bch_syndromes', [ 4, 19, 2, 0 ], 3 ] )
 {
-    my ( $module, $name, $args, $size ) = @{$case};
+    my ( $name, $args, $size ) = @{$case};
     my @out  = (99) x $size;
-    my $call = "Math::RiceMath::FiniteFieldsCodes::$module"->can($name);
+    my $call = Math::RiceMath::FiniteFieldsCodes->can($name);
     isa_ok(
         dies { $call->( @{$args}, \@out ) },
         [ $error_class . 'BufferTooSmall' ],
