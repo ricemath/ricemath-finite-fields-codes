@@ -5,10 +5,8 @@ from enum import IntEnum
 
 from ._native import LIB, ErrorDetail
 
-ErrorKind = IntEnum(
-    "ErrorKind",
-    [LIB.rm_finitefieldscodes_error_kind_name(i).decode().upper() for i in range(1, 10)],
-)
+KINDS = [LIB.rm_finitefieldscodes_error_kind_name(i).decode().upper() for i in range(1, 10)]
+ErrorKind = IntEnum("ErrorKind", KINDS)
 
 
 class FiniteFieldsCodesError(Exception):
