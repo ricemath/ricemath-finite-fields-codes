@@ -1,0 +1,4 @@
+Continue the existing Perl part 7 implementation and preserve its acceptance criteria.
+Inspect the retained lint findings and fix only the named Perl implementation files.
+Run the focused Perl replay tests, then the configured tools/gate.sh check.
+Record validation results here; the launcher handles all Git writes.
