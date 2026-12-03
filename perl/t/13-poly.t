@@ -30,9 +30,8 @@ sub invoke {
 }
 
 my %counts;
-my $error_class = 'Math::RiceMath::FiniteFieldsCodes::Error::';
-my $invalid     = $error_class . 'InvalidInput';
-my $small       = $error_class . 'BufferTooSmall';
+my ( $invalid, $small )
+    = map {"Math::RiceMath::FiniteFieldsCodes::Error::$_"} qw(InvalidInput BufferTooSmall);
 for my $file ( "fixtures/values.tsv",
     map {"data/$_.tsv"} qw(ext_minpoly poly_counts qr_codes rm1_ml rs_erasures) )
 {
