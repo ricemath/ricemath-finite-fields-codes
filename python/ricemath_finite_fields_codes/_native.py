@@ -31,63 +31,58 @@ for declaration in (
     TYPES[label] = type(label, (ctypes.Structure,), {"_fields_": members})
 globals().update(TYPES)
 # C declaration order, with fixed helpers first; pointer outputs and detail retain their C order.
-LAYOUTS = dict(
-    pair.split("=", 1)
-    for pair in """
-A=a:*u a_len:s
-B=b:*u b_len:s
-M=m:*u m_len:s
-O=out:*u out_cap:s out_len:*s
-F=f:*u f_len:s
-W=word:*u word_len:s
-""".strip().splitlines()
-)
-PROTOTYPES = tuple(
-    (name, " ".join(LAYOUTS.get(t, t) for t in encoded.split()) + detail, result)
-    for line in """
-error_kind|code:i|i;error_kind_name|code:i|text;version||text;is_prime|n:u out:*u|i
-rs_generator|field:u n:s k:s alpha:u O|i
-rs_encode|field:u n:s k:s alpha:u message:*u message_len:s out:*u out_cap:s|i
-rs_syndromes|field:u n:s k:s alpha:u W out:*u out_cap:s|i
-rs_decode|field:u n:s k:s alpha:u W out:*u out_cap:s out_errors:*s|i
-rs_decode_erasures|field:u n:s k:s alpha:u W erasures:*s erasures_len:s
- out:*u out_cap:s out_errors:*s|i
-squarefree_factorization|field:u F out:*Factor out_cap:s out_len:*s|i
-distinct_degree_factorization|field:u F out:*Factor out_cap:s out_len:*s|i
-equal_degree_factorization|field:u F d:s out:*Factor out_cap:s out_len:*s|i
-factor|field:u F out:*Factor out_cap:s out_len:*s|i
-weight_distribution|field:u n:s k:s generator:*u generator_len:s out:*v out_cap:s|i
-krawtchouk|q:u n:u j:u x:u out:*I128|i;macwilliams|q:u n:s k:u a:*v a_len:s out:*v out_cap:s|i
-poly_degree|A out:*s found:*i|i;poly_add|field:u A B O|i;poly_sub|field:u A B O|i
-poly_mul|field:u A B O|i;poly_rem|field:u A B O|i;poly_gcd|field:u A B O|i
-poly_monic|field:u A O|i;poly_derivative|field:u A O|i;poly_scale|field:u A c:u O|i
-poly_div_rem|field:u A B q:*u q_cap:s q_len:*s r:*u r_cap:s r_len:*s|i
-poly_eval|field:u A x:u out:*u|i;poly_mul_mod|field:u A B M O|i;poly_pow_mod|field:u A e:v M O|i
-bch_generator|m:u prim:u t:u out:*v|i;bch_dimension|m:u prim:u t:u out:*u|i
-bch_encode|m:u prim:u t:u message:v out:*v|i
-bch_syndromes|m:u prim:u t:u word:v out:*u out_cap:s|i;qr_generators|n:u out:*QrGenerators|i
-cyclic_encode|n:u g:v message:v out:*v|i;bch_decode|m:u prim:u t:u word:v out:*BinaryDecoded|i
-sphere_volume|q:u n:u r:u out:*U128|i;singleton_bound|q:u n:u d:u out:*U128|i
-hamming_bound|q:u n:u d:u out:*U128|i;gilbert_varshamov_bound|q:u n:u d:u out:*U128|i
-plotkin_bound|n:u d:u out:*U128|i;griesmer_length|q:u k:u d:v out:*v|i
-hamming_encode|r:u message:v out:*v|i;hamming_syndrome|r:u word:v out:*u|i
-hamming_decode|r:u word:v out:*BinaryDecoded|i;extended_hamming_encode|r:u message:v out:*v|i
-extended_hamming_decode|r:u word:v out:*BinaryDecoded|i;is_irreducible|field:u F out:*i|i
-order_of_x|field:u F out:*v|i;is_primitive|field:u F out:*i|i;first_irreducible|field:u m:s O|i
-first_primitive|field:u m:s O|i;count_irreducible|field:u m:s out:*U128|i
-count_primitive|field:u m:s out:*v|i;rm_dimension|r:u m:u out:*u|i
-rm_generator|r:u m:u rows:*v rows_cap:s rows_len:*s|i;rm_encode|r:u m:u message:v out:*v|i
-rm_decode|r:u m:u word:v out:*BinaryDecoded|i;rm1_decode_ml|m:u word:v out:*BinaryDecoded|i
-rm1_decode_soft|m:u soft:*i soft_len:s out:*BinaryDecoded|i
+PROTOTYPES = []
+for line in (
+    """
+error_kind code:i;error_kind_name code:i;version ;is_prime n:u out:*u
+rs_generator field:u n:s k:s alpha:u out:>u
+rs_encode field:u n:s k:s alpha:u message:<u out:*u out_cap:s
+rs_syndromes field:u n:s k:s alpha:u word:<u out:*u out_cap:s
+rs_decode field:u n:s k:s alpha:u word:<u out:*u out_cap:s out_errors:*s
+rs_decode_erasures field:u n:s k:s alpha:u word:<u erasures:<s out:*u out_cap:s out_errors:*s
+squarefree_factorization field:u f:<u out:>Factor
+distinct_degree_factorization field:u f:<u out:>Factor
+equal_degree_factorization field:u f:<u d:s out:>Factor;factor field:u f:<u out:>Factor
+weight_distribution field:u n:s k:s generator:<u out:*v out_cap:s
+krawtchouk q:u n:u j:u x:u out:*I128;macwilliams q:u n:s k:u a:<v out:*v out_cap:s
+poly_degree a:<u out:*s found:*i;poly_add field:u a:<u b:<u out:>u
+poly_sub field:u a:<u b:<u out:>u;poly_mul field:u a:<u b:<u out:>u
+poly_rem field:u a:<u b:<u out:>u;poly_gcd field:u a:<u b:<u out:>u;poly_monic field:u a:<u out:>u
+poly_derivative field:u a:<u out:>u;poly_scale field:u a:<u c:u out:>u
+poly_div_rem field:u a:<u b:<u q:>u r:>u;poly_eval field:u a:<u x:u out:*u
+poly_mul_mod field:u a:<u b:<u m:<u out:>u;poly_pow_mod field:u a:<u e:v m:<u out:>u
+bch_generator m:u prim:u t:u out:*v;bch_dimension m:u prim:u t:u out:*u
+bch_encode m:u prim:u t:u message:v out:*v;bch_syndromes m:u prim:u t:u word:v out:*u out_cap:s
+qr_generators n:u out:*QrGenerators;cyclic_encode n:u g:v message:v out:*v
+bch_decode m:u prim:u t:u word:v out:*BinaryDecoded;sphere_volume q:u n:u r:u out:*U128
+singleton_bound q:u n:u d:u out:*U128;hamming_bound q:u n:u d:u out:*U128
+gilbert_varshamov_bound q:u n:u d:u out:*U128;plotkin_bound n:u d:u out:*U128
+griesmer_length q:u k:u d:v out:*v;hamming_encode r:u message:v out:*v
+hamming_syndrome r:u word:v out:*u;hamming_decode r:u word:v out:*BinaryDecoded
+extended_hamming_encode r:u message:v out:*v;extended_hamming_decode r:u word:v out:*BinaryDecoded
+is_irreducible field:u f:<u out:*i;order_of_x field:u f:<u out:*v;is_primitive field:u f:<u out:*i
+first_irreducible field:u m:s out:>u;first_primitive field:u m:s out:>u
+count_irreducible field:u m:s out:*U128;count_primitive field:u m:s out:*v
+rm_dimension r:u m:u out:*u;rm_generator r:u m:u rows:>v;rm_encode r:u m:u message:v out:*v
+rm_decode r:u m:u word:v out:*BinaryDecoded;rm1_decode_ml m:u word:v out:*BinaryDecoded
+rm1_decode_soft m:u soft:<i out:*BinaryDecoded
 """.strip()
-    .replace("\n ", " ")
     .replace("\n", ";")
     .split(";")
-    for name, encoded, result in [line.split("|")]
-    for detail in [
-        " detail:*ErrorDetail" if name not in ("version", "error_kind", "error_kind_name") else "",
-    ]
-)
+):
+    name, *tokens = line.split()
+    expanded = []
+    for token in tokens:
+        key, kind = token.split(":")
+        if kind.startswith(("<", ">")):
+            extra = f"{key}_len:s" if kind[0] == "<" else f"{key}_cap:s {key}_len:*s"
+            token = f"{key}:*{kind[1:]} {extra}"
+        expanded.append(token)
+    if name not in ("version", "error_kind", "error_kind_name"):
+        expanded.append("detail:*ErrorDetail")
+    PROTOTYPES.append(
+        (name, " ".join(expanded), "text" if name in ("version", "error_kind_name") else "i")
+    )
 
 
 class LibraryNotFoundError(OSError):

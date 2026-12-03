@@ -16,35 +16,7 @@ import ricemath_finite_fields_codes as api
 from ricemath_finite_fields_codes import _native
 
 ROOT = Path(__file__).resolve().parents[2]
-NAMES = [
-    "is_prime",
-    "poly_degree",
-    "poly_add",
-    "poly_sub",
-    "poly_mul",
-    "poly_rem",
-    "poly_gcd",
-    "poly_monic",
-    "poly_derivative",
-    "poly_scale",
-    "poly_div_rem",
-    "poly_eval",
-    "poly_mul_mod",
-    "poly_pow_mod",
-    "bch_generator",
-    "bch_dimension",
-    "bch_encode",
-    "bch_syndromes",
-    "qr_generators",
-    "cyclic_encode",
-    "bch_decode",
-    "sphere_volume",
-    "singleton_bound",
-    "hamming_bound",
-    "gilbert_varshamov_bound",
-    "plotkin_bound",
-    "griesmer_length",
-]
+NAMES = [name for name, _, _ in _native.PROTOTYPES[3:]]
 # A native Rust run writes hex f64 transport slots, with raw u64 halves; no f32 exists here.
 RESULTS = {}
 for line in Path(os.environ["RICEMATH_FINITE_FIELDS_CODES_RESULTS"]).read_text().splitlines():
@@ -57,8 +29,8 @@ for file in ("tests/fixtures/values.tsv", "tests/data/qr_codes.tsv"):
         c = line.split("\t")
         module, _, short = c[0].rpartition("::")
         name = "poly_" + short if module == "poly" else short
-        if name in NAMES and c[3] == "-":
-            number = 0 if name == "is_prime" else 12 + NAMES.index(name)
+        if name in api.__all__ and c[3] == "-":
+            number = NAMES.index(name)
             ROWS.append((name, c, RESULTS[number].pop(0)))
 
 
