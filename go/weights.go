@@ -61,7 +61,7 @@ func Krawtchouk(q, n, j, x uint32) (*big.Int, error) {
 		return nil, e
 	}
 	sum := new(big.Int)
-	start := uint32(max(0, int(j)-int(n-x)))
+	start := j - min(j, n-x)
 	for s := start; s <= min(j, x); s++ {
 		term := new(big.Int).Exp(new(big.Int).SetUint64(uint64(q-1)), big.NewInt(int64(j-s)), nil)
 		term.Mul(term, new(big.Int).Binomial(int64(x), int64(s)))
@@ -98,7 +98,7 @@ func Macwilliams(q uint32, n int, k uint32, a []uint64, out []uint64) error {
 	for j := 0; j <= n; j++ {
 		sum := new(big.Int)
 		for i, count := range a {
-			v, e := Krawtchouk(q, uint32(n), uint32(j), uint32(i))
+			v, e := Krawtchouk(q, uint32(n), narrow(uint64(j)), uint32(i))
 			if e != nil {
 				return e
 			}
