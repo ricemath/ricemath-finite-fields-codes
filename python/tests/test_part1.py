@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given generated fixtures, calls preserve Rust core bits and C diagnostics."""
 
@@ -101,6 +102,10 @@ def test_surface() -> None:
     version = (ROOT / "Cargo.toml").read_text().split('version = "', 1)[1].split('"')[0]
     same(api.__version__, version)
     env = os.environ | {"RICEMATH_FINITE_FIELDS_CODES_LIB": str(ROOT / "target/missing-library")}
-    command = [sys.executable, "-c", "import ricemath_finite_fields_codes"]
-    child = subprocess.run(command, env=env, capture_output=True, check=False)
+    child = subprocess.run(
+        [sys.executable, "-c", "import ricemath_finite_fields_codes"],
+        env=env,
+        capture_output=True,
+        check=False,
+    )
     same((child.returncode != 0, b"LibraryNotFoundError" in child.stderr), (True, True))
