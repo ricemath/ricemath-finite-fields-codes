@@ -374,6 +374,14 @@ mod tests {
             assert_eq!(error_code(&e, &[]), kind);
         }
     }
+    #[cfg(feature = "std")]
+    #[test]
+    fn caught_panic() {
+        let result: Result<(), Fault> = run(&[], || std::panic::panic_any("boundary test"));
+        let d = result.err().map(|fault| fault.detail()).unwrap_or_default();
+        assert_eq!(d.code, RM_FINITEFIELDSCODES_PANIC);
+        assert_eq!(c_text(&d.reason), b"the library had an internal error");
+    }
     #[test]
     fn detail_layout() {
         assert_eq!(size_of::<Detail>(), 208);
