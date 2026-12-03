@@ -125,7 +125,7 @@ func RmDecode(r, m uint32, word uint64) (BinaryDecoded, error) {
 		}
 		w ^= adjust
 	}
-	return BinaryDecoded{Codeword: word ^ w, Message: message, Errors: narrow(uint64(bits.OnesCount64(w)))}, nil
+	return BinaryDecoded{Codeword: word ^ w, Message: message, Errors: narrow(uint64(max(0, bits.OnesCount64(w))))}, nil
 }
 
 // Rm1DecodeMl minimizes Hamming distance to RM(1,m), breaking ties by smallest codeword integer.
