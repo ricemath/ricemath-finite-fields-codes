@@ -13,132 +13,122 @@ sub _invalid {
     return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => $why );
 }
 
-sub degree {
-    my ($pa) = @_;
-    for ( my $i = $#{$pa}; $i >= 0; $i-- ) { return $i if $pa->[$i] != 0 }
-    return;
-}
-sub _trim { my ($pa) = @_; pop @{$pa} while @{$pa} && $pa->[-1] == 0; return $pa }
+sub degree { my ($v) = @_; my $n = @{ _trim( [ @{$v} ] ) }; return $n ? $n - 1 : undef }
+
+sub _trim { my ($xv) = @_; pop @{$xv} while @{$xv} && $xv->[-1] == 0; return $xv }
 
 sub _check {
-    my ( $p, $pa, $name, $nonzero ) = @_;
-    _invalid( $name, "each coefficient must be below p" ) if grep { $_ >= $p } @{$pa};
-    my $d = degree($pa);
+    my ( $p, $xv, $name, $nonzero ) = @_;
+    _invalid( $name, "each coefficient must be below p" ) if grep { $_ >= $p } @{$xv};
+    my $d = degree($xv);
     _invalid( $name, "degree above MAX_DEGREE" ) if defined $d && $d > 64;
     _invalid( $name, "is the zero polynomial" )  if $nonzero   && !defined $d;
-    return _trim( [ @{$pa} ] );
+    return _trim( [ @{$xv} ] );
 }
 
 sub _write {
-    my ( $pa, $out, $name ) = @_;
+    my ( $xv, $out, $name ) = @_;
     ( $ERROR . 'BufferTooSmall' )->throw(
         name   => $name,
-        needed => scalar @{$pa}
-    ) if @{$out} < @{$pa};
-    @{$out} = ( @{$pa}, (0) x ( @{$out} - @{$pa} ) );
-    return scalar @{$pa};
+        needed => scalar @{$xv}
+    ) if @{$out} < @{$xv};
+    @{$out} = ( @{$xv}, (0) x ( @{$out} - @{$xv} ) );
+    return scalar @{$xv};
 }
-sub _times { my ( $p, $pa, $pb ) = @_; return ( $pa * $pb ) % $p }
-sub _inverse { my ( $p, $pa ) = @_; return 0 + Math::BigInt->new($pa)->bmodinv($p)->bstr }
+
+sub _inverse { my ( $p, $xv ) = @_; return 0 + Math::BigInt->new($xv)->bmodinv($p)->bstr }
 
 sub _sum {
-    my ( $p, $pa, $pb, $sign ) = @_;
+    my ( $p, $xv, $yv, $sign ) = @_;
     my @r;
-    for my $i ( 0 .. ( @{$pa} > @{$pb} ? $#{$pa} : $#{$pb} ) ) {
-        push @r, ( ( $pa->[$i] // 0 ) + $sign * ( $pb->[$i] // 0 ) + $p ) % $p;
+    for my $i ( 0 .. ( @{$xv} > @{$yv} ? $#{$xv} : $#{$yv} ) ) {
+        push @r, ( ( $xv->[$i] // 0 ) + $sign * ( $yv->[$i] // 0 ) + $p ) % $p;
     }
     return _trim( \@r );
 }
 
 sub _scale {
-    my ( $p, $pa, $c ) = @_;
-    return _trim( [ map { _times( $p, $_, $c % $p ) } @{$pa} ] );
+    my ( $p, $xv, $c ) = @_;
+    return _trim( [ map { ( $_ * ( $c % $p ) ) % $p } @{$xv} ] );
 }
 
 sub _mul {
-    my ( $p, $pa, $pb ) = @_;
-    return [] if !@{$pa} || !@{$pb};
-    my @r = (0) x ( @{$pa} + @{$pb} - 1 );
-    for my $i ( 0 .. $#{$pa} ) {
-        for my $j ( 0 .. $#{$pb} ) {
-            $r[ $i + $j ] = ( $r[ $i + $j ] + _times( $p, $pa->[$i], $pb->[$j] ) ) % $p;
+    my ( $p, $xv, $yv ) = @_;
+    return [] if !@{$xv} || !@{$yv};
+    my @r = (0) x ( @{$xv} + @{$yv} - 1 );
+    for my $i ( 0 .. $#{$xv} ) {
+        for my $j ( 0 .. $#{$yv} ) {
+            $r[ $i + $j ] = ( $r[ $i + $j ] + ( $xv->[$i] * $yv->[$j] ) % $p ) % $p;
         }
     }
     return _trim( \@r );
 }
 
-sub _divide {
-    my ( $p, $pa, $pb ) = @_;
+sub _div {
+    my ( $p, $xv, $yv ) = @_;
     my ( @q, @r );
-    @r = @{$pa};
-    my $inv = _inverse( $p, $pb->[-1] );
-    while ( @r >= @{$pb} ) {
-        my $shift = @r - @{$pb};
-        my $t     = _times( $p, $r[-1], $inv );
+    @r = @{$xv};
+    my $inv = _inverse( $p, $yv->[-1] );
+    while ( @r >= @{$yv} ) {
+        my $shift = @r - @{$yv};
+        my $t     = ( $r[-1] * $inv ) % $p;
         $q[$shift] = $t;
-        for my $j ( 0 .. $#{$pb} ) {
-            $r[ $shift + $j ] = ( $r[ $shift + $j ] + $p - _times( $p, $t, $pb->[$j] ) ) % $p;
+        for my $j ( 0 .. $#{$yv} ) {
+            $r[ $shift + $j ] = ( $r[ $shift + $j ] + $p - ( $t * $yv->[$j] ) % $p ) % $p;
         }
         _trim( \@r );
     }
     return ( [ map { $_ // 0 } @q ], \@r );
 }
 
-sub _remainder {
-    my ( $p, $pa, $pb ) = @_;
-    my ( undef, $r ) = _divide( $p, $pa, $pb );
-    return $r;
-}
+sub _mod { my ( $p, $xv, $yv ) = @_; my ( undef, $r ) = _div( $p, $xv, $yv ); return $r; }
 
 sub _monic {
-    my ( $p, $pa ) = @_;
-    return @{$pa} ? _scale( $p, $pa, _inverse( $p, $pa->[-1] ) ) : [];
+    my ( $p, $xv ) = @_;
+    return @{$xv} ? _scale( $p, $xv, _inverse( $p, $xv->[-1] ) ) : [];
 }
 
 sub _gcd {
-    my ( $p, $pa, $pb ) = @_;
-    while ( @{$pb} ) { ( $pa, $pb ) = ( $pb, _remainder( $p, $pa, $pb ) ) }
-    return _monic( $p, $pa );
+    my ( $p, $xv, $yv ) = @_;
+    while ( @{$yv} ) { ( $xv, $yv ) = ( $yv, _mod( $p, $xv, $yv ) ) }
+    return _monic( $p, $xv );
 }
 
 sub _power {
-    my ( $p, $pa, $e, $m ) = @_;
-    my $base = _remainder( $p, $pa, $m );
-    my $r    = _remainder( $p, [1], $m );
-    my $bits = Math::BigInt->new($e)->as_bin;
-    $bits = substr( $bits, 2 );
+    my ( $p, $xv, $e, $m ) = @_;
+    my ( $base, $r ) = ( _mod( $p, $xv, $m ), _mod( $p, [1], $m ) );
+    my $bits = substr( Math::BigInt->new($e)->as_bin, 2 );
     for my $bit ( split m{}xms, $bits ) {
-        $r = _remainder( $p, _mul( $p, $r, $r ),    $m );
-        $r = _remainder( $p, _mul( $p, $r, $base ), $m ) if $bit eq "1";
+        $r = _mod( $p, _mul( $p, $r, $r ),    $m );
+        $r = _mod( $p, _mul( $p, $r, $base ), $m ) if $bit eq "1";
     }
     return $r;
 }
 
 sub _run {
-    my ( $op, $field, $pa, @rest ) = @_;
-    my $out = pop @rest;
-    my $p   = $field->modulus;
-    $pa = _check( $p, $pa, "a", $op eq "monic" );
+    my ( $op, $field, $xv, @rest ) = @_;
+    my ( $out, $p ) = ( pop @rest, $field->modulus );
+    $xv = _check( $p, $xv, "a", $op eq "monic" );
     my %names = ( scale => ["c"], pow_mod => [ "e", "m" ], mul_mod => [ "b", "m" ] );
     my $names = $names{$op} // ["b"];
     for my $i ( 0 .. $#rest ) {
         my $name = $names->[$i];
         $rest[$i] = _check( $p, $rest[$i], $name, $name eq "m" || $op eq "rem" ) if ref $rest[$i];
     }
-    my ( $pb, $m ) = @rest;
+    my ( $yv, $m ) = @rest;
     my %ops = (
-        add        => sub { _sum( $p, $pa, $pb,  1 ) },
-        sub        => sub { _sum( $p, $pa, $pb, -1 ) },
-        mul        => sub { _mul( $p, $pa, $pb ) },
-        gcd        => sub { _gcd( $p, $pa, $pb ) },
-        rem        => sub { _remainder( $p, $pa, $pb ) },
-        scale      => sub { _scale( $p, $pa, $pb ) },
-        monic      => sub { _monic( $p, $pa ) },
+        add        => sub { _sum( $p, $xv, $yv,  1 ) },
+        sub        => sub { _sum( $p, $xv, $yv, -1 ) },
+        mul        => sub { _mul( $p, $xv, $yv ) },
+        gcd        => sub { _gcd( $p, $xv, $yv ) },
+        rem        => sub { _mod( $p, $xv, $yv ) },
+        scale      => sub { _scale( $p, $xv, $yv ) },
+        monic      => sub { _monic( $p, $xv ) },
         derivative => sub {
-            _trim( [ map { _times( $p, $_, $pa->[$_] ) } 1 .. $#{$pa} ] );
+            _trim( [ map { ( $_ * $xv->[$_] ) % $p } 1 .. $#{$xv} ] );
         },
-        mul_mod => sub { _remainder( $p, _mul( $p, $pa, $pb ), $m ) },
-        pow_mod => sub { _power( $p, $pa, $pb, $m ) }
+        mul_mod => sub { _mod( $p, _mul( $p, $xv, $yv ), $m ) },
+        pow_mod => sub { _power( $p, $xv, $yv, $m ) }
     );
     return _write( $ops{$op}->(), $out, "out" );
 }
@@ -155,22 +145,21 @@ sub mul_mod    { my @args = @_; return _run( "mul_mod",    @args ) }
 sub pow_mod    { my @args = @_; return _run( "pow_mod",    @args ) }
 
 sub div_rem {
-    my ( $f, $pa, $pb, $q, $r ) = @_;
+    my ( $f, $xv, $yv, $q, $r ) = @_;
     my $p = $f->modulus;
-    $pa = _check( $p, $pa, "a", 0 );
-    $pb = _check( $p, $pb, "b", 1 );
-    my ( $qb, $rb ) = _divide( $p, $pa, $pb );
-    my $lq = _write( $qb, $q, "q" );
-    my $lr = _write( $rb, $r, "r" );
+    $xv = _check( $p, $xv, "a", 0 );
+    $yv = _check( $p, $yv, "b", 1 );
+    my ( $qb, $rb ) = _div( $p, $xv, $yv );
+    my ( $lq, $lr ) = ( _write( $qb, $q, "q" ), _write( $rb, $r, "r" ) );
     return ( $lq, $lr );
 }
 ## no critic (Subroutines::ProhibitBuiltinHomonyms, ErrorHandling::RequireCheckingReturnValueOfEval) -- public Rust API name, not an eval block
 sub eval {
-    my ( $f, $pa, $x ) = @_;
+    my ( $f, $xv, $x ) = @_;
     my $p = $f->modulus;
-    $pa = _check( $p, $pa, "a", 0 );
+    $xv = _check( $p, $xv, "a", 0 );
     my $r = 0;
-    for my $c ( reverse @{$pa} ) { $r = ( _times( $p, $r, $x % $p ) + $c ) % $p }
+    for my $c ( reverse @{$xv} ) { $r = ( ( $r * ( $x % $p ) ) % $p + $c ) % $p }
     return $r;
 }
 1;
@@ -182,10 +171,9 @@ Math::RiceMath::FiniteFieldsCodes::Poly - Exact dense polynomials over GF(p)
 
 =head1 FUNCTIONS
 
-Coefficients are array references, lowest degree first. Field arguments are
-C<Fp> objects. Inputs have degree at most 64 and coefficients below p.
-Caller output arrays keep their size, with unused entries cleared to zero;
-insufficient capacity throws C<BufferTooSmall>. Invalid inputs throw C<InvalidInput>.
+Arrays list coefficients lowest degree first; fields are C<Fp> objects.
+Inputs have degree at most 64 and coefficients below p. Output arrays keep their
+size and clear unused entries. Errors are C<InvalidInput> and C<BufferTooSmall>.
 
 C<degree(a)> returns undef for zero. C<add(field,a,b,out)>,
 C<sub(field,a,b,out)>, C<scale(field,a,c,out)>, C<mul(field,a,b,out)>,
