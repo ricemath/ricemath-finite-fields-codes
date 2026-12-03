@@ -5,14 +5,24 @@ import (
 	"slices"
 )
 
-func checkRm(r, m uint32) error {
-	switch {
-	case m < 1 || m > 6:
-		return &InvalidInputError{Name: "m", Reason: "must be in 1..=6"}
-	case r > m:
-		return &InvalidInputError{Name: "r", Reason: "must be at most m"}
+func rmParameters(r, m uint32, name string, word uint64) ([]uint32, error) {
+	for _, c := range []struct {
+		bad  bool
+		name string
+	}{{m < 1 || m > 6, "m"}, {r > m, "r"}} {
+		if c.bad {
+			return nil, &InvalidInputError{Name: c.name, Reason: "invalid RM parameters"}
+		}
 	}
-	return nil
+	masks := rmMonomials(r, m)
+	width := uint32(1) << m
+	if name == "message" {
+		width = narrow(uint64(len(masks)))
+	}
+	if name != "" && word&^hammingMask(width) != 0 {
+		return nil, &InvalidInputError{Name: name, Reason: "out of range"}
+	}
+	return masks, nil
 }
 
 func rmMonomials(r, m uint32) []uint32 {
@@ -38,20 +48,17 @@ func rmRow(mask, m uint32) uint64 {
 
 // RmDimension returns k=sum_{i=0}^r C(m,i), in message bits. Errors: InvalidInputError for m, then r.
 func RmDimension(r, m uint32) (uint32, error) {
-	if e := checkRm(r, m); e != nil {
-		return 0, e
-	}
-	return narrow(uint64(len(rmMonomials(r, m)))), nil
+	masks, e := rmParameters(r, m, "", 0)
+	return narrow(uint64(len(masks))), e
 }
 
-// RmGenerator writes the k monomial evaluation rows of RM(r,m), zeroing the tail; returns row count.
-// Units are coordinate bits. Errors: InvalidInputError for m/r, then BufferTooSmallError for rows.
+// RmGenerator writes the k monomial evaluation rows of RM(r,m), zeroing the tail; returns row count in coordinate bits. Errors: InvalidInputError for m/r, then BufferTooSmallError for rows.
 func RmGenerator(r, m uint32, rows []uint64) (int, error) {
-	if e := checkRm(r, m); e != nil {
-		return 0, e
+	masks, e := rmParameters(r, m, "", 0)
+	if e == nil {
+		e = checkRoom("rows", rows, len(masks))
 	}
-	masks := rmMonomials(r, m)
-	if e := checkRoom("rows", rows, len(masks)); e != nil {
+	if e != nil {
 		return 0, e
 	}
 	clear(rows)
@@ -61,15 +68,11 @@ func RmGenerator(r, m uint32, rows []uint64) (int, error) {
 	return len(masks), nil
 }
 
-// RmEncode returns XOR of monomial rows selected by message bits; units are bits.
-// Errors: InvalidInputError for m, r, then message>=2^k (unless k=64).
+// RmEncode returns XOR of monomial rows selected by message bits; units are bits. Errors: InvalidInputError for m, r, then message>=2^k (unless k=64).
 func RmEncode(r, m uint32, message uint64) (uint64, error) {
-	if e := checkRm(r, m); e != nil {
+	masks, e := rmParameters(r, m, "message", message)
+	if e != nil {
 		return 0, e
-	}
-	masks := rmMonomials(r, m)
-	if len(masks) < 64 && message>>len(masks) != 0 {
-		return 0, &InvalidInputError{Name: "message", Reason: "must be below 2^k"}
 	}
 	var word uint64
 	for i, mask := range masks {
@@ -78,36 +81,20 @@ func RmEncode(r, m uint32, message uint64) (uint64, error) {
 	return word, nil
 }
 
-// rmVotes counts odd parities on the disjoint affine cosets of mask.
+// rmVotes folds parity over each variable, retaining one bit per affine coset.
 func rmVotes(w uint64, mask, m uint32) uint32 {
-	outside := (uint32(1)<<m - 1) ^ mask
-	coset := rmRow(outside, m) >> outside
-	var ones uint32
-	for base := uint32(0); base < 1<<m; base++ {
-		if base&mask == 0 {
-			ones += narrow(uint64(bits.OnesCount64(w&(coset<<base)) & 1))
-		}
+	for sub := mask; sub != 0; sub &= sub - 1 {
+		w ^= w >> (uint32(1) << bits.TrailingZeros32(sub))
 	}
-	return ones
+	return narrow(uint64(bits.OnesCount64(w & (rmRow(mask, m) >> mask))))
 }
 
-func rmWord(r, m uint32, word uint64) error {
-	if e := checkRm(r, m); e != nil {
-		return e
-	}
-	if word&^hammingMask(1<<m) != 0 {
-		return &InvalidInputError{Name: "word", Reason: "must be below 2^(2^m)"}
-	}
-	return nil
-}
-
-// RmDecode applies Reed majority votes degree by degree; Errors counts Hamming distance in bits.
-// Errors: InvalidInputError for m/r/word, or DecodingFailureError for a tied vote.
+// RmDecode applies Reed majority votes degree by degree; Errors counts Hamming distance in bits. Errors: InvalidInputError for m/r/word, or DecodingFailureError for a tied vote.
 func RmDecode(r, m uint32, word uint64) (BinaryDecoded, error) {
-	if e := rmWord(r, m, word); e != nil {
+	masks, e := rmParameters(r, m, "word", word)
+	if e != nil {
 		return BinaryDecoded{}, e
 	}
-	masks := rmMonomials(r, m)
 	w, message := word, uint64(0)
 	for s := int(r); s >= 0; s-- {
 		var adjust uint64
@@ -129,10 +116,9 @@ func RmDecode(r, m uint32, word uint64) (BinaryDecoded, error) {
 	return BinaryDecoded{Codeword: word ^ w, Message: message, Errors: narrow(uint64(max(0, bits.OnesCount64(w))))}, nil
 }
 
-// Rm1DecodeMl minimizes Hamming distance to RM(1,m), breaking ties by smallest codeword integer.
-// Units are bits. Errors: InvalidInputError for m, then word above 2^m bits.
+// Rm1DecodeMl minimizes Hamming distance to RM(1,m), breaking ties by smallest codeword integer, in bits. Errors: InvalidInputError for m, then word above 2^m bits.
 func Rm1DecodeMl(m uint32, word uint64) (BinaryDecoded, error) {
-	if e := rmWord(1, m, word); e != nil {
+	if _, e := rmParameters(1, m, "word", word); e != nil {
 		return BinaryDecoded{}, e
 	}
 	soft := make([]int32, 1<<m)
@@ -143,10 +129,9 @@ func Rm1DecodeMl(m uint32, word uint64) (BinaryDecoded, error) {
 }
 
 // Rm1DecodeSoft maximizes sum soft[j]*(-1)^codeword[j], breaking ties by smallest codeword.
-// Scores are signed reliability units; Errors counts differing hard-sign bits.
-// Errors: InvalidInputError for m, then soft length !=2^m or magnitude >2^20.
+// Scores are signed reliability units; Errors counts differing hard-sign bits. Errors: InvalidInputError for m, then soft length !=2^m or magnitude >2^20.
 func Rm1DecodeSoft(m uint32, soft []int32) (BinaryDecoded, error) {
-	if e := checkRm(1, m); e != nil {
+	if _, e := rmParameters(1, m, "", 0); e != nil {
 		return BinaryDecoded{}, e
 	}
 	if len(soft) != 1<<m || slices.ContainsFunc(soft, func(v int32) bool { return v < -(1<<20) || v > 1<<20 }) {
