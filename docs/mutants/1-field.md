@@ -21,7 +21,8 @@ It used `--no-shuffle -j 2 --timeout 5`, cargo test arguments
 originally missed location. Previously measured timeout locations in unrelated
 functions were excluded. A subsequent replay checks the added 67961 square
 against the surviving polynomial subtraction mutation, which is caught; another
-replay checks the newly derived two-polynomial retry counterexample.
+replay checks the newly derived two-polynomial retry counterexample and also
+catches its mutant.
 
 The original 28 comprise 17 detected mutations, ten proven equivalents below,
 and one unresolved mutation. Detection includes three timeouts and is not a
