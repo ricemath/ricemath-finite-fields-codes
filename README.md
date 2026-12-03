@@ -4,6 +4,8 @@ Exact finite field (Galois field, GF(p) and GF(p^m)) arithmetic, polynomial fact
 (Rabin, Cantor-Zassenhaus) and error-correcting codes (Hamming, Reed-Muller, Reed-Solomon, binary
 BCH) for engineers and scientists who need integer results with no floating point.
 
+A pure Go port of every function is in `go/` (package `finitefieldscodes`, standard library only); see [docs/go.md](docs/go.md).
+
 The crate is `no_std`, allocates nothing, has no unsafe code and has no dependency.
 
 ## Status: 0.1.0 ready for the owner's publish
