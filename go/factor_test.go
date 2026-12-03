@@ -21,6 +21,7 @@ func TestNewFactorEqualDegreeFactorizationReplay(t *testing.T) {
 		t.Logf("%s: %+v", name, report)
 	}
 }
+
 func trialFactor(t *testing.T, f Fp, a []uint32) {
 	t.Helper()
 	for d := 1; d <= (len(a)-1)/2; d++ {
@@ -41,6 +42,7 @@ func trialFactor(t *testing.T, f Fp, a []uint32) {
 		}
 	}
 }
+
 func verifyFactor(t *testing.T, f Fp, a []uint32, trial bool) []Factor {
 	t.Helper()
 	out := verifyParts(t, f, a, NewFactor, true)
@@ -54,6 +56,7 @@ func verifyFactor(t *testing.T, f Fp, a []uint32, trial bool) []Factor {
 	}
 	return out
 }
+
 func TestNewFactorSeededReconstructionAndTrialDivision(t *testing.T) {
 	for _, p := range []uint32{2, 5, 65521} {
 		f := must(NewFp(p))
@@ -77,6 +80,7 @@ func TestNewFactorSeededReconstructionAndTrialDivision(t *testing.T) {
 		}
 	}
 }
+
 func TestEqualDegreeFactorizationMultiplicationOrder(t *testing.T) {
 	f := must(NewFp(5))
 	a, b := []uint32{1}, []uint32{1}
@@ -93,11 +97,13 @@ func TestEqualDegreeFactorizationMultiplicationOrder(t *testing.T) {
 		require(t, g == Factor{}, g)
 	}
 }
+
 func TestNewFactorStructuredDegree64(t *testing.T) {
 	a := make([]uint32, 65)
 	a[0], a[1], a[64] = 1, 1, 1
 	verifyFactor(t, must(NewFp(2)), a, true)
 }
+
 func TestEqualDegreeFactorizationOddCharacteristic(t *testing.T) {
 	f := must(NewFp(2147483647))
 	var pieces [][]uint32
@@ -115,6 +121,7 @@ func TestEqualDegreeFactorizationOddCharacteristic(t *testing.T) {
 		require(t, slices.ContainsFunc(out[:n], func(h Factor) bool { return slices.Equal(h.Poly(), g) && h.Multiplicity == 1 }), g)
 	}
 }
+
 func TestEqualDegreeFactorizationInputChecks(t *testing.T) {
 	f := must(NewFp(2))
 	for _, tc := range []struct {

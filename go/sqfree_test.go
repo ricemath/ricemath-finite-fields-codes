@@ -16,6 +16,7 @@ func TestSquarefreeFactorizationReplay(t *testing.T) {
 		t.Logf("%s: %+v", name, report)
 	}
 }
+
 func factorSeed(f Fp, seed *uint32, degree int) []uint32 {
 	a := make([]uint32, degree+1)
 	for i := range a[:degree] {
@@ -25,6 +26,7 @@ func factorSeed(f Fp, seed *uint32, degree int) []uint32 {
 	a[degree] = 1 + *seed%(f.p-1)
 	return a
 }
+
 func verifyParts(t *testing.T, f Fp, a []uint32, fn func(Fp, []uint32, []Factor) (int, error), powered bool) []Factor {
 	t.Helper()
 	out := make([]Factor, 70)
@@ -51,6 +53,7 @@ func verifyParts(t *testing.T, f Fp, a []uint32, fn func(Fp, []uint32, []Factor)
 	}
 	return out[:n]
 }
+
 func TestSquarefreeFactorizationSeededProperties(t *testing.T) {
 	for _, p := range []uint32{2, 3, 7} {
 		f := must(NewFp(p))
@@ -80,6 +83,7 @@ func TestSquarefreeFactorizationSeededProperties(t *testing.T) {
 		}
 	}
 }
+
 func TestSquarefreeFactorizationCharacteristicRoots(t *testing.T) {
 	a := make([]uint32, 65)
 	a[0], a[64] = 1, 1
@@ -88,6 +92,7 @@ func TestSquarefreeFactorizationCharacteristicRoots(t *testing.T) {
 	parts = verifyParts(t, must(NewFp(3)), []uint32{2, 0, 0, 1, 0, 0, 1}, SquarefreeFactorization, true)
 	require(t, len(parts) == 1 && parts[0].Multiplicity == 3 && slices.Equal(parts[0].Poly(), []uint32{2, 1, 1}), parts)
 }
+
 func TestSquarefreeFactorizationInputChecks(t *testing.T) {
 	f := must(NewFp(3))
 	for _, fn := range []func(Fp, []uint32, []Factor) (int, error){SquarefreeFactorization, DistinctDegreeFactorization, NewFactor} {

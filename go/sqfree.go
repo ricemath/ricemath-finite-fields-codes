@@ -7,6 +7,7 @@ func factorEntry(a []uint32, label uint32) Factor {
 	copy(g.Coeffs[:], a)
 	return g
 }
+
 func factorCalc(f Fp, op string, a, b []uint32) []uint32 {
 	return polyCalc(f, op, 0, [3][]uint32{a, b})
 }
@@ -20,6 +21,7 @@ func addFactorPart(f Fp, parts []Factor, a []uint32, label uint32) []Factor {
 	}
 	return append(parts, factorEntry(a, label))
 }
+
 func writeFactorParts(parts, out []Factor, less func(Factor, Factor) bool) (int, error) {
 	if e := checkRoom("out", out, len(parts)); e != nil {
 		return 0, e
@@ -29,6 +31,7 @@ func writeFactorParts(parts, out []Factor, less func(Factor, Factor) bool) (int,
 	copy(out, parts)
 	return len(parts), nil
 }
+
 func writeLabeled(parts, out []Factor) (int, error) {
 	return writeFactorParts(parts, out, func(a, b Factor) bool { return a.Multiplicity < b.Multiplicity })
 }
