@@ -705,7 +705,8 @@ def weight_rows() -> None:
             {"q": p, "n": n, "k": k, "a": a},
             (lambda p=p, k=k, n=n, a=a: fo.macwilliams(p, n, k, a),
             lambda p=p, k=k, n=n, a=a: cap_value(brute.macwilliams(p, n, k, a)),
-            lambda p=p, k=k, n=n, g=g: cap_value(brute.dual_distribution(p, k, n, g))), out=out_list)
+            lambda p=p, k=k, n=n, g=g: cap_value(brute.dual_distribution(p, k, n, g))),
+            out=out_list)
     for p, n, k, g in [(2, 0, 1, []), (2, 65, 1, [1] * 65), (2, 3, 0, []), (2, 3, 4, [1] * 12),
                        (3, 20, 16, [1] * 320), (2, 3, 1, [1, 2, 1]), (2, 3, 1, [1, 1])]:
         add("weights::weight_distribution", "invalid input",
