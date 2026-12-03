@@ -3,14 +3,12 @@ use strict;
 use warnings;
 use Exporter qw(import);
 use Math::RiceMath::FiniteFieldsCodes::Types;
-my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
+my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
+my $INVALID = $ERROR . 'InvalidInput';
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(rm_dimension rm_generator rm_encode rm_decode rm1_decode_ml rm1_decode_soft);
 
-sub _bad {
-    my ($n) = @_;
-    return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => 'out of range' );
-}
+sub _bad    { my ($n) = @_; return $INVALID->throw( name => $n, reason => 'out of range' ) }
 sub _fail   { return ( $ERROR . 'DecodingFailure' )->throw }
 sub _weight { my ($w) = @_; return unpack '%32b*', pack 'Q', $w }
 
@@ -20,12 +18,8 @@ sub _masks {
     _bad('r') if $r < 0 || $r > $m;
     my @v;
     for my $s ( 0 .. $r ) {
-        for my $rev ( reverse 0 .. ( 1 << $m ) - 1 ) {
-            next if _weight($rev) != $s;
-            my $mask = 0;
-            for ( 0 .. $m - 1 ) { $mask |= ( ( $rev >> $_ ) & 1 ) << ( $m - 1 - $_ ) }
-            push @v, $mask;
-        }
+        push @v, map { oct '0b' . reverse sprintf "%0${m}b", $_ }
+            grep { _weight($_) == $s } reverse 0 .. ( 1 << $m ) - 1;
     }
     return @v;
 }
@@ -71,11 +65,9 @@ sub _vote {
     my $ones = 0;
     for my $base ( 0 .. ( 1 << $m ) - 1 ) {
         next if $base & $mask;
-        my ( $vote, $sub ) = ( 0, $mask );
-        while (1) {
-            $vote ^= ( $w >> ( $base | $sub ) ) & 1;
-            last if !$sub;
-            $sub = ( $sub - 1 ) & $mask;
+        my $vote = 0;
+        for ( grep { ( $_ & $mask ) == $_ } 0 .. ( 1 << $m ) - 1 ) {
+            $vote ^= ( $w >> ( $base | $_ ) ) & 1;
         }
         $ones += $vote;
     }
@@ -103,8 +95,7 @@ sub rm_decode {
 
 sub _transform {
     my ( $m, $word, $s ) = @_;
-    for my $pass ( 0 .. $m - 1 ) {
-        my $h = 1 << $pass;
+    for my $h ( map { 1 << $_ } 0 .. $m - 1 ) {
         for ( my $b = 0; $b < 1 << $m; $b += 2 * $h ) {
             for my $i ( $b .. $b + $h - 1 ) {
                 my ( $x, $y ) = @{$s}[ $i, $i + $h ];
@@ -113,13 +104,11 @@ sub _transform {
         }
     }
     my ( $best, $message, $score ) = ( 0, 0, -( 1 << 30 ) );
-    for my $u ( 0 .. ( 1 << $m ) - 1 ) {
-        for my $constant ( 0, 1 ) {
-            my $c = rm_encode( 1, $m, ( $u << 1 ) | $constant );
-            my $v = $constant ? -$s->[$u] : $s->[$u];
-            if ( $v > $score || ( $v == $score && $c < $best ) ) {
-                ( $best, $message, $score ) = ( $c, ( $u << 1 ) | $constant, $v );
-            }
+    for my $msg ( 0 .. ( 2 << $m ) - 1 ) {
+        my $c = rm_encode( 1, $m, $msg );
+        my $v = $msg & 1 ? -$s->[ $msg >> 1 ] : $s->[ $msg >> 1 ];
+        if ( $v > $score || ( $v == $score && $c < $best ) ) {
+            ( $best, $message, $score ) = ( $c, $msg, $v );
         }
     }
     return _decoded( $best, $message, $word );
