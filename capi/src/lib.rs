@@ -1593,10 +1593,16 @@ mod tests {
         );
     }
 
+    macro_rules! call_abi {
+        ($c:ident; $($a:expr),* $(,)?) => {{
+            // SAFETY: these tests provide live, aligned, distinct buffers and scalar outputs.
+            unsafe { $c($($a),*) }
+        }};
+    }
     #[test]
     fn rs_buffers_match_fixture_core() {
         macro_rules! rs {
-            ($module:ident, $name:ident, $c:ident, $key:literal, $mode:ident) => {{
+            ($module:ident; $name:ident; $c:ident; $key:literal; $mode:ident) => {{
                 let a = row(concat!(stringify!($module), "::", stringify!($name)));
                 let (p, n, k, alpha) = (arg(a, "p"), arg(a, "n"), arg(a, "k"), arg(a, "alpha"));
                 let field = Fp::new(p).expect("fixture field");
@@ -1605,36 +1611,11 @@ mod tests {
                 let (mut out, mut expected, mut count) = ([99; 65], [99; 65], 99);
                 macro_rules! call {
                     (generator) => {{
-                        // SAFETY: buffer and count are valid and distinct.
-                        let code = unsafe {
-                            $c(
-                                p,
-                                n,
-                                k,
-                                alpha,
-                                out.as_mut_ptr(),
-                                65,
-                                &raw mut count,
-                                ptr::null_mut(),
-                            )
-                        };
+                        let code = call_abi!($c; p, n, k, alpha, out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut());
                         (code, reed_solomon::$name(field, n, k, alpha, &mut expected))
                     }};
                     (plain) => {{
-                        // SAFETY: slices are valid and outputs are distinct.
-                        let code = unsafe {
-                            $c(
-                                p,
-                                n,
-                                k,
-                                alpha,
-                                input.as_ptr(),
-                                input.len(),
-                                out.as_mut_ptr(),
-                                65,
-                                ptr::null_mut(),
-                            )
-                        };
+                        let code = call_abi!($c; p, n, k, alpha, input.as_ptr(), input.len(), out.as_mut_ptr(), 65, ptr::null_mut());
                         (
                             code,
                             reed_solomon::$name(field, n, k, alpha, &input, &mut expected)
@@ -1642,44 +1623,14 @@ mod tests {
                         )
                     }};
                     (decode) => {{
-                        // SAFETY: slices and count are valid and distinct.
-                        let code = unsafe {
-                            $c(
-                                p,
-                                n,
-                                k,
-                                alpha,
-                                input.as_ptr(),
-                                input.len(),
-                                out.as_mut_ptr(),
-                                65,
-                                &raw mut count,
-                                ptr::null_mut(),
-                            )
-                        };
+                        let code = call_abi!($c; p, n, k, alpha, input.as_ptr(), input.len(), out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut());
                         (
                             code,
                             rs_decode::$name(field, n, k, alpha, &input, &mut expected),
                         )
                     }};
                     (erasures) => {{
-                        // SAFETY: all slices and outputs are valid and distinct.
-                        let code = unsafe {
-                            $c(
-                                p,
-                                n,
-                                k,
-                                alpha,
-                                input.as_ptr(),
-                                input.len(),
-                                erasures.as_ptr(),
-                                erasures.len(),
-                                out.as_mut_ptr(),
-                                65,
-                                &raw mut count,
-                                ptr::null_mut(),
-                            )
-                        };
+                        let code = call_abi!($c; p, n, k, alpha, input.as_ptr(), input.len(), erasures.as_ptr(), erasures.len(), out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut());
                         (
                             code,
                             rs_decode::$name(field, n, k, alpha, &input, &erasures, &mut expected),
@@ -1692,41 +1643,11 @@ mod tests {
                 assert_eq!((code, Ok(count), out), (0, result, expected));
             }};
         }
-        rs!(
-            reed_solomon,
-            rs_generator,
-            rm_finitefieldscodes_rs_generator,
-            "",
-            generator
-        );
-        rs!(
-            reed_solomon,
-            rs_encode,
-            rm_finitefieldscodes_rs_encode,
-            "message",
-            plain
-        );
-        rs!(
-            reed_solomon,
-            rs_syndromes,
-            rm_finitefieldscodes_rs_syndromes,
-            "word",
-            plain
-        );
-        rs!(
-            rs_decode,
-            rs_decode,
-            rm_finitefieldscodes_rs_decode,
-            "word",
-            decode
-        );
-        rs!(
-            rs_decode,
-            rs_decode_erasures,
-            rm_finitefieldscodes_rs_decode_erasures,
-            "word",
-            erasures
-        );
+        rs!(reed_solomon; rs_generator; rm_finitefieldscodes_rs_generator; ""; generator);
+        rs!(reed_solomon; rs_encode; rm_finitefieldscodes_rs_encode; "message"; plain);
+        rs!(reed_solomon; rs_syndromes; rm_finitefieldscodes_rs_syndromes; "word"; plain);
+        rs!(rs_decode; rs_decode; rm_finitefieldscodes_rs_decode; "word"; decode);
+        rs!(rs_decode; rs_decode_erasures; rm_finitefieldscodes_rs_decode_erasures; "word"; erasures);
     }
     #[test]
     fn factor_buffers_match_fixture_core() {
@@ -1736,8 +1657,7 @@ mod tests {
                 let p = arg(a, "p");
                 let f = list::<u32>(a, "f");
                 let (mut out, mut expected, mut count) = ([RmFinitefieldscodesFactor::from(Factor::EMPTY); 65], [Factor::EMPTY; 65], 99);
-                // SAFETY: input, buffer and count are valid and distinct.
-                let code = unsafe { $c(p, f.as_ptr(), f.len(), $(arg(a, $d),)? out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut()) };
+                let code = call_abi!($c; p, f.as_ptr(), f.len(), $(arg(a, $d),)? out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut());
                 let result = $module::$name(Fp::new(p).expect("fixture field"), &f, $(arg(a, $d),)? &mut expected);
                 assert!(result.is_ok());
                 assert_eq!((code, Ok(count), out), (0, result, expected.map(Into::into)));
@@ -1766,9 +1686,8 @@ mod tests {
         let a = row("weights::krawtchouk");
         let (q, n, j, x) = (arg(a, "q"), arg(a, "n"), arg(a, "j"), arg(a, "x"));
         let mut out = RmFinitefieldscodesI128::default();
-        // SAFETY: output is writable; null detail is allowed.
         let code =
-            unsafe { rm_finitefieldscodes_krawtchouk(q, n, j, x, &raw mut out, ptr::null_mut()) };
+            call_abi!(rm_finitefieldscodes_krawtchouk; q, n, j, x, &raw mut out, ptr::null_mut());
         assert_eq!(
             (code, Ok(out)),
             (0, weights::krawtchouk(q, n, j, x).map(Into::into))
@@ -1784,19 +1703,7 @@ mod tests {
         let (p, n, k) = (arg(a, "p"), arg(a, "n"), arg(a, "k"));
         let generator = list::<u32>(a, "generator");
         let (mut out, mut expected) = ([99; 65], [99; 65]);
-        // SAFETY: slices are valid and distinct.
-        let code = unsafe {
-            rm_finitefieldscodes_weight_distribution(
-                p,
-                n,
-                k,
-                generator.as_ptr(),
-                generator.len(),
-                out.as_mut_ptr(),
-                65,
-                ptr::null_mut(),
-            )
-        };
+        let code = call_abi!(rm_finitefieldscodes_weight_distribution; p, n, k, generator.as_ptr(), generator.len(), out.as_mut_ptr(), 65, ptr::null_mut());
         assert_eq!(
             (
                 code,
@@ -1814,19 +1721,7 @@ mod tests {
         let a = row("weights::macwilliams");
         let (q, n, k) = (arg(a, "q"), arg(a, "n"), arg(a, "k"));
         let input = list::<u64>(a, "a");
-        // SAFETY: slices are valid and distinct.
-        let code = unsafe {
-            rm_finitefieldscodes_macwilliams(
-                q,
-                n,
-                k,
-                input.as_ptr(),
-                input.len(),
-                out.as_mut_ptr(),
-                65,
-                ptr::null_mut(),
-            )
-        };
+        let code = call_abi!(rm_finitefieldscodes_macwilliams; q, n, k, input.as_ptr(), input.len(), out.as_mut_ptr(), 65, ptr::null_mut());
         assert_eq!(
             (code, weights::macwilliams(q, n, k, &input, &mut expected)),
             (0, Ok(()))
@@ -1876,8 +1771,7 @@ mod tests {
         macro_rules! error {
             ($c:ident; ($($a:expr),*); $initial:expr; ($($tail:expr),*); $code:expr; $field:literal; $reason:literal) => {{
                 let (mut out, mut d) = ($initial, Detail::default());
-                // SAFETY: all input slices and distinct output objects are valid.
-                let code = unsafe { $c($($a,)* &raw mut out, $($tail,)* &raw mut d) };
+                let code = call_abi!($c; $($a,)* &raw mut out, $($tail,)* &raw mut d);
                 assert_eq!((code, out), ($code, $initial));
                 assert_eq!((d.code, c_text(&d.field), c_text(&d.reason)), (code, $field.as_bytes(), $reason.as_bytes()));
                 // SAFETY: outputs are valid and null detail is allowed.
