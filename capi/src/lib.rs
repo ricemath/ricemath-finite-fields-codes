@@ -320,8 +320,7 @@ macro_rules! poly2 {
         export!($doc, $name, (field: u32, a: in_u32, a_len: usize, b: in_u32, b_len: usize,
             out: buf, out_cap: usize, out_len: out_usize), |params| {
             let field = fp(field, params)?;
-            // SAFETY: run checked every pointer; the caller guarantees the lengths.
-            let (a, b, o) = unsafe { (ins(a, a_len), ins(b, b_len), outs(out, out_cap)) };
+            let (a, b, o) = (ins(a, a_len), ins(b, b_len), outs(out, out_cap));
             // SAFETY: out_len was checked and is writable.
             unsafe { count(out_len, $f(field, a, b, o), params) }
         });
@@ -332,8 +331,7 @@ macro_rules! poly1 {
         export!($doc, $name, (field: u32, a: in_u32, a_len: usize,
             out: buf, out_cap: usize, out_len: out_usize), |params| {
             let field = fp(field, params)?;
-            // SAFETY: run checked every pointer; the caller guarantees the lengths.
-            let (a, o) = unsafe { (ins(a, a_len), outs(out, out_cap)) };
+            let (a, o) = (ins(a, a_len), outs(out, out_cap));
             // SAFETY: out_len was checked and is writable.
             unsafe { count(out_len, $f(field, a, o), params) }
         });
@@ -348,45 +346,44 @@ export!("Degree of a polynomial; found is 0 for the zero polynomial (dimensionle
     unsafe { put(found, Ok(i32::from(d.is_some()))) }
 });
 poly2!(
-    "Sum of polynomials over GF(p); out_len is the trimmed length.",
+    "Sum of polynomials over GF(p); `out_len` is the trimmed length.",
     rm_finitefieldscodes_poly_add,
     poly::add
 );
 poly2!(
-    "Difference of polynomials over GF(p); out_len is the trimmed length.",
+    "Difference of polynomials over GF(p); `out_len` is the trimmed length.",
     rm_finitefieldscodes_poly_sub,
     poly::sub
 );
 poly2!(
-    "Product of polynomials over GF(p); out_len is the trimmed length.",
+    "Product of polynomials over GF(p); `out_len` is the trimmed length.",
     rm_finitefieldscodes_poly_mul,
     poly::mul
 );
 poly2!(
-    "Remainder of a / b over GF(p); out_len is the trimmed length.",
+    "Remainder of a / b over GF(p); `out_len` is the trimmed length.",
     rm_finitefieldscodes_poly_rem,
     poly::rem
 );
 poly2!(
-    "Monic greatest common divisor over GF(p); out_len is the trimmed length.",
+    "Monic greatest common divisor over GF(p); `out_len` is the trimmed length.",
     rm_finitefieldscodes_poly_gcd,
     poly::gcd
 );
 poly1!(
-    "Monic scaling of a polynomial over GF(p); out_len is the trimmed length.",
+    "Monic scaling of a polynomial over GF(p); `out_len` is the trimmed length.",
     rm_finitefieldscodes_poly_monic,
     poly::monic
 );
 poly1!(
-    "Derivative of a polynomial over GF(p); out_len is the trimmed length.",
+    "Derivative of a polynomial over GF(p); `out_len` is the trimmed length.",
     rm_finitefieldscodes_poly_derivative,
     poly::derivative
 );
-export!("Scale a polynomial by a constant over GF(p); out_len is the trimmed length.", rm_finitefieldscodes_poly_scale,
+export!("Scale a polynomial by a constant over GF(p); `out_len` is the trimmed length.", rm_finitefieldscodes_poly_scale,
     (field: u32, a: in_u32, a_len: usize, c: u32, out: buf, out_cap: usize, out_len: out_usize), |params| {
     let field = fp(field, params)?;
-    // SAFETY: run checked every pointer; the caller guarantees the lengths.
-    let (a, o) = unsafe { (ins(a, a_len), outs(out, out_cap)) };
+    let (a, o) = (ins(a, a_len), outs(out, out_cap));
     // SAFETY: out_len was checked and is writable.
     unsafe { count(out_len, poly::scale(field, a, c, o), params) }
 });
@@ -408,7 +405,7 @@ export!("Evaluate a polynomial at x over GF(p).", rm_finitefieldscodes_poly_eval
     // SAFETY: run checked out and the caller guarantees writable storage.
     unsafe { put(out, v.map_err(|e| fault_of(&e, params))) }
 });
-export!("Product a * b modulo m over GF(p); out_len is the trimmed length.", rm_finitefieldscodes_poly_mul_mod,
+export!("Product a * b modulo m over GF(p); `out_len` is the trimmed length.", rm_finitefieldscodes_poly_mul_mod,
     (field: u32, a: in_u32, a_len: usize, b: in_u32, b_len: usize, m: in_u32, m_len: usize,
      out: buf, out_cap: usize, out_len: out_usize), |params| {
     let field = fp(field, params)?;
@@ -416,12 +413,11 @@ export!("Product a * b modulo m over GF(p); out_len is the trimmed length.", rm_
     // SAFETY: out_len was checked and is writable.
     unsafe { count(out_len, poly::mul_mod(field, a, b, m, o), params) }
 });
-export!("Power a^e modulo m over GF(p); out_len is the trimmed length.", rm_finitefieldscodes_poly_pow_mod,
+export!("Power a^e modulo m over GF(p); `out_len` is the trimmed length.", rm_finitefieldscodes_poly_pow_mod,
     (field: u32, a: in_u32, a_len: usize, e: u64, m: in_u32, m_len: usize,
      out: buf, out_cap: usize, out_len: out_usize), |params| {
     let field = fp(field, params)?;
-    // SAFETY: run checked every pointer; the caller guarantees the lengths.
-    let (a, m, o) = unsafe { (ins(a, a_len), ins(m, m_len), outs(out, out_cap)) };
+    let (a, m, o) = (ins(a, a_len), ins(m, m_len), outs(out, out_cap));
     // SAFETY: out_len was checked and is writable.
     unsafe { count(out_len, poly::pow_mod(field, a, e, m, o), params) }
 });
@@ -436,7 +432,8 @@ mod poly_tests {
     const B: [u32; 2] = [1, 1];
     #[test]
     fn values_match_core() {
-        let f = Fp::new(5).unwrap_or_else(|_| unreachable!());
+        assert!(Fp::new(5).is_ok());
+        let Ok(f) = Fp::new(5) else { return };
         let mut o = [9_u32; 4];
         let mut n = 0_usize;
         let mut c = [0_u32; 4];
