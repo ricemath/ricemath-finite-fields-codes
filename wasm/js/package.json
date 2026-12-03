@@ -1,0 +1,15 @@
+{
+  "name": "@ricemath/finite-fields-codes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./finite-fields-codes.js",
+  "types": "./finite-fields-codes.d.ts",
+  "exports": {
+    ".": {
+      "types": "./finite-fields-codes.d.ts",
+      "default": "./finite-fields-codes.js"
+    }
+  },
+  "license": "MIT OR Apache-2.0"
+}
