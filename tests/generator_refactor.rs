@@ -27,7 +27,7 @@ fn given_generator_when_linted_then_no_baseline_is_needed() {
 
 // Optional tools must execute successfully, including through a subprocess runner.
 fn command_available(command: &mut Command) -> bool {
-    command.output().is_ok()
+    command.output().is_ok_and(|output| output.status.success())
 }
 
 #[test]
