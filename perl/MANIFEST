@@ -9,3 +9,6 @@ lib/Math/RiceMath/FiniteFieldsCodes/Types.pm
 t/00-dist.t
 t/12-types.t
 t/lib/Fixture.pm
+lib/Math/RiceMath/FiniteFieldsCodes/Poly.pm
+lib/Math/RiceMath/FiniteFieldsCodes/Bch.pm
+t/13-poly.t
