@@ -52,9 +52,8 @@ sub _inv {
     while ( @{$next} ) {
         ## no critic (Subroutines::ProtectPrivateSubs) -- Euclidean division from preceding port
         my ( $q, $rest ) = Math::RiceMath::FiniteFieldsCodes::Poly::_div( $p, $r, $next );
-        ( $r, $next, $v, $w ) = (
-            $next, $rest, $w, _sum( $p, $v, _mod( $p, _mul( $p, $q, $w ), $s->{modulus} ), -1 )
-        );
+        my $product = _mod( $p, _mul( $p, $q, $w ), $s->{modulus} );
+        ( $r, $next, $v, $w ) = ( $next, $rest, $w, _sum( $p, $v, $product, -1 ) );
     }
     ( $ERROR . 'NoInverse' )->throw if @{$r} != 1;
     return _mul( $p, $v, [ _inverse( $p, $r->[0] ) ] );
@@ -84,8 +83,7 @@ sub frobenius { my ( $s, @v ) = @_; return $s->_run( 'frobenius', @v ) }
 sub _matrix {
     my ( $s, $element, $powers ) = @_;
     $element = $s->_check( $element, 'a' );
-    my $p    = $s->{field}->modulus;
-    my $v    = $powers ? [1] : $element;
+    my ( $p, $v ) = ( $s->{field}->modulus, $powers ? [1] : $element );
     my @rows = map { [] } 1 .. $s->{m};
     for my $j ( 0 .. $s->{m} - 1 + $powers ) {
         $rows[$_][$j] = $v->[$_] // 0 for 0 .. $s->{m} - 1;
@@ -103,23 +101,18 @@ sub trace {
 sub _eliminate {
     my ( $s, $r, $k, $pivot, $all ) = @_;
     @{$r}[ $k, $pivot ] = @{$r}[ $pivot, $k ];
-    my $p    = $s->{field}->modulus;
-    my $lead = $r->[$k][$k];
-    my $v    = _mul( $p, $r->[$k], [ _inverse( $p, $lead ) ] );
-    _write( $v, $r->[$k], 'out' );
+    my ( $p, $lead ) = ( $s->{field}->modulus, $r->[$k][$k] );
+    _write( _mul( $p, $r->[$k], [ _inverse( $p, $lead ) ] ), $r->[$k], 'out' );
     for my $i ( ( $all ? 0 : $k + 1 ) .. $#{$r} ) {
         next if $i == $k;
-        my $row = _sum( $p, $r->[$i], _mul( $p, $r->[$k], [ $r->[$i][$k] ] ), -1 );
-        _write( $row, $r->[$i], 'out' );
+        _write( _sum( $p, $r->[$i], _mul( $p, $r->[$k], [ $r->[$i][$k] ] ), -1 ), $r->[$i], 'out' );
     }
     return $lead;
 }
 
 sub norm {
     my ( $s, $element ) = @_;
-    my $r   = $s->_matrix( $element, 0 );
-    my $det = 1;
-    my $p   = $s->{field}->modulus;
+    my ( $r, $det, $p ) = ( $s->_matrix( $element, 0 ), 1, $s->{field}->modulus );
     for my $k ( 0 .. $#{$r} ) {
         my $pivot = first { $r->[$_][$k] } $k .. $#{$r};
         return 0 if !defined $pivot;
