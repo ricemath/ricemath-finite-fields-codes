@@ -44,3 +44,4 @@ About five minutes remain. Final 93-mutant scan finished: 58 caught, 22 timeouts
 Subtraction replay caught its mutant. Found exact retry counterexample 144757 * 868537; added it and started c-decrement replay plus final gate. One fallback-condition survivor remains unresolved.
 Audit now separates assertion kills, timeouts, proven equivalents, and the single unresolved fallback mutation. Final production-byte and gate checks underway.
 Final changes remain tests plus audit and required worker notes. c-decrement replay and gate are running; one unresolved fallback survivor is explicitly documented.
+Both targeted replays caught their mutants. Final audit: 14 assertion kills, three timeout detections, ten proven equivalents, one unresolved fallback-condition mutation. Waiting for final gate completion.
