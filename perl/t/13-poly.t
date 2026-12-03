@@ -31,6 +31,8 @@ sub invoke {
 
 my %counts;
 my $error_class = 'Math::RiceMath::FiniteFieldsCodes::Error::';
+my $invalid     = $error_class . 'InvalidInput';
+my $small       = $error_class . 'BufferTooSmall';
 for my $file ( "fixtures/values.tsv",
     map {"data/$_.tsv"} qw(ext_minpoly poly_counts qr_codes rm1_ml rs_erasures) )
 {
@@ -53,11 +55,7 @@ for my $file ( "fixtures/values.tsv",
             my @edge = @args;
             $edge[ $part eq 'poly' ? 1 : 0 ]
                 = $part eq 'poly' ? [ (1) x 66 ] : $name eq 'qr_generators' ? 63 : 1;
-            isa_ok(
-                dies { invoke( $name, @edge ) },
-                [ $error_class . 'InvalidInput' ],
-                "$name edge input"
-            );
+            isa_ok( dies { invoke( $name, @edge ) }, [$invalid], "$name edge input" );
         }
     }
 }
@@ -73,11 +71,7 @@ for my $case ( [ 'mul', [ $fp, [ 1, 1 ], [ 1, 1 ] ], 2 ], [ 'bch_syndromes', [ 4
     my ( $name, $args, $size ) = @{$case};
     my @out  = (99) x $size;
     my $call = Math::RiceMath::FiniteFieldsCodes->can($name);
-    isa_ok(
-        dies { $call->( @{$args}, \@out ) },
-        [ $error_class . 'BufferTooSmall' ],
-        "$name short buffer"
-    );
+    isa_ok( dies { $call->( @{$args}, \@out ) }, [$small], "$name short buffer" );
     is( \@out, [ (99) x $size ], "$name failure preserves output" );
 }
 done_testing();
