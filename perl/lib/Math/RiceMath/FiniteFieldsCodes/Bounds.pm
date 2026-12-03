@@ -26,7 +26,10 @@ sub _limit {
     return $v;
 }
 
-sub _power { my ( $q, $n ) = @_; return _limit( Math::BigInt->new($q)->bpow( $n < 128 ? $n : 128 ), 128, 'bound' ) }
+sub _power {
+    my ( $q, $n ) = @_;
+    return _limit( Math::BigInt->new($q)->bpow( $n < 128 ? $n : 128 ), 128, 'bound' );
+}
 
 sub sphere_volume {
     my ( $q, $n, $r ) = @_;
