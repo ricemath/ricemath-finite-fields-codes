@@ -19,8 +19,6 @@ func weightInputs(names string, bad ...bool) error {
 	return nil
 }
 
-func weightInvalid(name, reason string) error { return &InvalidInputError{Name: name, Reason: reason} }
-
 // WeightDistribution counts the p^k messages by Hamming weight of u*generator. Units: message counts, including deficient-rank multiplicities. Errors: InvalidInputError for n, k (also p^k>2^24), then generator; BufferTooSmallError for out. Output beyond n clears.
 func WeightDistribution(field Fp, n, k int, generator []uint32, out []uint64) error {
 	if e := weightInputs("Nk", n < 1 || n > 64, k < 1 || k > n); e != nil {
@@ -79,7 +77,7 @@ func Macwilliams(q uint32, n int, k uint32, a []uint64, out []uint64) error {
 	if e := weightInputs("qn", q < 2, n < 0 || n > 64); e != nil {
 		return e
 	}
-	bad := func() error { return weightInvalid("a", "must be a distribution of size q^k") }
+	bad := func() error { return &InvalidInputError{Name: "a", Reason: "must be a distribution of size q^k"} }
 	if len(a) != n+1 || k >= 128 {
 		return bad()
 	}
@@ -98,7 +96,7 @@ func Macwilliams(q uint32, n int, k uint32, a []uint64, out []uint64) error {
 	for j := 0; j <= n; j++ {
 		sum := new(big.Int)
 		for i, count := range a {
-			v, e := Krawtchouk(q, uint32(n), narrow(uint64(j)), uint32(i))
+			v, e := Krawtchouk(q, narrow(toU64(n)), narrow(toU64(j)), narrow(toU64(i)))
 			if e != nil {
 				return e
 			}
