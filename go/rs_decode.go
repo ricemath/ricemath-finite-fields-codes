@@ -60,7 +60,7 @@ func RsDecodeErasures(field Fp, n, k int, alpha uint32, word []uint32, erasures 
 	}
 	gamma := []uint32{1}
 	for _, position := range erasures {
-		gamma = polyMul(field, gamma, []uint32{1, field.Neg(field.Pow(alpha, uint64(position)))})
+		gamma = polyMul(field, gamma, []uint32{1, field.Neg(field.Pow(alpha, uint64(max(position, 0))))})
 	}
 	s := make([]uint32, n-k)
 	if e := RsSyndromes(field, n, k, alpha, word, s); e != nil {

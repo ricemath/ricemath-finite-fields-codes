@@ -96,7 +96,7 @@ func TestRmDecodeEveryPatternUpToRadius(t *testing.T) {
 			var check func(uint32, uint32, uint64)
 			check = func(start, left uint32, mask uint64) {
 				d := must(RmDecode(r, m, cw^mask))
-				require(t, d == BinaryDecoded{Codeword: cw, Message: message, Errors: uint32(bits.OnesCount64(mask))}, d)
+				require(t, d == BinaryDecoded{Codeword: cw, Message: message, Errors: narrow(uint64(bits.OnesCount64(mask)))}, d)
 				if left > 0 {
 					for j := start; j < 1<<m; j++ {
 						check(j+1, left-1, mask|1<<j)
