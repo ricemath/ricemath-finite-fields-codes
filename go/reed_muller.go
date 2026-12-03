@@ -72,9 +72,7 @@ func RmEncode(r, m uint32, message uint64) (uint64, error) {
 	}
 	var word uint64
 	for i, mask := range masks {
-		if message>>i&1 != 0 {
-			word ^= rmRow(mask, m)
-		}
+		word ^= rmRow(mask, m) * (message >> i & 1)
 	}
 	return word, nil
 }
@@ -92,14 +90,21 @@ func rmVotes(w uint64, mask, m uint32) uint32 {
 	return ones
 }
 
+func rmWord(r, m uint32, word uint64) error {
+	if e := checkRm(r, m); e != nil {
+		return e
+	}
+	if word&^hammingMask(1<<m) != 0 {
+		return &InvalidInputError{Name: "word", Reason: "must be below 2^(2^m)"}
+	}
+	return nil
+}
+
 // RmDecode applies Reed majority votes degree by degree; Errors counts Hamming distance in bits.
 // Errors: InvalidInputError for m/r/word, or DecodingFailureError for a tied vote.
 func RmDecode(r, m uint32, word uint64) (BinaryDecoded, error) {
-	if e := checkRm(r, m); e != nil {
+	if e := rmWord(r, m, word); e != nil {
 		return BinaryDecoded{}, e
-	}
-	if m < 6 && word>>(1<<m) != 0 {
-		return BinaryDecoded{}, &InvalidInputError{Name: "word", Reason: "must be below 2^(2^m)"}
 	}
 	masks := rmMonomials(r, m)
 	w, message := word, uint64(0)
@@ -126,11 +131,8 @@ func RmDecode(r, m uint32, word uint64) (BinaryDecoded, error) {
 // Rm1DecodeMl minimizes Hamming distance to RM(1,m), breaking ties by smallest codeword integer.
 // Units are bits. Errors: InvalidInputError for m, then word above 2^m bits.
 func Rm1DecodeMl(m uint32, word uint64) (BinaryDecoded, error) {
-	if e := checkRm(1, m); e != nil {
+	if e := rmWord(1, m, word); e != nil {
 		return BinaryDecoded{}, e
-	}
-	if m < 6 && word>>(1<<m) != 0 {
-		return BinaryDecoded{}, &InvalidInputError{Name: "word", Reason: "must be below 2^(2^m)"}
 	}
 	soft := make([]int32, 1<<m)
 	for j := range soft {

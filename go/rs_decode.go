@@ -44,13 +44,7 @@ func RsDecode(field Fp, n, k int, alpha uint32, word, out []uint32) (int, error)
 // Errors: InvalidInputError for n/k/alpha/word, BufferTooSmallError for out, InvalidInputError
 // for duplicate/out-of-range/excess erasures, or DecodingFailureError when correction fails.
 func RsDecodeErasures(field Fp, n, k int, alpha uint32, word []uint32, erasures []int, out []uint32) (int, error) {
-	if e := checkRs(field, n, k, alpha); e != nil {
-		return 0, e
-	}
-	if e := rsSymbols(field, "word", word, n); e != nil {
-		return 0, e
-	}
-	if e := checkRoom("out", out, n); e != nil {
+	if e := rsCheck(field, n, k, alpha, "word", word, n, out, n); e != nil {
 		return 0, e
 	}
 	if e := rsErasures(n, n-k, erasures); e != nil {
