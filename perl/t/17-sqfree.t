@@ -77,5 +77,11 @@ is( q{} . $api->can('krawtchouk')->( 2, 7, 3, 0 ), '35', 'krawtchouk K_3(0)' );
 my @dual = (99) x 4;
 $api->can('macwilliams')->( 2, 3, 2, [ 1, 0, 3, 0 ], \@dual );
 is( \@dual, [ 1, 0, 0, 1 ], 'macwilliams dual' );
+
+# Given dependent generator rows, when weights are counted, then message multiplicity is retained.
+my @weights = (99) x 4;
+$api->can('weight_distribution')
+    ->( Math::RiceMath::FiniteFieldsCodes::Fp->new(2), 2, 2, [ 1, 0, 1, 0 ], \@weights );
+is( \@weights, [ 2, 2, 0, 0 ], 'dependent generator rows retain multiplicity and clear tail' );
 done_testing();
 1;
