@@ -5,16 +5,16 @@ use Exporter                                       qw(import);
 use Math::RiceMath::FiniteFieldsCodes::ReedSolomon ();
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(rs_decode rs_decode_erasures);
-sub _mul   { return Math::RiceMath::FiniteFieldsCodes::ReedSolomon::product(@_) }
-sub _power { return Math::RiceMath::FiniteFieldsCodes::ReedSolomon::power(@_) }
-sub _poly  { return Math::RiceMath::FiniteFieldsCodes::ReedSolomon::multiply(@_) }
-sub _eval  { return Math::RiceMath::FiniteFieldsCodes::ReedSolomon::evaluate(@_) }
+sub _mul   { my @args = @_; return Math::RiceMath::FiniteFieldsCodes::ReedSolomon::product(@args) }
+sub _power { my @args = @_; return Math::RiceMath::FiniteFieldsCodes::ReedSolomon::power(@args) }
+sub _poly  { my @args = @_; return Math::RiceMath::FiniteFieldsCodes::ReedSolomon::multiply(@args) }
+sub _eval  { my @args = @_; return Math::RiceMath::FiniteFieldsCodes::ReedSolomon::evaluate(@args) }
 sub _fail  { return Math::RiceMath::FiniteFieldsCodes::Error::DecodingFailure->throw }
 
 sub _locator {
     my ( $p, $s, $lambda, $erased ) = @_;
     my @previous = @{$lambda};
-    my ( $length, $shift, $last ) = ( $erased, 1, 1 );
+    my ( $length, $shift, $prior ) = ( $erased, 1, 1 );
     for my $i ( $erased .. $#{$s} ) {
         my $d = $s->[$i];
         for my $j ( 1 .. $length ) {
@@ -22,14 +22,14 @@ sub _locator {
         }
         if ( !$d ) { $shift++; next }
         my @old   = @{$lambda};
-        my $scale = _mul( $p, $d, _power( $p, $last, $p - 2 ) );
+        my $scale = _mul( $p, $d, _power( $p, $prior, $p - 2 ) );
         for my $j ( 0 .. $#previous ) {
             my $at = $j + $shift;
             $lambda->[$at]
                 = ( ( $lambda->[$at] // 0 ) - _mul( $p, $scale, $previous[$j] ) + $p ) % $p;
         }
         if ( 2 * $length <= $i + $erased ) {
-            ( $length, $last, $shift ) = ( $i + 1 + $erased - $length, $d, 1 );
+            ( $length, $prior, $shift ) = ( $i + 1 + $erased - $length, $d, 1 );
             @previous = @old;
         }
         else { $shift++ }
@@ -39,13 +39,15 @@ sub _locator {
     return $lambda;
 }
 
-sub rs_decode {
+sub rs_decode {    ## no critic (Subroutines::ProhibitManyArgs) -- preserve the public Rust signature
+
     my ( $f, $n, $k, $a, $w, $out ) = @_;
     return rs_decode_erasures( $f, $n, $k, $a, $w, [], $out );
 }
 
 sub _correct {
-    my ( $p, $n, $a, $word, $erasures, $s, $lambda ) = @_;
+    my ( $code, $word, $erasures, $s, $lambda ) = @_;
+    my ( $p, $n, $a ) = @{$code};
     my $omega = _poly( $p, $s, $lambda );
     splice @{$omega}, scalar @{$s};
     my @derivative = map { _mul( $p, $_, $lambda->[$_] ) } 1 .. $#{$lambda};
@@ -70,7 +72,8 @@ sub _correct {
     return ( \@w, $changed );
 }
 
-sub rs_decode_erasures {
+sub rs_decode_erasures {    ## no critic (Subroutines::ProhibitManyArgs) -- preserve the public Rust signature
+
     my ( $f, $n, $k, $a, $word, $erasures, $out ) = @_;
     my $p = Math::RiceMath::FiniteFieldsCodes::ReedSolomon::check_code( $f, $n, $k, $a );
     Math::RiceMath::FiniteFieldsCodes::ReedSolomon::symbols( $p, $word, $n, 'word' );
@@ -83,7 +86,7 @@ sub rs_decode_erasures {
     my @s = (0) x ( $n - $k );
     Math::RiceMath::FiniteFieldsCodes::ReedSolomon::rs_syndromes( $f, $n, $k, $a, $word, \@s );
     my $lambda = _locator( $p, \@s, $gamma, scalar @{$erasures} );
-    my ( $w, $changed ) = _correct( $p, $n, $a, $word, $erasures, \@s, $lambda );
+    my ( $w, $changed ) = _correct( [ $p, $n, $a ], $word, $erasures, \@s, $lambda );
     Math::RiceMath::FiniteFieldsCodes::ReedSolomon::write_out( $w, $out );
     Math::RiceMath::FiniteFieldsCodes::ReedSolomon::rs_syndromes( $f, $n, $k, $a, $w, \@s );
     _fail() if grep {$_} @s;

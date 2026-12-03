@@ -14,20 +14,20 @@ sub invoke {
     my ( @args, %a );
     for ( split m{;}xms, $text ) {
         my ( $key, $v ) = split m{=}xms, $_, 2;
-        $a{$key} = $v;
+        $params{$key} = $v;
         next if $key eq 'room';
         $v = [ split m{,}xms, substr( $v, 1, length($v) - 2 ) ] if $v =~ m{\A \[}xms;
         $v = Math::RiceMath::FiniteFieldsCodes::Fp->new($v)     if $key eq 'p';
         push @args, $v;
     }
-    my @out    = (99) x ( $a{room} // 70 );
+    my @out    = (99) x ( $params{room} // 70 );
     my $buffer = $name =~ m{generator|\A rs_}xms;
     my $v      = $api->can($name)->( @args, $buffer ? \@out : () );
     if ($buffer) {
         my $len
             = $name eq 'rm_generator' || $name eq 'rs_generator' ? $v
-            : $name eq 'rs_syndromes'                            ? $a{n} - $a{k}
-            :                                                      $a{n};
+            : $name eq 'rs_syndromes'                            ? $params{n} - $params{k}
+            :                                                      $params{n};
         ok( !grep( { $_ != 0 } @out[ $len .. $#out ] ), "$name clears tail" );
         my $s = ( $name eq 'rm_generator' ? 'rows' : 'out' ) . '=['
             . join( ',', @out[ 0 .. $len - 1 ] ) . ']';

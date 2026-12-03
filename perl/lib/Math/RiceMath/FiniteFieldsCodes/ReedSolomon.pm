@@ -82,7 +82,8 @@ sub rs_generator {
     return write_out( $g, $out );
 }
 
-sub rs_encode {
+sub rs_encode {    ## no critic (Subroutines::ProhibitManyArgs) -- preserve the public Rust signature
+
     my ( $f, $n, $k, $a, $message, $out ) = @_;
     my $p = check_code( $f, $n, $k, $a );
     symbols( $p, $message, $k, 'message' );
@@ -104,7 +105,8 @@ sub rs_encode {
     return;
 }
 
-sub rs_syndromes {
+sub rs_syndromes {    ## no critic (Subroutines::ProhibitManyArgs) -- preserve the public Rust signature
+
     my ( $f, $n, $k, $a, $word, $out ) = @_;
     my $p = check_code( $f, $n, $k, $a );
     symbols( $p, $word, $n, 'word' );
