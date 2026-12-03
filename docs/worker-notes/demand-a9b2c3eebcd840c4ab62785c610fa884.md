@@ -9,3 +9,4 @@ Added valid-domain rho squares, including a square above 2^63, and high-multipli
 Documented eight provable equivalents and all 65 supplied timeout entries. Remaining survivors require measured classification; broad scan remains incomplete.
 Expanded high-multiplicity coverage across exponents 16 through 56; no production lines changed. Full scan continues.
 First observed survivor is the documented equivalent subtraction reduction mutation; focused tests and clippy pass.
+Expanded unit regression group passes in under 0.1 seconds; waiting for mutation classification and gate completion.
