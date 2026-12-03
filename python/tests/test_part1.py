@@ -16,20 +16,25 @@ import ricemath_finite_fields_codes as api
 from ricemath_finite_fields_codes import _native
 
 ROOT = Path(__file__).resolve().parents[2]
-NAMES = ["is_prime", *list(api.__all__)[1:5], "poly_mul", "poly_rem", "poly_gcd",
-         "poly_monic", "poly_derivative", "poly_scale", "poly_div_rem", "poly_eval",
-         "poly_mul_mod", "poly_pow_mod", *list(api.__all__)[14:]]
-# One native Rust run writes hexadecimal f64 transport slots, including raw u64 halves.
-# The core is exact integers only; there are no f32 values to pack.
-RESULTS = {(int(c[1]), c[2]): c[4] for line in Path(os.environ[
-    "RICEMATH_FINITE_FIELDS_CODES_RESULTS"]).read_text().splitlines()
-           if (c := line.split("\t"))[0] == "R"}
+NAMES = """is_prime poly_degree poly_add poly_sub poly_mul poly_rem poly_gcd poly_monic
+poly_derivative poly_scale poly_div_rem poly_eval poly_mul_mod poly_pow_mod bch_generator
+bch_dimension bch_encode bch_syndromes qr_generators cyclic_encode bch_decode sphere_volume
+singleton_bound hamming_bound gilbert_varshamov_bound plotkin_bound griesmer_length""".split()
+# A native Rust run writes hex f64 transport slots, with raw u64 halves; no f32 exists here.
+RESULTS = {}
+for line in Path(os.environ["RICEMATH_FINITE_FIELDS_CODES_RESULTS"]).read_text().splitlines():
+    c = line.split("\t")
+    if c[0] == "R" and c[5] == "0":
+        RESULTS.setdefault(int(c[1]), []).append(c[4])
 ROWS = []
-for line in (ROOT / "tests/fixtures/values.tsv").read_text().splitlines()[1:]:
-    module, _, short = line.split("\t")[0].rpartition("::")
-    name = "poly_" + short if module == "poly" else short
-    if name in api.__all__ and line.split("\t")[3] == "-":
-        ROWS.append((name, line.split("\t")))
+for file in ("tests/fixtures/values.tsv", "tests/data/qr_codes.tsv"):
+    for line in (ROOT / file).read_text().splitlines()[1:]:
+        c = line.split("\t")
+        module, _, short = c[0].rpartition("::")
+        name = "poly_" + short if module == "poly" else short
+        if name in NAMES and c[3] == "-":
+            number = 0 if name == "is_prime" else 12 + NAMES.index(name)
+            ROWS.append((name, c, RESULTS[number].pop(0)))
 
 
 def same(actual: object, expected: object) -> None:
@@ -38,8 +43,8 @@ def same(actual: object, expected: object) -> None:
         pytest.fail(f"{actual!r} != {expected!r}")
 
 
-@pytest.mark.parametrize(("name", "row"), ROWS)
-def test_core_bits(name: str, row: list[str]) -> None:
+@pytest.mark.parametrize(("name", "row", "expected"), ROWS)
+def test_core_bits(name: str, row: list[str], expected: str) -> None:
     """Given valid inputs, when called, the exact result equals the Rust bits."""
     values = {k: ast.literal_eval(v) for pair in row[2].split(";")
               for k, v in [pair.split("=")]}
@@ -60,8 +65,7 @@ def test_core_bits(name: str, row: list[str]) -> None:
         numbers = list(vars(result).values())
     else:
         numbers = [result]
-    function_id = 0 if name == "is_prime" else 13 + NAMES.index(name) - 1
-    bits = RESULTS[function_id, row[1]].split(",")
+    bits = expected.split(",")
     # Scalar u64 and u128 values use raw halves; other slots encode exact u32 as f64.
     raw = name in ("bch_generator", "bch_encode", "cyclic_encode", "griesmer_length")
     if name.endswith("bound") or name == "sphere_volume":
