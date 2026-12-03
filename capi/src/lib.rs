@@ -1,7 +1,7 @@
 //! Stateless C boundary with caller-owned outputs and error details.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_finite_fields_codes::{Error, Fp, poly};
+use ricemath_finite_fields_codes::{BinaryDecoded, Error, Fp, bch, bch_decode, bounds, poly};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -220,6 +220,56 @@ macro_rules! abi {
     (buf) => { *mut u32 };
     (out_usize) => { *mut usize };
     (out_flag) => { *mut i32 };
+    (out_u64) => { *mut u64 };
+    (out_u128) => { *mut RmFinitefieldscodesU128 };
+    (out_qr) => { *mut RmFinitefieldscodesQrGenerators };
+    (out_dec) => { *mut RmFinitefieldscodesBinaryDecoded };
+}
+/// A 128-bit unsigned value as two 64-bit halves (`value = hi * 2^64 + lo`).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RmFinitefieldscodesU128 {
+    /// Low 64 bits.
+    pub lo: u64,
+    /// High 64 bits.
+    pub hi: u64,
+}
+impl From<u128> for RmFinitefieldscodesU128 {
+    fn from(v: u128) -> Self {
+        Self {
+            lo: u64::try_from(v & u128::from(u64::MAX)).unwrap_or_default(),
+            hi: u64::try_from(v >> 64).unwrap_or_default(),
+        }
+    }
+}
+/// The two generator polynomials of a binary quadratic-residue code (bit masks).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RmFinitefieldscodesQrGenerators {
+    /// First generator.
+    pub g1: u64,
+    /// Second generator.
+    pub g2: u64,
+}
+/// Result of a binary decode.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RmFinitefieldscodesBinaryDecoded {
+    /// The chosen codeword.
+    pub codeword: u64,
+    /// The message of that codeword.
+    pub message: u64,
+    /// Number of differing coordinates.
+    pub errors: u32,
+}
+impl From<BinaryDecoded> for RmFinitefieldscodesBinaryDecoded {
+    fn from(d: BinaryDecoded) -> Self {
+        Self {
+            codeword: d.codeword,
+            message: d.message,
+            errors: d.errors,
+        }
+    }
 }
 macro_rules! null {
     ($p:ident, u32) => {
