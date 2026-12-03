@@ -4,22 +4,15 @@ use warnings;
 use Exporter                                 qw(import);
 use Math::RiceMath::FiniteFieldsCodes::Field qw(is_prime);
 use Math::RiceMath::FiniteFieldsCodes::Error ();
-my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
+my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
+my $INVALID = $ERROR . 'InvalidInput';
 our $VERSION = "0.1.0";
 our @EXPORT_OK
     = qw(bch_generator bch_dimension bch_encode bch_syndromes qr_generators cyclic_encode);
 
-sub _invalid {
-    my ( $n, $why ) = @_;
-    return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => $why );
-}
+sub _invalid { my ( $n, $r ) = @_; return $INVALID->throw( name => $n, reason => $r ) }
 
-sub _degree {
-    my ($v) = @_;
-    my $d = -1;
-    while ($v) { $v >>= 1; $d++ }
-    return $d;
-}
+sub _degree { my ($v) = @_; return $v ? length( sprintf "%b", $v ) - 1 : -1 }
 
 sub _gf_mul {
     my ( $v, $w, $prim, $m ) = @_;

@@ -4,26 +4,17 @@ use warnings;
 use Exporter qw(import);
 use Math::BigInt;
 use Math::RiceMath::FiniteFieldsCodes::Error;
-my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
+my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
+my $INVALID = $ERROR . 'InvalidInput';
 our $VERSION   = "0.1.0";
 our @EXPORT_OK = qw(degree add sub scale mul div_rem rem monic gcd eval derivative mul_mod pow_mod);
 
-sub _invalid {
-    my ( $n, $why ) = @_;
-    return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => $why );
-}
+sub _invalid { my ( $n, $r ) = @_; return $INVALID->throw( name => $n, reason => $r ) }
 
-sub degree { my ($v) = @_; my $n = @{ _trim( [ @{$v} ] ) }; return $n ? $n - 1 : undef }
-
-sub _trim { my ($xv) = @_; pop @{$xv} while @{$xv} && $xv->[-1] == 0; return $xv }
-
-sub _check {
-    my ( $p, $xv, $name, $nonzero ) = @_;
-    _invalid( $name, "each coefficient must be below p" ) if grep { $_ >= $p } @{$xv};
-    my $d = degree($xv);
-    _invalid( $name, "degree above MAX_DEGREE" ) if defined $d && $d > 64;
-    _invalid( $name, "is the zero polynomial" )  if $nonzero   && !defined $d;
-    return _trim( [ @{$xv} ] );
+sub degree {
+    my ($v) = @_;
+    my @i = grep { $v->[$_] } 0 .. $#{$v};
+    return pop @i;
 }
 
 sub _write {
@@ -48,8 +39,8 @@ sub _sum {
 }
 
 sub _scale {
-    my ( $p, $xv, $c ) = @_;
-    return _trim( [ map { ( $_ * ( $c % $p ) ) % $p } @{$xv} ] );
+    my ( $p, $v, $c ) = @_;
+    return _trim( [ map { ( $_ * $c ) % $p } @{$v} ] );
 }
 
 sub _mul {
@@ -81,12 +72,7 @@ sub _div {
     return ( [ map { $_ // 0 } @q ], \@r );
 }
 
-sub _mod { my ( $p, $xv, $yv ) = @_; my ( undef, $r ) = _div( $p, $xv, $yv ); return $r; }
-
-sub _monic {
-    my ( $p, $xv ) = @_;
-    return @{$xv} ? _scale( $p, $xv, _inverse( $p, $xv->[-1] ) ) : [];
-}
+sub _mod { my @v = @_; my ( undef, $r ) = _div(@v); return $r }
 
 sub _gcd {
     my ( $p, $xv, $yv ) = @_;
@@ -97,7 +83,7 @@ sub _gcd {
 sub _power {
     my ( $p, $xv, $e, $m ) = @_;
     my ( $base, $r ) = ( _mod( $p, $xv, $m ), _mod( $p, [1], $m ) );
-    my $bits = substr( Math::BigInt->new($e)->as_bin, 2 );
+    my $bits = sprintf '%b', $e;
     for my $bit ( split m{}xms, $bits ) {
         $r = _mod( $p, _mul( $p, $r, $r ),    $m );
         $r = _mod( $p, _mul( $p, $r, $base ), $m ) if $bit eq "1";
@@ -150,8 +136,7 @@ sub div_rem {
     $xv = _check( $p, $xv, "a", 0 );
     $yv = _check( $p, $yv, "b", 1 );
     my ( $qb, $rb ) = _div( $p, $xv, $yv );
-    my ( $lq, $lr ) = ( _write( $qb, $q, "q" ), _write( $rb, $r, "r" ) );
-    return ( $lq, $lr );
+    return ( _write( $qb, $q, "q" ), _write( $rb, $r, "r" ) );
 }
 ## no critic (Subroutines::ProhibitBuiltinHomonyms, ErrorHandling::RequireCheckingReturnValueOfEval) -- public Rust API name, not an eval block
 sub eval {

@@ -57,11 +57,8 @@ for my $file ( "fixtures/values.tsv",
             $error = ref $err ? $err->kind : "$err";
             $error .= ':' . $err->name if ref $err && $err->can('name');
         }
-        Test2::V0::is(
-            [ $error,        $got // '-' ],
-            [ $row->{error}, $row->{out} ],
-            "$name $row->{case}"
-        );
+        my $want = "$row->{error}|$row->{out}";
+        Test2::V0::is( $error . '|' . ( $got // '-' ), $want, "$name $row->{case}" );
         $counts{$name}++;
     }
 }
