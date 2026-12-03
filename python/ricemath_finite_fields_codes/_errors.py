@@ -27,7 +27,7 @@ BASES = (ValueError,) * 2 + (ArithmeticError,) * 4 + (ValueError, RuntimeError, 
 ERRORS = tuple(
     type(name, (FiniteFieldsCodesError, base), {"__doc__": f"Native {label} failure."})
     for kind, base in zip(ErrorKind, BASES, strict=True)
-    for label in [kind.name.title().replace("_", "")]
+    for label in [kind.name.removesuffix("_ERROR").title().replace("_", "")]
     for name in [label.replace("Overflow", "NumericOverflow") + "Error"]
 )
 

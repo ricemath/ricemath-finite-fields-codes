@@ -21,7 +21,6 @@ for declaration in LAYOUTS.strip().replace("\n ", " ").replace("\n", ";").split(
     alias, label = label.split("=")
     TYPES[alias] = TYPES[label] = type(label, (ctypes.Structure,), {"_fields_": members})
 globals().update(TYPES)
-# C declaration order, with fixed helpers first; pointer outputs and detail retain their C order.
 EXPORTS = """
 error_kind,error_kind_name|i;version|;is_prime|u*u;rs_generator|ussu*us*s
 rs_encode,rs_syndromes|ussu*us*us;rs_decode|ussu*us*us*s;rs_decode_erasures|ussu*us*ss*us*s

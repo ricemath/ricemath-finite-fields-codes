@@ -96,6 +96,7 @@ def test_surface() -> None:
     with pytest.raises(ValueError, match="unsigned"):
         api.is_prime(-1)
     tree = ast.parse((ROOT / "python/ricemath_finite_fields_codes/__init__.pyi").read_text())
+    same(int(all(hasattr(api, n.name) for n in tree.body if isinstance(n, ast.ClassDef))), 1)
     signatures = {
         n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }
