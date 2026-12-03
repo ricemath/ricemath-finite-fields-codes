@@ -17,10 +17,10 @@ TYPES = {
 TYPES.update({"c32": ctypes.c_char * 32, "c128": ctypes.c_char * 128, "u65": ctypes.c_uint32 * 65})
 for declaration in (
     """
-ErrorDetail code:i set:u expected:v found:v index:v expected_value:d
+D=ErrorDetail code:i set:u expected:v found:v index:v expected_value:d
  found_value:d field:c32 reason:c128
-U128 lo:v hi:v;QrGenerators g1:v g2:v;BinaryDecoded codeword:v message:v errors:u
-I128 lo:v hi:j;Factor multiplicity:u len:s coeffs:u65
+U=U128 lo:v hi:v;Q=QrGenerators g1:v g2:v;B=BinaryDecoded codeword:v message:v errors:u
+I=I128 lo:v hi:j;F=Factor multiplicity:u len:s coeffs:u65
 """.strip()
     .replace("\n ", " ")
     .replace("\n", ";")
@@ -28,22 +28,10 @@ I128 lo:v hi:j;Factor multiplicity:u len:s coeffs:u65
 ):
     label, *fields = declaration.split()
     members = [(n, TYPES[k]) for field in fields for n, k in [field.split(":")]]
-    TYPES[label] = type(label, (ctypes.Structure,), {"_fields_": members})
+    alias, label = label.split("=")
+    TYPES[alias] = TYPES[label] = type(label, (ctypes.Structure,), {"_fields_": members})
 globals().update(TYPES)
 # C declaration order, with fixed helpers first; pointer outputs and detail retain their C order.
-TYPES.update(
-    {
-        alias: TYPES[name]
-        for name, alias in {
-            "ErrorDetail": "D",
-            "U128": "U",
-            "I128": "I",
-            "QrGenerators": "Q",
-            "BinaryDecoded": "B",
-            "Factor": "F",
-        }.items()
-    }
-)
 PROTOTYPES = tuple(
     (name, kinds.split() + detail)
     for line in """

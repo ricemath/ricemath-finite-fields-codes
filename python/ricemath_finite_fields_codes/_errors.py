@@ -27,19 +27,14 @@ class FiniteFieldsCodesError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
+BASES = (ValueError,) * 2 + (ArithmeticError,) * 4 + (ValueError, RuntimeError, RuntimeError)
 ERRORS = tuple(
     type(
-        ("Numeric" if kind.name == "OVERFLOW" else "")
-        + kind.name.title().replace("_", "")
-        + "Error",
+        kind.name.title().replace("_", "").replace("Overflow", "NumericOverflow") + "Error",
         (FiniteFieldsCodesError, base),
         {"__doc__": f"Native {kind.name} failure."},
     )
-    for kind, base in zip(
-        ErrorKind,
-        (ValueError,) * 2 + (ArithmeticError,) * 4 + (ValueError, RuntimeError, RuntimeError),
-        strict=True,
-    )
+    for kind, base in zip(ErrorKind, BASES, strict=True)
 )
 
 globals().update({error.__name__: error for error in ERRORS})
