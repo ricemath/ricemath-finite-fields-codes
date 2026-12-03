@@ -584,6 +584,9 @@ mod bch_tests {
             .and_then(|v| v.parse().ok())
             .unwrap_or_default()
     }
+    fn mpt(a: &str) -> (u32, u32, u32) {
+        (kv(a, "m"), kv(a, "prim"), kv(a, "t"))
+    }
     fn field_of(d: &Detail) -> Vec<u8> {
         d.field
             .iter()
