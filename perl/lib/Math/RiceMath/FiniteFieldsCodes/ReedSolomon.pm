@@ -4,7 +4,8 @@ use warnings;
 use Exporter qw(import);
 use Math::BigInt;
 use Math::RiceMath::FiniteFieldsCodes::Poly ();
-my $write = Math::RiceMath::FiniteFieldsCodes::Poly->can('_write');
+my ( $write, $mul, $div )
+    = map { Math::RiceMath::FiniteFieldsCodes::Poly->can($_) } qw(_write _mul _div);
 use Math::RiceMath::FiniteFieldsCodes::Error;
 my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $INVALID = $ERROR . 'InvalidInput';
@@ -49,13 +50,7 @@ sub write_out { my ( $v, $out ) = @_; return $write->( $v, $out, 'out' ) }
 
 sub multiply {
     my ( $p, $a, $b ) = @_;
-    my @c = (0) x ( @{$a} + @{$b} - 1 );
-    for my $i ( 0 .. $#{$a} ) {
-        for my $j ( 0 .. $#{$b} ) {
-            $c[ $i + $j ] = ( $c[ $i + $j ] + product( $p, $a->[$i], $b->[$j] ) ) % $p;
-        }
-    }
-    return \@c;
+    return [ map { 0 + "$_" } @{ $mul->( $p, [ map { Math::BigInt->new($_) } @{$a} ], $b ) } ];
 }
 
 sub evaluate {
@@ -80,15 +75,11 @@ sub _run {    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust
     my $g = [1];
     for ( 1 .. $n - $k ) { $g = multiply( $p, $g, [ ( $p - power( $p, $a, $_ ) ) % $p, 1 ] ) }
     return write_out( $g, $out ) if $op eq 'generator';
-    my @r = ( (0) x ( $n - $k ), @{$v} );
-    for my $i ( reverse $n - $k .. $n - 1 ) {
-        my $t = $r[$i];
-        for my $j ( 0 .. $#{$g} ) {
-            my $at = $i - $#{$g} + $j;
-            $r[$at] = ( $r[$at] - product( $p, $t, $g->[$j] ) + $p ) % $p;
-        }
-    }
-    write_out( [ ( map { ( $p - $r[$_] ) % $p } 0 .. $n - $k - 1 ), @{$v} ], $out );
+    my ( undef, $r )
+        = $div->( $p, [ map { Math::BigInt->new($_) } ( (0) x ( $n - $k ), @{$v} ) ], $g );
+    write_out(
+        [ ( map { 0 + ( ( $p - ( $r->[$_] // 0 ) ) % $p ) . q{} } 0 .. $n - $k - 1 ), @{$v} ],
+        $out );
     return;
 }
 sub rs_generator { my @v = @_; return _run( 'generator', @v ) }
@@ -100,8 +91,6 @@ __END__
 =head1 NAME
 
 Math::RiceMath::FiniteFieldsCodes::ReedSolomon - Prime-field Reed-Solomon codes
-
-=head1 FUNCTIONS
 
 C<rs_generator(field,n,k,alpha,out)> returns n-k+1 coefficients of the narrow-sense generator.
 C<rs_encode(field,n,k,alpha,message,out)> writes n symbols, parity first.
