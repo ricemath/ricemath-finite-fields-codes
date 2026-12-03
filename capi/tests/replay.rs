@@ -115,7 +115,7 @@ struct Outcome {
     difference: Option<String>,
 }
 fn compare<T: Debug + PartialEq>(
-    result: Result<T, Error>,
+    result: &Result<T, Error>,
     code: i32,
     actual: &T,
     untouched: &T,
@@ -128,7 +128,7 @@ fn compare<T: Debug + PartialEq>(
         .take_while(|&&c| c != 0)
         .map(|c| c.to_ne_bytes()[0])
         .collect();
-    let good = match &result {
+    let good = match result {
         Ok(want) => code == 0 && actual == want && *detail == Detail::default(),
         Err(e) => {
             let (want, name) = expected(e, positions);
@@ -157,6 +157,22 @@ mirror_marker!(RmFinitefieldscodesU128 => Self { lo: 99, hi: 77 },
     RmFinitefieldscodesQrGenerators => Self { g1: 99, g2: 77 },
     RmFinitefieldscodesBinaryDecoded => Self { codeword: 99, message: 77, errors: 55 });
 
+// Independent field conversions: do not reuse the C wrapper's From implementations.
+trait Mirror<T> {
+    fn mirror(self) -> T;
+}
+macro_rules! mirrors {
+    ($($from:ty => $to:ty, |$v:ident| $value:expr;)*) => { $(impl Mirror<$to> for $from { fn mirror(self) -> $to { let $v = self; $value } })* };
+}
+mirrors! {
+    u32 => u32, |v| v; u64 => u64, |v| v;
+    bool => u32, |v| u32::from(v); bool => i32, |v| i32::from(v);
+    u128 => RmFinitefieldscodesU128, |v| { let b = v.to_le_bytes(); RmFinitefieldscodesU128 { lo: u64::from_le_bytes(b[..8].try_into().unwrap()), hi: u64::from_le_bytes(b[8..].try_into().unwrap()) } };
+    i128 => RmFinitefieldscodesI128, |v| { let b = v.to_le_bytes(); RmFinitefieldscodesI128 { lo: u64::from_le_bytes(b[..8].try_into().unwrap()), hi: i64::from_le_bytes(b[8..].try_into().unwrap()) } };
+    math::BinaryDecoded => RmFinitefieldscodesBinaryDecoded, |v| RmFinitefieldscodesBinaryDecoded { codeword: v.codeword, message: v.message, errors: v.errors };
+    (u64,u64) => RmFinitefieldscodesQrGenerators, |v| RmFinitefieldscodesQrGenerators { g1: v.0, g2: v.1 };
+    Factor => RmFinitefieldscodesFactor, |v| RmFinitefieldscodesFactor { multiplicity: v.multiplicity, len: v.len, coeffs: v.coeffs };
+}
 // Accumulate both argument lists from the same input declarations.
 macro_rules! calls {
     ($f:path, $c:ident, $r:ident, $kind:ident $ty:ty, $pos:expr; [$($core:expr,)*] [$($abi:expr,)*];) => {
@@ -181,7 +197,7 @@ macro_rules! invoke {
         let result = Ok(u32::from($f($($core,)*)));
         // SAFETY: outputs are aligned, writable and distinct; inputs are scalar values.
         let code = unsafe { $c($($abi,)* &raw mut out, &raw mut detail) };
-        compare(result,code,&out,&99,&detail,$pos)
+        compare(&result,code,&out,&99,&detail,$pos)
     }};
     (degree $ty:ty, $f:path, $c:ident, $r:ident, $pos:expr; [$($core:expr,)*] [$($abi:expr,)*]) => {{
         let (mut out,mut found,mut detail) = (99_usize,99_i32,Detail::default());
@@ -189,58 +205,51 @@ macro_rules! invoke {
         let result = Ok((want.unwrap_or(0),i32::from(want.is_some())));
         // SAFETY: slice inputs and distinct output objects live through the call.
         let code = unsafe { $c($($abi,)* &raw mut out, &raw mut found, &raw mut detail) };
-        compare(result,code,&(out,found),&(99,99),&detail,$pos)
-    }};
-    (qr $ty:ty, $f:path, $c:ident, $r:ident, $pos:expr; [$($core:expr,)*] [$($abi:expr,)*]) => {{
-        let mut out = <$ty>::marker(); let before = out; let mut detail = Detail::default();
-        let result = $f($($core,)*).map(|(g1,g2)| RmFinitefieldscodesQrGenerators { g1,g2 });
-        // SAFETY: outputs are aligned, writable and distinct; inputs are scalar values.
-        let code = unsafe { $c($($abi,)* &raw mut out, &raw mut detail) };
-        compare(result,code,&out,&before,&detail,$pos)
+        compare(&result,code,&(out,found),&(99,99),&detail,$pos)
     }};
     (factors $ty:ty, $f:path, $c:ident, $r:ident, $pos:expr; [$($core:expr,)*] [$($abi:expr,)*]) => {{
         let marker = Factor { multiplicity: 99, len: 1, coeffs: [99;65] };
         let mut core = vec![marker; $r.room()];
-        let mut out: Vec<RmFinitefieldscodesFactor> = core.iter().copied().map(Into::into).collect();
+        let mut out: Vec<RmFinitefieldscodesFactor> = core.iter().copied().map(Mirror::mirror).collect();
         let before = (99_usize,out.clone()); let (mut len,mut detail) = (99,Detail::default());
-        let result = (|| { let n = $f($($core,)* &mut core)?;
-            Ok((n,core.into_iter().map(Into::into).collect())) })();
+        let run = || { let n = $f($($core,)* &mut core)?;
+            Ok((n,core.into_iter().map(Mirror::mirror).collect())) }; let result = run();
         // SAFETY: buffers have their declared lengths; count and detail are separate objects.
         let code = unsafe { $c($($abi,)* out.as_mut_ptr(),out.len(),&raw mut len,&raw mut detail) };
-        compare(result,code,&(len,out),&before,&detail,$pos)
+        compare(&result,code,&(len,out),&before,&detail,$pos)
     }};
     (division $ty:ty, $f:path, $c:ident, $r:ident, $pos:expr; [$($core:expr,)*] [$($abi:expr,)*]) => {{
         let (mut q,mut rem) = (vec![99_u32;$r.room()],vec![99_u32;$r.room()]);
         let (mut cq,mut cr) = (q.clone(),rem.clone());
         let before = ((99_usize,99_usize),q.clone(),rem.clone());
         let (mut qn,mut rn,mut detail) = (99,99,Detail::default());
-        let result = (|| { let lengths = $f($($core,)* &mut cq,&mut cr)?; Ok((lengths,cq,cr)) })();
+        let run = || { let lengths = $f($($core,)* &mut cq,&mut cr)?; Ok((lengths,cq,cr)) }; let result = run();
         // SAFETY: all four inputs/outputs are separate valid buffers; lengths and detail are writable.
         let code = unsafe { $c($($abi,)* q.as_mut_ptr(),q.len(),&raw mut qn,rem.as_mut_ptr(),rem.len(),&raw mut rn,&raw mut detail) };
-        compare(result,code,&((qn,rn),q,rem),&before,&detail,$pos)
+        compare(&result,code,&((qn,rn),q,rem),&before,&detail,$pos)
     }};
     (scalar $ty:ty, $f:path, $c:ident, $r:ident, $pos:expr; [$($core:expr,)*] [$($abi:expr,)*]) => {{
         let mut out = <$ty>::marker(); let before = out; let mut detail = Detail::default();
-        let result = (|| -> Result<$ty, Error> { $f($($core,)*).map(Into::into) })();
+        let run = || -> Result<$ty, Error> { $f($($core,)*).map(Mirror::mirror) }; let result = run();
         // SAFETY: inputs live through the call; outputs are aligned, writable and distinct.
         let code = unsafe { $c($($abi,)* &raw mut out, &raw mut detail) };
-        compare(result,code,&out,&before,&detail,$pos)
+        compare(&result,code,&out,&before,&detail,$pos)
     }};
     (buffer $ty:ty, $f:path, $c:ident, $r:ident, $pos:expr; [$($core:expr,)*] [$($abi:expr,)*]) => {{
         let mut out = vec![<$ty>::marker(); $r.room()]; let before = out.clone();
         let mut core = before.clone(); let mut detail = Detail::default();
-        let result = (|| { $f($($core,)* &mut core)?; Ok(core) })();
+        let run = || { $f($($core,)* &mut core)?; Ok(core) }; let result = run();
         // SAFETY: inputs and separate output buffers have their declared lengths.
         let code = unsafe { $c($($abi,)* out.as_mut_ptr(), out.len(), &raw mut detail) };
-        compare(result,code,&out,&before,&detail,$pos)
+        compare(&result,code,&out,&before,&detail,$pos)
     }};
     (length $ty:ty, $f:path, $c:ident, $r:ident, $pos:expr; [$($core:expr,)*] [$($abi:expr,)*]) => {{
         let mut out = vec![<$ty>::marker(); $r.room()]; let before = (99_usize,out.clone());
         let mut core = out.clone(); let (mut len,mut detail) = (99,Detail::default());
-        let result = (|| { let n = $f($($core,)* &mut core)?; Ok((n,core)) })();
+        let run = || { let n = $f($($core,)* &mut core)?; Ok((n,core)) }; let result = run();
         // SAFETY: all buffers and the distinct count/detail objects are valid for the call.
         let code = unsafe { $c($($abi,)* out.as_mut_ptr(), out.len(), &raw mut len, &raw mut detail) };
-        compare(result,code,&(len,out),&before,&detail,$pos)
+        compare(&result,code,&(len,out),&before,&detail,$pos)
     }};
 }
 
@@ -340,7 +349,7 @@ functions! {
     (bch::bch_dimension, rm_finitefieldscodes_bch_dimension, scalar u32, [m:u32,prim:u32,t:u32,], &[("m",1),("prim",2),("t",3)]);
     (bch::bch_encode, rm_finitefieldscodes_bch_encode, scalar u64, [m:u32,prim:u32,t:u32,message:u64,], &[("m",1),("prim",2),("t",3),("message",4)]);
     (bch::bch_syndromes, rm_finitefieldscodes_bch_syndromes, buffer u32, [m:u32,prim:u32,t:u32,word:u64,], &[("m",1),("prim",2),("t",3),("word",4),("out",5)]);
-    (bch::qr_generators, rm_finitefieldscodes_qr_generators, qr RmFinitefieldscodesQrGenerators, [n:u32,], &[("n",1)]);
+    (bch::qr_generators, rm_finitefieldscodes_qr_generators, scalar RmFinitefieldscodesQrGenerators, [n:u32,], &[("n",1)]);
     (bch::cyclic_encode, rm_finitefieldscodes_cyclic_encode, scalar u64, [n:u32,g:u64,message:u64,], &[("n",1),("g",2),("message",3)]);
     (bch_decode::bch_decode, rm_finitefieldscodes_bch_decode, scalar RmFinitefieldscodesBinaryDecoded, [m:u32,prim:u32,t:u32,word:u64,], &[("m",1),("prim",2),("t",3),("word",4)]);
 }
