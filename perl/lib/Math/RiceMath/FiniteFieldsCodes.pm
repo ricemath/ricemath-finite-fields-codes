@@ -16,12 +16,18 @@ use Math::RiceMath::FiniteFieldsCodes::BchDecode qw(bch_decode);
 use Math::RiceMath::FiniteFieldsCodes::Bounds
     qw(sphere_volume singleton_bound hamming_bound gilbert_varshamov_bound plotkin_bound griesmer_length);
 use Math::RiceMath::FiniteFieldsCodes::Ext ();
+use Math::RiceMath::FiniteFieldsCodes::Hamming
+    qw(hamming_encode hamming_syndrome hamming_decode extended_hamming_encode extended_hamming_decode);
+use Math::RiceMath::FiniteFieldsCodes::Irreducible
+    qw(is_irreducible order_of_x is_primitive first_irreducible first_primitive count_irreducible count_primitive);
 our @EXPORT_OK = (
     @Math::RiceMath::FiniteFieldsCodes::Field::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Poly::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Bch::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::BchDecode::EXPORT_OK,
-    @Math::RiceMath::FiniteFieldsCodes::Bounds::EXPORT_OK
+    @Math::RiceMath::FiniteFieldsCodes::Bounds::EXPORT_OK,
+    @Math::RiceMath::FiniteFieldsCodes::Hamming::EXPORT_OK,
+    @Math::RiceMath::FiniteFieldsCodes::Irreducible::EXPORT_OK
 );
 
 1;
@@ -39,6 +45,7 @@ Math::RiceMath::FiniteFieldsCodes - Pure-Perl finite fields and coding theory
 =head1 DESCRIPTION
 
 Pure-Perl finite fields and coding theory: primality, polynomials, binary BCH/QR codes.
+See the Hamming and Irreducible POD for the twelve Hamming and polynomial APIs.
 See the Poly, Bch, BchDecode, Bounds and Ext POD for signatures. Requires only the Perl core, Perl 5.20 or newer.
 
 =head1 LICENSE
