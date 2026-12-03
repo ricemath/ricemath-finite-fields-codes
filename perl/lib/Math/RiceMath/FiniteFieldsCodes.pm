@@ -20,9 +20,10 @@ use Math::RiceMath::FiniteFieldsCodes::Hamming
     qw(hamming_encode hamming_syndrome hamming_decode extended_hamming_encode extended_hamming_decode);
 use Math::RiceMath::FiniteFieldsCodes::Irreducible
     qw(is_irreducible order_of_x is_primitive first_irreducible first_primitive count_irreducible count_primitive);
-use Math::RiceMath::FiniteFieldsCodes::ReedMuller qw(rm_dimension rm_generator rm_encode rm_decode rm1_decode_ml rm1_decode_soft);
+use Math::RiceMath::FiniteFieldsCodes::ReedMuller
+    qw(rm_dimension rm_generator rm_encode rm_decode rm1_decode_ml rm1_decode_soft);
 use Math::RiceMath::FiniteFieldsCodes::ReedSolomon qw(rs_generator rs_encode rs_syndromes);
-use Math::RiceMath::FiniteFieldsCodes::RsDecode qw(rs_decode rs_decode_erasures);
+use Math::RiceMath::FiniteFieldsCodes::RsDecode    qw(rs_decode rs_decode_erasures);
 our @EXPORT_OK = (
     @Math::RiceMath::FiniteFieldsCodes::Field::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Poly::EXPORT_OK,
