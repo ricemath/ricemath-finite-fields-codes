@@ -10,7 +10,9 @@ from ._errors import check
 from ._native import LIB, PROTOTYPES, TYPES, ErrorDetail
 
 BinaryDecoded = make_dataclass(
-    "BinaryDecoded", [(n, int) for n in ("codeword", "message", "errors")], frozen=True
+    "BinaryDecoded",
+    [(n, int) for n in ("codeword", "message", "errors")],
+    frozen=True,
 )
 QrGenerators = make_dataclass("QrGenerators", [(n, int) for n in ("g1", "g2")], frozen=True)
 FUNCTIONS = dict(
@@ -72,14 +74,15 @@ def result_of(storage: dict, buffers: dict, name: str) -> object:
         "BinaryDecoded": lambda: BinaryDecoded(result.codeword, result.message, result.errors),
     }
     return converters.get(
-        type(result).__name__, lambda: bool(result.value) if name == "is_prime" else result.value
+        type(result).__name__,
+        lambda: bool(result.value) if name == "is_prime" else result.value,
     )()
 
 
 def factory(name: str, parameters: str) -> Callable:
     """Build a typed native call with independent buffers and diagnostic storage."""
     signature = Signature(
-        [Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in parameters.split()]
+        [Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in parameters.split()],
     )
     layout = next(params for n, params, _ in PROTOTYPES if n == name)
 

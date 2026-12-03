@@ -6,23 +6,15 @@ import os
 import sys
 from pathlib import Path
 
-TYPES = dict(
-    zip(
-        "uvisjdc",
-        (
-            ctypes.c_uint32,
-            ctypes.c_uint64,
-            ctypes.c_int32,
-            ctypes.c_size_t,
-            ctypes.c_int64,
-            ctypes.c_double,
-            ctypes.c_char,
-        ),
-        strict=True,
+TYPES = {
+    k: getattr(ctypes, "c_" + v)
+    for k, v in zip(
+        "uvisjdc", ["uint32", "uint64", "int32", "size_t", "int64", "double", "char"], strict=True
     )
-)
+}
 for declaration in (
-    "ErrorDetail code:i set:u expected:v found:v index:v expected_value:d found_value:d field:c:32 reason:c:128",
+    "ErrorDetail code:i set:u expected:v found:v index:v expected_value:d "
+    "found_value:d field:c:32 reason:c:128",
     "U128 lo:v hi:v",
     "QrGenerators g1:v g2:v",
     "BinaryDecoded codeword:v message:v errors:u",
@@ -35,88 +27,76 @@ for declaration in (
         (ctypes.Structure,),
         {
             "_fields_": [
-                (parts[0], TYPES[parts[1]] * int(parts[2]) if len(parts) > 2 else TYPES[parts[1]])
+                (
+                    parts[0],
+                    TYPES[parts[1]] * int(parts[2])
+                    if len(parts) == len(("name", "kind", "count"))
+                    else TYPES[parts[1]],
+                )
                 for field in fields
                 for parts in [field.split(":")]
-            ]
+            ],
         },
     )
 globals().update(TYPES)
 # C declaration order, with fixed helpers first; pointer outputs and detail retain their C order.
+LAYOUTS = ("detail:*ErrorDetail",)
 PROTOTYPES = tuple(
     (name, params, result)
     for line in """
-error_kind|code:i|i
-error_kind_name|code:i|text
-version||text
-is_prime|n:u out:*u detail:*ErrorDetail|i
-rs_generator|field:u n:s k:s alpha:u out:*u out_cap:s out_len:*s detail:*ErrorDetail|i
-rs_encode|field:u n:s k:s alpha:u message:*u message_len:s out:*u out_cap:s detail:*ErrorDetail|i
-rs_syndromes|field:u n:s k:s alpha:u word:*u word_len:s out:*u out_cap:s detail:*ErrorDetail|i
-rs_decode|field:u n:s k:s alpha:u word:*u word_len:s out:*u out_cap:s out_errors:*s
- detail:*ErrorDetail|i
-rs_decode_erasures|field:u n:s k:s alpha:u word:*u word_len:s erasures:*s erasures_len:s
- out:*u out_cap:s out_errors:*s detail:*ErrorDetail|i
-squarefree_factorization|field:u f:*u f_len:s out:*Factor out_cap:s out_len:*s detail:*ErrorDetail|i
-distinct_degree_factorization|field:u f:*u f_len:s out:*Factor out_cap:s out_len:*s
- detail:*ErrorDetail|i
-equal_degree_factorization|field:u f:*u f_len:s d:s out:*Factor out_cap:s out_len:*s
- detail:*ErrorDetail|i
-factor|field:u f:*u f_len:s out:*Factor out_cap:s out_len:*s detail:*ErrorDetail|i
-weight_distribution|field:u n:s k:s generator:*u generator_len:s out:*v out_cap:s
- detail:*ErrorDetail|i
-krawtchouk|q:u n:u j:u x:u out:*I128 detail:*ErrorDetail|i
-macwilliams|q:u n:s k:u a:*v a_len:s out:*v out_cap:s detail:*ErrorDetail|i
-poly_degree|a:*u a_len:s out:*s found:*i detail:*ErrorDetail|i
-poly_add|field:u a:*u a_len:s b:*u b_len:s out:*u out_cap:s out_len:*s detail:*ErrorDetail|i
-poly_sub|field:u a:*u a_len:s b:*u b_len:s out:*u out_cap:s out_len:*s detail:*ErrorDetail|i
-poly_mul|field:u a:*u a_len:s b:*u b_len:s out:*u out_cap:s out_len:*s detail:*ErrorDetail|i
-poly_rem|field:u a:*u a_len:s b:*u b_len:s out:*u out_cap:s out_len:*s detail:*ErrorDetail|i
-poly_gcd|field:u a:*u a_len:s b:*u b_len:s out:*u out_cap:s out_len:*s detail:*ErrorDetail|i
-poly_monic|field:u a:*u a_len:s out:*u out_cap:s out_len:*s detail:*ErrorDetail|i
-poly_derivative|field:u a:*u a_len:s out:*u out_cap:s out_len:*s detail:*ErrorDetail|i
-poly_scale|field:u a:*u a_len:s c:u out:*u out_cap:s out_len:*s detail:*ErrorDetail|i
-poly_div_rem|field:u a:*u a_len:s b:*u b_len:s q:*u q_cap:s q_len:*s r:*u r_cap:s r_len:*s
- detail:*ErrorDetail|i
-poly_eval|field:u a:*u a_len:s x:u out:*u detail:*ErrorDetail|i
-poly_mul_mod|field:u a:*u a_len:s b:*u b_len:s m:*u m_len:s out:*u out_cap:s out_len:*s
- detail:*ErrorDetail|i
-poly_pow_mod|field:u a:*u a_len:s e:v m:*u m_len:s out:*u out_cap:s out_len:*s detail:*ErrorDetail|i
-bch_generator|m:u prim:u t:u out:*v detail:*ErrorDetail|i
-bch_dimension|m:u prim:u t:u out:*u detail:*ErrorDetail|i
-bch_encode|m:u prim:u t:u message:v out:*v detail:*ErrorDetail|i
-bch_syndromes|m:u prim:u t:u word:v out:*u out_cap:s detail:*ErrorDetail|i
-qr_generators|n:u out:*QrGenerators detail:*ErrorDetail|i
-cyclic_encode|n:u g:v message:v out:*v detail:*ErrorDetail|i
-bch_decode|m:u prim:u t:u word:v out:*BinaryDecoded detail:*ErrorDetail|i
-sphere_volume|q:u n:u r:u out:*U128 detail:*ErrorDetail|i
-singleton_bound|q:u n:u d:u out:*U128 detail:*ErrorDetail|i
-hamming_bound|q:u n:u d:u out:*U128 detail:*ErrorDetail|i
-gilbert_varshamov_bound|q:u n:u d:u out:*U128 detail:*ErrorDetail|i
-plotkin_bound|n:u d:u out:*U128 detail:*ErrorDetail|i
-griesmer_length|q:u k:u d:v out:*v detail:*ErrorDetail|i
-hamming_encode|r:u message:v out:*v detail:*ErrorDetail|i
-hamming_syndrome|r:u word:v out:*u detail:*ErrorDetail|i
-hamming_decode|r:u word:v out:*BinaryDecoded detail:*ErrorDetail|i
-extended_hamming_encode|r:u message:v out:*v detail:*ErrorDetail|i
-extended_hamming_decode|r:u word:v out:*BinaryDecoded detail:*ErrorDetail|i
-is_irreducible|field:u f:*u f_len:s out:*i detail:*ErrorDetail|i
-order_of_x|field:u f:*u f_len:s out:*v detail:*ErrorDetail|i
-is_primitive|field:u f:*u f_len:s out:*i detail:*ErrorDetail|i
-first_irreducible|field:u m:s out:*u out_cap:s out_len:*s detail:*ErrorDetail|i
-first_primitive|field:u m:s out:*u out_cap:s out_len:*s detail:*ErrorDetail|i
-count_irreducible|field:u m:s out:*U128 detail:*ErrorDetail|i
-count_primitive|field:u m:s out:*v detail:*ErrorDetail|i
-rm_dimension|r:u m:u out:*u detail:*ErrorDetail|i
-rm_generator|r:u m:u rows:*v rows_cap:s rows_len:*s detail:*ErrorDetail|i
-rm_encode|r:u m:u message:v out:*v detail:*ErrorDetail|i
-rm_decode|r:u m:u word:v out:*BinaryDecoded detail:*ErrorDetail|i
-rm1_decode_ml|m:u word:v out:*BinaryDecoded detail:*ErrorDetail|i
-rm1_decode_soft|m:u soft:*i soft_len:s out:*BinaryDecoded detail:*ErrorDetail|i
-""".replace("\n ", " ")
-    .strip()
-    .splitlines()
-    for name, params, result in [line.split("|")]
+error_kind|code:i|i;error_kind_name|code:i|text;version||text;is_prime|n:u out:*u @0|i
+rs_generator|field:u n:s k:s alpha:u out:*u out_cap:s out_len:*s @0|i
+rs_encode|field:u n:s k:s alpha:u message:*u message_len:s out:*u out_cap:s @0|i
+rs_syndromes|field:u n:s k:s alpha:u word:*u word_len:s out:*u out_cap:s @0|i
+rs_decode|field:u n:s k:s alpha:u word:*u word_len:s out:*u out_cap:s out_errors:*s @0|i
+rs_decode_erasures|field:u n:s k:s alpha:u word:*u word_len:s erasures:*s erasures_len:s out:*u out_cap:s out_errors:*s @0|i
+squarefree_factorization|field:u f:*u f_len:s out:*Factor out_cap:s out_len:*s @0|i
+distinct_degree_factorization|field:u f:*u f_len:s out:*Factor out_cap:s out_len:*s @0|i
+equal_degree_factorization|field:u f:*u f_len:s d:s out:*Factor out_cap:s out_len:*s @0|i
+factor|field:u f:*u f_len:s out:*Factor out_cap:s out_len:*s @0|i
+weight_distribution|field:u n:s k:s generator:*u generator_len:s out:*v out_cap:s @0|i
+krawtchouk|q:u n:u j:u x:u out:*I128 @0|i
+macwilliams|q:u n:s k:u a:*v a_len:s out:*v out_cap:s @0|i
+poly_degree|a:*u a_len:s out:*s found:*i @0|i
+poly_add|field:u a:*u a_len:s b:*u b_len:s out:*u out_cap:s out_len:*s @0|i
+poly_sub|field:u a:*u a_len:s b:*u b_len:s out:*u out_cap:s out_len:*s @0|i
+poly_mul|field:u a:*u a_len:s b:*u b_len:s out:*u out_cap:s out_len:*s @0|i
+poly_rem|field:u a:*u a_len:s b:*u b_len:s out:*u out_cap:s out_len:*s @0|i
+poly_gcd|field:u a:*u a_len:s b:*u b_len:s out:*u out_cap:s out_len:*s @0|i
+poly_monic|field:u a:*u a_len:s out:*u out_cap:s out_len:*s @0|i
+poly_derivative|field:u a:*u a_len:s out:*u out_cap:s out_len:*s @0|i
+poly_scale|field:u a:*u a_len:s c:u out:*u out_cap:s out_len:*s @0|i
+poly_div_rem|field:u a:*u a_len:s b:*u b_len:s q:*u q_cap:s q_len:*s r:*u r_cap:s r_len:*s @0|i
+poly_eval|field:u a:*u a_len:s x:u out:*u @0|i
+poly_mul_mod|field:u a:*u a_len:s b:*u b_len:s m:*u m_len:s out:*u out_cap:s out_len:*s @0|i
+poly_pow_mod|field:u a:*u a_len:s e:v m:*u m_len:s out:*u out_cap:s out_len:*s @0|i
+bch_generator|m:u prim:u t:u out:*v @0|i;bch_dimension|m:u prim:u t:u out:*u @0|i
+bch_encode|m:u prim:u t:u message:v out:*v @0|i
+bch_syndromes|m:u prim:u t:u word:v out:*u out_cap:s @0|i;qr_generators|n:u out:*QrGenerators @0|i
+cyclic_encode|n:u g:v message:v out:*v @0|i
+bch_decode|m:u prim:u t:u word:v out:*BinaryDecoded @0|i;sphere_volume|q:u n:u r:u out:*U128 @0|i
+singleton_bound|q:u n:u d:u out:*U128 @0|i;hamming_bound|q:u n:u d:u out:*U128 @0|i
+gilbert_varshamov_bound|q:u n:u d:u out:*U128 @0|i;plotkin_bound|n:u d:u out:*U128 @0|i
+griesmer_length|q:u k:u d:v out:*v @0|i;hamming_encode|r:u message:v out:*v @0|i
+hamming_syndrome|r:u word:v out:*u @0|i;hamming_decode|r:u word:v out:*BinaryDecoded @0|i
+extended_hamming_encode|r:u message:v out:*v @0|i
+extended_hamming_decode|r:u word:v out:*BinaryDecoded @0|i
+is_irreducible|field:u f:*u f_len:s out:*i @0|i;order_of_x|field:u f:*u f_len:s out:*v @0|i
+is_primitive|field:u f:*u f_len:s out:*i @0|i
+first_irreducible|field:u m:s out:*u out_cap:s out_len:*s @0|i
+first_primitive|field:u m:s out:*u out_cap:s out_len:*s @0|i
+count_irreducible|field:u m:s out:*U128 @0|i;count_primitive|field:u m:s out:*v @0|i
+rm_dimension|r:u m:u out:*u @0|i;rm_generator|r:u m:u rows:*v rows_cap:s rows_len:*s @0|i
+rm_encode|r:u m:u message:v out:*v @0|i;rm_decode|r:u m:u word:v out:*BinaryDecoded @0|i
+rm1_decode_ml|m:u word:v out:*BinaryDecoded @0|i
+rm1_decode_soft|m:u soft:*i soft_len:s out:*BinaryDecoded @0|i
+""".strip()
+    .replace("\n", ";")
+    .split(";")
+    for name, encoded, result in [line.split("|")]
+    for params in [
+        encoded if "@" not in encoded else encoded.split("@")[0] + LAYOUTS[int(encoded[-1])]
+    ]
 )
 
 
