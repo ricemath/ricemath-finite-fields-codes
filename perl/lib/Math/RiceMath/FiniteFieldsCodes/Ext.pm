@@ -59,7 +59,7 @@ sub _run {
     $element = $s->_check( $element, 'a' );
     $rest[0] = $s->_check( $rest[0], 'b' ) if $op =~ m{\A (?:add|sub|mul) \z}xms;
     $s->_room( $out, 0 );
-    return $write->( $s->_inv($element), $out, 'out' ) if $op eq 'inv';
+    if ( $op eq 'inv' ) { $write->( $s->_inv($element), $out, 'out' ); return }
     push @rest, $s->{field}->modulus if $op eq 'frobenius';
     push @rest, $s->{modulus}        if $op =~ m{\A (?:mul|pow|frobenius) \z}xms;
     my $method = { mul => 'mul_mod', pow => 'pow_mod', frobenius => 'pow_mod' }->{$op} // $op;
