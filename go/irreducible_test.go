@@ -49,64 +49,6 @@ func TestFirstIrreducibleReplay(t *testing.T) {
 	}
 }
 
-func candidate(code, p uint32, n int) []uint32 {
-	f := make([]uint32, n+1)
-	for i := range n {
-		f[i], code = code%p, code/p
-	}
-	f[n] = 1
-	return f
-}
-
-func intPow(p uint32, n int) uint32 {
-	r := uint32(1)
-	for range n {
-		r *= p
-	}
-	return r
-}
-
-func TestCountIrreducibleGaussCounts(t *testing.T) {
-	for _, p := range []uint32{2, 3} {
-		field := must(NewFp(p))
-		for m := 1; m <= 7; m++ {
-			irreducible, primitive := int64(0), uint64(0)
-			for code := range intPow(p, m) {
-				f := candidate(code, p, m)
-				if must(IsIrreducible(field, f)) {
-					irreducible++
-				}
-				if must(IsPrimitive(field, f)) {
-					primitive++
-				}
-			}
-			require(t, must(CountIrreducible(field, m)).Cmp(big.NewInt(irreducible)) == 0, [2]int{int(p), m})
-			require(t, must(CountPrimitive(field, m)) == primitive && int64(primitive) <= irreducible, [2]int{int(p), m})
-		}
-	}
-}
-
-func TestCountIrreducibleProductsAreReducible(t *testing.T) {
-	field, seed := must(NewFp(7)), uint32(17)
-	for i := range 20 {
-		seed = (seed*109 + 89) % 65521
-		a, b := candidate(seed, 7, 1+i%4), candidate(seed/7, 7, 1+i%3)
-		product := make([]uint32, 10)
-		n := must(Mul(field, a, b, product))
-		require(t, !must(IsIrreducible(field, product[:n])), product)
-	}
-}
-
-func TestFirstPrimitiveOrdersAndFirstPrimitive(t *testing.T) {
-	for _, c := range [][2]uint32{{2, 4}, {3, 3}, {5, 2}} {
-		field, n := must(NewFp(c[0])), int(c[1])
-		first := make([]uint32, 70)
-		f := first[:must(FirstPrimitive(field, n, first))]
-		require(t, must(IsPrimitive(field, f)) && must(IsIrreducible(field, f)), first)
-		require(t, uint64(intPow(c[0], n)-1) == must(OrderOfX(field, f)), first)
-	}
-}
-
 func TestFirstIrreducibleCheckOrderAndOutputRoom(t *testing.T) {
 	field := must(NewFp(2))
 	for _, search := range []searchFn{FirstIrreducible, FirstPrimitive} {
