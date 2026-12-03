@@ -194,10 +194,7 @@ unsafe fn put<T>(out: *mut T, result: Result<T, Fault>) -> Result<(), Fault> {
     Ok(())
 }
 unsafe fn finish(result: Result<(), Fault>, detail: *mut RmFinitefieldscodesErrorDetail) -> i32 {
-    let d = result.map_or_else(
-        |fault| fault.detail(),
-        |()| RmFinitefieldscodesErrorDetail::default(),
-    );
+    let d = result.err().map(|fault| fault.detail()).unwrap_or_default();
     let code = d.code;
     if !detail.is_null() {
         // SAFETY: the caller guarantees writable aligned storage for non-null detail.
@@ -259,6 +256,7 @@ pub extern "C" fn rm_finitefieldscodes_error_kind_name(code: i32) -> *const c_ch
         6 => c"decoding_failure",
         7 => c"null_pointer",
         8 => c"panic",
+        9 => c"unknown_error",
         _ => c"unknown",
     }
     .as_ptr()
@@ -344,14 +342,11 @@ mod tests {
         assert_eq!(out, 99);
         assert_eq!(c_text(&detail.field), b"n");
         assert_eq!(c_text(&detail.reason), b"test error");
-        let d = fault_of(
-            &Error::BufferTooSmall {
-                name: "out",
-                needed: 65,
-            },
-            &[&[], &["out"]],
-        )
-        .detail();
+        let e = Error::BufferTooSmall {
+            name: "out",
+            needed: 65,
+        };
+        let d = fault_of(&e, &[&[], &["out"]]).detail();
         assert_eq!((d.code, d.set, d.expected), (514, 1, 65));
     }
     #[test]
@@ -372,12 +367,7 @@ mod tests {
         assert_eq!(c_text(&detail.field), b"first");
         for (e, kind) in [
             (Error::NoInverse, 3),
-            (
-                Error::NoValue {
-                    reason: "undefined",
-                },
-                4,
-            ),
+            (Error::NoValue { reason: "none" }, 4),
             (Error::Overflow { reason: "large" }, 5),
             (Error::DecodingFailure, 6),
         ] {
