@@ -35,3 +35,4 @@ Searching exact Fermat-factor pairs for a valid-domain rho retry counterexample;
 Final scan confirms the removed trial cutoff times out; searching prime pairs with synchronized square-map cycles to test c -= 1 without violating helper preconditions.
 Latest gate is GATE GREEN. All trial-skipping mutants are detected; eight proven equivalent survivors observed. sympy is unavailable, so retry-case arithmetic exploration uses only Python integers.
 - 2026-12-03T13:47:44Z launcher: no commit for 60 s; 1818 s elapsed. Files changed so far: docs/mutants/1-field.md, docs/worker-notes/demand-a9b2c3eebcd840c4ab62785c610fa884.md, src/field.rs, tests/mutants_1_field.rs.
+Final scan progress: {'Success': 1, 'CaughtMutant': 50, 'MissedMutant': 9, 'Timeout': 9}; gate is green and all production lines remain unchanged.
