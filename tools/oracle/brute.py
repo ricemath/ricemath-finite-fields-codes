@@ -10,8 +10,11 @@ from __future__ import annotations
 
 import itertools
 import math
-from collections.abc import Iterator
 from fractions import Fraction
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 LIMIT = 200_000
 
@@ -299,8 +302,8 @@ def hamming_encode(r: int, msg: int) -> int:
         w = base | sum(1 << ((1 << b) - 1) for b in range(r) if par >> b & 1)
         if in_hamming(r, w):
             return w
-    msg_0 = "none"
-    raise BruteError(msg_0)
+    error = "none"
+    raise BruteError(error)
 
 
 def hamming_message(r: int, word: int) -> int:
@@ -316,7 +319,7 @@ def hamming_decode(r: int, word: int) -> tuple[int, int, int]:
     for flip in [0] + [1 << i for i in range(n)]:
         if in_hamming(r, word ^ flip):
             c = word ^ flip
-            return c, hamming_message(r, c), (flip).bit_count()
+            return c, hamming_message(r, c), flip.bit_count()
     msg = "DecodingFailure"
     raise BruteError(msg)
 
@@ -327,8 +330,8 @@ def ext_hamming_decode(r: int, word: int) -> tuple[int, int, int]:
     for flip in [0] + [1 << i for i in range(n)]:
         c = word ^ flip
         low = c & ((1 << (n - 1)) - 1)
-        if in_hamming(r, low) and (c).bit_count() % 2 == 0:
-            return c, hamming_message(r, low), (flip).bit_count()
+        if in_hamming(r, low) and c.bit_count() % 2 == 0:
+            return c, hamming_message(r, low), flip.bit_count()
     msg = "DecodingFailure"
     raise BruteError(msg)
 
@@ -364,8 +367,8 @@ def rm_decode(r: int, m: int, word: int) -> tuple[int, int, int] | None:
         if dist <= t:
             best = (c, msg, dist)
     if best is None:
-        msg_0 = "DecodingFailure"
-        raise BruteError(msg_0)
+        error = "DecodingFailure"
+        raise BruteError(error)
     return best
 
 
