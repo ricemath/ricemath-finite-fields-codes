@@ -11,8 +11,8 @@ sub _mul  { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Bch::_gf_mul(@
 sub _fail { return Math::RiceMath::FiniteFieldsCodes::Error::DecodingFailure->throw }
 
 sub _inverse {
-    my ( $a, $n, $prim, $m ) = @_;
-    return first { _mul( $a, $_, $prim, $m ) == 1 } 1 .. $n;
+    my ( $a, $n, $p, $m ) = @_;
+    return first { _mul( $a, $_, $p, $m ) == 1 } 1 .. $n;
 }
 
 sub _locator {
@@ -26,9 +26,7 @@ sub _locator {
         if ( !$d ) { $shift++; next }
         my @old   = @lambda;
         my $scale = _mul( $d, _inverse( $prior, $n, $prim, $m ), $prim, $m );
-        for my $j ( $shift .. 64 ) {
-            $lambda[$j] ^= _mul( $scale, $previous[ $j - $shift ], $prim, $m );
-        }
+        $lambda[$_] ^= _mul( $scale, $previous[ $_ - $shift ], $prim, $m ) for $shift .. 64;
         if ( 2 * $length <= $i ) {
             ( $length, $prior, $shift ) = ( $i + 1 - $length, $d, 1 );
             @previous = @old;
