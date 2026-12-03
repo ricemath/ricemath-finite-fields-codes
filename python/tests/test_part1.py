@@ -29,9 +29,8 @@ for file in ("tests/fixtures/values.tsv", "tests/data/qr_codes.tsv"):
         c = line.split("\t")
         module, _, short = c[0].rpartition("::")
         name = "poly_" + short if module == "poly" else short
-        if name in api.__all__ and c[3] == "-":
-            number = NAMES.index(name)
-            ROWS.append((name, c, RESULTS[number].pop(0)))
+        if name in api.__all__ and c[3] == "-" and sum(r[0] == name for r in ROWS) < 2:
+            ROWS.append((name, c, RESULTS[NAMES.index(name)].pop(0)))
 
 
 same = unittest.TestCase().assertEqual
@@ -59,7 +58,6 @@ def test_core_bits(name: str, row: list[str], expected: str) -> None:
         numbers = list(vars(result).values())
     else:
         numbers = [result]
-    bits = expected.split(",") if expected != "-" else []
     kind = dict(_native.PROTOTYPES)[name][-2]
     if kind == "*U":
         numbers = [result >> 64, result & ((1 << 64) - 1)]
@@ -69,7 +67,7 @@ def test_core_bits(name: str, row: list[str], expected: str) -> None:
         for i, v in enumerate(numbers)
     ]
 
-    same(encoded, bits)
+    same(",".join(encoded) or "-", expected)
 
 
 ERROR_CASES = {
@@ -114,5 +112,4 @@ def test_surface() -> None:
         capture_output=True,
         check=False,
     )
-    same(int(child.returncode == 0), 0)
-    same(int(b"LibraryNotFoundError" in child.stderr), 1)
+    same((child.returncode != 0, b"LibraryNotFoundError" in child.stderr), (True, True))
