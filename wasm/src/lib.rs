@@ -12,19 +12,63 @@ pub const RM_FINITEFIELDSCODES_WASM_BAD_CALL: i32 = 100;
 const MAX_ARGS: usize = 16_777_216;
 /// Names of the C library exports without the `rm_finitefieldscodes_` prefix; the index is the function number.
 pub const FUNCTION_NAMES: [&CStr; 57] = [
-    c"is_prime", c"rs_generator", c"rs_encode", c"rs_syndromes", c"rs_decode",
-    c"rs_decode_erasures", c"squarefree_factorization", c"distinct_degree_factorization",
-    c"equal_degree_factorization", c"factor", c"weight_distribution", c"krawtchouk",
-    c"macwilliams", c"poly_degree", c"poly_add", c"poly_sub", c"poly_mul", c"poly_rem",
-    c"poly_gcd", c"poly_monic", c"poly_derivative", c"poly_scale", c"poly_div_rem",
-    c"poly_eval", c"poly_mul_mod", c"poly_pow_mod", c"bch_generator", c"bch_dimension",
-    c"bch_encode", c"bch_syndromes", c"qr_generators", c"cyclic_encode", c"bch_decode",
-    c"sphere_volume", c"singleton_bound", c"hamming_bound", c"gilbert_varshamov_bound",
-    c"plotkin_bound", c"griesmer_length", c"hamming_encode", c"hamming_syndrome",
-    c"hamming_decode", c"extended_hamming_encode", c"extended_hamming_decode",
-    c"is_irreducible", c"order_of_x", c"is_primitive", c"first_irreducible",
-    c"first_primitive", c"count_irreducible", c"count_primitive", c"rm_dimension",
-    c"rm_generator", c"rm_encode", c"rm_decode", c"rm1_decode_ml", c"rm1_decode_soft",
+    c"is_prime",
+    c"rs_generator",
+    c"rs_encode",
+    c"rs_syndromes",
+    c"rs_decode",
+    c"rs_decode_erasures",
+    c"squarefree_factorization",
+    c"distinct_degree_factorization",
+    c"equal_degree_factorization",
+    c"factor",
+    c"weight_distribution",
+    c"krawtchouk",
+    c"macwilliams",
+    c"poly_degree",
+    c"poly_add",
+    c"poly_sub",
+    c"poly_mul",
+    c"poly_rem",
+    c"poly_gcd",
+    c"poly_monic",
+    c"poly_derivative",
+    c"poly_scale",
+    c"poly_div_rem",
+    c"poly_eval",
+    c"poly_mul_mod",
+    c"poly_pow_mod",
+    c"bch_generator",
+    c"bch_dimension",
+    c"bch_encode",
+    c"bch_syndromes",
+    c"qr_generators",
+    c"cyclic_encode",
+    c"bch_decode",
+    c"sphere_volume",
+    c"singleton_bound",
+    c"hamming_bound",
+    c"gilbert_varshamov_bound",
+    c"plotkin_bound",
+    c"griesmer_length",
+    c"hamming_encode",
+    c"hamming_syndrome",
+    c"hamming_decode",
+    c"extended_hamming_encode",
+    c"extended_hamming_decode",
+    c"is_irreducible",
+    c"order_of_x",
+    c"is_primitive",
+    c"first_irreducible",
+    c"first_primitive",
+    c"count_irreducible",
+    c"count_primitive",
+    c"rm_dimension",
+    c"rm_generator",
+    c"rm_encode",
+    c"rm_decode",
+    c"rm1_decode_ml",
+    c"rm1_decode_soft",
 ];
 
 /// Why a call gave no result.
@@ -42,7 +86,13 @@ fn lift<T>(r: Result<T, Error>, names: &[&'static str]) -> Result<T, Fault> {
     r.map_err(|e| {
         let ps: Vec<&[&str]> = names
             .iter()
-            .map(|n| if *n == "field" { FIELD.as_slice() } else { core::slice::from_ref(n) })
+            .map(|n| {
+                if *n == "field" {
+                    FIELD.as_slice()
+                } else {
+                    core::slice::from_ref(n)
+                }
+            })
             .collect();
         Fault::Core(fault_of(&e, &ps))
     })
@@ -75,7 +125,10 @@ fn put_u128(out: &mut Vec<f64>, v: u128) {
 struct Cur<'a>(&'a [f64]);
 impl<'a> Cur<'a> {
     fn f(&mut self) -> Result<f64, Fault> {
-        let (h, t) = self.0.split_first().ok_or(Fault::BadCall("too few values"))?;
+        let (h, t) = self
+            .0
+            .split_first()
+            .ok_or(Fault::BadCall("too few values"))?;
         self.0 = t;
         Ok(*h)
     }
@@ -91,17 +144,26 @@ impl<'a> Cur<'a> {
     /// The next `n` values (or all the rest) as coefficients.
     fn poly(&mut self, n: Option<usize>) -> Result<Vec<u32>, Fault> {
         let n = n.unwrap_or(self.0.len());
-        let (h, t) = self.0.split_at_checked(n).ok_or(Fault::BadCall("short list"))?;
+        let (h, t) = self
+            .0
+            .split_at_checked(n)
+            .ok_or(Fault::BadCall("short list"))?;
         self.0 = t;
         h.iter().map(|&x| to_u32(x).ok_or(BAD)).collect()
     }
     fn end(&self) -> Result<(), Fault> {
-        if self.0.is_empty() { Ok(()) } else { Err(Fault::BadCall("too many values")) }
+        if self.0.is_empty() {
+            Ok(())
+        } else {
+            Err(Fault::BadCall("too many values"))
+        }
     }
 }
 type P2 = fn(Fp, &[u32], &[u32], &mut [u32]) -> Result<usize, Error>;
 type P1 = fn(Fp, &[u32], &mut [u32]) -> Result<usize, Error>;
-const N2: [&str; 8] = ["field", "a", "a_len", "b", "b_len", "out", "out_cap", "out_len"];
+const N2: [&str; 8] = [
+    "field", "a", "a_len", "b", "b_len", "out", "out_cap", "out_len",
+];
 const N1: [&str; 6] = ["field", "a", "a_len", "out", "out_cap", "out_len"];
 
 fn poly2(f: P2, c: &mut Cur<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
@@ -143,9 +205,14 @@ fn poly_other(function: u32, c: &mut Cur<'_>, out: &mut Vec<f64>) -> Result<(), 
             let fld = c.u32()?;
             let n = c.len()?;
             let (a, b) = (c.poly(Some(n))?, c.poly(None)?);
-            let names = ["field", "a", "a_len", "b", "b_len", "q", "q_cap", "q_len", "r", "r_cap", "r_len"];
+            let names = [
+                "field", "a", "a_len", "b", "b_len", "q", "q_cap", "q_len", "r", "r_cap", "r_len",
+            ];
             let fp = lift(Fp::new(fld), &names)?;
-            let (mut q, mut r) = (vec![0; a.len() + b.len() + 1], vec![0; a.len() + b.len() + 1]);
+            let (mut q, mut r) = (
+                vec![0; a.len() + b.len() + 1],
+                vec![0; a.len() + b.len() + 1],
+            );
             let (qn, rn) = lift(poly::div_rem(fp, &a, &b, &mut q, &mut r), &names)?;
             out.push(f64::from(u32::try_from(qn).unwrap_or(u32::MAX)));
             put(out, q.get(..qn).unwrap_or_default());
@@ -162,7 +229,9 @@ fn poly_other(function: u32, c: &mut Cur<'_>, out: &mut Vec<f64>) -> Result<(), 
             let fld = c.u32()?;
             let (na, nb) = (c.len()?, c.len()?);
             let (a, b, m) = (c.poly(Some(na))?, c.poly(Some(nb))?, c.poly(None)?);
-            let names = ["field", "a", "a_len", "b", "b_len", "m", "m_len", "out", "out_cap", "out_len"];
+            let names = [
+                "field", "a", "a_len", "b", "b_len", "m", "m_len", "out", "out_cap", "out_len",
+            ];
             let fp = lift(Fp::new(fld), &names)?;
             let mut o = vec![0; a.len() + b.len() + m.len() + 1];
             let n = lift(poly::mul_mod(fp, &a, &b, &m, &mut o), &names)?;
@@ -173,7 +242,9 @@ fn poly_other(function: u32, c: &mut Cur<'_>, out: &mut Vec<f64>) -> Result<(), 
             let na = c.len()?;
             let e = c.u64()?;
             let (a, m) = (c.poly(Some(na))?, c.poly(None)?);
-            let names = ["field", "a", "a_len", "e", "m", "m_len", "out", "out_cap", "out_len"];
+            let names = [
+                "field", "a", "a_len", "e", "m", "m_len", "out", "out_cap", "out_len",
+            ];
             let fp = lift(Fp::new(fld), &names)?;
             let mut o = vec![0; a.len() + m.len() + 1];
             let n = lift(poly::pow_mod(fp, &a, e, &m, &mut o), &names)?;
@@ -205,7 +276,10 @@ fn bch_call(function: u32, c: &mut Cur<'_>, out: &mut Vec<f64>) -> Result<(), Fa
         27 => out.push(f64::from(lift(bch::bch_dimension(m, prim, t), names)?)),
         28 => {
             let msg = c.u64()?;
-            out.push(f64::from_bits(lift(bch::bch_encode(m, prim, t, msg), names)?));
+            out.push(f64::from_bits(lift(
+                bch::bch_encode(m, prim, t, msg),
+                names,
+            )?));
         }
         29 => {
             let word = c.u64()?;
@@ -215,7 +289,11 @@ fn bch_call(function: u32, c: &mut Cur<'_>, out: &mut Vec<f64>) -> Result<(), Fa
         }
         _ => {
             let d = lift(bch_decode(m, prim, t, c.u64()?), names)?;
-            out.extend([f64::from_bits(d.codeword), f64::from_bits(d.message), f64::from(d.errors)]);
+            out.extend([
+                f64::from_bits(d.codeword),
+                f64::from_bits(d.message),
+                f64::from(d.errors),
+            ]);
         }
     }
     c.end()
@@ -299,7 +377,9 @@ fn addr<T>(p: *const T) -> u32 {
 /// Make room for `count` argument values; returns the address of the list, or 0 above the limit.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_finitefieldscodes_wasm_args(count: u32) -> u32 {
-    let Ok(n) = usize::try_from(count) else { return 0 };
+    let Ok(n) = usize::try_from(count) else {
+        return 0;
+    };
     if n > MAX_ARGS {
         return 0;
     }
@@ -351,7 +431,9 @@ pub extern "C" fn rm_finitefieldscodes_wasm_function_count() -> u32 {
 /// Address of the null-terminated name of a function number, or 0.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_finitefieldscodes_wasm_function_name(function: u32) -> u32 {
-    let name = usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i));
+    let name = usize::try_from(function)
+        .ok()
+        .and_then(|i| FUNCTION_NAMES.get(i));
     name.map_or(0, |n| addr(n.as_ptr()))
 }
 /// Address of the null-terminated name of a status (`bad_call` for 100).
@@ -375,7 +457,10 @@ mod tests {
     const A: [u32; 3] = [1, 0, 1];
     const B: [u32; 2] = [1, 1];
     fn fl(parts: &[&[u32]]) -> Vec<f64> {
-        parts.iter().flat_map(|p| p.iter().map(|&x| f64::from(x))).collect()
+        parts
+            .iter()
+            .flat_map(|p| p.iter().map(|&x| f64::from(x)))
+            .collect()
     }
     fn run(function: u32, args: &[f64]) -> (i32, Vec<f64>) {
         let mut out = Vec::new();
@@ -396,7 +481,10 @@ mod tests {
     }
     fn hi_lo(v: Result<u128, Error>) -> Vec<f64> {
         let v = v.unwrap_or(0);
-        vec![bits(u64::try_from(v >> 64).unwrap_or(0)), bits(u64::try_from(v & u128::from(u64::MAX)).unwrap_or(0))]
+        vec![
+            bits(u64::try_from(v >> 64).unwrap_or(0)),
+            bits(u64::try_from(v & u128::from(u64::MAX)).unwrap_or(0)),
+        ]
     }
     fn same(function: u32, args: &[f64], want: &[f64]) {
         let (status, got) = run(function, args);
@@ -409,7 +497,13 @@ mod tests {
     fn poly_functions_give_core_bits() {
         let Ok(f) = Fp::new(5) else { return };
         let ab = fl(&[&[5, 3], &A, &B]);
-        let calls: [(u32, P2); 5] = [(14, poly::add), (15, poly::sub), (16, poly::mul), (17, poly::rem), (18, poly::gcd)];
+        let calls: [(u32, P2); 5] = [
+            (14, poly::add),
+            (15, poly::sub),
+            (16, poly::mul),
+            (17, poly::rem),
+            (18, poly::gcd),
+        ];
         for (n, g) in calls {
             same(n, &ab, &tr(|o| g(f, &A, &B, o)));
         }
@@ -426,9 +520,17 @@ mod tests {
         want.extend(q.iter().take(qn).map(|&x| f64::from(x)));
         want.extend(r.iter().take(rn).map(|&x| f64::from(x)));
         same(22, &ab, &want);
-        same(23, &fl(&[&[5, 2], &A]), &[f64::from(poly::eval(f, &A, 2).unwrap_or(9))]);
+        same(
+            23,
+            &fl(&[&[5, 2], &A]),
+            &[f64::from(poly::eval(f, &A, 2).unwrap_or(9))],
+        );
         let m = [2_u32, 1, 1];
-        same(24, &fl(&[&[5, 3, 2], &A, &B, &m]), &tr(|o| poly::mul_mod(f, &A, &B, &m, o)));
+        same(
+            24,
+            &fl(&[&[5, 3, 2], &A, &B, &m]),
+            &tr(|o| poly::mul_mod(f, &A, &B, &m, o)),
+        );
         let mut args = fl(&[&[5, 2]]);
         args.push(bits(6));
         args.extend(fl(&[&B, &m]));
@@ -440,34 +542,66 @@ mod tests {
         let p = fl(&[&[4, 19, 2]]);
         let with = |x: u64| [p.clone(), vec![bits(x)]].concat();
         same(26, &p, &[bits(bch::bch_generator(4, 19, 2).unwrap_or(0))]);
-        same(27, &p, &[f64::from(bch::bch_dimension(4, 19, 2).unwrap_or(0))]);
-        same(28, &with(5), &[bits(bch::bch_encode(4, 19, 2, 5).unwrap_or(0))]);
+        same(
+            27,
+            &p,
+            &[f64::from(bch::bch_dimension(4, 19, 2).unwrap_or(0))],
+        );
+        same(
+            28,
+            &with(5),
+            &[bits(bch::bch_encode(4, 19, 2, 5).unwrap_or(0))],
+        );
         let mut s = [0_u32; 4];
         assert!(bch::bch_syndromes(4, 19, 2, 21, &mut s).is_ok());
         same(29, &with(21), &fl(&[&s]));
         let (g1, g2) = bch::qr_generators(7).unwrap_or((0, 0));
         same(30, &[7.0], &[bits(g1), bits(g2)]);
-        same(31, &[7.0, bits(g1), bits(3)], &[bits(bch::cyclic_encode(7, g1, 3).unwrap_or(0))]);
-        let Ok(d) = bch_decode(4, 19, 2, 21) else { return };
-        same(32, &with(21), &[bits(d.codeword), bits(d.message), f64::from(d.errors)]);
+        same(
+            31,
+            &[7.0, bits(g1), bits(3)],
+            &[bits(bch::cyclic_encode(7, g1, 3).unwrap_or(0))],
+        );
+        let Ok(d) = bch_decode(4, 19, 2, 21) else {
+            return;
+        };
+        same(
+            32,
+            &with(21),
+            &[bits(d.codeword), bits(d.message), f64::from(d.errors)],
+        );
         let qnd = [2.0, 7.0, 3.0];
         same(33, &qnd, &hi_lo(bounds::sphere_volume(2, 7, 3)));
         same(34, &qnd, &hi_lo(bounds::singleton_bound(2, 7, 3)));
         same(35, &qnd, &hi_lo(bounds::hamming_bound(2, 7, 3)));
         same(36, &qnd, &hi_lo(bounds::gilbert_varshamov_bound(2, 7, 3)));
         same(37, &[7.0, 4.0], &hi_lo(bounds::plotkin_bound(7, 4)));
-        same(38, &[2.0, 4.0, bits(3)], &[bits(bounds::griesmer_length(2, 4, 3).unwrap_or(0))]);
+        same(
+            38,
+            &[2.0, 4.0, bits(3)],
+            &[bits(bounds::griesmer_length(2, 4, 3).unwrap_or(0))],
+        );
     }
     #[test]
     fn core_errors_give_the_c_code_and_field() {
         let field_of = |function: u32, args: &[f64]| {
             let mut out = Vec::new();
-            let Err(Fault::Core(f)) = call(function, args, &mut out) else { return (0, String::new()) };
+            let Err(Fault::Core(f)) = call(function, args, &mut out) else {
+                return (0, String::new());
+            };
             let d = f.detail();
-            let name: Vec<u8> = d.field.iter().take_while(|&&c| c != 0).map(|&c| c.to_ne_bytes()[0]).collect();
+            let name: Vec<u8> = d
+                .field
+                .iter()
+                .take_while(|&&c| c != 0)
+                .map(|&c| c.to_ne_bytes()[0])
+                .collect();
             (d.code, String::from_utf8(name).unwrap_or_default())
         };
-        assert_eq!(field_of(14, &fl(&[&[4, 1], &[1], &[1]])), (257, "p".to_string()));
+        assert_eq!(
+            field_of(14, &fl(&[&[4, 1], &[1], &[1]])),
+            (257, "p".to_string())
+        );
         let (code, name) = field_of(27, &fl(&[&[4, 19, 100]]));
         assert_eq!((code & 255, name.is_empty()), (1, false));
         let (code, name) = field_of(33, &fl(&[&[1, 7, 3]]));
@@ -475,9 +609,20 @@ mod tests {
     }
     #[test]
     fn wrong_calls_give_100_and_an_empty_result() {
-        for (function, args) in [(14, vec![5.0]), (0, vec![]), (0, vec![7.0, 1.0]), (999, vec![]), (6, vec![]), (13, vec![1.5]), (0, vec![-1.0])] {
+        for (function, args) in [
+            (14, vec![5.0]),
+            (0, vec![]),
+            (0, vec![7.0, 1.0]),
+            (999, vec![]),
+            (6, vec![]),
+            (13, vec![1.5]),
+            (0, vec![-1.0]),
+        ] {
             let mut out = vec![1.0];
-            assert!(matches!(call(function, &args, &mut out), Err(Fault::BadCall(_))), "{function}");
+            assert!(
+                matches!(call(function, &args, &mut out), Err(Fault::BadCall(_))),
+                "{function}"
+            );
             assert!(out.is_empty());
         }
         assert_eq!(rm_finitefieldscodes_wasm_args(16_777_217), 0);
@@ -489,7 +634,10 @@ mod tests {
         STATE.with_borrow_mut(|s| s.args = vec![7.0]);
         assert_eq!(rm_finitefieldscodes_wasm_call(0), 0);
         assert_eq!(rm_finitefieldscodes_wasm_result_len(), 1);
-        assert_eq!(rm_finitefieldscodes_wasm_call(999), RM_FINITEFIELDSCODES_WASM_BAD_CALL);
+        assert_eq!(
+            rm_finitefieldscodes_wasm_call(999),
+            RM_FINITEFIELDSCODES_WASM_BAD_CALL
+        );
         assert_eq!(rm_finitefieldscodes_wasm_result_len(), 0);
         assert_eq!(rm_finitefieldscodes_wasm_function_count(), 57);
     }
@@ -503,7 +651,10 @@ mod tests {
             assert!(at.is_some_and(|i| i >= last), "{key}");
             last = at.unwrap_or(0);
         }
-        let exports = src.matches("export!(\"").count() + src.matches("poly1!(\n").count() + src.matches("poly2!(\n").count() + src.matches("bound3!(\n").count();
+        let exports = src.matches("export!(\"").count()
+            + src.matches("poly1!(\n").count()
+            + src.matches("poly2!(\n").count()
+            + src.matches("bound3!(\n").count();
         assert_eq!(exports, FUNCTION_NAMES.len());
     }
 }
