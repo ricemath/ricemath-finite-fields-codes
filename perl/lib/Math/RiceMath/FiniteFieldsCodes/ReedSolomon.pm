@@ -6,7 +6,6 @@ use Math::BigInt;
 use Math::RiceMath::FiniteFieldsCodes::Poly ();
 my ( $write, $mul, $div )
     = map { Math::RiceMath::FiniteFieldsCodes::Poly->can($_) } qw(_write _mul _div);
-use Math::RiceMath::FiniteFieldsCodes::Error;
 my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $INVALID = $ERROR . 'InvalidInput';
 our $VERSION   = '0.1.0';
