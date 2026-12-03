@@ -1,7 +1,9 @@
 //! Stateless C boundary with caller-owned outputs and error details.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_finite_fields_codes::{BinaryDecoded, Error, Fp, bch, bch_decode, bounds, poly};
+use ricemath_finite_fields_codes::{
+    BinaryDecoded, Error, Fp, bch, bch_decode, bounds, hamming, irreducible, poly, reed_muller,
+};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -222,6 +224,8 @@ macro_rules! abi {
     (out_flag) => { *mut i32 };
     (out_u64) => { *mut u64 };
     (out_u128) => { *mut RmFinitefieldscodesU128 };
+    (in_i32) => { *const i32 };
+    (buf_u64) => { *mut u64 };
     (out_qr) => { *mut RmFinitefieldscodesQrGenerators };
     (out_dec) => { *mut RmFinitefieldscodesBinaryDecoded };
 }
