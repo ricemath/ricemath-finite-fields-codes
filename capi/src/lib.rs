@@ -604,52 +604,32 @@ mod bch_tests {
             ..Detail::default()
         };
         let (a, _, o) = first("bch::bch_generator", false);
-        let (m, p, t): (u32, u32, u32) = (kv(a, "m"), kv(a, "prim"), kv(a, "t"));
+        let (m, p, t) = mpt(a);
         let mut v = 0_u64;
         // SAFETY: outputs are valid and distinct.
         let c = unsafe { rm_finitefieldscodes_bch_generator(m, p, t, &raw mut v, &raw mut det) };
         assert_eq!((c, v, det), (0, kv(o, "value"), Detail::default()));
         let (a, _, o) = first("bch::bch_dimension", false);
+        let (m, p, t) = mpt(a);
         let mut k = 0_u32;
         // SAFETY: outputs are valid and distinct.
-        let c = unsafe {
-            rm_finitefieldscodes_bch_dimension(
-                kv(a, "m"),
-                kv(a, "prim"),
-                kv(a, "t"),
-                &raw mut k,
-                null_mut(),
-            )
-        };
+        let c = unsafe { rm_finitefieldscodes_bch_dimension(m, p, t, &raw mut k, null_mut()) };
         assert_eq!((c, k), (0, kv(o, "value")));
         let (a, _, o) = first("bch::bch_encode", false);
+        let (m, p, t) = mpt(a);
+        let w = kv(a, "message");
         // SAFETY: outputs are valid and distinct.
-        let c = unsafe {
-            rm_finitefieldscodes_bch_encode(
-                kv(a, "m"),
-                kv(a, "prim"),
-                kv(a, "t"),
-                kv(a, "message"),
-                &raw mut v,
-                null_mut(),
-            )
-        };
+        let c = unsafe { rm_finitefieldscodes_bch_encode(m, p, t, w, &raw mut v, null_mut()) };
         assert_eq!((c, v), (0, kv(o, "value")));
         let (a, _, o) = first("bch::bch_syndromes", false);
+        let (m, p, t) = mpt(a);
+        let w = kv(a, "word");
         let mut s = [u32::MAX; 8];
         // SAFETY: outputs are valid and distinct.
         let c = unsafe {
-            rm_finitefieldscodes_bch_syndromes(
-                kv(a, "m"),
-                kv(a, "prim"),
-                kv(a, "t"),
-                kv(a, "word"),
-                s.as_mut_ptr(),
-                8,
-                null_mut(),
-            )
+            rm_finitefieldscodes_bch_syndromes(m, p, t, w, s.as_mut_ptr(), 8, null_mut())
         };
-        let n = usize::try_from(2 * kv::<u32>(a, "t")).unwrap_or_default();
+        let n = usize::try_from(2 * t).unwrap_or_default();
         let list = s
             .get(..n)
             .unwrap_or_default()
@@ -668,30 +648,16 @@ mod bch_tests {
         let c = unsafe { rm_finitefieldscodes_qr_generators(kv(a, "n"), &raw mut q, null_mut()) };
         assert_eq!((c, q.g1, q.g2), (0, kv(o, "g1"), kv(o, "g2")));
         let (a, _, o) = first("bch::cyclic_encode", false);
+        let (n, g, w) = (kv(a, "n"), kv(a, "g"), kv(a, "message"));
         // SAFETY: outputs are valid and distinct.
-        let c = unsafe {
-            rm_finitefieldscodes_cyclic_encode(
-                kv(a, "n"),
-                kv(a, "g"),
-                kv(a, "message"),
-                &raw mut v,
-                null_mut(),
-            )
-        };
+        let c = unsafe { rm_finitefieldscodes_cyclic_encode(n, g, w, &raw mut v, null_mut()) };
         assert_eq!((c, v), (0, kv(o, "value")));
         let (a, _, o) = first("bch_decode::bch_decode", false);
+        let (m, p, t) = mpt(a);
+        let w = kv(a, "word");
         let mut dec = RmFinitefieldscodesBinaryDecoded::default();
         // SAFETY: outputs are valid and distinct.
-        let c = unsafe {
-            rm_finitefieldscodes_bch_decode(
-                kv(a, "m"),
-                kv(a, "prim"),
-                kv(a, "t"),
-                kv(a, "word"),
-                &raw mut dec,
-                null_mut(),
-            )
-        };
+        let c = unsafe { rm_finitefieldscodes_bch_decode(m, p, t, w, &raw mut dec, null_mut()) };
         assert_eq!(
             (c, dec.codeword, dec.message, dec.errors),
             (0, kv(o, "codeword"), kv(o, "message"), kv(o, "errors"))
@@ -701,34 +667,21 @@ mod bch_tests {
     fn bounds_match_fixtures() {
         let mut v = RmFinitefieldscodesU128::default();
         let want = |o: &str| RmFinitefieldscodesU128::from(kv::<u128>(o, "value"));
-        let (a, _, o) = first("bounds::sphere_volume", false);
-        // SAFETY: outputs are valid and distinct.
-        let c = unsafe {
-            rm_finitefieldscodes_sphere_volume(
-                kv(a, "q"),
-                kv(a, "n"),
-                kv(a, "r"),
-                &raw mut v,
-                null_mut(),
-            )
-        };
-        assert_eq!((c, v), (0, want(o)));
-        let three: [(&str, F); 3] = [
+        let four: [(&str, F, &str); 4] = [
+            ("sphere_volume", rm_finitefieldscodes_sphere_volume, "r"),
+            ("singleton_bound", rm_finitefieldscodes_singleton_bound, "d"),
+            ("hamming_bound", rm_finitefieldscodes_hamming_bound, "d"),
             (
-                "bounds::singleton_bound",
-                rm_finitefieldscodes_singleton_bound,
-            ),
-            ("bounds::hamming_bound", rm_finitefieldscodes_hamming_bound),
-            (
-                "bounds::gilbert_varshamov_bound",
+                "gilbert_varshamov_bound",
                 rm_finitefieldscodes_gilbert_varshamov_bound,
+                "d",
             ),
         ];
-        for (name, f) in three {
-            let (a, _, o) = first(name, false);
+        for (name, f, key) in four {
+            let (a, _, o) = first(&format!("bounds::{name}"), false);
             v = RmFinitefieldscodesU128::default();
             // SAFETY: outputs are valid and distinct.
-            let c = unsafe { f(kv(a, "q"), kv(a, "n"), kv(a, "d"), &raw mut v, null_mut()) };
+            let c = unsafe { f(kv(a, "q"), kv(a, "n"), kv(a, key), &raw mut v, null_mut()) };
             assert_eq!((c, v), (0, want(o)));
         }
         let (a, _, o) = first("bounds::plotkin_bound", false);
@@ -738,17 +691,10 @@ mod bch_tests {
         };
         assert_eq!((c, v), (0, want(o)));
         let (a, _, o) = first("bounds::griesmer_length", false);
+        let (q, k, d) = (kv(a, "q"), kv(a, "k"), kv(a, "d"));
         let mut g = 0_u64;
         // SAFETY: outputs are valid and distinct.
-        let c = unsafe {
-            rm_finitefieldscodes_griesmer_length(
-                kv(a, "q"),
-                kv(a, "k"),
-                kv(a, "d"),
-                &raw mut g,
-                null_mut(),
-            )
-        };
+        let c = unsafe { rm_finitefieldscodes_griesmer_length(q, k, d, &raw mut g, null_mut()) };
         assert_eq!((c, g), (0, kv(o, "value")));
         let big = RmFinitefieldscodesU128::from(u128::MAX);
         assert_eq!((big.lo, big.hi), (u64::MAX, u64::MAX));
@@ -757,17 +703,10 @@ mod bch_tests {
     fn error_cases_leave_output_unchanged() {
         let mut det = Detail::default();
         let (a, e, _) = first("bch::bch_generator", true);
+        let (m, p, t) = mpt(a);
         let mut v = 77_u64;
         // SAFETY: outputs are valid and distinct.
-        let c = unsafe {
-            rm_finitefieldscodes_bch_generator(
-                kv(a, "m"),
-                kv(a, "prim"),
-                kv(a, "t"),
-                &raw mut v,
-                &raw mut det,
-            )
-        };
+        let c = unsafe { rm_finitefieldscodes_bch_generator(m, p, t, &raw mut v, &raw mut det) };
         assert_eq!(e, "InvalidInput:m");
         assert_eq!(
             (c, det.code, v, field_of(&det)),
@@ -775,45 +714,25 @@ mod bch_tests {
         );
         assert!(reason_len(&det) > 0);
         let (a, e, _) = first("bch_decode::bch_decode", true);
-        let mut dec = RmFinitefieldscodesBinaryDecoded {
+        let (m, p, t) = mpt(a);
+        let w = kv(a, "word");
+        let same = RmFinitefieldscodesBinaryDecoded {
             codeword: 5,
             message: 6,
             errors: 7,
         };
+        let mut dec = same;
         // SAFETY: outputs are valid and distinct.
-        let c = unsafe {
-            rm_finitefieldscodes_bch_decode(
-                kv(a, "m"),
-                kv(a, "prim"),
-                kv(a, "t"),
-                kv(a, "word"),
-                &raw mut dec,
-                &raw mut det,
-            )
-        };
+        let c = unsafe { rm_finitefieldscodes_bch_decode(m, p, t, w, &raw mut dec, &raw mut det) };
         assert_eq!(e, "DecodingFailure");
         assert_eq!((c, det.code, field_of(&det)), (6, 6, Vec::new()));
-        assert_eq!(
-            dec,
-            RmFinitefieldscodesBinaryDecoded {
-                codeword: 5,
-                message: 6,
-                errors: 7
-            }
-        );
+        assert_eq!(dec, same);
         assert!(reason_len(&det) > 0);
         let (a, e, _) = first("bounds::sphere_volume", true);
+        let (q, n, r) = (kv(a, "q"), kv(a, "n"), kv(a, "r"));
         let mut big = RmFinitefieldscodesU128 { lo: 1, hi: 2 };
         // SAFETY: outputs are valid and distinct.
-        let c = unsafe {
-            rm_finitefieldscodes_sphere_volume(
-                kv(a, "q"),
-                kv(a, "n"),
-                kv(a, "r"),
-                &raw mut big,
-                &raw mut det,
-            )
-        };
+        let c = unsafe { rm_finitefieldscodes_sphere_volume(q, n, r, &raw mut big, &raw mut det) };
         assert_eq!(e, "Overflow");
         assert_eq!(
             (c, det.code, field_of(&det), big),
