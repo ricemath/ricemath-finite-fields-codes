@@ -651,7 +651,7 @@ mod tests {
     /// Repeated factors must not displace a different factor from the output buffer.
     #[test]
     fn mutant_factors_high_multiplicity() {
-        for n in [67_u64 << 20, 67_u64 << 40, 3_u64.pow(30) * 67] {
+        for n in (16..=56).map(|e| 67_u64 << e).chain([3_u64.pow(30) * 67]) {
             let (out, count) = factors(n);
             let expected = if n % 2 == 0 { 2 } else { 3 };
             assert_eq!(count, 2);
