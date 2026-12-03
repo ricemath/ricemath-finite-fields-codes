@@ -76,9 +76,13 @@ func RsSyndromes(field Fp, n, k int, alpha uint32, word, out []uint32) error {
 	if e := rsCheck(field, n, k, alpha, "word", word, n, out, n-k); e != nil {
 		return e
 	}
+	rsSyndromes(field, n-k, alpha, word, out)
+	return nil
+}
+
+func rsSyndromes(field Fp, count int, alpha uint32, word, out []uint32) {
 	clear(out)
-	for j := 1; j <= n-k; j++ {
+	for j := 1; j <= count; j++ {
 		out[j-1] = rsEval(field, word, field.Pow(alpha, uint64(j)))
 	}
-	return nil
 }

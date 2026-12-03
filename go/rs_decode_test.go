@@ -32,6 +32,7 @@ func rsDecodeReplay(r row) (string, error) {
 	}
 	return fmt.Sprintf("%s;errors=%d", outList(out[:n]), v), nil
 }
+
 func TestRsDecodeRsDecodeErasuresReplay(t *testing.T) {
 	t.Logf("RsDecode: %+v", replay(t.Errorf, "rs_decode::rs_decode", rsDecodeReplay))
 	replayData(t, "rs_erasures.tsv", 61, rsDecodeReplay)
