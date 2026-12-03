@@ -17,7 +17,7 @@ func rmMonomials(r, m uint32) []uint32 {
 	for s := uint32(0); s <= r; s++ {
 		for rev := uint32(1) << m; rev > 0; rev-- {
 			v := rev - 1
-			if uint32(bits.OnesCount32(v)) == s {
+			if bits.OnesCount32(v) == int(s) {
 				masks = append(masks, bits.Reverse32(v)>>(32-m))
 			}
 		}
@@ -40,7 +40,7 @@ func RmDimension(r, m uint32) (uint32, error) {
 	if e := checkRm(r, m); e != nil {
 		return 0, e
 	}
-	return uint32(len(rmMonomials(r, m))), nil
+	return narrow(uint64(len(rmMonomials(r, m)))), nil
 }
 
 // RmGenerator writes the k monomial evaluation rows of RM(r,m), zeroing the tail; returns row count.
@@ -92,7 +92,7 @@ func rmVotes(w uint64, mask, m uint32) uint32 {
 				break
 			}
 		}
-		ones += uint32(vote)
+		ones += narrow(vote)
 	}
 	return ones
 }
@@ -129,7 +129,7 @@ func RmDecode(r, m uint32, word uint64) (BinaryDecoded, error) {
 		end = start
 	}
 	codeword, e := RmEncode(r, m, message)
-	return BinaryDecoded{Codeword: codeword, Message: message, Errors: uint32(bits.OnesCount64(codeword ^ word))}, e
+	return BinaryDecoded{Codeword: codeword, Message: message, Errors: narrow(uint64(bits.OnesCount64(codeword ^ word)))}, e
 }
 
 // Rm1DecodeMl minimizes Hamming distance to RM(1,m), breaking ties by smallest codeword integer.
@@ -208,6 +208,6 @@ func rmTransform(m uint32, word uint64, scores [64]int64) BinaryDecoded {
 			}
 		}
 	}
-	best.Errors = uint32(bits.OnesCount64(best.Codeword ^ word))
+	best.Errors = narrow(uint64(bits.OnesCount64(best.Codeword ^ word)))
 	return best
 }
