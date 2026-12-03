@@ -173,23 +173,23 @@ export async function load(source) {
     if (number === undefined) throw badCall("unknown function name", String(name));
     const items = layout;
     const values = [];
-    let next = 0;
     const lengths = new Map();
+    let next = 0;
+    let count = 0;
     for (const it of items) {
-      if (it.kind === "len") continue;
+      if (it.kind === "len") {
+        count += 1;
+        continue;
+      }
       const v = args[next++];
-      if (it.kind === "list" && !(Array.isArray(v) || ArrayBuffer.isView(v))) throw badCall("list expected", it.name);
-      values.push([it, v]);
+      if (it.kind === "list") {
+        if (!(Array.isArray(v) || ArrayBuffer.isView(v))) throw badCall("list expected", it.name);
+        lengths.set(it.name, v.length);
+      }
+      count += it.kind === "list" ? v.length : 1;
+      values.push(v);
     }
     if (next !== args.length) throw badCall("wrong number of arguments");
-    for (const [it, v] of values) if (it.kind === "list") lengths.set(it.name, v.length);
-    let count = 0;
-    const sizes = items.map((it, i) => {
-      if (it.kind === "len") return 1;
-      if (it.kind === "scalar") return 1;
-      return values.find(([k]) => k === it)[1].length;
-    });
-    for (const s of sizes) count += s;
     const ptr = fn("args")(count);
     if (ptr === 0 && count > 0) throw badCall("too many values");
     const view = new DataView(mem());
@@ -200,7 +200,7 @@ export async function load(source) {
         view.setFloat64(ptr + 8 * at++, lengths.get(it.name), true);
         return;
       }
-      const v = values[vi++][1];
+      const v = values[vi++];
       const put = (e) => {
         if (it.type === "q") view.setBigUint64(ptr + 8 * at++, BigInt.asUintN(64, BigInt(e)), true);
         else view.setFloat64(ptr + 8 * at++, Number(e), true);
@@ -210,7 +210,6 @@ export async function load(source) {
     });
     const status = fn("call")(number);
     if (status !== 0) {
-      const d = new DataView(mem());
       const ep = fn("error_ptr")();
       const bytes = new Uint8Array(mem());
       const str = (off, len) => {
@@ -218,19 +217,14 @@ export async function load(source) {
         while (end < ep + off + len && bytes[end] !== 0) end += 1;
         return new TextDecoder().decode(bytes.subarray(ep + off, end));
       };
-      const code = d.getInt32(ep + DETAIL.code, true);
-      throw new FiniteFieldsCodesError(
-        code,
-        text(fn("status_name")(code)),
-        str(DETAIL.field, DETAIL.fieldLen),
-        str(DETAIL.reason, DETAIL.reasonLen),
-      );
+      const code = new DataView(mem()).getInt32(ep + DETAIL.code, true);
+      const fieldText = str(DETAIL.field, DETAIL.fieldLen);
+      throw new FiniteFieldsCodesError(code, text(fn("status_name")(code)), fieldText, str(DETAIL.reason, DETAIL.reasonLen));
     }
     const rp = fn("result_ptr")();
-    const n = fn("result_len")();
     const rv = new DataView(mem());
     const r = {
-      n,
+      n: fn("result_len")(),
       f: (i) => rv.getFloat64(rp + 8 * i, true),
       u: (i) => rv.getBigUint64(rp + 8 * i, true),
       fs: (i, c) => Array.from({ length: c }, (_, j) => rv.getFloat64(rp + 8 * (i + j), true)),
@@ -251,14 +245,6 @@ export async function load(source) {
       return run(name, entry.layout, args, entry.kind);
     },
   };
-  for (const [member, name] of TABLE) {
-    f64[member] = (...args) => f64.call(name, args);
-  }
-  Object.freeze(f64);
-  return freeze({
-    version: text(fn("version")()),
-    exports: x,
-    functionNames,
-    f64,
-  });
+  for (const [member, name] of TABLE) f64[member] = (...args) => f64.call(name, args);
+  return freeze({ version: text(fn("version")()), exports: x, functionNames, f64: freeze(f64) });
 }
