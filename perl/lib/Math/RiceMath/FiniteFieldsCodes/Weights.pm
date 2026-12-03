@@ -11,10 +11,7 @@ my $I_MAX = Math::BigInt->new(2)->bpow(127)->bdec;
 my $I_MIN = Math::BigInt->new(2)->bpow(127)->bneg;
 my $U_MAX = Math::BigInt->new(2)->bpow(128)->bdec;
 
-sub _invalid {
-    my ( $name, $reason ) = @_;
-    return ( $ERROR . 'InvalidInput' )->throw( name => $name, reason => $reason );
-}
+sub _invalid { my ( $name, $reason ) = @_; return ( $ERROR . 'InvalidInput' )->throw( name => $name, reason => $reason ) }
 
 sub _room {
     my ( $out, $needed ) = @_;
@@ -80,8 +77,7 @@ sub _kraw {
 sub krawtchouk {
     my ( $q, $n, $j, $x ) = @_;
     my @t = _tables( $q, $n );
-    _invalid( 'j', 'must be at most n' ) if $j > $n;
-    _invalid( 'x', 'must be at most n' ) if $x > $n;
+    _invalid( $j > $n ? 'j' : 'x', 'must be at most n' ) if $j > $n || $x > $n;
     return _kraw( $n, $j, $x, @t );
 }
 
