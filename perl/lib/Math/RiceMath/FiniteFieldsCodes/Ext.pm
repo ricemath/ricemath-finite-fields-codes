@@ -16,13 +16,13 @@ sub _invalid {
     return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => $r );
 }
 ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-sub _trim  { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_trim(@v) }
+sub _trim { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_trim(@v) }
 ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-sub _sum   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_sum(@v) }
+sub _sum { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_sum(@v) }
 ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-sub _mul   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mul(@v) }
+sub _mul { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mul(@v) }
 ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
-sub _mod   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mod(@v) }
+sub _mod { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mod(@v) }
 ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
 sub _power { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_power(@v) }
 
@@ -181,10 +181,12 @@ sub order {
     for ( my $q = 2; $q * $q <= $remaining; $q += $q == 2 ? 1 : 2 ) {
         next if !$remaining->copy->bmod($q)->is_zero;
         $remaining->bdiv($q) while $remaining->copy->bmod($q)->is_zero;
-        $e->bdiv($q)    while $e->copy->bmod($q)->is_zero && $one->( $e->copy->bdiv($q) );
+        $e->bdiv($q)         while $e->copy->bmod($q)->is_zero && $one->( $e->copy->bdiv($q) );
     }
     $e->bdiv($remaining)
-        while $remaining > 1 && $e->copy->bmod($remaining)->is_zero && $one->( $e->copy->bdiv($remaining) );
+        while $remaining > 1
+        && $e->copy->bmod($remaining)->is_zero
+        && $one->( $e->copy->bdiv($remaining) );
     return $e;
 }
 1;
