@@ -44,6 +44,17 @@ func TestRmDimensionRmGeneratorRmEncodeRmDecodeReplay(t *testing.T) {
 }
 
 func TestRmDimensionInputChecksMThenR(t *testing.T) {
+	for m := uint32(1); m <= 6; m++ {
+		for r := uint32(0); r <= m; r++ {
+			sum, c := uint32(0), uint32(1)
+			for i := uint32(0); i <= r; i++ {
+				sum += c
+				c = c * (m - i) / (i + 1)
+			}
+			require(t, must(RmDimension(r, m)) == sum, sum)
+		}
+	}
+
 	for _, c := range []struct {
 		r, m uint32
 		name string
