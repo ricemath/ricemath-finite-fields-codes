@@ -9,12 +9,8 @@ from inspect import Parameter, Signature
 from ._errors import check
 from ._native import LIB, PROTOTYPES, TYPES, ErrorDetail
 
-BinaryDecoded = make_dataclass(
-    "BinaryDecoded",
-    [(n, int) for n in ("codeword", "message", "errors")],
-    frozen=True,
-)
-QrGenerators = make_dataclass("QrGenerators", [(n, int) for n in ("g1", "g2")], frozen=True)
+for label, fields in (("BinaryDecoded", "codeword message errors"), ("QrGenerators", "g1 g2")):
+    globals()[label] = make_dataclass(label, [(n, int) for n in fields.split()], frozen=True)
 FUNCTIONS = dict(
     line.split(":")
     for line in """
