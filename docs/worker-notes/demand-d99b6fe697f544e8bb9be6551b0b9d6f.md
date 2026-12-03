@@ -9,3 +9,4 @@ Go lint passes with zero issues using a writable temporary cache. Verified READM
 The first gate passed Rust and no_std tests but stopped because staticcheck's default cache is read-only. Rerunning unchanged gate with temporary writable lint caches; corrected status-table groupings against completed task titles.
 Final focused race run covers all five examples and both document tests; waiting for the complete gate, with lint caches redirected only through environment variables.
 The rerun passes all lint checks, Rust tests, no_std tests and documentation checks; Go race tests and cross builds are running. Git diff confirms exactly the requested two added README lines and only authorized task files plus this record.
+Full Go race suite passed in under one minute, all five checked examples pass, and the gate is completing the five cross-compilation targets and big-endian vet. No production Go or Rust implementation changed.
