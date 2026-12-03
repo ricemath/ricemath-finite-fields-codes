@@ -1,10 +1,14 @@
 //! Stateless C boundary with caller-owned outputs and error details.
 #![cfg_attr(not(feature = "std"), no_std)]
+#[cfg(test)]
+extern crate std;
 use core::ffi::c_char;
 use ricemath_finite_fields_codes::{
     BinaryDecoded, Error, Factor, Fp, bch, bch_decode, bounds, factor, hamming, irreducible, poly,
     reed_muller, reed_solomon, rs_decode, sqfree, weights,
 };
+#[cfg(test)]
+use std::{format, string::ToString, vec::Vec};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
