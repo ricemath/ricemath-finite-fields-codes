@@ -238,14 +238,13 @@ macro_rules! null {
 fn fp(p: u32, params: &[&[&str]]) -> Result<Fp, Fault> {
     Fp::new(p).map_err(|e| fault_of(&e, params))
 }
-/// Build a slice from a checked non-null pointer and its length.
-unsafe fn ins<'a>(p: *const u32, n: usize) -> &'a [u32] {
-    // SAFETY: the caller checked p and guarantees n readable elements.
+// Private helpers for exports only: `run` has already rejected null pointers.
+fn ins<'a>(p: *const u32, n: usize) -> &'a [u32] {
+    // SAFETY: `run` checked p; the C contract guarantees n readable aligned elements.
     unsafe { core::slice::from_raw_parts(p, n) }
 }
-/// Build a mutable slice from a checked non-null pointer and its capacity.
-unsafe fn outs<'a>(p: *mut u32, n: usize) -> &'a mut [u32] {
-    // SAFETY: the caller checked p and guarantees n writable elements.
+fn outs<'a>(p: *mut u32, n: usize) -> &'a mut [u32] {
+    // SAFETY: `run` checked p; the C contract guarantees n writable aligned elements.
     unsafe { core::slice::from_raw_parts_mut(p, n) }
 }
 /// Write a written count after a core result.
@@ -342,13 +341,11 @@ macro_rules! poly1 {
 }
 export!("Degree of a polynomial; found is 0 for the zero polynomial (dimensionless).", rm_finitefieldscodes_poly_degree,
     (a: in_u32, a_len: usize, out: out_usize, found: out_flag), |_params| {
-    // SAFETY: run checked a; the caller guarantees a_len elements.
-    let d = poly::degree(unsafe { ins(a, a_len) });
-    // SAFETY: run checked out and found; the caller guarantees writable storage.
-    unsafe {
-        put(out, Ok(d.unwrap_or(0)))?;
-        put(found, Ok(i32::from(d.is_some())))
-    }
+    let d = poly::degree(ins(a, a_len));
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, Ok(d.unwrap_or(0)))? };
+    // SAFETY: run checked found and the caller guarantees writable storage.
+    unsafe { put(found, Ok(i32::from(d.is_some()))) }
 });
 poly2!(
     "Sum of polynomials over GF(p); out_len is the trimmed length.",
@@ -397,20 +394,17 @@ export!("Quotient and remainder of a / b over GF(p); lengths are trimmed.", rm_f
     (field: u32, a: in_u32, a_len: usize, b: in_u32, b_len: usize,
      q: buf, q_cap: usize, q_len: out_usize, r: buf, r_cap: usize, r_len: out_usize), |params| {
     let field = fp(field, params)?;
-    // SAFETY: run checked every pointer; the caller guarantees the lengths.
-    let (a, b, qo, ro) = unsafe { (ins(a, a_len), ins(b, b_len), outs(q, q_cap), outs(r, r_cap)) };
+    let (a, b, qo, ro) = (ins(a, a_len), ins(b, b_len), outs(q, q_cap), outs(r, r_cap));
     let (qn, rn) = poly::div_rem(field, a, b, qo, ro).map_err(|e| fault_of(&e, params))?;
-    // SAFETY: q_len and r_len were checked and are writable.
-    unsafe {
-        put(q_len, Ok(qn))?;
-        put(r_len, Ok(rn))
-    }
+    // SAFETY: q_len was checked and is writable.
+    unsafe { put(q_len, Ok(qn))? };
+    // SAFETY: r_len was checked and is writable.
+    unsafe { put(r_len, Ok(rn)) }
 });
 export!("Evaluate a polynomial at x over GF(p).", rm_finitefieldscodes_poly_eval,
     (field: u32, a: in_u32, a_len: usize, x: u32, out: out_u32), |params| {
     let field = fp(field, params)?;
-    // SAFETY: run checked a; the caller guarantees a_len elements.
-    let v = poly::eval(field, unsafe { ins(a, a_len) }, x);
+    let v = poly::eval(field, ins(a, a_len), x);
     // SAFETY: run checked out and the caller guarantees writable storage.
     unsafe { put(out, v.map_err(|e| fault_of(&e, params))) }
 });
@@ -418,8 +412,7 @@ export!("Product a * b modulo m over GF(p); out_len is the trimmed length.", rm_
     (field: u32, a: in_u32, a_len: usize, b: in_u32, b_len: usize, m: in_u32, m_len: usize,
      out: buf, out_cap: usize, out_len: out_usize), |params| {
     let field = fp(field, params)?;
-    // SAFETY: run checked every pointer; the caller guarantees the lengths.
-    let (a, b, m, o) = unsafe { (ins(a, a_len), ins(b, b_len), ins(m, m_len), outs(out, out_cap)) };
+    let (a, b, m, o) = (ins(a, a_len), ins(b, b_len), ins(m, m_len), outs(out, out_cap));
     // SAFETY: out_len was checked and is writable.
     unsafe { count(out_len, poly::mul_mod(field, a, b, m, o), params) }
 });
