@@ -155,3 +155,21 @@ numbers, and compares three named wrapper members with numbered calls. Bitwise
 comparison preserves integer patterns carried in NaN slots. At most 20 differences
 are printed on failure. A passing run prints `types check:` and
 `wasm replay: 2950 fixture rows with equal bits`.
+
+## Example
+
+Source: [wasm/js/example.mjs](../wasm/js/example.mjs) (Node, standard library only).
+It calls five members from the field, bounds, polynomial, Hamming and Reed-Muller
+modules, then prints an invalid input's status, code, input and reason. Every
+result comes from the module. BigInt results are printed as strings ending in `n`.
+The gate compares its output exactly with this block.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+isPrime(97): true
+sphereVolume(2, 7, 3): "64n"
+polyMul(5, [1, 2], [3, 4]): [3,0,3]
+hammingEncode(3, 11): "85n"
+rmDimension(1, 3): 4
+error: status=257 code=invalid_input input=q reason=must be at least 2
+```
