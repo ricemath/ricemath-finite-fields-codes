@@ -20,7 +20,6 @@ sub _mod     { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mod(
 sub _power   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_power(@v) }      ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial helper
 sub _write   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_write(@v) }      ## no critic (Subroutines::ProtectPrivateSubs) -- shared exact buffer writer
 sub _inverse { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_inverse(@v) }    ## no critic (Subroutines::ProtectPrivateSubs) -- shared prime field inverse
-
 sub new {
     my ( $class, $field, $modulus ) = @_;
     _invalid( 'modulus', 'each coefficient must be below p' )
@@ -31,21 +30,18 @@ sub new {
     return bless { field => $field, m => $#{$v}, modulus => $v }, $class;
 }
 sub degree { my ($s) = @_; return $s->{m} }
-
 sub _check {
     my ( $s, $element, $name ) = @_;
     _invalid( $name, 'must have m coefficients below p' )
         if @{$element} != $s->{m} || grep { $_ >= $s->{field}->modulus } @{$element};
     return _trim( [ @{$element} ] );
 }
-
 sub _room {
     my ( $s, $out, $extra ) = @_;
     my $needed = $s->{m} + $extra;
     ( $ERROR . 'BufferTooSmall' )->throw( name => 'out', needed => $needed ) if @{$out} < $needed;
     return;
 }
-
 sub _inv {
     my ( $s, $element ) = @_;
     my $p = $s->{field}->modulus;
@@ -60,23 +56,17 @@ sub _inv {
     ( $ERROR . 'NoInverse' )->throw if @{$r} != 1;
     return _mul( $p, $v, [ _inverse( $p, $r->[0] ) ] );
 }
-
 sub _run {
     my ( $s, $op, $element, @rest ) = @_;
     my $out = pop @rest;
     $element = $s->_check( $element, 'a' );
     $rest[0] = $s->_check( $rest[0], 'b' ) if $op =~ m{\A (?:add|sub|mul) \z}xms;
     $s->_room( $out, 0 );
-    my ( $p, $b, $m ) = ( $s->{field}->modulus, $rest[0], $s->{modulus} );
-    my %ops = (
-        add       => sub { _sum( $p, $element, $b,  1 ) },
-        sub       => sub { _sum( $p, $element, $b, -1 ) },
-        mul       => sub { _mod( $p, _mul( $p, $element, $b ), $m ) },
-        inv       => sub { $s->_inv($element) },
-        pow       => sub { _power( $p, $element, $b, $m ) },
-        frobenius => sub { _power( $p, $element, $p, $m ) }
-    );
-    _write( $ops{$op}->(), $out, 'out' );
+    return _write( $s->_inv($element), $out, 'out' ) if $op eq 'inv';
+    push @rest, $s->{field}->modulus if $op eq 'frobenius';
+    push @rest, $s->{modulus} if $op =~ m{\A (?:mul|pow|frobenius) \z}xms;
+    my $method = { mul => 'mul_mod', pow => 'pow_mod', frobenius => 'pow_mod' }->{$op} // $op;
+    Math::RiceMath::FiniteFieldsCodes::Poly->can($method)->( $s->{field}, $element, @rest, $out );
     return;
 }
 sub add { my ( $s, @v ) = @_; return $s->_run( 'add', @v ) }
@@ -86,7 +76,6 @@ sub mul       { my ( $s, @v ) = @_; return $s->_run( 'mul',       @v ) }
 sub inv       { my ( $s, @v ) = @_; return $s->_run( 'inv',       @v ) }
 sub pow       { my ( $s, @v ) = @_; return $s->_run( 'pow',       @v ) }
 sub frobenius { my ( $s, @v ) = @_; return $s->_run( 'frobenius', @v ) }
-
 sub _matrix {
     my ( $s, $element, $powers ) = @_;
     $element = $s->_check( $element, 'a' );
@@ -99,28 +88,25 @@ sub _matrix {
     }
     return \@rows;
 }
-
 sub trace {
     my ( $s, $element ) = @_;
     my $r = $s->_matrix( $element, 0 );
     return sum( map { $r->[$_][$_] } 0 .. $s->{m} - 1 ) % $s->{field}->modulus;
 }
-
 sub _eliminate {
     my ( $s, $r, $k, $pivot, $all ) = @_;
     @{$r}[ $k, $pivot ] = @{$r}[ $pivot, $k ];
     my $p    = $s->{field}->modulus;
     my $lead = $r->[$k][$k];
     my $v    = _mul( $p, $r->[$k], [ _inverse( $p, $lead ) ] );
-    $r->[$k] = [ map { $v->[$_] // 0 } 0 .. $#{ $r->[$k] } ];
+    _write( $v, $r->[$k], 'out' );
     for my $i ( ( $all ? 0 : $k + 1 ) .. $#{$r} ) {
         next if $i == $k;
         my $row = _sum( $p, $r->[$i], _mul( $p, $r->[$k], [ $r->[$i][$k] ] ), -1 );
-        $r->[$i] = [ map { $row->[$_] // 0 } 0 .. $#{ $r->[$i] } ];
+        _write( $row, $r->[$i], 'out' );
     }
     return $lead;
 }
-
 sub norm {
     my ( $s, $element ) = @_;
     my $r   = $s->_matrix( $element, 0 );
@@ -134,7 +120,6 @@ sub norm {
     }
     return $det;
 }
-
 sub min_poly {
     my ( $s, $element, $out ) = @_;
     $s->_check( $element, 'a' );
@@ -151,7 +136,6 @@ sub min_poly {
     }
     return ( $ERROR . 'NoValue' )->throw( reason => 'no dependence found' );
 }
-
 sub order {
     my ( $s, $element ) = @_;
     $element = $s->_check( $element, 'a' );

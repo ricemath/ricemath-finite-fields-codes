@@ -8,14 +8,12 @@ our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(bch_decode);
 sub _mul  { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Bch::_gf_mul(@v) }    ## no critic (Subroutines::ProtectPrivateSubs) -- shared binary field arithmetic from the preceding port
 sub _fail { return Math::RiceMath::FiniteFieldsCodes::Error::DecodingFailure->throw }
-
 sub _inverse {
     my ( $a, $n, $prim, $m ) = @_;
     my $v = 1;
     for ( 1 .. $n - 1 ) { $v = _mul( $v, $a, $prim, $m ) }
     return $v;
 }
-
 sub _locator {
     my ( $s, $n, $prim, $m ) = @_;
     my ( @lambda, @previous );
@@ -40,7 +38,6 @@ sub _locator {
     _fail() if !$lambda[$length];
     return [ @lambda[ 0 .. $length ] ];
 }
-
 sub bch_decode {
     my ( $m, $prim, $t, $word ) = @_;
     ## no critic (Subroutines::ProtectPrivateSubs) -- preserve shared BCH validation order
