@@ -1,0 +1,3 @@
+Review the existing Perl part 6 implementation and the reported 537-line patch.
+Reduce the patch to the 400-line budget while preserving APIs, fixture coverage, and edge checks.
+Run focused Perl checks and the configured project gate; record outcomes here.
