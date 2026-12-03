@@ -31,3 +31,7 @@ Writable-cache rerun passed Staticcheck and golangci-lint with zero issues; Go r
 No implementation changes remain; full gate is still running the existing Go race suite, with all earlier stages successful.
 
 Existing Go race tests and benchmarks passed; gate is checking cross builds before Perl syntax, POD, lint, formatting and prove.
+
+Final gate finished; inspect the recorded exit code and final gate line before handoff.
+
+COMPLETE: tools/gate.sh exited 0 and ended GATE GREEN with writable /tmp lint caches. Replayed 1,079 exact fixture rows; all four Perl files passed (3,719 assertions). Required work record is the only change outside the named Perl files.
