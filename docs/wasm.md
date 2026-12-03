@@ -12,14 +12,10 @@
 
 ## Module ABI
 
-Build `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-finite-fields-codes-wasm`. No imports, wasm-bindgen or publication.
-Export names start with `rm_finitefieldscodes_wasm_`. Addresses are `u32` offsets in module memory; names are null-terminated.
-Call `args(count) -> u32`, write the argument slots at its returned address, then `call(function) -> i32`. `args` returns 0 above 16777216 values.
-Read `result_ptr() -> u32` and `result_len() -> u32`; the result is valid until the next `args` or `call`. Each call clears previous results.
-`error_ptr() -> u32` addresses the last detail record: C library `RmFinitefieldscodesErrorDetail`, in field order `code`, `set`, `expected`, `found`, `index`, `expected_value`, `found_value`, `field`, `reason` (see [C ABI](c-api.md)). Success clears the record.
-`function_count() -> u32` returns 57; `function_name(function) -> u32` gives its name, or 0 for an unknown number. `version() -> u32` gives the version string.
-`status_name(status) -> u32` gives the C kind name, or `bad_call` for 100 (`RM_FINITEFIELDSCODES_WASM_BAD_CALL`). Status 0 is success; core errors use the C code (kind in low byte, parameter position plus one in next byte).
-Status 100 means a wrong count, unknown or pending function number, invalid integer slot or oversized argument list; the result is empty. Part 2 calls return 100 until implemented.
+Build `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-finite-fields-codes-wasm`. The module has no imports and is not published. Export names start with `rm_finitefieldscodes_wasm_`. Addresses are `u32` offsets in module memory; names are null-terminated.
+Call `args(count) -> u32`, write the argument slots at its returned address, then `call(function) -> i32`. `args` returns 0 above 16777216 values. Read `result_ptr() -> u32` and `result_len() -> u32`; the result is valid until the next `args` or `call`. Each call clears previous results.
+`error_ptr() -> u32` addresses the last detail record: C library `RmFinitefieldscodesErrorDetail`, in field order `code`, `set`, `expected`, `found`, `index`, `expected_value`, `found_value`, `field`, `reason` (see [C ABI](c-api.md)). Success clears the record. `function_count() -> u32` returns 57; `function_name(function) -> u32` gives its name, or 0 for an unknown number. `version() -> u32` gives the version string.
+`status_name(status) -> u32` gives the C kind name, or `bad_call` for 100 (`RM_FINITEFIELDSCODES_WASM_BAD_CALL`). Status 0 is success; core errors use the C code (kind in low byte, parameter position plus one in next byte). Status 100 means a wrong count, unknown or pending function number, invalid integer slot or oversized argument list; the result is empty. Part 2 calls return 100 until implemented.
 Arguments and results are `f64` slots: `u32` is its exact numeric value; `u64` travels as `f64::from_bits` (the planned JavaScript wrapper returns `BigInt`). A `u128` uses two bit-pattern slots, high then low.
 Arguments put scalars and slice lengths first in Rust parameter order, then slices consecutively; the last slice consumes the remaining slots. Polynomial results contain trimmed coefficients; records use field order.
 Numbers follow computation-export order in `capi/src/lib.rs`; the 57 names are available through `function_name`. Implemented calls:
