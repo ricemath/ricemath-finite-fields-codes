@@ -8,6 +8,53 @@ use ricemath_finite_fields_codes::{
     poly,
 };
 
+fn assert_replay_coverage(counts: common::Replay, values: usize, errors: usize) {
+    // Fixture density can grow; preserve minimum coverage of both kinds of row.
+    assert!(counts.rows >= values, "too few value rows: {counts:?}");
+    assert!(
+        counts.error_rows >= errors,
+        "too few error rows: {counts:?}"
+    );
+}
+
+#[test]
+fn replay_coverage_accepts_denser_fixtures() {
+    // Given the reported dense totals, when coverage is checked, then extra rows pass.
+    for (rows, error_rows, values, errors) in [(44, 5, 8, 5), (218, 2, 29, 2)] {
+        assert_replay_coverage(common::Replay { rows, error_rows }, values, errors);
+        assert_replay_coverage(
+            common::Replay {
+                rows,
+                error_rows: error_rows + 1,
+            },
+            values,
+            errors,
+        );
+    }
+}
+
+#[test]
+fn replay_coverage_rejects_missing_rows() {
+    // Given fewer rows than the baseline, when coverage is checked, then it fails.
+    for (values, errors) in [(8, 5), (29, 2)] {
+        for counts in [
+            common::Replay {
+                rows: values - 1,
+                error_rows: errors,
+            },
+            common::Replay {
+                rows: values,
+                error_rows: errors - 1,
+            },
+        ] {
+            assert!(
+                std::panic::catch_unwind(|| assert_replay_coverage(counts, values, errors))
+                    .is_err()
+            );
+        }
+    }
+}
+
 #[test]
 fn replay_equal_degree() {
     let c = common::replay("factor::equal_degree_factorization", |r| {
@@ -15,7 +62,7 @@ fn replay_equal_degree() {
         let count = equal_degree_factorization(r.field(), &r.list("f"), r.usize("d"), &mut out)?;
         Ok(common::factors(&out, count))
     });
-    assert_eq!((c.rows, c.error_rows), (8, 5));
+    assert_replay_coverage(c, 8, 5);
 }
 
 #[test]
@@ -25,7 +72,7 @@ fn replay_factor() {
         let count = factor(r.field(), &r.list("f"), &mut out)?;
         Ok(common::factors(&out, count))
     });
-    assert_eq!((c.rows, c.error_rows), (29, 2));
+    assert_replay_coverage(c, 29, 2);
 }
 
 fn multiply(field: Fp, a: &[u32], b: &[u32]) -> Vec<u32> {
