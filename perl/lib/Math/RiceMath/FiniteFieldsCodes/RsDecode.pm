@@ -89,7 +89,6 @@ sub rs_decode_erasures {    ## no critic (Subroutines::ProhibitManyArgs) -- pres
     return $changed;
 }
 1;
-__END__
 
 =head1 NAME
 

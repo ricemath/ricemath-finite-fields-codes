@@ -14,13 +14,8 @@ our @EXPORT_OK = qw(rs_generator rs_encode rs_syndromes);
 
 sub invalid { my ($n) = @_; return $INVALID->throw( name => $n, reason => 'out of range' ) }
 
-sub product {
-    my ( $p, $a, $b ) = @_;
-    return $p > 2_147_483_647
-        ? 0 + Math::BigInt->new($a)->bmul($b)->bmod($p)->bstr
-        : ( $a * $b ) % $p;
-}
-sub power { my ( $p, $a, $e ) = @_; return 0 + Math::BigInt->new($a)->bmodpow( $e, $p )->bstr }
+sub product { my ( $p, $a, $b ) = @_; return 0 + Math::BigInt->new($a)->bmul($b)->bmod($p)->bstr }
+sub power   { my ( $p, $a, $e ) = @_; return 0 + Math::BigInt->new($a)->bmodpow( $e, $p )->bstr }
 
 sub check_code {
     my ( $f, $n, $k, $a ) = @_;
@@ -50,7 +45,8 @@ sub write_out { my ( $v, $out ) = @_; return $write->( $v, $out, 'out' ) }
 
 sub multiply {
     my ( $p, $a, $b ) = @_;
-    return [ map { 0 + "$_" } @{ $mul->( $p, [ map { Math::BigInt->new($_) } @{$a} ], $b ) } ];
+    return [ map { 0 + ( q{} . $_ ) }
+            @{ $mul->( $p, [ map { Math::BigInt->new($_) } @{$a} ], $b ) } ];
 }
 
 sub evaluate {
@@ -62,9 +58,7 @@ sub evaluate {
 
 sub _run {    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
     my ( $op, $f, $n, $k, $a, @rest ) = @_;
-    my $out = pop @rest;
-    my $p   = check_code( $f, $n, $k, $a );
-    my $v   = $rest[0];
+    my ( $out, $p, $v ) = ( pop @rest, check_code( $f, $n, $k, $a ), $rest[0] );
     symbols( $p, $v, $op eq 'encode' ? $k : $n, $op eq 'encode' ? 'message' : 'word' )
         if $op ne 'generator';
     room( $out, $op eq 'generator' ? $n - $k + 1 : $op eq 'encode' ? $n : $n - $k );
@@ -86,7 +80,6 @@ sub rs_generator { my @v = @_; return _run( 'generator', @v ) }
 sub rs_encode    { my @v = @_; return _run( 'encode',    @v ) }
 sub rs_syndromes { my @v = @_; return _run( 'syndromes', @v ) }
 1;
-__END__
 
 =head1 NAME
 
