@@ -50,11 +50,7 @@ Binary bit i is coordinate i; Reed-Solomon symbol i is the coefficient of x^i. P
 
 | Rust function | Go name | Result units |
 |---|---|---|
-| `bounds::sphere_volume` | `SphereVolume` | word count |
-| `bounds::singleton_bound` | `SingletonBound` | word count |
-| `bounds::hamming_bound` | `HammingBound` | word count |
-| `bounds::gilbert_varshamov_bound` | `GilbertVarshamovBound` | word count |
-| `bounds::plotkin_bound` | `PlotkinBound` | word count |
+| `bounds::sphere_volume`<br>`bounds::singleton_bound`<br>`bounds::hamming_bound`<br>`bounds::gilbert_varshamov_bound`<br>`bounds::plotkin_bound` | `SphereVolume`<br>`SingletonBound`<br>`HammingBound`<br>`GilbertVarshamovBound`<br>`PlotkinBound` | word count |
 | `bounds::griesmer_length` | `GriesmerLength` | symbol count |
 | `weights::weight_distribution` | `WeightDistribution` | word counts by Hamming weight |
 | `weights::krawtchouk` | `Krawtchouk` | signed integer |
@@ -94,39 +90,16 @@ Binary bit i is coordinate i; Reed-Solomon symbol i is the coefficient of x^i. P
 | `irreducible::count_irreducible` | `CountIrreducible` | polynomial count |
 | `irreducible::count_primitive` | `CountPrimitive` | polynomial count |
 | `poly::degree` | `Degree` | degree (-1 for zero) |
-| `poly::add` | `Add` | GF(p) coefficients; coefficient count(s) |
-| `poly::sub` | `Sub` | GF(p) coefficients; coefficient count(s) |
-| `poly::scale` | `Scale` | GF(p) coefficients; coefficient count(s) |
-| `poly::mul` | `Mul` | GF(p) coefficients; coefficient count(s) |
-| `poly::div_rem` | `DivRem` | GF(p) coefficients; coefficient count(s) |
-| `poly::rem` | `Rem` | GF(p) coefficients; coefficient count(s) |
-| `poly::monic` | `Monic` | GF(p) coefficients; coefficient count(s) |
-| `poly::gcd` | `Gcd` | GF(p) coefficients; coefficient count(s) |
+| `poly::add`<br>`poly::sub`<br>`poly::scale`<br>`poly::mul`<br>`poly::div_rem`<br>`poly::rem`<br>`poly::monic`<br>`poly::gcd`<br>`poly::derivative`<br>`poly::mul_mod`<br>`poly::pow_mod` | `Add`<br>`Sub`<br>`Scale`<br>`Mul`<br>`DivRem`<br>`Rem`<br>`Monic`<br>`Gcd`<br>`Derivative`<br>`MulMod`<br>`PowMod` | GF(p) coefficients; coefficient count(s) |
 | `poly::eval` | `Eval` | GF(p) element |
-| `poly::derivative` | `Derivative` | GF(p) coefficients; coefficient count(s) |
-| `poly::mul_mod` | `MulMod` | GF(p) coefficients; coefficient count(s) |
-| `poly::pow_mod` | `PowMod` | GF(p) coefficients; coefficient count(s) |
 | `field::is_prime` | `IsPrime` | truth value |
 | `Fp::new` (field) | `NewFp` | field |
 | `Fp::modulus` (field) | `Fp.Modulus` | prime modulus |
-| `Fp::reduce` (field) | `Fp.Reduce` | GF(p) element |
-| `Fp::add` (field) | `Fp.Add` | GF(p) element |
-| `Fp::sub` (field) | `Fp.Sub` | GF(p) element |
-| `Fp::neg` (field) | `Fp.Neg` | GF(p) element |
-| `Fp::mul` (field) | `Fp.Mul` | GF(p) element |
-| `Fp::pow` (field) | `Fp.Pow` | GF(p) element |
-| `Fp::inv` (field) | `Fp.Inv` | GF(p) element |
-| `Fp::div` (field) | `Fp.Div` | GF(p) element |
+| `Fp::reduce` (field)<br>`Fp::add` (field)<br>`Fp::sub` (field)<br>`Fp::neg` (field)<br>`Fp::mul` (field)<br>`Fp::pow` (field)<br>`Fp::inv` (field)<br>`Fp::div` (field)<br>`Fp::primitive_root` (field) | `Fp.Reduce`<br>`Fp.Add`<br>`Fp.Sub`<br>`Fp.Neg`<br>`Fp.Mul`<br>`Fp.Pow`<br>`Fp.Inv`<br>`Fp.Div`<br>`Fp.PrimitiveRoot` | GF(p) element |
 | `Fp::order` (field) | `Fp.Order` | power |
-| `Fp::primitive_root` (field) | `Fp.PrimitiveRoot` | GF(p) element |
 | `ExtField::new` (ext) | `NewExtField` | quotient field |
 | `ExtField::degree` (ext) | `ExtField.Degree` | degree |
-| `ExtField::add` (ext) | `ExtField.Add` | m GF(p) coefficients |
-| `ExtField::sub` (ext) | `ExtField.Sub` | m GF(p) coefficients |
-| `ExtField::mul` (ext) | `ExtField.Mul` | m GF(p) coefficients |
-| `ExtField::inv` (ext) | `ExtField.Inv` | m GF(p) coefficients |
-| `ExtField::pow` (ext) | `ExtField.Pow` | m GF(p) coefficients |
-| `ExtField::frobenius` (ext) | `ExtField.Frobenius` | m GF(p) coefficients |
+| `ExtField::add` (ext)<br>`ExtField::sub` (ext)<br>`ExtField::mul` (ext)<br>`ExtField::inv` (ext)<br>`ExtField::pow` (ext)<br>`ExtField::frobenius` (ext) | `ExtField.Add`<br>`ExtField.Sub`<br>`ExtField.Mul`<br>`ExtField.Inv`<br>`ExtField.Pow`<br>`ExtField.Frobenius` | m GF(p) coefficients |
 | `ExtField::trace` (ext) | `ExtField.Trace` | GF(p) element |
 | `ExtField::norm` (ext) | `ExtField.Norm` | GF(p) element |
 | `ExtField::min_poly` (ext) | `ExtField.MinPoly` | GF(p) coefficients; coefficient count |
