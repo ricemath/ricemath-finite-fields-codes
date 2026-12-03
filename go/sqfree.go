@@ -8,9 +8,6 @@ func factorEntry(a []uint32, label uint32) Factor {
 	return g
 }
 
-func factorCalc(f Fp, op string, a, b []uint32) []uint32 {
-	return polyCalc(f, op, 0, [3][]uint32{a, b})
-}
 func factorQuotient(f Fp, a, b []uint32) []uint32 { q, _ := polyDiv(f, a, b); return q }
 func addFactorPart(f Fp, parts []Factor, a []uint32, label uint32) []Factor {
 	for i, g := range parts {
@@ -32,40 +29,20 @@ func writeFactorParts(parts, out []Factor, less func(Factor, Factor) bool) (int,
 	return len(parts), nil
 }
 
-func writeLabeled(parts, out []Factor) (int, error) {
-	return writeFactorParts(parts, out, func(a, b Factor) bool { return a.Multiplicity < b.Multiplicity })
-}
-
-func factorMonic(field Fp, f []uint32, squarefree bool) ([]uint32, error) {
-	if e := polyCheck(field, "F", f); e != nil {
-		return nil, e
-	}
-	f = trimPoly(f)
-	if squarefree && len(factorCalc(field, "gcd", f, factorCalc(field, "derivative", f, nil))) > 1 {
-		return nil, &InvalidInputError{Name: "f", Reason: "must be square-free"}
-	}
-	return factorCalc(field, "monic", f, nil), nil
-}
-
-// SquarefreeFactorization returns monic parts g_i with f=lead(f)*product(g_i^i), sorted by i.
-// Multiplicity is a unitless exponent. Errors: InvalidInputError for invalid/zero f; BufferTooSmallError for out. Unused entries clear.
+// SquarefreeFactorization writes f=lead(f)*product(g_i^i), with unitless exponents i; errors: InvalidInputError for f, BufferTooSmallError for out.
 func SquarefreeFactorization(field Fp, f []uint32, out []Factor) (int, error) {
-	f, e := factorMonic(field, f, false)
-	if e != nil {
-		return 0, e
-	}
-	return writeLabeled(squarefreeParts(field, f), out)
+	return factorRun(field, f, 0, out, "squarefree")
 }
 
 func squarefreeParts(field Fp, f []uint32) []Factor {
 	var parts []Factor
 	k := uint32(1)
 	for len(f) > 1 {
-		c := factorCalc(field, "gcd", f, factorCalc(field, "derivative", f, nil))
+		c := polyCalc(field, "gcd", 0, [3][]uint32{f, polyCalc(field, "derivative", 0, [3][]uint32{f})})
 		w := factorQuotient(field, f, c)
 		i := uint32(1)
 		for len(w) > 1 {
-			y := factorCalc(field, "gcd", w, c)
+			y := polyCalc(field, "gcd", 0, [3][]uint32{w, c})
 			z := factorQuotient(field, w, y)
 			if len(z) > 1 {
 				parts = addFactorPart(field, parts, z, i*k)
@@ -87,14 +64,9 @@ func squarefreeParts(field Fp, f []uint32) []Factor {
 	return parts
 }
 
-// DistinctDegreeFactorization groups square-free f as product(h_d) in ascending d.
-// Multiplicity is the unitless degree d. Errors: InvalidInputError for invalid/zero/nonsquare-free f; BufferTooSmallError for out.
+// DistinctDegreeFactorization writes product(h_d) grouped by unitless irreducible degree d; errors: InvalidInputError for invalid/zero/nonsquare-free f, BufferTooSmallError for out.
 func DistinctDegreeFactorization(field Fp, f []uint32, out []Factor) (int, error) {
-	f, e := factorMonic(field, f, true)
-	if e != nil {
-		return 0, e
-	}
-	return writeLabeled(distinctParts(field, f), out)
+	return factorRun(field, f, 0, out, "distinct")
 }
 
 func distinctParts(field Fp, f []uint32) []Factor {
@@ -105,7 +77,7 @@ func distinctParts(field Fp, f []uint32) []Factor {
 	for Degree(f) >= 2*(d+1) {
 		d++
 		h = polyPow(field, h, uint64(field.p), f)
-		g := factorCalc(field, "gcd", factorCalc(field, "sub", h, x), f)
+		g := polyCalc(field, "gcd", 0, [3][]uint32{polyCalc(field, "sub", 0, [3][]uint32{h, x}), f})
 		if len(g) > 1 {
 			parts = append(parts, factorEntry(g, uint32(d)))
 			f = factorQuotient(field, f, g)

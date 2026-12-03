@@ -20,7 +20,7 @@ func factorTrial(field Fp, u []uint32, d int, state *uint64) []uint32 {
 	}
 	for i := 0; i < d; i++ {
 		if field.p == 2 {
-			b = factorCalc(field, "add", b, a)
+			b = polyCalc(field, "add", 0, [3][]uint32{b, a})
 		} else {
 			b = polyMulMod(field, b, a, u)
 		}
@@ -29,9 +29,9 @@ func factorTrial(field Fp, u []uint32, d int, state *uint64) []uint32 {
 		}
 	}
 	if field.p != 2 {
-		b = factorCalc(field, "sub", polyPow(field, b, uint64((field.p-1)/2), u), []uint32{1})
+		b = polyCalc(field, "sub", 0, [3][]uint32{polyPow(field, b, uint64((field.p-1)/2), u), {1}})
 	}
-	return factorCalc(field, "gcd", b, u)
+	return polyCalc(field, "gcd", 0, [3][]uint32{b, u})
 }
 
 func factorSplit(field Fp, h []uint32, d int, state *uint64, label uint32) []Factor {
@@ -58,49 +58,69 @@ func factorLess(a, b Factor) bool {
 	return false
 }
 
-// EqualDegreeFactorization splits square-free f into monic degree-d factors of multiplicity one.
-// Count is unitless. Errors: InvalidInputError for f, then d, then wrong-degree factors; BufferTooSmallError for out. Unused entries clear.
+// EqualDegreeFactorization writes monic degree-d factors with unitless multiplicity one; errors: InvalidInputError for f then d then wrong-degree factors, BufferTooSmallError for out.
 func EqualDegreeFactorization(field Fp, f []uint32, d int, out []Factor) (int, error) {
+	return factorRun(field, f, d, out, "equal")
+}
+
+// NewFactor writes f=lead(f)*product(g^multiplicity) in canonical order, returning a unitless count; errors: InvalidInputError for f, BufferTooSmallError for out.
+func NewFactor(field Fp, f []uint32, out []Factor) (int, error) {
+	return factorRun(field, f, 0, out, "full")
+}
+
+func factorDegree(f []uint32, d int) error {
+	if len(f) == 1 {
+		return &InvalidInputError{Name: "f", Reason: "must be nonconstant"}
+	}
+	if d <= 0 || d >= len(f) || (len(f)-1)%d != 0 {
+		return &InvalidInputError{Name: "d", Reason: "must divide the degree of f"}
+	}
+	return nil
+}
+
+func factorRun(field Fp, f []uint32, d int, out []Factor, stage string) (int, error) {
 	if e := polyCheck(field, "F", f); e != nil {
 		return 0, e
 	}
 	f = trimPoly(f)
-	degree := len(f) - 1
-	if degree == 0 {
-		return 0, &InvalidInputError{Name: "f", Reason: "must be nonconstant"}
-	}
-	if d <= 0 || d > degree || degree%d != 0 {
-		return 0, &InvalidInputError{Name: "d", Reason: "must divide the degree of f"}
-	}
-	groups := make([]Factor, 11)
-	n, e := DistinctDegreeFactorization(field, f, groups)
-	if e != nil {
-		return 0, e
-	}
-	if n != 1 || int(groups[0].Multiplicity) != d {
-		return 0, &InvalidInputError{Name: "f", Reason: "all irreducible factors must have degree d"}
-	}
-	if e = checkRoom("out", out, degree/d); e != nil {
-		return 0, e
-	}
-	state := uint64(0)
-	parts := factorSplit(field, factorCalc(field, "monic", f, nil), d, &state, 1)
-	return writeFactorParts(parts, out, factorLess)
-}
-
-// NewFactor factors f=lead(f)*product(g^multiplicity) into canonical monic irreducibles.
-// Count is unitless. Errors: InvalidInputError for invalid/zero f; BufferTooSmallError for out. Constants have no factors; unused entries clear.
-func NewFactor(field Fp, f []uint32, out []Factor) (int, error) {
-	f, e := factorMonic(field, f, false)
-	if e != nil {
-		return 0, e
-	}
-	var parts []Factor
-	state := uint64(0)
-	for _, g := range squarefreeParts(field, f) {
-		for _, h := range distinctParts(field, g.Poly()) {
-			parts = append(parts, factorSplit(field, h.Poly(), int(h.Multiplicity), &state, g.Multiplicity)...)
+	if stage == "equal" {
+		if e := factorDegree(f, d); e != nil {
+			return 0, e
 		}
 	}
-	return writeFactorParts(parts, out, factorLess)
+	if (stage == "equal" || stage == "distinct") && len(polyCalc(field, "gcd", 0, [3][]uint32{f, polyCalc(field, "derivative", 0, [3][]uint32{f})})) > 1 {
+		return 0, &InvalidInputError{Name: "f", Reason: "must be square-free"}
+	}
+	f = polyCalc(field, "monic", 0, [3][]uint32{f})
+	var parts []Factor
+	state := uint64(0)
+	less := factorLess
+	switch stage {
+	case "squarefree", "distinct":
+		parts = distinctOrSquarefree(field, f, stage)
+		less = func(a, b Factor) bool { return a.Multiplicity < b.Multiplicity }
+	case "equal":
+		groups := distinctParts(field, f)
+		if len(groups) != 1 || int(groups[0].Multiplicity) != d {
+			return 0, &InvalidInputError{Name: "f", Reason: "all irreducible factors must have degree d"}
+		}
+		if e := checkRoom("out", out, (len(f)-1)/d); e != nil {
+			return 0, e
+		}
+		parts = factorSplit(field, f, d, &state, 1)
+	case "full":
+		for _, g := range squarefreeParts(field, f) {
+			for _, h := range distinctParts(field, g.Poly()) {
+				parts = append(parts, factorSplit(field, h.Poly(), int(h.Multiplicity), &state, g.Multiplicity)...)
+			}
+		}
+	}
+	return writeFactorParts(parts, out, less)
+}
+
+func distinctOrSquarefree(field Fp, f []uint32, stage string) []Factor {
+	if stage == "distinct" {
+		return distinctParts(field, f)
+	}
+	return squarefreeParts(field, f)
 }
