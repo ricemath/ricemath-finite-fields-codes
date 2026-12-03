@@ -1,2 +1,3 @@
 Start: inspect failing gate test for perl errors/types/field; run gate.
 - 2026-12-03T08:54:34Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/Cargo.toml, capi/src/lib.rs, docs/worker-notes/demand-0d6d3cfba01941b2b9d45b4b5f55d9d8.md.
+- 2026-12-03T08:55:38Z launcher: no commit for 60 s; 155 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/Cargo.toml, capi/src/lib.rs, docs/worker-notes/demand-0d6d3cfba01941b2b9d45b4b5f55d9d8.md.
