@@ -33,3 +33,4 @@ Repeated-fives regression passes. Final focused scan includes latest cases; audi
 Final focused scan progress: {'Success': 1, 'CaughtMutant': 15, 'MissedMutant': 5}; current code passes the regressions.
 Searching exact Fermat-factor pairs for a valid-domain rho retry counterexample; these pairs force the zero-polynomial retry to collapse.
 Final scan confirms the removed trial cutoff times out; searching prime pairs with synchronized square-map cycles to test c -= 1 without violating helper preconditions.
+Latest gate is GATE GREEN. All trial-skipping mutants are detected; eight proven equivalent survivors observed. sympy is unavailable, so retry-case arithmetic exploration uses only Python integers.
