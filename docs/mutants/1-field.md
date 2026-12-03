@@ -1,0 +1,67 @@
+Previously missed: 28; killed by this row: pending scan; equivalent: pending scan.
+
+# Field mutation audit
+
+Only tests change in `src/field.rs`; production line numbers below are unchanged.
+Reference outcomes use exact integer identities, not newly entered fixture rows.
+`tests/mutants_1_field.rs::subtraction_unreduced_operands` checks reduced and
+unreduced operands. The unit tests `mutant_trial_wheel_steps`,
+`mutant_factor_square_boundaries`, `mutant_factors_high_multiplicity`, and
+`mutant_rho_proper_divisors` check private helpers. Rho tests accept any proper
+divisor, rather than requiring an arbitrary choice of factor.
+
+## Measurement
+
+cargo-mutants 27.1.0 enumerates 195 mutations. The initial whole-package run used
+two workers to obey the repository CPU limit; it was stopped after repeated
+50-second test timeouts. A bounded scan uses the same file and package filters,
+`--no-shuffle -j 2 --timeout 5`, and cargo test arguments
+`--lib --test field --test mutants_1_field`. This checks all mutations against
+both existing field tests and the new tests. It does not constitute completion
+of the requested unrestricted whole-package mutation run.
+
+## Proven equivalent mutations
+
+| Location | Mutation | Code fact establishing equivalence |
+|---|---|---|
+| Fp::sub:145:34 | first `%` to `+` | The final reduction removes both added multiples of p, and the u32 operands keep the intermediate sum within u64. |
+| is_prime_u64:414:10 | `<` to `==` | 4096 is rejected by trial division and the deterministic prime test correctly handles all remaining inputs. |
+| is_prime_u64:414:10 | `<` to `<=` | The only changed boundary is 4096, which trial division by 2 rejects before this branch. |
+| is_prime_u64:414:15 | `*` to `+` | Lowering the shortcut to 128 delegates additional primes to the same deterministic prime test. |
+| is_prime_u64:414:15 | `*` to `/` | Lowering the shortcut to 1 delegates all remaining candidates to the deterministic prime test. |
+| distinct_prime_factors:459:13 | `<` to `<=` | The trial wheel never reaches 65536, since every wheel value after 3 is odd. |
+| rho_divisor:537:21 | `<` to `<=` | At k = r the extra batch is empty and recomputes the same gcd before k increases. |
+| rho_divisor:539:32 | `-` to `+` | r is a power of two and k a multiple of 128, so both batch lengths are r when k = 0 and 128 otherwise. |
+
+Other surviving mutations require separate analysis; a passing mutation run alone
+is not proof of equivalence, particularly when termination may change.
+
+## Original timeout inventory (65)
+
+The supplied inventory gives lines and counts, but not the operators for each
+individual timeout. Each row below covers every supplied timeout at that
+location. A finite integer type or an overflow panic is not an iteration limit.
+A bounded loop in one helper does not bound its callers.
+
+| Function and original lines | Count | Iteration limit and effect |
+|---|---:|---|
+| Fp::reduce:97 | 2 | No local loop; a wrong residue can prevent progress in caller loops. |
+| Fp::sub:144,145 | 6 | No local loop; wrong arithmetic can prevent progress in polynomial callers. |
+| Fp::mul:191 | 3 | No local loop; wrong products can prevent progress in caller loops. |
+| Fp::pow:215 | 2 | Delegates to pow_mod_u64, normally bounded by 64 exponent shifts. |
+| Fp::inv:241,245 | 4 | No local loop; exponentiation is normally bounded but a wrong inverse can stall callers. |
+| Fp::order:309,310 | 2 | No explicit cap; correct division decreases e, but mutated division or condition can remove progress. |
+| mul_mod_u64:376 | 4 | No local loop; wrong products can stall rho or other callers. |
+| pow_mod_u64:382,383,385,386,387,391 | 7 | No explicit cap; right-shifting e normally gives at most 64 iterations, but mutating line 391 can remove progress. |
+| is_prime_u64:406,410,411,417,421 | 8 | Trial bases and primes have fixed counts; the d-halving loop has no explicit cap and assumes d is positive. |
+| strong_probable_prime:428,433,438 | 6 | Squaring uses the finite range 1..s; callers can still stall after a wrong primality result. |
+| distinct_prime_factors:463,468 | 3 | No explicit cap for repeated division or the stack work loop; mutating rest reduction can remove progress. |
+| next_trial:499,502,503 | 3 | No local loop; decreasing or repeating q can remove trial-loop progress. |
+| pop_stack:515 | 1 | No local loop; changing the empty check can prevent the caller from draining its stack correctly. |
+| rho_divisor:525,527,531,537,544,546,550,555,558 | 11 | No fixed limit on polynomial retries, doubling rounds, or fallback gcd iterations; changed progress can run without a limit. |
+| gcd_u64:564,566 | 2 | No explicit cap; Euclidean remainder normally decreases b, but a mutated update can cycle. |
+| narrow:573 | 1 | No local loop; a wrong fallback value may stall arithmetic callers. |
+
+In rho, the `0..r` and batch ranges are finite separately; they do not bound the
+outer search. In particular lines 525, 527, 531, 537, 544, 546, 550, 555 and 558
+can affect searches without a fixed iteration limit. No production fix is made.
