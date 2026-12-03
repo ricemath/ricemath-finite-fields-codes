@@ -150,17 +150,14 @@ Math::RiceMath::FiniteFieldsCodes::Bch - Binary BCH and quadratic residue codes
 =head1 FUNCTIONS
 
 C<bch_generator(m,prim,t)> returns generator bits; C<bch_dimension(m,prim,t)>
-returns k. C<bch_encode(m,prim,t,message)> returns a systematic codeword,
-with parity in the low positions. C<bch_syndromes(m,prim,t,word,out)>
-writes 2t syndromes to a caller array and clears its tail, returning undef.
-C<prim> has degree m and x of order 2^m-1; m is 2..6, t is positive
-with generator degree below n.
-
-C<qr_generators(n)> returns two generator words in ascending order, as a list,
-for prime n from 7 through 63 congruent to 1 or 7 modulo 8.
-C<cyclic_encode(n,g,message)> encodes with a nonconstant generator dividing
-x^n+1, for n from 2 through 63. Messages must fit k bits and words n bits.
-Invalid arguments throw C<InvalidInput>; short output arrays throw
-C<BufferTooSmall>. All binary results are exact integers.
+returns k; C<bch_encode(m,prim,t,message)> encodes with parity in the low bits.
+C<bch_syndromes(m,prim,t,word,out)> writes 2t syndromes, clears the caller
+array tail, and returns undef. C<prim> has degree m and x of order 2^m-1;
+m is 2..6 and t is positive with generator degree below n.
+C<qr_generators(n)> returns two ascending generator words as a list for prime
+n in 7..63 congruent to 1 or 7 modulo 8. C<cyclic_encode(n,g,message)>
+requires n in 2..63 and a nonconstant g dividing x^n+1. Messages fit k bits;
+words fit n bits. Errors are C<InvalidInput> and C<BufferTooSmall>.
+All binary results are exact integers.
 
 =cut
