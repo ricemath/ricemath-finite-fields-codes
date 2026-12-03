@@ -56,24 +56,28 @@ is( $total, 634, 'all fixture rows replayed' );
 
 # Given invalid Rust boundaries, when each API runs, then its error class and field agree.
 for my $case (
-    [ rm_dimension => 'r=9;m=0', 'InvalidInput:m' ],
-    [ rm_generator => 'r=1;m=3;room=0', 'BufferTooSmall:rows' ],
-    [ rm_encode => 'r=0;m=2;message=2', 'InvalidInput:message' ],
-    [ rm_decode => 'r=0;m=2;word=16', 'InvalidInput:word' ],
-    [ rm1_decode_ml => 'm=0;word=0', 'InvalidInput:m' ],
-    [ rm1_decode_soft => 'm=1;soft=[]', 'InvalidInput:soft' ],
-    [ rs_generator => 'p=7;n=1;k=2;alpha=3;room=0', 'InvalidInput:n' ],
-    [ rs_encode => 'p=7;n=6;k=2;alpha=3;message=[1,7];room=0', 'InvalidInput:message' ],
-    [ rs_syndromes => 'p=7;n=6;k=2;alpha=3;word=[0,0,0,0,0,0];room=0', 'BufferTooSmall:out' ],
-    [ rs_decode => 'p=7;n=6;k=2;alpha=3;word=[0,0,0,0,0];room=0', 'InvalidInput:word' ],
-    [ rs_decode_erasures => 'p=7;n=6;k=2;alpha=3;word=[0,0,0,0,0,0];erasures=[0,0]', 'InvalidInput:erasures' ]
-) {
+    [ rm_dimension    => 'r=9;m=0',                                       'InvalidInput:m' ],
+    [ rm_generator    => 'r=1;m=3;room=0',                                'BufferTooSmall:rows' ],
+    [ rm_encode       => 'r=0;m=2;message=2',                             'InvalidInput:message' ],
+    [ rm_decode       => 'r=0;m=2;word=16',                               'InvalidInput:word' ],
+    [ rm1_decode_ml   => 'm=0;word=0',                                    'InvalidInput:m' ],
+    [ rm1_decode_soft => 'm=1;soft=[]',                                   'InvalidInput:soft' ],
+    [ rs_generator    => 'p=7;n=1;k=2;alpha=3;room=0',                    'InvalidInput:n' ],
+    [ rs_encode       => 'p=7;n=6;k=2;alpha=3;message=[1,7];room=0',      'InvalidInput:message' ],
+    [ rs_syndromes    => 'p=7;n=6;k=2;alpha=3;word=[0,0,0,0,0,0];room=0', 'BufferTooSmall:out' ],
+    [ rs_decode       => 'p=7;n=6;k=2;alpha=3;word=[0,0,0,0,0];room=0',   'InvalidInput:word' ],
+    [   rs_decode_erasures => 'p=7;n=6;k=2;alpha=3;word=[0,0,0,0,0,0];erasures=[0,0]',
+        'InvalidInput:erasures'
+    ]
+    )
+{
     my ( $name, $args, $error ) = @{$case};
     my $err = dies { invoke( $name, $args ) };
     my ( $kind, $field ) = split m{:}xms, $error;
     isa_ok( $err, ["${api}::Error::$kind"] );
     is( $err->name, $field, "$name validation order" );
 }
+
 # Given all 64 message bits, encoding and majority decoding preserve every digit.
 my $full   = '18446744073709551615';
 my $encode = $api->can('rm_encode');
