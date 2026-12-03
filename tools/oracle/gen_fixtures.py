@@ -16,7 +16,7 @@ import random
 import sys
 from collections.abc import Callable
 from functools import partial
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal, TypeVar
 
 import sympy
 from sympy.ntheory import n_order
@@ -26,9 +26,11 @@ from sympy.polys.domains import ZZ
 
 if TYPE_CHECKING:
     import types
+    from collections.abc import Mapping
 
-Route = Callable[[], object]
-Formatter = Callable[[object], str]
+T = TypeVar("T")
+Route = Callable[[], T | None]
+Formatter = Callable[[T], str]
 
 VERSION = "1.0"
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
@@ -84,7 +86,7 @@ def fmt_factors(fs: list[tuple[list[int], int]]) -> str:
     return "|".join(f"{fmt(f)}^{k}" for f, k in fs) or "-"
 
 
-def kv(d: dict[str, object]) -> str:
+def kv(d: Mapping[str, object]) -> str:
     """Return name=value pairs joined by ; (- when empty)."""
     return ";".join(f"{k}={fmt(v)}" for k, v in d.items()) or "-"
 
@@ -109,7 +111,7 @@ def out_dec(v: tuple[int, int, int]) -> str:
     return kv({"codeword": v[0], "message": v[1], "errors": v[2]})
 
 
-def run(fn: Route | None) -> tuple[str, object] | None:
+def run(fn: Route[T] | None) -> tuple[Literal["ok"], T] | tuple[Literal["err"], str] | None:
     """Return ('ok', value) or ('err', text) of a route; None stays None (route not used)."""
     if fn is None:
         return None
@@ -123,8 +125,8 @@ def run(fn: Route | None) -> tuple[str, object] | None:
 
 
 def add(
-    function: str, case: str, args: dict[str, object], routes: tuple[Route | None, ...],
-    *, out: Formatter | None = None,
+    function: str, case: str, args: Mapping[str, object], routes: tuple[Route[T] | None, ...],
+    *, out: Formatter[T] | None = None,
 ) -> None:
     """Compute the routes of one row, compare them, and record the row."""
     ro = run(routes[0])
