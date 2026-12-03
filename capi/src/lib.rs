@@ -1603,6 +1603,7 @@ mod tests {
     fn rs_buffers_match_fixture_core() {
         macro_rules! rs {
             ($module:ident; $name:ident; $c:ident; $key:literal; $mode:ident) => {{
+                let mut detail = fault_of(&Error::NoInverse, &[]).detail();
                 let a = row(concat!(stringify!($module), "::", stringify!($name)));
                 let (p, n, k, alpha) = (arg(a, "p"), arg(a, "n"), arg(a, "k"), arg(a, "alpha"));
                 let field = Fp::new(p).expect("fixture field");
@@ -1611,11 +1612,11 @@ mod tests {
                 let (mut out, mut expected, mut count) = ([99; 65], [99; 65], 99);
                 macro_rules! call {
                     (generator) => {{
-                        let code = call_abi!($c; p, n, k, alpha, out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut());
+                        let code = call_abi!($c; p, n, k, alpha, out.as_mut_ptr(), 65, &raw mut count, &raw mut detail);
                         (code, reed_solomon::$name(field, n, k, alpha, &mut expected))
                     }};
                     (plain) => {{
-                        let code = call_abi!($c; p, n, k, alpha, input.as_ptr(), input.len(), out.as_mut_ptr(), 65, ptr::null_mut());
+                        let code = call_abi!($c; p, n, k, alpha, input.as_ptr(), input.len(), out.as_mut_ptr(), 65, &raw mut detail);
                         (
                             code,
                             reed_solomon::$name(field, n, k, alpha, &input, &mut expected)
@@ -1623,14 +1624,14 @@ mod tests {
                         )
                     }};
                     (decode) => {{
-                        let code = call_abi!($c; p, n, k, alpha, input.as_ptr(), input.len(), out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut());
+                        let code = call_abi!($c; p, n, k, alpha, input.as_ptr(), input.len(), out.as_mut_ptr(), 65, &raw mut count, &raw mut detail);
                         (
                             code,
                             rs_decode::$name(field, n, k, alpha, &input, &mut expected),
                         )
                     }};
                     (erasures) => {{
-                        let code = call_abi!($c; p, n, k, alpha, input.as_ptr(), input.len(), erasures.as_ptr(), erasures.len(), out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut());
+                        let code = call_abi!($c; p, n, k, alpha, input.as_ptr(), input.len(), erasures.as_ptr(), erasures.len(), out.as_mut_ptr(), 65, &raw mut count, &raw mut detail);
                         (
                             code,
                             rs_decode::$name(field, n, k, alpha, &input, &erasures, &mut expected),
@@ -1640,6 +1641,7 @@ mod tests {
                 let _ = (&input, &erasures, &mut count);
                 let (code, result) = call!($mode);
                 assert!(result.is_ok());
+                assert_eq!(detail, Detail::default());
                 assert_eq!((code, Ok(count), out), (0, result, expected));
             }};
         }
@@ -1653,13 +1655,15 @@ mod tests {
     fn factor_buffers_match_fixture_core() {
         macro_rules! factors {
             ($module:ident; $name:ident; $c:ident $(; $d:literal)?) => {{
+                let mut detail = fault_of(&Error::NoInverse, &[]).detail();
                 let a = row(concat!(stringify!($module), "::", stringify!($name)));
                 let p = arg(a, "p");
                 let f = list::<u32>(a, "f");
                 let (mut out, mut expected, mut count) = (core::array::from_fn::<_, 65, _>(|_| RmFinitefieldscodesFactor::from(Factor::EMPTY)), core::array::from_fn::<_, 65, _>(|_| Factor::EMPTY), 99);
-                let code = call_abi!($c; p, f.as_ptr(), f.len(), $(arg(a, $d),)? out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut());
+                let code = call_abi!($c; p, f.as_ptr(), f.len(), $(arg(a, $d),)? out.as_mut_ptr(), 65, &raw mut count, &raw mut detail);
                 let result = $module::$name(Fp::new(p).expect("fixture field"), &f, $(arg(a, $d),)? &mut expected);
                 assert!(result.is_ok());
+                assert_eq!(detail, Detail::default());
                 assert_eq!((code, Ok(count), out), (0, result, expected.map(Into::into)));
             }};
         }
@@ -1670,15 +1674,17 @@ mod tests {
     }
     #[test]
     fn weights_match_fixture_core() {
+        let mut detail = fault_of(&Error::NoInverse, &[]).detail();
         let a = row("weights::krawtchouk");
         let (q, n, j, x) = (arg(a, "q"), arg(a, "n"), arg(a, "j"), arg(a, "x"));
         let mut out = RmFinitefieldscodesI128::default();
         let code =
-            call_abi!(rm_finitefieldscodes_krawtchouk; q, n, j, x, &raw mut out, ptr::null_mut());
+            call_abi!(rm_finitefieldscodes_krawtchouk; q, n, j, x, &raw mut out, &raw mut detail);
         assert_eq!(
             (code, Ok(out)),
             (0, weights::krawtchouk(q, n, j, x).map(Into::into))
         );
+        assert_eq!(detail, Detail::default());
         for v in [i128::MIN, -1, 0, i128::MAX] {
             let mirrored = RmFinitefieldscodesI128::from(v);
             assert_eq!(
@@ -1686,11 +1692,12 @@ mod tests {
                 v
             );
         }
+        let mut detail = fault_of(&Error::NoInverse, &[]).detail();
         let a = row("weights::weight_distribution");
         let (p, n, k) = (arg(a, "p"), arg(a, "n"), arg(a, "k"));
         let generator = list::<u32>(a, "generator");
         let (mut out, mut expected) = ([99; 65], [99; 65]);
-        let code = call_abi!(rm_finitefieldscodes_weight_distribution; p, n, k, generator.as_ptr(), generator.len(), out.as_mut_ptr(), 65, ptr::null_mut());
+        let code = call_abi!(rm_finitefieldscodes_weight_distribution; p, n, k, generator.as_ptr(), generator.len(), out.as_mut_ptr(), 65, &raw mut detail);
         assert_eq!(
             (
                 code,
@@ -1705,15 +1712,18 @@ mod tests {
             (0, Ok(()))
         );
         assert_eq!(out, expected);
+        assert_eq!(detail, Detail::default());
+        let mut detail = fault_of(&Error::NoInverse, &[]).detail();
         let a = row("weights::macwilliams");
         let (q, n, k) = (arg(a, "q"), arg(a, "n"), arg(a, "k"));
         let input = list::<u64>(a, "a");
-        let code = call_abi!(rm_finitefieldscodes_macwilliams; q, n, k, input.as_ptr(), input.len(), out.as_mut_ptr(), 65, ptr::null_mut());
+        let code = call_abi!(rm_finitefieldscodes_macwilliams; q, n, k, input.as_ptr(), input.len(), out.as_mut_ptr(), 65, &raw mut detail);
         assert_eq!(
             (code, weights::macwilliams(q, n, k, &input, &mut expected)),
             (0, Ok(()))
         );
         assert_eq!(out, expected);
+        assert_eq!(detail, Detail::default());
     }
     #[test]
     fn new_result_layouts() {
@@ -1780,8 +1790,23 @@ mod tests {
 
     #[test]
     fn part5_invalid_field_is_positioned() {
-        let mut count = 99;
+        let (input, erased, mut count) = ([0_u32], [0_usize], 99);
         error!(rm_finitefieldscodes_rs_generator; (4, 6, 2, 3); 99_u32; (1, &raw mut count); 257; "p"; "must be a prime");
+        error!(rm_finitefieldscodes_rs_encode; (4, 6, 2, 3, input.as_ptr(), 1); 99_u32; (1); 257; "p"; "must be a prime");
+        error!(rm_finitefieldscodes_rs_syndromes; (4, 6, 2, 3, input.as_ptr(), 1); 99_u32; (1); 257; "p"; "must be a prime");
+        error!(rm_finitefieldscodes_rs_decode; (4, 6, 2, 3, input.as_ptr(), 1); 99_u32; (1, &raw mut count); 257; "p"; "must be a prime");
+        error!(rm_finitefieldscodes_rs_decode_erasures; (4, 6, 2, 3, input.as_ptr(), 1, erased.as_ptr(), 1); 99_u32; (1, &raw mut count); 257; "p"; "must be a prime");
+        assert_eq!(count, 99);
+    }
+    #[test]
+    fn part5_factor_and_weight_invalid_fields() {
+        let (input, mut count) = ([0_u32], 99);
+        let initial = RmFinitefieldscodesFactor::from(Factor::EMPTY);
+        error!(rm_finitefieldscodes_squarefree_factorization; (4, input.as_ptr(), 1); initial; (1, &raw mut count); 257; "p"; "must be a prime");
+        error!(rm_finitefieldscodes_distinct_degree_factorization; (4, input.as_ptr(), 1); initial; (1, &raw mut count); 257; "p"; "must be a prime");
+        error!(rm_finitefieldscodes_equal_degree_factorization; (4, input.as_ptr(), 1, 1); initial; (1, &raw mut count); 257; "p"; "must be a prime");
+        error!(rm_finitefieldscodes_factor; (4, input.as_ptr(), 1); initial; (1, &raw mut count); 257; "p"; "must be a prime");
+        error!(rm_finitefieldscodes_weight_distribution; (4, 1, 1, input.as_ptr(), 1); 99_u64; (1); 257; "p"; "must be a prime");
         assert_eq!(count, 99);
     }
 
