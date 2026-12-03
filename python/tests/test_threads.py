@@ -3,11 +3,13 @@
 """Calls from 8 threads return the same bits and errors as serial calls."""
 
 import time
+import unittest
 from concurrent.futures import ThreadPoolExecutor
 
 import ricemath_finite_fields_codes as api
 from test_replay import CALLS, NAMES, Row, arguments, buffer_result, read_rows, scalar_result
 
+same = unittest.TestCase().assertEqual
 THREADS = 8
 REPEATS = 4
 LIMIT_SECONDS = 20
@@ -45,5 +47,5 @@ def test_threads_equal_serial() -> None:
         parallel = list(pool.map(outcome, rows * REPEATS))
     elapsed = time.monotonic() - start
     same(parallel, serial * REPEATS)
-    same(elapsed < LIMIT_SECONDS, True)
+    unittest.TestCase().assertLess(elapsed, LIMIT_SECONDS)
     same({item[0] for item in serial}, {"error", "value"})
