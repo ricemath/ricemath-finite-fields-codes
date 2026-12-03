@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Kevin J. Rice
+"""Given generated inputs, Python bindings preserve Rust bits and C diagnostics."""
+
+import ast
+import inspect
+import os
+import struct
+import unittest
+from pathlib import Path
+
+import pytest
+import ricemath_finite_fields_codes as api
+from ricemath_finite_fields_codes import _errors, _functions, _native
+
+ROOT = Path(__file__).resolve().parents[2]
+NAMES = [name for name, _ in _native.PROTOTYPES[3:]]
+PART2 = NAMES[1:13] + NAMES[39:]
+FILES = (
+    "tests/fixtures/values.tsv",
+    "tests/data/poly_counts.tsv",
+    "tests/data/rm1_ml.tsv",
+    "tests/data/rs_erasures.tsv",
+)
+# One native Rust run supplies hex f64 transport slots and raw u64 halves; no f32 exists.
+RESULTS = {}
+for line in Path(os.environ["RICEMATH_FINITE_FIELDS_CODES_RESULTS"]).read_text().splitlines():
+    columns = line.split("\t")
+    if columns[0] == "R" and columns[5] == "0":
+        RESULTS[int(columns[1]), columns[2]] = columns[4]
+ROWS = []
+for file in FILES:
+    for line in (ROOT / file).read_text().splitlines()[1:]:
+        columns = line.split("\t")
+        name = columns[0].rsplit("::", 1)[-1]
+        if name in PART2 and columns[3] == "-" and sum(r[0] == name for r in ROWS) < 2:
+            ROWS.append((name, columns, RESULTS[NAMES.index(name), columns[1]]))
+
+same = unittest.TestCase().assertEqual
+
+
+def encoded_result(name: str, result: object, values: dict, buffers: dict) -> str:
+    """Encode results in the native Rust replay's transport representation."""
+    kind = dict(_native.PROTOTYPES)[name][-2]
+    numbers = list(vars(result).values()) if hasattr(result, "__dict__") else [result]
+    raw_count = {"*v": 1, "*U": 2, "*B": 2, "*I": 2}.get(kind, 0)
+    if kind in ("*U", "*I"):
+        numbers = [(result >> 64) & ((1 << 64) - 1), result & ((1 << 64) - 1)]
+    if name == "rm_generator":
+        numbers, raw_count = buffers["rows"][:result], result
+    elif "out" in buffers:
+        raw_count = 0
+        length = result
+        if name in ("rs_encode", "rs_decode", "rs_decode_erasures"):
+            length = values["n"]
+        elif name == "rs_syndromes":
+            length = values["n"] - values["k"]
+        elif name in ("weight_distribution", "macwilliams"):
+            length, raw_count = values["n"] + 1, values["n"] + 1
+        numbers = buffers["out"][:length]
+        if name in ("rs_decode", "rs_decode_erasures"):
+            numbers = [*numbers, result]
+        if "factor" in name:
+            numbers = [v for f in numbers for v in (f.multiplicity, f.len, *f.coeffs[: f.len])]
+    return ",".join(
+        f"{int(v):016x}" if i < raw_count else struct.pack(">d", float(v)).hex()
+        for i, v in enumerate(numbers)
+    ) or "-"
+
+
+@pytest.mark.parametrize(("name", "row", "expected"), ROWS)
+def test_core_bits(name: str, row: list[str], expected: str) -> None:
+    """Given two valid inputs per function, calls reproduce native Rust bits."""
+    values = {k: ast.literal_eval(v) for pair in row[2].split(";") for k, v in [pair.split("=")]}
+    values["field"] = values.get("p")
+    function = getattr(api, name)
+    buffers = {key: [None] * 129 for key in ("out", "rows") if key in inspect.signature(function).parameters}
+    values.update(buffers)
+    result = function(**{p: values[p] for p in inspect.signature(function).parameters})
+    same(encoded_result(name, result, values, buffers), expected)
+
+
+@pytest.mark.parametrize(
+    ("name", "args"),
+    [
+        ("hamming_encode", (1, 0)),
+        ("is_irreducible", (4, [1, 1])),
+        ("rm_dimension", (0, 0)),
+        ("rs_generator", (4, 3, 1, 1, [])),
+        ("rs_decode", (4, 3, 1, 1, [0, 0, 0], [])),
+        ("squarefree_factorization", (4, [1, 1], [])),
+        ("factor", (4, [1, 1], [])),
+        ("weight_distribution", (4, 1, 1, [1], [])),
+    ],
+)
+def test_errors(name: str, args: tuple, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given an invalid module input, exceptions retain this call's C detail."""
+    observed = []
+
+    def capture(code: int, detail: _native.ErrorDetail) -> None:
+        position = (code >> 8) - 1 if code >> 8 else None
+        observed.extend((code, detail.field.decode(), detail.reason.decode(), position))
+        _errors.check(code, detail)
+
+    monkeypatch.setattr(_functions, "check", capture)
+    with pytest.raises(api.InvalidInputError) as caught:
+        getattr(api, name)(*args)
+    error = caught.value
+    same((error.status, error.name, error.reason, error.position), tuple(observed))
+    same(error.kind_name, "invalid_input")
+
+
+def test_surface() -> None:
+    """Given the part-two surface, all functions have two cases and matching stubs."""
+    same(sorted(r[0] for r in ROWS), sorted(PART2 * 2))
+    tree = ast.parse((ROOT / "python/ricemath_finite_fields_codes/__init__.pyi").read_text())
+    signatures = {
+        n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
+    }
+    for name in PART2:
+        same(list(inspect.signature(getattr(api, name)).parameters), signatures[name])
