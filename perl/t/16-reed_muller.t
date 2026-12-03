@@ -11,7 +11,7 @@ my $api = 'Math::RiceMath::FiniteFieldsCodes';
 
 sub invoke {
     my ( $name, $text ) = @_;
-    my ( @args, %a );
+    my ( @args, %params );
     for ( split m{;}xms, $text ) {
         my ( $key, $v ) = split m{=}xms, $_, 2;
         $params{$key} = $v;
