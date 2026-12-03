@@ -5,6 +5,24 @@ mod common;
 use ricemath_finite_fields_codes::Error;
 use ricemath_finite_fields_codes::bch::{bch_dimension, bch_encode, bch_generator, bch_syndromes};
 
+fn assert_replay_coverage(counts: common::Replay, minimum_rows: usize) {
+    assert_eq!((counts.rows, counts.error_rows), (minimum_rows, 1));
+}
+
+#[test]
+fn replay_coverage_accepts_denser_fixtures() {
+    // Given denser fixtures, when replay succeeds, then extra rows preserve coverage.
+    for (rows, minimum_rows) in [(57, 57), (328, 57), (213, 213), (1776, 213)] {
+        assert_replay_coverage(
+            common::Replay {
+                rows,
+                error_rows: 1,
+            },
+            minimum_rows,
+        );
+    }
+}
+
 #[test]
 fn replay_generator() {
     let c = common::replay("bch::bch_generator", |r| {
@@ -26,7 +44,7 @@ fn replay_encode() {
     let c = common::replay("bch::bch_encode", |r| {
         bch_encode(r.u32("m"), r.u32("prim"), r.u32("t"), r.u64("message")).map(common::value)
     });
-    assert_eq!((c.rows, c.error_rows), (57, 1));
+    assert_replay_coverage(c, 57);
 }
 
 #[test]
@@ -44,7 +62,7 @@ fn replay_syndromes() {
         assert!(out[count..].iter().all(|&x| x == 0));
         Ok(common::out_list(&out[..count]))
     });
-    assert_eq!((c.rows, c.error_rows), (213, 1));
+    assert_replay_coverage(c, 213);
 }
 
 fn remainder(mut a: u64, b: u64) -> u64 {
