@@ -147,12 +147,11 @@ Math::RiceMath::FiniteFieldsCodes::Poly - Exact dense polynomials over GF(p)
 
 =head1 FUNCTIONS
 
-Fields are C<Fp>; arrays have increasing coefficient order, degree <= 64, coefficients < p.
-C<degree(a)> returns undef for zero; C<eval(field,a,x)> returns a value.
+C<Fp> fields; arrays in increasing coefficient order, degree <= 64, coefficients < p.
+C<degree(a)>: undef for zero; C<eval(field,a,x)>: value. Errors: C<InvalidInput>, C<BufferTooSmall>.
 C<add>, C<sub>, C<mul>, C<rem>, C<gcd> take (field,a,b,out); C<scale(field,a,c,out)>,
 C<monic(field,a,out)>, C<derivative(field,a,out)>, C<mul_mod(field,a,b,m,out)> and
 C<pow_mod(field,a,e,m,out)> return lengths and clear fixed-size output tails.
-C<div_rem(field,a,b,q,r)> returns both lengths. Divisors, moduli and C<monic> inputs
-must be nonzero; e may span u64. Errors: C<InvalidInput>, C<BufferTooSmall>.
+C<div_rem(field,a,b,q,r)> returns both lengths. Divisors, moduli, C<monic> inputs are nonzero; e spans u64.
 
 =cut
