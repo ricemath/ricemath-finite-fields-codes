@@ -11,3 +11,4 @@ All workspace tests and 86 doctests passed; validation-report comparison passed 
 The complete no_std host suite, warning-free rustdoc, and thumbv7em-none-eabihf build passed. The gate has reached Go build/vet and binding checks; source changes remain limited to the factor validation contract.
 Gate stopped at staticcheck because its default cache is read-only in the sandbox. Retrying the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ so checks can use writable caches.
 The gate retry is progressing with writable caches; fixture checks and the workspace tests pass again. Retained count regressions cover both reported dense totals and reject reduced coverage.
+Gate retry passed workspace/no_std tests, report comparison, docs and microcontroller build; it reached Go staticcheck with the writable cache. No source or fixture changes occurred during verification.
