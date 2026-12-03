@@ -4,15 +4,15 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Config;
-use Cwd qw(getcwd);
+use Cwd        qw(getcwd);
 use File::Copy qw(copy);
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 require Test2::V0;
 
-my $make = $Config{make} || 'make';
+my $make       = $Config{make} || 'make';
 my @candidates = map { File::Spec->catfile( $_, $make ) } File::Spec->path;
 Test2::V0::skip_all('make is missing; distribution checks require make')
     if !-x $make && !grep { -x $_ && !-d $_ } @candidates;
@@ -22,6 +22,7 @@ open my $manifest, '<', File::Spec->catfile( $dist, 'MANIFEST' )
 my @entries = <$manifest>;
 close $manifest or croak "Cannot close MANIFEST: $!";
 chomp @entries;
+
 for my $required ( 'examples/example.pl', 't/20-docs.t', 't/21-dist.t' ) {
     Test2::V0::ok( scalar( grep { $_ eq $required } @entries ), "MANIFEST includes $required" );
 }
@@ -36,7 +37,7 @@ my $original = getcwd();
 chdir $temporary or croak "Cannot enter temporary distribution: $!";
 for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist' ] ) {
     open my $run, '-|', @{$command} or croak "Cannot run @{$command}: $!";
-    my $output = do { local $/ = undef; <$run> };
+    my $output  = do { local $/ = undef; <$run> };
     my $success = close $run;
     Test2::V0::ok( $success, "@{$command} succeeds in temporary copy" );
     Test2::V0::diag($output) if !$success;
