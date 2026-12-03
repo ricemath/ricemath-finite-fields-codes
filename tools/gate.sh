@@ -167,4 +167,28 @@ else
   echo "SKIPPED: Test2::V0 is not installed; Perl tests under prove"
 fi
 
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-finite-fields-codes-capi
+mkdir -p target/capi
+
+step "C library: header names equal the exported symbols"
+if have nm; then
+  H=capi/include/ricemath_finitefieldscodes.h
+  grep -o 'rm_finitefieldscodes_[a-z0-9_]*(' "$H" | tr -d '(' | sort >target/capi/declared.txt
+  nm -D --defined-only target/release/libricemath_finite_fields_codes_capi.so | awk '{print $3}' |
+    grep '^rm_finitefieldscodes_' | sort >target/capi/exported.txt
+  diff -u target/capi/declared.txt target/capi/exported.txt
+fi
+
+step "C library: header is valid C99 and C++11"
+if have cc && have c++; then
+  printf '#include "ricemath_finitefieldscodes.h"\nint main(void) { return 0; }\n' >target/capi/check.c
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include -fsyntax-only target/capi/check.c
+  cp target/capi/check.c target/capi/check.cpp
+  c++ -std=c++11 -Wall -Wextra -Werror -pedantic -Icapi/include -fsyntax-only target/capi/check.cpp
+fi
+
 printf '\nGATE GREEN\n'
