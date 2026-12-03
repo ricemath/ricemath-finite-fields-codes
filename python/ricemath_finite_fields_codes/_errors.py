@@ -7,8 +7,7 @@ from ._native import LIB, ErrorDetail
 
 ErrorKind = IntEnum(
     "ErrorKind",
-    "INVALID_INPUT BUFFER_TOO_SMALL NO_INVERSE NO_VALUE OVERFLOW "
-    "DECODING_FAILURE NULL_POINTER PANIC UNKNOWN_ERROR",
+    [LIB.rm_finitefieldscodes_error_kind_name(i).decode().upper() for i in range(1, 10)],
 )
 
 
@@ -29,19 +28,15 @@ class FiniteFieldsCodesError(Exception):
 
 
 ERRORS = tuple(
-    type(name, (FiniteFieldsCodesError, base), {"__doc__": f"Native {name} failure."})
-    for name, base in zip(
-        [
-            "InvalidInputError",
-            "BufferTooSmallError",
-            "NoInverseError",
-            "NoValueError",
-            "NumericOverflowError",
-            "DecodingFailureError",
-            "NullPointerError",
-            "PanicError",
-            "UnknownError",
-        ],
+    type(
+        ("Numeric" if kind.name == "OVERFLOW" else "")
+        + kind.name.title().replace("_", "")
+        + "Error",
+        (FiniteFieldsCodesError, base),
+        {"__doc__": f"Native {kind.name} failure."},
+    )
+    for kind, base in zip(
+        ErrorKind,
         (ValueError,) * 2 + (ArithmeticError,) * 4 + (ValueError, RuntimeError, RuntimeError),
         strict=True,
     )

@@ -9,37 +9,26 @@ from pathlib import Path
 TYPES = {
     k: getattr(ctypes, "c_" + v)
     for k, v in zip(
-        "uvisjdc", ["uint32", "uint64", "int32", "size_t", "int64", "double", "char"], strict=True,
+        "uvisjdc",
+        ["uint32", "uint64", "int32", "size_t", "int64", "double", "char"],
+        strict=True,
     )
 }
+TYPES.update({"c32": ctypes.c_char * 32, "c128": ctypes.c_char * 128, "u65": ctypes.c_uint32 * 65})
 for declaration in (
     (
         "ErrorDetail code:i set:u expected:v found:v index:v expected_value:d "
-        "found_value:d field:c:32 reason:c:128"
+        "found_value:d field:c32 reason:c128"
     ),
     "U128 lo:v hi:v",
     "QrGenerators g1:v g2:v",
     "BinaryDecoded codeword:v message:v errors:u",
     "I128 lo:v hi:j",
-    "Factor multiplicity:u len:s coeffs:u:65",
+    "Factor multiplicity:u len:s coeffs:u65",
 ):
     label, *fields = declaration.split()
-    TYPES[label] = type(
-        label,
-        (ctypes.Structure,),
-        {
-            "_fields_": [
-                (
-                    parts[0],
-                    TYPES[parts[1]] * int(parts[2])
-                    if len(parts) == len(("name", "kind", "count"))
-                    else TYPES[parts[1]],
-                )
-                for field in fields
-                for parts in [field.split(":")]
-            ],
-        },
-    )
+    members = [(n, TYPES[k]) for field in fields for n, k in [field.split(":")]]
+    TYPES[label] = type(label, (ctypes.Structure,), {"_fields_": members})
 globals().update(TYPES)
 # C declaration order, with fixed helpers first; pointer outputs and detail retain their C order.
 LAYOUTS = dict(
@@ -61,7 +50,8 @@ rs_generator|field:u n:s k:s alpha:u O|i
 rs_encode|field:u n:s k:s alpha:u message:*u message_len:s out:*u out_cap:s|i
 rs_syndromes|field:u n:s k:s alpha:u W out:*u out_cap:s|i
 rs_decode|field:u n:s k:s alpha:u W out:*u out_cap:s out_errors:*s|i
-rs_decode_erasures|field:u n:s k:s alpha:u W erasures:*s erasures_len:s out:*u out_cap:s out_errors:*s|i
+rs_decode_erasures|field:u n:s k:s alpha:u W erasures:*s erasures_len:s
+ out:*u out_cap:s out_errors:*s|i
 squarefree_factorization|field:u F out:*Factor out_cap:s out_len:*s|i
 distinct_degree_factorization|field:u F out:*Factor out_cap:s out_len:*s|i
 equal_degree_factorization|field:u F d:s out:*Factor out_cap:s out_len:*s|i
@@ -90,6 +80,7 @@ rm_generator|r:u m:u rows:*v rows_cap:s rows_len:*s|i;rm_encode|r:u m:u message:
 rm_decode|r:u m:u word:v out:*BinaryDecoded|i;rm1_decode_ml|m:u word:v out:*BinaryDecoded|i
 rm1_decode_soft|m:u soft:*i soft_len:s out:*BinaryDecoded|i
 """.strip()
+    .replace("\n ", " ")
     .replace("\n", ";")
     .split(";")
     for name, encoded, result in [line.split("|")]
