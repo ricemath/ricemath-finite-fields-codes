@@ -89,3 +89,5 @@ library and affected integration suites for build and test. Shared `/tmp` filled
 so later runs placed scratch directories under ignored `target/`. Short test
 limits produced resource-sensitive timeouts even on an unmutated affected-suite
 baseline; these are not evidence of a defect in the unchanged production code.
+The separate 30-second recheck of poly:211:32 (`-` to `/`) completed as MISSED
+with the unit tests, confirming the zero-coefficient equivalence without a timeout.
