@@ -19,6 +19,7 @@ Prints one line `check_lints: <path>: <fault>` per fault and exits 1, else print
 """
 
 import asyncio
+import io
 import json
 import pathlib
 import re
@@ -242,7 +243,9 @@ async def _ruff_output(cmd: list[str], root: pathlib.Path) -> tuple[str, str]:
         *cmd, cwd=root, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
     )
     stdout, stderr = await process.communicate()
-    return stdout.decode(), stderr.decode()
+    with (io.TextIOWrapper(io.BytesIO(stdout)) as output,
+          io.TextIOWrapper(io.BytesIO(stderr)) as errors):
+        return output.read(), errors.read()
 
 
 def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | None:
