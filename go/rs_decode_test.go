@@ -75,8 +75,22 @@ func TestRsDecodeInputChecksInOrder(t *testing.T) {
 		room int
 		want string
 	}{
-		{-1, 0, 0, nil, 0, "InvalidInput:n"}, {0, 0, 0, nil, 0, "InvalidInput:n"}, {1, 0, 0, nil, 0, "InvalidInput:n"}, {65, 0, 0, nil, 0, "InvalidInput:n"}, {6, -1, 0, nil, 0, "InvalidInput:k"}, {6, 0, 0, nil, 0, "InvalidInput:k"}, {6, 6, 0, nil, 0, "InvalidInput:k"}, {6, 7, 0, nil, 0, "InvalidInput:k"},
-		{6, 2, 0, nil, 0, "InvalidInput:alpha"}, {6, 2, 7, nil, 0, "InvalidInput:alpha"}, {6, 2, 1, nil, 0, "InvalidInput:alpha"}, {6, 2, 2, nil, 0, "InvalidInput:alpha"}, {6, 2, 3, make([]uint32, 5), 0, "InvalidInput:word"}, {6, 2, 3, make([]uint32, 7), 0, "InvalidInput:word"}, {6, 2, 3, []uint32{0, 0, 0, 0, 0, 7}, 0, "InvalidInput:word"}, {6, 2, 3, make([]uint32, 6), 5, "BufferTooSmall:out"},
+		{-1, 0, 0, nil, 0, "InvalidInput:n"},
+		{0, 0, 0, nil, 0, "InvalidInput:n"},
+		{1, 0, 0, nil, 0, "InvalidInput:n"},
+		{65, 0, 0, nil, 0, "InvalidInput:n"},
+		{6, -1, 0, nil, 0, "InvalidInput:k"},
+		{6, 0, 0, nil, 0, "InvalidInput:k"},
+		{6, 6, 0, nil, 0, "InvalidInput:k"},
+		{6, 7, 0, nil, 0, "InvalidInput:k"},
+		{6, 2, 0, nil, 0, "InvalidInput:alpha"},
+		{6, 2, 7, nil, 0, "InvalidInput:alpha"},
+		{6, 2, 1, nil, 0, "InvalidInput:alpha"},
+		{6, 2, 2, nil, 0, "InvalidInput:alpha"},
+		{6, 2, 3, make([]uint32, 5), 0, "InvalidInput:word"},
+		{6, 2, 3, make([]uint32, 7), 0, "InvalidInput:word"},
+		{6, 2, 3, []uint32{0, 0, 0, 0, 0, 7}, 0, "InvalidInput:word"},
+		{6, 2, 3, make([]uint32, 6), 5, "BufferTooSmall:out"},
 	} {
 		_, e := RsDecode(f, c.n, c.k, c.a, c.word, make([]uint32, c.room))
 		require(t, errorText(e) == c.want, e)

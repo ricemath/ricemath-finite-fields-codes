@@ -12,11 +12,13 @@ func rsResult(t *testing.T, out []uint32, n int) string {
 	require(t, reflect.DeepEqual(out[n:], make([]uint32, len(out)-n)), out)
 	return outList(out[:n])
 }
+
 func rsEncoded(f Fp, n, k int, a uint32, m []uint32) []uint32 {
 	v := make([]uint32, n)
 	must(0, RsEncode(f, n, k, a, m, v))
 	return v
 }
+
 func rsSeed(s *uint64, p uint32) uint32 {
 	*s = *s*6364136223846793005 + 1442695040888963407
 	return narrow(*s >> 33 % uint64(p))
