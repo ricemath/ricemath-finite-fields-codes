@@ -555,6 +555,116 @@ export!("Griesmer lower bound on the length of a linear code (dimensionless coun
     // SAFETY: run checked out and the caller guarantees writable storage.
     unsafe { put(out, core_ok(bounds::griesmer_length(q, k, d), params)) }
 });
+export!("Hamming codeword bit mask with parity at power-of-two positions.", rm_finitefieldscodes_hamming_encode,
+    (r: u32, message: u64, out: out_u64), |params| {
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, core_ok(hamming::hamming_encode(r, message), params)) }
+});
+export!("Hamming syndrome as an unsigned integer.", rm_finitefieldscodes_hamming_syndrome,
+    (r: u32, word: u64, out: out_u32), |params| {
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, core_ok(hamming::hamming_syndrome(r, word), params)) }
+});
+export!("Hamming decoding with codeword, message and corrected bit count.", rm_finitefieldscodes_hamming_decode,
+    (r: u32, word: u64, out: out_dec), |params| {
+    let result = core_ok(hamming::hamming_decode(r, word), params).map(Into::into);
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, result) }
+});
+export!("Extended Hamming codeword bit mask with overall parity.", rm_finitefieldscodes_extended_hamming_encode,
+    (r: u32, message: u64, out: out_u64), |params| {
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, core_ok(hamming::extended_hamming_encode(r, message), params)) }
+});
+export!("Extended Hamming decoding, detecting double errors.", rm_finitefieldscodes_extended_hamming_decode,
+    (r: u32, word: u64, out: out_dec), |params| {
+    let result = core_ok(hamming::extended_hamming_decode(r, word), params).map(Into::into);
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, result) }
+});
+export!("Test irreducibility; f is lowest-degree-first coefficients, out is 0 or 1.", rm_finitefieldscodes_is_irreducible,
+    (field: u32, f: in_u32, f_len: usize, out: out_flag), |params| {
+    let field = fp(field, params)?;
+    let result = core_ok(irreducible::is_irreducible(field, ins(f, f_len)), params).map(i32::from);
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, result) }
+});
+export!("Order of x modulo f over GF(field); f is lowest-degree-first coefficients.", rm_finitefieldscodes_order_of_x,
+    (field: u32, f: in_u32, f_len: usize, out: out_u64), |params| {
+    let field = fp(field, params)?;
+    let result = core_ok(irreducible::order_of_x(field, ins(f, f_len)), params);
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, result) }
+});
+export!("Test primitivity; f is lowest-degree-first coefficients, out is 0 or 1.", rm_finitefieldscodes_is_primitive,
+    (field: u32, f: in_u32, f_len: usize, out: out_flag), |params| {
+    let field = fp(field, params)?;
+    let result = core_ok(irreducible::is_primitive(field, ins(f, f_len)), params).map(i32::from);
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, result) }
+});
+export!("First monic irreducible of degree m; out holds coefficients, out_len the written count.", rm_finitefieldscodes_first_irreducible,
+    (field: u32, m: usize, out: buf, out_cap: usize, out_len: out_usize), |params| {
+    let field = fp(field, params)?;
+    // SAFETY: run checked out_len and the caller guarantees writable storage.
+    unsafe { count(out_len, irreducible::first_irreducible(field, m, outs(out, out_cap)), params) }
+});
+export!("First monic primitive of degree m; out holds coefficients, out_len the written count.", rm_finitefieldscodes_first_primitive,
+    (field: u32, m: usize, out: buf, out_cap: usize, out_len: out_usize), |params| {
+    let field = fp(field, params)?;
+    // SAFETY: run checked out_len and the caller guarantees writable storage.
+    unsafe { count(out_len, irreducible::first_primitive(field, m, outs(out, out_cap)), params) }
+});
+export!("Number of monic irreducibles of degree m, as low and high 64-bit halves.", rm_finitefieldscodes_count_irreducible,
+    (field: u32, m: usize, out: out_u128), |params| {
+    let field = fp(field, params)?;
+    let result = core_ok(irreducible::count_irreducible(field, m), params).map(Into::into);
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, result) }
+});
+export!("Number of monic primitive polynomials of degree m.", rm_finitefieldscodes_count_primitive,
+    (field: u32, m: usize, out: out_u64), |params| {
+    let field = fp(field, params)?;
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, core_ok(irreducible::count_primitive(field, m), params)) }
+});
+export!("Dimension of the binary Reed-Muller code RM(r,m), in bits.", rm_finitefieldscodes_rm_dimension,
+    (r: u32, m: u32, out: out_u32), |params| {
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, core_ok(reed_muller::rm_dimension(r, m), params)) }
+});
+export!("Reed-Muller generator bit masks; rows_len is the written count, unused rows are zero.", rm_finitefieldscodes_rm_generator,
+    (r: u32, m: u32, rows: buf_u64, rows_cap: usize, rows_len: out_usize), |params| {
+    // SAFETY: run checked rows; the caller guarantees rows_cap writable aligned elements.
+    let rows = unsafe { core::slice::from_raw_parts_mut(rows, rows_cap) };
+    // SAFETY: run checked rows_len and the caller guarantees writable storage.
+    unsafe { count(rows_len, reed_muller::rm_generator(r, m, rows), params) }
+});
+export!("Reed-Muller encoding of message bits into a codeword bit mask.", rm_finitefieldscodes_rm_encode,
+    (r: u32, m: u32, message: u64, out: out_u64), |params| {
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, core_ok(reed_muller::rm_encode(r, m, message), params)) }
+});
+export!("Reed-Muller majority decoding with codeword, message and differing bit count.", rm_finitefieldscodes_rm_decode,
+    (r: u32, m: u32, word: u64, out: out_dec), |params| {
+    let result = core_ok(reed_muller::rm_decode(r, m, word), params).map(Into::into);
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, result) }
+});
+export!("First-order Reed-Muller maximum-likelihood decoding of a word bit mask.", rm_finitefieldscodes_rm1_decode_ml,
+    (m: u32, word: u64, out: out_dec), |params| {
+    let result = core_ok(reed_muller::rm1_decode_ml(m, word), params).map(Into::into);
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, result) }
+});
+export!("First-order soft decoding; soft contains 2^m signed integer samples, positive for bit zero.", rm_finitefieldscodes_rm1_decode_soft,
+    (m: u32, soft: in_i32, soft_len: usize, out: out_dec), |params| {
+    // SAFETY: run checked soft; the caller guarantees soft_len readable aligned elements.
+    let soft = unsafe { core::slice::from_raw_parts(soft, soft_len) };
+    let result = core_ok(reed_muller::rm1_decode_soft(m, soft), params).map(Into::into);
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, result) }
+});
 #[cfg(test)]
 mod bch_tests {
     use super::*;
