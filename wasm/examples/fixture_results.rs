@@ -171,12 +171,20 @@ fn row_line(file: usize, line: &str) -> Fail<Option<String>> {
     let [function, case, args, error, _out, _routes] = cols.as_slice() else {
         return Err(format!("file {file}: bad row {line:?}"));
     };
-    let name = function.rsplit("::").next().unwrap_or_default();
+    let short = function.rsplit("::").next().unwrap_or_default();
+    let name = if function.starts_with("poly::") {
+        format!("poly_{short}")
+    } else {
+        short.to_string()
+    };
     // The module owns its buffers and has no capacity argument, so a too-small buffer cannot occur.
     if error.starts_with("BufferTooSmall") {
         return Ok(None);
     }
-    let Some(number_of) = FUNCTION_NAMES.iter().position(|n| n.to_str() == Ok(name)) else {
+    let Some(number_of) = FUNCTION_NAMES
+        .iter()
+        .position(|n| n.to_str() == Ok(name.as_str()))
+    else {
         return Ok(None);
     };
     let (_, layout) = LAYOUTS.get(number_of).copied().ok_or("no layout")?;
