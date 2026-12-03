@@ -28,14 +28,14 @@ sub _gf_mul {
 
 sub _generator {
     my ( $n, $prim, $m, $t ) = @_;
-    my ( $used, $g ) = ( 0, 1 );
+    my $used = 0;
+    my @c = (1);
     for my $e ( 1 .. 2 * $t ) {
         next if $used & ( 1 << $e );
         my $beta = 1;
         for ( 1 .. $e ) { $beta = _gf_mul( $beta, 2, $prim, $m ) }
-        my @c = (1);
         my $j = $e;
-        while (1) {
+        while ( !( $used & ( 1 << $j ) ) ) {
             $used |= 1 << $j;
             my $previous = 0;
             for my $i ( 0 .. scalar @c ) {
@@ -45,12 +45,10 @@ sub _generator {
             }
             $j    = ( 2 * $j ) % $n;
             $beta = _gf_mul( $beta, $beta, $prim, $m );
-            last if $j == $e;
         }
-        my $minimal = 0;
-        for my $i ( 0 .. $#c ) { $minimal |= $c[$i] << $i }
-        $g = _gf_mul( $g, $minimal, 0, 64 );
     }
+    my $g = 0;
+    for my $i ( 0 .. $#c ) { $g |= $c[$i] << $i }
     return $g;
 }
 

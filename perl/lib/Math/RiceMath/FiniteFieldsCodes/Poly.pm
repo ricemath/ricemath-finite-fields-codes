@@ -3,7 +3,7 @@ use strict;
 use warnings;
 use Exporter qw(import);
 use Math::BigInt;
-use List::Util qw(first);
+use List::Util qw(first max);
 use Math::RiceMath::FiniteFieldsCodes::Error;
 my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $INVALID = $ERROR . 'InvalidInput';
@@ -27,12 +27,6 @@ sub _check {
     return _trim( [ @{$v} ] );
 }
 
-sub _monic {
-    my ( $p, $v ) = @_;
-    return [] if !@{$v};
-    return _scale( $p, $v, _inverse( $p, $v->[-1] ) );
-}
-
 sub _write {
     my ( $xv, $out, $name ) = @_;
     ( $ERROR . 'BufferTooSmall' )->throw(
@@ -47,11 +41,8 @@ sub _inverse { my ( $p, $xv ) = @_; return 0 + Math::BigInt->new($xv)->bmodinv($
 
 sub _sum {
     my ( $p, $xv, $yv, $sign ) = @_;
-    my @r;
-    for my $i ( 0 .. ( @{$xv} > @{$yv} ? $#{$xv} : $#{$yv} ) ) {
-        push @r, ( ( $xv->[$i] // 0 ) + $sign * ( $yv->[$i] // 0 ) + $p ) % $p;
-    }
-    return _trim( \@r );
+    return _trim( [ map { ( ( $xv->[$_] // 0 ) + $sign * ( $yv->[$_] // 0 ) + $p ) % $p }
+            0 .. max( $#{$xv}, $#{$yv} ) ] );
 }
 
 sub _scale {
@@ -73,8 +64,8 @@ sub _mul {
 
 sub _div {
     my ( $p, $xv, $yv ) = @_;
-    my ( @q, @r );
-    @r = @{$xv};
+    my @q;
+    my @r = @{$xv};
     my $inv = _inverse( $p, $yv->[-1] );
     while ( @r >= @{$yv} ) {
         my $shift = @r - @{$yv};
@@ -93,14 +84,13 @@ sub _mod { my @v = @_; my ( undef, $r ) = _div(@v); return $r }
 sub _gcd {
     my ( $p, $xv, $yv ) = @_;
     while ( @{$yv} ) { ( $xv, $yv ) = ( $yv, _mod( $p, $xv, $yv ) ) }
-    return _monic( $p, $xv );
+    return @{$xv} ? _scale( $p, $xv, _inverse( $p, $xv->[-1] ) ) : [];
 }
 
 sub _power {
     my ( $p, $xv, $e, $m ) = @_;
     my ( $base, $r ) = ( _mod( $p, $xv, $m ), _mod( $p, [1], $m ) );
-    my $bits = sprintf '%b', $e;
-    for my $bit ( split m{}xms, $bits ) {
+    for my $bit ( split m{}xms, sprintf '%b', $e ) {
         $r = _mod( $p, _mul( $p, $r, $r ),    $m );
         $r = _mod( $p, _mul( $p, $r, $base ), $m ) if $bit eq "1";
     }
@@ -125,7 +115,7 @@ sub _run {
         gcd        => sub { _gcd( $p, $xv, $yv ) },
         rem        => sub { _mod( $p, $xv, $yv ) },
         scale      => sub { _scale( $p, $xv, $yv ) },
-        monic      => sub { _monic( $p, $xv ) },
+        monic      => sub { _scale( $p, $xv, _inverse( $p, $xv->[-1] ) ) },
         derivative => sub {
             _trim( [ map { ( $_ * $xv->[$_] ) % $p } 1 .. $#{$xv} ] );
         },
