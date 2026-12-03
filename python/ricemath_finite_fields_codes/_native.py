@@ -29,9 +29,9 @@ squarefree_factorization,distinct_degree_factorization|u*us*Fs*s
 equal_degree_factorization|u*uss*Fs*s;factor|u*us*Fs*s;weight_distribution|uss*us*vs
 krawtchouk|uuuu*I;macwilliams|usu*vs*vs;poly_degree|*us*s*i
 poly_add,poly_sub,poly_mul,poly_rem,poly_gcd|u*us*us*us*s;poly_monic,poly_derivative|u*us*us*s
-poly_scale|u*usu*us*s;poly_div_rem|u*us*us*us*s*us*s;poly_eval|u*usu*u
-poly_mul_mod|u*us*us*us*us*s;poly_pow_mod|u*usv*us*us*s;bch_generator|uuu*v;bch_dimension|uuu*u
-bch_encode|uuuv*v;bch_syndromes|uuuv*us;qr_generators|u*Q;cyclic_encode|uvv*v;bch_decode|uuuv*B
+poly_scale|u*usu*us*s;poly_div_rem|u*us*us*us*s*us*s;poly_eval|u*usu*u;poly_mul_mod|u*us*us*us*us*s
+poly_pow_mod|u*usv*us*us*s;bch_generator|uuu*v;bch_dimension|uuu*u;bch_encode|uuuv*v
+bch_syndromes|uuuv*us;qr_generators|u*Q;cyclic_encode|uvv*v;bch_decode|uuuv*B
 sphere_volume,singleton_bound,hamming_bound,gilbert_varshamov_bound|uuu*U;plotkin_bound|uu*U
 griesmer_length|uuv*v;hamming_encode|uv*v;hamming_syndrome|uv*u;hamming_decode|uv*B
 extended_hamming_encode|uv*v;extended_hamming_decode|uv*B;is_irreducible|u*us*i;order_of_x|u*us*v

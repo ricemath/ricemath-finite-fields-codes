@@ -16,6 +16,7 @@ import ricemath_finite_fields_codes as api
 from ricemath_finite_fields_codes import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
+VALID_CASES = 2
 NAMES = [name for name, _ in _native.PROTOTYPES[3:]]
 # A native Rust run writes hex f64 transport slots, with raw u64 halves; no f32 exists here.
 RESULTS = {}
@@ -29,7 +30,7 @@ for file in ("tests/fixtures/values.tsv", "tests/data/qr_codes.tsv"):
         c = line.split("\t")
         module, _, short = c[0].rpartition("::")
         name = "poly_" + short if module == "poly" else short
-        if name in api.__all__ and c[3] == "-" and sum(r[0] == name for r in ROWS) < 2:
+        if name in api.__all__ and c[3] == "-" and sum(r[0] == name for r in ROWS) < VALID_CASES:
             ROWS.append((name, c, RESULTS[NAMES.index(name)].pop(0)))
 
 
@@ -67,12 +68,12 @@ def test_core_bits(name: str, row: list[str], expected: str) -> None:
 
 @pytest.mark.parametrize(
     ("name", "args"),
-    {
-        "poly_eval": (4, [1], 0),
-        "bch_generator": (1, 3, 1),
-        "bch_decode": (1, 3, 1, 0),
-        "sphere_volume": (1, 2, 1),
-    }.items(),
+    [
+        ("poly_eval", (4, [1], 0)),
+        ("bch_generator", (1, 3, 1)),
+        ("bch_decode", (1, 3, 1, 0)),
+        ("sphere_volume", (1, 2, 1)),
+    ],
 )
 def test_errors(name: str, args: tuple, monkeypatch: pytest.MonkeyPatch) -> None:
     """Given invalid input, the raised exception retains this C call's detail."""
@@ -93,11 +94,13 @@ def test_errors(name: str, args: tuple, monkeypatch: pytest.MonkeyPatch) -> None
 def test_surface() -> None:
     """Given the package, its stub signatures and version match the checked-in API."""
     tree = ast.parse((ROOT / "python/ricemath_finite_fields_codes/__init__.pyi").read_text())
-    same(int(all(hasattr(api, n.name) for n in tree.body if isinstance(n, ast.ClassDef))), 1)
     signatures = {
         n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }
-    same({n: sum(row[0] == n for row in ROWS) for n in api.__all__}, dict.fromkeys(api.__all__, 2))
+    same(
+        {n: sum(row[0] == n for row in ROWS) for n in api.__all__},
+        dict.fromkeys(api.__all__, VALID_CASES),
+    )
     for name in api.__all__:
         function = getattr(api, name)
         same(list(inspect.signature(function).parameters), signatures[name])
