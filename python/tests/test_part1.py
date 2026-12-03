@@ -100,11 +100,15 @@ def test_surface() -> None:
     signatures = {
         n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }
+    same(set(api.__all__), set(_functions.FUNCTIONS))
     for name in api.__all__:
-        same(list(inspect.signature(getattr(api, name)).parameters), signatures[name])
+        function = getattr(api, name)
+        same(function.__signature__, inspect.signature(function))
+        same(function.__doc__, f"Call {name}({', '.join(signatures[name])}); integers are exact.")
+        same(list(inspect.signature(function).parameters), signatures[name])
     version = (ROOT / "Cargo.toml").read_text().split('version = "', 1)[1].split('"')[0]
     same(api.__version__, version)
-    env = {**os.environ, "RICEMATH_FINITE_FIELDS_CODES_LIB": str(ROOT / "target/missing-library")}
+    env = os.environ | {"RICEMATH_FINITE_FIELDS_CODES_LIB": str(ROOT / "target/missing-library")}
     child = subprocess.run(
         [sys.executable, "-c", "import ricemath_finite_fields_codes"],
         env=env,

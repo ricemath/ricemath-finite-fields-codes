@@ -17,10 +17,21 @@ I=I128 lo:v hi:j;F=Factor multiplicity:u len:s coeffs:u65
 """
 for declaration in LAYOUTS.strip().replace("\n ", " ").replace("\n", ";").split(";"):
     label, *fields = declaration.split()
-    members = [(n, TYPES[k]) for field in fields for n, k in [field.split(":")]]
+    members = [(n, TYPES[k]) for field in fields for n, k in (field.split(":"),)]
     alias, label = label.split("=")
     TYPES[alias] = TYPES[label] = type(label, (ctypes.Structure,), {"_fields_": members})
-globals().update(TYPES)
+
+
+class ErrorDetail(ctypes.Structure):
+    """Caller-owned diagnostics with the generated C layout."""
+
+    _fields_ = TYPES["D"]._fields_
+    field: bytes
+    reason: bytes
+    set: int
+
+
+TYPES["D"] = TYPES["ErrorDetail"] = ErrorDetail
 EXPORTS = """
 error_kind,error_kind_name|i;version|;is_prime|u*u;rs_generator|ussu*us*s
 rs_encode,rs_syndromes|ussu*us*us;rs_decode|ussu*us*us*s;rs_decode_erasures|ussu*us*ss*us*s
@@ -41,9 +52,9 @@ rm1_decode_ml|uv*B;rm1_decode_soft|u*is*B
 PROTOTYPES = tuple(
     (name, re.findall(r"\*?[a-zA-Z]", kinds) + detail)
     for line in EXPORTS.strip().replace("\n", ";").split(";")
-    for names, kinds in [line.split("|")]
+    for names, kinds in (line.split("|"),)
     for name in names.split(",")
-    for detail in [["*D"] if name not in ("version", "error_kind", "error_kind_name") else []]
+    for detail in (["*D"] if name not in ("version", "error_kind", "error_kind_name") else [],)
 )
 
 
