@@ -30,6 +30,8 @@ of the requested unrestricted whole-package mutation run.
 | is_prime_u64:414:15 | `*` to `+` | Lowering the shortcut to 128 delegates additional primes to the same deterministic prime test. |
 | is_prime_u64:414:15 | `*` to `/` | Lowering the shortcut to 1 delegates all remaining candidates to the deterministic prime test. |
 | distinct_prime_factors:459:13 | `<` to `<=` | The trial wheel never reaches 65536, since every wheel value after 3 is odd. |
+| distinct_prime_factors:459:30 | `*` to `+` | Since q + q never exceeds q squared for q >= 2, this only adds bounded trial divisions after all smaller possible prime divisors have been removed. |
+| distinct_prime_factors:459:30 | `*` to `/` | Since q / q is 1, this only adds trial divisions up to the unchanged 65536 cutoff and can remove only the remaining prime itself. |
 | rho_divisor:537:21 | `<` to `<=` | At k = r the extra batch is empty and recomputes the same gcd before k increases. |
 | rho_divisor:539:32 | `-` to `+` | r is a power of two and k a multiple of 128, so both batch lengths are r when k = 0 and 128 otherwise. |
 
