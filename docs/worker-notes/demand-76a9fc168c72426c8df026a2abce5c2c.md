@@ -2,3 +2,4 @@ This attempt addresses the post-check finding that the Perl part 4 patch exceeds
 Read the repository plan and rules, inspect the existing patch, and reduce duplication.
 Preserve the seven function ports, exact errors, fixture replay, and edge coverage.
 Run focused Perl tests and the declared project gate before handing off.
+Baseline focused replay passes: 1,079 fixture rows, 1,562 assertions; reducing extension-field duplication next.
