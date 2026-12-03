@@ -1,3 +1,4 @@
 Tests-only field mutation coverage: inspect arithmetic and factor helpers, then add boundary tests.
 Verify surviving mutations by focused tests and document equivalent mutations and loop bounds.
 Keep production code unchanged; finish with the configured gate.
+Added direct trial-wheel, square-factor, rho-divisor, and unreduced-subtraction tests; baseline mutation scan still running.
