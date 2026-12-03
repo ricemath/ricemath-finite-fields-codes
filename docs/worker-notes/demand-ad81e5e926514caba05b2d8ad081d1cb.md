@@ -15,3 +15,4 @@ Focused suite passes 1049 assertions, including exact large-prime erasure correc
 The full-gate retry uses only an environment cache override, with no gate or project-configuration edits. No implementation changes remain; checking completion of the language lint and test steps.
 The cache-adjusted retry continues through the Rust suites with passing results. Focused Perl replay, edge cases, formatting and lint are already verified; waiting for the full gate to finish.
 The retry has passed the Rust suites again and is advancing through later language checks. Keeping all implementation files stable for the final gate result.
+Writable cache resolved staticcheck; Go static analysis reports zero issues. The gate has progressed to race tests, benchmarks and cross-builds before the final Perl steps.
