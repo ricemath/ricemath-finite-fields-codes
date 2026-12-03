@@ -6,12 +6,12 @@ The pure Go port is complete. Nothing is published.
 
 | Part | Contents | Status |
 |---|---|---|
-| 1 | Module, shared types, errors, prime fields and polynomials | done |
-| 2 | Extension fields | done |
-| 3 | Irreducibility, primitive polynomials and counts | done |
-| 4 | Hamming codes | done |
-| 5 | Reed-Muller and BCH codes | done |
-| 6 | Code bounds and Reed-Solomon codes | done |
+| 1 | Module, errors, fixture reader and gate | done |
+| 2 | Replay helper, types and prime fields | done |
+| 3 | Polynomials and BCH codes | done |
+| 4 | BCH decode, bounds and extension fields | done |
+| 5 | Hamming codes and irreducibility | done |
+| 6 | Reed-Muller, Reed-Solomon and RS decode | done |
 | 7 | Square-free factorization, factoring and weights | done |
 | 8 | Document, checked examples and README link | done |
 
