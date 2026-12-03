@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 1 | Crate, ABI, field, poly, BCH, decoder, bounds | done |
 | 2 | Remaining calls | done |
-| 3 | JavaScript wrapper | pending |
+| 3 | JavaScript wrapper | done |
 | 4 | Gate types check and fixture replay | pending |
 | 5 | Document and example | pending |
 
@@ -64,3 +64,33 @@ Numbers follow computation-export order in `capi/src/lib.rs`; the 57 names are a
 | 54 | `rm_decode` | r, m, word (u64) | codeword (u64), message (u64), errors |
 | 55 | `rm1_decode_ml` | m, word (u64) | codeword (u64), message (u64), errors |
 | 56 | `rm1_decode_soft` | m, soft... (i32) | codeword (u64), message (u64), errors |
+
+## JavaScript wrapper
+
+`wasm/js/finite-fields-codes.js` is an ES module for Node 22 and browsers (no `require`, no import, no network). `wasm/js/finite-fields-codes.d.ts` holds the hand-written types and `wasm/js/package.json` the private package `@ricemath/finite-fields-codes`. The wrapper computes nothing: every number comes from the module.
+
+Exports:
+- `STATUS`: frozen; the C kinds (`OK` 0 to `UNKNOWN_ERROR` 9) and `BAD_CALL: 100`.
+- `FiniteFieldsCodesError extends Error`: `status` (full code), `code` (kind name), `input` (detail field), `reason`.
+- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. It returns `version`, `exports`, `functionNames` and `f64`. A function number is found by its name in `functionNames`.
+
+`f64.call(name, args)` calls a function by its C name with an array of arguments; an unknown name throws status 100 and makes no call. Each function also has a camelCase member (`f64.polyMul(...)`) made from one table of member, function name and arguments. Lengths are not arguments: the wrapper writes them. Lists are arrays or typed arrays. `u64` arguments (marked `u64` above) take a `BigInt` or an integer `Number`; `u64` and `u128` results are `BigInt`, `krawtchouk` is a signed `BigInt`. Booleans: `isPrime`, `isIrreducible`, `isPrimitive`. Polynomials are frozen arrays of numbers.
+
+| Result | Members | Value |
+| --- | --- | --- |
+| decoded | `bchDecode`, `hammingDecode`, `extendedHammingDecode`, `rmDecode`, `rm1DecodeMl`, `rm1DecodeSoft` | `{codeword, message, errors}` |
+| RS decoded | `rsDecode`, `rsDecodeErasures` | `{errors, codeword}` |
+| factors | `squarefreeFactorization`, `distinctDegreeFactorization`, `equalDegreeFactorization`, `factor` | array of `{multiplicity, len, coeffs}` |
+| division | `polyDivRem` | `{quotient, remainder}` |
+| degree | `polyDegree` | `{degree, found}` |
+| generators | `qrGenerators` | `{g1, g2}` |
+
+A core error throws `FiniteFieldsCodesError` with the C code in `status`, the kind name in `code` and the detail `field` and `reason`; a call the module refuses has status 100.
+
+```js
+import { readFile } from "node:fs/promises";
+import { load } from "./finite-fields-codes.js";
+
+const m = await load(await readFile("ricemath_finite_fields_codes_wasm.wasm"));
+console.log(m.f64.isPrime(7), m.f64.sphereVolume(2, 7, 3));
+```
