@@ -419,7 +419,7 @@ fn factor_result(
     params: &[&[&str]],
     body: impl FnOnce(&mut [Factor]) -> Result<usize, Error>,
 ) -> Result<usize, Fault> {
-    let mut entries = [Factor::EMPTY; 64];
+    let mut entries = core::array::from_fn::<_, 64, _>(|_| Factor::EMPTY);
     let len = core_ok(body(&mut entries), params)?;
     if cap < len {
         return Err(fault_of(
@@ -437,29 +437,29 @@ fn factor_result(
     }
     Ok(len)
 }
-export!("RS generator coefficients, lowest first; out_len is their count.", rm_finitefieldscodes_rs_generator,
+export!("RS generator coefficients, lowest first; `out_len` is their count.", rm_finitefieldscodes_rs_generator,
     (field: u32, n: usize, k: usize, alpha: u32, out: buf, out_cap: usize, out_len: out_usize), |params| {
     let field = fp(field, params)?;
     // SAFETY: run checked the writable count.
     unsafe { count(out_len, reed_solomon::rs_generator(field, n, k, alpha, outs(out, out_cap)), params) }
 });
-export!("rs_encode: writes symbols and zeros the remaining capacity.", rm_finitefieldscodes_rs_encode,
+export!("`rs_encode`: writes symbols and zeros the remaining capacity.", rm_finitefieldscodes_rs_encode,
     (field: u32, n: usize, k: usize, alpha: u32, message: in_u32, message_len: usize, out: buf, out_cap: usize), |params| {
     let field = fp(field, params)?;
     core_ok(reed_solomon::rs_encode(field, n, k, alpha, ins(message, message_len), outs(out, out_cap)), params)
 });
-export!("rs_syndromes: writes symbols and zeros the remaining capacity.", rm_finitefieldscodes_rs_syndromes,
+export!("`rs_syndromes`: writes symbols and zeros the remaining capacity.", rm_finitefieldscodes_rs_syndromes,
     (field: u32, n: usize, k: usize, alpha: u32, word: in_u32, word_len: usize, out: buf, out_cap: usize), |params| {
     let field = fp(field, params)?;
     core_ok(reed_solomon::rs_syndromes(field, n, k, alpha, ins(word, word_len), outs(out, out_cap)), params)
 });
-export!("rs_decode: writes symbols and zeros the remaining capacity; out_errors counts corrected symbols.", rm_finitefieldscodes_rs_decode,
+export!("`rs_decode`: writes symbols and zeros the remaining capacity; `out_errors` counts corrected symbols.", rm_finitefieldscodes_rs_decode,
     (field: u32, n: usize, k: usize, alpha: u32, word: in_u32, word_len: usize, out: buf, out_cap: usize, out_errors: out_usize), |params| {
     let field = fp(field, params)?;
     // SAFETY: run checked the writable error count.
     unsafe { count(out_errors, rs_decode(field, n, k, alpha, ins(word, word_len), outs(out, out_cap)), params) }
 });
-export!("rs_decode_erasures: writes symbols and zeros the remaining capacity; out_errors counts corrected symbols.", rm_finitefieldscodes_rs_decode_erasures,
+export!("`rs_decode_erasures`: writes symbols and zeros the remaining capacity; `out_errors` counts corrected symbols.", rm_finitefieldscodes_rs_decode_erasures,
     (field: u32, n: usize, k: usize, alpha: u32, word: in_u32, word_len: usize, erasures: in_usize, erasures_len: usize, out: buf, out_cap: usize, out_errors: out_usize), |params| {
     let field = fp(field, params)?;
     // SAFETY: run checked erasures; the caller guarantees readable aligned entries.
@@ -467,28 +467,28 @@ export!("rs_decode_erasures: writes symbols and zeros the remaining capacity; ou
     // SAFETY: run checked the writable error count.
     unsafe { count(out_errors, rs_decode::rs_decode_erasures(field, n, k, alpha, ins(word, word_len), erasures, outs(out, out_cap)), params) }
 });
-export!("squarefree_factorization: writes padded factor entries; out_len counts entries.", rm_finitefieldscodes_squarefree_factorization,
+export!("`squarefree_factorization`: writes padded factor entries; `out_len` counts entries.", rm_finitefieldscodes_squarefree_factorization,
     (field: u32, f: in_u32, f_len: usize, out: out_factor, out_cap: usize, out_len: out_usize), |params| {
     let field = fp(field, params)?;
     let len = factor_result(out, out_cap, params, |o| sqfree::squarefree_factorization(field, ins(f, f_len), o))?;
     // SAFETY: run checked the writable count.
     unsafe { put(out_len, Ok(len)) }
 });
-export!("distinct_degree_factorization: writes padded factor entries; out_len counts entries.", rm_finitefieldscodes_distinct_degree_factorization,
+export!("`distinct_degree_factorization`: writes padded factor entries; `out_len` counts entries.", rm_finitefieldscodes_distinct_degree_factorization,
     (field: u32, f: in_u32, f_len: usize, out: out_factor, out_cap: usize, out_len: out_usize), |params| {
     let field = fp(field, params)?;
     let len = factor_result(out, out_cap, params, |o| sqfree::distinct_degree_factorization(field, ins(f, f_len), o))?;
     // SAFETY: run checked the writable count.
     unsafe { put(out_len, Ok(len)) }
 });
-export!("equal_degree_factorization: writes padded factor entries; out_len counts entries.", rm_finitefieldscodes_equal_degree_factorization,
+export!("`equal_degree_factorization`: writes padded factor entries; `out_len` counts entries.", rm_finitefieldscodes_equal_degree_factorization,
     (field: u32, f: in_u32, f_len: usize, d: usize, out: out_factor, out_cap: usize, out_len: out_usize), |params| {
     let field = fp(field, params)?;
     let len = factor_result(out, out_cap, params, |o| factor::equal_degree_factorization(field, ins(f, f_len), d, o))?;
     // SAFETY: run checked the writable count.
     unsafe { put(out_len, Ok(len)) }
 });
-export!("factor: writes padded factor entries; out_len counts entries.", rm_finitefieldscodes_factor,
+export!("factor: writes padded factor entries; `out_len` counts entries.", rm_finitefieldscodes_factor,
     (field: u32, f: in_u32, f_len: usize, out: out_factor, out_cap: usize, out_len: out_usize), |params| {
     let field = fp(field, params)?;
     let len = factor_result(out, out_cap, params, |o| factor(field, ins(f, f_len), o))?;
@@ -1655,34 +1655,21 @@ mod tests {
     #[test]
     fn factor_buffers_match_fixture_core() {
         macro_rules! factors {
-            ($module:ident, $name:ident, $c:ident $(, $d:literal)?) => {{
+            ($module:ident; $name:ident; $c:ident $(; $d:literal)?) => {{
                 let a = row(concat!(stringify!($module), "::", stringify!($name)));
                 let p = arg(a, "p");
                 let f = list::<u32>(a, "f");
-                let (mut out, mut expected, mut count) = ([RmFinitefieldscodesFactor::from(Factor::EMPTY); 65], [Factor::EMPTY; 65], 99);
+                let (mut out, mut expected, mut count) = (core::array::from_fn::<_, 65, _>(|_| RmFinitefieldscodesFactor::from(Factor::EMPTY)), core::array::from_fn::<_, 65, _>(|_| Factor::EMPTY), 99);
                 let code = call_abi!($c; p, f.as_ptr(), f.len(), $(arg(a, $d),)? out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut());
                 let result = $module::$name(Fp::new(p).expect("fixture field"), &f, $(arg(a, $d),)? &mut expected);
                 assert!(result.is_ok());
                 assert_eq!((code, Ok(count), out), (0, result, expected.map(Into::into)));
             }};
         }
-        factors!(
-            sqfree,
-            squarefree_factorization,
-            rm_finitefieldscodes_squarefree_factorization
-        );
-        factors!(
-            sqfree,
-            distinct_degree_factorization,
-            rm_finitefieldscodes_distinct_degree_factorization
-        );
-        factors!(
-            factor,
-            equal_degree_factorization,
-            rm_finitefieldscodes_equal_degree_factorization,
-            "d"
-        );
-        factors!(factor, factor, rm_finitefieldscodes_factor);
+        factors!(sqfree; squarefree_factorization; rm_finitefieldscodes_squarefree_factorization);
+        factors!(sqfree; distinct_degree_factorization; rm_finitefieldscodes_distinct_degree_factorization);
+        factors!(factor; equal_degree_factorization; rm_finitefieldscodes_equal_degree_factorization; "d");
+        factors!(factor; factor; rm_finitefieldscodes_factor);
     }
     #[test]
     fn weights_match_fixture_core() {
@@ -1754,24 +1741,31 @@ mod tests {
 
     #[test]
     fn part5_null_outputs_are_positioned() {
-        let (input, erased, distribution, mut count) = ([0_u32], [0_usize], [0_u64], 99);
+        let (input, erased, mut count) = ([0_u32], [0_usize], 99);
         null_result!(rm_finitefieldscodes_rs_generator; (0, 0, 0, 0); 4; "out"; (0, &raw mut count));
         null_result!(rm_finitefieldscodes_rs_encode; (0, 0, 0, 0, input.as_ptr(), 1); 6; "out"; (0));
         null_result!(rm_finitefieldscodes_rs_syndromes; (0, 0, 0, 0, input.as_ptr(), 1); 6; "out"; (0));
         null_result!(rm_finitefieldscodes_rs_decode; (0, 0, 0, 0, input.as_ptr(), 1); 6; "out"; (0, &raw mut count));
         null_result!(rm_finitefieldscodes_rs_decode_erasures; (0, 0, 0, 0, input.as_ptr(), 1, erased.as_ptr(), 1); 8; "out"; (0, &raw mut count));
+        assert_eq!(count, 99);
+    }
+    #[test]
+    fn part5_factor_null_outputs() {
+        let (input, mut count) = ([0_u32], 99);
         null_result!(rm_finitefieldscodes_squarefree_factorization; (0, input.as_ptr(), 1); 3; "out"; (0, &raw mut count));
         null_result!(rm_finitefieldscodes_distinct_degree_factorization; (0, input.as_ptr(), 1); 3; "out"; (0, &raw mut count));
         null_result!(rm_finitefieldscodes_equal_degree_factorization; (0, input.as_ptr(), 1, 0); 4; "out"; (0, &raw mut count));
         null_result!(rm_finitefieldscodes_factor; (0, input.as_ptr(), 1); 3; "out"; (0, &raw mut count));
-        null_result!(rm_finitefieldscodes_weight_distribution; (0, 0, 0, input.as_ptr(), 1); 5; "out"; (0));
-        null_result!(rm_finitefieldscodes_krawtchouk; (0, 0, 0, 0); 4; "out"; ());
-        null_result!(rm_finitefieldscodes_macwilliams; (0, 0, 0, distribution.as_ptr(), 1); 5; "out"; (0));
         assert_eq!(count, 99);
     }
     #[test]
-    fn part5_errors_preserve_outputs_and_details() {
-        macro_rules! error {
+    fn part5_weight_null_outputs() {
+        let (input, distribution) = ([0_u32], [0_u64]);
+        null_result!(rm_finitefieldscodes_weight_distribution; (0, 0, 0, input.as_ptr(), 1); 5; "out"; (0));
+        null_result!(rm_finitefieldscodes_krawtchouk; (0, 0, 0, 0); 4; "out"; ());
+        null_result!(rm_finitefieldscodes_macwilliams; (0, 0, 0, distribution.as_ptr(), 1); 5; "out"; (0));
+    }
+    macro_rules! error {
             ($c:ident; ($($a:expr),*); $initial:expr; ($($tail:expr),*); $code:expr; $field:literal; $reason:literal) => {{
                 let (mut out, mut d) = ($initial, Detail::default());
                 let code = call_abi!($c; $($a,)* &raw mut out, $($tail,)* &raw mut d);
@@ -1782,9 +1776,16 @@ mod tests {
                 assert_eq!(out, $initial);
             }};
         }
+    #[test]
+    fn part5_errors_preserve_outputs_and_details() {
         let (f, mut count) = ([0_u32], 99);
         error!(rm_finitefieldscodes_rs_generator; (7, 0, 2, 3); 99_u32; (1, &raw mut count); 513; "n"; "must be in 2..=64");
         error!(rm_finitefieldscodes_rs_decode; (7, 0, 2, 3, f.as_ptr(), 1); 99_u32; (1, &raw mut count); 513; "n"; "must be in 2..=64");
+        assert_eq!(count, 99);
+    }
+    #[test]
+    fn part5_factor_and_weight_errors() {
+        let (f, mut count) = ([0_u32], 99);
         error!(rm_finitefieldscodes_squarefree_factorization; (2, f.as_ptr(), 1); RmFinitefieldscodesFactor::from(Factor::EMPTY); (1, &raw mut count); 513; "f"; "is the zero polynomial");
         error!(rm_finitefieldscodes_factor; (2, f.as_ptr(), 1); RmFinitefieldscodesFactor::from(Factor::EMPTY); (1, &raw mut count); 513; "f"; "is the zero polynomial");
         error!(rm_finitefieldscodes_weight_distribution; (2, 0, 1, f.as_ptr(), 1); 99_u64; (1); 513; "n"; "must be in 1..=64");
@@ -1793,12 +1794,10 @@ mod tests {
 
     #[test]
     fn part5_counts_and_small_buffers() {
-        let (input, mut out, mut factors, mut count, mut d) = (
+        let (input, mut out, mut factors) = (
             [1_u32],
             [99_u32; 65],
-            [RmFinitefieldscodesFactor::from(Factor::EMPTY); 65],
-            99,
-            Detail::default(),
+            core::array::from_fn::<_, 65, _>(|_| RmFinitefieldscodesFactor::from(Factor::EMPTY)),
         );
         null_result!(rm_finitefieldscodes_rs_generator; (7, 6, 2, 3, out.as_mut_ptr(), 65); 6; "out_len"; ());
         null_result!(rm_finitefieldscodes_rs_decode; (7, 6, 2, 3, input.as_ptr(), 1, out.as_mut_ptr(), 65); 8; "out_errors"; ());
@@ -1807,6 +1806,11 @@ mod tests {
         null_result!(rm_finitefieldscodes_distinct_degree_factorization; (2, input.as_ptr(), 1, factors.as_mut_ptr(), 65); 5; "out_len"; ());
         null_result!(rm_finitefieldscodes_equal_degree_factorization; (2, input.as_ptr(), 1, 1, factors.as_mut_ptr(), 65); 6; "out_len"; ());
         null_result!(rm_finitefieldscodes_factor; (2, input.as_ptr(), 1, factors.as_mut_ptr(), 65); 5; "out_len"; ());
+        assert_eq!(out, [99; 65]);
+    }
+    #[test]
+    fn part5_small_buffers_and_null_input() {
+        let (mut out, mut count, mut d) = ([99_u32; 65], 99, Detail::default());
         let code = call_abi!(rm_finitefieldscodes_rs_generator; 7, 6, 2, 3, out.as_mut_ptr(), 0, &raw mut count, &raw mut d);
         assert_eq!((code, count, d.expected, out), (1282, 99, 5, [99; 65]));
         let code = call_abi!(rm_finitefieldscodes_rs_encode; 7, 6, 2, 3, ptr::null(), 0, out.as_mut_ptr(), 65, &raw mut d);
