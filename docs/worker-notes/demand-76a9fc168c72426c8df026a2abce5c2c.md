@@ -17,3 +17,5 @@ Localized lint exceptions pass; reduced formatting overhead to respect the row s
 All four Perl test files pass (3,719 assertions, 21 seconds total); replay count is 1,079 rows, with 18 function/method names covered.
 
 The gate passed Rust std/no_std tests and documentation and is progressing through Go; Perl formatting and full-distribution lint are clean.
+
+Full gate stopped only because Staticcheck tried its read-only default cache; rerunning with Staticcheck and golangci-lint caches under /tmp.
