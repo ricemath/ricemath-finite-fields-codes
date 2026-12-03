@@ -115,4 +115,53 @@ if have_go "cross builds and big-endian vet"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+step "Perl: perl -c and podchecker (perl/)"
+while IFS= read -r -d '' f; do
+  perl -Iperl/lib -c "$f"
+done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0)
+while IFS= read -r -d '' f; do
+  pod_output=$(podchecker -warnings -warnings "$f" 2>&1)
+  printf '%s\n' "$pod_output"
+  case "$pod_output" in *WARNING*|*ERROR*) exit 1 ;; esac
+done < <(find perl -type f -name '*.pm' -print0)
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+perl -MFile::Find -e '
+  my $bad = 0;
+  find({ no_chdir => 1, wanted => sub {
+    return unless -f $_;
+    open my $fh, "<", $_ or die "Cannot open $_: $!";
+    while (my $line = <$fh>) {
+      if ($line =~ /##\s*no\s+critic\b/ &&
+          $line !~ /## no critic \([A-Za-z]\w*(?:::\w+)*(?:\s*,\s*[A-Za-z]\w*(?:::\w+)*)*\) -- \S/) {
+        print STDERR "$_:$.: lint exception needs a named policy and -- reason\n";
+        $bad = 1;
+      }
+    }
+    close $fh or die "Cannot close $_: $!";
+  }}, "perl");
+  exit $bad;
+'
+if have perlcritic; then
+  perlcritic --profile perl/.perlcriticrc perl
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  while IFS= read -r -d '' f; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0)
+fi
+
+step "Perl: tests under prove"
+if perl -MTest2::V0 -e1 2>/dev/null; then
+  prove -I perl/lib -r perl/t
+else
+  echo "SKIPPED: Test2::V0 is not installed; Perl tests under prove"
+fi
+
 printf '\nGATE GREEN\n'
