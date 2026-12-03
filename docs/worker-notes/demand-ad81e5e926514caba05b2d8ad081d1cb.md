@@ -14,3 +14,4 @@ Focused replay passed all 634 rows; lint passes. The full gate reached documenta
 Gate cache failure was environmental; restarted with writable caches under target/. Final implementation reuses Poly for RM output as well; full patch is under 400 lines.
 POD, formatter and Perl lint checks pass. Gate is rebuilding its Go lint cache in the writable checkout cache; no source failure has appeared.
 - 2026-12-03T13:56:37Z launcher: no commit for 61 s; 855 s elapsed. Files changed so far: docs/worker-notes/demand-ad81e5e926514caba05b2d8ad081d1cb.md, perl/MANIFEST, perl/lib/Math/RiceMath/FiniteFieldsCodes.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/ReedMuller.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/ReedSolomon.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/RsDecode.pm, perl/t/16-reed_muller.t.
+Gate passed Go checks and Perl syntax/POD/critic; formatter and full Perl suite remain. Separate full-width and large-prime properties passed again.
