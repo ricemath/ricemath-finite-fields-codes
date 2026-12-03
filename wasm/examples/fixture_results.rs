@@ -120,7 +120,9 @@ fn arguments(layout: &str, args: &[(&str, &str)]) -> Fail<Vec<f64>> {
     let mut out = Vec::new();
     for token in layout.split(' ') {
         if let Some(name) = token.strip_prefix('#') {
-            out.push(f64::from(u32::try_from(items(find(name)?)?.len()).map_err(|e| e.to_string())?));
+            out.push(f64::from(
+                u32::try_from(items(find(name)?)?.len()).map_err(|e| e.to_string())?,
+            ));
         } else if let Some((name, kind)) = token.split_once("...") {
             for x in items(find(name)?)? {
                 out.push(slot(kind, x)?);
@@ -138,7 +140,10 @@ fn hex(values: &[f64]) -> String {
     if values.is_empty() {
         return "-".to_string();
     }
-    let parts: Vec<String> = values.iter().map(|x| format!("{:016x}", x.to_bits())).collect();
+    let parts: Vec<String> = values
+        .iter()
+        .map(|x| format!("{:016x}", x.to_bits()))
+        .collect();
     parts.join(",")
 }
 
@@ -153,7 +158,11 @@ fn error_text(status: i32, field: &str) -> String {
         6 => "DecodingFailure",
         _ => "Unknown",
     };
-    if field.is_empty() { kind.to_string() } else { format!("{kind}:{field}") }
+    if field.is_empty() {
+        kind.to_string()
+    } else {
+        format!("{kind}:{field}")
+    }
 }
 
 /// The `R` line of one row.
@@ -174,27 +183,53 @@ fn row_line(file: usize, line: &str) -> Fail<Option<String>> {
     let pairs: Vec<(&str, &str)> = if *args == "-" {
         Vec::new()
     } else {
-        args.split(';').filter_map(|kv| kv.split_once('=')).collect()
+        args.split(';')
+            .filter_map(|kv| kv.split_once('='))
+            .collect()
     };
     let slots = arguments(layout, &pairs).map_err(|e| format!("{function} [{case}]: {e}"))?;
     let mut result = Vec::new();
-    let (status, field) = match call(u32::try_from(number_of).map_err(|e| e.to_string())?, &slots, &mut result) {
+    let (status, field) = match call(
+        u32::try_from(number_of).map_err(|e| e.to_string())?,
+        &slots,
+        &mut result,
+    ) {
         Ok(()) => (0, String::new()),
         Err(Fault::Core(f)) => {
             let d = f.detail();
-            let bytes: Vec<u8> = d.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
+            let bytes: Vec<u8> = d
+                .field
+                .iter()
+                .take_while(|c| **c != 0)
+                .map(|c| c.to_ne_bytes()[0])
+                .collect();
             (d.code, String::from_utf8_lossy(&bytes).into_owned())
         }
         Err(Fault::BadCall(why)) => return Err(format!("{function} [{case}]: BadCall: {why}")),
     };
-    let got = if status == 0 { "-".to_string() } else { error_text(status, &field) };
+    let got = if status == 0 {
+        "-".to_string()
+    } else {
+        error_text(status, &field)
+    };
     if got != *error {
-        return Err(format!("{function} [{case}]: want error {error}, got {got}"));
+        return Err(format!(
+            "{function} [{case}]: want error {error}, got {got}"
+        ));
     }
-    let shown = if field.is_empty() { "-" } else { field.as_str() };
+    let shown = if field.is_empty() {
+        "-"
+    } else {
+        field.as_str()
+    };
     let mut text = String::new();
-    write!(text, "R\t{number_of}\t{case}\t{}\t{}\t{status}\t{shown}\n", hex(&slots), hex(&result))
-        .map_err(|e| e.to_string())?;
+    writeln!(
+        text,
+        "R\t{number_of}\t{case}\t{}\t{}\t{status}\t{shown}",
+        hex(&slots),
+        hex(&result)
+    )
+    .map_err(|e| e.to_string())?;
     Ok(Some(text))
 }
 
