@@ -4,6 +4,8 @@ use strict;
 use warnings;
 
 use Carp qw(croak);
+
+# Runtime loading keeps syntax checks available without the optional test dependency.
 require Test2::V0;
 use File::Find qw(find);
 use File::Spec;
