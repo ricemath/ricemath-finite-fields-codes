@@ -13,11 +13,9 @@ class FiniteFieldsCodesError(Exception):
     """A native failure with its status, position and caller-owned detail."""
 
     def __init__(self, status: int, detail: ErrorDetail) -> None:
-        self.status = status
-        self.kind = ErrorKind(status & 255)
+        self.status, self.kind = status, ErrorKind(status & 255)
         self.kind_name = LIB.rm_finitefieldscodes_error_kind_name(status).decode()
-        self.name = detail.field.decode()
-        self.reason = detail.reason.decode()
+        self.name, self.reason = detail.field.decode(), detail.reason.decode()
         self.position = (status >> 8) - 1 if status >> 8 else None
         for bit, name in enumerate(("expected", "found", "index", "expected_value", "found_value")):
             if detail.set & (1 << bit):
