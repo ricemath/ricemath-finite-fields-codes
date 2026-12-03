@@ -1182,6 +1182,7 @@ mod tests {
             include_str!("../../tests/fixtures/values.tsv"),
             include_str!("../../tests/data/rm1_ml.tsv"),
             include_str!("../../tests/data/poly_counts.tsv"),
+            include_str!("../../tests/data/rs_erasures.tsv"),
         ]
         .iter()
         .flat_map(|s| s.lines())
@@ -1437,5 +1438,103 @@ mod tests {
             (c_text(&d.field), c_text(&d.reason)),
             (b"out".as_slice(), b"output buffer is too small".as_slice())
         );
+    }
+
+    #[test]
+    fn rs_buffers_match_fixture_core() {
+        macro_rules! rs {
+            ($module:ident, $name:ident, $c:ident, $key:literal, $mode:ident) => {{
+                let a = row(concat!(stringify!($module), "::", stringify!($name)));
+                let (p, n, k, alpha) = (arg(a, "p"), arg(a, "n"), arg(a, "k"), arg(a, "alpha"));
+                let field = Fp::new(p).expect("fixture field");
+                let input = list::<u32>(a, $key);
+                let erasures = list::<usize>(a, "erasures");
+                let (mut out, mut expected, mut count) = ([99; 65], [99; 65], 99);
+                macro_rules! call {
+                    (generator) => {{
+                        // SAFETY: buffer and count are valid and distinct.
+                        let code = unsafe { $c(p, n, k, alpha, out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut()) };
+                        (code, reed_solomon::$name(field, n, k, alpha, &mut expected))
+                    }};
+                    (plain) => {{
+                        // SAFETY: slices are valid and outputs are distinct.
+                        let code = unsafe { $c(p, n, k, alpha, input.as_ptr(), input.len(), out.as_mut_ptr(), 65, ptr::null_mut()) };
+                        (code, reed_solomon::$name(field, n, k, alpha, &input, &mut expected).map(|()| 99))
+                    }};
+                    (decode) => {{
+                        // SAFETY: slices and count are valid and distinct.
+                        let code = unsafe { $c(p, n, k, alpha, input.as_ptr(), input.len(), out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut()) };
+                        (code, rs_decode::$name(field, n, k, alpha, &input, &mut expected))
+                    }};
+                    (erasures) => {{
+                        // SAFETY: all slices and outputs are valid and distinct.
+                        let code = unsafe { $c(p, n, k, alpha, input.as_ptr(), input.len(), erasures.as_ptr(), erasures.len(), out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut()) };
+                        (code, rs_decode::$name(field, n, k, alpha, &input, &erasures, &mut expected))
+                    }};
+                }
+                let _ = (&input, &erasures, &mut count);
+                let (code, result) = call!($mode);
+                assert!(result.is_ok());
+                assert_eq!((code, Ok(count), out), (0, result, expected));
+            }};
+        }
+        rs!(reed_solomon, rs_generator, rm_finitefieldscodes_rs_generator, "", generator);
+        rs!(reed_solomon, rs_encode, rm_finitefieldscodes_rs_encode, "message", plain);
+        rs!(reed_solomon, rs_syndromes, rm_finitefieldscodes_rs_syndromes, "word", plain);
+        rs!(rs_decode, rs_decode, rm_finitefieldscodes_rs_decode, "word", decode);
+        rs!(rs_decode, rs_decode_erasures, rm_finitefieldscodes_rs_decode_erasures, "word", erasures);
+    }
+    #[test]
+    fn factor_buffers_match_fixture_core() {
+        macro_rules! factors {
+            ($module:ident, $name:ident, $c:ident $(, $d:literal)?) => {{
+                let a = row(concat!(stringify!($module), "::", stringify!($name)));
+                let p = arg(a, "p");
+                let f = list::<u32>(a, "f");
+                let (mut out, mut expected, mut count) = ([RmFinitefieldscodesFactor::from(Factor::EMPTY); 65], [Factor::EMPTY; 65], 99);
+                // SAFETY: input, buffer and count are valid and distinct.
+                let code = unsafe { $c(p, f.as_ptr(), f.len(), $(arg(a, $d),)? out.as_mut_ptr(), 65, &raw mut count, ptr::null_mut()) };
+                let result = $module::$name(Fp::new(p).expect("fixture field"), &f, $(arg(a, $d),)? &mut expected);
+                assert!(result.is_ok());
+                assert_eq!((code, Ok(count), out), (0, result, expected.map(Into::into)));
+            }};
+        }
+        factors!(sqfree, squarefree_factorization, rm_finitefieldscodes_squarefree_factorization);
+        factors!(sqfree, distinct_degree_factorization, rm_finitefieldscodes_distinct_degree_factorization);
+        factors!(factor, equal_degree_factorization, rm_finitefieldscodes_equal_degree_factorization, "d");
+        factors!(factor, factor, rm_finitefieldscodes_factor);
+    }
+    #[test]
+    fn weights_match_fixture_core() {
+        let a = row("weights::krawtchouk");
+        let (q, n, j, x) = (arg(a, "q"), arg(a, "n"), arg(a, "j"), arg(a, "x"));
+        let mut out = RmFinitefieldscodesI128::default();
+        // SAFETY: output is writable; null detail is allowed.
+        let code = unsafe { rm_finitefieldscodes_krawtchouk(q, n, j, x, &raw mut out, ptr::null_mut()) };
+        assert_eq!((code, Ok(out)), (0, weights::krawtchouk(q, n, j, x).map(Into::into)));
+        for v in [i128::MIN, -1, 0, i128::MAX] {
+            let mirrored = RmFinitefieldscodesI128::from(v);
+            assert_eq!(i128::from(mirrored.hi) * (1_i128 << 64) + i128::from(mirrored.lo), v);
+        }
+        let a = row("weights::weight_distribution");
+        let (p, n, k) = (arg(a, "p"), arg(a, "n"), arg(a, "k"));
+        let generator = list::<u32>(a, "generator");
+        let (mut out, mut expected) = ([99; 65], [99; 65]);
+        // SAFETY: slices are valid and distinct.
+        let code = unsafe { rm_finitefieldscodes_weight_distribution(p, n, k, generator.as_ptr(), generator.len(), out.as_mut_ptr(), 65, ptr::null_mut()) };
+        assert_eq!((code, weights::weight_distribution(Fp::new(p).expect("fixture field"), n, k, &generator, &mut expected)), (0, Ok(())));
+        assert_eq!(out, expected);
+        let a = row("weights::macwilliams");
+        let (q, n, k) = (arg(a, "q"), arg(a, "n"), arg(a, "k"));
+        let input = list::<u64>(a, "a");
+        // SAFETY: slices are valid and distinct.
+        let code = unsafe { rm_finitefieldscodes_macwilliams(q, n, k, input.as_ptr(), input.len(), out.as_mut_ptr(), 65, ptr::null_mut()) };
+        assert_eq!((code, weights::macwilliams(q, n, k, &input, &mut expected)), (0, Ok(())));
+        assert_eq!(out, expected);
+    }
+    #[test]
+    fn new_result_layouts() {
+        assert_eq!((size_of::<RmFinitefieldscodesI128>(), offset_of!(RmFinitefieldscodesI128, lo), offset_of!(RmFinitefieldscodesI128, hi)), (16, 0, 8));
+        assert_eq!((size_of::<RmFinitefieldscodesFactor>(), offset_of!(RmFinitefieldscodesFactor, multiplicity), offset_of!(RmFinitefieldscodesFactor, len), offset_of!(RmFinitefieldscodesFactor, coeffs)), (280, 0, 8, 16));
     }
 }
