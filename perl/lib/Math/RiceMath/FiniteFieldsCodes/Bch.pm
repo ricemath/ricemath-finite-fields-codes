@@ -9,9 +9,17 @@ our $VERSION = "0.1.0";
 our @EXPORT_OK
     = qw(bch_generator bch_dimension bch_encode bch_syndromes qr_generators cyclic_encode);
 
-sub _invalid { my ( $n, $why ) = @_; return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => $why ); }
+sub _invalid {
+    my ( $n, $why ) = @_;
+    return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => $why );
+}
 
-sub _degree { my ($v) = @_; my $d = -1; while ($v) { $v >>= 1; $d++ } return $d; }
+sub _degree {
+    my ($v) = @_;
+    my $d = -1;
+    while ($v) { $v >>= 1; $d++ }
+    return $d;
+}
 
 sub _gf_mul {
     my ( $v, $w, $prim, $m ) = @_;
@@ -32,13 +40,13 @@ sub _generator {
         next if $used & ( 1 << $e );
         my $beta = 1;
         for ( 1 .. $e ) { $beta = _gf_mul( $beta, 2, $prim, $m ) }
-        my @c=(1);
-        my $j=$e;
+        my @c = (1);
+        my $j = $e;
         while (1) {
             $used |= 1 << $j;
             my $previous = 0;
-            for my $i (0..scalar @c) {
-                my $old=$c[$i]//0;
+            for my $i ( 0 .. scalar @c ) {
+                my $old = $c[$i] // 0;
                 $c[$i] = _gf_mul( $old, $beta, $prim, $m ) ^ $previous;
                 $previous = $old;
             }
@@ -117,7 +125,7 @@ sub qr_generators {
     my ($n) = @_;
     _invalid( "n", "must be prime in 7..=63 and congruent to 1 or 7 modulo 8" )
         if $n < 7 || $n > 63 || ( $n % 8 != 1 && $n % 8 != 7 ) || !is_prime($n);
-    my ($modulus,$squares)=((1 << $n)|1,0);
+    my ( $modulus, $squares ) = ( ( 1 << $n ) | 1, 0 );
     for my $r ( 1 .. $n - 1 ) { $squares |= 1 << ( $r * $r % $n ) }
     my $nonsquares = ( ( 1 << $n ) - 2 ) ^ $squares;
     my @g;
