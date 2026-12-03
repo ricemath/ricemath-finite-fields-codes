@@ -19,11 +19,7 @@ func rmParameters(r, m uint32, name string, word uint64) ([]uint32, error) {
 		}
 	}
 	slices.SortStableFunc(masks, func(a, b uint32) int { return bits.OnesCount32(a) - bits.OnesCount32(b) })
-	width := uint32(1) << m
-	if name == "message" {
-		width = narrow(uint64(len(masks)))
-	}
-	if name != "" && word&^hammingMask(width) != 0 {
+	if name == "message" && word > hammingMask(narrow(uint64(len(masks)))) || name == "word" && word > hammingMask(1<<m) {
 		return nil, &InvalidInputError{Name: name, Reason: "out of range"}
 	}
 	return masks, nil
@@ -85,8 +81,7 @@ func RmDecode(r, m uint32, word uint64) (BinaryDecoded, error) {
 			if bits.OnesCount32(mask) != s {
 				continue
 			}
-			// Fold parity along the monomial's variables, then count one vote per coset.
-			votes := w
+			votes := w // Fold parity along each variable, retaining one vote per coset.
 			for sub := mask; sub != 0; sub &= sub - 1 {
 				votes ^= votes >> (uint32(1) << bits.TrailingZeros32(sub))
 			}
@@ -124,8 +119,7 @@ func Rm1DecodeSoft(m uint32, soft []int32) (BinaryDecoded, error) {
 	if len(soft) != 1<<m || slices.ContainsFunc(soft, func(v int32) bool { return v < -(1<<20) || v > 1<<20 }) {
 		return BinaryDecoded{}, &InvalidInputError{Name: "soft", Reason: "must have length 2^m and magnitude at most 2^20"}
 	}
-	var scores [64]int64
-	var word uint64
+	scores, word := [64]int64{}, uint64(0) // Scores stay within 64*2^20, so int64 cannot overflow.
 	for j, v := range soft {
 		scores[j] = int64(v)
 		if v < 0 {
@@ -133,7 +127,6 @@ func Rm1DecodeSoft(m uint32, soft []int32) (BinaryDecoded, error) {
 		}
 	}
 	n := 1 << m
-	// Every intermediate has magnitude <=64*2^20, so int64 operations cannot overflow.
 	for half := 1; half < n; half *= 2 {
 		for j := 0; j < n/2; j++ {
 			a := j/half*(2*half) + j%half
