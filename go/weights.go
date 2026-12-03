@@ -12,8 +12,12 @@ func weightFits(v *big.Int) bool {
 
 func weightInputs(names string, bad ...bool) error {
 	if i := slices.Index(bad, true); i >= 0 {
-		reasons := map[byte]string{'q': "must be at least 2", 'n': "must be at most 64", 'N': "must be in 1..=64", 'k': "must be in 1..=n", 'j': "must be at most n", 'x': "must be at most n"}
-		return &InvalidInputError{Name: string(names[i] | 32), Reason: reasons[names[i]]}
+		reasons := map[byte]string{'q': "must be at least 2", 'n': "must be at most 64", 'N': "must be in 1..=64", 'k': "must be in 1..=n", 'j': "must be at most n", 'x': "must be at most n", 'F': "must be nonconstant", 'D': "must divide the degree of f", 'K': "too many messages", 'g': "must have k*n entries below p"}
+		name := string(names[i] | 32)
+		if name == "g" {
+			name = "generator"
+		}
+		return &InvalidInputError{Name: name, Reason: reasons[names[i]]}
 	}
 	return nil
 }
@@ -26,11 +30,8 @@ func WeightDistribution(field Fp, n, k int, generator []uint32, out []uint64) er
 		return e
 	}
 	messages := new(big.Int).Exp(big.NewInt(int64(field.p)), big.NewInt(int64(k)), nil)
-	if messages.BitLen() > 25 || messages.Uint64() > 1<<24 {
-		return weightInvalid("k", "too many messages")
-	}
-	if len(generator) != k*n || slices.ContainsFunc(generator, func(v uint32) bool { return v >= field.p }) {
-		return weightInvalid("generator", "must have k*n entries below p")
+	if e := weightInputs("Kg", messages.BitLen() > 25 || messages.Uint64() > 1<<24, len(generator) != k*n || slices.ContainsFunc(generator, func(v uint32) bool { return v >= field.p })); e != nil {
+		return e
 	}
 	if e := checkRoom("out", out, n+1); e != nil {
 		return e
