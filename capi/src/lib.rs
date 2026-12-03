@@ -350,13 +350,41 @@ export!("Degree of a polynomial; found is 0 for the zero polynomial (dimensionle
         put(found, Ok(i32::from(d.is_some())))
     }
 });
-poly2!("Sum of polynomials over GF(p); out_len is the trimmed length.", rm_finitefieldscodes_poly_add, poly::add);
-poly2!("Difference of polynomials over GF(p); out_len is the trimmed length.", rm_finitefieldscodes_poly_sub, poly::sub);
-poly2!("Product of polynomials over GF(p); out_len is the trimmed length.", rm_finitefieldscodes_poly_mul, poly::mul);
-poly2!("Remainder of a / b over GF(p); out_len is the trimmed length.", rm_finitefieldscodes_poly_rem, poly::rem);
-poly2!("Monic greatest common divisor over GF(p); out_len is the trimmed length.", rm_finitefieldscodes_poly_gcd, poly::gcd);
-poly1!("Monic scaling of a polynomial over GF(p); out_len is the trimmed length.", rm_finitefieldscodes_poly_monic, poly::monic);
-poly1!("Derivative of a polynomial over GF(p); out_len is the trimmed length.", rm_finitefieldscodes_poly_derivative, poly::derivative);
+poly2!(
+    "Sum of polynomials over GF(p); out_len is the trimmed length.",
+    rm_finitefieldscodes_poly_add,
+    poly::add
+);
+poly2!(
+    "Difference of polynomials over GF(p); out_len is the trimmed length.",
+    rm_finitefieldscodes_poly_sub,
+    poly::sub
+);
+poly2!(
+    "Product of polynomials over GF(p); out_len is the trimmed length.",
+    rm_finitefieldscodes_poly_mul,
+    poly::mul
+);
+poly2!(
+    "Remainder of a / b over GF(p); out_len is the trimmed length.",
+    rm_finitefieldscodes_poly_rem,
+    poly::rem
+);
+poly2!(
+    "Monic greatest common divisor over GF(p); out_len is the trimmed length.",
+    rm_finitefieldscodes_poly_gcd,
+    poly::gcd
+);
+poly1!(
+    "Monic scaling of a polynomial over GF(p); out_len is the trimmed length.",
+    rm_finitefieldscodes_poly_monic,
+    poly::monic
+);
+poly1!(
+    "Derivative of a polynomial over GF(p); out_len is the trimmed length.",
+    rm_finitefieldscodes_poly_derivative,
+    poly::derivative
+);
 export!("Scale a polynomial by a constant over GF(p); out_len is the trimmed length.", rm_finitefieldscodes_poly_scale,
     (field: u32, a: in_u32, a_len: usize, c: u32, out: buf, out_cap: usize, out_len: out_usize), |params| {
     let field = fp(field, params)?;
@@ -422,7 +450,17 @@ mod poly_tests {
         let want = poly::add(f, &A, &B, &mut c);
         // SAFETY: all pointers are valid and distinct.
         let code = unsafe {
-            rm_finitefieldscodes_poly_add(5, A.as_ptr(), 3, B.as_ptr(), 2, o.as_mut_ptr(), 4, &raw mut n, null_mut())
+            rm_finitefieldscodes_poly_add(
+                5,
+                A.as_ptr(),
+                3,
+                B.as_ptr(),
+                2,
+                o.as_mut_ptr(),
+                4,
+                &raw mut n,
+                null_mut(),
+            )
         };
         assert_eq!((code, Ok(n)), (0, want));
         assert_eq!(o, c);
@@ -430,23 +468,53 @@ mod poly_tests {
         let (mut qn, mut r, mut rn) = (0_usize, [0_u32; 4], 0_usize);
         // SAFETY: all pointers are valid and distinct.
         let code = unsafe {
-            rm_finitefieldscodes_poly_div_rem(5, A.as_ptr(), 3, B.as_ptr(), 2, q.as_mut_ptr(), 4, &raw mut qn, r.as_mut_ptr(), 4, &raw mut rn, null_mut())
+            rm_finitefieldscodes_poly_div_rem(
+                5,
+                A.as_ptr(),
+                3,
+                B.as_ptr(),
+                2,
+                q.as_mut_ptr(),
+                4,
+                &raw mut qn,
+                r.as_mut_ptr(),
+                4,
+                &raw mut rn,
+                null_mut(),
+            )
         };
         let (mut cq, mut cr) = ([0_u32; 4], [0_u32; 4]);
-        assert_eq!((code, Ok((qn, rn))), (0, poly::div_rem(f, &A, &B, &mut cq, &mut cr)));
+        assert_eq!(
+            (code, Ok((qn, rn))),
+            (0, poly::div_rem(f, &A, &B, &mut cq, &mut cr))
+        );
         assert_eq!((q, r), (cq, cr));
         let (mut d, mut found) = (7_usize, 7_i32);
         // SAFETY: all pointers are valid and distinct.
-        let code = unsafe { rm_finitefieldscodes_poly_degree(A.as_ptr(), 3, &raw mut d, &raw mut found, null_mut()) };
+        let code = unsafe {
+            rm_finitefieldscodes_poly_degree(A.as_ptr(), 3, &raw mut d, &raw mut found, null_mut())
+        };
         assert_eq!((code, d, found), (0, 2, 1));
         let mut v = 0_u32;
         // SAFETY: all pointers are valid and distinct.
-        let code = unsafe { rm_finitefieldscodes_poly_eval(5, A.as_ptr(), 3, 2, &raw mut v, null_mut()) };
+        let code =
+            unsafe { rm_finitefieldscodes_poly_eval(5, A.as_ptr(), 3, 2, &raw mut v, null_mut()) };
         assert_eq!((code, Ok(v)), (0, poly::eval(f, &A, 2)));
         let mut p = [0_u32; 4];
         // SAFETY: all pointers are valid and distinct.
         let code = unsafe {
-            rm_finitefieldscodes_poly_pow_mod(5, B.as_ptr(), 2, 3, A.as_ptr(), 3, p.as_mut_ptr(), 4, &raw mut n, null_mut())
+            rm_finitefieldscodes_poly_pow_mod(
+                5,
+                B.as_ptr(),
+                2,
+                3,
+                A.as_ptr(),
+                3,
+                p.as_mut_ptr(),
+                4,
+                &raw mut n,
+                null_mut(),
+            )
         };
         let mut cp = [0_u32; 4];
         assert_eq!((code, Ok(n)), (0, poly::pow_mod(f, &B, 3, &A, &mut cp)));
@@ -460,19 +528,49 @@ mod poly_tests {
         let zero = [0_u32; 1];
         // SAFETY: pointers are valid; the zero divisor is rejected by the core.
         let code = unsafe {
-            rm_finitefieldscodes_poly_rem(5, A.as_ptr(), 3, zero.as_ptr(), 1, o.as_mut_ptr(), 4, &raw mut n, &raw mut d)
+            rm_finitefieldscodes_poly_rem(
+                5,
+                A.as_ptr(),
+                3,
+                zero.as_ptr(),
+                1,
+                o.as_mut_ptr(),
+                4,
+                &raw mut n,
+                &raw mut d,
+            )
         };
         assert_eq!(code, 4 * 256 + 1);
         assert_eq!((o, n, d.code), ([9; 4], 5, code));
         assert_eq!(d.field[0], 98);
         // SAFETY: a null out is checked first.
         let code = unsafe {
-            rm_finitefieldscodes_poly_rem(5, A.as_ptr(), 3, B.as_ptr(), 2, null_mut(), 4, &raw mut n, &raw mut d)
+            rm_finitefieldscodes_poly_rem(
+                5,
+                A.as_ptr(),
+                3,
+                B.as_ptr(),
+                2,
+                null_mut(),
+                4,
+                &raw mut n,
+                &raw mut d,
+            )
         };
         assert_eq!(code, 6 * 256 + RM_FINITEFIELDSCODES_NULL_POINTER);
         // SAFETY: a null detail is allowed.
         let code = unsafe {
-            rm_finitefieldscodes_poly_mul(5, null(), 3, B.as_ptr(), 2, o.as_mut_ptr(), 4, &raw mut n, null_mut())
+            rm_finitefieldscodes_poly_mul(
+                5,
+                null(),
+                3,
+                B.as_ptr(),
+                2,
+                o.as_mut_ptr(),
+                4,
+                &raw mut n,
+                null_mut(),
+            )
         };
         assert_eq!(code, 2 * 256 + RM_FINITEFIELDSCODES_NULL_POINTER);
         assert_eq!((o, n), ([9; 4], 5));
