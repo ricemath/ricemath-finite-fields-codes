@@ -25,3 +25,4 @@ Mutation scan progress: {'Success': 1, 'CaughtMutant': 66, 'MissedMutant': 5, 'T
 Five observed survivors match proven equivalents. Scan has tested 95 mutations; Go cross builds continue after successful race tests.
 Checking additional exact prime-power families for loss of distinct factors when trial division is bypassed; no false equivalence claim will rest only on passing tests.
 Two more factor-loop mutations have bounded, result-preserving extra work; recorded their proofs. Awaiting rho and trial-cutoff mutation outcomes.
+GATE GREEN with writable target caches. Found exact counterexample 5^18 * 79: bypassed trial division fills output with repeated fives and loses 79; added regression.

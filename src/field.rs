@@ -668,4 +668,13 @@ mod tests {
         assert_eq!(count, 1);
         assert_eq!(out.first(), Some(&p));
     }
+
+    /// Trial division must remove repeated small factors before the bounded output fills.
+    #[test]
+    fn mutant_factors_repeated_fives() {
+        let (out, count) = factors(5_u64.pow(18) * 79);
+        assert_eq!(count, 2);
+        assert_eq!(out.first(), Some(&5));
+        assert_eq!(out.get(1), Some(&79));
+    }
 }
