@@ -3,13 +3,11 @@ package finitefieldscodes
 import "slices"
 
 func rsCheck(f Fp, n, k int, a uint32, name string, s []uint32, count int, out []uint32, need int) error {
-	for _, c := range []struct {
-		bad  bool
-		name string
-	}{{n < 2 || n > MaxDegree, "n"}, {k < 1 || k >= n, "k"}} {
-		if c.bad {
-			return &InvalidInputError{Name: c.name, Reason: "invalid RS parameters"}
-		}
+	switch {
+	case n < 2 || n > MaxDegree:
+		return &InvalidInputError{Name: "n", Reason: "must be in 2..=64"}
+	case k < 1 || k >= n:
+		return &InvalidInputError{Name: "k", Reason: "must be in 1..n"}
 	}
 	if order, e := f.Order(a); e != nil || order != uint64(max(n, 0)) {
 		return &InvalidInputError{Name: "alpha", Reason: "must have multiplicative order exactly n"}
