@@ -1,4 +1,4 @@
-Previously missed: 28; detected by this row: 16 (13 caught, 3 timeouts); equivalent: 10; unresolved: 2.
+Previously missed: 28; detected by this row: 17 (14 caught, 3 timeouts); equivalent: 10; unresolved: 1.
 
 # Field mutation audit
 
@@ -20,11 +20,12 @@ It used `--no-shuffle -j 2 --timeout 5`, cargo test arguments
 `--lib --test field --test mutants_1_field`, and function filters covering every
 originally missed location. Previously measured timeout locations in unrelated
 functions were excluded. A subsequent replay checks the added 67961 square
-against the surviving polynomial subtraction mutation.
+against the surviving polynomial subtraction mutation, which is caught; another
+replay checks the newly derived two-polynomial retry counterexample.
 
-The original 28 comprise 16 detected mutations, ten proven equivalents below,
-and two unresolved mutations. Detection includes three timeouts and is not a
-claim that all 16 produced a failing assertion. The requested unrestricted
+The original 28 comprise 17 detected mutations, ten proven equivalents below,
+and one unresolved mutation. Detection includes three timeouts and is not a
+claim that all 17 produced a failing assertion. The requested unrestricted
 whole-package mutation run remains incomplete. Final gate passes with writable
 `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` directories under `target/`.
 
@@ -38,6 +39,7 @@ whole-package mutation run remains incomplete. Final gate passes with writable
 | rho_divisor:527:53 | `%` to `+` | `mutant_rho_proper_divisors` exposes overflow on the square of 4294967291. |
 | rho_divisor:527:48 | `+` to `-` | The square of 67961 in `mutant_rho_proper_divisors` reaches a zero orbit value and then underflows. |
 | rho_divisor:527:48 | `+` to `*` | `mutant_rho_proper_divisors` exceeds the mutation timeout on the large prime square. |
+| rho_divisor:558:11 | `+=` to `-=` | The product 144757 * 868537 in `mutant_rho_proper_divisors` defeats both c = 1 and c = 0, so the next decrement underflows. |
 | rho_divisor:546:15 | `*=` to `+=` | `mutant_rho_proper_divisors` exceeds the mutation timeout when rounds grow linearly on the large prime square. |
 
 The supplied wheel inventory does not identify individual operators, only six
@@ -49,10 +51,9 @@ mutation, including both match-guard replacements.
 | Location | Mutation | Reason further work is required |
 |---|---|---|
 | rho_divisor:548:14 | `==` to `!=` | This changes when fallback runs and when a new polynomial is tried; proper divisors in sampled cases do not establish equal termination behavior. |
-| rho_divisor:558:11 | `+=` to `-=` | After a failed first polynomial this tries c = 0 and can underflow on another retry; no valid-domain counterexample or equivalence proof was found. |
 
-These two entries are not classified as equivalent. No production defect was
-established. The remaining work is to resolve these survivors and finish the
+This entry is not classified as equivalent. No production defect was
+established. The remaining work is to resolve this survivor and finish the
 unrestricted mutation run.
 
 ## Proven equivalent mutations
@@ -71,7 +72,7 @@ unrestricted mutation run.
 | rho_divisor:539:32 | `-` to `+` | r is a power of two and k a multiple of 128, so both batch lengths are r when k = 0 and 128 otherwise. |
 
 A passing mutation run alone is not proof of equivalence, particularly when
-termination may change; the two unresolved entries above remain open.
+termination may change; the unresolved entry above remains open.
 
 ## Original timeout inventory (65)
 
