@@ -23,3 +23,5 @@ Full gate stopped only because Staticcheck tried its read-only default cache; re
 Final focused replay still passes after lint cleanup (1,562 assertions, six seconds); no fixture or non-Perl implementation files changed.
 
 Gate rerun with writable lint caches is progressing through the existing Rust tests; replay, distribution tests and Perl lint remain green.
+
+Final implementation uses only core Perl modules and preserves the Rust error variants; waiting for the declared full gate to complete.
