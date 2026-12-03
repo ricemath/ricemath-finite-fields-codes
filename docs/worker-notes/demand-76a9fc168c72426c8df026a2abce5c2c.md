@@ -11,3 +11,5 @@ Failing replay established on base (missing row modules); implemented checked bo
 First focused run passed BCH and bounds, found nine minimal-polynomial failures; fixed elimination range precedence and rerunning with lint tools configured.
 
 All 1,086 fixture rows now pass exactly in about seven seconds; addressing localized Perl lint findings and running the full gate.
+
+Localized lint exceptions pass; reduced formatting overhead to respect the row size limit, and running all Perl importing tests.
