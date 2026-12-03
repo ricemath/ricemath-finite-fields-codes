@@ -40,7 +40,7 @@ class RouteError(Exception):
 # Load only pure helpers: no sympy import, family execution, or fixture writes.
 names = {
     "MismatchError", "FixtureRandom", "fmt", "kv", "fail", "out_list", "run", "add",
-    "cap_scalar", "decoded_message", "dedupe", "header", "sym_ext_inverse", "lo", "hi",
+    "cap_value", "decoded_message", "dedupe", "header", "sym_ext_inverse", "lo", "hi",
 }
 tree = ast.parse(Path("tools/oracle/gen_fixtures.py").read_text())
 helpers = [node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
@@ -48,12 +48,13 @@ helpers = [node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.
 namespace = {
     "__builtins__": __builtins__, "random": random, "sys": sys,
     "Route": Callable[[], object], "Formatter": Callable[[object], str],
-    "fo": SimpleNamespace(OracleError=RouteError, trim=lambda a: list(a),
+    "fo": SimpleNamespace(OracleError=RouteError, U64=2**64 - 1, trim=lambda a: list(a),
                           pad=lambda a, m: a + [0] * (m - len(a))),
     "brute": SimpleNamespace(BruteError=RouteError),
     "ROWS": [], "DENSE_PASS": [False], "VERSION": "1.0",
     "sympy": SimpleNamespace(__version__="test"), "ZZ": int,
 }
+helpers[:0] = ast.parse("from __future__ import annotations").body
 exec(compile(ast.Module(body=helpers, type_ignores=[]), "<helpers>", "exec"), namespace)
 run, add = namespace["run"], namespace["add"]
 fail, mismatch = namespace["fail"], namespace["MismatchError"]
@@ -99,7 +100,15 @@ for seed in (20261201, 20261202, 0):
     actual.seed(seed + 1)
     expected.seed(seed + 1)
     assert actual.getstate() == expected.getstate()
-cap = namespace["cap_scalar"]
+cap = namespace["cap_value"]
+for value in (None, [], [0, 2**64 - 1]):
+    assert cap(value) is value
+try:
+    cap([2**64])
+except RouteError as error:
+    assert str(error) == "Overflow"
+else:
+    raise AssertionError("list overflow accepted")
 for limit in (2**64 - 1, 2**128 - 1):
     assert cap(limit, limit) == limit and cap(0, limit) == 0
     try:
