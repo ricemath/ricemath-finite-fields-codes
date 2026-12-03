@@ -21,6 +21,8 @@ func checkedMonic(field Fp, f []uint32) ([]uint32, error) {
 	return polyCalc(field, "monic", 0, [3][]uint32{f}), nil
 }
 
+func toU64(n int) uint64 { return big.NewInt(int64(n)).Uint64() }
+
 func checkM(m int) error {
 	if m < 1 || m > MaxDegree {
 		return &InvalidInputError{Name: "m", Reason: "must be in 1..=MAX_DEGREE"}
@@ -31,13 +33,13 @@ func checkM(m int) error {
 func rabin(field Fp, f []uint32) bool {
 	n := len(f) - 1
 	var primes [maxPrimeFactors]uint64
-	count := distinctPrimeFactors(uint64(n), &primes)
+	count := distinctPrimeFactors(toU64(n), &primes)
 	x := polyPow(field, polyX, 1, f)
 	h := x
 	for k := 1; k <= n; k++ {
 		h = polyPow(field, h, uint64(field.p), f)
 		for _, q := range primes[:count] {
-			if k != n/int(q) {
+			if toU64(k) != toU64(n)/q {
 				continue
 			}
 			g := polyCalc(field, "gcd", 0, [3][]uint32{polyCalc(field, "sub", 0, [3][]uint32{h, x}), f})
@@ -186,7 +188,7 @@ func CountIrreducible(field Fp, m int) (*big.Int, error) {
 		return nil, e
 	}
 	var primes [maxPrimeFactors]uint64
-	count := distinctPrimeFactors(uint64(m), &primes)
+	count := distinctPrimeFactors(toU64(m), &primes)
 	sums := [2]*big.Int{new(big.Int), new(big.Int)}
 	for d := 1; d <= m; d++ {
 		sign := mobiusSign(uint64(d), primes[:count])
@@ -222,5 +224,5 @@ func CountPrimitive(field Fp, m int) (uint64, error) {
 		}
 		phi = lo
 	}
-	return phi / uint64(m), nil
+	return phi / toU64(m), nil
 }

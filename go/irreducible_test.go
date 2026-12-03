@@ -2,6 +2,7 @@ package finitefieldscodes
 
 import (
 	"errors"
+	"math"
 	"math/big"
 	"slices"
 	"strconv"
@@ -58,7 +59,11 @@ func candidate(code, p uint32, n int) []uint32 {
 }
 
 func intPow(p uint32, n int) uint32 {
-	return uint32(new(big.Int).Exp(big.NewInt(int64(p)), big.NewInt(int64(n)), nil).Uint64())
+	r := uint32(1)
+	for range n {
+		r *= p
+	}
+	return r
 }
 
 func TestCountIrreducibleGaussCounts(t *testing.T) {
@@ -125,7 +130,7 @@ func TestCountPrimitiveReplay(t *testing.T) {
 		ps, ms, _ := strings.Cut(f[2], ";")
 		p := must(strconv.ParseUint(strings.TrimPrefix(ps, "p="), 10, 32))
 		m := must(strconv.Atoi(strings.TrimPrefix(ms, "m=")))
-		field := must(NewFp(uint32(p)))
+		field := must(NewFp(uint32(min(p, math.MaxUint32))))
 		var text string
 		var err error
 		if f[0] == "irreducible::count_irreducible" {

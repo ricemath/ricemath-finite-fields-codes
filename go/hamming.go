@@ -116,7 +116,10 @@ func ExtendedHammingEncode(r uint32, message uint64) (uint64, error) {
 		return 0, err
 	}
 	word := hammingBody(n, message)
-	return word | uint64(bits.OnesCount64(word)%2)<<n, nil
+	if bits.OnesCount64(word)%2 != 0 {
+		word |= 1 << n
+	}
+	return word, nil
 }
 
 // ExtendedHammingDecode uses syndrome s of bits 0..n-1 and parity q of all bits: q=1, s!=0 flips
