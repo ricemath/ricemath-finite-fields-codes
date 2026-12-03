@@ -4,3 +4,4 @@ Start with failing document tests, verify examples against generated fixtures, t
 Keep the authorized checkout and leave publishing and git writes to the launcher.
 Read the Go API, error displays, gate commands, and first valid generated fixture rows; added document checks first and ran them before adding the document.
 Both document tests failed on the missing document as intended; added five exact-integer examples, API/error tables, local-module use and gate commands, and the single README paragraph. Running focused race tests and Go lint checks.
+Focused race tests pass: five examples and two document tests, including deliberate output corruption. Corrected snippet indentation and separated Output comment groups so Go executes both marked examples; fixed the lint path check without an exception.
