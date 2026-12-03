@@ -9,9 +9,7 @@ my $INVALID = $ERROR . 'InvalidInput';
 our $VERSION = "0.1.0";
 our @EXPORT_OK
     = qw(bch_generator bch_dimension bch_encode bch_syndromes qr_generators cyclic_encode);
-
 sub _invalid { my ( $n, $r ) = @_; return $INVALID->throw( name => $n, reason => $r ) }
-
 sub _degree { my ($v) = @_; return $v ? length( sprintf "%b", $v ) - 1 : -1 }
 
 sub _gf_mul {
@@ -29,7 +27,7 @@ sub _gf_mul {
 sub _generator {
     my ( $n, $prim, $m, $t ) = @_;
     my $used = 0;
-    my @c = (1);
+    my @c    = (1);
     for my $e ( 1 .. 2 * $t ) {
         next if $used & ( 1 << $e );
         my $beta = 1;
