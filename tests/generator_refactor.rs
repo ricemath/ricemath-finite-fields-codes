@@ -47,6 +47,68 @@ fn given_unusable_linter_when_probed_then_it_is_unavailable() {
     )));
 }
 
+#[test]
+fn given_failed_linter_when_checked_then_failure_is_reported() {
+    let output = Command::new("python3")
+        .args(["-I", "-c", LINTER_CHECK])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap_or_else(|error| panic!("Python failed: {error}"));
+    assert!(output.status.success(), "{output:?}");
+}
+
+const LINTER_CHECK: &str = r#"
+import runpy
+from pathlib import Path
+from unittest.mock import patch
+
+module = runpy.run_path("tools/lint/check_lints.py")
+check = module["ruff_pairs"]
+root = Path.cwd()
+
+class Process:
+    def __init__(self, code, stdout):
+        self.returncode = code
+        self.stdout = stdout
+
+    async def communicate(self):
+        return self.stdout, b"tool failed"
+
+async def launch(*args, **kwargs):
+    return process
+
+with patch.dict(check.__globals__, files=lambda _: None):
+    # Keep the regression independent of repository size and installed tools.
+    check.__globals__["files"] = lambda *args: [root / "tools/oracle/gen_fixtures.py"]
+    with patch("shutil.which", return_value="ruff"), \
+         patch("asyncio.create_subprocess_exec", side_effect=launch):
+        for code in (2, 127):
+            for stdout in (b"", b"[]"):
+                process = Process(code, stdout)
+                faults = []
+                assert check(root, faults) == set()
+                assert faults and str(code) in faults[0], (code, faults)
+        for code in (0, 1):
+            process = Process(code, b"[]")
+            faults = []
+            assert check(root, faults) == set() and not faults, faults
+        process = Process(0, b"")
+        faults = []
+        assert check(root, faults) == set() and faults
+        diagnostic = ('[{"filename": "%s", "code": "F401"}]'
+                      % (root / "tools/oracle/gen_fixtures.py")).encode()
+        process = Process(1, diagnostic)
+        faults = []
+        assert check(root, faults) == {("tools/oracle/gen_fixtures.py", "F401")}
+        assert not faults, faults
+        with patch("asyncio.create_subprocess_exec", side_effect=OSError("unusable")):
+            faults = []
+            assert check(root, faults) == set() and faults
+    with patch("shutil.which", return_value=None):
+        faults = []
+        assert check(root, faults) is None and not faults
+"#;
+
 const HELPER_CHECK: &str = r#"
 import ast
 import random
