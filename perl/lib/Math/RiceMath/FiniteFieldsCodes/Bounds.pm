@@ -3,6 +3,7 @@ use strict;
 use warnings;
 use Exporter qw(import);
 use Math::BigInt;
+use List::Util qw(min);
 use Math::RiceMath::FiniteFieldsCodes::Error;
 our $VERSION = '0.1.0';
 our @EXPORT_OK
@@ -27,10 +28,7 @@ sub _limit {
     return $v;
 }
 
-sub _power {
-    my ( $q, $n ) = @_;
-    return _limit( _big($q)->bpow( $n > 127 ? 128 : $n ), 128, 'bound' );
-}
+sub _pow { my ( $q, $n ) = @_; return _limit( _big($q)->bpow( min( $n, 128 ) ), 128, 'bound' ) }
 
 sub sphere_volume {
     my ( $q, $n, $r ) = @_;
@@ -48,8 +46,8 @@ sub sphere_volume {
 sub _packing {
     my ( $q, $n, $d, $lower ) = @_;
     _check( $q, $n, $d );
-    return _power( $q, $n - $d + 1 ) if $lower < 0;
-    my $v      = _power( $q, $n );
+    return _pow( $q, $n - $d + 1 ) if $lower < 0;
+    my $v      = _pow( $q, $n );
     my $volume = sphere_volume( $q, $n, $lower ? $d - 1 : int( ( $d - 1 ) / 2 ) );
     $v->badd($volume)->bdec if $lower;
     return scalar $v->bdiv($volume);
