@@ -4,3 +4,4 @@ Keep production code unchanged; finish with the configured gate.
 Added direct trial-wheel, square-factor, rho-divisor, and unreduced-subtraction tests; baseline mutation scan still running.
 Focused tests pass (unit group 0.08 s); clippy passes. Auditing equivalent shortcuts and unbounded rho retry loops.
 Gate running. Searching exact prime-square cases that reach rho fallback and retry, without changing production code.
+Stopped broad baseline after repeated 50-second hangs. Running all 195 field mutations against lib, field, and new integration targets with a five-second test timeout; two workers.
