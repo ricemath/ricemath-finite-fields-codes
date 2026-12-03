@@ -7,3 +7,4 @@ Both document tests failed on the missing document as intended; added five exact
 Focused race tests pass: five examples and two document tests, including deliberate output corruption. Corrected snippet indentation and separated Output comment groups so Go executes both marked examples; fixed the lint path check without an exception.
 Go lint passes with zero issues using a writable temporary cache. Verified README differs from the base only by the required paragraph; reviewed API units and refined each function's result description.
 The first gate passed Rust and no_std tests but stopped because staticcheck's default cache is read-only. Rerunning unchanged gate with temporary writable lint caches; corrected status-table groupings against completed task titles.
+Final focused race run covers all five examples and both document tests; waiting for the complete gate, with lint caches redirected only through environment variables.
