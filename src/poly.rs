@@ -724,3 +724,27 @@ pub fn pow_mod(field: Fp, a: &[u32], e: u64, m: &[u32], out: &mut [u32]) -> Resu
     let m = check_nonzero("m", field, m)?;
     pow_mod_buf(field, &a, e, &m)?.write_to("out", out)
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::{Buf, SCRATCH, mul_buf};
+    use crate::{Error, Fp};
+
+    #[test]
+    fn scratch_product_capacity_and_monomial_identity() {
+        let field = Fp::new(5).unwrap();
+        let mut top = Buf::ZERO;
+        top.set(SCRATCH - 1, 1);
+        // Multiplication by one preserves even the last representable coefficient.
+        assert_eq!(mul_buf(field, &top, &Buf::constant(1)), Ok(top));
+        let x = Buf::from_slice(&[0, 1]);
+        assert!(matches!(mul_buf(field, &top, &x), Err(Error::Overflow { .. })));
+        assert!(matches!(mul_buf(field, &x, &top), Err(Error::Overflow { .. })));
+        let mut a = Buf::ZERO;
+        a.set(64, 1);
+        let mut b = Buf::ZERO;
+        b.set(65, 1);
+        assert_eq!(mul_buf(field, &a, &b), Ok(top));
+        assert_eq!(mul_buf(field, &b, &a), Ok(top));
+    }
+}
