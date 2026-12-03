@@ -92,7 +92,7 @@ my $large = Math::RiceMath::FiniteFieldsCodes::Fp->new(4_294_967_291);
 my @sent  = (99) x 4;
 $api->can('rs_encode')->( $large, 2, 1, $large->modulus - 1, [ $large->modulus - 1 ], \@sent );
 my @received = @sent[ 0, 1 ];
-$received[0] = $large->modulus - 1;
+$received[0] = ( $received[0] + 1 ) % $large->modulus;
 my @corrected = (99) x 4;
 is( $api->can('rs_decode_erasures')
         ->( $large, 2, 1, $large->modulus - 1, \@received, [0], \@corrected ),
