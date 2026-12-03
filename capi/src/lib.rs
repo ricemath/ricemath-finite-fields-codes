@@ -1344,7 +1344,10 @@ mod tests {
             let name = cols.next()?;
             let _ = cols.next()?;
             let args = cols.next()?;
-            (name == function && cols.next()? == "-").then_some(args)
+            (name == function
+                && cols.next()? == "-"
+                && !(function == "rs_decode::rs_decode_erasures" && args.contains("erasures=[]")))
+            .then_some(args)
         });
         assert!(found.is_some(), "missing fixture for {function}");
         found.unwrap_or_default()
@@ -1782,9 +1785,44 @@ mod tests {
         let (f, mut count) = ([0_u32], 99);
         error!(rm_finitefieldscodes_rs_generator; (7, 0, 2, 3); 99_u32; (1, &raw mut count); 513; "n"; "must be in 2..=64");
         error!(rm_finitefieldscodes_rs_decode; (7, 0, 2, 3, f.as_ptr(), 1); 99_u32; (1, &raw mut count); 513; "n"; "must be in 2..=64");
-        error!(rm_finitefieldscodes_squarefree_factorization; (2, f.as_ptr(), 1); RmFinitefieldscodesFactor::from(Factor::EMPTY); (1, &raw mut count); 513; "f"; "must be nonzero");
-        error!(rm_finitefieldscodes_factor; (2, f.as_ptr(), 1); RmFinitefieldscodesFactor::from(Factor::EMPTY); (1, &raw mut count); 513; "f"; "must be nonzero");
+        error!(rm_finitefieldscodes_squarefree_factorization; (2, f.as_ptr(), 1); RmFinitefieldscodesFactor::from(Factor::EMPTY); (1, &raw mut count); 513; "f"; "is the zero polynomial");
+        error!(rm_finitefieldscodes_factor; (2, f.as_ptr(), 1); RmFinitefieldscodesFactor::from(Factor::EMPTY); (1, &raw mut count); 513; "f"; "is the zero polynomial");
         error!(rm_finitefieldscodes_weight_distribution; (2, 0, 1, f.as_ptr(), 1); 99_u64; (1); 513; "n"; "must be in 1..=64");
         assert_eq!(count, 99);
+    }
+
+    #[test]
+    fn part5_counts_and_small_buffers() {
+        let (input, mut out, mut factors, mut count, mut d) = (
+            [1_u32],
+            [99_u32; 65],
+            [RmFinitefieldscodesFactor::from(Factor::EMPTY); 65],
+            99,
+            Detail::default(),
+        );
+        null_result!(rm_finitefieldscodes_rs_generator; (7, 6, 2, 3, out.as_mut_ptr(), 65); 6; "out_len"; ());
+        null_result!(rm_finitefieldscodes_rs_decode; (7, 6, 2, 3, input.as_ptr(), 1, out.as_mut_ptr(), 65); 8; "out_errors"; ());
+        null_result!(rm_finitefieldscodes_rs_decode_erasures; (7, 6, 2, 3, input.as_ptr(), 1, [0_usize].as_ptr(), 0, out.as_mut_ptr(), 65); 10; "out_errors"; ());
+        null_result!(rm_finitefieldscodes_squarefree_factorization; (2, input.as_ptr(), 1, factors.as_mut_ptr(), 65); 5; "out_len"; ());
+        null_result!(rm_finitefieldscodes_distinct_degree_factorization; (2, input.as_ptr(), 1, factors.as_mut_ptr(), 65); 5; "out_len"; ());
+        null_result!(rm_finitefieldscodes_equal_degree_factorization; (2, input.as_ptr(), 1, 1, factors.as_mut_ptr(), 65); 6; "out_len"; ());
+        null_result!(rm_finitefieldscodes_factor; (2, input.as_ptr(), 1, factors.as_mut_ptr(), 65); 5; "out_len"; ());
+        let code = call_abi!(rm_finitefieldscodes_rs_generator; 7, 6, 2, 3, out.as_mut_ptr(), 0, &raw mut count, &raw mut d);
+        assert_eq!((code, count, d.expected, out), (1282, 99, 5, [99; 65]));
+        let code = call_abi!(rm_finitefieldscodes_rs_encode; 7, 6, 2, 3, ptr::null(), 0, out.as_mut_ptr(), 65, &raw mut d);
+        assert_eq!((code, out), (1287, [99; 65]));
+    }
+    #[test]
+    fn macwilliams_late_error_preserves_output() {
+        let (a, mut out, mut expected, mut d) =
+            ([0, 1, 1], [99_u64; 3], [99; 3], Detail::default());
+        let error = weights::macwilliams(2, 2, 1, &a, &mut expected).expect_err("invalid dual");
+        let expected = fault_of(
+            &error,
+            &[&["q"], &["n"], &["k"], &["a"], &[], &["out"], &[]],
+        )
+        .detail();
+        let code = call_abi!(rm_finitefieldscodes_macwilliams; 2, 2, 1, a.as_ptr(), 3, out.as_mut_ptr(), 3, &raw mut d);
+        assert_eq!((code, d, out), (expected.code, expected, [99; 3]));
     }
 }
