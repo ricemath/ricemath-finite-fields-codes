@@ -74,7 +74,6 @@ def factory(name: str, parameters: str) -> Callable:
         for key, target in buffers.items():
             target[:] = list(storage[key])[: len(target)]
         return result_of(storage, buffers, name)
-
     function.__name__ = name
     function.__doc__ = f"Call {name}({', '.join(parameters.split())}); integers are exact."
     function.__signature__ = signature
