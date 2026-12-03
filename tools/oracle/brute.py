@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import itertools
 import math
+from collections.abc import Iterator
 from fractions import Fraction
 
 LIMIT = 200_000
@@ -60,7 +61,8 @@ def order(a: int, p: int) -> int | None:
     """Return the multiplicative order of a modulo p by repeated multiplication."""
     a %= p
     if a == 0:
-        raise BruteError("InvalidInput:a")
+        msg = "InvalidInput:a"
+        raise BruteError(msg)
     if p > LIMIT:
         return None
     v, e = a, 1
@@ -109,7 +111,7 @@ def eval_direct(a: list[int], x: int, p: int) -> int:
     return sum(c * pow(x, i, p) for i, c in enumerate(a)) % p
 
 
-def monic_polys(d: int, p: int):
+def monic_polys(d: int, p: int) -> Iterator[list[int]]:
     """Yield every monic polynomial of degree d."""
     for low in itertools.product(range(p), repeat=d):
         yield [*low, 1]
@@ -132,7 +134,8 @@ def brute_factor(f: list[int], p: int) -> list[tuple[list[int], int]] | None:
     """Return the factorization of f by trial division by every monic polynomial, or None."""
     f = strip(f)
     if not f:
-        raise BruteError("InvalidInput:f")
+        msg = "InvalidInput:f"
+        raise BruteError(msg)
     inv = pow(f[-1], p - 2, p)
     f = [c * inv % p for c in f]
     out = []
@@ -284,7 +287,7 @@ def hamming_matrix(r: int) -> list[int]:
 
 def in_hamming(r: int, word: int) -> bool:
     """Return whether H word = 0."""
-    return all(bin(h & word).count("1") % 2 == 0 for h in hamming_matrix(r))
+    return all((h & word).bit_count() % 2 == 0 for h in hamming_matrix(r))
 
 
 def hamming_encode(r: int, msg: int) -> int:
@@ -296,7 +299,8 @@ def hamming_encode(r: int, msg: int) -> int:
         w = base | sum(1 << ((1 << b) - 1) for b in range(r) if par >> b & 1)
         if in_hamming(r, w):
             return w
-    raise BruteError("none")
+    msg_0 = "none"
+    raise BruteError(msg_0)
 
 
 def hamming_message(r: int, word: int) -> int:
@@ -312,8 +316,9 @@ def hamming_decode(r: int, word: int) -> tuple[int, int, int]:
     for flip in [0] + [1 << i for i in range(n)]:
         if in_hamming(r, word ^ flip):
             c = word ^ flip
-            return c, hamming_message(r, c), bin(flip).count("1")
-    raise BruteError("DecodingFailure")
+            return c, hamming_message(r, c), (flip).bit_count()
+    msg = "DecodingFailure"
+    raise BruteError(msg)
 
 
 def ext_hamming_decode(r: int, word: int) -> tuple[int, int, int]:
@@ -322,9 +327,10 @@ def ext_hamming_decode(r: int, word: int) -> tuple[int, int, int]:
     for flip in [0] + [1 << i for i in range(n)]:
         c = word ^ flip
         low = c & ((1 << (n - 1)) - 1)
-        if in_hamming(r, low) and bin(c).count("1") % 2 == 0:
-            return c, hamming_message(r, low), bin(flip).count("1")
-    raise BruteError("DecodingFailure")
+        if in_hamming(r, low) and (c).bit_count() % 2 == 0:
+            return c, hamming_message(r, low), (flip).bit_count()
+    msg = "DecodingFailure"
+    raise BruteError(msg)
 
 
 def rm_monomials(r: int, m: int) -> list[tuple[int, ...]]:
@@ -354,11 +360,12 @@ def rm_decode(r: int, m: int, word: int) -> tuple[int, int, int] | None:
     best = None
     for msg in range(1 << k):
         c = rm_encode(r, m, msg)
-        dist = bin(c ^ word).count("1")
+        dist = (c ^ word).bit_count()
         if dist <= t:
             best = (c, msg, dist)
     if best is None:
-        raise BruteError("DecodingFailure")
+        msg_0 = "DecodingFailure"
+        raise BruteError(msg_0)
     return best
 
 
@@ -414,7 +421,8 @@ def macwilliams(q: int, n: int, k: int, a: list[int]) -> list[int]:
             total[t] += ai * poly[t]
     out = [v / q**k for v in total]
     if any(v.denominator != 1 or v < 0 for v in out):
-        raise BruteError("InvalidInput:a")
+        msg = "InvalidInput:a"
+        raise BruteError(msg)
     return [int(v) for v in out]
 
 
@@ -445,7 +453,8 @@ def plotkin_bound(n: int, d: int) -> int:
         return 2 * math.floor(Fraction(d, 2 * d - n))
     if n == 2 * d:
         return 4 * d
-    raise BruteError("NoValue")
+    msg = "NoValue"
+    raise BruteError(msg)
 
 
 def griesmer_length(q: int, k: int, d: int) -> int:
@@ -466,7 +475,7 @@ def rs_generator(p: int, n: int, k: int, alpha: int) -> list[int]:
 def solve_mod(mat: list[list[int]], rhs: list[int], p: int) -> list[int]:
     """Return the solution of the square system mat x = rhs modulo p (Gauss-Jordan)."""
     n = len(mat)
-    aug = [row[:] + [v] for row, v in zip(mat, rhs, strict=True)]
+    aug = [[*row[:], v] for row, v in zip(mat, rhs, strict=True)]
     for c in range(n):
         piv = next(r for r in range(c, n) if aug[r][c] % p)
         aug[c], aug[piv] = aug[piv], aug[c]
@@ -508,7 +517,8 @@ def rs_decode(p: int, n: int, k: int, alpha: int, word: list[int]) -> tuple[list
                     c[i] = (c[i] - v) % p
                 if not any(rs_syndromes(p, n, k, alpha, c)):
                     return c, e
-    raise BruteError("DecodingFailure")
+    msg = "DecodingFailure"
+    raise BruteError(msg)
 
 
 def gf2m_mul(a: int, b: int, prim: int, m: int) -> int:
@@ -536,7 +546,8 @@ def minimal_polynomial(beta: int, prim: int, m: int) -> int:
                     acc ^= powers[i]
             if acc == 0:
                 return (1 << d) | low
-    raise BruteError("none")
+    msg = "none"
+    raise BruteError(msg)
 
 
 def bch_generator(m: int, prim: int, t: int) -> int:
@@ -586,4 +597,5 @@ def bch_decode(m: int, prim: int, t: int, word: int) -> tuple[int, int] | None:
                 c ^= 1 << i
             if not any(bch_syndromes(m, prim, t, c)):
                 return c, e
-    raise BruteError("DecodingFailure")
+    msg = "DecodingFailure"
+    raise BruteError(msg)
