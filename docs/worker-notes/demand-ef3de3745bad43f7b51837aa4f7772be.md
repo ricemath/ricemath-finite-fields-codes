@@ -11,3 +11,4 @@ C no_std unit tests passed. Full gate reached Go staticcheck but its default cac
 Final source retains 398 added lines relative to the supplied predecessor. Formatting, clippy, fixture checks, default tests and C no_std unit tests pass; waiting for the gate with writable caches.
 Temporary caches resolved the gate environment failure; Go static analysis reports zero issues. Final C suite passes 37 default tests and 36 no_std tests; gate race tests and cross-builds remain.
 Go race tests and benchmark smoke run passed. Gate is running cross-platform builds before the Perl checks; no source changes since the successful Rust checks.
+Complete: all twelve C exports verified; fixed positional invalid-field diagnostics and success-detail clearing tests, enabled no_std unit-test imports. Final gate exited 0 with GATE GREEN using temporary cache paths; no publish, push, or git write performed.
