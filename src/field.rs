@@ -575,7 +575,10 @@ pub(crate) fn narrow(a: u64) -> u32 {
 
 #[cfg(test)]
 mod tests {
-    use super::{MAX_PRIME_FACTORS, distinct_prime_factors, is_prime_u64, pow_mod_u64};
+    use super::{
+        MAX_PRIME_FACTORS, distinct_prime_factors, is_prime_u64, next_trial, pow_mod_u64,
+        rho_divisor,
+    };
 
     fn factors(n: u64) -> ([u64; MAX_PRIME_FACTORS], usize) {
         let mut out = [0; MAX_PRIME_FACTORS];
@@ -610,5 +613,70 @@ mod tests {
         assert!(is_prime_u64(2_305_843_009_213_693_951));
         assert!(!is_prime_u64(1));
         assert_eq!(pow_mod_u64(5, 0, 1), 0);
+    }
+
+    /// The trial wheel must visit both residue classes and the two initial primes.
+    #[test]
+    fn mutant_trial_wheel_steps() {
+        for (q, expected) in [(2, 3), (3, 5), (5, 7), (7, 11), (11, 13), (13, 17)] {
+            assert_eq!(next_trial(q), expected);
+        }
+    }
+
+    /// Prime squares exercise equality at the trial-division stopping boundary.
+    #[test]
+    fn mutant_factor_square_boundaries() {
+        for p in [2_u64, 3, 5, 7, 61, 251, 65_521, 65_537] {
+            let (out, count) = factors(p * p);
+            assert_eq!(count, 1, "{p}");
+            assert_eq!(out.first(), Some(&p));
+        }
+    }
+
+    /// A proper divisor must split the input even when a rho batch collapses.
+    #[test]
+    fn mutant_rho_proper_divisors() {
+        for (p, q) in [
+            (65_537_u64, 65_537),
+            (65_537, 65_539),
+            (67_961, 67_961),
+            (144_757, 868_537),
+            (4_294_967_291, 4_294_967_291),
+        ] {
+            let n = p * q;
+            let d = rho_divisor(n);
+            assert!(d > 1 && d < n, "{n}: {d}");
+            assert_eq!(n % d, 0);
+        }
+    }
+
+    /// Repeated factors must not displace a different factor from the output buffer.
+    #[test]
+    fn mutant_factors_high_multiplicity() {
+        for n in (16..=56).map(|e| 67_u64 << e).chain([3_u64.pow(30) * 67]) {
+            let (out, count) = factors(n);
+            let expected = if n % 2 == 0 { 2 } else { 3 };
+            assert_eq!(count, 2);
+            assert_eq!(out.first(), Some(&expected));
+            assert_eq!(out.get(1), Some(&67));
+        }
+    }
+
+    /// A large prime must survive trial division without changing the factor list.
+    #[test]
+    fn mutant_factors_large_prime() {
+        let p = 18_446_744_073_709_551_557;
+        let (out, count) = factors(p);
+        assert_eq!(count, 1);
+        assert_eq!(out.first(), Some(&p));
+    }
+
+    /// Trial division must remove repeated small factors before the bounded output fills.
+    #[test]
+    fn mutant_factors_repeated_fives() {
+        let (out, count) = factors(5_u64.pow(18) * 79);
+        assert_eq!(count, 2);
+        assert_eq!(out.first(), Some(&5));
+        assert_eq!(out.get(1), Some(&79));
     }
 }
