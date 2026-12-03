@@ -93,9 +93,9 @@ sub _matrix {
 }
 
 sub trace {
-    my ( $s, $element ) = @_;
-    my $r = $s->_matrix( $element, 0 );
-    return sum( map { $r->[$_][$_] } 0 .. $s->{m} - 1 ) % $s->{field}->modulus;
+    my ( $s, $a ) = @_;
+    my $r = $s->_matrix( $a, 0 );
+    return sum( map { $r->[$_][$_] } 0 .. $#{$r} ) % $s->{field}->modulus;
 }
 
 sub _eliminate {
@@ -110,33 +110,28 @@ sub _eliminate {
     return $lead;
 }
 
-sub norm {
-    my ( $s, $element ) = @_;
-    my ( $r, $det, $p ) = ( $s->_matrix( $element, 0 ), 1, $s->{field}->modulus );
-    for my $k ( 0 .. $#{$r} ) {
+sub _reduce {
+    my ( $s, $r, $out ) = @_;
+    my ( $det, $p ) = ( 1, $s->{field}->modulus );
+    for my $k ( 0 .. ( $out ? $s->{m} : $#{$r} ) ) {
         my $pivot = first { $r->[$_][$k] } $k .. $#{$r};
-        return 0 if !defined $pivot;
+        if ( !defined $pivot ) {
+            return 0 if !$out;
+            my @v = map { ( $p - $r->[$_][$k] ) % $p } 0 .. $k - 1;
+            return _write( [ @v, 1 ], $out, 'out' );
+        }
         $det = ( $p - $det ) % $p if $pivot != $k;
-        $det = _mul( $p, [$det], [ $s->_eliminate( $r, $k, $pivot, 0 ) ] )->[0] // 0;
+        $det = _mul( $p, [$det], [ $s->_eliminate( $r, $k, $pivot, !!$out ) ] )->[0] // 0;
     }
     return $det;
 }
+sub norm { my ( $s, $a ) = @_; return $s->_reduce( $s->_matrix( $a, 0 ) ) }
 
 sub min_poly {
-    my ( $s, $element, $out ) = @_;
-    $s->_check( $element, 'a' );
+    my ( $s, $a, $out ) = @_;
+    $s->_check( $a, 'a' );
     $s->_room( $out, 1 );
-    my $r = $s->_matrix( $element, 1 );
-    for my $k ( 0 .. $s->{m} ) {
-        my $pivot = first { $r->[$_][$k] } $k .. $#{$r};
-        if ( !defined $pivot ) {
-            my @v = ( map { ( $s->{field}->modulus - $r->[$_][$k] ) % $s->{field}->modulus }
-                    0 .. $k - 1 );
-            return _write( [ @v, 1 ], $out, 'out' );
-        }
-        $s->_eliminate( $r, $k, $pivot, 1 );
-    }
-    return ( $ERROR . 'NoValue' )->throw( reason => 'no dependence found' );
+    return $s->_reduce( $s->_matrix( $a, 1 ), $out );
 }
 
 sub order {
