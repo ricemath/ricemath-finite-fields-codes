@@ -81,7 +81,6 @@ sub griesmer_length {
     return $sum;
 }
 1;
-__END__
 
 =head1 NAME
 
@@ -95,5 +94,3 @@ bounds and the Gilbert-Varshamov lower bound. Require q>=2, n>=1, 1<=d<=n. C<plo
 binary, requiring n<=2d for even d, n<=2d+1 for odd d; otherwise throws C<NoValue>. Results are core
 C<Math::BigInt> objects fitting u128. C<griesmer_length(q,k,d)> sums ceil(d/q^i), q>=2, k,d>=1;
 result fits u64. Invalid inputs throw C<InvalidInput>; checked arithmetic throws C<Overflow>.
-
-=cut
