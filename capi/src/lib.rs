@@ -505,7 +505,7 @@ export!("Krawtchouk value in signed high and unsigned low halves.", rm_finitefie
     // SAFETY: run checked the writable result.
     unsafe { put(out, Ok(value)) }
 });
-export!("Mac Williams dual distribution; writes n+1 counts and zeros remaining capacity.", rm_finitefieldscodes_macwilliams,
+export!("Dual weight distribution; writes n+1 counts and zeros remaining capacity.", rm_finitefieldscodes_macwilliams,
     (q: u32, n: usize, k: u32, a: in_u64, a_len: usize, out: buf_u64, out_cap: usize), |params| {
     // SAFETY: run checked a; caller guarantees a_len readable entries.
     let a = unsafe { core::slice::from_raw_parts(a, a_len) };
