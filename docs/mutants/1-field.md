@@ -1,4 +1,4 @@
-Previously missed: 28; killed by this row: pending scan; equivalent: pending scan.
+Previously missed: 28; detected by this row: 16 (13 caught, 3 timeouts); equivalent: 10; unresolved: 2.
 
 # Field mutation audit
 
@@ -14,11 +14,46 @@ divisor, rather than requiring an arbitrary choice of factor.
 
 cargo-mutants 27.1.0 enumerates 195 mutations. The initial whole-package run used
 two workers to obey the repository CPU limit; it was stopped after repeated
-50-second test timeouts. A bounded scan uses the same file and package filters,
-`--no-shuffle -j 2 --timeout 5`, and cargo test arguments
-`--lib --test field --test mutants_1_field`. This checks all mutations against
-both existing field tests and the new tests. It does not constitute completion
-of the requested unrestricted whole-package mutation run.
+50-second test timeouts. A broad bounded scan was also stopped after 78 catches.
+The final targeted scan tested 93 mutations: 58 caught, 22 timeouts, 13 missed.
+It used `--no-shuffle -j 2 --timeout 5`, cargo test arguments
+`--lib --test field --test mutants_1_field`, and function filters covering every
+originally missed location. Previously measured timeout locations in unrelated
+functions were excluded. A subsequent replay checks the added 67961 square
+against the surviving polynomial subtraction mutation.
+
+The original 28 comprise 16 detected mutations, ten proven equivalents below,
+and two unresolved mutations. Detection includes three timeouts and is not a
+claim that all 16 produced a failing assertion. The requested unrestricted
+whole-package mutation run remains incomplete. Final gate passes with writable
+`XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` directories under `target/`.
+
+## Detected mutations from the original inventory
+
+| Location | Mutation or group | Observable failure and regression |
+|---|---|---|
+| distinct_prime_factors:459:25 | `&&` to `||` | `mutant_factors_large_prime` exceeds the mutation timeout because trial division continues toward the square root of a prime near u64::MAX. |
+| distinct_prime_factors:459:13,459:18,459:34,460:17 | `<` to `==` or `>`, `<<` to `>>`, `<=` to `>`, `%` to `/` (five) | `mutant_factors_repeated_fives` exposes the loss of 79 when skipped trial division lets repeated fives fill the output before deduplication. |
+| next_trial:500-503 | Six originally missed wheel mutations | `mutant_trial_wheel_steps` requires the exact sequence 2, 3, 5, 7, 11, 13, 17 and detects all current mutations of those wheel steps. |
+| rho_divisor:527:53 | `%` to `+` | `mutant_rho_proper_divisors` exposes overflow on the square of 4294967291. |
+| rho_divisor:527:48 | `+` to `-` | The square of 67961 in `mutant_rho_proper_divisors` reaches a zero orbit value and then underflows. |
+| rho_divisor:527:48 | `+` to `*` | `mutant_rho_proper_divisors` exceeds the mutation timeout on the large prime square. |
+| rho_divisor:546:15 | `*=` to `+=` | `mutant_rho_proper_divisors` exceeds the mutation timeout when rounds grow linearly on the large prime square. |
+
+The supplied wheel inventory does not identify individual operators, only six
+misses at lines 500-503; the direct wheel test detects every generated wheel
+mutation, including both match-guard replacements.
+
+## Unresolved survivors
+
+| Location | Mutation | Reason further work is required |
+|---|---|---|
+| rho_divisor:548:14 | `==` to `!=` | This changes when fallback runs and when a new polynomial is tried; proper divisors in sampled cases do not establish equal termination behavior. |
+| rho_divisor:558:11 | `+=` to `-=` | After a failed first polynomial this tries c = 0 and can underflow on another retry; no valid-domain counterexample or equivalence proof was found. |
+
+These two entries are not classified as equivalent. No production defect was
+established. The remaining work is to resolve these survivors and finish the
+unrestricted mutation run.
 
 ## Proven equivalent mutations
 
@@ -35,8 +70,8 @@ of the requested unrestricted whole-package mutation run.
 | rho_divisor:537:21 | `<` to `<=` | At k = r the extra batch is empty and recomputes the same gcd before k increases. |
 | rho_divisor:539:32 | `-` to `+` | r is a power of two and k a multiple of 128, so both batch lengths are r when k = 0 and 128 otherwise. |
 
-Other surviving mutations require separate analysis; a passing mutation run alone
-is not proof of equivalence, particularly when termination may change.
+A passing mutation run alone is not proof of equivalence, particularly when
+termination may change; the two unresolved entries above remain open.
 
 ## Original timeout inventory (65)
 
