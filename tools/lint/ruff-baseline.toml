@@ -1,6 +1,3 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
-"tools/check_specs.py" = ["C901"]
-"tools/lint/check_lints.py" = ["S603"]
-"tools/oracle/brute.py" = ["ANN201", "EM101", "FURB161", "RUF005"]
