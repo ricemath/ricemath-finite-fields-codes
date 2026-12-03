@@ -22,32 +22,29 @@ sub invoke {
         ok( !grep( { $_ != 0 } @out[ $len .. $#out ] ), "$name clears tail" );
         return 'out=[' . join( ',', @out[ 0 .. $len - 1 ] ) . ']';
     }
-    my $call = Math::RiceMath::FiniteFieldsCodes->can($name);
-    my $v    = $call->(@args);
+    my $v = Math::RiceMath::FiniteFieldsCodes->can($name)->(@args);
     return join ';', map { "$_=" . $v->$_ } qw(codeword message errors)
         if $name eq 'bch_decode';
     return "value=$v";
 }
 my %counts;
-for my $file ( 'fixtures/values.tsv',
-    map {"data/$_.tsv"} qw(ext_minpoly poly_counts qr_codes rm1_ml rs_erasures) )
+for my $row ( map { @{ read_fixture( File::Spec->catfile( $Bin, '..', '..', 'tests', $_ ) ) } }
+    qw(fixtures/values.tsv data/ext_minpoly.tsv) )
 {
-    for my $row ( @{ read_fixture( File::Spec->catfile( $Bin, '..', '..', 'tests', $file ) ) } ) {
-        my ( $part, $name ) = $row->{function} =~ m{\A (ext|bounds|bch_decode)::(\w+) \z}xms;
-        next if !defined $part;
-        my @args;
-        for my $pair ( split m{;}xms, $row->{args} ) {
-            my ( $k, $v ) = split m{=}xms, $pair, 2;
-            $v = [ split m{,}xms, substr( $v, 1, length($v) - 2 ) ] if $v =~ m{\A \[}xms;
-            $v = Math::RiceMath::FiniteFieldsCodes::Fp->new($v)     if $k eq 'p';
-            push @args, $v;
-        }
-        my $got;
-        my $err   = dies { $got = invoke( $part, $name, @args ) };
-        my $error = $err ? $err->kind . ( $err->can('name') ? ':' . $err->name : '' ) : '-';
-        is( $error . '|' . ( $got // '-' ), "$row->{error}|$row->{out}", "$name $row->{case}" );
-        $counts{"$part\::$name"}++;
+    my ( $part, $name ) = $row->{function} =~ m{\A (ext|bounds|bch_decode)::(\w+) \z}xms;
+    next if !defined $part;
+    my @args;
+    for my $pair ( split m{;}xms, $row->{args} ) {
+        my ( $k, $v ) = split m{=}xms, $pair, 2;
+        $v = [ split m{,}xms, substr( $v, 1, length($v) - 2 ) ] if $v =~ m{\A \[}xms;
+        $v = Math::RiceMath::FiniteFieldsCodes::Fp->new($v)     if $k eq 'p';
+        push @args, $v;
     }
+    my $got;
+    my $err   = dies { $got = invoke( $part, $name, @args ) };
+    my $error = $err ? $err->kind . ( $err->can('name') ? ':' . $err->name : '' ) : '-';
+    is( $error . '|' . ( $got // '-' ), "$row->{error}|$row->{out}", "$name $row->{case}" );
+    $counts{"$part\::$name"}++;
 }
 is( scalar keys %counts,   18,   'all module functions replayed' );
 is( sum( values %counts ), 1079, 'all fixture rows replayed' );

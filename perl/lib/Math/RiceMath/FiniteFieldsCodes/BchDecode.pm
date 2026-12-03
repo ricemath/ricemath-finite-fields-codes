@@ -74,9 +74,9 @@ Math::RiceMath::FiniteFieldsCodes::BchDecode - Bounded-distance binary BCH decod
 
 =head1 FUNCTIONS
 
-C<bch_decode(m,prim,t,word)> returns C<BinaryDecoded> with codeword, systematic message and
-corrected bit count. Uses Berlekamp-Massey and Chien search. m=2..6, prim primitive of degree m, t
-positive with generator degree<n, word below 2^n. Throws C<InvalidInput> or C<DecodingFailure>.
+C<bch_decode(m,prim,t,word)> returns C<BinaryDecoded> (codeword, message, errors).
+Berlekamp-Massey/Chien decoding: m=2..6, prim primitive of degree m, t>0 with
+generator degree<n=2^m-1, word<2^n. Throws C<InvalidInput> or C<DecodingFailure>.
 Beyond radius t it may return another nearby codeword.
 
 =cut
