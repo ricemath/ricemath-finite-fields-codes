@@ -26,9 +26,7 @@ fn given_generator_when_linted_then_no_baseline_is_needed() {
     assert!(output.status.success(), "{output:?}");
 }
 
-#[test]
-fn given_routes_when_helpers_run_then_errors_and_sampling_stay_exact() {
-    let script = r#"
+const HELPER_CHECK: &str = r#"
 import ast
 import random
 import sys
@@ -127,8 +125,11 @@ assert namespace["sym_ext_inverse"]([1], 2, [1, 0, 1], 2) == [1, 0]
 assert len(namespace["header"]("date", 1)) == 4
 assert len(namespace["header"]("date", 2)) == 5
 "#;
+
+#[test]
+fn given_routes_when_helpers_run_then_errors_and_sampling_stay_exact() {
     let output = Command::new("python3")
-        .args(["-I", "-c", script])
+        .args(["-I", "-c", HELPER_CHECK])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap_or_else(|error| panic!("Python failed: {error}"));
