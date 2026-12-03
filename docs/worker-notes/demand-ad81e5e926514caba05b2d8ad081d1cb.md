@@ -12,3 +12,5 @@ All six Perl test files passed (5836 assertions). Added a large-prime error/eras
 Final review confirms exact fixture equality, Rust-compatible error fields, validation ordering, unsigned word preservation, and no added dependencies. Awaiting the remaining full-gate checks; implementation and focused tests are complete.
 Corrected the new large-prime test to add one modulo p, guaranteeing a changed received symbol. Rust workspace, no_std, documentation and microcontroller checks passed; the gate has reached Go checks.
 Focused suite passes 1049 assertions, including exact large-prime erasure correction. The gate stopped in staticcheck because its default cache directory is read-only; rerunning unchanged gate with XDG_CACHE_HOME pointed at a writable temporary directory.
+The full-gate retry uses only an environment cache override, with no gate or project-configuration edits. No implementation changes remain; checking completion of the language lint and test steps.
+The cache-adjusted retry continues through the Rust suites with passing results. Focused Perl replay, edge cases, formatting and lint are already verified; waiting for the full gate to finish.
