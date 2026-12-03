@@ -1,0 +1,6 @@
+FFCODES-PERL-2-ERRORS-TYPES-FIELD: cut the Perl change to 388 lines
+
+Condense the POD method lists of Error.pm, Types.pm and Fixture.pm.
+Gate green; the replay of the 14 is_prime rows is unchanged.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
