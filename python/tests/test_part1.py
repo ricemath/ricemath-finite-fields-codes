@@ -65,13 +65,13 @@ def test_core_bits(name: str, row: list[str], expected: str) -> None:
         numbers = list(vars(result).values())
     else:
         numbers = [result]
-    bits = expected.split(",")
+    bits = expected.split(",") if expected != "-" else []
     # Scalar u64 and u128 values use raw halves; other slots encode exact u32 as f64.
     raw = name in ("bch_generator", "bch_encode", "cyclic_encode", "griesmer_length")
     if name.endswith("bound") or name == "sphere_volume":
         numbers = [result >> 64, result & ((1 << 64) - 1)]
         raw = True
-    encoded = [f"{int(v):016x}" if raw or name in ("qr_generators", "bch_decode") and i < 2
+    encoded = [f"{int(v):016x}" if raw or name in ("qr_generators", "bch_decode") and i < len(("hi", "lo"))
                else struct.pack(">d", float(v)).hex() for i, v in enumerate(numbers)]
     same(encoded, bits)
 
@@ -94,7 +94,7 @@ def test_errors(name: str, args: tuple, native_args: tuple) -> None:
     error = caught.value
     same((error.status, error.name, error.reason, error.position),
          (code, detail.field.decode(), detail.reason.decode(), (code >> 8) - 1))
-    same(isinstance(error, ValueError), True)
+    same(isinstance(error, ValueError), expected=True)
 
 
 def test_surface() -> None:
@@ -107,5 +107,5 @@ def test_surface() -> None:
     env = {**os.environ, "RICEMATH_FINITE_FIELDS_CODES_LIB": str(ROOT / "target/missing-library")}
     child = subprocess.run([sys.executable, "-c", "import ricemath_finite_fields_codes"],
                            env=env, capture_output=True, text=True, check=False)
-    same(child.returncode == 0, False)
-    same("LibraryNotFoundError" in child.stderr, True)
+    same(child.returncode == 0, expected=False)
+    same("LibraryNotFoundError" in child.stderr, expected=True)
