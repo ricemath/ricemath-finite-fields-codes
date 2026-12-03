@@ -5,3 +5,5 @@ Added direct trial-wheel, square-factor, rho-divisor, and unreduced-subtraction 
 Focused tests pass (unit group 0.08 s); clippy passes. Auditing equivalent shortcuts and unbounded rho retry loops.
 Gate running. Searching exact prime-square cases that reach rho fallback and retry, without changing production code.
 Stopped broad baseline after repeated 50-second hangs. Running all 195 field mutations against lib, field, and new integration targets with a five-second test timeout; two workers.
+Added valid-domain rho squares, including a square above 2^63, and high-multiplicity factor cases to detect output-capacity loss.
+Documented eight provable equivalents and all 65 supplied timeout entries. Remaining survivors require measured classification; broad scan remains incomplete.
