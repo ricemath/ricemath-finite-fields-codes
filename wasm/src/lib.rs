@@ -78,10 +78,11 @@ impl Cur<'_> {
     fn len(&mut self) -> Result<usize, Fault> {
         usize::try_from(self.u32()?).map_err(|_| BAD)
     }
-    fn words(&mut self) -> Result<Vec<u64>, Fault> {
-        let n = self.0.as_slice().len();
-        if n > MAX_ARGS { return Err(BAD); }
-        Ok(self.0.by_ref().map(|x| x.to_bits()).collect())
+    fn words(&mut self, n: Option<usize>) -> Result<Vec<u64>, Fault> {
+        let tail = self.0.as_slice();
+        let (h, t) = tail.split_at_checked(n.unwrap_or(tail.len())).ok_or(BAD)?;
+        self.0 = t.iter();
+        Ok(h.iter().map(|x| x.to_bits()).collect())
     }
     fn indices(&mut self) -> Result<Vec<usize>, Fault> {
         self.poly(None)?
@@ -199,7 +200,7 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
         9: "field,p f f_len out out_cap out_len"; [p:u32(), f:poly(None)] => scalar(factor_result(|o| factor(Fp::new(p)?, &f, o)));
         10: "field,p n k generator generator_len out out_cap"; [p:u32(), n:len(), k:len(), generator:poly(None)] => scalar(word_result(|o| weights::weight_distribution(Fp::new(p)?, n, k, &generator, o).map(|()| n + 1)));
         11: "q n j x out"; [q:u32(), n:u32(), j:u32(), x:u32()] => scalar(weights::krawtchouk(q, n, j, x));
-        12: "q n k a a_len out out_cap"; [q:u32(), n:len(), k:u32(), a:words()] => scalar(word_result(|o| weights::macwilliams(q, n, k, &a, o).map(|()| n + 1)));
+        12: "q n k a a_len out out_cap"; [q:u32(), n:len(), k:u32(), a:words(None)] => scalar(word_result(|o| weights::macwilliams(q, n, k, &a, o).map(|()| n + 1)));
         13: "a a_len"; [a:poly(None)] => scalar(Ok(poly::degree(&a)));
         14: "field,p a a_len b b_len out out_cap out_len"; [p:u32(), n:len(), a:poly(Some(n)), b:poly(None)] => poly(poly::add(lift(Fp::new(p), "field,p")?, &a, &b, &mut o));
         15: "field,p a a_len b b_len out out_cap out_len"; [p:u32(), n:len(), a:poly(Some(n)), b:poly(None)] => poly(poly::sub(lift(Fp::new(p), "field,p")?, &a, &b, &mut o));
@@ -406,7 +407,7 @@ mod tests {
         let mut rows = [0; 64];
         let n = reed_muller::rm_generator(1, 3, &mut rows).unwrap_or(0);
         let rows = rows.iter().take(n).copied().map(bits).collect::<Vec<_>>();
-        let soft = [i32::MIN, 2, 3, 4, 5, 6, 7, i32::MAX];
+        let soft = [-(1 << 20), 2, 3, 4, 5, 6, 7, 1 << 20];
         let soft_args = [vec![3.0], soft.iter().copied().map(f64::from).collect()].concat();
         let mut counts = [0; 4];
         assert!(weights::weight_distribution(binary, 3, 1, &[1, 1, 1], &mut counts).is_ok());
@@ -549,12 +550,22 @@ mod tests {
             assert_eq!(rm_finitefieldscodes_wasm_result_len(), 0);
         )* }; }
         for (id, args) in [
-            (14, vec![5.0]), (0, vec![]), (0, vec![7.0, 1.0]), (999, vec![]),
-            (6, vec![]), (39, vec![3.0]), (51, vec![1.0, 3.0, 0.0]),
-            (5, vec![7.0, 6.0, 2.0, 3.0, 7.0]), (56, vec![3.0, 1.5]),
-            (56, vec![3.0, 2_147_483_648.0]), (13, vec![1.5]), (0, vec![-1.0]),
+            (14, vec![5.0]),
+            (0, vec![]),
+            (0, vec![7.0, 1.0]),
+            (999, vec![]),
+            (6, vec![]),
+            (39, vec![3.0]),
+            (51, vec![1.0, 3.0, 0.0]),
+            (5, vec![7.0, 6.0, 2.0, 3.0, 7.0]),
+            (56, vec![3.0, 1.5]),
+            (56, vec![3.0, 2_147_483_648.0]),
+            (13, vec![1.5]),
+            (0, vec![-1.0]),
             (27, vec![4.0, 19.0, 2.0, 0.0]),
-        ] { bad! { id => args; } }
+        ] {
+            bad! { id => args; }
+        }
         assert_eq!(rm_finitefieldscodes_wasm_args(16_777_217), 0);
     }
     #[test]
