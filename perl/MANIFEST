@@ -12,3 +12,7 @@ t/lib/Fixture.pm
 lib/Math/RiceMath/FiniteFieldsCodes/Poly.pm
 lib/Math/RiceMath/FiniteFieldsCodes/Bch.pm
 t/13-poly.t
+lib/Math/RiceMath/FiniteFieldsCodes/BchDecode.pm
+lib/Math/RiceMath/FiniteFieldsCodes/Bounds.pm
+lib/Math/RiceMath/FiniteFieldsCodes/Ext.pm
+t/14-bch_decode.t
