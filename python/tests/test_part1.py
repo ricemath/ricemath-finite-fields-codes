@@ -44,9 +44,8 @@ def test_core_bits(name: str, row: list[str], expected: str) -> None:
     values["field"] = values.get("p")
     buffers = {key: [0] * 129 for key in ("out", "q", "r")}
     values.update({key: value for key, value in buffers.items() if key not in values})
-    result = getattr(api, name)(
-        **{p: values[p] for p in inspect.signature(getattr(api, name)).parameters},
-    )
+    function = getattr(api, name)
+    result = function(**{p: values[p] for p in inspect.signature(function).parameters})
     if name == "poly_div_rem":
         qn, rn = result
         numbers = [qn, *buffers["q"][:qn], *buffers["r"][:rn]]
@@ -108,10 +107,8 @@ def test_surface() -> None:
     }
     for name in api.__all__:
         same(list(inspect.signature(getattr(api, name)).parameters), signatures[name])
-    same(
-        api.__version__,
-        (ROOT / "Cargo.toml").read_text().split('version = "', 1)[1].split('"')[0],
-    )
+    version = (ROOT / "Cargo.toml").read_text().split('version = "', 1)[1].split('"')[0]
+    same(api.__version__, version)
     env = {**os.environ, "RICEMATH_FINITE_FIELDS_CODES_LIB": str(ROOT / "target/missing-library")}
     child = subprocess.run(
         [sys.executable, "-c", "import ricemath_finite_fields_codes"],
