@@ -1,7 +1,7 @@
 //! Stateless C boundary with caller-owned outputs and error details.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_finite_fields_codes::Error;
+use ricemath_finite_fields_codes::{Error, Fp, poly};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -204,14 +204,57 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmFinitefieldscodesErro
     }
     code
 }
-macro_rules! abi { (u32) => { u32 }; (out_u32) => { *mut u32 }; }
+/// C argument rules: `f64` is `double`; integers keep their width (`u64` is `uint64_t`,
+/// `i64` is `int64_t`, `usize` is `size_t`, `u32` is `uint32_t`); `bool` is `int32_t` 0 or 1.
+/// A slice is a pointer and a `size_t` length (an empty slice is a non-null pointer with
+/// length 0). A result struct is a `#[repr(C)]` mirror with a `From` of the core struct.
+/// An `Option` result is the value and an `int32_t` flag. A `Vec` result is a caller
+/// buffer, its capacity and a written count. A callback is a C function pointer with a
+/// `void *ctx`. An enum without data is an `int32_t` code.
+macro_rules! abi {
+    (u32) => { u32 };
+    (u64) => { u64 };
+    (usize) => { usize };
+    (out_u32) => { *mut u32 };
+    (in_u32) => { *const u32 };
+    (buf) => { *mut u32 };
+    (out_usize) => { *mut usize };
+    (out_flag) => { *mut i32 };
+}
 macro_rules! null {
     ($p:ident, u32) => {
         false
     };
-    ($p:ident, out_u32) => {
+    ($p:ident, u64) => {
+        false
+    };
+    ($p:ident, usize) => {
+        false
+    };
+    ($p:ident, $kind:ident) => {
         $p.is_null()
     };
+}
+fn fp(p: u32, params: &[&[&str]]) -> Result<Fp, Fault> {
+    Fp::new(p).map_err(|e| fault_of(&e, params))
+}
+// Private helpers for exports only: `run` has already rejected null pointers.
+fn ins<'a>(p: *const u32, n: usize) -> &'a [u32] {
+    // SAFETY: `run` checked p; the C contract guarantees n readable aligned elements.
+    unsafe { core::slice::from_raw_parts(p, n) }
+}
+fn outs<'a>(p: *mut u32, n: usize) -> &'a mut [u32] {
+    // SAFETY: `run` checked p; the C contract guarantees n writable aligned elements.
+    unsafe { core::slice::from_raw_parts_mut(p, n) }
+}
+/// Write a written count after a core result.
+unsafe fn count(
+    len: *mut usize,
+    result: Result<usize, Error>,
+    params: &[&[&str]],
+) -> Result<(), Fault> {
+    // SAFETY: run checked len and the caller guarantees writable storage.
+    unsafe { put(len, result.map_err(|e| fault_of(&e, params))) }
 }
 macro_rules! names {
     ($p:ident, $kind:ident) => {
@@ -272,6 +315,258 @@ export!("Test primality of an unsigned 32-bit integer; out is 0 or 1 (dimensionl
     // SAFETY: run checked out and the caller guarantees valid output storage.
     unsafe { put(out, Ok(u32::from(ricemath_finite_fields_codes::is_prime(n)))) }
 });
+macro_rules! poly2 {
+    ($doc:literal, $name:ident, $f:path) => {
+        export!($doc, $name, (field: u32, a: in_u32, a_len: usize, b: in_u32, b_len: usize,
+            out: buf, out_cap: usize, out_len: out_usize), |params| {
+            let field = fp(field, params)?;
+            let (a, b, o) = (ins(a, a_len), ins(b, b_len), outs(out, out_cap));
+            // SAFETY: out_len was checked and is writable.
+            unsafe { count(out_len, $f(field, a, b, o), params) }
+        });
+    };
+}
+macro_rules! poly1 {
+    ($doc:literal, $name:ident, $f:path) => {
+        export!($doc, $name, (field: u32, a: in_u32, a_len: usize,
+            out: buf, out_cap: usize, out_len: out_usize), |params| {
+            let field = fp(field, params)?;
+            let (a, o) = (ins(a, a_len), outs(out, out_cap));
+            // SAFETY: out_len was checked and is writable.
+            unsafe { count(out_len, $f(field, a, o), params) }
+        });
+    };
+}
+export!("Degree of a polynomial; found is 0 for the zero polynomial (dimensionless).", rm_finitefieldscodes_poly_degree,
+    (a: in_u32, a_len: usize, out: out_usize, found: out_flag), |_params| {
+    let d = poly::degree(ins(a, a_len));
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, Ok(d.unwrap_or(0)))? };
+    // SAFETY: run checked found and the caller guarantees writable storage.
+    unsafe { put(found, Ok(i32::from(d.is_some()))) }
+});
+poly2!(
+    "Sum of polynomials over GF(p); `out_len` is the trimmed length.",
+    rm_finitefieldscodes_poly_add,
+    poly::add
+);
+poly2!(
+    "Difference of polynomials over GF(p); `out_len` is the trimmed length.",
+    rm_finitefieldscodes_poly_sub,
+    poly::sub
+);
+poly2!(
+    "Product of polynomials over GF(p); `out_len` is the trimmed length.",
+    rm_finitefieldscodes_poly_mul,
+    poly::mul
+);
+poly2!(
+    "Remainder of a / b over GF(p); `out_len` is the trimmed length.",
+    rm_finitefieldscodes_poly_rem,
+    poly::rem
+);
+poly2!(
+    "Monic greatest common divisor over GF(p); `out_len` is the trimmed length.",
+    rm_finitefieldscodes_poly_gcd,
+    poly::gcd
+);
+poly1!(
+    "Monic scaling of a polynomial over GF(p); `out_len` is the trimmed length.",
+    rm_finitefieldscodes_poly_monic,
+    poly::monic
+);
+poly1!(
+    "Derivative of a polynomial over GF(p); `out_len` is the trimmed length.",
+    rm_finitefieldscodes_poly_derivative,
+    poly::derivative
+);
+export!("Scale a polynomial by a constant over GF(p); `out_len` is the trimmed length.", rm_finitefieldscodes_poly_scale,
+    (field: u32, a: in_u32, a_len: usize, c: u32, out: buf, out_cap: usize, out_len: out_usize), |params| {
+    let field = fp(field, params)?;
+    let (a, o) = (ins(a, a_len), outs(out, out_cap));
+    // SAFETY: out_len was checked and is writable.
+    unsafe { count(out_len, poly::scale(field, a, c, o), params) }
+});
+export!("Quotient and remainder of a / b over GF(p); lengths are trimmed.", rm_finitefieldscodes_poly_div_rem,
+    (field: u32, a: in_u32, a_len: usize, b: in_u32, b_len: usize,
+     q: buf, q_cap: usize, q_len: out_usize, r: buf, r_cap: usize, r_len: out_usize), |params| {
+    let field = fp(field, params)?;
+    let (a, b, qo, ro) = (ins(a, a_len), ins(b, b_len), outs(q, q_cap), outs(r, r_cap));
+    let (qn, rn) = poly::div_rem(field, a, b, qo, ro).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: q_len was checked and is writable.
+    unsafe { put(q_len, Ok(qn))? };
+    // SAFETY: r_len was checked and is writable.
+    unsafe { put(r_len, Ok(rn)) }
+});
+export!("Evaluate a polynomial at x over GF(p).", rm_finitefieldscodes_poly_eval,
+    (field: u32, a: in_u32, a_len: usize, x: u32, out: out_u32), |params| {
+    let field = fp(field, params)?;
+    let v = poly::eval(field, ins(a, a_len), x);
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, v.map_err(|e| fault_of(&e, params))) }
+});
+export!("Product a * b modulo m over GF(p); `out_len` is the trimmed length.", rm_finitefieldscodes_poly_mul_mod,
+    (field: u32, a: in_u32, a_len: usize, b: in_u32, b_len: usize, m: in_u32, m_len: usize,
+     out: buf, out_cap: usize, out_len: out_usize), |params| {
+    let field = fp(field, params)?;
+    let (a, b, m, o) = (ins(a, a_len), ins(b, b_len), ins(m, m_len), outs(out, out_cap));
+    // SAFETY: out_len was checked and is writable.
+    unsafe { count(out_len, poly::mul_mod(field, a, b, m, o), params) }
+});
+export!("Power a^e modulo m over GF(p); `out_len` is the trimmed length.", rm_finitefieldscodes_poly_pow_mod,
+    (field: u32, a: in_u32, a_len: usize, e: u64, m: in_u32, m_len: usize,
+     out: buf, out_cap: usize, out_len: out_usize), |params| {
+    let field = fp(field, params)?;
+    let (a, m, o) = (ins(a, a_len), ins(m, m_len), outs(out, out_cap));
+    // SAFETY: out_len was checked and is writable.
+    unsafe { count(out_len, poly::pow_mod(field, a, e, m, o), params) }
+});
+#[cfg(test)]
+mod poly_tests {
+    use super::*;
+    use core::{
+        mem::size_of,
+        ptr::{null, null_mut},
+    };
+    const A: [u32; 3] = [1, 0, 1];
+    const B: [u32; 2] = [1, 1];
+    #[test]
+    fn values_match_core() {
+        assert!(Fp::new(5).is_ok());
+        let Ok(f) = Fp::new(5) else { return };
+        let mut o = [9_u32; 4];
+        let mut n = 0_usize;
+        let mut c = [0_u32; 4];
+        let want = poly::add(f, &A, &B, &mut c);
+        // SAFETY: all pointers are valid and distinct.
+        let code = unsafe {
+            rm_finitefieldscodes_poly_add(
+                5,
+                A.as_ptr(),
+                3,
+                B.as_ptr(),
+                2,
+                o.as_mut_ptr(),
+                4,
+                &raw mut n,
+                null_mut(),
+            )
+        };
+        assert_eq!((code, Ok(n)), (0, want));
+        assert_eq!(o, c);
+        let mut q = [0_u32; 4];
+        let (mut qn, mut r, mut rn) = (0_usize, [0_u32; 4], 0_usize);
+        // SAFETY: all pointers are valid and distinct.
+        let code = unsafe {
+            rm_finitefieldscodes_poly_div_rem(
+                5,
+                A.as_ptr(),
+                3,
+                B.as_ptr(),
+                2,
+                q.as_mut_ptr(),
+                4,
+                &raw mut qn,
+                r.as_mut_ptr(),
+                4,
+                &raw mut rn,
+                null_mut(),
+            )
+        };
+        let (mut cq, mut cr) = ([0_u32; 4], [0_u32; 4]);
+        assert_eq!(
+            (code, Ok((qn, rn))),
+            (0, poly::div_rem(f, &A, &B, &mut cq, &mut cr))
+        );
+        assert_eq!((q, r), (cq, cr));
+        let (mut d, mut found) = (7_usize, 7_i32);
+        // SAFETY: all pointers are valid and distinct.
+        let code = unsafe {
+            rm_finitefieldscodes_poly_degree(A.as_ptr(), 3, &raw mut d, &raw mut found, null_mut())
+        };
+        assert_eq!((code, d, found), (0, 2, 1));
+        let mut v = 0_u32;
+        // SAFETY: all pointers are valid and distinct.
+        let code =
+            unsafe { rm_finitefieldscodes_poly_eval(5, A.as_ptr(), 3, 2, &raw mut v, null_mut()) };
+        assert_eq!((code, Ok(v)), (0, poly::eval(f, &A, 2)));
+        let mut p = [0_u32; 4];
+        // SAFETY: all pointers are valid and distinct.
+        let code = unsafe {
+            rm_finitefieldscodes_poly_pow_mod(
+                5,
+                B.as_ptr(),
+                2,
+                3,
+                A.as_ptr(),
+                3,
+                p.as_mut_ptr(),
+                4,
+                &raw mut n,
+                null_mut(),
+            )
+        };
+        let mut cp = [0_u32; 4];
+        assert_eq!((code, Ok(n)), (0, poly::pow_mod(f, &B, 3, &A, &mut cp)));
+        assert_eq!(p, cp);
+    }
+    #[test]
+    fn error_null_and_detail() {
+        let mut o = [9_u32; 4];
+        let mut n = 5_usize;
+        let mut d = RmFinitefieldscodesErrorDetail::default();
+        let zero = [0_u32; 1];
+        // SAFETY: pointers are valid; the zero divisor is rejected by the core.
+        let code = unsafe {
+            rm_finitefieldscodes_poly_rem(
+                5,
+                A.as_ptr(),
+                3,
+                zero.as_ptr(),
+                1,
+                o.as_mut_ptr(),
+                4,
+                &raw mut n,
+                &raw mut d,
+            )
+        };
+        assert_eq!(code, 4 * 256 + 1);
+        assert_eq!((o, n, d.code), ([9; 4], 5, code));
+        assert_eq!(d.field[0], 98);
+        // SAFETY: a null out is checked first.
+        let code = unsafe {
+            rm_finitefieldscodes_poly_rem(
+                5,
+                A.as_ptr(),
+                3,
+                B.as_ptr(),
+                2,
+                null_mut(),
+                4,
+                &raw mut n,
+                &raw mut d,
+            )
+        };
+        assert_eq!(code, 6 * 256 + RM_FINITEFIELDSCODES_NULL_POINTER);
+        // SAFETY: a null detail is allowed.
+        let code = unsafe {
+            rm_finitefieldscodes_poly_mul(
+                5,
+                null(),
+                3,
+                B.as_ptr(),
+                2,
+                o.as_mut_ptr(),
+                4,
+                &raw mut n,
+                null_mut(),
+            )
+        };
+        assert_eq!(code, 2 * 256 + RM_FINITEFIELDSCODES_NULL_POINTER);
+        assert_eq!((o, n), ([9; 4], 5));
+        assert_eq!(size_of::<usize>(), size_of::<*mut usize>());
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;
