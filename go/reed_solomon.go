@@ -1,5 +1,7 @@
 package finitefieldscodes
 
+import "slices"
+
 func checkRs(f Fp, n, k int, alpha uint32) error {
 	if n < 2 || n > MaxDegree {
 		return &InvalidInputError{Name: "n", Reason: "must be in 2..=64"}
@@ -10,26 +12,20 @@ func checkRs(f Fp, n, k int, alpha uint32) error {
 	if alpha%f.p == 0 {
 		return &InvalidInputError{Name: "alpha", Reason: "must not be 0 mod p"}
 	}
-	order, e := f.Order(alpha)
-	if e != nil {
-		return e
-	}
-	if order != uint64(n) {
+	if order, e := f.Order(alpha); e != nil || order != uint64(n) {
 		return &InvalidInputError{Name: "alpha", Reason: "must have multiplicative order exactly n"}
 	}
 	return nil
 }
 
-func rsSymbols(f Fp, name string, s []uint32, n int) error {
-	if len(s) != n {
-		return &InvalidInputError{Name: name, Reason: "wrong number of symbols"}
+func rsCheck(f Fp, n, k int, a uint32, name string, s []uint32, count int, out []uint32, need int) error {
+	if e := checkRs(f, n, k, a); e != nil {
+		return e
 	}
-	for _, v := range s {
-		if v >= f.p {
-			return &InvalidInputError{Name: name, Reason: "symbol not below p"}
-		}
+	if name != "" && (len(s) != count || slices.ContainsFunc(s, func(v uint32) bool { return v >= f.p })) {
+		return &InvalidInputError{Name: name, Reason: "wrong symbol count or symbol not below p"}
 	}
-	return nil
+	return checkRoom("out", out, need)
 }
 
 func rsGenerator(f Fp, n, k int, alpha uint32) []uint32 {
@@ -51,10 +47,7 @@ func rsEval(f Fp, p []uint32, x uint32) uint32 {
 // RsGenerator writes g(x)=product_{i=1}^{n-k}(x-alpha^i), lowest degree first, zeroing the tail.
 // Returns coefficient count; units are GF(p) elements. Errors: InvalidInputError for n/k/alpha, then BufferTooSmallError for out.
 func RsGenerator(field Fp, n, k int, alpha uint32, out []uint32) (int, error) {
-	if e := checkRs(field, n, k, alpha); e != nil {
-		return 0, e
-	}
-	if e := checkRoom("out", out, n-k+1); e != nil {
+	if e := rsCheck(field, n, k, alpha, "", nil, 0, out, n-k+1); e != nil {
 		return 0, e
 	}
 	return writePoly("out", rsGenerator(field, n, k, alpha), out)
@@ -63,13 +56,7 @@ func RsGenerator(field Fp, n, k int, alpha uint32, out []uint32) (int, error) {
 // RsEncode writes x^(n-k)*message minus its remainder modulo g, zeroing the tail; units are GF(p) symbols.
 // Errors: InvalidInputError for n/k/alpha/message, then BufferTooSmallError for out.
 func RsEncode(field Fp, n, k int, alpha uint32, message, out []uint32) error {
-	if e := checkRs(field, n, k, alpha); e != nil {
-		return e
-	}
-	if e := rsSymbols(field, "message", message, k); e != nil {
-		return e
-	}
-	if e := checkRoom("out", out, n); e != nil {
+	if e := rsCheck(field, n, k, alpha, "message", message, k, out, n); e != nil {
 		return e
 	}
 	shifted := make([]uint32, n)
@@ -86,13 +73,7 @@ func RsEncode(field Fp, n, k int, alpha uint32, message, out []uint32) error {
 // RsSyndromes writes word(alpha^j), j=1..n-k, zeroing the tail; units are GF(p) elements.
 // Errors: InvalidInputError for n/k/alpha/word, then BufferTooSmallError for out.
 func RsSyndromes(field Fp, n, k int, alpha uint32, word, out []uint32) error {
-	if e := checkRs(field, n, k, alpha); e != nil {
-		return e
-	}
-	if e := rsSymbols(field, "word", word, n); e != nil {
-		return e
-	}
-	if e := checkRoom("out", out, n-k); e != nil {
+	if e := rsCheck(field, n, k, alpha, "word", word, n, out, n-k); e != nil {
 		return e
 	}
 	clear(out)
