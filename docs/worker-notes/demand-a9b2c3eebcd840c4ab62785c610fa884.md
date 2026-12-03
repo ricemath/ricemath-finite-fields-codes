@@ -8,3 +8,4 @@ Stopped broad baseline after repeated 50-second hangs. Running all 195 field mut
 Added valid-domain rho squares, including a square above 2^63, and high-multiplicity factor cases to detect output-capacity loss.
 Documented eight provable equivalents and all 65 supplied timeout entries. Remaining survivors require measured classification; broad scan remains incomplete.
 Expanded high-multiplicity coverage across exponents 16 through 56; no production lines changed. Full scan continues.
+First observed survivor is the documented equivalent subtraction reduction mutation; focused tests and clippy pass.
