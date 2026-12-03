@@ -451,15 +451,15 @@ def irreducible_rows() -> None:
         args = {"p": p, "m": m}
         add("irreducible::first_irreducible", "first monic irreducible", args,
             (lambda m=m, p=p: fo.first_irreducible(m, p),
-            lambda m=m, p=p: first_by(m, p, brute_irr_ok) if p**m < 10**5 else None,
-            lambda m=m, p=p: first_by(m, p, lambda f, p: bool(gt.gf_irreducible_p(hi(f), p,
-                                                                                  ZZ)))),
+            lambda m=m, p=p: next(f for f in fo.candidates(m, p) if brute.brute_irreducible(f, p)) if p**m < 10**5 else None,
+            lambda m=m, p=p: next(f for f in fo.candidates(m, p)
+                                  if gt.gf_irreducible_p(hi(f), p, ZZ))),
             out=lambda v: kv({"out": v}))
         add("irreducible::first_primitive", "first monic primitive", args,
             (lambda m=m, p=p: fo.first_primitive(m, p),
-            lambda m=m, p=p: first_by(m, p, brute_primitive) if p**m < 10**5 else (
+            lambda m=m, p=p: next(f for f in fo.candidates(m, p) if brute_primitive(f, p)) if p**m < 10**5 else (
                 None if p**m - 1 <= fo.U64 else fail("Overflow")),
-            lambda m=m, p=p: first_by(m, p, sym_primitive) if p**m - 1 <= fo.U64 else None),
+            lambda m=m, p=p: next(f for f in fo.candidates(m, p) if sym_primitive(f, p)) if p**m - 1 <= fo.U64 else None),
             out=lambda v: kv({"out": v}))
     for m in [0, 65]:
         for fn in ["first_irreducible", "first_primitive"]:
@@ -493,11 +493,6 @@ def sym_primitive(f: list[int], p: int) -> bool | None:
         msg = "Overflow"
         raise brute.BruteError(msg)
     return sym_order_of_x(f, p) == p**m - 1
-
-
-def first_by(m: int, p: int, test: Callable[[list[int], int], bool | None]) -> list[int]:
-    """Return the first candidate of degree m (formulas.candidates order) that passes test."""
-    return next(f for f in fo.candidates(m, p) if test(f, p))
 
 
 def factor_rows() -> None:
@@ -534,7 +529,8 @@ def factor_rows() -> None:
         add("sqfree::distinct_degree_factorization", "distinct-degree parts", args,
             (lambda sq=sq, p=p: fo.ddf(sq, p),
             lambda sq=sq, p=p: group_deg(brute.brute_factor(sq, p), p) if sq else None,
-            lambda sq=sq, p=p: sym_ddf(sq, p)), out=out_factors)
+            lambda sq=sq, p=p: [(lo(g), int(d)) for g, d in
+                                  gt.gf_ddf_zassenhaus(hi(sq), p, ZZ)] if len(sq) > 1 else []), out=out_factors)
     for p, d, factors in [(2, 3, [[1, 1, 0, 1], [1, 0, 1, 1]]), (3, 2, [[1, 0, 1], [2, 1, 1]]),
                      (5, 1, [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]]),
                      (7, 4, [fo.first_irreducible(4, 7), fo.monic_of_index(5000, 4, 7)]),
@@ -591,13 +587,6 @@ def group_deg(fs: list[tuple[list[int], int]] | None,
     for g, _k in fs:
         parts[len(g) - 1] = fo.pmul(parts.get(len(g) - 1, [1]), g, p)
     return [(g, d) for d, g in sorted(parts.items())]
-
-
-def sym_ddf(f: list[int], p: int) -> list[tuple[list[int], int]]:
-    """Return sympy's distinct-degree factorization in the fixture form."""
-    if len(f) <= 1:
-        return []
-    return [(lo(g), int(d)) for g, d in gt.gf_ddf_zassenhaus(hi(f), p, ZZ)]
 
 
 def hamming_rows() -> None:
