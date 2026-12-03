@@ -18,3 +18,4 @@ Added existing known u64 prime as a factorization boundary, exposing a removed t
 - 2026-12-03T13:32:33Z launcher: no commit for 60 s; 907 s elapsed. Files changed so far: docs/mutants/1-field.md, docs/worker-notes/demand-a9b2c3eebcd840c4ab62785c610fa884.md, src/field.rs, tests/mutants_1_field.rs.
 Mutation scan progress: {'Success': 1, 'CaughtMutant': 56, 'MissedMutant': 1, 'Timeout': 12}; preparing survivor verification with all tests.
 - 2026-12-03T13:34:05Z launcher: no commit for 60 s; 999 s elapsed. Files changed so far: docs/mutants/1-field.md, docs/worker-notes/demand-a9b2c3eebcd840c4ab62785c610fa884.md, src/field.rs, tests/mutants_1_field.rs.
+Mutation scan progress: {'Success': 1, 'CaughtMutant': 61, 'MissedMutant': 1, 'Timeout': 18}; all five private-helper regressions pass in 0.08 s.
