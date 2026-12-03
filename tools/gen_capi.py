@@ -110,24 +110,13 @@ def structs(src: str) -> tuple[list[str], list[str]]:
         twins = [(name, "double")] + ([(f"{name}_f32", "float")] if generic else [])
         for tname, real in twins:
             names.append(tname)
-            out.append(f"/* {one_line(doc)} */")
-            out.append(f"typedef struct {tname} {{")
+            out.extend((f"/* {one_line(doc)} */", f"typedef struct {tname} {{"))
             for fdoc, fname, ftype in fields:
                 decl = declare(ftype, fname, f"struct {name}", generic.strip("<>"))
                 decl = decl.replace("double", real) if generic else decl
                 out.append(f"    {decl}; /* {one_line(fdoc)} */")
             out.append(f"}} {tname};")
     return out, names
-
-
-def macro_templates(src: str) -> dict[str, str]:
-    """Return the parameter text of each macro that wraps export!."""
-    found = {}
-    for name, body in re.findall(r"macro_rules! (\w+) \{(.*?)\n\}", src, re.DOTALL):
-        match = MACRO_PARAMS.search(body)
-        if name not in ("export", "abi") and match:
-            found[name] = match.group(1)
-    return found
 
 
 def params_text(raw: str, abi: dict[str, str], item: str) -> list[str]:
@@ -151,7 +140,12 @@ def functions(src: str, abi: dict[str, str]) -> list[tuple[str, str]]:
     pattern = r'export!\(\s*"((?:[^"\\]|\\.)*)",\s*(\w+),\s*\(([^)]*)\)'
     for doc, name, raw in re.findall(pattern, src):
         found.append((name, "int32_t", doc, [*params_text(raw, abi, name), detail]))
-    for macro, raw in macro_templates(src).items():
+    wrappers = re.findall(r"macro_rules! (\w+) \{(.*?)\n\}", src, re.DOTALL)
+    templates = {n: MACRO_PARAMS.search(b) for n, b in wrappers if n not in ("export", "abi")}
+    for macro, hit in templates.items():
+        if not hit:
+            continue
+        raw = hit.group(1)
         pat = rf'^{macro}!\(\s*"((?:[^"\\]|\\.)*)",\s*(\w+),'
         for doc, name in re.findall(pat, src, re.MULTILINE):
             found.append((name, "int32_t", doc, [*params_text(raw, abi, name), detail]))
