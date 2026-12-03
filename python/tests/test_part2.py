@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given generated inputs, Python bindings preserve Rust bits and C diagnostics."""
 
@@ -129,3 +130,54 @@ def test_surface() -> None:
     }
     for name in PART2:
         same(list(inspect.signature(getattr(api, name)).parameters), signatures[name])
+
+
+@pytest.mark.parametrize(
+    ("name", "args"),
+    [
+        ("first_irreducible", (2, 2)),
+        ("rm_generator", (1, 2)),
+        ("factor", (2, [0, 1])),
+        ("rs_generator", (7, 6, 2, 3)),
+    ],
+)
+def test_small_buffer(name: str, args: tuple) -> None:
+    """Given insufficient capacity, the native error preserves the caller's buffer."""
+    output = []
+    with pytest.raises(api.BufferTooSmallError) as caught:
+        getattr(api, name)(*args, output)
+    error = caught.value
+    same(output, [])
+    same(error.name, "rows" if name == "rm_generator" else "out")
+    same(error.found, 0)
+    same(error.expected > 0, True)
+    same(bool(error.reason), True)
+
+
+@pytest.mark.parametrize("value", [-(1 << 31) - 1, 1 << 31, 1.5])
+def test_soft_conversion(value: object) -> None:
+    """Given a sample outside signed i32, conversion rejects it before ctypes wraps."""
+    with pytest.raises(ValueError, match="must fit C type i"):
+        api.rm1_decode_soft(1, [value, 0])
+
+
+@pytest.mark.parametrize("value", [-1, 1 << 64])
+def test_unsigned_conversion(value: int) -> None:
+    """Given a word outside u64, conversion rejects it before ctypes wraps."""
+    with pytest.raises(ValueError, match="must fit C type v"):
+        api.hamming_decode(3, value)
+
+
+def test_factor_copy() -> None:
+    """Given factor output, records own immutable padded coefficient tuples."""
+    output = [None] * 4
+    length = api.factor(2, [0, 1], output)
+    record = output[0]
+    same(length, 1)
+    same(type(record), api.Factor)
+    same(type(record.coeffs), tuple)
+    same(len(record.coeffs), 65)
+    same(record.coeffs[record.len :], (0,) * (65 - record.len))
+    same(output[1:], [api.Factor(0, 0, (0,) * 65)] * 3)
+    api.factor(3, [1, 1], output)
+    same(record.coeffs[: record.len], (0, 1))
