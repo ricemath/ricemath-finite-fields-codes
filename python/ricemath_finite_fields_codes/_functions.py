@@ -31,6 +31,20 @@ def integer(value: int, kind: str) -> int:
     return value
 
 
+def result_of(storage: dict, buffers: dict, name: str) -> object:
+    """Convert scalar records and output counts after a successful call."""
+    if buffers:
+        lengths = [v.value for k, v in storage.items() if k.endswith("_len")]
+        return tuple(lengths) if "q" in buffers else next(iter(lengths), None)
+    if "found" in storage:
+        return storage["out"].value if storage["found"].value else None
+    if hasattr(result := storage["out"], "hi"):
+        return (result.hi << 64) | result.lo
+    if hasattr(result, "_fields_"):
+        return globals()[type(result).__name__](*(getattr(result, f) for f, _ in result._fields_))
+    return bool(result.value) if name == "is_prime" else result.value
+
+
 def factory(name: str, parameters: str) -> Callable:
     """Build a typed native call with independent buffers and diagnostic storage."""
     signature = Signature(Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in parameters.split())
@@ -59,17 +73,7 @@ def factory(name: str, parameters: str) -> Callable:
         check(getattr(LIB, "rm_finitefieldscodes_" + name)(*native), storage["detail"])
         for key, target in buffers.items():
             target[:] = list(storage[key])[: len(target)]
-        if buffers:
-            lengths = [v.value for k, v in storage.items() if k.endswith("_len")]
-            return tuple(lengths) if "q" in buffers else next(iter(lengths), None)
-        if "found" in storage:
-            return storage["out"].value if storage["found"].value else None
-        result = storage["out"]
-        if hasattr(result, "hi"):
-            return (result.hi << 64) | result.lo
-        if hasattr(result, "_fields_"):
-            return globals()[type(result).__name__](*(getattr(result, f) for f, _ in result._fields_))
-        return bool(result.value) if name == "is_prime" else result.value
+        return result_of(storage, buffers, name)
 
     function.__name__ = name
     function.__doc__ = f"Call {name}({', '.join(parameters.split())}); integers are exact."
