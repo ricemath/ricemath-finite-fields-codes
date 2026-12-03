@@ -278,6 +278,11 @@ It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking an
 The `wasm/` crate builds a WebAssembly module with 57 of the functions, and `wasm/js/` holds a JavaScript wrapper for Node 22 and browsers.
 It is not published; see [docs/wasm.md](docs/wasm.md) for building, calling and a checked example.
 
+## Python
+
+The package `ricemath_finite_fields_codes` in `python/` calls the C library through `ctypes`, with exact integers and one exception class for each error kind.
+It is not published; see [docs/python.md](docs/python.md) for setup, the API table, threads and a checked example.
+
 ## Citations and licence
 
 The code is written from the mathematical definitions. The specs in `spec/` cite these sources with
