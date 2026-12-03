@@ -237,7 +237,7 @@ def read_baseline(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
     return out
 
 
-async def _ruff_output(cmd: list[str], root: pathlib.Path) -> tuple[str, str]:
+async def _ruff_output(cmd: list[str], root: pathlib.Path) -> tuple[int | None, str, str]:
     """Capture Ruff output without a shell, using the resolved executable and file arguments."""
     process = await asyncio.create_subprocess_exec(
         *cmd, cwd=root, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
@@ -245,7 +245,7 @@ async def _ruff_output(cmd: list[str], root: pathlib.Path) -> tuple[str, str]:
     stdout, stderr = await process.communicate()
     with (io.TextIOWrapper(io.BytesIO(stdout)) as output,
           io.TextIOWrapper(io.BytesIO(stderr)) as errors):
-        return output.read(), errors.read()
+        return process.returncode, output.read(), errors.read()
 
 
 def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | None:
@@ -259,9 +259,17 @@ def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | 
         return set()
     cmd = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
            *targets]
-    stdout, stderr = asyncio.run(_ruff_output(cmd, root))
     try:
-        found = json.loads(stdout or "[]")
+        code, stdout, stderr = asyncio.run(_ruff_output(cmd, root))
+    except OSError as error:
+        faults.append(f"ruff: could not execute: {error}")
+        return set()
+    # Ruff uses 1 for lint findings; other failures must not look like a clean run.
+    if code not in (0, 1):
+        faults.append(f"ruff: exited with status {code}: {stderr.strip()[:200]}")
+        return set()
+    try:
+        found = json.loads(stdout)
     except ValueError:
         faults.append(f"ruff: no JSON output: {stderr.strip()[:200]}")
         return set()
