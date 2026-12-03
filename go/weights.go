@@ -12,20 +12,15 @@ func weightFits(v *big.Int) bool {
 
 func weightInputs(names string, bad ...bool) error {
 	if i := slices.Index(bad, true); i >= 0 {
-		v := map[byte][2]string{
-			'q': {"q", "must be at least 2"}, 'n': {"n", "must be at most 64"},
-			'N': {"n", "must be in 1..=64"}, 'k': {"k", "must be in 1..=n"},
-			'j': {"j", "must be at most n"}, 'x': {"x", "must be at most n"},
-		}[names[i]]
-		return &InvalidInputError{Name: v[0], Reason: v[1]}
+		reasons := map[byte]string{'q': "must be at least 2", 'n': "must be at most 64", 'N': "must be in 1..=64", 'k': "must be in 1..=n", 'j': "must be at most n", 'x': "must be at most n"}
+		return &InvalidInputError{Name: string(names[i] | 32), Reason: reasons[names[i]]}
 	}
 	return nil
 }
 
 func weightInvalid(name, reason string) error { return &InvalidInputError{Name: name, Reason: reason} }
 
-// WeightDistribution counts the p^k messages by Hamming weight of u*generator.
-// Units: message counts, including deficient-rank multiplicities. Errors: InvalidInputError for n, k (also p^k>2^24), then generator; BufferTooSmallError for out. Output beyond n clears.
+// WeightDistribution counts the p^k messages by Hamming weight of u*generator. Units: message counts, including deficient-rank multiplicities. Errors: InvalidInputError for n, k (also p^k>2^24), then generator; BufferTooSmallError for out. Output beyond n clears.
 func WeightDistribution(field Fp, n, k int, generator []uint32, out []uint64) error {
 	if e := weightInputs("Nk", n < 1 || n > 64, k < 1 || k > n); e != nil {
 		return e
@@ -45,9 +40,7 @@ func WeightDistribution(field Fp, n, k int, generator []uint32, out []uint64) er
 	for m := uint64(0); m < messages.Uint64(); m++ {
 		weight := 0
 		for _, v := range word[:n] {
-			if v != 0 {
-				weight++
-			}
+			weight += int(min(v, 1))
 		}
 		out[weight]++
 		for i := 0; i < k; i++ {
@@ -64,8 +57,7 @@ func WeightDistribution(field Fp, n, k int, generator []uint32, out []uint64) er
 	return nil
 }
 
-// Krawtchouk returns sum_s (-1)^s*(q-1)^(j-s)*C(x,s)*C(n-x,j-s), a unitless integer.
-// Errors: InvalidInputError for q<2, n>64, j>n, then x>n; OverflowError for a term or ascending partial sum beyond signed 128 bits.
+// Krawtchouk returns sum_s (-1)^s*(q-1)^(j-s)*C(x,s)*C(n-x,j-s), a unitless integer. Errors: InvalidInputError for q<2, n>64, j>n, then x>n; OverflowError for a term or ascending partial sum beyond signed 128 bits.
 func Krawtchouk(q, n, j, x uint32) (*big.Int, error) {
 	if e := weightInputs("qnjx", q < 2, n > 64, j > n, x > n); e != nil {
 		return nil, e
@@ -84,8 +76,7 @@ func Krawtchouk(q, n, j, x uint32) (*big.Int, error) {
 	return sum, nil
 }
 
-// Macwilliams writes the dual distribution sum_i a[i]*K_j(i)/q^k in word counts.
-// Errors: InvalidInputError for q, n, then a (length, size, negative/nonintegral counts); BufferTooSmallError for out; OverflowError for signed-128 intermediates or counts above uint64. Output beyond n clears.
+// Macwilliams writes the dual distribution sum_i a[i]*K_j(i)/q^k in word counts. Errors: InvalidInputError for q, n, then a (length, size, negative/nonintegral counts); BufferTooSmallError for out; OverflowError for signed-128 intermediates or counts above uint64. Output beyond n clears.
 func Macwilliams(q uint32, n int, k uint32, a []uint64, out []uint64) error {
 	if e := weightInputs("qn", q < 2, n < 0 || n > 64); e != nil {
 		return e
