@@ -24,27 +24,27 @@ for declaration in LAYOUTS.strip().replace("\n ", " ").replace("\n", ";").split(
 globals().update(TYPES)
 # C declaration order, with fixed helpers first; pointer outputs and detail retain their C order.
 EXPORTS = """
-error_kind|i;error_kind_name|i;version|;is_prime|u*u;rs_generator|ussu*us*s;rs_encode|ussu*us*us
-rs_syndromes|ussu*us*us;rs_decode|ussu*us*us*s;rs_decode_erasures|ussu*us*ss*us*s
-squarefree_factorization|u*us*Fs*s;distinct_degree_factorization|u*us*Fs*s
+error_kind,error_kind_name|i;version|;is_prime|u*u;rs_generator|ussu*us*s
+rs_encode,rs_syndromes|ussu*us*us;rs_decode|ussu*us*us*s;rs_decode_erasures|ussu*us*ss*us*s
+squarefree_factorization,distinct_degree_factorization|u*us*Fs*s
 equal_degree_factorization|u*uss*Fs*s;factor|u*us*Fs*s;weight_distribution|uss*us*vs
-krawtchouk|uuuu*I;macwilliams|usu*vs*vs;poly_degree|*us*s*i;poly_add|u*us*us*us*s
-poly_sub|u*us*us*us*s;poly_mul|u*us*us*us*s;poly_rem|u*us*us*us*s;poly_gcd|u*us*us*us*s
-poly_monic|u*us*us*s;poly_derivative|u*us*us*s;poly_scale|u*usu*us*s
-poly_div_rem|u*us*us*us*s*us*s;poly_eval|u*usu*u;poly_mul_mod|u*us*us*us*us*s
-poly_pow_mod|u*usv*us*us*s;bch_generator|uuu*v;bch_dimension|uuu*u;bch_encode|uuuv*v
-bch_syndromes|uuuv*us;qr_generators|u*Q;cyclic_encode|uvv*v;bch_decode|uuuv*B;sphere_volume|uuu*U
-singleton_bound|uuu*U;hamming_bound|uuu*U;gilbert_varshamov_bound|uuu*U;plotkin_bound|uu*U
+krawtchouk|uuuu*I;macwilliams|usu*vs*vs;poly_degree|*us*s*i
+poly_add,poly_sub,poly_mul,poly_rem,poly_gcd|u*us*us*us*s;poly_monic,poly_derivative|u*us*us*s
+poly_scale|u*usu*us*s;poly_div_rem|u*us*us*us*s*us*s;poly_eval|u*usu*u
+poly_mul_mod|u*us*us*us*us*s;poly_pow_mod|u*usv*us*us*s;bch_generator|uuu*v;bch_dimension|uuu*u
+bch_encode|uuuv*v;bch_syndromes|uuuv*us;qr_generators|u*Q;cyclic_encode|uvv*v;bch_decode|uuuv*B
+sphere_volume,singleton_bound,hamming_bound,gilbert_varshamov_bound|uuu*U;plotkin_bound|uu*U
 griesmer_length|uuv*v;hamming_encode|uv*v;hamming_syndrome|uv*u;hamming_decode|uv*B
 extended_hamming_encode|uv*v;extended_hamming_decode|uv*B;is_irreducible|u*us*i;order_of_x|u*us*v
-is_primitive|u*us*i;first_irreducible|us*us*s;first_primitive|us*us*s;count_irreducible|us*U
+is_primitive|u*us*i;first_irreducible,first_primitive|us*us*s;count_irreducible|us*U
 count_primitive|us*v;rm_dimension|uu*u;rm_generator|uu*vs*s;rm_encode|uuv*v;rm_decode|uuv*B
 rm1_decode_ml|uv*B;rm1_decode_soft|u*is*B
 """
 PROTOTYPES = tuple(
     (name, re.findall(r"\*?[a-zA-Z]", kinds) + detail)
     for line in EXPORTS.strip().replace("\n", ";").split(";")
-    for name, kinds in [line.split("|")]
+    for names, kinds in [line.split("|")]
+    for name in names.split(",")
     for detail in [["*D"] if name not in ("version", "error_kind", "error_kind_name") else []]
 )
 

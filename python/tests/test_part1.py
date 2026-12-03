@@ -16,6 +16,7 @@ import ricemath_finite_fields_codes as api
 from ricemath_finite_fields_codes import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
+VALID_CASES = 2
 NAMES = [name for name, _ in _native.PROTOTYPES[3:]]
 # A native Rust run writes hex f64 transport slots, with raw u64 halves; no f32 exists here.
 RESULTS = {}
@@ -29,7 +30,7 @@ for file in ("tests/fixtures/values.tsv", "tests/data/qr_codes.tsv"):
         c = line.split("\t")
         module, _, short = c[0].rpartition("::")
         name = "poly_" + short if module == "poly" else short
-        if name in api.__all__ and c[3] == "-" and sum(r[0] == name for r in ROWS) < 2:
+        if name in api.__all__ and c[3] == "-" and sum(r[0] == name for r in ROWS) < VALID_CASES:
             ROWS.append((name, c, RESULTS[NAMES.index(name)].pop(0)))
 
 
@@ -45,19 +46,14 @@ def test_core_bits(name: str, row: list[str], expected: str) -> None:
     values.update({key: value for key, value in buffers.items() if key not in values})
     function = getattr(api, name)
     result = function(**{p: values[p] for p in inspect.signature(function).parameters})
+    numbers = list(vars(result).values()) if hasattr(result, "__dict__") else [result]
     if name == "poly_div_rem":
         qn, rn = result
         numbers = [qn, *buffers["q"][:qn], *buffers["r"][:rn]]
     elif name == "poly_degree":
         numbers = [result or 0, int(result is not None)]
-    elif name.startswith("poly_") and name != "poly_eval":
-        numbers = buffers["out"][:result]
-    elif name == "bch_syndromes":
-        numbers = buffers["out"][: 2 * values["t"]]
-    elif name in ("qr_generators", "bch_decode"):
-        numbers = list(vars(result).values())
-    else:
-        numbers = [result]
+    elif name == "bch_syndromes" or (name.startswith("poly_") and name != "poly_eval"):
+        numbers = buffers["out"][: result if name != "bch_syndromes" else 2 * values["t"]]
     kind = dict(_native.PROTOTYPES)[name][-2]
     if kind == "*U":
         numbers = [result >> 64, result & ((1 << 64) - 1)]
