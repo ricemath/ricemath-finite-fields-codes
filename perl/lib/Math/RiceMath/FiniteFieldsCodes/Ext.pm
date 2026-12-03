@@ -2,7 +2,6 @@ package Math::RiceMath::FiniteFieldsCodes::Ext;
 use strict;
 use warnings;
 our $VERSION = '0.1.0';
-sub MAX_EXT_DEGREE { return 32 }
 
 package Math::RiceMath::FiniteFieldsCodes::ExtField;    ## no critic (Modules::ProhibitMultiplePackages) -- public quotient-algebra class belongs to Ext
 use Math::BigInt;
@@ -143,7 +142,6 @@ sub order {
     return $e;
 }
 1;
-__END__
 
 =head1 NAME
 
@@ -158,5 +156,3 @@ C<frobenius(a,out)> take/write m coefficients, clearing tails. C<trace(a)>, C<no
 C<min_poly(a,out)> writes the least monic annihilator into m+1 entries, returns its length.
 C<order(a)> divides p^m-1 (u64). Errors: C<InvalidInput>, C<BufferTooSmall>, C<NoInverse>
 (zero divisors), C<Overflow>, C<NoValue> (undefined order).
-
-=cut
