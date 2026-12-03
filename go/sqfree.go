@@ -36,30 +36,23 @@ func SquarefreeFactorization(field Fp, f []uint32, out []Factor) (int, error) {
 
 func squarefreeParts(field Fp, f []uint32) []Factor {
 	var parts []Factor
-	k := uint32(1)
-	for len(f) > 1 {
-		c := polyCalc(field, "gcd", 0, [3][]uint32{f, polyCalc(field, "derivative", 0, [3][]uint32{f})})
-		w := factorQuotient(field, f, c)
-		i := uint32(1)
-		for len(w) > 1 {
-			y := polyCalc(field, "gcd", 0, [3][]uint32{w, c})
-			z := factorQuotient(field, w, y)
-			if len(z) > 1 {
-				parts = addFactorPart(field, parts, z, i*k)
-			}
-			i++
-			w = y
-			c = factorQuotient(field, c, y)
+	c := polyCalc(field, "gcd", 0, [3][]uint32{f, polyCalc(field, "derivative", 0, [3][]uint32{f})})
+	w := factorQuotient(field, f, c)
+	for i := uint32(1); len(w) > 1; i++ {
+		y := polyCalc(field, "gcd", 0, [3][]uint32{w, c})
+		if z := factorQuotient(field, w, y); len(z) > 1 {
+			parts = append(parts, factorEntry(z, i))
 		}
-		if len(c) < 2 {
-			break
-		}
+		w, c = y, factorQuotient(field, c, y)
+	}
+	if len(c) > 1 {
 		root := make([]uint32, 1+(len(c)-1)/int(field.p))
 		for i := range root {
 			root[i] = c[i*int(field.p)]
 		}
-		f = trimPoly(root)
-		k *= field.p
+		for _, g := range squarefreeParts(field, root) {
+			parts = addFactorPart(field, parts, g.Poly(), g.Multiplicity*field.p)
+		}
 	}
 	return parts
 }
@@ -71,13 +64,12 @@ func DistinctDegreeFactorization(field Fp, f []uint32, out []Factor) (int, error
 
 func distinctParts(field Fp, f []uint32) []Factor {
 	var parts []Factor
-	x := []uint32{0, 1}
-	_, h := polyDiv(field, x, f)
+	_, h := polyDiv(field, polyX, f)
 	d := 0
 	for Degree(f) >= 2*(d+1) {
 		d++
 		h = polyPow(field, h, uint64(field.p), f)
-		g := polyCalc(field, "gcd", 0, [3][]uint32{polyCalc(field, "sub", 0, [3][]uint32{h, x}), f})
+		g := polyCalc(field, "gcd", 0, [3][]uint32{polyCalc(field, "sub", 0, [3][]uint32{h, polyX}), f})
 		if len(g) > 1 {
 			parts = append(parts, factorEntry(g, uint32(d)))
 			f = factorQuotient(field, f, g)

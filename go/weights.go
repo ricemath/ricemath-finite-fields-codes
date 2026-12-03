@@ -13,10 +13,7 @@ func weightFits(v *big.Int) bool {
 func weightInputs(names string, bad ...bool) error {
 	if i := slices.Index(bad, true); i >= 0 {
 		reasons := map[byte]string{'q': "must be at least 2", 'n': "must be at most 64", 'N': "must be in 1..=64", 'k': "must be in 1..=n", 'j': "must be at most n", 'x': "must be at most n", 'F': "must be nonconstant", 'D': "must divide the degree of f", 'K': "too many messages", 'g': "must have k*n entries below p"}
-		name := string(names[i] | 32)
-		if name == "g" {
-			name = "generator"
-		}
+		name := map[byte]string{'q': "q", 'n': "n", 'N': "n", 'k': "k", 'j': "j", 'x': "x", 'F': "f", 'D': "d", 'K': "k", 'g': "generator"}[names[i]]
 		return &InvalidInputError{Name: name, Reason: reasons[names[i]]}
 	}
 	return nil
