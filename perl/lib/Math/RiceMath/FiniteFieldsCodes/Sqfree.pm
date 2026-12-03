@@ -1,33 +1,23 @@
 package Math::RiceMath::FiniteFieldsCodes::Sqfree;
-
 use strict;
 use warnings;
 use Exporter qw(import);
 use Math::RiceMath::FiniteFieldsCodes::Error;
 use Math::RiceMath::FiniteFieldsCodes::Poly;
-
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(squarefree_factorization distinct_degree_factorization);
-
 my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my ( $check, $trim, $mul, $div, $mod, $gcd, $pow, $sum, $inverse ) =
   map { \&{"Math::RiceMath::FiniteFieldsCodes::Poly::_$_"} } qw(check trim mul div mod gcd power sum inverse);    ## no critic
-
 sub _quot { my ( $p, $v, $w ) = @_; my ($q) = $div->( $p, $v, $w ); return $q }
-
-sub _derivative {
-    my ( $p, $v ) = @_;
-    return $trim->( [ map { ( $_ * $v->[$_] ) % $p } 1 .. $#{$v} ] );
-}
+sub _derivative { my ( $p, $v ) = @_; return $trim->( [ map { ( $_ * $v->[$_] ) % $p } 1 .. $#{$v} ] ) }
 
 sub _write_parts {
     my ( $parts, $out ) = @_;
     my $count = @{$parts};
     ( $ERROR . 'BufferTooSmall' )->throw( name => 'out', needed => $count ) if @{$out} < $count;
     @{$out} = map { { poly => [], multiplicity => 0 } } @{$out};
-    for my $i ( 0 .. $count - 1 ) {
-        $out->[$i] = { poly => $parts->[$i][1], multiplicity => $parts->[$i][0] };
-    }
+    $out->[$_] = { poly => $parts->[$_][1], multiplicity => $parts->[$_][0] } for 0 .. $count - 1;
     return $count;
 }
 
@@ -36,11 +26,7 @@ sub _add_part {
     $part->{$label} = exists $part->{$label} ? $mul->( $p, $part->{$label}, $g ) : $g;
     return;
 }
-
-sub _sorted {
-    my ($part) = @_;
-    return [ map { [ $_, $part->{$_} ] } sort { $a <=> $b } keys %{$part} ];
-}
+sub _sorted { my ($part) = @_; return [ map { [ $_, $part->{$_} ] } sort { $a <=> $b } keys %{$part} ] }
 
 sub squarefree_factorization {
     my ( $field, $f, $out ) = @_;
@@ -84,7 +70,6 @@ sub distinct_degree_factorization {
     _add_part( $p, \%part, $#{$g}, $g ) if @{$g} > 1;
     return _write_parts( _sorted( \%part ), $out );
 }
-
 1;
 
 __END__

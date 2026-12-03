@@ -49,11 +49,10 @@ for my $row ( @{ read_fixture("$Bin/../../tests/fixtures/values.tsv") } ) {
 is( scalar keys %counts,   7,   'all seven APIs replayed' );
 is( sum( values %counts ), 150, 'all fixture rows replayed' );
 
-# Given an empty output buffer, when a function with one part runs, then BufferTooSmall is thrown.
+# Given an empty buffer, when a one-part function runs, then BufferTooSmall is thrown.
 my $f3 = Math::RiceMath::FiniteFieldsCodes::Fp->new(3);
 for my $name (qw(squarefree_factorization distinct_degree_factorization)) {
-    my $e = dies { $api->can($name)->( $f3, [ 1, 1 ], [] ) };
-    isa_ok( $e, ["${api}::Error::BufferTooSmall"], "$name room" );
+    isa_ok( dies { $api->can($name)->( $f3, [ 1, 1 ], [] ) }, ["${api}::Error::BufferTooSmall"], "$name room" );
     is( $api->can($name)->( $f3, [2], [ ( { multiplicity => 9 } ) x 2 ] ), 0, "$name constant" );
 }
 
@@ -63,13 +62,11 @@ is( $api->can('factor')->( Math::RiceMath::FiniteFieldsCodes::Fp->new(2), [ 1, 0
 is( $out[0], { poly => [ 1, 1 ], multiplicity => 2 }, 'factor (x+1)^2' );
 
 # Given a degree that does not divide, when equal-degree runs, then InvalidInput d is thrown.
-my $d_err = dies { $api->can('equal_degree_factorization')->( $f3, [ 1, 0, 1 ], 3, \@out ) };
-is( $d_err->name, 'd', 'equal-degree d' );
+is( ( dies { $api->can('equal_degree_factorization')->( $f3, [ 1, 0, 1 ], 3, \@out ) } )->name, 'd', 'equal-degree d' );
 
-# Given q above 2^32 power ranges, when krawtchouk and macwilliams run, then the digits equal the Rust value.
-is( "" . $api->can('krawtchouk')->( 2, 7, 3, 0 ), '35', 'krawtchouk K_3(0)' );
+# Given q=2, when krawtchouk and macwilliams run, then the digits equal the Rust value.
+is( q{} . $api->can('krawtchouk')->( 2, 7, 3, 0 ), '35', 'krawtchouk K_3(0)' );
 my @dual = (99) x 4;
 $api->can('macwilliams')->( 2, 3, 2, [ 1, 0, 3, 0 ], \@dual );
 is( \@dual, [ 1, 0, 0, 1 ], 'macwilliams dual' );
 done_testing();
-1;
