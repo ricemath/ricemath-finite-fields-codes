@@ -11,3 +11,4 @@ Rust no_std tests, documentation and microcontroller build passed; gate reached 
 Gate stopped because staticcheck tried to write its default cache outside the sandbox. Rerunning unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in temporary writable directories.
 - 2026-12-03T14:31:47Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-8f6c45d49b0e4a479debaed6b20ee679.md, perl/lib/Math/RiceMath/FiniteFieldsCodes/Factor.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/Sqfree.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/Weights.pm, perl/t/17-sqfree.t.
 Gate rerun remains active with writable temporary caches; waiting for the remaining configured checks.
+Gate rerun remains active with writable temporary caches; waiting for the remaining configured checks.
