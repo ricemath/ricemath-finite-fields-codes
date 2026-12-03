@@ -1,4 +1,6 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Table-driven adapters preserving Rust signatures and caller buffers."""
+
 import ctypes
 from collections.abc import Callable
 from dataclasses import make_dataclass
@@ -7,9 +9,13 @@ from inspect import Parameter, Signature
 from ._errors import check
 from ._native import LIB, PROTOTYPES, TYPES, ErrorDetail
 
-BinaryDecoded = make_dataclass("BinaryDecoded", [(n, int) for n in ("codeword", "message", "errors")], frozen=True)
+BinaryDecoded = make_dataclass(
+    "BinaryDecoded", [(n, int) for n in ("codeword", "message", "errors")], frozen=True
+)
 QrGenerators = make_dataclass("QrGenerators", [(n, int) for n in ("g1", "g2")], frozen=True)
-FUNCTIONS = dict(line.split(":") for line in """
+FUNCTIONS = dict(
+    line.split(":")
+    for line in """
 is_prime:n
 poly_degree:a
 poly_add:field a b out
@@ -37,7 +43,8 @@ hamming_bound:q n d
 gilbert_varshamov_bound:q n d
 plotkin_bound:n d
 griesmer_length:q k d
-""".strip().splitlines())
+""".strip().splitlines()
+)
 
 
 def integer(value: int, kind: str) -> int:
@@ -48,9 +55,32 @@ def integer(value: int, kind: str) -> int:
     return value
 
 
+def result_of(storage: dict, buffers: dict, name: str) -> object:
+    """Convert scalar records and output counts after a successful call."""
+    if "q_len" in storage:
+        return storage["q_len"].value, storage["r_len"].value
+    if "out_len" in storage:
+        return storage["out_len"].value
+    if "found" in storage:
+        return storage["out"].value if storage["found"].value else None
+    if buffers:
+        return None
+    result = storage["out"]
+    converters = {
+        "U128": lambda: (result.hi << 64) | result.lo,
+        "QrGenerators": lambda: QrGenerators(result.g1, result.g2),
+        "BinaryDecoded": lambda: BinaryDecoded(result.codeword, result.message, result.errors),
+    }
+    return converters.get(
+        type(result).__name__, lambda: bool(result.value) if name == "is_prime" else result.value
+    )()
+
+
 def factory(name: str, parameters: str) -> Callable:
     """Build a typed native call with independent buffers and diagnostic storage."""
-    signature = Signature([Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in parameters.split()])
+    signature = Signature(
+        [Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in parameters.split()]
+    )
     layout = next(params for n, params, _ in PROTOTYPES if n == name)
 
     def function(*args: int, **kwargs: int) -> object:
@@ -79,23 +109,8 @@ def factory(name: str, parameters: str) -> Callable:
                 native.append(integer(values[key], kind))
         check(getattr(LIB, "rm_finitefieldscodes_" + name)(*native), storage["detail"])
         for key, target in buffers.items():
-            target[:] = list(storage[key])[:len(target)]
-        if "q_len" in storage:
-            return storage["q_len"].value, storage["r_len"].value
-        if "out_len" in storage:
-            return storage["out_len"].value
-        if "found" in storage:
-            return storage["out"].value if storage["found"].value else None
-        if buffers:
-            return None
-        result = storage["out"]
-        if hasattr(result, "hi"):
-            return (result.hi << 64) | result.lo
-        if hasattr(result, "g1"):
-            return QrGenerators(result.g1, result.g2)
-        if hasattr(result, "codeword"):
-            return BinaryDecoded(result.codeword, result.message, result.errors)
-        return bool(result.value) if name == "is_prime" else result.value
+            target[:] = list(storage[key])[: len(target)]
+        return result_of(storage, buffers, name)
 
     function.__name__ = name
     function.__doc__ = f"Call {name}({', '.join(parameters.split())}); integers are exact."

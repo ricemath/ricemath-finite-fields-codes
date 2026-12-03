@@ -1,10 +1,15 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Per-call C diagnostics exposed as Python exceptions."""
+
 from enum import IntEnum
 
 from ._native import LIB, ErrorDetail
 
-ErrorKind = IntEnum("ErrorKind", "INVALID_INPUT BUFFER_TOO_SMALL NO_INVERSE NO_VALUE OVERFLOW "
-                   "DECODING_FAILURE NULL_POINTER PANIC UNKNOWN_ERROR")
+ErrorKind = IntEnum(
+    "ErrorKind",
+    "INVALID_INPUT BUFFER_TOO_SMALL NO_INVERSE NO_VALUE OVERFLOW "
+    "DECODING_FAILURE NULL_POINTER PANIC UNKNOWN_ERROR",
+)
 
 
 class FiniteFieldsCodesError(Exception):
@@ -16,19 +21,41 @@ class FiniteFieldsCodesError(Exception):
         self.kind_name = LIB.rm_finitefieldscodes_error_kind_name(status).decode()
         self.name = detail.field.decode()
         self.reason = detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position = (status >> 8) - 1 if status >> 8 else None
         for bit, name in enumerate(("expected", "found", "index", "expected_value", "found_value")):
             if detail.set & (1 << bit):
                 setattr(self, name, getattr(detail, name))
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-ERRORS = tuple(type(name, (FiniteFieldsCodesError, base), {"__doc__": f"Native {name} failure."})
-               for name, base in zip(("InvalidInputError", "BufferTooSmallError", "NoInverseError",
-                    "NoValueError", "OverflowError", "DecodingFailureError", "NullPointerError",
-                    "PanicError", "UnknownError"), (ValueError, ValueError, ArithmeticError,
-                    ArithmeticError, ArithmeticError, ArithmeticError, ValueError,
-                    RuntimeError, RuntimeError), strict=True))
+ERRORS = tuple(
+    type(name, (FiniteFieldsCodesError, base), {"__doc__": f"Native {name} failure."})
+    for name, base in zip(
+        (
+            "InvalidInputError",
+            "BufferTooSmallError",
+            "NoInverseError",
+            "NoValueError",
+            "NumericOverflowError",
+            "DecodingFailureError",
+            "NullPointerError",
+            "PanicError",
+            "UnknownError",
+        ),
+        (
+            ValueError,
+            ValueError,
+            ArithmeticError,
+            ArithmeticError,
+            ArithmeticError,
+            ArithmeticError,
+            ValueError,
+            RuntimeError,
+            RuntimeError,
+        ),
+        strict=True,
+    )
+)
 globals().update({error.__name__: error for error in ERRORS})
 
 
