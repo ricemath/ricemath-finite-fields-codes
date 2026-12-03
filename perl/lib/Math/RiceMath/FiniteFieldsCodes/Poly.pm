@@ -27,61 +27,60 @@ sub _check {
 }
 
 sub _write {
-    my ( $xv, $out, $name ) = @_;
+    my ( $v, $out, $name ) = @_;
     ( $ERROR . 'BufferTooSmall' )->throw(
         name   => $name,
-        needed => scalar @{$xv}
-    ) if @{$out} < @{$xv};
-    @{$out} = ( @{$xv}, (0) x ( @{$out} - @{$xv} ) );
-    return scalar @{$xv};
+        needed => scalar @{$v}
+    ) if @{$out} < @{$v};
+    @{$out} = ( @{$v}, (0) x ( @{$out} - @{$v} ) );
+    return scalar @{$v};
 }
-sub _inverse { my ( $p, $xv ) = @_; return 0 + Math::BigInt->new($xv)->bmodinv($p)->bstr }
+sub _inverse { my ( $p, $v ) = @_; return 0 + Math::BigInt->new($v)->bmodinv($p)->bstr }
 
 sub _sum {
-    my ( $p, $xv, $yv, $sign ) = @_;
+    my ( $p, $v, $w, $sign ) = @_;
     return _trim(
-        [   map { ( ( $xv->[$_] // 0 ) + $sign * ( $yv->[$_] // 0 ) + $p ) % $p }
-                0 .. max( $#{$xv}, $#{$yv} )
+        [   map { ( ( $v->[$_] // 0 ) + $sign * ( $w->[$_] // 0 ) + $p ) % $p }
+                0 .. max( $#{$v}, $#{$w} )
         ]
     );
 }
 
 sub _mul {
-    my ( $p, $xv, $yv ) = @_;
-    return [] if !@{$xv} || !@{$yv};
-    my @r = (0) x ( @{$xv} + @{$yv} - 1 );
-    for my $i ( 0 .. $#{$xv} ) {
-        for my $j ( 0 .. $#{$yv} ) {
-            $r[ $i + $j ] = ( $r[ $i + $j ] + ( $xv->[$i] * $yv->[$j] ) % $p ) % $p;
+    my ( $p, $v, $w ) = @_;
+    return [] if !@{$v} || !@{$w};
+    my @r = (0) x ( @{$v} + @{$w} - 1 );
+    for my $i ( 0 .. $#{$v} ) {
+        for my $j ( 0 .. $#{$w} ) {
+            $r[ $i + $j ] = ( $r[ $i + $j ] + ( $v->[$i] * $w->[$j] ) % $p ) % $p;
         }
     }
     return _trim( \@r );
 }
 
 sub _div {
-    my ( $p, $xv, $yv ) = @_;
+    my ( $p, $v, $w ) = @_;
     my @q;
-    my @r   = @{$xv};
-    my $inv = _inverse( $p, $yv->[-1] );
-    while ( @r >= @{$yv} ) {
-        my $shift = @r - @{$yv};
-        my $t     = ( $r[-1] * $inv ) % $p;
-        $q[$shift] = $t;
-        @r = @{ _sum( $p, \@r, [ (0) x $shift, @{ _mul( $p, $yv, [$t] ) } ], -1 ) };
+    my @r   = @{$v};
+    my $inv = _inverse( $p, $w->[-1] );
+    while ( @r >= @{$w} ) {
+        my $shift = @r - @{$w};
+        my $t     = $q[$shift] = ( $r[-1] * $inv ) % $p;
+        @r = @{ _sum( $p, \@r, [ (0) x $shift, @{ _mul( $p, $w, [$t] ) } ], -1 ) };
     }
     return ( [ map { $_ // 0 } @q ], \@r );
 }
 sub _mod { my @v = @_; my ( undef, $r ) = _div(@v); return $r }
 
 sub _gcd {
-    my ( $p, $xv, $yv ) = @_;
-    while ( @{$yv} ) { ( $xv, $yv ) = ( $yv, _mod( $p, $xv, $yv ) ) }
-    return @{$xv} ? _mul( $p, $xv, [ _inverse( $p, $xv->[-1] ) ] ) : [];
+    my ( $p, $v, $w ) = @_;
+    while ( @{$w} ) { ( $v, $w ) = ( $w, _mod( $p, $v, $w ) ) }
+    return @{$v} ? _mul( $p, $v, [ _inverse( $p, $v->[-1] ) ] ) : [];
 }
 
 sub _power {
-    my ( $p, $xv, $e, $m ) = @_;
-    my ( $base, $r ) = ( _mod( $p, $xv, $m ), _mod( $p, [1], $m ) );
+    my ( $p, $v, $e, $m ) = @_;
+    my ( $base, $r ) = ( _mod( $p, $v, $m ), _mod( $p, [1], $m ) );
     for my $bit ( split m{}xms, sprintf '%b', $e ) {
         $r = _mod( $p, _mul( $p, $r, $r ),    $m );
         $r = _mod( $p, _mul( $p, $r, $base ), $m ) if $bit eq "1";
@@ -90,29 +89,27 @@ sub _power {
 }
 
 sub _run {
-    my ( $op, $field, $xv, @rest ) = @_;
+    my ( $op, $field, $v, @rest ) = @_;
     my ( $out, $p ) = ( pop @rest, $field->modulus );
-    $xv = _check( $p, $xv, "a", $op eq "monic" );
-    my %names = ( scale => ["c"], pow_mod => [ "e", "m" ], mul_mod => [ "b", "m" ] );
-    my $names = $names{$op} // ["b"];
+    $v = _check( $p, $v, "a", $op eq "monic" );
     for my $i ( 0 .. $#rest ) {
-        my $name = $names->[$i];
+        my $name = $i == 1 ? "m" : "b";
         $rest[$i] = _check( $p, $rest[$i], $name, $name eq "m" || $op eq "rem" ) if ref $rest[$i];
     }
-    my ( $yv, $m ) = @rest;
+    my ( $w, $m ) = @rest;
     my %ops = (
-        add        => sub { _sum( $p, $xv, $yv,  1 ) },
-        sub        => sub { _sum( $p, $xv, $yv, -1 ) },
-        mul        => sub { _mul( $p, $xv, $yv ) },
-        gcd        => sub { _gcd( $p, $xv, $yv ) },
-        rem        => sub { _mod( $p, $xv, $yv ) },
-        scale      => sub { _mul( $p, $xv, [$yv] ) },
-        monic      => sub { _mul( $p, $xv, [ _inverse( $p, $xv->[-1] ) ] ) },
+        add        => sub { _sum( $p, $v, $w,  1 ) },
+        sub        => sub { _sum( $p, $v, $w, -1 ) },
+        mul        => sub { _mul( $p, $v, $w ) },
+        gcd        => sub { _gcd( $p, $v, $w ) },
+        rem        => sub { _mod( $p, $v, $w ) },
+        scale      => sub { _mul( $p, $v, [$w] ) },
+        monic      => sub { _mul( $p, $v, [ _inverse( $p, $v->[-1] ) ] ) },
         derivative => sub {
-            _trim( [ map { ( $_ * $xv->[$_] ) % $p } 1 .. $#{$xv} ] );
+            _trim( [ map { ( $_ * $v->[$_] ) % $p } 1 .. $#{$v} ] );
         },
-        mul_mod => sub { _mod( $p, _mul( $p, $xv, $yv ), $m ) },
-        pow_mod => sub { _power( $p, $xv, $yv, $m ) }
+        mul_mod => sub { _mod( $p, _mul( $p, $v, $w ), $m ) },
+        pow_mod => sub { _power( $p, $v, $w, $m ) }
     );
     return _write( $ops{$op}->(), $out, "out" );
 }
@@ -129,20 +126,20 @@ sub mul_mod    { my @args = @_; return _run( "mul_mod",    @args ) }
 sub pow_mod    { my @args = @_; return _run( "pow_mod",    @args ) }
 
 sub div_rem {
-    my ( $f, $xv, $yv, $q, $r ) = @_;
+    my ( $f, $v, $w, $q, $r ) = @_;
     my $p = $f->modulus;
-    $xv = _check( $p, $xv, "a", 0 );
-    $yv = _check( $p, $yv, "b", 1 );
-    my ( $qb, $rb ) = _div( $p, $xv, $yv );
+    $v = _check( $p, $v, "a", 0 );
+    $w = _check( $p, $w, "b", 1 );
+    my ( $qb, $rb ) = _div( $p, $v, $w );
     return ( _write( $qb, $q, "q" ), _write( $rb, $r, "r" ) );
 }
 ## no critic (Subroutines::ProhibitBuiltinHomonyms, ErrorHandling::RequireCheckingReturnValueOfEval) -- public Rust API name, not an eval block
 sub eval {
-    my ( $f, $xv, $x ) = @_;
+    my ( $f, $v, $x ) = @_;
     my $p = $f->modulus;
-    $xv = _check( $p, $xv, "a", 0 );
+    $v = _check( $p, $v, "a", 0 );
     my $r = 0;
-    for my $c ( reverse @{$xv} ) { $r = ( ( $r * ( $x % $p ) ) % $p + $c ) % $p }
+    for my $c ( reverse @{$v} ) { $r = ( ( $r * ( $x % $p ) ) % $p + $c ) % $p }
     return $r;
 }
 1;
