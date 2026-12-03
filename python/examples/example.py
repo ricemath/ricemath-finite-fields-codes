@@ -23,7 +23,7 @@ def main() -> int:
     except api.FiniteFieldsCodesError as error:
         line(
             f"error: code={error.status} kind={int(error.kind)} name={error.kind_name}"
-            f" position={error.position} field={error.name} reason={error.reason}"
+            f" position={error.position} field={error.name} reason={error.reason}",
         )
         return 0
     return 1

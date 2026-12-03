@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """The Python example prints the documented block, which equals the C example block."""
 
+import os
 import re
 import subprocess
 import sys
@@ -19,18 +20,19 @@ C_MARKER = "<!-- expected output of capi/examples/example.c -->"
 def block(path: Path, marker: str) -> str:
     """Return the text block that follows a marker comment."""
     text = path.read_text()
-    same(marker in text, True)
+    unittest.TestCase().assertIn(marker, text)
     found = re.search(r"```text\n(.*?)```", text.split(marker, 1)[1], re.DOTALL)
-    same(found is None, False)
+    unittest.TestCase().assertIsNotNone(found)
     return found.group(1) if found else ""
 
 
 def test_example_output_equals_document_block() -> None:
     """Given the example, when run, then its output equals the block of docs/python.md."""
     expected = block(ROOT / "docs/python.md", PYTHON_MARKER)
-    same(bool(expected.strip()), True)
+    unittest.TestCase().assertTrue(expected.strip())
     child = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "-c", "import os, runpy; runpy.run_path(os.environ['EXAMPLE'], run_name='__main__')"],
+        env=os.environ | {"EXAMPLE": str(ROOT / "python/examples/example.py")},
         capture_output=True,
         text=True,
         check=False,
