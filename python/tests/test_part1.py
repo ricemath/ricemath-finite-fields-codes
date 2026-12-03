@@ -1,4 +1,6 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Check the ctypes package against exact results from the Rust core."""
+
 import importlib
 
 

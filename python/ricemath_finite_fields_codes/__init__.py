@@ -1,6 +1,9 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Exact finite-field polynomials, binary BCH codes and code bounds via ctypes."""
+
 from . import _errors, _functions
-from ._native import LIB, LibraryNotFoundError as LibraryNotFoundError
+from ._native import LIB
+from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __all__ = list(_functions.FUNCTIONS)
 globals().update({name: getattr(_functions, name) for name in __all__})

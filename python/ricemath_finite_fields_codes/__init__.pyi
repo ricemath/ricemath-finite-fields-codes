@@ -1,24 +1,60 @@
-"""Typed interface to the ctypes package."""
+# Copyright (c) 2026 Kevin J. Rice
+
 from collections.abc import MutableSequence, Sequence
 from dataclasses import dataclass
 from enum import IntEnum
 
 __version__: str
-__all__: list[str]
+__all__ = [
+    "bch_decode",
+    "bch_dimension",
+    "bch_encode",
+    "bch_generator",
+    "bch_syndromes",
+    "cyclic_encode",
+    "gilbert_varshamov_bound",
+    "griesmer_length",
+    "hamming_bound",
+    "is_prime",
+    "plotkin_bound",
+    "poly_add",
+    "poly_degree",
+    "poly_derivative",
+    "poly_div_rem",
+    "poly_eval",
+    "poly_gcd",
+    "poly_monic",
+    "poly_mul",
+    "poly_mul_mod",
+    "poly_pow_mod",
+    "poly_rem",
+    "poly_scale",
+    "poly_sub",
+    "qr_generators",
+    "singleton_bound",
+    "sphere_volume",
+]
+
 def is_prime(n: int) -> bool: ...
 def poly_degree(a: Sequence[int]) -> int | None: ...
 def poly_add(field: int, a: Sequence[int], b: Sequence[int], out: MutableSequence[int]) -> int: ...
 def poly_sub(field: int, a: Sequence[int], b: Sequence[int], out: MutableSequence[int]) -> int: ...
 def poly_scale(field: int, a: Sequence[int], c: int, out: MutableSequence[int]) -> int: ...
 def poly_mul(field: int, a: Sequence[int], b: Sequence[int], out: MutableSequence[int]) -> int: ...
-def poly_div_rem(field: int, a: Sequence[int], b: Sequence[int], q: MutableSequence[int], r: MutableSequence[int]) -> tuple[int, int]: ...
+def poly_div_rem(
+    field: int, a: Sequence[int], b: Sequence[int], q: MutableSequence[int], r: MutableSequence[int]
+) -> tuple[int, int]: ...
 def poly_rem(field: int, a: Sequence[int], b: Sequence[int], out: MutableSequence[int]) -> int: ...
 def poly_monic(field: int, a: Sequence[int], out: MutableSequence[int]) -> int: ...
 def poly_gcd(field: int, a: Sequence[int], b: Sequence[int], out: MutableSequence[int]) -> int: ...
 def poly_eval(field: int, a: Sequence[int], x: int) -> int: ...
 def poly_derivative(field: int, a: Sequence[int], out: MutableSequence[int]) -> int: ...
-def poly_mul_mod(field: int, a: Sequence[int], b: Sequence[int], m: Sequence[int], out: MutableSequence[int]) -> int: ...
-def poly_pow_mod(field: int, a: Sequence[int], e: int, m: Sequence[int], out: MutableSequence[int]) -> int: ...
+def poly_mul_mod(
+    field: int, a: Sequence[int], b: Sequence[int], m: Sequence[int], out: MutableSequence[int]
+) -> int: ...
+def poly_pow_mod(
+    field: int, a: Sequence[int], e: int, m: Sequence[int], out: MutableSequence[int]
+) -> int: ...
 def bch_generator(m: int, prim: int, t: int) -> int: ...
 def bch_dimension(m: int, prim: int, t: int) -> int: ...
 def bch_encode(m: int, prim: int, t: int, message: int) -> int: ...
@@ -38,10 +74,12 @@ class BinaryDecoded:
     codeword: int
     message: int
     errors: int
+
 @dataclass(frozen=True)
 class QrGenerators:
     g1: int
     g2: int
+
 class ErrorKind(IntEnum):
     INVALID_INPUT = 1
     BUFFER_TOO_SMALL = 2
@@ -52,6 +90,7 @@ class ErrorKind(IntEnum):
     NULL_POINTER = 7
     PANIC = 8
     UNKNOWN_ERROR = 9
+
 class FiniteFieldsCodesError(Exception):
     status: int
     kind: ErrorKind
@@ -59,12 +98,13 @@ class FiniteFieldsCodesError(Exception):
     name: str
     reason: str
     position: int | None
+
 class LibraryNotFoundError(OSError): ...
 class InvalidInputError(FiniteFieldsCodesError, ValueError): ...
 class BufferTooSmallError(FiniteFieldsCodesError, ValueError): ...
 class NoInverseError(FiniteFieldsCodesError, ArithmeticError): ...
 class NoValueError(FiniteFieldsCodesError, ArithmeticError): ...
-class OverflowError(FiniteFieldsCodesError, ArithmeticError): ...
+class NumericOverflowError(FiniteFieldsCodesError, ArithmeticError): ...
 class DecodingFailureError(FiniteFieldsCodesError, ArithmeticError): ...
 class NullPointerError(FiniteFieldsCodesError, ValueError): ...
 class PanicError(FiniteFieldsCodesError, RuntimeError): ...
