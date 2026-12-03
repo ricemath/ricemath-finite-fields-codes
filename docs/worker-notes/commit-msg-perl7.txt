@@ -1,7 +1,0 @@
-FFCODES-PERL-7-SQFREE-FACTOR-WEIGHTS: Perl port of sqfree, factor, weights (untested)
-
-Adds Sqfree.pm, Factor.pm, Weights.pm and perl/t/17-sqfree.t, which replays the 150
-fixture rows of the seven functions. The gate and the Perl test could not be run in this
-session (command approval refused), so the replay count is not confirmed.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
