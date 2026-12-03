@@ -1,6 +1,4 @@
-# Worker notes: demand-ad81e5e926514caba05b2d8ad081d1cb
-
-- 2026-12-03T13:20:01Z launcher: no commit for 62 s; 92 s elapsed. Files changed so far: none.
-- 2026-12-03T13:21:02Z launcher: no commit for 60 s; 153 s elapsed. Files changed so far: docs/worker-notes/demand-ad81e5e926514caba05b2d8ad081d1cb.md.
-- 2026-12-03T13:22:04Z launcher: no commit for 60 s; 215 s elapsed. Files changed so far: docs/worker-notes/demand-ad81e5e926514caba05b2d8ad081d1cb.md.
-- 2026-12-03T13:23:04Z launcher: no commit for 60 s; 275 s elapsed. Files changed so far: docs/worker-notes/demand-ad81e5e926514caba05b2d8ad081d1cb.md.
+Implement the Perl Reed–Muller and Reed–Solomon ports from the repository's Rust mathematics and Perl conventions.
+Write fixture replay and edge tests first, preserving exact values and error classes.
+Limit implementation changes to the named Perl files; record progress here as required by the launcher.
+Run focused Perl tests and the configured tools/gate.sh before handoff.
