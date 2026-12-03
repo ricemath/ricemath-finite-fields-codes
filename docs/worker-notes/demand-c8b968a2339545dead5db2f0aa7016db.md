@@ -3,3 +3,4 @@ Read the plan and existing ABI rules, then add tests before implementing exports
 Use core results and generated fixture inputs to verify values and error diagnostics.
 Run the focused C library tests and the repository gate; keep changes within the named scope plus this required note.
 - 2026-12-03T12:01:50Z launcher: no commit for 60 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-c8b968a2339545dead5db2f0aa7016db.md.
+Added fixture-driven value and ABI layout tests first; focused compilation fails because the twelve exports and mirrors are absent, as expected. Implementing wrappers with staged factor and weight outputs next.
