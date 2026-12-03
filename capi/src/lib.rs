@@ -420,16 +420,10 @@ fn factor_result(
     body: impl FnOnce(&mut [Factor]) -> Result<usize, Error>,
 ) -> Result<usize, Fault> {
     let mut entries = core::array::from_fn::<_, 64, _>(|_| Factor::EMPTY);
-    let len = core_ok(body(&mut entries), params)?;
-    if cap < len {
-        return Err(fault_of(
-            &Error::BufferTooSmall {
-                name: "out",
-                needed: len,
-            },
-            params,
-        ));
-    }
+    let len = core_ok(
+        body(entries.get_mut(..cap.min(64)).unwrap_or_default()),
+        params,
+    )?;
     // SAFETY: run checked out; the caller guarantees cap writable distinct entries.
     let dst = unsafe { core::slice::from_raw_parts_mut(out, cap) };
     for (i, slot) in dst.iter_mut().enumerate() {
@@ -1792,10 +1786,15 @@ mod tests {
         null_result!(rm_finitefieldscodes_rs_decode; (7, 6, 2, 3, input.as_ptr(), 1, out.as_mut_ptr(), 65); 8; "out_errors"; ());
         null_result!(rm_finitefieldscodes_rs_decode_erasures; (7, 6, 2, 3, input.as_ptr(), 1, [0_usize].as_ptr(), 0, out.as_mut_ptr(), 65); 10; "out_errors"; ());
         null_result!(rm_finitefieldscodes_squarefree_factorization; (2, input.as_ptr(), 1, factors.as_mut_ptr(), 65); 5; "out_len"; ());
-        null_result!(rm_finitefieldscodes_distinct_degree_factorization; (2, input.as_ptr(), 1, factors.as_mut_ptr(), 65); 5; "out_len"; ());
-        null_result!(rm_finitefieldscodes_equal_degree_factorization; (2, input.as_ptr(), 1, 1, factors.as_mut_ptr(), 65); 6; "out_len"; ());
-        null_result!(rm_finitefieldscodes_factor; (2, input.as_ptr(), 1, factors.as_mut_ptr(), 65); 5; "out_len"; ());
         assert_eq!(out, [99; 65]);
+    }
+    #[test]
+    fn part5_factor_count_pointers() {
+        let (input, mut factors) = ([1_u32], [RmFinitefieldscodesFactor::from(Factor::EMPTY)]);
+        null_result!(rm_finitefieldscodes_distinct_degree_factorization; (2, input.as_ptr(), 1, factors.as_mut_ptr(), 1); 5; "out_len"; ());
+        null_result!(rm_finitefieldscodes_equal_degree_factorization; (2, input.as_ptr(), 1, 1, factors.as_mut_ptr(), 1); 6; "out_len"; ());
+        null_result!(rm_finitefieldscodes_factor; (2, input.as_ptr(), 1, factors.as_mut_ptr(), 1); 5; "out_len"; ());
+        assert_eq!(factors, [RmFinitefieldscodesFactor::from(Factor::EMPTY)]);
     }
     #[test]
     fn part5_small_buffers_and_null_input() {
