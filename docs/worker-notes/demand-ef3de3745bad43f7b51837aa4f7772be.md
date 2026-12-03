@@ -10,3 +10,4 @@ Additional C no_std host check found inherited test imports missing; adding test
 C no_std unit tests passed. Full gate reached Go staticcheck but its default cache is read-only; rerunning with temporary cache environment paths, without changing repository configuration.
 Final source retains 398 added lines relative to the supplied predecessor. Formatting, clippy, fixture checks, default tests and C no_std unit tests pass; waiting for the gate with writable caches.
 Temporary caches resolved the gate environment failure; Go static analysis reports zero issues. Final C suite passes 37 default tests and 36 no_std tests; gate race tests and cross-builds remain.
+Go race tests and benchmark smoke run passed. Gate is running cross-platform builds before the Perl checks; no source changes since the successful Rust checks.
