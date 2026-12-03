@@ -18,17 +18,17 @@ from collections.abc import Callable
 from functools import partial
 from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    import types
-
-Route = Callable[[], object]
-Formatter = Callable[[object], str]
-
 import sympy
 from sympy.ntheory import n_order
 from sympy.ntheory import primitive_root as sym_primitive_root
 from sympy.polys import galoistools as gt
 from sympy.polys.domains import ZZ
+
+if TYPE_CHECKING:
+    import types
+
+Route = Callable[[], object]
+Formatter = Callable[[object], str]
 
 VERSION = "1.0"
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
