@@ -21,3 +21,5 @@ The gate passed Rust std/no_std tests and documentation and is progressing throu
 Full gate stopped only because Staticcheck tried its read-only default cache; rerunning with Staticcheck and golangci-lint caches under /tmp.
 
 Final focused replay still passes after lint cleanup (1,562 assertions, six seconds); no fixture or non-Perl implementation files changed.
+
+Gate rerun with writable lint caches is progressing through the existing Rust tests; replay, distribution tests and Perl lint remain green.
