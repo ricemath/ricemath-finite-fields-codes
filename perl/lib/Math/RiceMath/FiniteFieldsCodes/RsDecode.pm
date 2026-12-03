@@ -21,7 +21,7 @@ sub _locator {
             $d = ( $d + _mul( $p, $lambda->[$j] // 0, $s->[ $i - $j ] // 0 ) ) % $p;
         }
         if ( !$d ) { $shift++; next }
-        my @old   = @{$lambda};
+        my @old   = map { $_ // 0 } @{$lambda};
         my $scale = _mul( $p, $d, _power( $p, $prior, $p - 2 ) );
         for my $j ( 0 .. $#previous ) {
             my $at = $j + $shift;
@@ -36,7 +36,7 @@ sub _locator {
     }
     pop @{$lambda} while @{$lambda} && !$lambda->[-1];
     _fail() if 2 * $length > @{$s} + $erased || $#{$lambda} != $length;
-    return $lambda;
+    return [ map { $_ // 0 } @{$lambda} ];
 }
 
 sub rs_decode {    ## no critic (Subroutines::ProhibitManyArgs) -- preserve the public Rust signature
