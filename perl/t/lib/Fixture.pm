@@ -2,7 +2,7 @@ package Fixture;
 
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp     qw(croak);
 use Exporter qw(import);
 
 our $VERSION   = '0.1.0';
@@ -10,9 +10,9 @@ our @EXPORT_OK = qw(read_fixture parse_args parse_number close_enough);
 
 sub parse_number {
     my ($text) = @_;
-    return if $text eq q{-};
-    return 9**9**9      if $text =~ m{ \A \+? inf \z }xmsi;
-    return -( 9**9**9 ) if $text =~ m{ \A - inf \z }xmsi;
+    return                   if $text eq q{-};
+    return 9**9**9           if $text =~ m{ \A \+? inf \z }xmsi;
+    return -( 9**9**9 )      if $text =~ m{ \A - inf \z }xmsi;
     return 9**9**9 - 9**9**9 if $text =~ m{ \A nan \z }xmsi;
     return $text;
 }
