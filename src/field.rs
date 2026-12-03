@@ -636,11 +636,27 @@ mod tests {
     /// A proper divisor must split the input even when a rho batch collapses.
     #[test]
     fn mutant_rho_proper_divisors() {
-        for (p, q) in [(65_537_u64, 65_537), (65_537, 65_539), (4_294_967_291, 4_294_967_291)] {
+        for (p, q) in [
+            (65_537_u64, 65_537),
+            (65_537, 65_539),
+            (4_294_967_291, 4_294_967_291),
+        ] {
             let n = p * q;
             let d = rho_divisor(n);
             assert!(d > 1 && d < n, "{n}: {d}");
             assert_eq!(n % d, 0);
+        }
+    }
+
+    /// Repeated factors must not displace a different factor from the output buffer.
+    #[test]
+    fn mutant_factors_high_multiplicity() {
+        for n in [67_u64 << 20, 67_u64 << 40, 3_u64.pow(30) * 67] {
+            let (out, count) = factors(n);
+            let expected = if n % 2 == 0 { 2 } else { 3 };
+            assert_eq!(count, 2);
+            assert_eq!(out.first(), Some(&expected));
+            assert_eq!(out.get(1), Some(&67));
         }
     }
 }
