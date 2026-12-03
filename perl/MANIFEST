@@ -3,4 +3,9 @@
 Makefile.PL
 MANIFEST
 lib/Math/RiceMath/FiniteFieldsCodes.pm
+lib/Math/RiceMath/FiniteFieldsCodes/Error.pm
+lib/Math/RiceMath/FiniteFieldsCodes/Field.pm
+lib/Math/RiceMath/FiniteFieldsCodes/Types.pm
 t/00-dist.t
+t/12-types.t
+t/lib/Fixture.pm
