@@ -12,3 +12,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-finite-fields-codes",
 ]
+
+[[package]]
+name = "ricemath-finite-fields-codes-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-finite-fields-codes",
+ "ricemath-finite-fields-codes-capi",
+]
