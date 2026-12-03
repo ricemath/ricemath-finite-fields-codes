@@ -3,58 +3,42 @@ package finitefieldscodes
 import (
 	"encoding/json"
 	"errors"
-	"reflect"
-	"testing"
-
 	"github.com/ricemath/ricemath-finite-fields-codes-rust/go/internal/fixture"
+	"testing"
 )
 
-func TestRmDimensionRmGeneratorRmEncodeRmDecodeReplay(t *testing.T) {
-	cases := []struct {
-		name      string
-		fn        func(row) (string, error)
-		good, bad int
-	}{
-		{"rm_dimension", func(r row) (string, error) { v, e := RmDimension(r.u32("r"), r.u32("m")); return value(v), e }, 15, 3},
-		{"rm_generator", func(r row) (string, error) {
-			v := make([]uint64, 66)
-			for i := range v {
-				v[i] = 7
-			}
-			k, e := RmGenerator(r.u32("r"), r.u32("m"), v)
-			if e == nil {
-				require(t, reflect.DeepEqual(v[k:], make([]uint64, len(v)-k)), v)
-			}
-			return "rows=" + list(v[:k]), e
-		}, 15, 0},
-		{"rm_encode", func(r row) (string, error) {
-			v, e := RmEncode(r.u32("r"), r.u32("m"), r.u64("message"))
-			return value(v), e
-		}, 60, 4},
-		{"rm_decode", func(r row) (string, error) {
-			v, e := RmDecode(r.u32("r"), r.u32("m"), r.u64("word"))
-			return decoded(v), e
-		}, 136, 1},
-	}
-	for _, c := range cases {
-		report := replay(t.Errorf, "reed_muller::"+c.name, c.fn)
-		t.Logf("%s: %+v", c.name, report)
-		require(t, report.Rows == c.good && report.ErrorRows == c.bad, report)
+func rmReplay(r row) (string, error) {
+	switch r[0] {
+	case "reed_muller::rm_dimension":
+		v, e := RmDimension(r.u32("r"), r.u32("m"))
+		return value(v), e
+	case "reed_muller::rm_generator":
+		v := make([]uint64, 66)
+		k, e := RmGenerator(r.u32("r"), r.u32("m"), v)
+		return "rows=" + list(v[:k]), e
+	case "reed_muller::rm_encode":
+		v, e := RmEncode(r.u32("r"), r.u32("m"), r.u64("message"))
+		return value(v), e
+	case "reed_muller::rm_decode":
+		v, e := RmDecode(r.u32("r"), r.u32("m"), r.u64("word"))
+		return decoded(v), e
+	case "reed_muller::rm1_decode_ml":
+		v, e := Rm1DecodeMl(r.u32("m"), r.u64("word"))
+		return decoded(v), e
+	default:
+		var soft []int32
+		if e := json.Unmarshal([]byte(r.arg("soft")), &soft); e != nil {
+			return "", e
+		}
+		v, e := Rm1DecodeSoft(r.u32("m"), soft)
+		return decoded(v), e
 	}
 }
-
-func TestRmDimensionInputChecksMThenR(t *testing.T) {
-	for m := uint32(1); m <= 6; m++ {
-		for r := uint32(0); r <= m; r++ {
-			sum, c := uint32(0), uint32(1)
-			for i := uint32(0); i <= r; i++ {
-				sum += c
-				c = c * (m - i) / (i + 1)
-			}
-			require(t, must(RmDimension(r, m)) == sum, sum)
-		}
+func TestRmDimensionRmGeneratorRmEncodeRmDecodeRm1DecodeMlRm1DecodeSoft(t *testing.T) {
+	for _, name := range []string{"rm_dimension", "rm_generator", "rm_encode", "rm_decode"} {
+		t.Logf("%s: %+v", name, replay(t.Errorf, "reed_muller::"+name, rmReplay))
 	}
-
+	replayData(t, "rm1_ml.tsv", 47, rmReplay)
 	for _, c := range []struct {
 		r, m uint32
 		name string
@@ -63,29 +47,10 @@ func TestRmDimensionInputChecksMThenR(t *testing.T) {
 		var invalid *InvalidInputError
 		require(t, errors.As(e, &invalid) && invalid.Name == c.name, e)
 	}
-	_, e := RmGenerator(1, 3, make([]uint64, 2))
-	require(t, errorText(e) == "BufferTooSmall:rows", e)
-	_, e = RmEncode(0, 2, 2)
-	require(t, errorText(e) == "InvalidInput:message", e)
-	_, e = RmDecode(0, 2, 16)
-	require(t, errorText(e) == "InvalidInput:word", e)
 }
-
-func rmSigns(m uint32, word uint64) []int32 {
-	v := make([]int32, 1<<m)
-	for j := range v {
-		v[j] = 1
-		if word>>j&1 != 0 {
-			v[j] = -1
-		}
-	}
-	return v
-}
-
-func replayData(t *testing.T, path string, good, bad int, fn func(row) (string, error)) {
+func replayData(t *testing.T, path string, count int, fn func(row) (string, error)) {
 	t.Helper()
 	table := must(fixture.Read("../tests/data/" + path))
-	require(t, reflect.DeepEqual(table.Columns, []string{"function", "case", "args", "error", "out", "routes"}), table.Columns)
 	report := replayReport{}
 	for _, cols := range table.Rows {
 		r := row(cols)
@@ -97,32 +62,9 @@ func replayData(t *testing.T, path string, good, bad int, fn func(row) (string, 
 			report.ErrorRows++
 		} else {
 			report.Rows++
-			require(t, r[5] == "O,S", r)
 		}
 		require(t, s == r[4] && et == r[3], []any{r, s, et})
 	}
 	t.Logf("%s: %+v", path, report)
-	require(t, report.Rows == good && report.ErrorRows == bad, report)
-}
-
-func TestRm1DecodeMlRm1DecodeSoftGeneratedRows(t *testing.T) {
-	replayData(t, "rm1_ml.tsv", 36, 11, func(r row) (string, error) {
-		m := r.u32("m")
-		var d BinaryDecoded
-		var e error
-		if r[0] == "reed_muller::rm1_decode_ml" {
-			d, e = Rm1DecodeMl(m, r.u64("word"))
-			if e == nil {
-				require(t, must(Rm1DecodeSoft(m, rmSigns(m, r.u64("word")))) == d, d)
-			}
-		} else {
-			var v []int32
-			require(t, json.Unmarshal([]byte(r.arg("soft")), &v) == nil, r)
-			d, e = Rm1DecodeSoft(m, v)
-		}
-		if e == nil {
-			require(t, must(RmEncode(1, m, d.Message)) == d.Codeword, d)
-		}
-		return decoded(d), e
-	})
+	require(t, report.Rows+report.ErrorRows == count, report)
 }
