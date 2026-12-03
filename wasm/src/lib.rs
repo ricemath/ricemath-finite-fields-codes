@@ -1,6 +1,6 @@
 //! WebAssembly module: a plain C ABI with one numbered call export; argument and result lists are `f64`.
 use core::{cell::RefCell, ffi::CStr};
-use ricemath_finite_fields_codes::{Error, Fp, bch, bch_decode, bounds, is_prime, poly};
+use ricemath_finite_fields_codes::{Error, Factor, Fp, bch, bch_decode, bounds, factor, hamming, irreducible, is_prime, poly, reed_muller, reed_solomon, rs_decode, sqfree, weights};
 use ricemath_finite_fields_codes_capi::{
     Fault as CFault, RmFinitefieldscodesErrorDetail as Detail, fault_of,
     rm_finitefieldscodes_error_kind_name, rm_finitefieldscodes_version,
@@ -75,12 +75,41 @@ impl Cur<'_> {
     fn len(&mut self) -> Result<usize, Fault> {
         usize::try_from(self.u32()?).map_err(|_| BAD)
     }
+    fn words(&mut self) -> Result<Vec<u64>, Fault> {
+        Ok(self.0.by_ref().map(|x| x.to_bits()).collect())
+    }
+    fn indices(&mut self) -> Result<Vec<usize>, Fault> {
+        self.poly(None)?.into_iter().map(|x| usize::try_from(x).map_err(|_| BAD)).collect()
+    }
+    fn soft(&mut self) -> Result<Vec<i32>, Fault> {
+        self.0.by_ref().map(|x| {
+            let b = x.to_bits();
+            let magnitude = to_u32(f64::from_bits(b & !(1_u64 << 63))).ok_or(BAD)?;
+            let v = i64::from(magnitude);
+            i32::try_from(if b >> 63 == 0 { v } else { -v }).map_err(|_| BAD)
+        }).collect()
+    }
     fn poly(&mut self, n: Option<usize>) -> Result<Vec<u32>, Fault> {
         let tail = self.0.as_slice();
         let (h, t) = tail.split_at_checked(n.unwrap_or(tail.len())).ok_or(BAD)?;
         self.0 = t.iter();
         h.iter().map(|&x| to_u32(x).ok_or(BAD)).collect()
     }
+}
+fn word_result(f: impl FnOnce(&mut [u64]) -> Result<usize, Error>) -> Result<Vec<f64>, Error> {
+    let mut out = [0; 65];
+    let n = f(&mut out)?;
+    Ok(out.iter().take(n).copied().map(f64::from_bits).collect())
+}
+fn factor_result(f: impl FnOnce(&mut [Factor]) -> Result<usize, Error>) -> Result<Vec<f64>, Error> {
+    let mut out = [Factor::EMPTY; 64];
+    let n = f(&mut out)?;
+    let mut slots = Vec::new();
+    for entry in out.iter().take(n) {
+        slots.extend([f64::from(entry.multiplicity), f64::from(u32::try_from(entry.len).unwrap_or(0))]);
+        put(&mut slots, entry.poly());
+    }
+    Ok(slots)
 }
 trait Slots {
     fn emit(self, out: &mut Vec<f64>);
@@ -91,6 +120,9 @@ macro_rules! slots {
     )* };
 }
 slots! {
+    bool => v: [f64::from(u32::from(v))];
+    Vec<f64> => v: v;
+    i128 => v: { let bits = u128::from_ne_bytes(v.to_ne_bytes()); [f64::from_bits(u64::try_from(bits >> 64).unwrap_or(0)), f64::from_bits(u64::try_from(bits & u128::from(u64::MAX)).unwrap_or(0))] };
     u32 => v: [f64::from(v)];
     u64 => v: [f64::from_bits(v)];
     u128 => v: [f64::from_bits(u64::try_from(v >> 64).unwrap_or(0)), f64::from_bits(u64::try_from(v & u128::from(u64::MAX)).unwrap_or(0))];
@@ -103,6 +135,11 @@ macro_rules! encode {
     (poly, $v:expr, $o:ident, $a:ident, $b:ident) => {
         put($o, $a.get(..$v).unwrap_or_default())
     };
+    (decoded, $v:expr, $o:ident, $a:ident, $b:ident) => {{
+        let (errors, n) = $v;
+        $o.push(f64::from(u32::try_from(errors).unwrap_or(0)));
+        put($o, $a.get(..n).unwrap_or_default());
+    }};
     (division, $v:expr, $o:ident, $a:ident, $b:ident) => {{
         let (qn, rn) = $v;
         $o.push(f64::from(u32::try_from(qn).unwrap_or(u32::MAX)));
@@ -137,6 +174,18 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
     }
     routes! {
         0: "n"; [n:u32()] => scalar(Ok(u32::from(is_prime(n))));
+        1: "field,p n k alpha out out_cap out_len"; [p:u32(), n:len(), k:len(), alpha:u32()] => poly(reed_solomon::rs_generator(lift(Fp::new(p), "field,p")?, n, k, alpha, &mut o));
+        2: "field,p n k alpha message message_len out out_cap"; [p:u32(), n:len(), k:len(), alpha:u32(), message:poly(None)] => poly(reed_solomon::rs_encode(lift(Fp::new(p), "field,p")?, n, k, alpha, &message, &mut o).map(|()| n));
+        3: "field,p n k alpha word word_len out out_cap"; [p:u32(), n:len(), k:len(), alpha:u32(), word:poly(None)] => poly(reed_solomon::rs_syndromes(lift(Fp::new(p), "field,p")?, n, k, alpha, &word, &mut o).map(|()| n - k));
+        4: "field,p n k alpha word word_len out out_cap out_errors"; [p:u32(), n:len(), k:len(), alpha:u32(), word:poly(None)] => decoded(rs_decode(lift(Fp::new(p), "field,p")?, n, k, alpha, &word, &mut o).map(|errors| (errors, n)));
+        5: "field,p n k alpha word word_len erasures erasures_len out out_cap out_errors"; [p:u32(), n:len(), k:len(), alpha:u32(), wn:len(), word:poly(Some(wn)), erasures:indices()] => decoded(rs_decode::rs_decode_erasures(lift(Fp::new(p), "field,p")?, n, k, alpha, &word, &erasures, &mut o).map(|errors| (errors, n)));
+        6: "field,p f f_len out out_cap out_len"; [p:u32(), f:poly(None)] => scalar(factor_result(|o| sqfree::squarefree_factorization(Fp::new(p)?, &f, o)));
+        7: "field,p f f_len out out_cap out_len"; [p:u32(), f:poly(None)] => scalar(factor_result(|o| sqfree::distinct_degree_factorization(Fp::new(p)?, &f, o)));
+        8: "field,p f f_len d out out_cap out_len"; [p:u32(), d:len(), f:poly(None)] => scalar(factor_result(|o| factor::equal_degree_factorization(Fp::new(p)?, &f, d, o)));
+        9: "field,p f f_len out out_cap out_len"; [p:u32(), f:poly(None)] => scalar(factor_result(|o| factor(Fp::new(p)?, &f, o)));
+        10: "field,p n k generator generator_len out out_cap"; [p:u32(), n:len(), k:len(), generator:poly(None)] => scalar(word_result(|o| weights::weight_distribution(Fp::new(p)?, n, k, &generator, o).map(|()| n + 1)));
+        11: "q n j x out"; [q:u32(), n:u32(), j:u32(), x:u32()] => scalar(weights::krawtchouk(q, n, j, x));
+        12: "q n k a a_len out out_cap"; [q:u32(), n:len(), k:u32(), a:words()] => scalar(word_result(|o| weights::macwilliams(q, n, k, &a, o).map(|()| n + 1)));
         13: "a a_len"; [a:poly(None)] => scalar(Ok(poly::degree(&a)));
         14: "field,p a a_len b b_len out out_cap out_len"; [p:u32(), n:len(), a:poly(Some(n)), b:poly(None)] => poly(poly::add(lift(Fp::new(p), "field,p")?, &a, &b, &mut o));
         15: "field,p a a_len b b_len out out_cap out_len"; [p:u32(), n:len(), a:poly(Some(n)), b:poly(None)] => poly(poly::sub(lift(Fp::new(p), "field,p")?, &a, &b, &mut o));
@@ -163,6 +212,24 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
         36: "q n d out"; [q:u32(), n:u32(), d:u32()] => scalar(bounds::gilbert_varshamov_bound(q, n, d));
         37: "n d out"; [n:u32(), d:u32()] => scalar(bounds::plotkin_bound(n, d));
         38: "q k d out"; [q:u32(), k:u32(), d:u64()] => scalar(bounds::griesmer_length(q, k, d));
+        39: "r message out"; [r:u32(), message:u64()] => scalar(hamming::hamming_encode(r, message));
+        40: "r word out"; [r:u32(), word:u64()] => scalar(hamming::hamming_syndrome(r, word));
+        41: "r word out"; [r:u32(), word:u64()] => scalar(hamming::hamming_decode(r, word));
+        42: "r message out"; [r:u32(), message:u64()] => scalar(hamming::extended_hamming_encode(r, message));
+        43: "r word out"; [r:u32(), word:u64()] => scalar(hamming::extended_hamming_decode(r, word));
+        44: "field,p f f_len out"; [p:u32(), f:poly(None)] => scalar(irreducible::is_irreducible(lift(Fp::new(p), "field,p")?, &f));
+        45: "field,p f f_len out"; [p:u32(), f:poly(None)] => scalar(irreducible::order_of_x(lift(Fp::new(p), "field,p")?, &f));
+        46: "field,p f f_len out"; [p:u32(), f:poly(None)] => scalar(irreducible::is_primitive(lift(Fp::new(p), "field,p")?, &f));
+        47: "field,p m out out_cap out_len"; [p:u32(), m:len()] => poly(irreducible::first_irreducible(lift(Fp::new(p), "field,p")?, m, &mut o));
+        48: "field,p m out out_cap out_len"; [p:u32(), m:len()] => poly(irreducible::first_primitive(lift(Fp::new(p), "field,p")?, m, &mut o));
+        49: "field,p m out"; [p:u32(), m:len()] => scalar(irreducible::count_irreducible(lift(Fp::new(p), "field,p")?, m));
+        50: "field,p m out"; [p:u32(), m:len()] => scalar(irreducible::count_primitive(lift(Fp::new(p), "field,p")?, m));
+        51: "r m out"; [r:u32(), m:u32()] => scalar(reed_muller::rm_dimension(r, m));
+        52: "r m rows rows_cap rows_len"; [r:u32(), m:u32()] => scalar(word_result(|o| reed_muller::rm_generator(r, m, o)));
+        53: "r m message out"; [r:u32(), m:u32(), message:u64()] => scalar(reed_muller::rm_encode(r, m, message));
+        54: "r m word out"; [r:u32(), m:u32(), word:u64()] => scalar(reed_muller::rm_decode(r, m, word));
+        55: "m word out"; [m:u32(), word:u64()] => scalar(reed_muller::rm1_decode_ml(m, word));
+        56: "m soft soft_len out"; [m:u32(), soft:soft()] => scalar(reed_muller::rm1_decode_soft(m, &soft));
     }
 }
 #[derive(Default)]
