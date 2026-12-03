@@ -1,6 +1,7 @@
 package finitefieldscodes
 
 import (
+	"io/fs"
 	"math/big"
 	"os"
 	"reflect"
@@ -40,7 +41,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)\(`)
 	for _, module := range []string{"bch", "bch_decode", "bounds", "factor", "field", "hamming", "irreducible", "poly", "reed_muller", "reed_solomon", "rs_decode", "sqfree", "weights"} {
-		data, e := os.ReadFile("../src/" + module + ".rs")
+		data, e := fs.ReadFile(os.DirFS("../src"), module+".rs")
 		require(t, e == nil, e)
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, m := range pattern.FindAllStringSubmatch(source, -1) {
