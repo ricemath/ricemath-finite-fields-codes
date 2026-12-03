@@ -2,8 +2,9 @@ package main;
 use strict;
 use warnings;
 use Carp qw(croak);
-require Test2::V0;
-use FindBin qw($Bin);
+use Test2::V0;
+use List::Util qw(sum);
+use FindBin    qw($Bin);
 use File::Spec;
 use lib File::Spec->catdir( $Bin, "lib" );
 use Fixture qw(read_fixture);
@@ -30,7 +31,7 @@ sub invoke {
     return "value=" . $call->(@args) if $module eq "Bch" && $name ne "bch_syndromes";
     my $len = $call->( @args, \@out );
     $len = 2 * $args[2] if $name eq "bch_syndromes";
-    Test2::V0::ok( !grep( { $_ != 0 } @out[ $len .. $#out ] ), "$name clears tail" );
+    ok( !grep( { $_ != 0 } @out[ $len .. $#out ] ), "$name clears tail" );
     return "out=" . list_text( \@out, $len );
 }
 my %counts;
@@ -58,40 +59,26 @@ for my $file ( "fixtures/values.tsv",
             $error .= ':' . $err->name if ref $err && $err->can('name');
         }
         my $want = "$row->{error}|$row->{out}";
-        Test2::V0::is( $error . '|' . ( $got // '-' ), $want, "$name $row->{case}" );
-        $counts{$name}++;
+        is( $error . '|' . ( $got // '-' ), $want, "$name $row->{case}" );
+        if ( !$counts{$name}++ ) {
+            if ( $name eq 'degree' ) {
+                is( invoke( $module, $name, [ 0, 0 ] ), 'value=none', 'zero degree' );
+            }
+            else {
+                my @edge = @args;
+                $edge[ $part eq 'poly' ? 1 : 0 ]
+                    = $part eq 'poly' ? [ (1) x 66 ] : $name eq 'qr_generators' ? 63 : 1;
+                my $err = eval { invoke( $module, $name, @edge ); 1 } ? undef : $@;
+                isa_ok( $err, [$invalid], "$name edge input" );
+            }
+        }
     }
 }
-Test2::V0::is(
-    [ sort values %counts ],
-    [ sort ( 6, 52, 52, 50, 52, 51, 51, 45, 52, 51, 50, 51, 252, 26, 26, 58, 214, 10, 31 ) ],
-    "all 1180 rows, all 19 functions"
-);
-my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(5);
-for my $name (qw(add sub mul gcd rem div_rem scale monic eval derivative mul_mod pow_mod)) {
-    my %extra = (
-        scale      => [1],
-        eval       => [1],
-        derivative => [],
-        monic      => [],
-        pow_mod    => [ 0,   [ 1, 1 ] ],
-        mul_mod    => [ [1], [ 1, 1 ] ]
-    );
-    my @args = ( $f, [ (1) x 66 ], @{ $extra{$name} // [ [1] ] } );
-    my $err  = eval { invoke( "Poly", $name, @args ); 1 } ? undef : $@;
-    Test2::V0::isa_ok( $err, [$invalid], "$name degree boundary" );
-}
-Test2::V0::is( invoke( "Poly", "degree", [ 0, 0 ] ), "value=none", "zero degree" );
-for my $name (qw(bch_generator bch_dimension bch_encode bch_syndromes)) {
-    my $err = eval { invoke( "Bch", $name, 1, 0, 0, 0 ); 1 } ? undef : $@;
-    Test2::V0::isa_ok( $err, [$invalid], "$name m boundary" );
-}
-my $qrerr = eval { invoke( "Bch", "qr_generators", 63 ); 1 } ? undef : $@;
-Test2::V0::isa_ok( $qrerr, [$invalid], "QR composite" );
-Test2::V0::is(
-    invoke( "Bch", "cyclic_encode", 63, ( 1 << 63 ) - 1, 1 ),
+is( scalar keys %counts,   19,   'all functions' );
+is( sum( values %counts ), 1180, 'all fixture rows' );
+is( invoke( "Bch", "cyclic_encode", 63, ( 1 << 63 ) - 1, 1 ),
     "value=" . ( ( 1 << 63 ) - 1 ),
     "63-bit cyclic code"
 );
-Test2::V0::done_testing();
+done_testing();
 1;

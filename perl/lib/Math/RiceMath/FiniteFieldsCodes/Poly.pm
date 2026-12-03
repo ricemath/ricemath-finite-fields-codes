@@ -173,16 +173,14 @@ Math::RiceMath::FiniteFieldsCodes::Poly - Exact dense polynomials over GF(p)
 =head1 FUNCTIONS
 
 Arrays list coefficients lowest degree first; fields are C<Fp> objects.
-Inputs have degree at most 64 and coefficients below p. Output arrays keep their
-size and clear unused entries. Errors are C<InvalidInput> and C<BufferTooSmall>.
-
-C<degree(a)> returns undef for zero. C<add(field,a,b,out)>,
-C<sub(field,a,b,out)>, C<scale(field,a,c,out)>, C<mul(field,a,b,out)>,
-C<rem(field,a,b,out)>, C<monic(field,a,out)>, C<gcd(field,a,b,out)>,
-C<derivative(field,a,out)>, C<mul_mod(field,a,b,m,out)> and
-C<pow_mod(field,a,e,m,out)> return the trimmed output length.
-C<div_rem(field,a,b,q,r)> returns the two lengths as a list.
-C<eval(field,a,x)> returns the field value. Divisors and moduli must be nonzero;
-C<monic> also requires nonzero input. Exponents may span the full u64 range.
+Inputs have degree at most 64 and coefficients below p. Caller arrays keep
+size and clear their tails; errors are C<InvalidInput> and C<BufferTooSmall>.
+C<degree(a)> returns undef for zero; C<eval(field,a,x)> returns a value.
+C<add(field,a,b,out)>, C<sub(field,a,b,out)>, C<scale(field,a,c,out)>,
+C<mul(field,a,b,out)>, C<rem(field,a,b,out)>, C<monic(field,a,out)>,
+C<gcd(field,a,b,out)>, C<derivative(field,a,out)>, C<mul_mod(field,a,b,m,out)>,
+and C<pow_mod(field,a,e,m,out)> return trimmed lengths; e may span u64.
+C<div_rem(field,a,b,q,r)> returns both lengths as a list. Divisors, moduli,
+and the input to C<monic> must be nonzero.
 
 =cut
