@@ -15,3 +15,5 @@ All 1,086 fixture rows now pass exactly in about seven seconds; addressing local
 Localized lint exceptions pass; reduced formatting overhead to respect the row size limit, and running all Perl importing tests.
 
 All four Perl test files pass (3,719 assertions, 21 seconds total); replay count is 1,079 rows, with 18 function/method names covered.
+
+The gate passed Rust std/no_std tests and documentation and is progressing through Go; Perl formatting and full-distribution lint are clean.

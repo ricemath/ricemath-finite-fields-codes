@@ -13,11 +13,11 @@ my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 
 my $INVALID = $ERROR . 'InvalidInput';
 sub _invalid { my ( $n, $r ) = @_; return $INVALID->throw( name => $n, reason => $r ) }
-sub _trim    { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_trim(@v) }
-sub _sum     { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_sum(@v) }
-sub _mul     { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mul(@v) }
-sub _mod     { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mod(@v) }
-sub _power   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_power(@v) }
+sub _trim    { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_trim(@v) }       ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial helper
+sub _sum     { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_sum(@v) }        ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial helper
+sub _mul     { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mul(@v) }        ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial helper
+sub _mod     { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mod(@v) }        ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial helper
+sub _power   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_power(@v) }      ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial helper
 sub _write   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_write(@v) }      ## no critic (Subroutines::ProtectPrivateSubs) -- shared exact buffer writer
 sub _inverse { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_inverse(@v) }    ## no critic (Subroutines::ProtectPrivateSubs) -- shared prime field inverse
 
@@ -111,8 +111,7 @@ sub _eliminate {
     @{$r}[ $k, $pivot ] = @{$r}[ $pivot, $k ];
     my $p    = $s->{field}->modulus;
     my $lead = $r->[$k][$k];
-    my $v
-        = _mul( $p, $r->[$k], [ _inverse( $p, $lead ) ] );
+    my $v    = _mul( $p, $r->[$k], [ _inverse( $p, $lead ) ] );
     $r->[$k] = [ map { $v->[$_] // 0 } 0 .. $#{ $r->[$k] } ];
     for my $i ( ( $all ? 0 : $k + 1 ) .. $#{$r} ) {
         next if $i == $k;
