@@ -273,3 +273,29 @@ pub fn factor(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error> 
     }
     write(&mut parts, out)
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::{next, trial};
+    use crate::{Fp, poly::Buf};
+
+    #[test]
+    fn prescribed_trial_sequence() {
+        // Exact u64 arithmetic in design point C9, evaluated independently.
+        let mut state = 0;
+        assert_eq!(next(&mut state), 0xe220_a839_7b1d_cdaf);
+        assert_eq!(next(&mut state), 0x6e78_9e6a_a1b9_65f4);
+        assert_eq!(next(&mut state), 0x06c4_5d18_8009_454f);
+    }
+
+    #[test]
+    fn trial_draws_only_coefficients_below_the_degree() {
+        let field = Fp::new(5).unwrap();
+        let u = Buf::from_slice(&[0, 4, 1]); // x(x - 1).
+        let mut state = 0;
+        let g = trial(field, &u, 1, &mut state).unwrap();
+        assert_eq!(state, 0x3c6e_f372_fe94_f82a);
+        // The first two draws are 0 and 0 modulo 5, so gcd(-1, u) = 1.
+        assert_eq!(g.as_slice(), &[1]);
+    }
+}
