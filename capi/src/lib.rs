@@ -1787,14 +1787,12 @@ mod tests {
         error!(rm_finitefieldscodes_weight_distribution; (2, 0, 1, f.as_ptr(), 1); 99_u64; (1); 513; "n"; "must be in 1..=64");
         assert_eq!(count, 99);
     }
-
     #[test]
     fn part5_invalid_field_is_positioned() {
         let mut count = 99;
         error!(rm_finitefieldscodes_rs_generator; (4, 6, 2, 3); 99_u32; (1, &raw mut count); 257; "p"; "must be a prime");
         assert_eq!(count, 99);
     }
-
     #[test]
     fn part5_counts_and_small_buffers() {
         let (input, mut out, mut factors) = (
