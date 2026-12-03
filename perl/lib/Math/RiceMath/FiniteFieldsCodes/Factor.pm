@@ -5,14 +5,18 @@ use Exporter qw(import);
 use Math::BigInt;
 use Math::RiceMath::FiniteFieldsCodes::Error;
 use Math::RiceMath::FiniteFieldsCodes::Poly;
-use Math::RiceMath::FiniteFieldsCodes::Sqfree qw(squarefree_factorization distinct_degree_factorization);
+use Math::RiceMath::FiniteFieldsCodes::Sqfree
+    qw(squarefree_factorization distinct_degree_factorization);
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(equal_degree_factorization factor);
 my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
-my ( $check, $trim, $mul, $div, $mod, $gcd, $pow, $sum, $inverse ) =
-  map { \&{"Math::RiceMath::FiniteFieldsCodes::Poly::_$_"} } qw(check trim mul div mod gcd power sum inverse);    ## no critic
+my ( $check, $trim, $mul, $div, $mod, $gcd, $pow, $sum, $inverse )
+    = map { Math::RiceMath::FiniteFieldsCodes::Poly->can($_) }
+    qw(_check _trim _mul _div _mod _gcd _power _sum _inverse);
 my $write = \&Math::RiceMath::FiniteFieldsCodes::Sqfree::_write_parts;
-my ( $GAMMA, $M1, $M2, $MASK ) = map { Math::BigInt->from_hex($_) } qw(0x9E3779B97F4A7C15 0xBF58476D1CE4E5B9 0x94D049BB133111EB 0xFFFFFFFFFFFFFFFF);
+my ( $GAMMA, $M1, $M2, $MASK )
+    = map { Math::BigInt->from_hex($_) }
+    qw(0x9E3779B97F4A7C15 0xBF58476D1CE4E5B9 0x94D049BB133111EB 0xFFFFFFFFFFFFFFFF);
 
 sub _next {
     my ($state) = @_;
@@ -56,23 +60,31 @@ sub _compare {
 
 sub _finish {
     my ( $parts, $out ) = @_;
-    return $write->( [ sort { @{ $a->[1] } <=> @{ $b->[1] } or _compare( $a->[1], $b->[1] ) } @{$parts} ], $out );
+    return $write->(
+        [ sort { @{ $a->[1] } <=> @{ $b->[1] } or _compare( $a->[1], $b->[1] ) } @{$parts} ], $out
+    );
 }
 
-sub _invalid { my ( $name, $reason ) = @_; return ( $ERROR . 'InvalidInput' )->throw( name => $name, reason => $reason ) }
+sub _invalid {
+    my ( $name, $reason ) = @_;
+    return ( $ERROR . 'InvalidInput' )->throw( name => $name, reason => $reason );
+}
 
 sub equal_degree_factorization {
     my ( $field, $f, $d, $out ) = @_;
     my $p      = $field->modulus;
     my $t      = $check->( $p, $f, 'f', 1 );
     my $degree = $#{$t};
-    _invalid( 'f', 'must be nonconstant' ) if $degree == 0;
+    _invalid( 'f', 'must be nonconstant' )         if $degree == 0;
     _invalid( 'd', 'must divide the degree of f' ) if $d == 0 || $d > $degree || $degree % $d;
     my @groups = (undef) x 11;
     my $count  = distinct_degree_factorization( $field, $t, \@groups );
-    _invalid( 'f', 'all irreducible factors must have degree d' ) if $count != 1 || $groups[0]{multiplicity} != $d;
-    ( $ERROR . 'BufferTooSmall' )->throw( name => 'out', needed => $degree / $d ) if @{$out} < $degree / $d;
-    my ( @parts, $state ) = ( (), Math::BigInt->bzero );
+    _invalid( 'f', 'all irreducible factors must have degree d' )
+        if $count != 1 || $groups[0]{multiplicity} != $d;
+    ( $ERROR . 'BufferTooSmall' )->throw( name => 'out', needed => $degree / $d )
+        if @{$out} < $degree / $d;
+    my @parts;
+    my $state = Math::BigInt->bzero;
     _split( $p, $mul->( $p, $t, [ $inverse->( $p, $t->[-1] ) ] ), $d, \$state, \@parts, 1 );
     return _finish( \@parts, $out );
 }
@@ -83,11 +95,13 @@ sub factor {
     my $t     = $check->( $p, $f, 'f', 1 );
     my @free  = (undef) x 11;
     my $count = squarefree_factorization( $field, $t, \@free );
-    my ( @parts, $state ) = ( (), Math::BigInt->bzero );
+    my @parts;
+    my $state = Math::BigInt->bzero;
     for my $g ( @free[ 0 .. $count - 1 ] ) {
         my @groups = (undef) x 11;
         my $n      = distinct_degree_factorization( $field, $g->{poly}, \@groups );
-        _split( $p, $_->{poly}, $_->{multiplicity}, \$state, \@parts, $g->{multiplicity} ) for @groups[ 0 .. $n - 1 ];
+        _split( $p, $_->{poly}, $_->{multiplicity}, \$state, \@parts, $g->{multiplicity} )
+            for @groups[ 0 .. $n - 1 ];
     }
     return _finish( \@parts, $out );
 }

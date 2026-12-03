@@ -11,7 +11,10 @@ my $I_MAX = Math::BigInt->new(2)->bpow(127)->bdec;
 my $I_MIN = Math::BigInt->new(2)->bpow(127)->bneg;
 my $U_MAX = Math::BigInt->new(2)->bpow(128)->bdec;
 
-sub _invalid { my ( $name, $reason ) = @_; return ( $ERROR . 'InvalidInput' )->throw( name => $name, reason => $reason ) }
+sub _invalid {
+    my ( $name, $reason ) = @_;
+    return ( $ERROR . 'InvalidInput' )->throw( name => $name, reason => $reason );
+}
 
 sub _room {
     my ( $out, $needed ) = @_;
@@ -35,14 +38,15 @@ sub weight_distribution {
         $messages *= $p;
         _invalid( 'k', 'too many messages' ) if $messages > 1 << 24;
     }
-    _invalid( 'generator', 'must have k*n entries below p' ) if @{$generator} != $k * $n || grep { $_ >= $p } @{$generator};
+    _invalid( 'generator', 'must have k*n entries below p' )
+        if @{$generator} != $k * $n || grep { $_ >= $p } @{$generator};
     _room( $out, $n + 1 );
     @{$out} = (0) x @{$out};
-    my @rows = map { [ @{$generator}[ $_ * $n .. $_ * $n + $n - 1 ] ] } 0 .. $k - 1;
+    my @rows  = map { [ @{$generator}[ $_ * $n .. $_ * $n + $n - 1 ] ] } 0 .. $k - 1;
     my @digit = (0) x $k;
     my @word  = (0) x $n;
     for ( 1 .. $messages ) {
-        $out->[ scalar grep { $_ } @word ]++;
+        $out->[ scalar grep {$_} @word ]++;
         for my $r ( 0 .. $k - 1 ) {
             $word[$_] = ( $word[$_] + $rows[$r][$_] ) % $p for 0 .. $n - 1;
             last if ++$digit[$r] < $p;
@@ -58,7 +62,8 @@ sub _tables {
     _invalid( 'n', 'must be at most 64' ) if $n > 64;
     my @c = ( [1] );
     for my $i ( 1 .. $n ) {
-        $c[$i] = [ 1, ( map { $c[ $i - 1 ][ $_ - 1 ] + ( $c[ $i - 1 ][$_] // 0 ) } 1 .. $i - 1 ), 1 ];
+        $c[$i]
+            = [ 1, ( map { $c[ $i - 1 ][ $_ - 1 ] + ( $c[ $i - 1 ][$_] // 0 ) } 1 .. $i - 1 ), 1 ];
     }
     return ( \@c, [ map { Math::BigInt->new( $q - 1 )->bpow($_) } 0 .. $n ] );
 }
@@ -87,16 +92,20 @@ sub macwilliams {
     my $total = Math::BigInt->bzero;
     my $size  = Math::BigInt->new($q)->bpow($k);
     $total->badd($_) for @{$a};
-    _invalid( 'a', 'must be a distribution of size q^k' ) if @{$a} != $n + 1 || $size->bcmp($U_MAX) > 0 || $total->bcmp($size) != 0;
+    _invalid( 'a', 'must be a distribution of size q^k' )
+        if @{$a} != $n + 1 || $size->bcmp($U_MAX) > 0 || $total->bcmp($size) != 0;
     _room( $out, $n + 1 );
     _fit($size);
     @{$out} = (0) x @{$out};
+
     for my $j ( 0 .. $n ) {
         my $sum = Math::BigInt->bzero;
         $sum = _fit( $sum->badd( _fit( _kraw( $n, $j, $_, @t )->bmul( $a->[$_] ) ) ) ) for 0 .. $n;
-        _invalid( 'a', 'must be a distribution of size q^k' ) if $sum->is_neg || !$sum->copy->bmod($size)->is_zero;
+        _invalid( 'a', 'must be a distribution of size q^k' )
+            if $sum->is_neg || !$sum->copy->bmod($size)->is_zero;
         my $value = $sum->bdiv($size);
-        ( $ERROR . 'Overflow' )->throw( reason => 'weight arithmetic' ) if $value->bcmp( Math::BigInt->new(2)->bpow(64) ) >= 0;
+        ( $ERROR . 'Overflow' )->throw( reason => 'weight arithmetic' )
+            if $value->bcmp( Math::BigInt->new(2)->bpow(64) ) >= 0;
         $out->[$j] = 0 + $value->bstr;
     }
     return;

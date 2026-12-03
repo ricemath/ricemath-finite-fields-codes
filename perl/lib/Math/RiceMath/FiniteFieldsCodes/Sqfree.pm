@@ -7,10 +7,15 @@ use Math::RiceMath::FiniteFieldsCodes::Poly;
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(squarefree_factorization distinct_degree_factorization);
 my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
-my ( $check, $trim, $mul, $div, $mod, $gcd, $pow, $sum, $inverse ) =
-  map { \&{"Math::RiceMath::FiniteFieldsCodes::Poly::_$_"} } qw(check trim mul div mod gcd power sum inverse);    ## no critic
+my ( $check, $trim, $mul, $div, $mod, $gcd, $pow, $sum, $inverse )
+    = map { Math::RiceMath::FiniteFieldsCodes::Poly->can($_) }
+    qw(_check _trim _mul _div _mod _gcd _power _sum _inverse);
 sub _quot { my ( $p, $v, $w ) = @_; my ($q) = $div->( $p, $v, $w ); return $q }
-sub _derivative { my ( $p, $v ) = @_; return $trim->( [ map { ( $_ * $v->[$_] ) % $p } 1 .. $#{$v} ] ) }
+
+sub _derivative {
+    my ( $p, $v ) = @_;
+    return $trim->( [ map { ( $_ * $v->[$_] ) % $p } 1 .. $#{$v} ] );
+}
 
 sub _write_parts {
     my ( $parts, $out ) = @_;
@@ -26,7 +31,11 @@ sub _add_part {
     $part->{$label} = exists $part->{$label} ? $mul->( $p, $part->{$label}, $g ) : $g;
     return;
 }
-sub _sorted { my ($part) = @_; return [ map { [ $_, $part->{$_} ] } sort { $a <=> $b } keys %{$part} ] }
+
+sub _sorted {
+    my ($part) = @_;
+    return [ map { [ $_, $part->{$_} ] } sort { $a <=> $b } keys %{$part} ];
+}
 
 sub squarefree_factorization {
     my ( $field, $f, $out ) = @_;
