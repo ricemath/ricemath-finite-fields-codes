@@ -116,7 +116,7 @@ func RmDecode(r, m uint32, word uint64) (BinaryDecoded, error) {
 		var adjust uint64
 		for t := start; t < end; t++ {
 			mask := masks[t]
-			ones, total := rmVotes(w, mask, m), uint32(1)<<(m-uint32(s))
+			ones, total := rmVotes(w, mask, m), uint32(1)<<(m-narrow(uint64(max(s, 0))))
 			if 2*ones == total {
 				return BinaryDecoded{}, &DecodingFailureError{}
 			}
@@ -129,7 +129,7 @@ func RmDecode(r, m uint32, word uint64) (BinaryDecoded, error) {
 		end = start
 	}
 	codeword, e := RmEncode(r, m, message)
-	return BinaryDecoded{Codeword: codeword, Message: message, Errors: narrow(uint64(bits.OnesCount64(codeword ^ word)))}, e
+	return BinaryDecoded{Codeword: codeword, Message: message, Errors: narrow(uint64(max(0, bits.OnesCount64(codeword^word))))}, e
 }
 
 // Rm1DecodeMl minimizes Hamming distance to RM(1,m), breaking ties by smallest codeword integer.
@@ -208,6 +208,6 @@ func rmTransform(m uint32, word uint64, scores [64]int64) BinaryDecoded {
 			}
 		}
 	}
-	best.Errors = narrow(uint64(bits.OnesCount64(best.Codeword ^ word)))
+	best.Errors = narrow(uint64(max(0, bits.OnesCount64(best.Codeword^word))))
 	return best
 }
