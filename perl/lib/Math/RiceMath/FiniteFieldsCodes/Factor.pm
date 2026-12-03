@@ -12,15 +12,8 @@ our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(equal_degree_factorization factor);
 
 my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
-my $check   = \&Math::RiceMath::FiniteFieldsCodes::Poly::_check;
-my $trim    = \&Math::RiceMath::FiniteFieldsCodes::Poly::_trim;
-my $mul     = \&Math::RiceMath::FiniteFieldsCodes::Poly::_mul;
-my $div     = \&Math::RiceMath::FiniteFieldsCodes::Poly::_div;
-my $mod     = \&Math::RiceMath::FiniteFieldsCodes::Poly::_mod;
-my $gcd     = \&Math::RiceMath::FiniteFieldsCodes::Poly::_gcd;
-my $pow     = \&Math::RiceMath::FiniteFieldsCodes::Poly::_power;
-my $sum     = \&Math::RiceMath::FiniteFieldsCodes::Poly::_sum;
-my $inverse = \&Math::RiceMath::FiniteFieldsCodes::Poly::_inverse;
+my ( $check, $trim, $mul, $div, $mod, $gcd, $pow, $sum, $inverse ) =
+  map { \&{"Math::RiceMath::FiniteFieldsCodes::Poly::_$_"} } qw(check trim mul div mod gcd power sum inverse);    ## no critic
 my $write   = \&Math::RiceMath::FiniteFieldsCodes::Sqfree::_write_parts;
 my $GAMMA   = Math::BigInt->from_hex('0x9E3779B97F4A7C15');
 my $M1      = Math::BigInt->from_hex('0xBF58476D1CE4E5B9');
@@ -131,16 +124,10 @@ __END__
 
 Math::RiceMath::FiniteFieldsCodes::Factor - Complete factorization over GF(p)
 
-=head1 SYNOPSIS
-
-    my @out = (undef) x 70;
-    my $count = factor( $field, [ 1, 0, 1 ], \@out );
-
 =head1 DESCRIPTION
 
-Port of C<src/factor.rs> (Cantor-Zassenhaus with the splitmix64 trial sequence of the Rust code).
-C<factor(field, f, out)> and C<equal_degree_factorization(field, f, d, out)> fill C<out>
-with hash refs C<{ poly, multiplicity }> ordered by degree, then by the lower coefficients,
-and return the count. Errors: C<InvalidInput> (C<f> or C<d>), C<BufferTooSmall> (C<out>).
+Port of C<src/factor.rs>: C<factor(field, f, out)> and
+C<equal_degree_factorization(field, f, d, out)> fill C<out> with C<{ poly, multiplicity }>
+hash refs and return the count. Errors: C<InvalidInput>, C<BufferTooSmall>.
 
 =cut

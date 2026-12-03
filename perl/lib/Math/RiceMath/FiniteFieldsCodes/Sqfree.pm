@@ -10,15 +10,8 @@ our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(squarefree_factorization distinct_degree_factorization);
 
 my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
-my $check   = \&Math::RiceMath::FiniteFieldsCodes::Poly::_check;
-my $trim    = \&Math::RiceMath::FiniteFieldsCodes::Poly::_trim;
-my $mul     = \&Math::RiceMath::FiniteFieldsCodes::Poly::_mul;
-my $div     = \&Math::RiceMath::FiniteFieldsCodes::Poly::_div;
-my $mod     = \&Math::RiceMath::FiniteFieldsCodes::Poly::_mod;
-my $gcd     = \&Math::RiceMath::FiniteFieldsCodes::Poly::_gcd;
-my $pow     = \&Math::RiceMath::FiniteFieldsCodes::Poly::_power;
-my $sum     = \&Math::RiceMath::FiniteFieldsCodes::Poly::_sum;
-my $inverse = \&Math::RiceMath::FiniteFieldsCodes::Poly::_inverse;
+my ( $check, $trim, $mul, $div, $mod, $gcd, $pow, $sum, $inverse ) =
+  map { \&{"Math::RiceMath::FiniteFieldsCodes::Poly::_$_"} } qw(check trim mul div mod gcd power sum inverse);    ## no critic
 
 sub _quot { my ( $p, $v, $w ) = @_; my ($q) = $div->( $p, $v, $w ); return $q }
 
@@ -100,23 +93,10 @@ __END__
 
 Math::RiceMath::FiniteFieldsCodes::Sqfree - Square-free and distinct-degree factorization over GF(p)
 
-=head1 SYNOPSIS
-
-    my @out = (undef) x 11;
-    my $count = squarefree_factorization( $field, [ 2, 0, 4, 1 ], \@out );
-
 =head1 DESCRIPTION
 
-Port of C<src/sqfree.rs>. Each function takes C<(field, f, out)>, with C<f> an array
-ref of coefficients (lowest degree first), and fills C<out> with hash refs
-C<{ poly, multiplicity }>, unused entries C<< { poly => [], multiplicity => 0 } >>.
-It returns the count of parts.
-
-=head1 FUNCTIONS
-
-C<squarefree_factorization> gives the monic square-free parts with their exponent.
-C<distinct_degree_factorization> gives, for a square-free C<f>, the product of the
-irreducible factors of each degree (C<multiplicity> is that degree).
-Errors: C<InvalidInput> (C<f>), C<BufferTooSmall> (C<out>).
+Port of C<src/sqfree.rs>: C<squarefree_factorization(field, f, out)> and
+C<distinct_degree_factorization(field, f, out)> fill C<out> with C<{ poly, multiplicity }>
+hash refs and return the count. Errors: C<InvalidInput>, C<BufferTooSmall>.
 
 =cut

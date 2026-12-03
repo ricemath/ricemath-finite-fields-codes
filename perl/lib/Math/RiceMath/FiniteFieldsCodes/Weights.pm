@@ -137,19 +137,10 @@ __END__
 
 Math::RiceMath::FiniteFieldsCodes::Weights - Weight distribution, Krawtchouk values, MacWilliams transform
 
-=head1 SYNOPSIS
-
-    weight_distribution( $field, 3, 2, [ 1, 1, 0, 0, 1, 1 ], \@out );
-    my $value = krawtchouk( 2, 7, 3, 0 );
-    macwilliams( 2, 3, 2, [ 1, 0, 3, 0 ], \@dual );
-
 =head1 DESCRIPTION
 
-Port of C<src/weights.rs>. C<weight_distribution(field, n, k, generator, out)> counts the
-C<p^k> messages by codeword weight. C<krawtchouk(q, n, j, x)> returns a C<Math::BigInt>
-checked to the C<i128> range. C<macwilliams(q, n, k, a, out)> fills C<out> with the dual
-distribution as exact 64-bit integers.
-Errors: C<InvalidInput> (C<n>, C<k>, C<generator>, C<q>, C<j>, C<x>, C<a>),
-C<BufferTooSmall> (C<out>), C<Overflow>.
+Port of C<src/weights.rs>: C<weight_distribution(field, n, k, generator, out)>,
+C<krawtchouk(q, n, j, x)> (a C<Math::BigInt>) and C<macwilliams(q, n, k, a, out)>.
+Errors: C<InvalidInput>, C<BufferTooSmall>, C<Overflow>.
 
 =cut
