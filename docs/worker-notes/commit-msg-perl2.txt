@@ -1,5 +1,0 @@
-FFCODES-PERL-2-ERRORS-TYPES-FIELD: fix the error test in 12-types.t (14 is_prime rows replayed)
-
-The first gate run died on Test2::V0::dies called with a block; use eval.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
