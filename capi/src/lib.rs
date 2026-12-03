@@ -355,6 +355,43 @@ mod tests {
         assert_eq!((d.code, d.set, d.expected), (514, 1, 65));
     }
     #[test]
+    fn fixed_functions_and_diagnostic_edges() {
+        assert_eq!(rm_finitefieldscodes_error_kind(519), 7);
+        assert_eq!(
+            rm_finitefieldscodes_error_kind_name(519),
+            c"null_pointer".as_ptr()
+        );
+        assert_eq!(
+            rm_finitefieldscodes_error_kind_name(255),
+            c"unknown".as_ptr()
+        );
+        // SAFETY: version points to static null-terminated bytes.
+        assert_eq!(
+            unsafe { CStr::from_ptr(rm_finitefieldscodes_version()) }.to_bytes(),
+            env!("CARGO_PKG_VERSION").as_bytes()
+        );
+        let mut bytes = [0; 4];
+        text(&mut bytes, "éé");
+        assert_eq!(c_text(&bytes), "é".as_bytes());
+        let result = run(&[("first", true), ("second", true)], || Ok(()));
+        let detail = result.err().map(|fault| fault.detail()).unwrap_or_default();
+        assert_eq!(detail.code, 263);
+        assert_eq!(c_text(&detail.field), b"first");
+        for (e, kind) in [
+            (Error::NoInverse, 3),
+            (
+                Error::NoValue {
+                    reason: "undefined",
+                },
+                4,
+            ),
+            (Error::Overflow { reason: "large" }, 5),
+            (Error::DecodingFailure, 6),
+        ] {
+            assert_eq!(error_code(&e, &[]), kind);
+        }
+    }
+    #[test]
     fn detail_layout() {
         assert_eq!(size_of::<Detail>(), 208);
         assert_eq!(
