@@ -79,6 +79,8 @@ impl Cur<'_> {
         usize::try_from(self.u32()?).map_err(|_| BAD)
     }
     fn words(&mut self) -> Result<Vec<u64>, Fault> {
+        let n = self.0.as_slice().len();
+        if n > MAX_ARGS { return Err(BAD); }
         Ok(self.0.by_ref().map(|x| x.to_bits()).collect())
     }
     fn indices(&mut self) -> Result<Vec<usize>, Fault> {
@@ -111,7 +113,7 @@ fn word_result(f: impl FnOnce(&mut [u64]) -> Result<usize, Error>) -> Result<Vec
     Ok(out.iter().take(n).copied().map(f64::from_bits).collect())
 }
 fn factor_result(f: impl FnOnce(&mut [Factor]) -> Result<usize, Error>) -> Result<Vec<f64>, Error> {
-    let mut out = [Factor::EMPTY; 64];
+    let mut out = vec![Factor::EMPTY; 64];
     let n = f(&mut out)?;
     let mut slots = Vec::new();
     for entry in out.iter().take(n) {
@@ -361,7 +363,7 @@ mod tests {
         out
     }
     fn factor_bits(f: impl FnOnce(&mut [Factor]) -> Result<usize, Error>) -> Vec<f64> {
-        let mut entries = [Factor::EMPTY; 64];
+        let mut entries = vec![Factor::EMPTY; 64];
         let n = f(&mut entries).unwrap_or(0);
         let mut out = Vec::new();
         for entry in entries.iter().take(n) {
@@ -471,7 +473,7 @@ mod tests {
         };
         let Ok(f) = Fp::new(2) else { return };
         let mut o = [0; 65];
-        let mut factors = [Factor::EMPTY; 64];
+        let mut factors = vec![Factor::EMPTY; 64];
         macro_rules! error {
             ($id:expr, $args:expr, $err:expr, $names:literal) => {{
                 let err = $err;
@@ -546,10 +548,13 @@ mod tests {
             assert_eq!(rm_finitefieldscodes_wasm_call($id), 100);
             assert_eq!(rm_finitefieldscodes_wasm_result_len(), 0);
         )* }; }
-        bad! { 14 => vec![5.0]; 0 => vec![]; 0 => vec![7.0, 1.0]; 999 => vec![];
-        6 => vec![]; 39 => vec![3.0]; 51 => vec![1.0, 3.0, 0.0];
-        5 => vec![7.0, 6.0, 2.0, 3.0, 7.0]; 56 => vec![3.0, 1.5];
-        56 => vec![3.0, 2147483648.0]; 13 => vec![1.5]; 0 => vec![-1.0]; 27 => vec![4.0, 19.0, 2.0, 0.0]; }
+        for (id, args) in [
+            (14, vec![5.0]), (0, vec![]), (0, vec![7.0, 1.0]), (999, vec![]),
+            (6, vec![]), (39, vec![3.0]), (51, vec![1.0, 3.0, 0.0]),
+            (5, vec![7.0, 6.0, 2.0, 3.0, 7.0]), (56, vec![3.0, 1.5]),
+            (56, vec![3.0, 2_147_483_648.0]), (13, vec![1.5]), (0, vec![-1.0]),
+            (27, vec![4.0, 19.0, 2.0, 0.0]),
+        ] { bad! { id => args; } }
         assert_eq!(rm_finitefieldscodes_wasm_args(16_777_217), 0);
     }
     #[test]
