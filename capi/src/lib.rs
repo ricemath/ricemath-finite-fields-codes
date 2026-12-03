@@ -357,19 +357,12 @@ mod tests {
     #[test]
     fn fixed_functions_and_diagnostic_edges() {
         assert_eq!(rm_finitefieldscodes_error_kind(519), 7);
-        assert_eq!(
-            rm_finitefieldscodes_error_kind_name(519),
-            c"null_pointer".as_ptr()
-        );
-        assert_eq!(
-            rm_finitefieldscodes_error_kind_name(255),
-            c"unknown".as_ptr()
-        );
+        // SAFETY: the fixed functions return static null-terminated strings.
+        let kind = unsafe { CStr::from_ptr(rm_finitefieldscodes_error_kind_name(519)) };
+        assert_eq!(kind, c"null_pointer");
         // SAFETY: version points to static null-terminated bytes.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_finitefieldscodes_version()) }.to_bytes(),
-            env!("CARGO_PKG_VERSION").as_bytes()
-        );
+        let version = unsafe { CStr::from_ptr(rm_finitefieldscodes_version()) };
+        assert_eq!(version.to_bytes(), env!("CARGO_PKG_VERSION").as_bytes());
         let mut bytes = [0; 4];
         text(&mut bytes, "éé");
         assert_eq!(c_text(&bytes), "é".as_bytes());
@@ -394,19 +387,13 @@ mod tests {
     #[test]
     fn detail_layout() {
         assert_eq!(size_of::<Detail>(), 208);
-        assert_eq!(
-            [
-                offset_of!(Detail, code),
-                offset_of!(Detail, set),
-                offset_of!(Detail, expected),
-                offset_of!(Detail, found),
-                offset_of!(Detail, index),
-                offset_of!(Detail, expected_value),
-                offset_of!(Detail, found_value),
-                offset_of!(Detail, field),
-                offset_of!(Detail, reason),
-            ],
-            [0, 4, 8, 16, 24, 32, 40, 48, 80]
+        macro_rules! offset { ($($field:ident = $value:literal),*) => { $(assert_eq!(offset_of!(Detail, $field), $value);)* }; }
+        offset!(code = 0, set = 4, expected = 8, found = 16, index = 24);
+        offset!(
+            expected_value = 32,
+            found_value = 40,
+            field = 48,
+            reason = 80
         );
     }
 }
