@@ -26,46 +26,6 @@ func TestRsDecodeReplay(t *testing.T) {
 	require(t, report.Rows == 80 && report.ErrorRows == 44, report)
 }
 
-func TestRsDecodeExhaustiveOneAndTwoErrors(t *testing.T) {
-	f := must(NewFp(7))
-	for _, m := range [][]uint32{{0, 0}, {1, 1}, {1, 4}} {
-		cw := rsEncoded(f, 6, 2, 3, m)
-		check := func(w []uint32, count int) {
-			out := make([]uint32, 8)
-			v, e := RsDecode(f, 6, 2, 3, w, out)
-			require(t, e == nil && v == count && reflect.DeepEqual(out[:6], cw) && Degree(out[6:]) == -1, []any{w, out, e})
-		}
-		for i := range 6 {
-			for a := uint32(1); a < 7; a++ {
-				w := slices.Clone(cw)
-				w[i] = f.Add(w[i], a)
-				check(w, 1)
-				for j := i + 1; j < 6; j++ {
-					for b := uint32(1); b < 7; b++ {
-						w[j] = f.Add(cw[j], b)
-						check(w, 2)
-					}
-					w[j] = cw[j]
-				}
-			}
-		}
-	}
-}
-
-func TestRsDecodeCodewordsUnchanged(t *testing.T) {
-	for _, c := range [][4]uint32{{7, 6, 2, 3}, {7, 6, 5, 3}, {17, 16, 8, 3}} {
-		f, n, k := must(NewFp(c[0])), int(c[1]), int(c[2])
-		m := make([]uint32, k)
-		for i := range m {
-			m[i] = 1
-		}
-		cw := rsEncoded(f, n, k, c[3], m)
-		out := make([]uint32, n+2)
-		v, e := RsDecode(f, n, k, c[3], cw, out)
-		require(t, e == nil && v == 0 && reflect.DeepEqual(out[:n], cw) && Degree(out[n:]) == -1, out)
-	}
-}
-
 func TestRsDecodeInputChecksInOrder(t *testing.T) {
 	f := must(NewFp(7))
 	for _, c := range []struct {

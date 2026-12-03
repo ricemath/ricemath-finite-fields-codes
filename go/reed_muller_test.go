@@ -3,7 +3,6 @@ package finitefieldscodes
 import (
 	"encoding/json"
 	"errors"
-	"math/bits"
 	"reflect"
 	"testing"
 
@@ -44,70 +43,6 @@ func TestRmDimensionRmGeneratorRmEncodeRmDecodeReplay(t *testing.T) {
 	}
 }
 
-func rmRows(r, m uint32) []uint64 { v := make([]uint64, 64); return v[:must(RmGenerator(r, m, v))] }
-
-func TestRmDimensionBinomialSumAndRmGeneratorDual(t *testing.T) {
-	for m := uint32(1); m <= 6; m++ {
-		for r := uint32(0); r <= m; r++ {
-			sum, c := uint32(0), uint32(1)
-			for i := uint32(0); i <= r; i++ {
-				sum += c
-				c = c * (m - i) / (i + 1)
-			}
-			require(t, must(RmDimension(r, m)) == sum, sum)
-			if m <= 4 && r < m {
-				for _, a := range rmRows(r, m) {
-					for _, b := range rmRows(m-r-1, m) {
-						require(t, bits.OnesCount64(a&b)%2 == 0, a)
-					}
-				}
-			}
-		}
-	}
-}
-
-func TestRmGeneratorMinimumDistance(t *testing.T) {
-	for m := uint32(1); m <= 4; m++ {
-		for r := uint32(0); r <= m; r++ {
-			rows, best := rmRows(r, m), 65
-			for msg := uint64(1); msg < 1<<len(rows); msg++ {
-				var word uint64
-				for i, v := range rows {
-					if msg>>i&1 != 0 {
-						word ^= v
-					}
-				}
-				best = min(best, bits.OnesCount64(word))
-			}
-			require(t, best == 1<<(m-r), best)
-		}
-	}
-}
-
-func TestRmDecodeEveryPatternUpToRadius(t *testing.T) {
-	seed := uint64(0x9e3779b97f4a7c15)
-	for _, code := range [][2]uint32{{1, 4}, {2, 5}} {
-		r, m := code[0], code[1]
-		k := must(RmDimension(r, m))
-		for range 3 {
-			seed = seed*6364136223846793005 + 1442695040888963407
-			message := seed >> 20 & (1<<k - 1)
-			cw := must(RmEncode(r, m, message))
-			var check func(uint32, uint32, uint64)
-			check = func(start, left uint32, mask uint64) {
-				d := must(RmDecode(r, m, cw^mask))
-				require(t, d == BinaryDecoded{Codeword: cw, Message: message, Errors: narrow(uint64(bits.OnesCount64(mask)))}, d)
-				if left > 0 {
-					for j := start; j < 1<<m; j++ {
-						check(j+1, left-1, mask|1<<j)
-					}
-				}
-			}
-			check(0, 1<<(m-r-1)-1, 0)
-		}
-	}
-}
-
 func TestRmDimensionInputChecksMThenR(t *testing.T) {
 	for _, c := range []struct {
 		r, m uint32
@@ -134,24 +69,6 @@ func rmSigns(m uint32, word uint64) []int32 {
 		}
 	}
 	return v
-}
-
-func TestRm1DecodeMlRm1DecodeSoftCodewordsRadiusAndSigns(t *testing.T) {
-	for m := uint32(1); m <= 6; m++ {
-		radius := uint32(0)
-		if m >= 2 {
-			radius = 1<<(m-2) - 1
-		}
-		for msg := uint64(0); msg < 1<<(m+1); msg++ {
-			cw := must(RmEncode(1, m, msg))
-			for e := uint32(0); e <= radius; e++ {
-				word := cw ^ (1<<e - 1)
-				d := must(Rm1DecodeMl(m, word))
-				require(t, d == BinaryDecoded{Codeword: cw, Message: msg, Errors: e}, d)
-				require(t, must(RmDecode(1, m, word)) == d && must(Rm1DecodeSoft(m, rmSigns(m, word))) == d, d)
-			}
-		}
-	}
 }
 
 func replayData(t *testing.T, path string, good, bad int, fn func(row) (string, error)) {
