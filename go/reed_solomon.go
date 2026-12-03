@@ -11,7 +11,7 @@ func rsCheck(f Fp, n, k int, a uint32, name string, s []uint32, count int, out [
 			return &InvalidInputError{Name: c.name, Reason: "invalid RS parameters"}
 		}
 	}
-	if order, e := f.Order(a); e != nil || order != uint64(n) {
+	if order, e := f.Order(a); e != nil || order != uint64(max(n, 0)) {
 		return &InvalidInputError{Name: "alpha", Reason: "must have multiplicative order exactly n"}
 	}
 	if name != "" && (len(s) != count || slices.ContainsFunc(s, func(v uint32) bool { return v >= f.p })) {

@@ -6,15 +6,19 @@ import (
 )
 
 func rmParameters(r, m uint32, name string, word uint64) ([]uint32, error) {
-	for _, c := range []struct {
-		bad  bool
-		name string
-	}{{m < 1 || m > 6, "m"}, {r > m, "r"}} {
-		if c.bad {
-			return nil, &InvalidInputError{Name: c.name, Reason: "invalid RM parameters"}
+	switch {
+	case m < 1 || m > 6:
+		return nil, &InvalidInputError{Name: "m", Reason: "must be in 1..=6"}
+	case r > m:
+		return nil, &InvalidInputError{Name: "r", Reason: "must be at most m"}
+	}
+	masks := make([]uint32, 0, 64)
+	for rev := uint32(1) << m; rev > 0; rev-- {
+		if v := rev - 1; bits.OnesCount32(v) <= int(r) {
+			masks = append(masks, bits.Reverse32(v)>>(32-m))
 		}
 	}
-	masks := rmMonomials(r, m)
+	slices.SortStableFunc(masks, func(a, b uint32) int { return bits.OnesCount32(a) - bits.OnesCount32(b) })
 	width := uint32(1) << m
 	if name == "message" {
 		width = narrow(uint64(len(masks)))
@@ -23,17 +27,6 @@ func rmParameters(r, m uint32, name string, word uint64) ([]uint32, error) {
 		return nil, &InvalidInputError{Name: name, Reason: "out of range"}
 	}
 	return masks, nil
-}
-
-func rmMonomials(r, m uint32) []uint32 {
-	masks := make([]uint32, 0, 64)
-	for rev := uint32(1) << m; rev > 0; rev-- {
-		if v := rev - 1; bits.OnesCount32(v) <= int(r) {
-			masks = append(masks, bits.Reverse32(v)>>(32-m))
-		}
-	}
-	slices.SortStableFunc(masks, func(a, b uint32) int { return bits.OnesCount32(a) - bits.OnesCount32(b) })
-	return masks
 }
 
 func rmRow(mask, m uint32) uint64 {
@@ -86,7 +79,7 @@ func rmVotes(w uint64, mask, m uint32) uint32 {
 	for sub := mask; sub != 0; sub &= sub - 1 {
 		w ^= w >> (uint32(1) << bits.TrailingZeros32(sub))
 	}
-	return narrow(uint64(bits.OnesCount64(w & (rmRow(mask, m) >> mask))))
+	return narrow(uint64(max(0, bits.OnesCount64(w&(rmRow(mask, m)>>mask)))))
 }
 
 // RmDecode applies Reed majority votes degree by degree; Errors counts Hamming distance in bits. Errors: InvalidInputError for m/r/word, or DecodingFailureError for a tied vote.
@@ -128,8 +121,7 @@ func Rm1DecodeMl(m uint32, word uint64) (BinaryDecoded, error) {
 	return Rm1DecodeSoft(m, soft)
 }
 
-// Rm1DecodeSoft maximizes sum soft[j]*(-1)^codeword[j], breaking ties by smallest codeword.
-// Scores are signed reliability units; Errors counts differing hard-sign bits. Errors: InvalidInputError for m, then soft length !=2^m or magnitude >2^20.
+// Rm1DecodeSoft maximizes sum soft[j]*(-1)^codeword[j], ties by smallest codeword, in reliability units. Errors: InvalidInputError for m, then soft length !=2^m or magnitude >2^20.
 func Rm1DecodeSoft(m uint32, soft []int32) (BinaryDecoded, error) {
 	if _, e := rmParameters(1, m, "", 0); e != nil {
 		return BinaryDecoded{}, e
