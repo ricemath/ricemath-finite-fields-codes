@@ -42,7 +42,9 @@ sub _generator {
             $beta = _gf_mul( $beta, $beta, $prim, $m );
         }
     }
-    return oct( '0b' . join q{}, reverse @c );
+    my $g = 0;
+    $g |= $c[$_] << $_ for 0 .. $#c;
+    return $g;
 }
 
 sub _code {
@@ -133,12 +135,11 @@ Math::RiceMath::FiniteFieldsCodes::Bch - Binary BCH and quadratic residue codes
 
 =head1 FUNCTIONS
 
-C<bch_generator(m,prim,t)> returns generator bits; C<bch_dimension(m,prim,t)> returns k.
-C<bch_encode(m,prim,t,message)> puts parity in low bits; C<bch_syndromes(m,prim,t,word,out)>
-writes 2t syndromes, clears the tail, returns undef. m=2..6; prim primitive of degree m;
-t>0 with generator degree<n. C<qr_generators(n)> returns two ascending generators
-for prime n=7..63, n mod 8=1 or 7. C<cyclic_encode(n,g,message)> requires n=2..63,
-nonconstant g dividing x^n+1. Messages fit k bits; words fit n bits. Exact results;
-errors: C<InvalidInput>, C<BufferTooSmall>, C<NoValue>.
+C<bch_generator(m,prim,t)> returns bits; C<bch_dimension(m,prim,t)> returns k;
+C<bch_encode(m,prim,t,message)> puts parity low. C<bch_syndromes(m,prim,t,word,out)>
+writes 2t syndromes, clears tails, returns undef. m=2..6; prim primitive of degree m;
+t>0, generator degree<n. C<qr_generators(n)> returns two ascending generators:
+n prime, 7..63, n mod 8=1 or 7. C<cyclic_encode(n,g,message)>: n=2..63, g nonconstant,
+g divides x^n+1. Messages fit k bits; words n bits. Errors: C<InvalidInput>, C<BufferTooSmall>, C<NoValue>.
 
 =cut
