@@ -41,8 +41,7 @@ func RsEncode(field Fp, n, k int, alpha uint32, message, out []uint32) error {
 	copy(shifted[n-k:], message)
 	_, _ = RsGenerator(field, n, k, alpha, out)
 	_, rem := polyDiv(field, trimPoly(shifted), out[:n-k+1])
-	clear(out)
-	copy(out, polyCalc(field, "sub", 0, [3][]uint32{shifted, rem}))
+	_, _ = writePoly("out", polyCalc(field, "sub", 0, [3][]uint32{shifted, rem}), out)
 	return nil
 }
 

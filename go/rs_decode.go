@@ -71,8 +71,7 @@ func RsDecodeErasures(field Fp, n, k int, alpha uint32, word []uint32, erasures 
 	if roots != len(lambda)-1 || 2*errors+len(erasures) > n-k {
 		return 0, &DecodingFailureError{}
 	}
-	copy(out, corrected)
-	clear(out[n:])
+	_, _ = writePoly("out", corrected, out)
 	_ = RsSyndromes(field, n, k, alpha, out[:n], s)
 	if Degree(s) >= 0 {
 		return 0, &DecodingFailureError{}
