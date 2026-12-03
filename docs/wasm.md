@@ -8,7 +8,24 @@
 | 2 | Remaining calls | done |
 | 3 | JavaScript wrapper | done |
 | 4 | Gate types check and fixture replay | done |
-| 5 | Document and example | pending |
+| 5 | Document and example | done |
+
+## Build
+
+Adding the target is an owner step: `rustup target add wasm32-unknown-unknown`. Then run `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-finite-fields-codes-wasm`. The module is `target/wasm32-unknown-unknown/release/ricemath_finite_fields_codes_wasm.wasm`.
+
+## Use from Node
+
+Import `load` from `wasm/js/finite-fields-codes.js`, pass the bytes of the `.wasm` file, and call the members of `f64`. See the JavaScript wrapper section and the example below.
+
+## Rules
+
+- Use one module instance per thread. The module has one set of buffers and is not thread safe.
+- The module has no imports. Pass an empty import list.
+- Soft samples are `i32` values sent as exact numbers. (The f32 rounding rule is not written yet.)
+- Argument lists have at most 16777216 values; more gives status 100.
+- A panic in the module is a `WebAssembly.RuntimeError`. Make a new instance after it.
+- The package is private and is not published.
 
 ## Module ABI
 
