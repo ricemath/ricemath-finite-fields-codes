@@ -6,3 +6,4 @@ Regression reproduced the exact (44, 5) versus (8, 5) panic before the fix; cove
 Focused factor suite passed all 10 tests in 0.10 seconds; fixture hashes match. Full gate passed formatting, Clippy and lint checks and is continuing.
 Full workspace tests and the unchanged validation report passed; gate is checking no_std and language bindings. No polynomial value failed, so no oracle input or tolerance change is needed.
 Host no_std tests, documentation, and microcontroller build passed; gate is now checking Go, Perl and C bindings.
+Gate stopped at staticcheck because its default cache is read-only in this sandbox; rerunning with XDG and Go lint caches under target/.
