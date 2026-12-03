@@ -32,7 +32,7 @@ sub _kind {
 
 sub message { return 'error' }
 
-## no critic (Modules::ProhibitMultiplePackages)
+## no critic (Modules::ProhibitMultiplePackages) -- one class per Rust Error variant, kept in one file
 package Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput;
 use parent -norequire, 'Math::RiceMath::FiniteFieldsCodes::Error';
 sub name    { my ($self) = @_; return $self->{name} }
