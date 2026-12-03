@@ -16,7 +16,7 @@ import ricemath_finite_fields_codes as api
 from ricemath_finite_fields_codes import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
-NAMES = [name for name, _, _ in _native.PROTOTYPES[3:]]
+NAMES = [name for name, _ in _native.PROTOTYPES[3:]]
 # A native Rust run writes hex f64 transport slots, with raw u64 halves; no f32 exists here.
 RESULTS = {}
 for line in Path(os.environ["RICEMATH_FINITE_FIELDS_CODES_RESULTS"]).read_text().splitlines():
@@ -113,7 +113,11 @@ def test_surface() -> None:
         (ROOT / "Cargo.toml").read_text().split('version = "', 1)[1].split('"')[0],
     )
     env = {**os.environ, "RICEMATH_FINITE_FIELDS_CODES_LIB": str(ROOT / "target/missing-library")}
-    command = [sys.executable, "-c", "import ricemath_finite_fields_codes"]
-    child = subprocess.run(command, env=env, capture_output=True, check=False)
+    child = subprocess.run(
+        [sys.executable, "-c", "import ricemath_finite_fields_codes"],
+        env=env,
+        capture_output=True,
+        check=False,
+    )
     same(int(child.returncode == 0), 0)
     same(int(b"LibraryNotFoundError" in child.stderr), 1)
