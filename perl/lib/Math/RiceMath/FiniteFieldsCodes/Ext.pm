@@ -15,10 +15,15 @@ sub _invalid {
     my ( $n, $r ) = @_;
     return ( $ERROR . 'InvalidInput' )->throw( name => $n, reason => $r );
 }
+## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
 sub _trim  { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_trim(@v) }
+## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
 sub _sum   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_sum(@v) }
+## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
 sub _mul   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mul(@v) }
+## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
 sub _mod   { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_mod(@v) }
+## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
 sub _power { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Poly::_power(@v) }
 
 sub new {
@@ -33,10 +38,10 @@ sub new {
 sub degree { my ($s) = @_; return $s->{m} }
 
 sub _check {
-    my ( $s, $a, $name ) = @_;
+    my ( $s, $element, $name ) = @_;
     _invalid( $name, 'must have m coefficients below p' )
-        if @{$a} != $s->{m} || grep { $_ >= $s->{field}->modulus } @{$a};
-    return _trim( [ @{$a} ] );
+        if @{$element} != $s->{m} || grep { $_ >= $s->{field}->modulus } @{$element};
+    return _trim( [ @{$element} ] );
 }
 
 sub _room {
@@ -47,34 +52,37 @@ sub _room {
 }
 
 sub _inv {
-    my ( $s, $a ) = @_;
+    my ( $s, $element ) = @_;
     my $p = $s->{field}->modulus;
-    my ( $r, $next, $v, $w ) = ( $s->{modulus}, $a, [], [1] );
+    my ( $r, $next, $v, $w ) = ( $s->{modulus}, $element, [], [1] );
     while ( @{$next} ) {
+        ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
         my ( $q, $rest ) = Math::RiceMath::FiniteFieldsCodes::Poly::_div( $p, $r, $next );
         ( $r, $next, $v, $w ) = (
             $next, $rest, $w, _sum( $p, $v, _mod( $p, _mul( $p, $q, $w ), $s->{modulus} ), -1 )
         );
     }
     ( $ERROR . 'NoInverse' )->throw if @{$r} != 1;
+    ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
     return _mul( $p, $v, [ Math::RiceMath::FiniteFieldsCodes::Poly::_inverse( $p, $r->[0] ) ] );
 }
 
 sub _run {
-    my ( $s, $op, $a, @rest ) = @_;
+    my ( $s, $op, $element, @rest ) = @_;
     my $out = pop @rest;
-    $a = $s->_check( $a, 'a' );
+    $element = $s->_check( $element, 'a' );
     $rest[0] = $s->_check( $rest[0], 'b' ) if $op =~ m{\A (?:add|sub|mul) \z}xms;
     $s->_room( $out, 0 );
     my ( $p, $b, $m ) = ( $s->{field}->modulus, $rest[0], $s->{modulus} );
     my %ops = (
-        add       => sub { _sum( $p, $a, $b,  1 ) },
-        sub       => sub { _sum( $p, $a, $b, -1 ) },
-        mul       => sub { _mod( $p, _mul( $p, $a, $b ), $m ) },
-        inv       => sub { $s->_inv($a) },
-        pow       => sub { _power( $p, $a, $b, $m ) },
-        frobenius => sub { _power( $p, $a, $p, $m ) }
+        add       => sub { _sum( $p, $element, $b,  1 ) },
+        sub       => sub { _sum( $p, $element, $b, -1 ) },
+        mul       => sub { _mod( $p, _mul( $p, $element, $b ), $m ) },
+        inv       => sub { $s->_inv($element) },
+        pow       => sub { _power( $p, $element, $b, $m ) },
+        frobenius => sub { _power( $p, $element, $p, $m ) }
     );
+    ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
     Math::RiceMath::FiniteFieldsCodes::Poly::_write( $ops{$op}->(), $out, 'out' );
     return;
 }
@@ -87,21 +95,21 @@ sub pow       { my ( $s, @v ) = @_; return $s->_run( 'pow',       @v ) }
 sub frobenius { my ( $s, @v ) = @_; return $s->_run( 'frobenius', @v ) }
 
 sub _matrix {
-    my ( $s, $a, $powers ) = @_;
-    $a = $s->_check( $a, 'a' );
+    my ( $s, $element, $powers ) = @_;
+    $element = $s->_check( $element, 'a' );
     my $p    = $s->{field}->modulus;
-    my $v    = $powers ? [1] : $a;
+    my $v    = $powers ? [1] : $element;
     my @rows = map { [] } 1 .. $s->{m};
     for my $j ( 0 .. $s->{m} - 1 + $powers ) {
         $rows[$_][$j] = $v->[$_] // 0 for 0 .. $s->{m} - 1;
-        $v = _mod( $p, _mul( $p, $v, $powers ? $a : [ 0, 1 ] ), $s->{modulus} );
+        $v = _mod( $p, _mul( $p, $v, $powers ? $element : [ 0, 1 ] ), $s->{modulus} );
     }
     return \@rows;
 }
 
 sub trace {
-    my ( $s, $a ) = @_;
-    my $r = $s->_matrix( $a, 0 );
+    my ( $s, $element ) = @_;
+    my $r = $s->_matrix( $element, 0 );
     my $v = 0;
     $v = ( $v + $r->[$_][$_] ) % $s->{field}->modulus for 0 .. $s->{m} - 1;
     return $v;
@@ -113,6 +121,7 @@ sub _eliminate {
     my $p    = $s->{field}->modulus;
     my $lead = $r->[$k][$k];
     my $v
+        ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
         = _mul( $p, $r->[$k], [ Math::RiceMath::FiniteFieldsCodes::Poly::_inverse( $p, $lead ) ] );
     $r->[$k] = [ map { $v->[$_] // 0 } 0 .. $#{ $r->[$k] } ];
     for my $i ( ( $all ? 0 : $k + 1 ) .. $#{$r} ) {
@@ -124,8 +133,8 @@ sub _eliminate {
 }
 
 sub norm {
-    my ( $s, $a ) = @_;
-    my $r   = $s->_matrix( $a, 0 );
+    my ( $s, $element ) = @_;
+    my $r   = $s->_matrix( $element, 0 );
     my $det = 1;
     my $p   = $s->{field}->modulus;
     for my $k ( 0 .. $#{$r} ) {
@@ -138,15 +147,16 @@ sub norm {
 }
 
 sub min_poly {
-    my ( $s, $a, $out ) = @_;
-    $s->_check( $a, 'a' );
+    my ( $s, $element, $out ) = @_;
+    $s->_check( $element, 'a' );
     $s->_room( $out, 1 );
-    my $r = $s->_matrix( $a, 1 );
+    my $r = $s->_matrix( $element, 1 );
     for my $k ( 0 .. $s->{m} ) {
         my $pivot = first { $r->[$_][$k] } $k .. $#{$r};
         if ( !defined $pivot ) {
             my @v = ( map { ( $s->{field}->modulus - $r->[$_][$k] ) % $s->{field}->modulus }
                     0 .. $k - 1 );
+            ## no critic (Subroutines::ProtectPrivateSubs) -- reuse exact polynomial arithmetic from the preceding port
             return Math::RiceMath::FiniteFieldsCodes::Poly::_write( [ @v, 1 ], $out, 'out' );
         }
         $s->_eliminate( $r, $k, $pivot, 1 );
@@ -155,26 +165,26 @@ sub min_poly {
 }
 
 sub order {
-    my ( $s, $a ) = @_;
-    $a = $s->_check( $a, 'a' );
+    my ( $s, $element ) = @_;
+    $element = $s->_check( $element, 'a' );
     my $p = $s->{field}->modulus;
     my $e = Math::BigInt->new($p)->bpow( $s->{m} )->bdec;
     ( $ERROR . 'Overflow' )->throw( reason => 'p^m - 1 exceeds u64' )
         if $e >= Math::BigInt->new(2)->bpow(64);
     my $one = sub {
         my ($v) = @_;
-        my $r = _power( $p, $a, $v->bstr, $s->{modulus} );
+        my $r = _power( $p, $element, $v->bstr, $s->{modulus} );
         return @{$r} == 1 && $r->[0] == 1;
     };
     ( $ERROR . 'NoValue' )->throw( reason => 'a^(p^m - 1) must equal one' ) if !$one->($e);
-    my $left = $e->copy;
-    for ( my $q = 2; $q * $q <= $left; $q += $q == 2 ? 1 : 2 ) {
-        next if !$left->copy->bmod($q)->is_zero;
-        $left->bdiv($q) while $left->copy->bmod($q)->is_zero;
+    my $remaining = $e->copy;
+    for ( my $q = 2; $q * $q <= $remaining; $q += $q == 2 ? 1 : 2 ) {
+        next if !$remaining->copy->bmod($q)->is_zero;
+        $remaining->bdiv($q) while $remaining->copy->bmod($q)->is_zero;
         $e->bdiv($q)    while $e->copy->bmod($q)->is_zero && $one->( $e->copy->bdiv($q) );
     }
-    $e->bdiv($left)
-        while $left > 1 && $e->copy->bmod($left)->is_zero && $one->( $e->copy->bdiv($left) );
+    $e->bdiv($remaining)
+        while $remaining > 1 && $e->copy->bmod($remaining)->is_zero && $one->( $e->copy->bdiv($remaining) );
     return $e;
 }
 1;

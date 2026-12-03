@@ -2,6 +2,7 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use Carp       qw(croak);
 use List::Util qw(sum);
 use FindBin    qw($Bin);
 use File::Spec;
@@ -23,7 +24,7 @@ sub invoke {
         return 'out=[' . join( ',', @out[ 0 .. $len - 1 ] ) . ']';
     }
     my $call = Math::RiceMath::FiniteFieldsCodes->can($name);
-    die "missing $name" if !$call;
+    croak "missing $name" if !$call;
     my $v = $call->(@args);
     return "codeword=" . $v->codeword . ';message=' . $v->message . ';errors=' . $v->errors
         if $name eq 'bch_decode';
@@ -58,8 +59,8 @@ for my $file ( 'fixtures/values.tsv',
         $counts{"$part\::$name"}++;
     }
 }
-is( scalar keys %counts, 18, 'all module functions replayed' );
-note( 'Replayed ' . ( sum( values %counts ) ) . ' fixture rows' );
+is( scalar keys %counts,   18,   'all module functions replayed' );
+is( sum( values %counts ), 1086, 'all fixture rows replayed' );
 for my $case (
     [ 'sphere_volume',           2, 1, 2 ],
     [ 'singleton_bound',         2, 0, 1 ],

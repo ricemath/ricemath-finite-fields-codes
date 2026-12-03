@@ -6,6 +6,7 @@ use Math::RiceMath::FiniteFieldsCodes::Bch qw(bch_syndromes);
 use Math::RiceMath::FiniteFieldsCodes::Types;
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(bch_decode);
+## no critic (Subroutines::ProtectPrivateSubs) -- shared binary field arithmetic from the preceding port
 sub _mul  { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Bch::_gf_mul(@v) }
 sub _fail { return Math::RiceMath::FiniteFieldsCodes::Error::DecodingFailure->throw }
 
@@ -20,18 +21,18 @@ sub _locator {
     my ( $s, $n, $prim, $m ) = @_;
     my ( @lambda, @previous );
     @lambda = @previous = ( 1, (0) x 64 );
-    my ( $length, $shift, $last ) = ( 0, 1, 1 );
+    my ( $length, $shift, $prior ) = ( 0, 1, 1 );
     for my $i ( 0 .. $#{$s} ) {
         my $d = $s->[$i];
         for my $j ( 1 .. $length ) { $d ^= _mul( $lambda[$j], $s->[ $i - $j ], $prim, $m ) }
         if ( !$d ) { $shift++; next }
         my @old   = @lambda;
-        my $scale = _mul( $d, _inverse( $last, $n, $prim, $m ), $prim, $m );
+        my $scale = _mul( $d, _inverse( $prior, $n, $prim, $m ), $prim, $m );
         for my $j ( $shift .. 64 ) {
             $lambda[$j] ^= _mul( $scale, $previous[ $j - $shift ], $prim, $m );
         }
         if ( 2 * $length <= $i ) {
-            ( $length, $last, $shift ) = ( $i + 1 - $length, $d, 1 );
+            ( $length, $prior, $shift ) = ( $i + 1 - $length, $d, 1 );
             @previous = @old;
         }
         else { $shift++ }
@@ -43,6 +44,7 @@ sub _locator {
 
 sub bch_decode {
     my ( $m, $prim, $t, $word ) = @_;
+    ## no critic (Subroutines::ProtectPrivateSubs) -- preserve shared BCH validation order
     my ( $n, $g ) = Math::RiceMath::FiniteFieldsCodes::Bch::_code( $m, $prim, $t );
     my @s = (0) x ( 2 * $t );
     bch_syndromes( $m, $prim, $t, $word, \@s );
@@ -62,8 +64,9 @@ sub bch_decode {
     }
     return Math::RiceMath::FiniteFieldsCodes::BinaryDecoded->new(
         codeword => $codeword,
-        message  => $codeword >> Math::RiceMath::FiniteFieldsCodes::Bch::_degree($g),
-        errors   => $errors
+        ## no critic (Subroutines::ProtectPrivateSubs) -- degree of the checked BCH generator
+        message => $codeword >> Math::RiceMath::FiniteFieldsCodes::Bch::_degree($g),
+        errors  => $errors
     );
 }
 1;
