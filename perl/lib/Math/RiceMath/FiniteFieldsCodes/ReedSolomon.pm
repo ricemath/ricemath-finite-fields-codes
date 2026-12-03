@@ -68,8 +68,8 @@ sub evaluate {
 sub _run {    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
     my ( $op, $f, $n, $k, $a, @rest ) = @_;
     my $out = pop @rest;
-    my $p = check_code( $f, $n, $k, $a );
-    my $v = $rest[0];
+    my $p   = check_code( $f, $n, $k, $a );
+    my $v   = $rest[0];
     symbols( $p, $v, $op eq 'encode' ? $k : $n, $op eq 'encode' ? 'message' : 'word' )
         if $op ne 'generator';
     room( $out, $op eq 'generator' ? $n - $k + 1 : $op eq 'encode' ? $n : $n - $k );
@@ -92,7 +92,7 @@ sub _run {    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust
     return;
 }
 sub rs_generator { my @v = @_; return _run( 'generator', @v ) }
-sub rs_encode { my @v = @_; return _run( 'encode', @v ) }
+sub rs_encode    { my @v = @_; return _run( 'encode',    @v ) }
 sub rs_syndromes { my @v = @_; return _run( 'syndromes', @v ) }
 1;
 __END__
