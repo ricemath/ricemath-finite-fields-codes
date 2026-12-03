@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func TestHammingReplayFixtures(t *testing.T) {
+func TestHammingEncodeReplayFixtures(t *testing.T) {
 	word := func(f func(uint32, uint64) (BinaryDecoded, error)) func(row) (string, error) {
 		return func(r row) (string, error) { d, e := f(r.u32("r"), r.u64("word")); return decoded(d), e }
 	}
@@ -53,7 +53,7 @@ func checkSingleErrors(t *testing.T, r uint32, message uint64) {
 	}
 }
 
-func TestHammingSingleErrorsAndDistances(t *testing.T) {
+func TestHammingDecodeSingleErrorsAndDistances(t *testing.T) {
 	for r := uint32(2); r <= 5; r++ {
 		limit := uint64(1) << (1<<r - 1 - r)
 		step := uint64(1)
@@ -77,7 +77,7 @@ func TestHammingSingleErrorsAndDistances(t *testing.T) {
 	}
 }
 
-func TestHammingInputRanges(t *testing.T) {
+func TestHammingEncodeInputRanges(t *testing.T) {
 	cases := []struct {
 		name string
 		call func() error
