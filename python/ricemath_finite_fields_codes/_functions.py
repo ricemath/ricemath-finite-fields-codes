@@ -10,7 +10,9 @@ from ._errors import check
 from ._native import LIB, PROTOTYPES, TYPES, ErrorDetail
 
 BinaryDecoded = make_dataclass(
-    "BinaryDecoded", [(n, int) for n in "codeword message errors".split()], frozen=True
+    "BinaryDecoded",
+    [(n, int) for n in ("codeword", "message", "errors")],
+    frozen=True,
 )
 QrGenerators = make_dataclass("QrGenerators", [("g1", int), ("g2", int)], frozen=True)
 CALLS = """is_prime:n;poly_degree:a;poly_add:field a b out;poly_sub:field a b out
