@@ -5,10 +5,10 @@ use warnings;
 
 our $VERSION = '0.1.0';
 
-use constant MAX_DEGREE => 64;
-use constant MAX_LEN    => MAX_DEGREE + 1;
+sub MAX_DEGREE { return 64 }
+sub MAX_LEN    { return MAX_DEGREE() + 1 }
 
-package Math::RiceMath::FiniteFieldsCodes::Factor;
+package Math::RiceMath::FiniteFieldsCodes::Factor;    ## no critic (Modules::ProhibitMultiplePackages) -- small value classes share this file by design
 
 sub new {
     my ( $class, %arg ) = @_;
@@ -21,9 +21,20 @@ sub new {
     return bless $self, $class;
 }
 
-sub multiplicity { return $_[0]->{multiplicity} }
-sub len          { return $_[0]->{len} }
-sub coeffs       { return $_[0]->{coeffs} }
+sub multiplicity {
+    my ($self) = @_;
+    return $self->{multiplicity};
+}
+
+sub len {
+    my ($self) = @_;
+    return $self->{len};
+}
+
+sub coeffs {
+    my ($self) = @_;
+    return $self->{coeffs};
+}
 
 sub poly {
     my ($self) = @_;
@@ -32,7 +43,7 @@ sub poly {
     return [ @{ $self->{coeffs} }[ 0 .. $len - 1 ] ];
 }
 
-package Math::RiceMath::FiniteFieldsCodes::BinaryDecoded;
+package Math::RiceMath::FiniteFieldsCodes::BinaryDecoded;    ## no critic (Modules::ProhibitMultiplePackages) -- small value classes share this file by design
 
 sub new {
     my ( $class, %arg ) = @_;
@@ -40,9 +51,20 @@ sub new {
     return bless $self, $class;
 }
 
-sub codeword { return $_[0]->{codeword} }
-sub message  { return $_[0]->{message} }
-sub errors   { return $_[0]->{errors} }
+sub codeword {
+    my ($self) = @_;
+    return $self->{codeword};
+}
+
+sub message {
+    my ($self) = @_;
+    return $self->{message};
+}
+
+sub errors {
+    my ($self) = @_;
+    return $self->{errors};
+}
 
 1;
 

@@ -9,7 +9,7 @@ use Math::RiceMath::FiniteFieldsCodes::Error;
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(is_prime);
 
-my @SMALL_PRIMES = ( 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61 );
+my @SMALL_PRIMES = ( 2, 3,   5,    7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61 );
 my @BASES        = ( 2, 325, 9375, 28_178, 450_775, 9_780_504, 1_795_265_022 );
 
 sub _strong_probable_prime {
@@ -44,7 +44,7 @@ sub is_prime {
     return 1;
 }
 
-package Math::RiceMath::FiniteFieldsCodes::Fp;
+package Math::RiceMath::FiniteFieldsCodes::Fp;    ## no critic (Modules::ProhibitMultiplePackages) -- small value classes share this file by design
 
 sub new {
     my ( $class, $p ) = @_;
@@ -57,7 +57,10 @@ sub new {
     return bless { p => $p }, $class;
 }
 
-sub modulus { return $_[0]->{p} }
+sub modulus {
+    my ($self) = @_;
+    return $self->{p};
+}
 
 1;
 
