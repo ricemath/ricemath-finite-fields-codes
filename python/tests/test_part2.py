@@ -8,6 +8,7 @@ import os
 import struct
 import unittest
 from pathlib import Path
+from typing import cast
 
 import pytest
 import ricemath_finite_fields_codes as api
@@ -54,8 +55,10 @@ def encoded_result(name: str, result: object, values: dict, buffers: dict) -> st
     numbers = list(vars(result).values()) if hasattr(result, "__dict__") else [result]
     raw_count = {"*v": 1, "*U": 2, "*B": 2, "*I": 2}.get(kind, 0)
     if kind in ("*U", "*I"):
+        assert isinstance(result, int)
         numbers = [(result >> 64) & ((1 << 64) - 1), result & ((1 << 64) - 1)]
     if name == "rm_generator":
+        assert isinstance(result, int)
         numbers, raw_count = buffers["rows"][:result], result
     elif "out" in buffers:
         raw_count = 0
@@ -71,13 +74,13 @@ def encoded_result(name: str, result: object, values: dict, buffers: dict) -> st
             numbers = [result, *numbers]
         if "factor" in name:
             numbers = [v for f in numbers for v in (f.multiplicity, f.len, *f.coeffs[: f.len])]
-    return (
-        ",".join(
-            f"{int(v):016x}" if i < raw_count else struct.pack(">d", float(v)).hex()
-            for i, v in enumerate(numbers)
+    encoded = []
+    for i, value in enumerate(numbers):
+        assert isinstance(value, (int, float))
+        encoded.append(
+            f"{int(value):016x}" if i < raw_count else struct.pack(">d", float(value)).hex()
         )
-        or "-"
-    )
+    return ",".join(encoded) or "-"
 
 
 @pytest.mark.parametrize(("name", "row", "expected"), ROWS + list(EDGES.values()))
@@ -154,14 +157,15 @@ def test_small_buffer(name: str, args: tuple) -> None:
     error = caught.value
     same(output, [])
     same(error.name, "rows" if name == "rm_generator" else "out")
-    same((error.expected > 0, bool(error.reason)), (True, True))
+    same((getattr(error, "expected") > 0, bool(error.reason)), (True, True))
 
 
 @pytest.mark.parametrize("value", [-(1 << 31) - 1, 1 << 31, 1.5])
 def test_soft_conversion(value: object) -> None:
     """Given a sample outside signed i32, conversion rejects it before ctypes wraps."""
     with pytest.raises(ValueError, match="must fit C type i"):
-        api.rm1_decode_soft(1, [value, 0])
+        # Deliberately pass invalid runtime samples through the integer-only API.
+        api.rm1_decode_soft(1, [cast("int", value), 0])
 
 
 @pytest.mark.parametrize("value", [-1, 1 << 64])
@@ -173,12 +177,12 @@ def test_unsigned_conversion(value: int) -> None:
 
 def test_factor_copy() -> None:
     """Given factor output, records own immutable padded coefficient tuples."""
-    output = [None] * 4
+    output: list[api.Factor | None] = [None] * 4
     polynomial = [0, 1]
     length = api.factor(2, polynomial, output)
     record = output[0]
     same(length, 1)
-    same(type(record), api.Factor)
+    assert isinstance(record, api.Factor)
     same(type(record.coeffs), tuple)
     same(len(record.coeffs), 65)
     same(record.coeffs[record.len :], (0,) * (65 - record.len))
