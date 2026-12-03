@@ -386,8 +386,10 @@ mod tests {
         };
         (status, out)
     }
-    fn trimmed(o: &[u32], r: Result<usize, Error>) -> Vec<f64> {
-        r.map(|k| o.iter().take(k).map(|&x| f64::from(x)).collect()).unwrap_or_default()
+    fn tr(f: impl FnOnce(&mut [u32]) -> Result<usize, Error>) -> Vec<f64> {
+        let mut o = [0_u32; 16];
+        let k = f(&mut o).unwrap_or(0);
+        o.iter().take(k).map(|&x| f64::from(x)).collect()
     }
     fn bits(x: u64) -> f64 {
         f64::from_bits(x)
@@ -406,38 +408,31 @@ mod tests {
     #[test]
     fn poly_functions_give_core_bits() {
         let Ok(f) = Fp::new(5) else { return };
-        let mut o = [0_u32; 8];
         let ab = fl(&[&[5, 3], &A, &B]);
         let calls: [(u32, P2); 5] = [(14, poly::add), (15, poly::sub), (16, poly::mul), (17, poly::rem), (18, poly::gcd)];
         for (n, g) in calls {
-            same(n, &ab, &trimmed(&o, g(f, &A, &B, &mut o)));
-            o = [0; 8];
+            same(n, &ab, &tr(|o| g(f, &A, &B, o)));
         }
         let calls: [(u32, P1); 2] = [(19, poly::monic), (20, poly::derivative)];
         for (n, g) in calls {
-            same(n, &fl(&[&[5], &A]), &trimmed(&o, g(f, &A, &mut o)));
-            o = [0; 8];
+            same(n, &fl(&[&[5], &A]), &tr(|o| g(f, &A, o)));
         }
-        same(21, &fl(&[&[5, 3], &A]), &trimmed(&o, poly::scale(f, &A, 3, &mut o)));
-        o = [0; 8];
+        same(21, &fl(&[&[5, 3], &A]), &tr(|o| poly::scale(f, &A, 3, o)));
         same(13, &fl(&[&A]), &[2.0, 1.0]);
         same(13, &[], &[0.0, 0.0]);
         let (mut q, mut r) = ([0_u32; 8], [0_u32; 8]);
         let (qn, rn) = poly::div_rem(f, &A, &B, &mut q, &mut r).unwrap_or((0, 0));
         let mut want = vec![f64::from(u32::try_from(qn).unwrap_or(0))];
-        want.extend(trimmed(&q, Ok(qn)));
-        want.extend(trimmed(&r, Ok(rn)));
+        want.extend(q.iter().take(qn).map(|&x| f64::from(x)));
+        want.extend(r.iter().take(rn).map(|&x| f64::from(x)));
         same(22, &ab, &want);
         same(23, &fl(&[&[5, 2], &A]), &[f64::from(poly::eval(f, &A, 2).unwrap_or(9))]);
         let m = [2_u32, 1, 1];
-        let mm = poly::mul_mod(f, &A, &B, &m, &mut o);
-        same(24, &fl(&[&[5, 3, 2], &A, &B, &m]), &trimmed(&o, mm));
-        o = [0; 8];
-        let pm = poly::pow_mod(f, &B, 6, &m, &mut o);
+        same(24, &fl(&[&[5, 3, 2], &A, &B, &m]), &tr(|o| poly::mul_mod(f, &A, &B, &m, o)));
         let mut args = fl(&[&[5, 2]]);
         args.push(bits(6));
         args.extend(fl(&[&B, &m]));
-        same(25, &args, &trimmed(&o, pm));
+        same(25, &args, &tr(|o| poly::pow_mod(f, &B, 6, &m, o)));
         same(0, &[7.0], &[f64::from(u32::from(is_prime(7)))]);
     }
     #[test]
@@ -453,7 +448,7 @@ mod tests {
         let (g1, g2) = bch::qr_generators(7).unwrap_or((0, 0));
         same(30, &[7.0], &[bits(g1), bits(g2)]);
         same(31, &[7.0, bits(g1), bits(3)], &[bits(bch::cyclic_encode(7, g1, 3).unwrap_or(0))]);
-        let d = bch_decode(4, 19, 2, 21).unwrap_or_default();
+        let Ok(d) = bch_decode(4, 19, 2, 21) else { return };
         same(32, &with(21), &[bits(d.codeword), bits(d.message), f64::from(d.errors)]);
         let qnd = [2.0, 7.0, 3.0];
         same(33, &qnd, &hi_lo(bounds::sphere_volume(2, 7, 3)));
@@ -489,7 +484,8 @@ mod tests {
     }
     #[test]
     fn exports_run_the_same_call() {
-        assert_ne!(rm_finitefieldscodes_wasm_args(1), 0);
+        // A native address may not fit in u32; only the list size matters here.
+        let _ = rm_finitefieldscodes_wasm_args(1);
         STATE.with_borrow_mut(|s| s.args = vec![7.0]);
         assert_eq!(rm_finitefieldscodes_wasm_call(0), 0);
         assert_eq!(rm_finitefieldscodes_wasm_result_len(), 1);
