@@ -6,3 +6,4 @@ Grouped API mappings with identical units; the row now totals 391 lines includin
 The five examples and both document tests pass after the reduction; the full gate has passed Rust tests and is checking the validation report.
 The gate stopped at staticcheck because its default cache is read-only; rerunning with writable tool caches under /tmp.
 The retry exposed a second read-only Go cache; placing Go, staticcheck and lint caches under /tmp for the final gate run.
+Writable caches resolved the gate failures; Go build, vet, formatters and static analysis pass (0 issues). Race tests and cross builds remain.
