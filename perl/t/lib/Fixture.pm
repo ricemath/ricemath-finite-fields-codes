@@ -73,20 +73,8 @@ first other line names the columns. Rows are hash refs.
 
 =head1 FUNCTIONS
 
-=head2 read_fixture
-
-Returns an array ref of row hash refs.
-
-=head2 parse_args
-
-Splits C<k=v;k2=v2> into a hash ref.
-
-=head2 parse_number
-
-C<-> gives undef; C<nan> and C<inf> parse; other text is returned as is.
-
-=head2 close_enough
-
-Compares two numbers with the options C<abs> and C<rel>.
+C<read_fixture> returns an array ref of row hash refs. C<parse_args> splits
+C<k=v;k2=v2> into a hash ref. C<parse_number> gives undef for C<-> and parses
+C<nan> and C<inf>. C<close_enough> compares two numbers with C<abs> and C<rel>.
 
 =cut

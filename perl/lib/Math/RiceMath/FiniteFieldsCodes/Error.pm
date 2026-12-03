@@ -85,32 +85,8 @@ C<Display>.
 
 =head1 METHODS
 
-=head2 new
-
-Builds an error object from named fields.
-
-=head2 throw
-
-Builds an error object and dies with it.
-
-=head2 kind
-
-The variant name.
-
-=head2 message
-
-The text of the error.
-
-=head2 name
-
-The argument name (C<InvalidInput>, C<BufferTooSmall>).
-
-=head2 reason
-
-The reason (C<InvalidInput>, C<NoValue>, C<Overflow>).
-
-=head2 needed
-
-The number of entries needed (C<BufferTooSmall>).
+C<new> builds an object from named fields, C<throw> builds it and dies with it,
+C<kind> gives the variant name and C<message> the text. C<name>, C<reason> and
+C<needed> read the field of the same name.
 
 =cut
