@@ -738,8 +738,14 @@ mod mutation_tests {
         // Multiplication by one preserves even the last representable coefficient.
         assert_eq!(mul_buf(field, &top, &Buf::constant(1)), Ok(top));
         let x = Buf::from_slice(&[0, 1]);
-        assert!(matches!(mul_buf(field, &top, &x), Err(Error::Overflow { .. })));
-        assert!(matches!(mul_buf(field, &x, &top), Err(Error::Overflow { .. })));
+        assert!(matches!(
+            mul_buf(field, &top, &x),
+            Err(Error::Overflow { .. })
+        ));
+        assert!(matches!(
+            mul_buf(field, &x, &top),
+            Err(Error::Overflow { .. })
+        ));
         let mut a = Buf::ZERO;
         a.set(64, 1);
         let mut b = Buf::ZERO;
