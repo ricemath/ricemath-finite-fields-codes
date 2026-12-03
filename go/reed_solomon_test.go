@@ -11,12 +11,6 @@ func rsResult(t *testing.T, out []uint32, n int) string {
 	return outList(out[:n])
 }
 
-func rsEncoded(f Fp, n, k int, a uint32, m []uint32) []uint32 {
-	v := make([]uint32, n)
-	must(0, RsEncode(f, n, k, a, m, v))
-	return v
-}
-
 func TestRsGeneratorRsEncodeRsSyndromesReplay(t *testing.T) {
 	for _, c := range []struct {
 		name      string
