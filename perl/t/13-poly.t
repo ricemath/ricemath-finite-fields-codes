@@ -60,6 +60,7 @@ for my $file ( "fixtures/values.tsv",
         }
         my $want = "$row->{error}|$row->{out}";
         is( $error . '|' . ( $got // '-' ), $want, "$name $row->{case}" );
+        ok( Math::RiceMath::FiniteFieldsCodes->can($name), "$name root export" );
         if ( !$counts{$name}++ ) {
             if ( $name eq 'degree' ) {
                 is( invoke( $module, $name, [ 0, 0 ] ), 'value=none', 'zero degree' );
@@ -80,5 +81,22 @@ is( invoke( "Bch", "cyclic_encode", 63, ( 1 << 63 ) - 1, 1 ),
     "value=" . ( ( 1 << 63 ) - 1 ),
     "63-bit cyclic code"
 );
+my $fp = Math::RiceMath::FiniteFieldsCodes::Fp->new(5);
+for my $case (
+    [ Poly => 'mul', [ $fp, [ 1, 1 ], [ 1, 1 ] ], 2 ],
+    [ Bch  => 'bch_syndromes', [ 4, 19, 2, 0 ], 3 ]
+    )
+{
+    my ( $module, $name, $args, $size ) = @{$case};
+    my @out   = (99) x $size;
+    my $call  = "Math::RiceMath::FiniteFieldsCodes::$module"->can($name);
+    my $error = eval { $call->( @{$args}, \@out ); 1 } ? undef : $@;
+    isa_ok(
+        $error,
+        ['Math::RiceMath::FiniteFieldsCodes::Error::BufferTooSmall'],
+        "$name short buffer"
+    );
+    is( \@out, [ (99) x $size ], "$name failure preserves output" );
+}
 done_testing();
 1;
