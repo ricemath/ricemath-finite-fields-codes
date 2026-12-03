@@ -10,7 +10,7 @@ our @EXPORT_OK = qw(read_fixture parse_args parse_number close_enough);
 
 sub parse_number {
     my ($text) = @_;
-    return undef if $text eq q{-};
+    return if $text eq q{-};
     return 9**9**9      if $text =~ m{ \A \+? inf \z }xmsi;
     return -( 9**9**9 ) if $text =~ m{ \A - inf \z }xmsi;
     return 9**9**9 - 9**9**9 if $text =~ m{ \A nan \z }xmsi;
@@ -20,8 +20,10 @@ sub parse_number {
 sub read_fixture {
     my ($path) = @_;
     open my $fh, '<', $path or croak "Cannot open $path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "Cannot close $path: $!";
     my ( @columns, @rows );
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
         next if $line =~ m{ \A \# }xms || $line eq q{};
         my @fields = split m{ \t }xms, $line, -1;
@@ -33,13 +35,16 @@ sub read_fixture {
         @row{@columns} = @fields;
         push @rows, \%row;
     }
-    close $fh or croak "Cannot close $path: $!";
     return \@rows;
 }
 
 sub parse_args {
     my ($text) = @_;
-    my %arg = map { my ( $k, $v ) = split m{ = }xms, $_, 2; ( $k => $v ) } split m{ ; }xms, $text;
+    my %arg;
+    for my $pair ( split m{ ; }xms, $text ) {
+        my ( $k, $v ) = split m{ = }xms, $pair, 2;
+        $arg{$k} = $v;
+    }
     return \%arg;
 }
 
