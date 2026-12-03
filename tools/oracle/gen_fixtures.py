@@ -451,25 +451,23 @@ def irreducible_rows() -> None:
         args = {"p": p, "m": m}
         add("irreducible::first_irreducible", "first monic irreducible", args,
             (lambda m=m, p=p: fo.first_irreducible(m, p),
-            lambda m=m, p=p: next(f for f in fo.candidates(m, p) if brute.brute_irreducible(f, p)) if p**m < 10**5 else None,
+            lambda m=m, p=p: next(f for f in fo.candidates(m, p)
+                                  if brute.brute_irreducible(f, p)) if p**m < 10**5 else None,
             lambda m=m, p=p: next(f for f in fo.candidates(m, p)
                                   if gt.gf_irreducible_p(hi(f), p, ZZ))),
             out=lambda v: kv({"out": v}))
         add("irreducible::first_primitive", "first monic primitive", args,
             (lambda m=m, p=p: fo.first_primitive(m, p),
-            lambda m=m, p=p: next(f for f in fo.candidates(m, p) if brute_primitive(f, p)) if p**m < 10**5 else (
+            lambda m=m, p=p: next(f for f in fo.candidates(m, p)
+                                  if brute_primitive(f, p)) if p**m < 10**5 else (
                 None if p**m - 1 <= fo.U64 else fail("Overflow")),
-            lambda m=m, p=p: next(f for f in fo.candidates(m, p) if sym_primitive(f, p)) if p**m - 1 <= fo.U64 else None),
+            lambda m=m, p=p: next(f for f in fo.candidates(m, p)
+                                  if sym_primitive(f, p)) if p**m - 1 <= fo.U64 else None),
             out=lambda v: kv({"out": v}))
     for m in [0, 65]:
         for fn in ["first_irreducible", "first_primitive"]:
             add(f"irreducible::{fn}", "invalid m", {"p": 2, "m": m},
                 (lambda m=m: fo.first_irreducible(m, 2),))
-
-
-def brute_irr_ok(f: list[int], p: int) -> bool:
-    """Route S irreducibility for the first_* search."""
-    return bool(brute.brute_irreducible(f, p))
 
 
 def brute_primitive(f: list[int], p: int) -> bool | None:
@@ -530,7 +528,8 @@ def factor_rows() -> None:
             (lambda sq=sq, p=p: fo.ddf(sq, p),
             lambda sq=sq, p=p: group_deg(brute.brute_factor(sq, p), p) if sq else None,
             lambda sq=sq, p=p: [(lo(g), int(d)) for g, d in
-                                  gt.gf_ddf_zassenhaus(hi(sq), p, ZZ)] if len(sq) > 1 else []), out=out_factors)
+                                  gt.gf_ddf_zassenhaus(hi(sq), p, ZZ)] if len(sq) > 1 else []),
+            out=out_factors)
     for p, d, factors in [(2, 3, [[1, 1, 0, 1], [1, 0, 1, 1]]), (3, 2, [[1, 0, 1], [2, 1, 1]]),
                      (5, 1, [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]]),
                      (7, 4, [fo.first_irreducible(4, 7), fo.monic_of_index(5000, 4, 7)]),
