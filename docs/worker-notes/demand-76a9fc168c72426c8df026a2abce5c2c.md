@@ -6,3 +6,4 @@ Run focused Perl tests and the declared project gate; record replay totals and a
 Read existing Perl helpers and Rust contracts; preparing exact fixture replay and edge tests before module changes.
 
 Failing replay established on base (missing row modules); implemented checked bounds and Berlekamp-Massey/Chien BCH decoder next.
+- 2026-12-03T11:59:46Z launcher: no commit for 60 s; 216 s elapsed. Files changed so far: docs/worker-notes/demand-76a9fc168c72426c8df026a2abce5c2c.md, perl/lib/Math/RiceMath/FiniteFieldsCodes/BchDecode.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/Bounds.pm, perl/t/14-bch_decode.t.
