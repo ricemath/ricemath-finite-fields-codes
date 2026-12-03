@@ -65,42 +65,35 @@ sub evaluate {
     return $v;
 }
 
-sub rs_generator {
-    my ( $f, $n, $k, $a, $out ) = @_;
+sub _run {    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
+    my ( $op, $f, $n, $k, $a, @rest ) = @_;
+    my $out = pop @rest;
     my $p = check_code( $f, $n, $k, $a );
-    room( $out, $n - $k + 1 );
+    my $v = $rest[0];
+    symbols( $p, $v, $op eq 'encode' ? $k : $n, $op eq 'encode' ? 'message' : 'word' )
+        if $op ne 'generator';
+    room( $out, $op eq 'generator' ? $n - $k + 1 : $op eq 'encode' ? $n : $n - $k );
+    if ( $op eq 'syndromes' ) {
+        write_out( [ map { evaluate( $p, $v, power( $p, $a, $_ ) ) } 1 .. $n - $k ], $out );
+        return;
+    }
     my $g = [1];
     for ( 1 .. $n - $k ) { $g = multiply( $p, $g, [ ( $p - power( $p, $a, $_ ) ) % $p, 1 ] ) }
-    return write_out( $g, $out );
-}
-
-sub rs_encode {    ## no critic (Subroutines::ProhibitManyArgs) -- preserve the public Rust signature
-    my ( $f, $n, $k, $a, $message, $out ) = @_;
-    my $p = check_code( $f, $n, $k, $a );
-    symbols( $p, $message, $k, 'message' );
-    room( $out, $n );
-    my @g = (0) x ( $n - $k + 1 );
-    rs_generator( $f, $n, $k, $a, \@g );
-    my @r = ( (0) x ( $n - $k ), @{$message} );
+    return write_out( $g, $out ) if $op eq 'generator';
+    my @r = ( (0) x ( $n - $k ), @{$v} );
     for my $i ( reverse $n - $k .. $n - 1 ) {
         my $t = $r[$i];
-        for my $j ( 0 .. $#g ) {
-            my $at = $i - $#g + $j;
-            $r[$at] = ( $r[$at] - product( $p, $t, $g[$j] ) + $p ) % $p;
+        for my $j ( 0 .. $#{$g} ) {
+            my $at = $i - $#{$g} + $j;
+            $r[$at] = ( $r[$at] - product( $p, $t, $g->[$j] ) + $p ) % $p;
         }
     }
-    write_out( [ ( map { ( $p - $r[$_] ) % $p } 0 .. $n - $k - 1 ), @{$message} ], $out );
+    write_out( [ ( map { ( $p - $r[$_] ) % $p } 0 .. $n - $k - 1 ), @{$v} ], $out );
     return;
 }
-
-sub rs_syndromes {    ## no critic (Subroutines::ProhibitManyArgs) -- preserve the public Rust signature
-    my ( $f, $n, $k, $a, $word, $out ) = @_;
-    my $p = check_code( $f, $n, $k, $a );
-    symbols( $p, $word, $n, 'word' );
-    room( $out, $n - $k );
-    write_out( [ map { evaluate( $p, $word, power( $p, $a, $_ ) ) } 1 .. $n - $k ], $out );
-    return;
-}
+sub rs_generator { my @v = @_; return _run( 'generator', @v ) }
+sub rs_encode { my @v = @_; return _run( 'encode', @v ) }
+sub rs_syndromes { my @v = @_; return _run( 'syndromes', @v ) }
 1;
 __END__
 
@@ -110,11 +103,10 @@ Math::RiceMath::FiniteFieldsCodes::ReedSolomon - Prime-field Reed-Solomon codes
 
 =head1 FUNCTIONS
 
-C<rs_generator(field,n,k,alpha,out)> returns n-k+1 coefficients of the
-narrow-sense generator. C<rs_encode(field,n,k,alpha,message,out)> writes n
-symbols, parity first. C<rs_syndromes(field,n,k,alpha,word,out)> writes n-k
-syndromes. Buffers are array references and tails are cleared.
-The field is Fp, n=2..64, k=1..n-1, alpha has order n; symbols are below p.
+C<rs_generator(field,n,k,alpha,out)> returns n-k+1 coefficients of the narrow-sense generator.
+C<rs_encode(field,n,k,alpha,message,out)> writes n symbols, parity first.
+C<rs_syndromes(field,n,k,alpha,word,out)> writes n-k syndromes. Buffers are array references and
+tails are cleared. The field is Fp, n=2..64, k=1..n-1, alpha has order n; symbols are below p.
 Throws C<InvalidInput> or C<BufferTooSmall>. Arithmetic is exact.
 
 =cut
