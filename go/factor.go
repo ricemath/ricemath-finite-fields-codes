@@ -47,10 +47,7 @@ func factorSplit(field Fp, h []uint32, d int, state *uint64, label uint32) []Fac
 }
 
 func factorLess(a, b Factor) bool {
-	if a.Len != b.Len {
-		return a.Len < b.Len
-	}
-	for i := a.Len - 1; i >= 0; i-- {
+	for i := MaxDegree; i >= 0; i-- {
 		if a.Coeffs[i] != b.Coeffs[i] {
 			return a.Coeffs[i] < b.Coeffs[i]
 		}
@@ -68,23 +65,13 @@ func NewFactor(field Fp, f []uint32, out []Factor) (int, error) {
 	return factorRun(field, f, 0, out, "full")
 }
 
-func factorDegree(f []uint32, d int) error {
-	if len(f) == 1 {
-		return &InvalidInputError{Name: "f", Reason: "must be nonconstant"}
-	}
-	if d <= 0 || d >= len(f) || (len(f)-1)%d != 0 {
-		return &InvalidInputError{Name: "d", Reason: "must divide the degree of f"}
-	}
-	return nil
-}
-
 func factorRun(field Fp, f []uint32, d int, out []Factor, stage string) (int, error) {
 	if e := polyCheck(field, "F", f); e != nil {
 		return 0, e
 	}
 	f = trimPoly(f)
 	if stage == "equal" {
-		if e := factorDegree(f, d); e != nil {
+		if e := weightInputs("FD", len(f) == 1, d <= 0 || d >= len(f) || (len(f)-1)%max(d, 1) != 0); e != nil {
 			return 0, e
 		}
 	}
