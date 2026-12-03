@@ -3,6 +3,7 @@ use strict;
 use warnings;
 use Exporter qw(import);
 use Math::BigInt;
+use List::Util qw(first);
 use Math::RiceMath::FiniteFieldsCodes::Error;
 my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $INVALID = $ERROR . 'InvalidInput';
@@ -13,8 +14,23 @@ sub _invalid { my ( $n, $r ) = @_; return $INVALID->throw( name => $n, reason =>
 
 sub degree {
     my ($v) = @_;
-    my @i = grep { $v->[$_] } 0 .. $#{$v};
-    return pop @i;
+    return first { $v->[$_] } reverse 0 .. $#{$v};
+}
+sub _trim { my ($v) = @_; pop @{$v} while @{$v} && $v->[-1] == 0; return $v }
+
+sub _check {
+    my ( $p, $v, $name, $nz ) = @_;
+    _invalid( $name, "each coefficient must be below p" ) if grep { $_ >= $p } @{$v};
+    my $d = degree($v);
+    _invalid( $name, "degree above MAX_DEGREE" ) if defined $d && $d > 64;
+    _invalid( $name, "is the zero polynomial" )  if $nz        && !defined $d;
+    return _trim( [ @{$v} ] );
+}
+
+sub _monic {
+    my ( $p, $v ) = @_;
+    return [] if !@{$v};
+    return _scale( $p, $v, _inverse( $p, $v->[-1] ) );
 }
 
 sub _write {
