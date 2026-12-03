@@ -6,7 +6,7 @@ use FindBin qw($Bin);
 use File::Spec;
 use lib File::Spec->catdir( $Bin, 'lib' );
 use Fixture                           qw(read_fixture);
-use Math::RiceMath::FiniteFieldsCodes qw(rm_encode rm_decode rs_encode rs_decode_erasures);
+use Math::RiceMath::FiniteFieldsCodes qw(rm_encode rm_decode rm1_decode_soft rs_encode rs_decode_erasures);
 my $api = 'Math::RiceMath::FiniteFieldsCodes';
 
 sub invoke {
@@ -55,6 +55,8 @@ my $total = 0;
 $total += $_ for values %counts;
 is( $total, 634, 'all fixture rows replayed' );
 
+isa_ok( dies { rm1_decode_soft( 1, [] ) }, ["${api}::Error::InvalidInput"] );
+$edges{rm1_decode_soft}++;
 # Given boundary/error fixtures for each API, replay verifies the Rust error class and field.
 is( scalar keys %edges, 11, 'all APIs have boundary/error coverage' );
 

@@ -125,8 +125,6 @@ __END__
 
 Math::RiceMath::FiniteFieldsCodes::ReedMuller - Binary Reed-Muller codes
 
-=head1 FUNCTIONS
-
 C<rm_dimension(r,m)> counts rows; C<rm_generator(r,m,rows)> writes them, clears the tail and returns
 the dimension. C<rm_encode(r,m,message)> XORs monomial rows in degree then lexicographic order.
 C<rm_decode(r,m,word)> uses Reed majority votes. C<rm1_decode_ml(m,word)> and
