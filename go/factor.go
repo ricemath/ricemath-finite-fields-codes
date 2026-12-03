@@ -41,7 +41,7 @@ func factorSplit(field Fp, h []uint32, d int, state *uint64, label uint32) []Fac
 	for {
 		g := factorTrial(field, h, d, state)
 		if len(g) > 1 && len(g) < len(h) {
-			return append(factorSplit(field, g, d, state, label), factorSplit(field, factorQuotient(field, h, g), d, state, label)...)
+			return append(factorSplit(field, factorQuotient(field, h, g), d, state, label), factorSplit(field, g, d, state, label)...)
 		}
 	}
 }
@@ -91,20 +91,14 @@ func EqualDegreeFactorization(field Fp, f []uint32, d int, out []Factor) (int, e
 // NewFactor factors f=lead(f)*product(g^multiplicity) into canonical monic irreducibles.
 // Count is unitless. Errors: InvalidInputError for invalid/zero f; BufferTooSmallError for out. Constants have no factors; unused entries clear.
 func NewFactor(field Fp, f []uint32, out []Factor) (int, error) {
-	squarefree := make([]Factor, 11)
-	n, e := SquarefreeFactorization(field, f, squarefree)
+	f, e := factorMonic(field, f, false)
 	if e != nil {
 		return 0, e
 	}
 	var parts []Factor
 	state := uint64(0)
-	for _, g := range squarefree[:n] {
-		groups := make([]Factor, 11)
-		count, err := DistinctDegreeFactorization(field, g.Poly(), groups)
-		if err != nil {
-			return 0, err
-		}
-		for _, h := range groups[:count] {
+	for _, g := range squarefreeParts(field, f) {
+		for _, h := range distinctParts(field, g.Poly()) {
 			parts = append(parts, factorSplit(field, h.Poly(), int(h.Multiplicity), &state, g.Multiplicity)...)
 		}
 	}
