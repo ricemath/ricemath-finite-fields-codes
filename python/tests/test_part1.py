@@ -17,6 +17,7 @@ from ricemath_finite_fields_codes import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 VALID_CASES = 2
+PART1 = api.__all__[:27]  # part 2 functions are proved in test_part2.py
 NAMES = [name for name, _ in _native.PROTOTYPES[3:]]
 # A native Rust run writes hex f64 transport slots, with raw u64 halves; no f32 exists here.
 RESULTS = {}
@@ -30,7 +31,7 @@ for file in ("tests/fixtures/values.tsv", "tests/data/qr_codes.tsv"):
         c = line.split("\t")
         module, _, short = c[0].rpartition("::")
         name = "poly_" + short if module == "poly" else short
-        if name in api.__all__ and c[3] == "-" and sum(r[0] == name for r in ROWS) < VALID_CASES:
+        if name in PART1 and c[3] == "-" and sum(r[0] == name for r in ROWS) < VALID_CASES:
             ROWS.append((name, c, RESULTS[NAMES.index(name)].pop(0)))
 
 same = unittest.TestCase().assertEqual
@@ -89,7 +90,7 @@ def test_surface() -> None:
     signatures = {
         n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }
-    same(sorted(row[0] for row in ROWS), sorted(api.__all__ * VALID_CASES))
+    same(sorted(row[0] for row in ROWS), sorted(PART1 * VALID_CASES))
     for name in api.__all__:
         same(list(inspect.signature(getattr(api, name)).parameters), signatures[name])
     version = (ROOT / "Cargo.toml").read_text().split('version = "', 1)[1].split('"')[0]
