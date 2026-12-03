@@ -56,5 +56,40 @@ for my $name (qw(first_irreducible first_primitive)) {
     isa_ok( $err, ["Math::RiceMath::FiniteFieldsCodes::Error::BufferTooSmall"] );
     is( \@out, [ (7) x 3 ], "$name preserves short output" );
 }
+
+# Given Rust boundary inputs, each API preserves its result or error class.
+my $api = 'Math::RiceMath::FiniteFieldsCodes';
+for my $case (
+    [ hamming_encode          => [ 1,  0 ],        'InvalidInput' ],
+    [ hamming_syndrome        => [ 2,  8 ],        'InvalidInput' ],
+    [ hamming_decode          => [ 1,  0 ],        'InvalidInput' ],
+    [ extended_hamming_encode => [ 2,  2 ],        'InvalidInput' ],
+    [ extended_hamming_decode => [ 2,  16 ],       'InvalidInput' ],
+    [ order_of_x              => [ $f, [ 0, 1 ] ], 'InvalidInput' ],
+    [ count_irreducible       => [ $f, 0 ],        'InvalidInput' ],
+    [ count_primitive         => [ $f, 65 ],       'InvalidInput' ]
+    )
+{
+    my ( $name, $args, $kind ) = @{$case};
+    isa_ok( dies { $api->can($name)->( @{$args} ) }, ["${api}::Error::$kind"], "$name edge" );
+}
+is( $api->can('is_irreducible')->( $f, [ 0, 1, 0 ] ), 1, 'x with trailing zero is irreducible' );
+is( $api->can('is_primitive')->( $f, [ 0, 1 ] ),      0, 'x is not primitive' );
+
+# Given each single-bit corruption, decoding recovers the exact full-width word.
+for my $r ( 2, 6 ) {
+    my $message = ( 1 << ( ( 1 << $r ) - 1 - $r ) ) - 1;
+    for my $extended ( 0, 1 ) {
+        my $prefix = $extended ? 'extended_' : '';
+        my $word   = $api->can( $prefix . 'hamming_encode' )->( $r, $message );
+        for my $bit ( 0 .. ( 1 << $r ) - 2 + $extended ) {
+            my $d = $api->can( $prefix . 'hamming_decode' )->( $r, $word ^ ( 1 << $bit ) );
+            is( [ $d->codeword, $d->message, $d->errors ],
+                [ $word,        $message,    1 ],
+                "r=$r bit=$bit extended=$extended"
+            );
+        }
+    }
+}
 done_testing();
 1;
