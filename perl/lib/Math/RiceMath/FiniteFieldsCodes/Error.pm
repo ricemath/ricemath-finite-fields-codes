@@ -7,7 +7,7 @@ use Carp qw(croak);
 our $VERSION = '0.1.0';
 
 use overload
-    q{""}    => sub { $_[0]->message },
+    q{""}    => sub { my ($self) = @_; return $self->message },
     q{bool}  => sub {1},
     fallback => 1;
 
@@ -22,7 +22,7 @@ sub throw {
     return croak( $class->new(%arg) );
 }
 
-sub kind { return $_[0]->{kind} }
+sub kind { my ($self) = @_; return $self->{kind} }
 
 sub _kind {
     my ($class) = @_;
@@ -32,34 +32,39 @@ sub _kind {
 
 sub message { return 'error' }
 
+## no critic (Modules::ProhibitMultiplePackages)
 package Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput;
-our @ISA = ('Math::RiceMath::FiniteFieldsCodes::Error');
-sub name   { return $_[0]->{name} }
-sub reason { return $_[0]->{reason} }
-sub message { return "invalid input $_[0]->{name}: $_[0]->{reason}" }
+use parent -norequire, 'Math::RiceMath::FiniteFieldsCodes::Error';
+sub name    { my ($self) = @_; return $self->{name} }
+sub reason  { my ($self) = @_; return $self->{reason} }
+sub message { my ($self) = @_; return "invalid input $self->{name}: $self->{reason}" }
 
 package Math::RiceMath::FiniteFieldsCodes::Error::BufferTooSmall;
-our @ISA = ('Math::RiceMath::FiniteFieldsCodes::Error');
-sub name   { return $_[0]->{name} }
-sub needed { return $_[0]->{needed} }
-sub message { return "output $_[0]->{name} is too short: $_[0]->{needed} entries needed" }
+use parent -norequire, 'Math::RiceMath::FiniteFieldsCodes::Error';
+sub name   { my ($self) = @_; return $self->{name} }
+sub needed { my ($self) = @_; return $self->{needed} }
+
+sub message {
+    my ($self) = @_;
+    return "output $self->{name} is too short: $self->{needed} entries needed";
+}
 
 package Math::RiceMath::FiniteFieldsCodes::Error::NoInverse;
-our @ISA = ('Math::RiceMath::FiniteFieldsCodes::Error');
+use parent -norequire, 'Math::RiceMath::FiniteFieldsCodes::Error';
 sub message { return 'no inverse' }
 
 package Math::RiceMath::FiniteFieldsCodes::Error::NoValue;
-our @ISA = ('Math::RiceMath::FiniteFieldsCodes::Error');
-sub reason { return $_[0]->{reason} }
-sub message { return "no value: $_[0]->{reason}" }
+use parent -norequire, 'Math::RiceMath::FiniteFieldsCodes::Error';
+sub reason  { my ($self) = @_; return $self->{reason} }
+sub message { my ($self) = @_; return "no value: $self->{reason}" }
 
 package Math::RiceMath::FiniteFieldsCodes::Error::Overflow;
-our @ISA = ('Math::RiceMath::FiniteFieldsCodes::Error');
-sub reason { return $_[0]->{reason} }
-sub message { return "overflow: $_[0]->{reason}" }
+use parent -norequire, 'Math::RiceMath::FiniteFieldsCodes::Error';
+sub reason  { my ($self) = @_; return $self->{reason} }
+sub message { my ($self) = @_; return "overflow: $self->{reason}" }
 
 package Math::RiceMath::FiniteFieldsCodes::Error::DecodingFailure;
-our @ISA = ('Math::RiceMath::FiniteFieldsCodes::Error');
+use parent -norequire, 'Math::RiceMath::FiniteFieldsCodes::Error';
 sub message { return 'no codeword within the correction radius' }
 
 1;
