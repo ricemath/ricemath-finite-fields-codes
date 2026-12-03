@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given generated fixtures, calls preserve Rust core bits and C diagnostics."""
 
@@ -62,7 +61,6 @@ def test_core_bits(name: str, row: list[str], expected: str) -> None:
         f"{int(v):016x}" if i < raw_count else struct.pack(">d", float(v)).hex()
         for i, v in enumerate(numbers)
     ]
-
     same(",".join(encoded) or "-", expected)
 
 
@@ -97,20 +95,12 @@ def test_surface() -> None:
     signatures = {
         n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }
-    same(
-        {n: sum(row[0] == n for row in ROWS) for n in api.__all__},
-        dict.fromkeys(api.__all__, VALID_CASES),
-    )
+    same(sorted(row[0] for row in ROWS), sorted(api.__all__ * VALID_CASES))
     for name in api.__all__:
-        function = getattr(api, name)
-        same(list(inspect.signature(function).parameters), signatures[name])
+        same(list(inspect.signature(getattr(api, name)).parameters), signatures[name])
     version = (ROOT / "Cargo.toml").read_text().split('version = "', 1)[1].split('"')[0]
     same(api.__version__, version)
     env = os.environ | {"RICEMATH_FINITE_FIELDS_CODES_LIB": str(ROOT / "target/missing-library")}
-    child = subprocess.run(
-        [sys.executable, "-c", "import ricemath_finite_fields_codes"],
-        env=env,
-        capture_output=True,
-        check=False,
-    )
+    command = [sys.executable, "-c", "import ricemath_finite_fields_codes"]
+    child = subprocess.run(command, env=env, capture_output=True, check=False)
     same((child.returncode != 0, b"LibraryNotFoundError" in child.stderr), (True, True))
