@@ -31,10 +31,8 @@ func rmParameters(r, m uint32, name string, word uint64) ([]uint32, error) {
 
 func rmRow(mask, m uint32) uint64 {
 	var row uint64
-	for j := uint32(0); j < 1<<m; j++ {
-		if j&mask == mask {
-			row |= 1 << j
-		}
+	for j := mask; j < 1<<m; j = (j + 1) | mask {
+		row |= 1 << j
 	}
 	return row
 }
@@ -74,14 +72,6 @@ func RmEncode(r, m uint32, message uint64) (uint64, error) {
 	return word, nil
 }
 
-// rmVotes folds parity over each variable, retaining one bit per affine coset.
-func rmVotes(w uint64, mask, m uint32) uint32 {
-	for sub := mask; sub != 0; sub &= sub - 1 {
-		w ^= w >> (uint32(1) << bits.TrailingZeros32(sub))
-	}
-	return narrow(uint64(max(0, bits.OnesCount64(w&(rmRow(mask, m)>>mask)))))
-}
-
 // RmDecode applies Reed majority votes degree by degree; Errors counts Hamming distance in bits. Errors: InvalidInputError for m/r/word, or DecodingFailureError for a tied vote.
 func RmDecode(r, m uint32, word uint64) (BinaryDecoded, error) {
 	masks, e := rmParameters(r, m, "word", word)
@@ -95,7 +85,12 @@ func RmDecode(r, m uint32, word uint64) (BinaryDecoded, error) {
 			if bits.OnesCount32(mask) != s {
 				continue
 			}
-			ones, total := rmVotes(w, mask, m), uint32(1)<<(m-narrow(uint64(max(s, 0))))
+			// Fold parity along the monomial's variables, then count one vote per coset.
+			votes := w
+			for sub := mask; sub != 0; sub &= sub - 1 {
+				votes ^= votes >> (uint32(1) << bits.TrailingZeros32(sub))
+			}
+			ones, total := bits.OnesCount64(votes&(rmRow(mask, m)>>mask)), 1<<(int(m)-s)
 			if 2*ones == total {
 				return BinaryDecoded{}, &DecodingFailureError{}
 			}
@@ -140,11 +135,10 @@ func Rm1DecodeSoft(m uint32, soft []int32) (BinaryDecoded, error) {
 	n := 1 << m
 	// Every intermediate has magnitude <=64*2^20, so int64 operations cannot overflow.
 	for half := 1; half < n; half *= 2 {
-		for base := 0; base < n; base += 2 * half {
-			for j := range half {
-				x, y := scores[base+j], scores[base+j+half]
-				scores[base+j], scores[base+j+half] = x+y, x-y
-			}
+		for j := 0; j < n/2; j++ {
+			a := j/half*(2*half) + j%half
+			x, y := scores[a], scores[a+half]
+			scores[a], scores[a+half] = x+y, x-y
 		}
 	}
 	best, score := BinaryDecoded{Codeword: ^uint64(0)}, int64(-1<<63)

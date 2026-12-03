@@ -33,8 +33,8 @@ func RsDecodeErasures(field Fp, n, k int, alpha uint32, word []uint32, erasures 
 	if e := rsCheck(field, n, k, alpha, "word", word, n, out, n); e != nil {
 		return 0, e
 	}
-	if e := rsErasures(n, n-k, erasures); e != nil {
-		return 0, e
+	if len(erasures) > n-k || slices.ContainsFunc(erasures, func(v int) bool { return v < 0 || v >= n || slices.Contains(erasures[slices.Index(erasures, v)+1:], v) }) {
+		return 0, &InvalidInputError{Name: "erasures", Reason: "must be distinct positions, count <= n-k"}
 	}
 	gamma := []uint32{1}
 	for _, position := range erasures {
@@ -78,11 +78,4 @@ func RsDecodeErasures(field Fp, n, k int, alpha uint32, word []uint32, erasures 
 		return 0, &DecodingFailureError{}
 	}
 	return changed, nil
-}
-
-func rsErasures(n, count int, erasures []int) error {
-	if len(erasures) > count || slices.ContainsFunc(erasures, func(v int) bool { return v < 0 || v >= n || slices.Contains(erasures[slices.Index(erasures, v)+1:], v) }) {
-		return &InvalidInputError{Name: "erasures", Reason: "must be distinct positions, count <= n-k"}
-	}
-	return nil
 }
