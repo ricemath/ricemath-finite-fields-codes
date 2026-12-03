@@ -17,8 +17,7 @@ poly_derivative:field a out;poly_scale:field a c out;poly_div_rem:field a b q r;
 poly_mul_mod:field a b m out;poly_pow_mod:field a e m out;bch_generator:m prim t
 bch_dimension:m prim t;bch_encode:m prim t message;bch_syndromes:m prim t word out;qr_generators:n
 cyclic_encode:n g message;bch_decode:m prim t word;sphere_volume:q n r;singleton_bound:q n d
-hamming_bound:q n d;gilbert_varshamov_bound:q n d;plotkin_bound:n d;griesmer_length:q k d
-"""
+hamming_bound:q n d;gilbert_varshamov_bound:q n d;plotkin_bound:n d;griesmer_length:q k d"""
 FUNCTIONS = dict(line.split(":") for line in CALLS.strip().replace("\n", ";").split(";"))
 
 
