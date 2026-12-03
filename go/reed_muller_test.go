@@ -8,9 +8,8 @@ import (
 )
 
 func jsonArg[T any](r row, name string) T {
-	var v T
-	e := json.Unmarshal([]byte(r.arg(name)), &v)
-	return must(v, e)
+	v := new(T)
+	return *must(v, json.Unmarshal([]byte(r.arg(name)), v))
 }
 func textDecoded(v BinaryDecoded, e error) (string, error) { return decoded(v), e }
 func TestRmDimensionRmGeneratorRmEncodeRmDecodeRm1DecodeMlRm1DecodeSoft(t *testing.T) {

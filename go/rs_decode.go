@@ -3,8 +3,7 @@ package finitefieldscodes
 import "slices"
 
 func rsLocator(f Fp, s []uint32, lambda []uint32, erased int) ([]uint32, int) {
-	previous := lambda
-	length, shift, last := erased, 1, uint32(1)
+	previous, length, shift, last := lambda, erased, 1, uint32(1)
 	for i := erased; i < len(s); i++ {
 		discrepancy := s[i]
 		for j, v := range lambda[1:] {
@@ -50,9 +49,9 @@ func RsDecodeErasures(field Fp, n, k int, alpha uint32, word []uint32, erasures 
 	omega = omega[:min(n-k, len(omega))]
 	derivative := polyCalc(field, "derivative", 0, [3][]uint32{lambda})
 	corrected := slices.Clone(word)
-	inverse := field.Pow(alpha, uint64(field.p)-2)
-	root, roots, changed, errors := uint32(1), 0, 0, 0
+	roots, changed, errors := 0, 0, 0
 	for i := range n {
+		root := field.Pow(alpha, uint64(max(n-i, 0)))
 		if rsEval(field, lambda, root) == 0 {
 			roots++
 			denominator := rsEval(field, derivative, root)
@@ -66,7 +65,6 @@ func RsDecodeErasures(field Fp, n, k int, alpha uint32, word []uint32, erasures 
 				errors += int(min(magnitude, 1))
 			}
 		}
-		root = field.Mul(root, inverse)
 	}
 	if roots != len(lambda)-1 || 2*errors+len(erasures) > n-k {
 		return 0, &DecodingFailureError{}
