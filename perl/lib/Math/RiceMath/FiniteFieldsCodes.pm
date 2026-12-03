@@ -12,10 +12,15 @@ use Math::RiceMath::FiniteFieldsCodes::Poly
     qw(degree add sub scale mul div_rem rem monic gcd eval derivative mul_mod pow_mod);
 use Math::RiceMath::FiniteFieldsCodes::Bch
     qw(bch_generator bch_dimension bch_encode bch_syndromes qr_generators cyclic_encode);
+use Math::RiceMath::FiniteFieldsCodes::BchDecode qw(bch_decode);
+use Math::RiceMath::FiniteFieldsCodes::Bounds qw(sphere_volume singleton_bound hamming_bound gilbert_varshamov_bound plotkin_bound griesmer_length);
+use Math::RiceMath::FiniteFieldsCodes::Ext ();
 our @EXPORT_OK = (
     @Math::RiceMath::FiniteFieldsCodes::Field::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Poly::EXPORT_OK,
-    @Math::RiceMath::FiniteFieldsCodes::Bch::EXPORT_OK
+    @Math::RiceMath::FiniteFieldsCodes::Bch::EXPORT_OK,
+    @Math::RiceMath::FiniteFieldsCodes::BchDecode::EXPORT_OK,
+    @Math::RiceMath::FiniteFieldsCodes::Bounds::EXPORT_OK
 );
 
 1;
@@ -33,7 +38,7 @@ Math::RiceMath::FiniteFieldsCodes - Pure-Perl finite fields and coding theory
 =head1 DESCRIPTION
 
 Pure-Perl finite fields and coding theory: primality, polynomials, binary BCH/QR codes.
-See the Poly and Bch POD for signatures. Requires only the Perl core, Perl 5.20 or newer.
+See the Poly, Bch, BchDecode, Bounds and Ext POD for signatures. Requires only the Perl core, Perl 5.20 or newer.
 
 =head1 LICENSE
 
