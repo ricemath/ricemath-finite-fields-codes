@@ -7,36 +7,23 @@ import re
 import sys
 from pathlib import Path
 
-TYPES = dict(
-    u=ctypes.c_uint32,
-    v=ctypes.c_uint64,
-    i=ctypes.c_int32,
-    s=ctypes.c_size_t,
-    j=ctypes.c_int64,
-    d=ctypes.c_double,
-    c=ctypes.c_char,
-)
+SCALARS = "uint32 uint64 int32 size_t int64 double char"
+TYPES = {k: getattr(ctypes, "c_" + v) for k, v in zip("uvisjdc", SCALARS.split(), strict=True)}
 TYPES.update({"c32": ctypes.c_char * 32, "c128": ctypes.c_char * 128, "u65": ctypes.c_uint32 * 65})
-for declaration in (
-    """
+LAYOUTS = """
 D=ErrorDetail code:i set:u expected:v found:v index:v expected_value:d
  found_value:d field:c32 reason:c128
 U=U128 lo:v hi:v;Q=QrGenerators g1:v g2:v;B=BinaryDecoded codeword:v message:v errors:u
 I=I128 lo:v hi:j;F=Factor multiplicity:u len:s coeffs:u65
-""".strip()
-    .replace("\n ", " ")
-    .replace("\n", ";")
-    .split(";")
-):
+"""
+for declaration in LAYOUTS.strip().replace("\n ", " ").replace("\n", ";").split(";"):
     label, *fields = declaration.split()
     members = [(n, TYPES[k]) for field in fields for n, k in [field.split(":")]]
     alias, label = label.split("=")
     TYPES[alias] = TYPES[label] = type(label, (ctypes.Structure,), {"_fields_": members})
 globals().update(TYPES)
 # C declaration order, with fixed helpers first; pointer outputs and detail retain their C order.
-PROTOTYPES = tuple(
-    (name, re.findall(r"\*?[a-zA-Z]", kinds) + detail)
-    for line in """
+EXPORTS = """
 error_kind|i;error_kind_name|i;version|;is_prime|u*u;rs_generator|ussu*us*s;rs_encode|ussu*us*us
 rs_syndromes|ussu*us*us;rs_decode|ussu*us*us*s;rs_decode_erasures|ussu*us*ss*us*s
 squarefree_factorization|u*us*Fs*s;distinct_degree_factorization|u*us*Fs*s
@@ -53,9 +40,10 @@ extended_hamming_encode|uv*v;extended_hamming_decode|uv*B;is_irreducible|u*us*i;
 is_primitive|u*us*i;first_irreducible|us*us*s;first_primitive|us*us*s;count_irreducible|us*U
 count_primitive|us*v;rm_dimension|uu*u;rm_generator|uu*vs*s;rm_encode|uuv*v;rm_decode|uuv*B
 rm1_decode_ml|uv*B;rm1_decode_soft|u*is*B
-""".strip()
-    .replace("\n", ";")
-    .split(";")
+"""
+PROTOTYPES = tuple(
+    (name, re.findall(r"\*?[a-zA-Z]", kinds) + detail)
+    for line in EXPORTS.strip().replace("\n", ";").split(";")
     for name, kinds in [line.split("|")]
     for detail in [["*D"] if name not in ("version", "error_kind", "error_kind_name") else []]
 )

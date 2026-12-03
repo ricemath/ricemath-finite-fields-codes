@@ -60,29 +60,27 @@ def test_core_bits(name: str, row: list[str], expected: str) -> None:
     else:
         numbers = [result]
     bits = expected.split(",") if expected != "-" else []
-    # Scalar u64 and u128 values use raw halves; other slots encode exact u32 as f64.
-    raw = name in ("bch_generator", "bch_encode", "cyclic_encode", "griesmer_length")
-    if name.endswith("bound") or name == "sphere_volume":
+    kind = dict(_native.PROTOTYPES)[name][-2]
+    if kind == "*U":
         numbers = [result >> 64, result & ((1 << 64) - 1)]
-        raw = True
+    raw_count = {"*v": 1, "*U": 2, "*Q": 2, "*B": 2}.get(kind, 0)
     encoded = [
-        f"{int(v):016x}"
-        if raw or (name in ("qr_generators", "bch_decode") and i < len(("hi", "lo")))
-        else struct.pack(">d", float(v)).hex()
+        f"{int(v):016x}" if i < raw_count else struct.pack(">d", float(v)).hex()
         for i, v in enumerate(numbers)
     ]
+
     same(encoded, bits)
 
 
-@pytest.mark.parametrize(
-    ("name", "args"),
-    [
-        ("poly_eval", (4, [1], 0)),
-        ("bch_generator", (1, 3, 1)),
-        ("bch_decode", (1, 3, 1, 0)),
-        ("sphere_volume", (1, 2, 1)),
-    ],
-)
+ERROR_CASES = {
+    "poly_eval": (4, [1], 0),
+    "bch_generator": (1, 3, 1),
+    "bch_decode": (1, 3, 1, 0),
+    "sphere_volume": (1, 2, 1),
+}
+
+
+@pytest.mark.parametrize(("name", "args"), ERROR_CASES.items())
 def test_errors(name: str, args: tuple, monkeypatch: pytest.MonkeyPatch) -> None:
     """Given invalid input, the raised exception retains this C call's detail."""
     observed = []
