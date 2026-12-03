@@ -20,6 +20,11 @@
 //! of the lower coefficients (compare from the coefficient of `x^(deg-1)` down to `x^0`). The
 //! order makes the result independent of the trial polynomials. A constant `f` has no factor.
 //!
+//! Validation compares every factor list and error with the oracle exactly; there is no
+//! numerical tolerance. Fixture row counts measure coverage, not a factorization result.
+//! Denser fixtures may add rows while preserving the minimum value/error coverage checked
+//! by `tests/factor.rs`; they do not change the canonical output for any existing input.
+//!
 //! Inputs, checked first: `f` every coefficient below `p`, degree at most `MAX_DEGREE`, not
 //! zero (`crate::poly::check_nonzero`, `"f"`); for the equal-degree factorization also
 //! `deg f >= 1` (`"f"`), then `d` in `1..=deg f` with `d | deg f` (`"d"`), then `f` square-free

@@ -24,7 +24,7 @@ citations:
     read: none
 validation:
   - route: O
-    what: "exact Python integers (formulas.py)"
+    what: "exact Python integers (formulas.py); replay every row by equality, with no numerical tolerance; value/error row counts are minimum coverage, so denser fixtures may add rows"
     test: tests/factor.rs
   - route: S
     what: "trial division by every monic polynomial (small cases)"
