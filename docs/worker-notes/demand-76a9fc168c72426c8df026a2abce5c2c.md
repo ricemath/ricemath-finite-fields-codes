@@ -29,3 +29,5 @@ Final implementation uses only core Perl modules and preserves the Rust error va
 Writable-cache rerun passed Staticcheck and golangci-lint with zero issues; Go race tests and benchmarks are running before the final Perl gate steps.
 
 No implementation changes remain; full gate is still running the existing Go race suite, with all earlier stages successful.
+
+Existing Go race tests and benchmarks passed; gate is checking cross builds before Perl syntax, POD, lint, formatting and prove.
