@@ -4,6 +4,8 @@ use warnings;
 use Exporter                                 qw(import);
 use Math::RiceMath::FiniteFieldsCodes::Field qw(is_prime);
 use Math::RiceMath::FiniteFieldsCodes::Error ();
+use Math::RiceMath::FiniteFieldsCodes::Poly  ();
+use List::Util                               qw(first);
 my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $INVALID = $ERROR . 'InvalidInput';
 our $VERSION = "0.1.0";
@@ -56,12 +58,9 @@ sub _code {
     my $n = ( 1 << $m ) - 1;
     _invalid( "prim", "must have degree m" ) if $prim >> $m != 1;
     my $power = 1;
-    for my $order ( 1 .. $n ) {
-        $power = _gf_mul( $power, 2, $prim, $m );
-        _invalid( "prim", "x must have order 2^m - 1" )
-            if ( $power == 1 && $order != $n ) || ( $order == $n && $power != 1 );
-    }
-    _invalid( "t", "must be positive with generator degree below n" )
+    my $order = first { $power = _gf_mul( $power, 2, $prim, $m ); $power == 1 } 1 .. $n;
+    _invalid( "prim", "x must have order 2^m - 1" ) if !defined $order || $order != $n;
+    _invalid( "t",    "must be positive with generator degree below n" )
         if $t == 0 || $t > ( $n - 1 ) / 2;
     my $g = _generator( $n, $prim, $m, $t );
     _invalid( "t", "generator degree must be below n" ) if _degree($g) >= $n;
@@ -95,18 +94,15 @@ sub bch_syndromes {
     my ( $m, $prim, $t, $word, $out ) = @_;
     my ($n) = _code( $m, $prim, $t );
     _invalid( "word", "must be below 2^n" ) if $word >= 1 << $n;
-    ( $ERROR . 'BufferTooSmall' )->throw(
-        name   => "out",
-        needed => 2 * $t
-    ) if @{$out} < 2 * $t;
-    @{$out} = (0) x @{$out};
-    my $beta = 1;
+    my @syndromes = (0) x ( 2 * $t );
+    my $beta      = 1;
     for my $j ( 0 .. 2 * $t - 1 ) {
         $beta = _gf_mul( $beta, 2, $prim, $m );
         for my $i ( reverse 0 .. $n - 1 ) {
-            $out->[$j] = _gf_mul( $out->[$j], $beta, $prim, $m ) ^ ( ( $word >> $i ) & 1 );
+            $syndromes[$j] = _gf_mul( $syndromes[$j], $beta, $prim, $m ) ^ ( ( $word >> $i ) & 1 );
         }
     }
+    Math::RiceMath::FiniteFieldsCodes::Poly::_write( \@syndromes, $out, "out" );
     return;
 }
 
@@ -146,14 +142,12 @@ Math::RiceMath::FiniteFieldsCodes::Bch - Binary BCH and quadratic residue codes
 =head1 FUNCTIONS
 
 C<bch_generator(m,prim,t)> returns generator bits; C<bch_dimension(m,prim,t)>
-returns k; C<bch_encode(m,prim,t,message)> encodes with parity in the low bits.
-C<bch_syndromes(m,prim,t,word,out)> writes 2t syndromes, clears the caller
-array tail, and returns undef. C<prim> has degree m and x of order 2^m-1;
-m is 2..6 and t is positive with generator degree below n.
-C<qr_generators(n)> returns two ascending generator words as a list for prime
-n in 7..63 congruent to 1 or 7 modulo 8. C<cyclic_encode(n,g,message)>
-requires n in 2..63 and a nonconstant g dividing x^n+1. Messages fit k bits;
-words fit n bits. Errors are C<InvalidInput> and C<BufferTooSmall>.
-All binary results are exact integers.
+returns k; C<bch_encode(m,prim,t,message)> puts parity in the low bits.
+C<bch_syndromes(m,prim,t,word,out)> writes 2t syndromes, clears the tail, returns undef.
+Here m is 2..6, prim is primitive of degree m, t is positive and generator degree < n.
+C<qr_generators(n)> returns two ascending generators for prime n in 7..63, n mod 8 = 1 or 7.
+C<cyclic_encode(n,g,message)> needs n in 2..63 and nonconstant g dividing x^n+1.
+Messages fit k bits; words fit n bits. Results are exact integers;
+errors are C<InvalidInput>, C<BufferTooSmall> or C<NoValue>.
 
 =cut
