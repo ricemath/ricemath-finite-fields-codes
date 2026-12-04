@@ -6,7 +6,8 @@ selects all generated operators at those locations rather than guessing which
 ones survived the original run. Passing alone does not establish equivalence.
 
 The new integration tests use exact mathematics: the roots 1 and 2 of x²+2
-in GF(3), the repetition code of length three, the constant polynomial one,
+in GF(3), the two rootless binary cubics whose product is 1+x+...+x^6,
+the repetition code of length three, the constant polynomial one,
 and congruence modulo the largest u32 prime. No fixture file is changed.
 
 | Location | Mutation | Code fact establishing equivalence |
