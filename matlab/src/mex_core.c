@@ -61,7 +61,7 @@ static void validate(const Entry *entry, int nrhs, const mxArray **prhs)
         if (!mxIsDouble(arg) || mxIsComplex(arg) || mxIsSparse(arg) ||
             mxGetNumberOfDimensions(arg) != mxGetNumberOfDimensions(prhs[1]) ||
             memcmp(mxGetDimensions(arg), mxGetDimensions(prhs[1]),
-                   mxGetNumberOfDimensions(arg) * sizeof(mwSize)) != 0) {
+                   (size_t)mxGetNumberOfDimensions(arg) * sizeof(mwSize)) != 0) {
             mexErrMsgIdAndTxt("ricemath:finitefieldscodes:invalid_input",
                               "Expected full real double arrays with matching shapes");
         }

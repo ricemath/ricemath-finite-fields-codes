@@ -57,3 +57,15 @@ end
 %! catch failure
 %!     assert(failure.identifier, 'ricemath:finitefieldscodes:invalid_input');
 %! end
+
+%!test
+%! words = ricemath.finitefieldscodes.hamming_encode(3, [0, 1; 2, 3]);
+%! decoded = ricemath.finitefieldscodes.hamming_decode(3, double(words));
+%! assert(size(decoded), size(words));
+%! assert(reshape([decoded.codeword], size(words)), words);
+%! assert(all([decoded.errors] == 0));
+%! assert(isempty(ricemath.finitefieldscodes.is_prime(zeros(0, 2))));
+%! [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
+%! assert(status, 0);
+%! names = strsplit(strtrim(listing));
+%! assert(sort(ricemath_finitefieldscodes_mex('functions')), sort(names(:)));
