@@ -117,3 +117,26 @@ await test("gate rejects lint exceptions without a rule or reason with file and 
     assert.match(result.stderr, /excel\/src\/invalid.ts:1:/);
   }
 });
+
+await test("gate skips a missing wasm target even with an old module", async (): Promise<void> => {
+  const parent = resolve("target/excel");
+  await mkdir(parent, { recursive: true });
+  const cwd = await mkdtemp(`${parent}/missing-target-`);
+  await mkdir(`${cwd}/target/wasm`, { recursive: true });
+  await writeFile(`${cwd}/target/wasm/finite_fields_codes.wasm`, "");
+  const script = `set -eu
+step() { :; }
+have() { if [ "$1" = node ]; then return 0; fi; echo "SKIPPED: $1"; return 1; }
+rustc() { echo "$PWD/missing-sysroot"; }
+node() { echo "unexpected Node execution" >&2; return 1; }
+${excelGate}`;
+  const result = spawnSync("bash", ["-c", script], {
+    cwd,
+    env: { ...process.env, RICEMATH_JS_TOOLS: "/missing-excel-test-tools" },
+    encoding: "utf8",
+    timeout: 5000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /SKIPPED: the target wasm32-unknown-unknown/);
+  assert.match(result.stdout, /GATE GREEN\n$/);
+});

@@ -331,7 +331,7 @@ else echo "SKIPPED: excel/manifest.xml is not present"; fi
 
 step "Excel: custom functions under Node over the wasm module"
 if have node; then
-  if [ -f target/wasm/finite_fields_codes.wasm ]; then
+  if [ -d "$(rustc --print sysroot)/lib/rustlib/wasm32-unknown-unknown" ] && [ -f target/wasm/finite_fields_codes.wasm ]; then
     RICEMATH_FINITE_FIELDS_CODES_WASM="$PWD/target/wasm/finite_fields_codes.wasm" RICEMATH_FINITE_FIELDS_CODES_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
   else echo "SKIPPED: the target wasm32-unknown-unknown is not installed"; fi
 fi
