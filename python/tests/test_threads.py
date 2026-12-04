@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Calls from 8 threads return the same bits and errors as serial calls."""
 
