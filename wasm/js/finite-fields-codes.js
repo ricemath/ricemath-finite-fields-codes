@@ -37,6 +37,7 @@ export class FiniteFieldsCodesError extends Error {
 // Layout tokens, in slot order: `name` u32 scalar, `name:q` u64 scalar (BigInt), `#name` length of a list,
 // `name...` list of u32, `name...q` list of u64, `name...s` list of signed 32-bit soft samples.
 // Result kinds: see `shape`.
+/** @type {[string, string, string, keyof typeof shape][]} */
 const TABLE = [
   ["isPrime", "is_prime", "n", "bool"],
   ["rsGenerator", "rs_generator", "field n k alpha", "list"],
@@ -100,9 +101,26 @@ const TABLE = [
 const PREFIX = "rm_finitefieldscodes_wasm_";
 const DETAIL = { code: 0, field: 48, reason: 80, fieldLen: 32, reasonLen: 128 };
 
+/**
+ * @template T
+ * @param {T} o
+ * @returns {Readonly<T>}
+ */
 const freeze = (o) => Object.freeze(o);
 
-/** Read the result slots of the last call into the object of the given kind. */
+/**
+ * @typedef {object} ResultSlots
+ * @property {number} n
+ * @property {(i: number) => number} f
+ * @property {(i: number) => bigint} u
+ * @property {(i: number, count: number) => number[]} fs
+ * @property {(i: number, count: number) => bigint[]} us
+ */
+
+/**
+ * Read the result slots of the last call into the object of the given kind.
+ * @satisfies {Record<string, (r: ResultSlots) => unknown>}
+ */
 const shape = {
   bool: (r) => r.f(0) !== 0,
   u32: (r) => r.f(0),
@@ -131,9 +149,6 @@ const shape = {
   },
 };
 
-/** @param {string} name */
-const camel = (name) => name.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
-
 /** @param {string} layout */
 const parseLayout = (layout) =>
   layout.split(" ").map((t) => {
@@ -151,11 +166,14 @@ const parseLayout = (layout) =>
  * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: object}>}
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(/** @type {BufferSource} */ (source));
   const instance = await WebAssembly.instantiate(module, {});
   const x = instance.exports;
-  const fn = (n) => x[PREFIX + n];
-  const mem = () => x.memory.buffer;
+  // These ABI exports take and return numeric slots; memory is the exported linear memory.
+  /** @param {string} n */
+  const fn = (n) => /** @type {(...args: number[]) => number} */ (x[PREFIX + n]);
+  const mem = () => /** @type {WebAssembly.Memory} */ (x.memory).buffer;
+  /** @param {number} ptr */
   const text = (ptr) => {
     const bytes = new Uint8Array(mem());
     let end = ptr;
@@ -164,14 +182,22 @@ export async function load(source) {
   };
   const functionNames = freeze(Array.from({ length: fn("function_count")() }, (_, i) => text(fn("function_name")(i))));
   const index = new Map(functionNames.map((n, i) => [n, i]));
+  /** @param {string} reason */
   const badCall = (reason, input = "") =>
     new FiniteFieldsCodesError(STATUS.BAD_CALL, text(fn("status_name")(STATUS.BAD_CALL)), input, reason);
 
-  /** Call a function by name; the views are made again after each export call because memory can grow. */
+  /**
+   * Call a function by name; the views are made again after each export call because memory can grow.
+   * @param {string} name
+   * @param {ReturnType<typeof parseLayout>} layout
+   * @param {readonly unknown[]} args
+   * @param {keyof typeof shape} kind
+   */
   const run = (name, layout, args, kind) => {
     const number = index.get(name);
     if (number === undefined) throw badCall("unknown function name", String(name));
     const items = layout;
+    /** @type {unknown[]} */
     const values = [];
     const lengths = new Map();
     let next = 0;
@@ -184,9 +210,10 @@ export async function load(source) {
       const v = args[next++];
       if (it.kind === "list") {
         if (!(Array.isArray(v) || ArrayBuffer.isView(v))) throw badCall("list expected", it.name);
-        lengths.set(it.name, v.length);
+        // Lists supplied by the ABI are arrays or typed arrays. The assertion adds no input check.
+        lengths.set(it.name, /** @type {ArrayLike<unknown>} */ (v).length);
       }
-      count += it.kind === "list" ? v.length : 1;
+      count += it.kind === "list" ? /** @type {ArrayLike<unknown>} */ (v).length : 1;
       values.push(v);
     }
     if (next !== args.length) throw badCall("wrong number of arguments");
@@ -197,21 +224,24 @@ export async function load(source) {
     let vi = 0;
     items.forEach((it) => {
       if (it.kind === "len") {
-        view.setFloat64(ptr + 8 * at++, lengths.get(it.name), true);
+        view.setFloat64(ptr + 8 * at++, /** @type {number} */ (lengths.get(it.name)), true);
         return;
       }
       const v = values[vi++];
+      /** @param {unknown} e */
       const put = (e) => {
-        if (it.type === "q") view.setBigUint64(ptr + 8 * at++, BigInt.asUintN(64, BigInt(e)), true);
+        if (it.type === "q") view.setBigUint64(ptr + 8 * at++, BigInt.asUintN(64, BigInt(/** @type {string | number | bigint | boolean} */ (e))), true);
         else view.setFloat64(ptr + 8 * at++, Number(e), true);
       };
       if (it.kind === "scalar") put(v);
-      else for (const e of v) put(e);
+      else for (const e of /** @type {Iterable<unknown>} */ (v)) put(e);
     });
     const status = fn("call")(number);
     if (status !== 0) {
       const ep = fn("error_ptr")();
       const bytes = new Uint8Array(mem());
+      /** @param {number} off
+       * @param {number} len */
       const str = (off, len) => {
         let end = ep + off;
         while (end < ep + off + len && bytes[end] !== 0) end += 1;
@@ -223,6 +253,7 @@ export async function load(source) {
     }
     const rp = fn("result_ptr")();
     const rv = new DataView(mem());
+    /** @type {ResultSlots} */
     const r = {
       n: fn("result_len")(),
       f: (i) => rv.getFloat64(rp + 8 * i, true),
@@ -237,7 +268,7 @@ export async function load(source) {
   const f64 = {
     /**
      * @param {string} name Function name from `functionNames`.
-     * @param {unknown[]} args Arguments in the order of the member.
+     * @param {readonly unknown[]} args Arguments in the order of the member.
      */
     call(name, args = []) {
       const entry = layouts.get(name);
@@ -245,6 +276,8 @@ export async function load(source) {
       return run(name, entry.layout, args, entry.kind);
     },
   };
-  for (const [member, name] of TABLE) f64[member] = (...args) => f64.call(name, args);
+  for (const [member, name] of TABLE) {
+    /** @type {Record<string, unknown>} */ (f64)[member] = (/** @type {unknown[]} */ ...args) => f64.call(name, args);
+  }
   return freeze({ version: text(fn("version")()), exports: x, functionNames, f64: freeze(f64) });
 }
