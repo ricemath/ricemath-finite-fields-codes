@@ -19,7 +19,6 @@ const bindings = functions as Record<string, (...args: never[]) => unknown>;
 await test("Given fixtures, when bound functions run, then every R row has equal bits or Excel error", (): void => {
   assert.equal(results.length, rows.length);
   let replayed = 0;
-  const unbound = new Map<string, number>();
   for (const [i, record] of results.entries()) {
     const row = rows[i];
     assert.ok(row);
@@ -28,21 +27,22 @@ await test("Given fixtures, when bound functions run, then every R row has equal
     assert.equal(record.case, row.case);
     const short = row.name.replace(/^poly_/, "");
     const fn = bindings[short];
-    if (!fn) {
-      unbound.set(row.name, (unbound.get(row.name) ?? 0) + 1);
-      continue;
-    }
-    const args = Object.entries(row.args).map(([key, value]): unknown => {
-      if (key.endsWith("_len")) return [Array(Number(value)).fill(0)];
-      if (value.startsWith("[")) return [JSON.parse(value) as number[]];
-      return /^(e|message|word|g|d)$/.test(key) && BigInt(value) > BigInt(Number.MAX_SAFE_INTEGER)
-        ? value
-        : Number(value);
-    });
+    assert.ok(fn, `missing custom function for ${row.name}`);
+    const args = Object.entries(row.args)
+      .filter(([key]): boolean => key !== "room")
+      .map(([key, value]): unknown => {
+        if (key.endsWith("_len")) return [Array(Number(value)).fill(0)];
+        if (value.startsWith("[")) return [JSON.parse(value) as number[]];
+        return /^(e|message|word|g|d)$/.test(key) && BigInt(value) > BigInt(Number.MAX_SAFE_INTEGER)
+          ? value
+          : Number(value);
+      });
     if (row.name === "poly_div_rem") args.push([Array(129).fill(0)], [Array(129).fill(0)]);
     else if (
       (row.name.startsWith("poly_") && !["poly_eval", "poly_degree"].includes(row.name)) ||
-      row.name === "bch_syndromes"
+      /^(bch_syndromes|first_|rs_|.*factor|rm_generator|weight_distribution|macwilliams)/.test(
+        row.name,
+      )
     )
       args.push([Array(129).fill(0)]);
     const invoke = (): unknown => fn(...(args as never[]));
@@ -58,13 +58,9 @@ await test("Given fixtures, when bound functions run, then every R row has equal
     }
     replayed++;
   }
-  assert.equal(Object.keys(functions).length, 31, "all 27 new bindings must exist");
-  console.log(
-    `Excel replay: ${String(replayed)} bound rows with equal bits; ${String(results.length - replayed)} unbound`,
-    Object.fromEntries(unbound),
-  );
+  assert.equal(replayed, results.length);
+  console.log(`Excel replay: ${String(replayed)} R rows with equal bits`);
 });
-
 function pack(name: string, result: unknown): bigint[] {
   const values = (Array.isArray(result) ? result.flat() : [result]) as (
     number | boolean | string
@@ -74,20 +70,30 @@ function pack(name: string, result: unknown): bigint[] {
     assert.ok(q && r);
     return [q.length, ...q, ...r].map(bits);
   }
+  if (/^(rs_decode|rs_decode_erasures)$/.test(name)) {
+    return [Number(values[0]), ...(JSON.parse(String(values[1])) as number[])].map(bits);
+  }
+  if (name.includes("factor")) {
+    return (result as (number | string)[][]).flatMap((row): bigint[] =>
+      [Number(row[0]), Number(row[1]), ...(JSON.parse(String(row[2])) as number[])].map(bits),
+    );
+  }
   const wide =
-    /^(bch_generator|bch_encode|cyclic_encode|hamming_encode|extended_hamming_encode|griesmer_length)$/.test(
+    /^(bch_generator|bch_encode|cyclic_encode|hamming_encode|extended_hamming_encode|griesmer_length|order_of_x|count_primitive|rm_encode|rm_generator|weight_distribution|macwilliams)$/.test(
       name,
     );
   if (
-    /^(sphere_volume|singleton_bound|hamming_bound|gilbert_varshamov_bound|plotkin_bound)$/.test(
+    /^(sphere_volume|singleton_bound|hamming_bound|gilbert_varshamov_bound|plotkin_bound|count_irreducible|krawtchouk)$/.test(
       name,
     )
   ) {
     const n = BigInt(String(values[0]));
-    return [n >> 64n, BigInt.asUintN(64, n)];
+    return [BigInt.asUintN(64, n >> 64n), BigInt.asUintN(64, n)];
   }
   return values.map((v, i): bigint =>
-    wide || name === "qr_generators" || (name.endsWith("decode") && i < 2)
+    wide ||
+    name === "qr_generators" ||
+    (/^(.*hamming_decode|bch_decode|rm_decode|rm1_decode_ml|rm1_decode_soft)$/.test(name) && i < 2)
       ? BigInt(String(v))
       : bits(Number(v)),
   );
@@ -101,4 +107,36 @@ await test("Given invalid integers or short capacities, when new bindings run, t
   assert.throws(() => functions.div_rem(5, [[1]], [[1]], [], []), /#VALUE!/);
   assert.throws(() => functions.bch_syndromes(4, 19, 1, 0, []), /#VALUE!/);
   assert.deepEqual(functions.mul(5, [[1], [2]], [[3, 4]], [[0, 0, 0]]), [[3], [0], [3]]);
+});
+const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+const members = Object.keys(module.f64).filter((name): boolean => name !== "call");
+function customName(member: string): string {
+  return member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`).replace(/^poly_/, "");
+}
+function checkBindings(bindings: Record<string, unknown>): void {
+  for (const member of members) {
+    const name = customName(member);
+    assert.equal(typeof bindings[name], "function", `missing custom function for ${member}`);
+    assert.equal(
+      source.match(new RegExp(`@customfunction ${name.toUpperCase()}\\s`, "g"))?.length,
+      1,
+      `custom function id for ${member}`,
+    );
+  }
+}
+await test("Given every f64 member, when bindings are checked, then each has a custom function", (): void => {
+  checkBindings(bindings);
+});
+await test("Given a missing binding, when coverage runs, then it names that member", (): void => {
+  for (const member of members) {
+    const missing = Object.fromEntries(
+      Object.entries(bindings).filter(([key]): boolean => key !== customName(member)),
+    );
+    assert.throws(
+      () => {
+        checkBindings(missing);
+      },
+      new RegExp(`missing custom function for ${member}`),
+    );
+  }
 });
