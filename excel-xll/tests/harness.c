@@ -26,8 +26,8 @@ static int equals(const XLOPER12 *value, const char *text) {
 struct Registration { const char *procedure; const char *type; const char *name;
     const char *params; const char *help; const char *arg_help[6]; int arity; };
 static const struct Registration rows[] = {
-#define UDF(name, id, shape, help, params, h1, h2, h3, h4, h5, h6) \
-    {("xll_" #name), XLL_TYPE_##shape, ("FFCODES." #id), params, help, {h1, h2, h3, h4, h5, h6}, (int)(sizeof(XLL_TYPE_##shape) - 3)},
+#define UDF(name, id, shape, inputs, type, help, params, h1, h2, h3, h4, h5, h6) \
+    {("xll_" #name), type, ("FFCODES." #id), params, help, {h1, h2, h3, h4, h5, h6}, (int)(sizeof(type) - 3)},
 #include "udf_list.h"
 #undef UDF
 };
@@ -73,7 +73,7 @@ static void result(const XLOPER12 *value, double expected) {
 static void invalid(const XLOPER12 *value) {
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): gate compiles the harness as one translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     wchar_t path[1024];
