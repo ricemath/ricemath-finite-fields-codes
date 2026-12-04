@@ -39,6 +39,7 @@ def slice_binding(name, params, structs):
             index += 2
             continue
         if "*" not in params[index][1]:
+            lines.append(f"    check_scalar(args[{len(inputs)}]);")
             lines.append(f"    const {kind} {key} = ({kind})input_integer(args[{len(inputs)}], "
                          f"0, {limit(kind)}, 0);")
             inputs.append(key)
@@ -52,6 +53,9 @@ def slice_binding(name, params, structs):
                 actual.append("130")
                 index += 1
         index += 1
+    if "uint64_t" in (kind for kind, _ in params):
+        lines = [re.sub(r"\(uint64_t\)input_integer\((args\[\d+\]), (i|0), [^,]+, [01]\)",
+                        r"input_word(\1, \2)", line) for line in lines]
     lines.append(f"    check({PREFIX}{name}({', '.join(actual)}, &detail), &detail);")
     for kind, key in params[:-1]:
         if kind.startswith("const "):

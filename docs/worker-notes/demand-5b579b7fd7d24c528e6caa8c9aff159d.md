@@ -3,3 +3,4 @@ Read the plan, C API contract, generator, and gateway before changing behavior.
 Write shape and error tests first, then generate wrappers and validate the focused tests.
 Run the declared project gate and record any environment limitations.
 Read the C signatures and scalar bridge; adding tests that replay native Rust result bits for every new wrapper.
+Tests were written before the implementation; native replay exposed an empty-argument decoding issue in the test helper, now corrected. Generated all 32 bindings and starting focused validation.
