@@ -16,8 +16,8 @@ function test_docs(document)
                        '```text\n([\s\S]*?)```'], 'tokens', 'once');
     assert(~isempty(expected), 'Missing expected output block');
     actual = evalc('eval(fileread(script))');
-    want = strsplit(expected{1}, char(10));
-    got = strsplit(actual, char(10));
+    want = strsplit(expected{1}, char(10), 'CollapseDelimiters', false);
+    got = strsplit(actual, char(10), 'CollapseDelimiters', false);
     assert(numel(got), numel(want), 'Example output line count differs');
     for index = 1:numel(want)
         assert(strcmp(got{index}, want{index}), ...
@@ -25,6 +25,9 @@ function test_docs(document)
                        index, want{index}, got{index}));
     end
     names = ricemath_finitefieldscodes_mex('functions');
+    [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
+    assert(status, 0);
+    assert(sort(names(:)), sort(strsplit(strtrim(listing))(:)));
     for index = 1:numel(names)
         assert(~isempty(strfind(document, ['`rm_finitefieldscodes_' names{index} '`'])), ...
                ['Missing documented export: ' names{index}]);
