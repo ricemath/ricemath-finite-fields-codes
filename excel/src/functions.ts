@@ -263,17 +263,11 @@ function counts(values: readonly bigint[], out: Range): Cell[][] {
   col(Array<number>(values.length).fill(0), list(out, "out").length);
   return values.map((v): Cell[] => [cell(v)]);
 }
-function factors(
-  values: readonly FactorEntry[],
-  out: Range,
-): Cell[][] {
+function factors(values: readonly FactorEntry[], out: Range): Cell[][] {
   col(Array<number>(values.length).fill(0), list(out, "out").length);
   return values.map((v): Cell[] => [v.multiplicity, v.len, JSON.stringify(v.coeffs)]);
 }
-function rsResult(
-  value: RsDecoded,
-  out: Range,
-): Cell[][] {
+function rsResult(value: RsDecoded, out: Range): Cell[][] {
   col(value.codeword, list(out, "out").length);
   return [[value.errors, JSON.stringify(value.codeword)]];
 }
