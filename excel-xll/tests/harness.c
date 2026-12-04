@@ -107,6 +107,10 @@ int main(int argc, char **argv) {
     check(rm_finitefieldscodes_bch_encode(4, 19, 1, 5, &large, NULL) == 0);
     result(encode(4, 19, 1, 5), (double)large); invalid(encode(1, 19, 1, 5));
     invalid(encode(4, 19, 1, -1)); invalid(encode(4, 19, 1, 18446744073709551616.0));
+    int (WINAPI *close_addin)(void) = NULL;
+    address = symbol(library, "xlAutoClose"); memcpy((void *)&close_addin, (const void *)&address, sizeof(close_addin));
+    if (close_addin == NULL) { return 2; }
+    check(close_addin() == 1);
     check(FreeLibrary(library) != 0);
     printf("XLL: %u registrations, %u failures\n", registrations, failures);
     return failures == 0 ? 0 : 1;

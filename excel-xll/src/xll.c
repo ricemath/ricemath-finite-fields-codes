@@ -9,6 +9,10 @@
 
 static XllCallback callback;
 static _Thread_local XLOPER12 result;
+static int Excel12v(int function, XLOPER12 *out, int count, XLOPER12 **args) {
+    if (callback == NULL) { return 1; }
+    return callback(function, count, args, out);
+}
 static XLOPER12 *finish(int32_t code, double value) {
     int32_t kind = code & 255;
     result.xltype = code == 0 ? xltypeNum : xltypeErr;
@@ -72,7 +76,7 @@ static int register_row(XLOPER12 *module, const char *const *texts, int arity) {
         values[i + 1].xltype = xltypeStr; values[i + 1].val.str = strings[i]; args[i + 1] = &values[i + 1];
     }
     args[5]->xltype = xltypeNum; args[5]->val.num = 1;
-    return callback(xlfRegister, 10 + arity, args, &registered) == xlretSuccess && registered.xltype != xltypeErr;
+    return Excel12v(xlfRegister, &registered, 10 + arity, args) == xlretSuccess && registered.xltype != xltypeErr;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
@@ -81,7 +85,7 @@ int WINAPI xlAutoOpen(void) {
     _Static_assert(sizeof(callback) == sizeof(address), "Windows function pointers");
     memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     XLOPER12 module = {0}; int ok = 1;
-    if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
+    if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
 #define UDF(name, id, shape, help, params, h1, h2, h3, h4) { \
     const char *const texts[] = {("xll_" #name), XLL_TYPE_##shape, ("FFCODES." #id), params, "", "ricemath ffcodes", "", "", help, h1, h2, h3, h4}; \
     if (!register_row(&module, texts, XLL_ARITY_##shape)) { ok = 0; } \
@@ -89,7 +93,7 @@ int WINAPI xlAutoOpen(void) {
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *args[] = {&module};
-    if (callback(xlFree, 1, args, NULL) != xlretSuccess) { ok = 0; }
+    if (Excel12v(xlFree, NULL, 1, args) != xlretSuccess) { ok = 0; }
     return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
