@@ -190,3 +190,35 @@ ${fragment}
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+
+test('XLL cross builds link the GCC runtime statically and propagate compiler failures', () => {
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('step "XLL: cross build with -Werror"');
+  const end = source.indexOf('\nstep "', start + 1);
+  assert.ok(start >= 0 && end > start);
+  const root = mkdtempSync(join(tmpdir(), 'gate-xll-link-'));
+  try {
+    for (const status of [0, 7]) {
+      const result = spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', `
+step() { :; }
+cargo() { echo 'native-static-libs: -lkernel32'; }
+compile() {
+  case " $* " in
+    *" -static-libgcc "*) return ${status} ;;
+    *) echo 'XLL requires a dynamic GCC runtime' >&2; return 91 ;;
+  esac
+}
+XLL_CC=compile
+XLL_FLAGS=
+XLL_TARGET=x86_64-pc-windows-gnu
+J=
+${source.slice(start, end)}
+`], { cwd: root, encoding: 'utf8', timeout: 2000 });
+      assert.ifError(result.error);
+      assert.equal(result.status, status, `${result.stdout}${result.stderr}`);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
