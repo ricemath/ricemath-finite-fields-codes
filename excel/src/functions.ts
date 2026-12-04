@@ -255,6 +255,15 @@ export function extended_hamming_encode(r: number, message: Cell): Cell {
 
 export { polynomial_eval as eval };
 
+function rsArgs(
+  field: number,
+  n: number,
+  k: number,
+  alpha: number,
+): [number, number, number, number] {
+  return [u32(field, "field"), u32(n, "n"), u32(k, "k"), u32(alpha, "alpha")];
+}
+
 function counts(values: readonly bigint[], out: Range): Cell[][] {
   col(
     values.map((): number => 0),
@@ -348,7 +357,7 @@ export function rm_decode(r: number, m: number, word: Cell): Cell[][] {
 export function rm1_decode_ml(m: number, word: Cell): Cell[][] {
   return call(() => decoded(engine().f64.rm1DecodeMl(u32(m, "m"), u64(word, "word"))));
 }
-/** Decode first-order Reed-Muller signed soft samples. @customfunction RM1_DECODE_SOFT @param m Variable count, integer 1..6; length 2^m bits. @param soft Exactly 2^m signed integer samples, -2147483648..2147483647; positive favors bit 0. @returns One row: codeword, message (bits; digit text above 2^53-1), errors (bit count). */
+/** Decode first-order Reed-Muller signed soft samples. @customfunction RM1_DECODE_SOFT @param m Variable count, integer 1..6; length 2^m bits. @param soft Exactly 2^m signed integer samples, magnitude <=2^20; positive favors bit 0. @returns One row: codeword, message (bits; digit text above 2^53-1), errors (bit count). */
 export function rm1_decode_soft(m: number, soft: Range): Cell[][] {
   return call(() => decoded(engine().f64.rm1DecodeSoft(u32(m, "m"), softSamples(soft))));
 }
@@ -361,10 +370,7 @@ export function rs_generator(
   out: Range,
 ): Range {
   return call(() =>
-    col(
-      engine().f64.rsGenerator(u32(field, "field"), u32(n, "n"), u32(k, "k"), u32(alpha, "alpha")),
-      list(out, "out").length,
-    ),
+    col(engine().f64.rsGenerator(...rsArgs(field, n, k, alpha)), list(out, "out").length),
   );
 }
 /** Encode a systematic Reed-Solomon message. @customfunction RS_ENCODE @param field Prime modulus, integer 2..4294967295. @param n Length in symbols, integer 2..64, divides field-1. @param k Dimension in symbols, integer 1..n-1. @param alpha Field element, u32, multiplicative order exactly n. @param message Exactly k symbols, integers 0..field-1. @param out Capacity range of u32 entries; room for the result. @returns Column of symbols, integers 0..field-1; generator n-k+1, encoder n, syndromes n-k. */
@@ -378,13 +384,7 @@ export function rs_encode(
 ): Range {
   return call(() =>
     col(
-      engine().f64.rsEncode(
-        u32(field, "field"),
-        u32(n, "n"),
-        u32(k, "k"),
-        u32(alpha, "alpha"),
-        list(message, "message"),
-      ),
+      engine().f64.rsEncode(...rsArgs(field, n, k, alpha), list(message, "message")),
       list(out, "out").length,
     ),
   );
@@ -400,13 +400,7 @@ export function rs_syndromes(
 ): Range {
   return call(() =>
     col(
-      engine().f64.rsSyndromes(
-        u32(field, "field"),
-        u32(n, "n"),
-        u32(k, "k"),
-        u32(alpha, "alpha"),
-        list(word, "word"),
-      ),
+      engine().f64.rsSyndromes(...rsArgs(field, n, k, alpha), list(word, "word")),
       list(out, "out").length,
     ),
   );
@@ -421,16 +415,7 @@ export function rs_decode(
   out: Range,
 ): Cell[][] {
   return call(() =>
-    rsResult(
-      engine().f64.rsDecode(
-        u32(field, "field"),
-        u32(n, "n"),
-        u32(k, "k"),
-        u32(alpha, "alpha"),
-        list(word, "word"),
-      ),
-      out,
-    ),
+    rsResult(engine().f64.rsDecode(...rsArgs(field, n, k, alpha), list(word, "word")), out),
   );
 }
 /** Correct Reed-Solomon errors and erasures. @customfunction RS_DECODE_ERASURES @param field Prime modulus, integer 2..4294967295. @param n Length in symbols, integer 2..64, divides field-1. @param k Dimension in symbols, integer 1..n-1. @param alpha Field element, u32, multiplicative order exactly n. @param word Exactly n symbols, integers 0..field-1. @param erasures Distinct erased symbol positions, integers 0..n-1; 2*errors+erasures <= n-k. @param out Capacity range of u32 entries; room for the result. @returns One row: errors (symbol count), codeword (JSON array of n symbols). */
@@ -446,10 +431,7 @@ export function rs_decode_erasures(
   return call(() =>
     rsResult(
       engine().f64.rsDecodeErasures(
-        u32(field, "field"),
-        u32(n, "n"),
-        u32(k, "k"),
-        u32(alpha, "alpha"),
+        ...rsArgs(field, n, k, alpha),
         list(word, "word"),
         list(erasures, "erasures"),
       ),
