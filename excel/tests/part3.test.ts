@@ -26,17 +26,7 @@ const cases: [string, unknown[], unknown[]][] = [
   ["rm_encode", [1, 3, 2], [6, 6, "18446744073709551615"]],
   ["rm_decode", [1, 3, 0], [6, 6, "18446744073709551615"]],
   ["rm1_decode_ml", [3, 1], [6, "18446744073709551615"]],
-  [
-    "rm1_decode_soft",
-    [1, [[-1, 1]]],
-    [
-      2,
-      [
-        [1048576, -1048576],
-        [1, -1],
-      ],
-    ],
-  ],
+  ["rm1_decode_soft", [1, [[-1, 1]]], [2, [[2 ** 20, -(2 ** 20), 1, -1]]]],
   ["rs_generator", [7, 6, 2, 3], [5, 4, 2, 2]],
   ["rs_encode", [7, 6, 2, 3, [[1, 2]]], [5, 4, 2, 2, [[0], [1]]]],
   ["rs_syndromes", [7, 6, 2, 3, [[0, 0, 0, 0, 0, 0]]], [5, 4, 2, 2, [[1, 2, 3, 4]]]],
@@ -60,7 +50,10 @@ function scalar(value: bigint): number | string {
 }
 function sheet(value: unknown): unknown {
   if (typeof value === "bigint") return scalar(value);
-  if (Array.isArray(value)) return value.map((v: unknown): unknown[] => [sheet(v)]);
+  if (Array.isArray(value))
+    return value.map((v: unknown): unknown =>
+      v && typeof v === "object" ? (sheet(v) as unknown[])[0] : [sheet(v)],
+    );
   if (value && typeof value === "object") {
     return [
       Object.values(value).map((v: unknown): unknown =>
@@ -81,27 +74,26 @@ for (const [name, ...inputs] of cases) {
       if (name === "equal_degree_factorization") [args[1], args[2]] = [args[2], args[1]];
       const expected = module.f64.call(name, args);
       const result = fn(...([...input, ...(buffered.test(name) ? [capacity] : [])] as never[]));
-      const normalized =
-        Array.isArray(expected) && expected.some((v: unknown): boolean => typeof v === "object")
-          ? expected.map((v: unknown): unknown => (sheet(v) as unknown[][])[0])
-          : sheet(expected);
-      assert.deepEqual(result, normalized);
+      assert.deepEqual(result, sheet(expected));
     }
   });
 }
 await test("Given invalid input per module, when part 3 runs, then Excel errors result", (): void => {
-  for (const name of [
-    "extended_hamming_decode",
-    "is_irreducible",
-    "rm_dimension",
-    "rs_generator",
-    "rs_decode",
-    "squarefree_factorization",
-    "factor",
-    "krawtchouk",
-  ]) {
+  for (const name of "extended_hamming_decode is_irreducible rm_dimension rs_generator rs_decode squarefree_factorization factor krawtchouk".split(
+    " ",
+  )) {
     const fn = bindings[name];
     assert.ok(fn);
     assert.throws(() => fn(...([-1] as never[])), /#NUM!/);
   }
+});
+
+await test("Given invalid ranges and capacities, when part 3 runs, then Excel rejects them", (): void => {
+  for (const v of [NaN, Infinity, 0.5, 2147483648, -2147483649]) {
+    assert.throws(() => functions.rm1_decode_soft(1, [[v, 1]]), /#NUM!.*soft/);
+  }
+  assert.throws(() => functions.factor(2, [[1, 1]], []), /#VALUE!.*out/);
+  assert.throws(() => functions.rm_generator(1, 2, []), /#VALUE!/);
+  assert.throws(() => functions.rs_decode(5, 4, 2, 2, [[0, 0, 0, 0]], []), /#VALUE!.*out/);
+  assert.throws(() => functions.macwilliams(2, 0, 0, [[0.5]], [[0]]), /#NUM!.*a/);
 });

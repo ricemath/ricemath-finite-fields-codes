@@ -110,12 +110,17 @@ await test("Given invalid integers or short capacities, when new bindings run, t
   assert.deepEqual(functions.mul(5, [[1], [2]], [[3, 4]], [[0, 0, 0]]), [[3], [0], [3]]);
 });
 
+const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
 function checkBindings(bindings: Record<string, unknown>): void {
   for (const member of Object.keys(module.f64).filter((name): boolean => name !== "call")) {
     const name = member
       .replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`)
       .replace(/^poly_/, "");
     assert.equal(typeof bindings[name], "function", `missing custom function for ${member}`);
+    assert.ok(
+      source.includes(`@customfunction ${name.toUpperCase()} `),
+      `missing custom function id for ${member}`,
+    );
   }
 }
 await test("Given every f64 member, when bindings are checked, then each has a custom function", (): void => {
@@ -126,8 +131,13 @@ await test("Given a missing binding, when coverage runs, then it names that memb
     const missing = Object.fromEntries(
       Object.entries(bindings).filter(([key]): boolean => key !== name),
     );
-    assert.throws(() => {
-      checkBindings(missing);
-    }, /missing custom function for/);
+    assert.throws(
+      () => {
+        checkBindings(missing);
+      },
+      new RegExp(
+        `missing custom function for ${name === "eval" ? "polyEval" : name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase())}`,
+      ),
+    );
   }
 });
