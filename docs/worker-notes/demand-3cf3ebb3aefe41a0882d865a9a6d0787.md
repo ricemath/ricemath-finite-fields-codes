@@ -14,3 +14,4 @@ Default and no_std tests and warning-as-error documentation builds passed. The o
 The gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerunning with XDG_CACHE_HOME inside target/ changes only the process environment, not project configuration.
 The gate rerun uses a writable tool cache. Implementation and focused tests remain unchanged; monitoring for the final GATE GREEN result.
 The writable-cache gate rerun has passed default Rust tests again and is progressing normally. No source changes since the successful focused Octave replay.
+Writable-cache rerun passed Rust/no_std/docs again and reached Go static analysis without the prior cache error. Continuing to the MATLAB gate checks.
