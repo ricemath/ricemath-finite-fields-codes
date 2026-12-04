@@ -5,3 +5,4 @@ Run the declared project gate and record any environment limitations.
 Read the C signatures and scalar bridge; adding tests that replay native Rust result bits for every new wrapper.
 Tests were written before the implementation; native replay exposed an empty-argument decoding issue in the test helper, now corrected. Generated all 32 bindings and starting focused validation.
 Confirmed base gateway fails on missing poly_degree; fixed generated C signedness and separated MATLAB slice validation to satisfy metrics. Running the gate next.
+Focused Octave replay passed for all 32 wrappers. Expanding replay to three inputs per wrapper and checking malformed argument lengths for every wrapper while the full gate runs.

@@ -34,10 +34,10 @@ function args = slice_inputs(args)
     for index = 1:numel(args)
         value = args{index};
         if ~(isnumeric(value) || islogical(value)) || ~isreal(value) || issparse(value)
-        error('ricemath:finitefieldscodes:invalid_input', 'Expected full real arrays');
+            error('ricemath:finitefieldscodes:invalid_input', 'Expected full real arrays');
         end
         if ~isa(value, 'uint64')
-        args{index} = double(value);
+            args{index} = double(value);
         end
     end
 end

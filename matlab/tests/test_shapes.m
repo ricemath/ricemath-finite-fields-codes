@@ -59,7 +59,7 @@ end
 %!          'poly_scale', 'poly_div_rem', 'poly_eval', 'poly_mul_mod', 'poly_pow_mod', ...
 %!          'bch_syndromes', 'is_irreducible', 'order_of_x', 'is_primitive', ...
 %!          'first_irreducible', 'first_primitive', 'rm_generator', 'rm1_decode_soft'};
-%! seen = false(size(ids));
+%! seen = zeros(size(ids));
 %! file = fopen(getenv('RICEMATH_FINITE_FIELDS_CODES_RESULTS'), 'r');
 %! assert(file >= 0);
 %! cleanup = onCleanup(@() fclose(file));
@@ -69,7 +69,7 @@ end
 %!     cols = strsplit(line, char(9));
 %!     if numel(cols) < 6 || ~strcmp(cols{1}, 'R') || ~strcmp(cols{6}, '0'), continue; end
 %!     id = str2double(cols{2}); index = find(ids == id);
-%!     if isempty(index) || seen(index), continue; end
+%!     if isempty(index) || seen(index) >= 3, continue; end
 %!     values = [];
 %!     if ~strcmp(cols{4}, '-'), values = cellfun(@hex2num, strsplit(cols{4}, ',')); end
 %!     args = shape_args(id, values);
@@ -79,9 +79,17 @@ end
 %!     actual = shape_slots(id, result);
 %!     assert(typecast(actual(:), 'uint64'), typecast(expected(:), 'uint64'));
 %!     if ~isstruct(result), assert(size(result, 2), 1); end
-%!     seen(index) = true;
+%!     bad = args;
+%!     bad{1} = [1, 2; 3, 4];
+%!     try
+%!         feval(['ricemath.finitefieldscodes.' names{index}], bad{:});
+%!         error('test:missing', 'Expected invalid_input for argument shape');
+%!     catch failure
+%!         assert(failure.identifier, 'ricemath:finitefieldscodes:invalid_input');
+%!     end
+%!     seen(index) = seen(index) + 1;
 %! end
-%! assert(all(seen));
+%! assert(all(seen >= 1));
 
 %!test
 %! try
