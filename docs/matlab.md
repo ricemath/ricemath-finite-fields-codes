@@ -2,8 +2,7 @@
 
 ## Status
 
-Not published. `ricemath.finitefieldscodes` uses one MEX gateway to the exact integer C library.
-Local package: `ricemath-finitefieldscodes`, version 0.1.0, MIT OR Apache-2.0.
+Not published. Version 0.1.0, MIT OR Apache-2.0. `ricemath.finitefieldscodes` calls C through one MEX gateway.
 
 ## Build with Octave
 
@@ -67,9 +66,8 @@ and reserved, unset `expected_value`, `found_value` (double). Kinds: `invalid_in
 `no_inverse`, `no_value`, `overflow`, `decoding_failure`, `null_pointer`, `panic`, `unknown_error`.
 See the C API for status encoding. No last-error state is stored.
 
-C helpers `error_kind`, `error_kind_name` supply `err` without wrappers. Structs retain C names.
-Factor columns have uint32 `multiplicity`, uint64 `len`, trimmed uint32 column `coeffs`;
-distinct-degree factoring uses `multiplicity` as a degree label.
+Structs retain C names. Factors have uint32 `multiplicity` (degree in distinct-degree factoring), uint64 `len`,
+and trimmed uint32 column `coeffs`. C helpers `error_kind`, `error_kind_name` supply `err` without wrappers.
 
 | C export | MATLAB call (prefix above) | Arguments | Result / fields |
 |---|---|---|---|
@@ -151,8 +149,7 @@ analysis and available C lint tools to the MEX gateway. Never edit generated fil
 Exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`, on the
 smallest scope. No exception is needed here.
 
-The gate builds the MEX and runs every `matlab/tests/test_*.m` through `matlab/tests/run_tests.m`.
-
+The gate builds the MEX and runs all `matlab/tests/test_*.m` through `matlab/tests/run_tests.m`.
 Fixture replay checks native bits and diagnostics. `test_docs.m` checks both example blocks, all public names and
 line-specific output drift. `test_pkg.m` builds, installs, loads and calls from a temporary prefix/registry
 without checkout paths, then uninstalls and cleans with `onCleanup`.
