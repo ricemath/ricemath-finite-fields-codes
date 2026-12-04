@@ -1,7 +1,7 @@
 function failures = run_tests()
-% RUN_TESTS Run every MATLAB/Octave binding test and return the failure count.
-% Usage: failures = run_tests(); output counts failed or missing test blocks.
-% Copyright (c) 2026 Kevin J. Rice
+    % RUN_TESTS Run every MATLAB/Octave binding test and return the failure count.
+    % Usage: failures = run_tests(); output counts failed or missing test blocks.
+    % Copyright (c) 2026 Kevin J. Rice
 
     failures = 0;
     files = dir(fullfile(fileparts(mfilename('fullpath')), 'test_*.m'));

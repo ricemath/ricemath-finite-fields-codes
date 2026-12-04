@@ -1,7 +1,7 @@
 function test_part1()
-% TEST_PART1 Verify scalar bindings, broadcasting, diagnostics and discovery.
-% Usage: test('test_part1.m'); no inputs or outputs.
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Verify scalar bindings, broadcasting, diagnostics and discovery.
+    % Usage: test('test_part1.m'); no inputs or outputs.
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test
@@ -26,10 +26,11 @@ end
 %!             continue;
 %!         end
 %!         args = strsplit(cols{4}, ',');
-%!         values = cellfun(@(x) typecast(uint64(sscanf(x, '%lx')), 'double'), args);
+%!         values = cellfun(@(x) hex2num(x), args);
+%!         if index == 3, values(2) = double(typecast(values(2), 'uint64')); end
 %!         args = num2cell(values);
 %!         result = feval(['ricemath.finitefieldscodes.' names{index}], args{:});
-%!         assert(typecast(double(result), 'uint64'), uint64(sscanf(cols{5}, '%lx')));
+%!         assert(typecast(double(result), 'uint64'), typecast(hex2num(cols{5}), 'uint64'));
 %!         seen(index) = true;
 %!     end
 %! end
