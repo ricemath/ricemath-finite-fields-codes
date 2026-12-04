@@ -4,3 +4,4 @@ Check mutations individually when cargo-mutants is unavailable, document equival
 cargo-mutants is installed; the six-file sweep contains 636 mutants. Added boundary tests while its baseline runs; checking which reported survivors are equivalent.
 Focused boundary tests pass in 0.18 seconds; full sweep baseline took 47 seconds. Preparing an exact 28-mutant subset to keep verification within the session budget.
 Stopped the 636-mutant sweep after its baseline and started exactly the 28 listed mutants with two workers. Added a missing-locator-root regression that checks the caller output on rejection.
+Initial gate stopped at rustfmt; applied rustfmt and restarted the gate. The decoder root test checks an observable untouched output buffer, not just its final error status.
