@@ -2,13 +2,12 @@
 
 ## Status
 
-`ricemath.finitefieldscodes` and its local Octave package `ricemath-finitefieldscodes` are not published.
-One MEX gateway calls the exact integer C library. Version: 0.1.0. Licence: MIT OR Apache-2.0.
+Not published. `ricemath.finitefieldscodes` uses one MEX gateway to the exact integer C library.
+Local package: `ricemath-finitefieldscodes`, version 0.1.0, MIT OR Apache-2.0.
 
 ## Build with Octave
 
-From the repository root, with Rust, Python 3, Octave >= 8.0.0 and `mkoctfile`, run the Linux commands used by
-`tools/gate.sh`:
+From the repository root, with Rust, Python 3, Octave >= 8.0.0 and `mkoctfile`, run these Linux gate commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-finite-fields-codes-capi
@@ -17,7 +16,6 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
 ```
 
 Then in Octave, from the same directory:
-
 ```octave
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 eval(fileread('matlab/examples/example.m'));
@@ -30,10 +28,10 @@ ricemath.finitefieldscodes.is_prime(17)
 
 `build_pkg(out_dir, mex_file)` archives `matlab/src`, generated `+ricemath`, the MEX, `DESCRIPTION`,
 both licences and an `INDEX` from `tools/matlab/gen_mex.py --list`. It requires an output directory
-outside the checkout, removes staging on success or failure, and leaves
-`ricemath-finitefieldscodes-<version>.tar.gz`. Python 3 is required only for building.
-Rebuild for each Octave ABI/platform; remove with `pkg unload ricemath-finitefieldscodes`
-and `pkg uninstall -local ricemath-finitefieldscodes`.
+outside the checkout and leaves `ricemath-finitefieldscodes-<version>.tar.gz`, removing staging even on failure.
+Python 3 is required only for building.
+Rebuild for each Octave ABI/platform. Remove with `pkg unload ricemath-finitefieldscodes`, then
+`pkg uninstall -local ricemath-finitefieldscodes`.
 
 ## Build with MATLAB
 
@@ -69,9 +67,9 @@ and reserved, unset `expected_value`, `found_value` (double). Kinds: `invalid_in
 `no_inverse`, `no_value`, `overflow`, `decoding_failure`, `null_pointer`, `panic`, `unknown_error`.
 See the C API for status encoding. No last-error state is stored.
 
-Every `--list` name appears below. C helpers `error_kind`, `error_kind_name` supply `err` without wrappers.
-Structs retain C names. Factor columns have uint32 `multiplicity`, uint64 `len`, trimmed uint32 column
-`coeffs`; distinct-degree factoring uses `multiplicity` as a degree label.
+C helpers `error_kind`, `error_kind_name` supply `err` without wrappers. Structs retain C names.
+Factor columns have uint32 `multiplicity`, uint64 `len`, trimmed uint32 column `coeffs`;
+distinct-degree factoring uses `multiplicity` as a degree label.
 
 | C export | MATLAB call (prefix above) | Arguments | Result / fields |
 |---|---|---|---|
@@ -155,9 +153,9 @@ smallest scope. No exception is needed here.
 
 The gate builds the MEX and runs every `matlab/tests/test_*.m` through `matlab/tests/run_tests.m`.
 
-Fixture replay checks native bits and error details for all computation functions. `test_docs.m` checks both
-example blocks and every public name, and requires a line-specific failure on output drift. `test_pkg.m`
-builds, installs, loads and calls from a temporary prefix/registry without checkout paths, then cleans with `onCleanup`.
+Fixture replay checks native bits and diagnostics. `test_docs.m` checks both example blocks, all public names and
+line-specific output drift. `test_pkg.m` builds, installs, loads and calls from a temporary prefix/registry
+without checkout paths, then uninstalls and cleans with `onCleanup`.
 
 ## Example
 
