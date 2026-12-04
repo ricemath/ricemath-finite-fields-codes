@@ -36,8 +36,8 @@ export function integer(value: number, name: string): number {
 export function range(value: number[][], name: string): number[] {
   return value.flat().map((v: number): number => integer(v, name));
 }
-export function column(values: readonly number[], out: number[][]): number[][] {
-  if (range(out, "out").length < values.length) {
+export function column(values: readonly number[], capacity: number): number[][] {
+  if (capacity < values.length) {
     throw new FiniteFieldsCodesError(
       STATUS.BUFFER_TOO_SMALL,
       "buffer_too_small",
