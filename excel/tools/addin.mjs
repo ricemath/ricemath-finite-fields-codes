@@ -22,7 +22,7 @@ const artifacts = [
 ];
 function shape(type) {
   const matrix = type === "Range" || type.endsWith("[][]");
-  const base = type.replace(/\[\]/g, "");
+  const base = type === "Range" ? "number" : type.replace(/\[\]/g, "");
   return {
     type: /^(number|boolean|string)$/.test(base) ? base : "any",
     dimensionality: matrix ? "matrix" : "scalar",
@@ -88,7 +88,9 @@ function xml(source) {
   const stack = [];
   let roots = 0;
   const clean = source.replace(/<\?xml\s[^?]*\?>/, "").replace(/<!--[\s\S]*?-->/g, "");
-  for (const token of clean.match(/<[^>]*>|[^<]+/g) ?? []) {
+  const tokens = clean.match(/<[^>]*>|[^<]+/g) ?? [];
+  if (tokens.join("") !== clean) fail("malformed XML syntax");
+  for (const token of tokens) {
     if (!token.startsWith("<")) {
       if (
         (!stack.length && token.trim()) ||
@@ -99,6 +101,8 @@ function xml(source) {
     }
     const tag = /^<(\/?)([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*"[^"<>]*")*)\s*(\/?)>$/.exec(token);
     if (!tag) fail("malformed XML tag");
+    const attrs = [...tag[3].matchAll(/([\w:.-]+)\s*=/g)].map((a) => a[1]);
+    if (new Set(attrs).size !== attrs.length) fail("duplicate XML attribute");
     if (tag[1]) {
       if (tag[3].trim() || tag[4] || stack.pop() !== tag[2]) fail("mismatched XML tag");
     } else {
