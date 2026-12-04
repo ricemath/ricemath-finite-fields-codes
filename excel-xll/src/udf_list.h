@@ -1,5 +1,5 @@
 /* Shared replay implementation: the fixed gate builds the harness as one translation unit. */
-#if defined(XLL_REPLAY_IMPLEMENTATION)
+#ifdef XLL_REPLAY_IMPLEMENTATION
 #undef XLL_REPLAY_IMPLEMENTATION
 /* Fixture replay: Given native results, each registered UDF preserves result bits or errors. */
 #include <stdlib.h>
