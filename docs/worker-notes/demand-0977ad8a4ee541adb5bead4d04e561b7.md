@@ -20,3 +20,4 @@ Focused mutant baseline passes and the first polynomial survivor matches the equ
 12:36 UTC: Started the requested full six-file command again with a 180-second external time limit; the focused 28-mutant run and gate remain the primary complete checks.
 - 2026-12-04T12:37:46Z launcher: no commit for 61 s; 858 s elapsed. Files changed so far: docs/mutants/4-hamming-poly.md, docs/worker-notes/demand-0977ad8a4ee541adb5bead4d04e561b7.md, tests/mutants_4_hamming_poly.rs.
 12:38 UTC: Waiting on final Reed–Solomon mutations and no_std/port gate stages; no test or production changes are pending.
+12:38 UTC: Focused mutation run completed: 28 tested, six caught, 22 missed, all documented as equivalent; std and no_std tests passed. Awaiting remaining Go/Perl/MATLAB/Excel gate checks.
