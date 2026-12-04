@@ -73,7 +73,8 @@ static void result(const XLOPER12 *value, double expected) {
 static void invalid(const XLOPER12 *value) {
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
 }
-#include <../tests/replay.c>
+#define XLL_REPLAY_IMPLEMENTATION
+#include "udf_list.h"
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     wchar_t path[1024];
