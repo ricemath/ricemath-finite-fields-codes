@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { test } from "node:test";
@@ -76,7 +76,17 @@ step() { :; }
 have() { echo "SKIPPED: $1 is not installed"; return 1; }
 ${excelGate}`;
 
-await test("gate skips missing tools and leaves Excel files unchanged", (): void => {
+async function excelSnapshot(): Promise<string[]> {
+  const files = await readdir("excel", { recursive: true, withFileTypes: true });
+  return Promise.all(
+    files
+      .filter((file): boolean => file.isFile())
+      .map(async (file): Promise<string> => readFile(resolve(file.parentPath, file.name), "utf8")),
+  );
+}
+
+await test("gate skips missing tools and leaves Excel files unchanged", async (): Promise<void> => {
+  const before = await excelSnapshot();
   const result = spawnSync("bash", ["-c", skippedTools], {
     env: { ...process.env, RICEMATH_JS_TOOLS: "/missing-excel-test-tools" },
     encoding: "utf8",
@@ -86,6 +96,7 @@ await test("gate skips missing tools and leaves Excel files unchanged", (): void
   assert.match(result.stdout, /SKIPPED: tsc/);
   assert.match(result.stdout, /SKIPPED: eslint/);
   assert.match(result.stdout, /GATE GREEN\n$/);
+  assert.deepEqual(await excelSnapshot(), before);
 });
 
 await test("gate rejects lint exceptions without a rule or reason with file and line", async (): Promise<void> => {
@@ -93,8 +104,9 @@ await test("gate rejects lint exceptions without a rule or reason with file and 
   await mkdir(parent, { recursive: true });
   const cwd = await mkdtemp(`${parent}/gate-test-`);
   await mkdir(`${cwd}/excel/src`, { recursive: true });
+  const directive = ["// eslint", "disable-next-line"].join("-");
   for (const suffix of ["", " no-alert", " -- reason", " no-alert -- "]) {
-    await writeFile(`${cwd}/excel/src/invalid.ts`, `// eslint${"-disable-next-line"}${suffix}\n`);
+    await writeFile(`${cwd}/excel/src/invalid.ts`, `${directive}${suffix}\n`);
     const result = spawnSync("bash", ["-c", skippedTools], {
       cwd,
       env: { ...process.env, RICEMATH_JS_TOOLS: "/missing-excel-test-tools" },
