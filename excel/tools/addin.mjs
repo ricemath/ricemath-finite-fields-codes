@@ -91,8 +91,7 @@ function xml(source) {
     if (body.includes("--") || body.endsWith("-")) fail("malformed XML comment");
     return "";
   });
-  if (/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/.test(clean))
-    fail("malformed XML entity");
+  if (/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/.test(clean)) fail("malformed XML entity");
   const tokens = clean.match(/<[^>]*>|[^<]+/g) ?? [];
   if (tokens.join("") !== clean) fail("malformed XML syntax");
   for (const token of tokens) {
