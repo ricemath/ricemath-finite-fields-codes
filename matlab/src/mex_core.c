@@ -9,6 +9,14 @@ typedef struct {
     int count;
     mxArray *(*call)(const mxArray **args);
 } Entry;
+static mwSize element_count(const mxArray *arg)
+{
+    const size_t count = mxGetNumberOfElements(arg);
+    if (count > (size_t)PTRDIFF_MAX) {
+        mexErrMsgIdAndTxt("ricemath:finitefieldscodes:invalid_input", "Array is too large");
+    }
+    return (mwSize)count;
+}
 static void check(int32_t code, const RmFinitefieldscodesErrorDetail *detail)
 {
     if (code != 0) {

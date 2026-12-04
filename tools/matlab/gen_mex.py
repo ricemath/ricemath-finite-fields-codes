@@ -56,7 +56,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
         table.extend(
             (
                 f"static mxArray *call_{name}(const mxArray **args) {{",
-                "    const mwSize count = mxGetNumberOfElements(args[0]);",
+                "    const mwSize count = element_count(args[0]);",
             )
         )
         dims = "mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0])"
