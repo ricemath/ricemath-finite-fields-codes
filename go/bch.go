@@ -37,7 +37,7 @@ func bchGenerator(n, prim, m, t uint32) uint64 {
 	return g
 }
 
-func checkBch(m, prim, t uint32) (uint32, uint64, error) {
+func checkBch(m, prim, t uint32) (length uint32, generator uint64, err error) {
 	if m < 2 || m > 6 {
 		return 0, 0, &InvalidInputError{Name: "m", Reason: "must be in 2..=6"}
 	}
@@ -90,7 +90,7 @@ func BchSyndromes(m, prim, t uint32, word uint64, out []uint32) error {
 		return &InvalidInputError{Name: "word", Reason: "must be below 2^n"}
 	}
 	count := int(2 * t)
-	if e = checkRoom("out", out, count); e != nil {
+	if e := checkRoom("out", out, count); e != nil {
 		return e
 	}
 	clear(out)
@@ -112,7 +112,7 @@ func binaryRem(a, b uint64) uint64 {
 }
 
 // QrGenerators returns sorted degree-(n-1)/2 binary QR generator masks; errors: InvalidInputError for nonprime n outside 7..63 or n%8 not 1/7, NoValueError if absent.
-func QrGenerators(n uint32) (uint64, uint64, error) {
+func QrGenerators(n uint32) (first, second uint64, err error) {
 	if n < 7 || n > 63 || (n%8 != 1 && n%8 != 7) || !IsPrime(n) {
 		return 0, 0, &InvalidInputError{Name: "n", Reason: "must be prime in 7..=63 and congruent to 1 or 7 modulo 8"}
 	}

@@ -141,7 +141,10 @@ func Rm1DecodeSoft(m uint32, soft []int32) (BinaryDecoded, error) {
 			constant, v = 1, -v
 		}
 		message := uint64(u)<<1 | constant
-		candidate, _ := RmEncode(1, m, message)
+		candidate, err := RmEncode(1, m, message)
+		if err != nil {
+			return BinaryDecoded{}, err
+		}
 		if v > score || v == score && candidate < best.Codeword {
 			score, best = v, BinaryDecoded{Codeword: candidate, Message: message}
 		}

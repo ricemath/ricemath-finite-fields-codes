@@ -10,7 +10,8 @@ func factorEntry(a []uint32, label uint32) Factor {
 
 func factorQuotient(f Fp, a, b []uint32) []uint32 { q, _ := polyDiv(f, a, b); return q }
 func addFactorPart(f Fp, parts []Factor, a []uint32, label uint32) []Factor {
-	for i, g := range parts {
+	for i := range parts {
+		g := &parts[i]
 		if g.Multiplicity == label {
 			parts[i] = factorEntry(polyMul(f, g.Poly(), a), label)
 			return parts
@@ -19,11 +20,11 @@ func addFactorPart(f Fp, parts []Factor, a []uint32, label uint32) []Factor {
 	return append(parts, factorEntry(a, label))
 }
 
-func writeFactorParts(parts, out []Factor, less func(Factor, Factor) bool) (int, error) {
+func writeFactorParts(parts, out []Factor, less func(*Factor, *Factor) bool) (int, error) {
 	if e := checkRoom("out", out, len(parts)); e != nil {
 		return 0, e
 	}
-	sort.Slice(parts, func(i, j int) bool { return less(parts[i], parts[j]) })
+	sort.Slice(parts, func(i, j int) bool { return less(&parts[i], &parts[j]) })
 	clear(out)
 	copy(out, parts)
 	return len(parts), nil
@@ -50,7 +51,9 @@ func squarefreeParts(field Fp, f []uint32) []Factor {
 		for i := range root {
 			root[i] = c[i*int(field.p)]
 		}
-		for _, g := range squarefreeParts(field, root) {
+		groups := squarefreeParts(field, root)
+		for i := range groups {
+			g := &groups[i]
 			parts = addFactorPart(field, parts, g.Poly(), g.Multiplicity*field.p)
 		}
 	}
