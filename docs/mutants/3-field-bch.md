@@ -4,6 +4,8 @@ Locations use the packet's production line numbers. No production code changes.
 The inventory gives locations and counts, not the operators; the replay below
 selects all generated operators at those locations rather than guessing which
 ones survived the original run. Passing alone does not establish equivalence.
+The packet inventory predates other mutation rows; existing tests also catch
+some entries, so witness counts do not claim exclusive first detection.
 
 The new integration tests use exact mathematics: the roots 1 and 2 of x²+2
 in GF(3), the two rootless binary cubics whose product is 1+x+...+x^6,
