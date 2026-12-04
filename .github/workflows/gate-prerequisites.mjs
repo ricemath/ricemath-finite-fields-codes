@@ -1,0 +1,152 @@
+// A missing prerequisite must fail the real gate before any build.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+
+const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const tools = [
+  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt', 'goimports',
+  'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile', 'nm', 'node', 'octave', 'perl',
+  'perlcritic', 'perltidy', 'prove', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine',
+  'x86_64-w64-mingw32-gcc',
+];
+
+function run({ missingTarget, missingTool, rustupFailure = false }) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-prereq-'));
+  try {
+    const bin = join(root, 'bin');
+    mkdirSync(bin);
+    for (const tool of tools) {
+      if (tool === missingTool) continue;
+      const path = join(bin, tool);
+      let body = 'exit 0';
+      if (tool === 'rustup') {
+        body = rustupFailure ? 'exit 9' : `printf '%s\\n' ${targets.filter((name) => name !== missingTarget).join(' ')}`;
+      }
+      if (tool === 'cargo') body = 'echo "unexpected cargo invocation" >&2; exit 73';
+      writeFileSync(path, `#!/bin/bash\n${body}\n`);
+      chmodSync(path, 0o755);
+    }
+    return spawnSync('/bin/bash', [gate], {
+      cwd: root,
+      env: { HOME: root, PATH: bin },
+      encoding: 'utf8',
+      timeout: 2000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function check(result, message) {
+  assert.ifError(result.error);
+  assert.equal(result.signal, null);
+  assert.equal(result.status, 1);
+  const output = `${result.stdout}${result.stderr}`;
+  assert.ok(output.includes(message), output);
+  assert.equal(output.includes('SKIPPED'), false, output);
+  assert.equal(output.includes('GATE GREEN'), false, output);
+  assert.equal(output.includes('unexpected cargo invocation'), false, output);
+}
+
+for (const tool of tools) {
+  test(`missing tool ${tool} fails before a build`, () => {
+    check(run({ missingTool: tool }), `required tool ${tool} is not installed`);
+  });
+}
+
+for (const target of targets) {
+  test(`missing Rust target ${target} fails before a build`, () => {
+    check(run({ missingTarget: target }), `required Rust target ${target} is not installed`);
+  });
+}
+
+test('Rust target discovery failure is diagnosed', () => {
+  check(run({ rustupFailure: true }), 'cannot list installed Rust targets');
+});
+
+const allowedSkipped = [
+  'SKIPPED: no C files',
+  'SKIPPED: no JavaScript files',
+  'SKIPPED: excel/tools/addin.mjs is not present',
+  'SKIPPED: excel/manifest.xml is not present',
+];
+
+test('remaining SKIPPED lines name a repository file guard', () => {
+  const lines = readFileSync(gate, 'utf8').split('\n').filter((line) => line.includes('SKIPPED'));
+  assert.ok(lines.length > 0);
+  for (const line of lines) {
+    assert.ok(allowedSkipped.some((allowed) => line.includes(allowed)), line);
+  }
+  const text = readFileSync(gate, 'utf8');
+  assert.equal(text.includes('have_go'), false);
+  assert.equal(text.includes('xll_ready'), false);
+  assert.equal(text.includes('have()'), false);
+});
+
+function pinFragment() {
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('step "workflow actions are pinned by full commit hash"');
+  assert.ok(start >= 0, 'pin step is missing');
+  const end = source.indexOf('\nstep "', start + 1);
+  assert.ok(end > start, 'pin step has no end');
+  return source.slice(start, end);
+}
+
+function runPin(root) {
+  const script = `fail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }
+step() { :; }
+${pinFragment()}
+`;
+  return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', script], {
+    cwd: root,
+    encoding: 'utf8',
+    timeout: 2000,
+  });
+}
+
+test('pin check passes when the workflows folder has no workflow', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gate-pin-'));
+  try {
+    mkdirSync(join(root, '.github/workflows'), { recursive: true });
+    const result = runPin(root);
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('an unpinned uses line fails the pin check', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gate-pin-'));
+  try {
+    const dir = join(root, '.github/workflows');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'ci.yml'), '- uses: actions/checkout@v4\n');
+    const result = runPin(root);
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+    assert.equal(`${result.stdout}${result.stderr}`.includes('GATE GREEN'), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a pinned uses line passes the pin check', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gate-pin-'));
+  try {
+    const dir = join(root, '.github/workflows');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'ci.yml'), '- uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # v4\n');
+    const result = runPin(root);
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
