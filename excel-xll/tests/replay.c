@@ -28,167 +28,167 @@ static int same_result(const XLOPER12 *got, const double *want, size_t n, int co
 static XLOPER12 *call_u_u(FARPROC address, const double *slots, size_t len) {
     if (len < 1 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0]);
+    if (function == NULL) { return NULL; } return function(slots[0]);
 }
 static XLOPER12 *call_uuu_w(FARPROC address, const double *slots, size_t len) {
     if (len < 3 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2]);
 }
 static XLOPER12 *call_uuu_u(FARPROC address, const double *slots, size_t len) {
     if (len < 3 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2]);
 }
 static XLOPER12 *call_uuuw_w(FARPROC address, const double *slots, size_t len) {
     if (len < 4 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double, double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2], slots[3]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2], slots[3]);
 }
 static XLOPER12 *call_uuuw_Acxc2(FARPROC address, const double *slots, size_t len) {
     if (len < 4 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double, double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2], slots[3]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2], slots[3]);
 }
 static XLOPER12 *call_u_q(FARPROC address, const double *slots, size_t len) {
     if (len < 1 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0]);
+    if (function == NULL) { return NULL; } return function(slots[0]);
 }
 static XLOPER12 *call_uww_w(FARPROC address, const double *slots, size_t len) {
     if (len < 3 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2]);
 }
 static XLOPER12 *call_uuuw_b(FARPROC address, const double *slots, size_t len) {
     if (len < 4 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double, double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2], slots[3]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2], slots[3]);
 }
 static XLOPER12 *call_uuu_h(FARPROC address, const double *slots, size_t len) {
     if (len < 3 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2]);
 }
 static XLOPER12 *call_uu_h(FARPROC address, const double *slots, size_t len) {
     if (len < 2 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1]);
 }
 static XLOPER12 *call_uuw_w(FARPROC address, const double *slots, size_t len) {
     if (len < 3 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2]);
 }
 static XLOPER12 *call_uw_w(FARPROC address, const double *slots, size_t len) {
     if (len < 2 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1]);
 }
 static XLOPER12 *call_uw_u(FARPROC address, const double *slots, size_t len) {
     if (len < 2 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1]);
 }
 static XLOPER12 *call_uw_b(FARPROC address, const double *slots, size_t len) {
     if (len < 2 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1]);
 }
 static XLOPER12 *call_up_i(FARPROC address, const double *slots, size_t len) {
     if (len < 1 || len > 512) { return NULL; } XLOPER12 bcells[512] = {0}; XLOPER12 barray = {0}; for (size_t i = 0; i < len - 1; ++i) { bcells[i].xltype = xltypeNum; bcells[i].val.num = slots[1 + i]; } barray.xltype = xltypeMulti; barray.val.array.lparray = bcells; barray.val.array.rows = 1; barray.val.array.columns = (int32_t)(len - 1);
     XLOPER12 *(WINAPI *function)(double, XLOPER12 *) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], &barray);
+    if (function == NULL) { return NULL; } return function(slots[0], &barray);
 }
 static XLOPER12 *call_up_w(FARPROC address, const double *slots, size_t len) {
     if (len < 1 || len > 512) { return NULL; } XLOPER12 bcells[512] = {0}; XLOPER12 barray = {0}; for (size_t i = 0; i < len - 1; ++i) { bcells[i].xltype = xltypeNum; bcells[i].val.num = slots[1 + i]; } barray.xltype = xltypeMulti; barray.val.array.lparray = bcells; barray.val.array.rows = 1; barray.val.array.columns = (int32_t)(len - 1);
     XLOPER12 *(WINAPI *function)(double, XLOPER12 *) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], &barray);
+    if (function == NULL) { return NULL; } return function(slots[0], &barray);
 }
 static XLOPER12 *call_uz_P(FARPROC address, const double *slots, size_t len) {
     if (len < 2 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1]);
 }
 static XLOPER12 *call_uz_h(FARPROC address, const double *slots, size_t len) {
     if (len < 2 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1]);
 }
 static XLOPER12 *call_uz_w(FARPROC address, const double *slots, size_t len) {
     if (len < 2 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1]);
 }
 static XLOPER12 *call_uu_u(FARPROC address, const double *slots, size_t len) {
     if (len < 2 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1]);
 }
 static XLOPER12 *call_uu_W(FARPROC address, const double *slots, size_t len) {
     if (len < 2 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1]);
 }
 static XLOPER12 *call_uuw_b(FARPROC address, const double *slots, size_t len) {
     if (len < 3 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2]);
 }
 static XLOPER12 *call_us_b(FARPROC address, const double *slots, size_t len) {
     if (len < 1 || len > 512) { return NULL; } XLOPER12 bcells[512] = {0}; XLOPER12 barray = {0}; for (size_t i = 0; i < len - 1; ++i) { bcells[i].xltype = xltypeNum; bcells[i].val.num = slots[1 + i]; } barray.xltype = xltypeMulti; barray.val.array.lparray = bcells; barray.val.array.rows = 1; barray.val.array.columns = (int32_t)(len - 1);
     XLOPER12 *(WINAPI *function)(double, XLOPER12 *) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], &barray);
+    if (function == NULL) { return NULL; } return function(slots[0], &barray);
 }
 static XLOPER12 *call_uzzu_P(FARPROC address, const double *slots, size_t len) {
     if (len < 4 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double, double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2], slots[3]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2], slots[3]);
 }
 static XLOPER12 *call_uzzup_Ab(FARPROC address, const double *slots, size_t len) {
     if (len < 4 || len > 512) { return NULL; } XLOPER12 ecells[512] = {0}; XLOPER12 earray = {0}; for (size_t i = 0; i < len - 4; ++i) { ecells[i].xltype = xltypeNum; ecells[i].val.num = slots[4 + i]; } earray.xltype = xltypeMulti; earray.val.array.lparray = ecells; earray.val.array.rows = 1; earray.val.array.columns = (int32_t)(len - 4);
     XLOPER12 *(WINAPI *function)(double, double, double, double, XLOPER12 *) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2], slots[3], &earray);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2], slots[3], &earray);
 }
 static XLOPER12 *call_uzzup_Abmc(FARPROC address, const double *slots, size_t len) {
     if (len < 4 || len > 512) { return NULL; } XLOPER12 ecells[512] = {0}; XLOPER12 earray = {0}; for (size_t i = 0; i < len - 4; ++i) { ecells[i].xltype = xltypeNum; ecells[i].val.num = slots[4 + i]; } earray.xltype = xltypeMulti; earray.val.array.lparray = ecells; earray.val.array.rows = 1; earray.val.array.columns = (int32_t)(len - 4);
     XLOPER12 *(WINAPI *function)(double, double, double, double, XLOPER12 *) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2], slots[3], &earray);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2], slots[3], &earray);
 }
 static XLOPER12 *call_uzzup_D(FARPROC address, const double *slots, size_t len) {
     if (len < 4 || len > 512) { return NULL; } XLOPER12 ecells[512] = {0}; XLOPER12 earray = {0}; for (size_t i = 0; i < len - 4; ++i) { ecells[i].xltype = xltypeNum; ecells[i].val.num = slots[4 + i]; } earray.xltype = xltypeMulti; earray.val.array.lparray = ecells; earray.val.array.rows = 1; earray.val.array.columns = (int32_t)(len - 4);
     XLOPER12 *(WINAPI *function)(double, double, double, double, XLOPER12 *) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2], slots[3], &earray);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2], slots[3], &earray);
 }
 static XLOPER12 *call_uzzupe_D(FARPROC address, const double *slots, size_t len) {
-    if (len < 5 || len > 512) { return NULL; } if (len < 5 || !(slots[4] >= 0 && slots[4] <= (double)(len - 5))) { return NULL; } size_t word_len = (size_t)slots[4]; XLOPER12 ecells[512] = {0}; XLOPER12 earray = {0}; for (size_t i = 0; i < word_len; ++i) { ecells[i].xltype = xltypeNum; ecells[i].val.num = slots[5 + i]; } earray.xltype = xltypeMulti; earray.val.array.lparray = ecells; earray.val.array.rows = 1; earray.val.array.columns = (int32_t)(word_len); XLOPER12 fcells[512] = {0}; XLOPER12 farray = {0}; for (size_t i = 0; i < len - 5 + word_len; ++i) { fcells[i].xltype = xltypeNum; fcells[i].val.num = slots[5 + word_len + i]; } farray.xltype = xltypeMulti; farray.val.array.lparray = fcells; farray.val.array.rows = 1; farray.val.array.columns = (int32_t)(len - 5 + word_len);
+    if (len < 5 || len > 512) { return NULL; } if (len < 5 || !(slots[4] >= 0 && slots[4] <= (double)(len - 5))) { return NULL; } size_t word_len = (size_t)slots[4]; XLOPER12 ecells[512] = {0}; XLOPER12 earray = {0}; for (size_t i = 0; i < word_len; ++i) { ecells[i].xltype = xltypeNum; ecells[i].val.num = slots[5 + i]; } earray.xltype = xltypeMulti; earray.val.array.lparray = ecells; earray.val.array.rows = 1; earray.val.array.columns = (int32_t)(word_len); XLOPER12 fcells[512] = {0}; XLOPER12 farray = {0}; for (size_t i = 0; i < len - (5 + word_len); ++i) { fcells[i].xltype = xltypeNum; fcells[i].val.num = slots[5 + word_len + i]; } farray.xltype = xltypeMulti; farray.val.array.lparray = fcells; farray.val.array.rows = 1; farray.val.array.columns = (int32_t)(len - (5 + word_len));
     XLOPER12 *(WINAPI *function)(double, double, double, double, XLOPER12 *, XLOPER12 *) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2], slots[3], &earray, &farray);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2], slots[3], &earray, &farray);
 }
 static XLOPER12 *call_up_F(FARPROC address, const double *slots, size_t len) {
     if (len < 1 || len > 512) { return NULL; } XLOPER12 bcells[512] = {0}; XLOPER12 barray = {0}; for (size_t i = 0; i < len - 1; ++i) { bcells[i].xltype = xltypeNum; bcells[i].val.num = slots[1 + i]; } barray.xltype = xltypeMulti; barray.val.array.lparray = bcells; barray.val.array.rows = 1; barray.val.array.columns = (int32_t)(len - 1);
     XLOPER12 *(WINAPI *function)(double, XLOPER12 *) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], &barray);
+    if (function == NULL) { return NULL; } return function(slots[0], &barray);
 }
 static XLOPER12 *call_upz_F(FARPROC address, const double *slots, size_t len) {
     if (len < 2 || len > 512) { return NULL; } XLOPER12 bcells[512] = {0}; XLOPER12 barray = {0}; for (size_t i = 0; i < len - 1; ++i) { bcells[i].xltype = xltypeNum; bcells[i].val.num = slots[1 + i]; } barray.xltype = xltypeMulti; barray.val.array.lparray = bcells; barray.val.array.rows = 1; barray.val.array.columns = (int32_t)(len - 1);
     XLOPER12 *(WINAPI *function)(double, XLOPER12 *, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], &barray, slots[1]);
+    if (function == NULL) { return NULL; } return function(slots[0], &barray, slots[1]);
 }
 static XLOPER12 *call_uzzp_Vbp1(FARPROC address, const double *slots, size_t len) {
     if (len < 3 || len > 512) { return NULL; } XLOPER12 dcells[512] = {0}; XLOPER12 darray = {0}; for (size_t i = 0; i < len - 3; ++i) { dcells[i].xltype = xltypeNum; dcells[i].val.num = slots[3 + i]; } darray.xltype = xltypeMulti; darray.val.array.lparray = dcells; darray.val.array.rows = 1; darray.val.array.columns = (int32_t)(len - 3);
     XLOPER12 *(WINAPI *function)(double, double, double, XLOPER12 *) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2], &darray);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2], &darray);
 }
 static XLOPER12 *call_uuuu_j(FARPROC address, const double *slots, size_t len) {
     if (len < 4 || len > 512) { return NULL; } 
     XLOPER12 *(WINAPI *function)(double, double, double, double) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2], slots[3]);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2], slots[3]);
 }
 static XLOPER12 *call_uzuv_Vbp1(FARPROC address, const double *slots, size_t len) {
     if (len < 3 || len > 512) { return NULL; } XLOPER12 dcells[512] = {0}; XLOPER12 darray = {0}; for (size_t i = 0; i < len - 3; ++i) { dcells[i].xltype = xltypeNum; dcells[i].val.num = slots[3 + i]; } darray.xltype = xltypeMulti; darray.val.array.lparray = dcells; darray.val.array.rows = 1; darray.val.array.columns = (int32_t)(len - 3);
     XLOPER12 *(WINAPI *function)(double, double, double, XLOPER12 *) = NULL; memcpy(&function, &address, sizeof(function));
-    return function(slots[0], slots[1], slots[2], &darray);
+    if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2], &darray);
 }
 static const char *const expected_exports[] = {
     "is_prime",
