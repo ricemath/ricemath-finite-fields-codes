@@ -15,3 +15,4 @@ Refined the timeout audit: the inverted search carry has a finite but potentiall
 Focused mutant baseline passes and the first polynomial survivor matches the equivalence proof. Builds are slow under the shared build lock; waiting for the focused mutation run and gate without changing scope.
 - 2026-12-04T12:34:41Z launcher: no commit for 61 s; 673 s elapsed. Files changed so far: docs/mutants/4-hamming-poly.md, docs/worker-notes/demand-0977ad8a4ee541adb5bead4d04e561b7.md, tests/mutants_4_hamming_poly.rs.
 12:35 UTC: All eight focused checks pass in 0.51 seconds; waiting for mutant builds and the language-wide gate.
+- 2026-12-04T12:36:12Z launcher: no commit for 60 s; 765 s elapsed. Files changed so far: docs/mutants/4-hamming-poly.md, docs/worker-notes/demand-0977ad8a4ee541adb5bead4d04e561b7.md, tests/mutants_4_hamming_poly.rs.
