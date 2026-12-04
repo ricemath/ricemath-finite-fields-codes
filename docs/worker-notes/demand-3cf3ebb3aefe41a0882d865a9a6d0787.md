@@ -21,3 +21,4 @@ Go race tests and benchmarks passed; gate cross-builds are running. Focused repl
 Cross-platform Go builds are still running without reported failures. No additional changes are needed at this point; continuing the authorized gate run.
 Go cross builds completed; Perl syntax and POD checks passed. The gate has advanced to Perl lint and the remaining language bindings.
 Perl lint and formatting checks passed. Perl fixture tests are running; no implementation changes since the successful Octave validation.
+The existing Perl suite remains active and has passed its Hamming fixture checks. Continuing the full gate; the MATLAB tests already passed separately.
