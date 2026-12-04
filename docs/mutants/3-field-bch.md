@@ -108,12 +108,6 @@ location-filtered results are recorded below after verification.
 | Given unreduced u32 representatives at the largest modulus, when subtraction runs, then the exact residues agree with integer congruence. | reduced_subtraction_at_largest_modulus |
 | Given the length-three repetition code and polynomials 1 and x+1, when encoding or evaluating syndromes, then the exact bits and GF(4) evaluations match and unused output is cleared. | highest_bch_message_and_single_low_bit_syndromes |
 
-The first focused witness run tested five mutations (the tool additionally
-injected two deletions in Factor construction): four were caught and the
-degree/d to degree*d mutation survived the degree-one-only case. The final
-capacity witness adds d=3; its separate recheck caught all five mutations. Both injected
-metadata deletions were caught by the new output checks.
-
 ## Search changes requiring further evidence
 
 | Location | Mutation | Current limit of the evidence |
@@ -139,24 +133,12 @@ new syndrome XOR/OR witness is an additional regression, outside the original
 Thus the original accounting is three assertion kills, 34 equivalences and
 one rho fallback change requiring further evidence.
 
-## Verification results from the earlier attempt
+## Earlier verification
 
-cargo-mutants 27.1.0 completed the expanded location selection: 129 tested,
-72 caught, 35 MISSED, 22 TIMEOUT, zero unviable. Every MISSED entry is in the
-original equivalence table, the additional-survivor table or the rho fallback
-row. The selection used `--no-shuffle -j 2 --jobserver-tasks 2 --timeout 8`
-and cargo test arguments `--lib --test mutants_3_field_bch --test field
---test bch --test qr_codes --test factor --test sqfree`. The eight-second
-limit is a harness bound, not a new test or proof of nontermination; in
-particular the bounded extended trial-division equivalent at field:459 (`*`
-to `/`) timed out under concurrent verification.
-
-The separate final witness selection used only `--test mutants_3_field_bch`
-and caught all five generated mutations, including the tool's two extra
-Factor metadata deletions. The full final core Rust suite and its 86 doctests
-passed. The new integration suite passed in standard and no_std modes in
-0.42 and 0.80 seconds respectively; a later complete-suite run took 0.89
-seconds for this file. Focused clippy with warnings denied also passed.
+The earlier expanded selection tested 129 mutations: 72 caught, 35 MISSED,
+22 TIMEOUT, zero unviable. Its survivors were the equivalence table, the
+additional remainder operator and the unresolved rho fallback below; the
+bounded extra trial division at field:459 (`*` to `/`) timed out.
 
 ## Verification after the merge
 
