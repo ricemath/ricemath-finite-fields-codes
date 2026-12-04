@@ -1,6 +1,6 @@
-function result = ricemath_finitefieldscodes_call(name, varargin)
+function [result, err] = ricemath_finitefieldscodes_call(outputs, name, varargin)
     % RICEMATH_FINITEFIELDSCODES_CALL Broadcast real arrays and call the MEX gateway.
-    % Usage: result = ricemath_finitefieldscodes_call(name, args...);
+    % Usage: [result, err] = ricemath_finitefieldscodes_call(outputs, name, args...);
     % Inputs: name and real integer arrays (dimensionless); outputs retain integer types.
     % Errors: ricemath:finitefieldscodes:invalid_input for invalid arrays or shapes.
     % Copyright (c) 2026 Kevin J. Rice
@@ -8,7 +8,7 @@ function result = ricemath_finitefieldscodes_call(name, varargin)
     if ~isempty(varargin) && ischar(varargin{1}) && strcmp(varargin{1}, '__slices__')
         varargin(1) = [];
         varargin = slice_inputs(varargin);
-        result = ricemath_finitefieldscodes_mex(name, varargin{:});
+        [result, err] = invoke(outputs, name, varargin);
         return
     end
     shape = [1, 1];
@@ -24,9 +24,13 @@ function result = ricemath_finitefieldscodes_call(name, varargin)
         end
     end
     for index = 1:numel(varargin)
-        varargin{index} = bsxfun(@plus, double(varargin{index}), zeros(shape));
+        value = varargin{index};
+        if ~isa(value, 'uint64')
+            value = double(value);
+        end
+        varargin{index} = bsxfun(@plus, value, zeros(shape, 'like', value));
     end
-    result = ricemath_finitefieldscodes_mex(name, varargin{:});
+    [result, err] = invoke(outputs, name, varargin);
 end
 
 function args = slice_inputs(args)
@@ -41,5 +45,34 @@ function args = slice_inputs(args)
         elseif ~isa(value, 'uint64')
             args{index} = double(value);
         end
+    end
+end
+
+function [result, err] = invoke(outputs, name, args)
+    % Translate the caller-owned C diagnostic to the selected public error form.
+    [result, err] = ricemath_finitefieldscodes_mex(name, args{:});
+    if isempty(err)
+        return
+    end
+    switch err.kind_name
+        case 'invalid_input'
+            message = ['invalid input ' err.field ': ' err.reason];
+        case 'buffer_too_small'
+            message = sprintf('output %s is too short: %.17g entries needed', ...
+                              err.field, err.expected);
+        case 'no_inverse'
+            message = 'no inverse';
+        case 'no_value'
+            message = ['no value: ' err.reason];
+        case 'overflow'
+            message = ['overflow: ' err.reason];
+        case 'decoding_failure'
+            message = 'no codeword within the correction radius';
+        otherwise
+            message = err.reason;
+    end
+    err.message = message;
+    if outputs < 2
+        error(['ricemath:finitefieldscodes:' err.kind_name], '%s', message);
     end
 end
