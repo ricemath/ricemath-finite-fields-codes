@@ -69,6 +69,9 @@ function replay_row(id, name, cols, both_forms)
     else
         assert(isempty(result));
         assert(double(err.status), status);
+        labels = {'invalid_input', 'buffer_too_small', 'no_inverse', ...
+                  'no_value', 'overflow', 'decoding_failure'};
+        assert(err.kind_name, labels{bitand(status, 255)});
         assert(err.field, strrep(cols{7}, '-', ''));
         assert(err.set, uint32(0));
         assert(~isempty(err.reason));

@@ -5,3 +5,4 @@ I will record validation results and remaining limitations here.
 Reproduced the existing failure: is_prime rejects two outputs. Updated generator/gateway to return caller-owned C diagnostics and preserve uint64 inputs; next build and extend tests.
 The first failing test is confirmed. Public wrappers now forward the caller output count; the helper formats Rust Display messages and throws only for the one-output C-error form. Building the MEX before fixture replay.
 The MEX build and original tests now pass. Full native replay reaches all 57 computational wrappers; refining the replay assertions and MATLAB style/metrics before running the gate.
+Full replay now reports 2950 rows across all 57 functions with zero differences. Error sampling confirms the native rows contain invalid_input, no_value, overflow and decoding_failure; both output forms pass. Fixing generator lint findings during the first gate run.

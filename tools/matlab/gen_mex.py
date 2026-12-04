@@ -23,7 +23,10 @@ def slice_binding(
 ) -> tuple[list[str], list[str]]:
     """Bind pointer/length inputs and bounded caller-owned C output buffers."""
     lines = [
-        f"static mxArray *call_{name}(const mxArray **args, RmFinitefieldscodesErrorDetail *detail) {{",
+        (
+            f"static mxArray *call_{name}(const mxArray **args, "
+            "RmFinitefieldscodesErrorDetail *detail) {"
+        ),
     ]
     inputs, actual, outputs = [], [], []
     index = 0
@@ -86,9 +89,7 @@ def slice_binding(
         if kind.startswith("const "):
             lines.append(f"    mxFree({key.lstrip('*')});")
     lines.append("    if (status != 0) {")
-    for kind, key, _ in outputs:
-        if kind.endswith("Factor"):
-            lines.append(f"        mxFree({key});")
+    lines.extend(f"        mxFree({key});" for kind, key, _ in outputs if kind.endswith("Factor"))
     lines.extend(["        return mxCreateDoubleMatrix(0, 0, mxREAL);", "    }"])
     lines.extend(slice_output(name, outputs, structs))
     return inputs, lines
@@ -181,7 +182,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
                 "% factors have multiplicity, len and trimmed coeffs fields.\n"
                 "% Errors: ricemath:finitefieldscodes:<C kind name>.\n"
                 + COPYRIGHT
-                + f"    [result, err] = ricemath_finitefieldscodes_call(nargout, '{name}', '__slices__', "
+                + "    [result, err] = ricemath_finitefieldscodes_call(nargout, "
+                + f"'{name}', '__slices__', "
                 + f"{args});\nend\n"
             )
             table.extend(lines)
@@ -200,11 +202,15 @@ def generate() -> tuple[dict[str, str], list[str]]:
             "% Outputs: exact integer arrays; structs retain C field names.\n"
             "% Errors: ricemath:finitefieldscodes:<C kind name>; see C API checks.\n"
             + COPYRIGHT
-            + f"    [result, err] = ricemath_finitefieldscodes_call(nargout, '{name}', {args});\nend\n"
+            + "    [result, err] = ricemath_finitefieldscodes_call(nargout, "
+            + f"'{name}', {args});\nend\n"
         )
         table.extend(
             (
-                f"static mxArray *call_{name}(const mxArray **args, RmFinitefieldscodesErrorDetail *detail) {{",
+                (
+                    f"static mxArray *call_{name}(const mxArray **args, "
+                    "RmFinitefieldscodesErrorDetail *detail) {"
+                ),
                 "    const mwSize count = element_count(args[0]);",
             )
         )
@@ -234,13 +240,21 @@ def generate() -> tuple[dict[str, str], list[str]]:
                 "size_t": "((double)SIZE_MAX + 1.0)",
             }[kind]
             table.append(
-                (f"        const {kind} {key} = input_word(args[{index}], (size_t)index);"
-                 if kind == "uint64_t" else
-                 f"        const {kind} {key} = ({kind})input_integer(args[{index}], (size_t)index, {limit}, 0);")
+                f"        const {kind} {key} = input_word(args[{index}], (size_t)index);"
+                if kind == "uint64_t"
+                else (
+                    f"        const {kind} {key} = ({kind})input_integer(args[{index}], "
+                    f"(size_t)index, {limit}, 0);"
+                )
             )
-        table.extend([f"        if ({PREFIX}{name}({args}, &out, detail) != 0) {{",
-                      "            mxDestroyArray(result);",
-                      "            return mxCreateDoubleMatrix(0, 0, mxREAL);", "        }"])
+        table.extend(
+            [
+                f"        if ({PREFIX}{name}({args}, &out, detail) != 0) {{",
+                "            mxDestroyArray(result);",
+                "            return mxCreateDoubleMatrix(0, 0, mxREAL);",
+                "        }",
+            ]
+        )
         for field_index, (kind, key) in enumerate(fields):
             table.append(
                 f"        mxSetFieldByNumber(result, index, {field_index}, "
