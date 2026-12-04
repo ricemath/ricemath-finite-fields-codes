@@ -11,6 +11,8 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes | as published | book (cite) | text | the codes, weight distributions, bounds; not read for the seed (`read: none`) |
 | Hamming (1950), Reed (1954), Reed and Solomon (1960), MacWilliams (1963), Forney (1965), Massey (1969), Rabin (1980), Cantor and Zassenhaus (1981) | as published | papers (cite) | text | the named codes and methods; not read for the seed (`read: none`) |
 
+Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
+
 The Rust code is written new from the mathematical definitions. The method details (the search order of
 `first_irreducible`, the splitmix64 trial polynomials of the equal-degree split, the canonical sort of
 factor lists, the checks of the decoders) were written in the seed session and checked against the

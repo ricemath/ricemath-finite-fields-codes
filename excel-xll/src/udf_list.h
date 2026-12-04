@@ -1,0 +1,5 @@
+/* Function, Excel id, call shape, function help, argument names and help. */
+UDF(is_prime, IS_PRIME, prime, "Test whether an unsigned integer is prime.", "n", "Integer, 0 through 4294967295; 0 and 1 are not primes.", "", "", "")
+UDF(bch_generator, BCH_GENERATOR, bch64, "Construct a BCH generator.", "m,prim,t", "Extension degree, integer 2..6; n=2^m-1 bits.", "Primitive polynomial mask, degree m, leading bit included.", "Correctable bit count, integer >=1, generator degree <n.", "")
+UDF(bch_dimension, BCH_DIMENSION, bch32, "Find BCH message length.", "m,prim,t", "Extension degree, integer 2..6; n=2^m-1 bits.", "Primitive polynomial mask, degree m, leading bit included.", "Correctable bit count, integer >=1, generator degree <n.", "")
+UDF(bch_encode, BCH_ENCODE, encode, "Encode BCH message bits.", "m,prim,t,message", "Extension degree, integer 2..6; n=2^m-1 bits.", "Primitive polynomial mask, degree m, leading bit included.", "Correctable bit count, integer >=1, generator degree <n.", "Message bits, integer 0..2^k-1 (dimensionless).")
