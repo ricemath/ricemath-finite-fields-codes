@@ -41,7 +41,7 @@ end
 %! assert(numel(remaining), 3);
 %! contents = untar(archive, fullfile(workspace, 'inspect'));
 %! for required = {'DESCRIPTION', 'INDEX', 'LICENSE-MIT', 'LICENSE-APACHE'}
-%!     assert(any(cellfun(@(entry) strcmp(basename(entry), required{1}), contents)));
+%!     assert(any(cellfun(@(entry) endsWith(entry, [filesep required{1}]), contents)));
 %! end
 %! pkg('install', '-local', archive);
 %! rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
@@ -54,13 +54,10 @@ end
 %! version = regexp(manifest, 'version = "([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.finitefieldscodes.version(), version{1});
 
-%!function name = basename(entry)
-%! [folder, name, extension] = fileparts(entry);
-%! name = [name extension];
-%!endfunction
-
 %!test
 %! % Given a checkout destination, reject it before creating any staging files.
+%! old_path = path();
+%! cleanup = onCleanup(@() path(old_path));
 %! addpath(fullfile(pwd(), 'matlab', 'pkg'));
 %! destination = fullfile(pwd(), 'matlab', 'pkg', 'rejected-output');
 %! assert(~isfolder(destination));
