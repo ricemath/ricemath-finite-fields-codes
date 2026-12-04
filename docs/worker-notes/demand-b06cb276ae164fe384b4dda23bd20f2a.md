@@ -8,3 +8,4 @@ Added the four XLL gate stages and exact AGENTS quality item. Running direct cla
 Direct gcc checks passed. Corrected cppcheck findings about const input and pointer-visible assignments; the full gate is still running. Rust Windows target remains unavailable locally.
 Resolved direct lint diagnostics by splitting declarations, including used headers directly, and validating registration through a metadata table. No lint suppressions added.
 Compiler and cppcheck are clean; clang-tidy rerun is finishing. Replaced a fixed mingw include path with a path derived from the compiler installation.
+Focused compiler/cppcheck reruns pass with no suppressions. Reviewing ABI offsets, registration argument positions and special callback constants while the full no_std gate checks run.
