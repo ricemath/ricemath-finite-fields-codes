@@ -1,9 +1,9 @@
 /* Registration and UDF contracts, exercised by a Windows console host. */
+#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_finitefieldscodes.h"
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
 #include <stdint.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
