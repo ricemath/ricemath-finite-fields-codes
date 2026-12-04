@@ -76,7 +76,11 @@ def generate() -> tuple[dict[str, str], list[str]]:
             ]
         )
         for index, (kind, key) in enumerate(inputs):
-            limit = "4294967296.0" if kind == "uint32_t" else "18446744073709551616.0"
+            limit = {
+                "uint32_t": "4294967296.0",
+                "uint64_t": "18446744073709551616.0",
+                "size_t": "((double)SIZE_MAX + 1.0)",
+            }[kind]
             table.append(
                 f"        const {kind} {key} = ({kind})integer(args[{index}], index, {limit});"
             )
