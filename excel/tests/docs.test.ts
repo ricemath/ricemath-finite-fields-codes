@@ -8,7 +8,7 @@ const marker = "<!-- expected output of excel/examples/example.ts -->";
 function block(document: string, language: string): string {
   const section = document.split(marker)[1];
   assert.ok(section, "missing example marker");
-  const content = section.split(`\`\`\`${language}\n`)[1]?.split("``` inter-block sentinel")[0];
+  const content = section.split(`\`\`\`${language}\n`)[1]?;
   assert.ok(content, `missing ${language} block`);
   const end = content.indexOf("\n```");
   assert.ok(end >= 0, `unclosed ${language} block`);
