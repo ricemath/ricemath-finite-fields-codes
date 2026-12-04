@@ -1,0 +1,1759 @@
+{
+  "functions": [
+    {
+      "id": "IS_PRIME",
+      "name": "IS_PRIME",
+      "description": "Test whether an unsigned integer is prime.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer, 0 through 4294967295; 0 and 1 are not primes.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DEGREE",
+      "name": "DEGREE",
+      "description": "Find the last nonzero polynomial coefficient.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Coefficient range, lowest degree first, integers 0 through 4294967295; trailing zeros allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ADD",
+      "name": "ADD",
+      "description": "Add two polynomials over a prime field.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2 through 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coefficient range, integers 0 through field-1, lowest degree first, degree at most 64.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Coefficient range, integers 0 through field-1, lowest degree first, degree at most 64.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Output capacity range of u32 integers; needs room for the trimmed sum.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUB",
+      "name": "SUB",
+      "description": "Subtract two polynomials over a prime field.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2 through 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coefficient range, integers 0 through field-1, lowest degree first, degree at most 64.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Coefficient range, integers 0 through field-1, lowest degree first, degree at most 64.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Output capacity range of u32 integers; needs room for the trimmed difference.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SCALE",
+      "name": "SCALE",
+      "description": "Scale a polynomial.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "Scalar integer 0..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range, u32 entries, room for trimmed result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MUL",
+      "name": "MUL",
+      "description": "Multiply polynomials.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range, u32 entries, room for trimmed result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REM",
+      "name": "REM",
+      "description": "Find a polynomial remainder.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range, u32 entries, room for trimmed result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MONIC",
+      "name": "MONIC",
+      "description": "Normalize a polynomial to monic.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range, u32 entries, room for trimmed result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GCD",
+      "name": "GCD",
+      "description": "Find the monic polynomial gcd.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range, u32 entries, room for trimmed result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DERIVATIVE",
+      "name": "DERIVATIVE",
+      "description": "Differentiate a polynomial.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range, u32 entries, room for trimmed result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MUL_MOD",
+      "name": "MUL_MOD",
+      "description": "Multiply modulo a nonzero polynomial.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "Modulus coefficients, nonzero, degree <=64, integers 0..field-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range, u32 entries, room for trimmed result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POW_MOD",
+      "name": "POW_MOD",
+      "description": "Raise a polynomial modulo a nonzero polynomial.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "Exponent 0..18446744073709551615; digit text above 2^53-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Modulus coefficients, nonzero, degree <=64, integers 0..field-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range, u32 entries, room for trimmed result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EVAL",
+      "name": "EVAL",
+      "description": "Evaluate a polynomial.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Field element, integer 0..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIV_REM",
+      "name": "DIV_REM",
+      "description": "Divide polynomials.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Quotient capacity range, u32 entries.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Remainder capacity range, u32 entries.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BCH_GENERATOR",
+      "name": "BCH_GENERATOR",
+      "description": "Construct a BCH generator.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Extension degree, integer 2..6; n=2^m-1 bits.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "prim",
+          "description": "Primitive polynomial mask, degree m, leading bit included.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Correctable bit count, integer >=1, generator degree <n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BCH_DIMENSION",
+      "name": "BCH_DIMENSION",
+      "description": "Find BCH message length.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Extension degree, integer 2..6; n=2^m-1 bits.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "prim",
+          "description": "Primitive polynomial mask, degree m, leading bit included.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Correctable bit count, integer >=1, generator degree <n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BCH_ENCODE",
+      "name": "BCH_ENCODE",
+      "description": "Encode BCH message bits.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Extension degree, integer 2..6; n=2^m-1 bits.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "prim",
+          "description": "Primitive polynomial mask, degree m, leading bit included.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Correctable bit count, integer >=1, generator degree <n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "message",
+          "description": "Message bits, 0..2^k-1; digit text above 2^53-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BCH_SYNDROMES",
+      "name": "BCH_SYNDROMES",
+      "description": "Find BCH syndromes.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Extension degree, integer 2..6; n=2^m-1 bits.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "prim",
+          "description": "Primitive polynomial mask, degree m, leading bit included.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Correctable bit count, integer >=1, generator degree <n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "word",
+          "description": "Word bits, 0..2^n-1; digit text above 2^53-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range, u32 entries, room for trimmed result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BCH_DECODE",
+      "name": "BCH_DECODE",
+      "description": "Correct up to t BCH bit errors.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Extension degree, integer 2..6; n=2^m-1 bits.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "prim",
+          "description": "Primitive polynomial mask, degree m, leading bit included.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Correctable bit count, integer >=1, generator degree <n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "word",
+          "description": "Word bits, 0..2^n-1; digit text above 2^53-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "QR_GENERATORS",
+      "name": "QR_GENERATORS",
+      "description": "Construct quadratic-residue generators.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Prime length 7..63, congruent to 1 or 7 modulo 8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CYCLIC_ENCODE",
+      "name": "CYCLIC_ENCODE",
+      "description": "Encode cyclic message bits.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Code length in bits, integer 2..63.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Generator mask dividing x^n+1, degree 1..n-1; digit text allowed.",
+          "type": "any",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "message",
+          "description": "Message bits, 0..2^k-1; digit text above 2^53-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPHERE_VOLUME",
+      "name": "SPHERE_VOLUME",
+      "description": "Sphere volume.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Alphabet size, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Length in symbols, integer 0..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "Radius in symbols, integer 0..n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SINGLETON_BOUND",
+      "name": "SINGLETON_BOUND",
+      "description": "Singleton bound.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Alphabet size, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Code length in symbols, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Minimum distance in symbols, integer 1..n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HAMMING_BOUND",
+      "name": "HAMMING_BOUND",
+      "description": "Hamming bound.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Alphabet size, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Code length in symbols, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Minimum distance in symbols, integer 1..n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GILBERT_VARSHAMOV_BOUND",
+      "name": "GILBERT_VARSHAMOV_BOUND",
+      "description": "Gilbert varshamov bound.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Alphabet size, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Code length in symbols, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Minimum distance in symbols, integer 1..n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PLOTKIN_BOUND",
+      "name": "PLOTKIN_BOUND",
+      "description": "Plotkin bound.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Code length in symbols, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Minimum distance in symbols, integer 1..n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GRIESMER_LENGTH",
+      "name": "GRIESMER_LENGTH",
+      "description": "Find the Griesmer minimum length in symbols.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Alphabet size, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimension, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Distance, integer 1..18446744073709551615; digit text allowed.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HAMMING_ENCODE",
+      "name": "HAMMING_ENCODE",
+      "description": "Hamming encode.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Parity bit count, integer 2..6; n=2^r-1, k=n-r.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "message",
+          "description": "Message bits, 0..2^k-1; digit text above 2^53-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HAMMING_SYNDROME",
+      "name": "HAMMING_SYNDROME",
+      "description": "Hamming syndrome.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Parity bit count, integer 2..6; n=2^r-1, k=n-r.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "word",
+          "description": "Word bits, 0..2^n-1; digit text above 2^53-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HAMMING_DECODE",
+      "name": "HAMMING_DECODE",
+      "description": "Hamming decode.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Parity bit count, integer 2..6; n=2^r-1, k=n-r.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "word",
+          "description": "Word bits, 0..2^n-1; digit text above 2^53-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXTENDED_HAMMING_ENCODE",
+      "name": "EXTENDED_HAMMING_ENCODE",
+      "description": "Extended hamming encode.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Parity bit count, integer 2..6; n=2^r-1, k=n-r.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "message",
+          "description": "Message bits, 0..2^k-1; digit text above 2^53-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXTENDED_HAMMING_DECODE",
+      "name": "EXTENDED_HAMMING_DECODE",
+      "description": "Correct one extended Hamming bit error.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Redundancy bits, integer 2..6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "word",
+          "description": "Word bits, u64; digit text above 2^53-1, below 2^(2^r).",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IS_IRREDUCIBLE",
+      "name": "IS_IRREDUCIBLE",
+      "description": "Test polynomial irreducibility.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f",
+          "description": "Coefficients, lowest first, degree 1..64, integers 0..field-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ORDER_OF_X",
+      "name": "ORDER_OF_X",
+      "description": "Find the multiplicative order of x; f must be irreducible with nonzero constant.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f",
+          "description": "Coefficients, lowest first, degree 1..64, integers 0..field-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_PRIMITIVE",
+      "name": "IS_PRIMITIVE",
+      "description": "Test whether x generates the nonzero residue field.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f",
+          "description": "Coefficients, lowest first, degree 1..64, integers 0..field-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FIRST_IRREDUCIBLE",
+      "name": "FIRST_IRREDUCIBLE",
+      "description": "Find the first monic irreducible polynomial by height then lower coefficients.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Degree, integer 1..64.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COUNT_IRREDUCIBLE",
+      "name": "COUNT_IRREDUCIBLE",
+      "description": "Count monic irreducible polynomials.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Degree, integer 1..64.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FIRST_PRIMITIVE",
+      "name": "FIRST_PRIMITIVE",
+      "description": "Find the first monic primitive polynomial by height then lower coefficients.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Degree, integer 1..64.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COUNT_PRIMITIVE",
+      "name": "COUNT_PRIMITIVE",
+      "description": "Count monic primitive polynomials.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Degree, integer 1..64.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RM_DIMENSION",
+      "name": "RM_DIMENSION",
+      "description": "Find the Reed-Muller dimension.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Order, integer 0..m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Variable count, integer 1..6; length 2^m bits.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RM_GENERATOR",
+      "name": "RM_GENERATOR",
+      "description": "Construct Reed-Muller generator rows in monomial order.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Order, integer 0..m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Variable count, integer 1..6; length 2^m bits.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rows",
+          "description": "Capacity range of u32 entries, at least k rows.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RM_ENCODE",
+      "name": "RM_ENCODE",
+      "description": "Encode Reed-Muller message bits.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Order, integer 0..m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Variable count, integer 1..6; length 2^m bits.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "message",
+          "description": "Message bits, below 2^k; digit text above 2^53-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RM_DECODE",
+      "name": "RM_DECODE",
+      "description": "Correct Reed-Muller errors within the bounded distance.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Order, integer 0..m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Variable count, integer 1..6; length 2^m bits.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "word",
+          "description": "Word bits, below 2^(2^m); digit text above 2^53-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RM1_DECODE_ML",
+      "name": "RM1_DECODE_ML",
+      "description": "Decode first-order Reed-Muller bits by maximum likelihood.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Variable count, integer 1..6; length 2^m bits.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "word",
+          "description": "Word bits, below 2^(2^m); digit text above 2^53-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RM1_DECODE_SOFT",
+      "name": "RM1_DECODE_SOFT",
+      "description": "Decode first-order Reed-Muller signed soft samples.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Variable count, integer 1..6; length 2^m bits.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "soft",
+          "description": "Exactly 2^m signed integer samples, magnitude <=2^20; positive favors bit 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RS_GENERATOR",
+      "name": "RS_GENERATOR",
+      "description": "Construct the narrow-sense Reed-Solomon generator.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Length in symbols, integer 2..64, divides field-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimension in symbols, integer 1..n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Field element, u32, multiplicative order exactly n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RS_ENCODE",
+      "name": "RS_ENCODE",
+      "description": "Encode a systematic Reed-Solomon message.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Length in symbols, integer 2..64, divides field-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimension in symbols, integer 1..n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Field element, u32, multiplicative order exactly n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "message",
+          "description": "Exactly k symbols, integers 0..field-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RS_SYNDROMES",
+      "name": "RS_SYNDROMES",
+      "description": "Compute n-k Reed-Solomon syndromes.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Length in symbols, integer 2..64, divides field-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimension in symbols, integer 1..n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Field element, u32, multiplicative order exactly n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "word",
+          "description": "Exactly n symbols, integers 0..field-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RS_DECODE",
+      "name": "RS_DECODE",
+      "description": "Correct Reed-Solomon symbol errors.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Length in symbols, integer 2..64, divides field-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimension in symbols, integer 1..n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Field element, u32, multiplicative order exactly n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "word",
+          "description": "Exactly n symbols, integers 0..field-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RS_DECODE_ERASURES",
+      "name": "RS_DECODE_ERASURES",
+      "description": "Correct Reed-Solomon errors and erasures.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Length in symbols, integer 2..64, divides field-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimension in symbols, integer 1..n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Field element, u32, multiplicative order exactly n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "word",
+          "description": "Exactly n symbols, integers 0..field-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "erasures",
+          "description": "Distinct erased symbol positions, integers 0..n-1; 2*errors+erasures <= n-k.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SQUAREFREE_FACTORIZATION",
+      "name": "SQUAREFREE_FACTORIZATION",
+      "description": "Factor a polynomial over a prime field.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f",
+          "description": "Nonzero coefficients, lowest first, degree <=64, integers 0..field-1; distinct/equal degree require square-free f.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DISTINCT_DEGREE_FACTORIZATION",
+      "name": "DISTINCT_DEGREE_FACTORIZATION",
+      "description": "Factor a polynomial over a prime field.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f",
+          "description": "Nonzero coefficients, lowest first, degree <=64, integers 0..field-1; distinct/equal degree require square-free f.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EQUAL_DEGREE_FACTORIZATION",
+      "name": "EQUAL_DEGREE_FACTORIZATION",
+      "description": "Factor a polynomial over a prime field.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f",
+          "description": "Nonzero coefficients, lowest first, degree <=64, integers 0..field-1; distinct/equal degree require square-free f.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "Common irreducible degree, integer 1..degree(f), dividing degree(f).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FACTOR",
+      "name": "FACTOR",
+      "description": "Factor a polynomial over a prime field.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f",
+          "description": "Nonzero coefficients, lowest first, degree <=64, integers 0..field-1; distinct/equal degree require square-free f.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WEIGHT_DISTRIBUTION",
+      "name": "WEIGHT_DISTRIBUTION",
+      "description": "Count linear code messages by codeword weight.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Length in symbols, integer 1..64.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimension, integer 1..n; field^k <= 2^24.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "generator",
+          "description": "Exactly k*n symbols, row by row, integers 0..field-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KRAWTCHOUK",
+      "name": "KRAWTCHOUK",
+      "description": "Evaluate a q-ary Krawtchouk polynomial.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Alphabet size, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Length in symbols, integer 0..64.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Polynomial degree, integer 0..n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Weight, integer 0..n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MACWILLIAMS",
+      "name": "MACWILLIAMS",
+      "description": "Transform a code weight distribution to its dual.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Alphabet size, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Length in symbols, integer 0..64.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Code dimension, u32; distribution sums to q^k.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Exactly n+1 u64 counts, weight 0 first; digit text above 2^53-1.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
