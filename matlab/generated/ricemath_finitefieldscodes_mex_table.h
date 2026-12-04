@@ -70,22 +70,6 @@ static mxArray *call_bch_encode(const mxArray **args) {
     }
     return result;
 }
-static mxArray *call_bch_syndromes(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
-    mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), mxUINT64_CLASS, mxREAL);
-    for (mwIndex index = 0; index < count; ++index) {
-        size_t out;
-        RmFinitefieldscodesErrorDetail detail = {0};
-        const uint32_t m = (uint32_t)integer(args[0], index, 4294967296.0);
-        const uint32_t prim = (uint32_t)integer(args[1], index, 4294967296.0);
-        const uint32_t t = (uint32_t)integer(args[2], index, 4294967296.0);
-        const uint64_t word = (uint64_t)integer(args[3], index, 18446744073709551616.0);
-        const uint32_t *out = (uint32_t)integer(args[4], index, 4294967296.0);
-        check(rm_finitefieldscodes_bch_syndromes(m, prim, t, word, *out, &out, &detail), &detail);
-        memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));
-    }
-    return result;
-}
 static mxArray *call_qr_generators(const mxArray **args) {
     const mwSize count = mxGetNumberOfElements(args[0]);
     const char *fields[] = {"g1", "g2"};
@@ -390,7 +374,6 @@ static const Entry entries[] = {
     {"bch_generator", 3, call_bch_generator},
     {"bch_dimension", 3, call_bch_dimension},
     {"bch_encode", 4, call_bch_encode},
-    {"bch_syndromes", 5, call_bch_syndromes},
     {"qr_generators", 1, call_qr_generators},
     {"cyclic_encode", 3, call_cyclic_encode},
     {"bch_decode", 4, call_bch_decode},

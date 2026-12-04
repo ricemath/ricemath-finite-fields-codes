@@ -9,15 +9,21 @@ ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 PREFIX = "rm_finitefieldscodes_"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
-TYPES = {"uint32_t": "mxUINT32_CLASS", "uint64_t": "mxUINT64_CLASS",
-         "int64_t": "mxINT64_CLASS", "size_t": "mxUINT64_CLASS"}
+TYPES = {
+    "uint32_t": "mxUINT32_CLASS",
+    "uint64_t": "mxUINT64_CLASS",
+    "int64_t": "mxINT64_CLASS",
+    "size_t": "mxUINT64_CLASS",
+}
 
 
-def generate():
+def generate() -> tuple[dict[str, str], list[str]]:
     """Return all generated text and the explicitly skipped function names."""
     header = (ROOT / "capi/include/ricemath_finitefieldscodes.h").read_text()
-    structs = {name: re.findall(r"(\w+) (\w+);", body) for name, body in
-               re.findall(r"typedef struct (\w+) \{(.*?)\}", header, re.S)}
+    structs = {
+        name: re.findall(r"(\w+) (\w+);", body)
+        for name, body in re.findall(r"typedef struct (\w+) \{(.*?)\}", header, re.DOTALL)
+    }
     files = {"miss_hit.cfg": "enable: false\n"}
     table, entries, skipped = [], [], []
     pattern = rf"int32_t {PREFIX}(\w+)\((.*?)\); /\* (.*?) \*/"
@@ -25,8 +31,11 @@ def generate():
         if name == "error_kind":
             continue
         params = [part.strip().rsplit(" ", 1) for part in declaration.split(",")]
-        if any("*" in kind or key != "*out" for kind, key in params[:-1]
-               if "*" in kind + key) or not params[-1][1] == "*detail":
+        if (
+            params[-1][1] != "*detail"
+            or params[-2][1] != "*out"
+            or any("*" in kind + key for kind, key in params[:-2])
+        ):
             skipped.append(name)
             continue
         inputs, output = params[:-2], params[-2][0]
@@ -41,28 +50,46 @@ def generate():
             f"% Inputs: {args}; real integer arrays, counts or bit masks (dimensionless).\n"
             "% Outputs: exact integer arrays; structs retain C field names.\n"
             "% Errors: ricemath:finitefieldscodes:<C kind name>; see C API checks.\n"
-            + COPYRIGHT + f"    result = ricemath_finitefieldscodes_call('{name}', {args});\nend\n"
+            + COPYRIGHT
+            + f"    result = ricemath_finitefieldscodes_call('{name}', {args});\nend\n"
         )
         table.append(f"static mxArray *call_{name}(const mxArray **args) {{")
         table.append("    const mwSize count = mxGetNumberOfElements(args[0]);")
         dims = "mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0])"
         if fields:
             labels = ", ".join(f'"{key}"' for _, key in fields)
-            table.extend([f"    const char *fields[] = {{{labels}}};",
-                          f"    mxArray *result = mxCreateStructArray({dims}, {len(fields)}, fields);"])
+            table.extend(
+                [
+                    f"    const char *fields[] = {{{labels}}};",
+                    f"    mxArray *result = mxCreateStructArray({dims}, {len(fields)}, fields);",
+                ]
+            )
         else:
-            table.append(f"    mxArray *result = mxCreateNumericArray({dims}, {TYPES[output]}, mxREAL);")
-        table.extend(["    for (mwIndex index = 0; index < count; ++index) {",
-                      f"        {output} out;", "        RmFinitefieldscodesErrorDetail detail = {0};"])
+            table.append(
+                f"    mxArray *result = mxCreateNumericArray({dims}, {TYPES[output]}, mxREAL);"
+            )
+        table.extend(
+            [
+                "    for (mwIndex index = 0; index < count; ++index) {",
+                f"        {output} out;",
+                "        RmFinitefieldscodesErrorDetail detail = {0};",
+            ]
+        )
         for index, (kind, key) in enumerate(inputs):
             limit = "4294967296.0" if kind == "uint32_t" else "18446744073709551616.0"
-            table.append(f'        const {kind} {key} = ({kind})integer(args[{index}], index, {limit});')
+            table.append(
+                f"        const {kind} {key} = ({kind})integer(args[{index}], index, {limit});"
+            )
         table.append(f"        check({PREFIX}{name}({args}, &out, &detail), &detail);")
         for field_index, (kind, key) in enumerate(fields):
-            table.append(f"        mxSetFieldByNumber(result, index, {field_index}, "
-                         f"scalar(&out.{key}, {TYPES[kind]}));")
+            table.append(
+                f"        mxSetFieldByNumber(result, index, {field_index}, "
+                f"scalar(&out.{key}, {TYPES[kind]}));"
+            )
         if not fields:
-            table.append("        memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));")
+            table.append(
+                "        memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));"
+            )
         table.extend(["    }", "    return result;", "}"])
         entries.append(f'    {{"{name}", {len(inputs)}, call_{name}}},')
     table.extend(["static const Entry entries[] = {", *entries, "};", ""])
@@ -70,12 +97,13 @@ def generate():
     files["+ricemath/+finitefieldscodes/version.m"] = (
         "function result = version()\n% VERSION Return the C library package version.\n"
         "% Usage: result = ricemath.finitefieldscodes.version(); no inputs or errors.\n"
-        + COPYRIGHT + "    result = ricemath_finitefieldscodes_call('version');\nend\n"
+        + COPYRIGHT
+        + "    result = ricemath_finitefieldscodes_call('version');\nend\n"
     )
     return files, skipped
 
 
-def main():
+def main() -> int:
     """Write generated files, check drift, or list the binding coverage."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -95,8 +123,16 @@ def main():
         expected = files.get(name, "")
         if args.check:
             if actual != expected or name not in files:
-                print("".join(difflib.unified_diff(actual.splitlines(True), expected.splitlines(True),
-                                                 fromfile=str(path), tofile=f"generated/{name}")))
+                print(
+                    "".join(
+                        difflib.unified_diff(
+                            actual.splitlines(keepends=True),
+                            expected.splitlines(keepends=True),
+                            fromfile=str(path),
+                            tofile=f"generated/{name}",
+                        )
+                    )
+                )
                 failed = True
         elif name in files:
             path.parent.mkdir(parents=True, exist_ok=True)
