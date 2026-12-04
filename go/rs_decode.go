@@ -2,7 +2,7 @@ package finitefieldscodes
 
 import "slices"
 
-func rsLocator(f Fp, s, lambda []uint32, erased int) ([]uint32, int) {
+func rsLocator(f Fp, s, lambda []uint32, erased int) (locator []uint32, degree int) {
 	previous, length, shift, last := lambda, erased, 1, uint32(1)
 	for i := erased; i < len(s); i++ {
 		discrepancy := s[i]
