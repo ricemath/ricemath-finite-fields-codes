@@ -14,3 +14,4 @@ Final focused Octave suite passes in 5 seconds; Clang padding diagnostic resolve
 Added property checks for the highest uint64 codeword bit and the largest uint64 exponent; native replay and shape/error tests remain the primary wrapper coverage.
 Rust tests and doctests passed in the gate; no_std validation is running. Final uint64 edge-property checks also passed, and generation drift and lint checks are clean.
 Scope check confirms 342 added implementation/test lines outside generated files, below the 400-line limit. Waiting for the gate no_std build; no further source changes are needed.
+Gate no_std tests, rustdoc and microcontroller build passed; remaining Go, Perl, WebAssembly and MATLAB checks are running.
