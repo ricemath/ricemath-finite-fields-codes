@@ -29,7 +29,7 @@ await test("Given fixtures, when bound functions run, then every R row has equal
     const fn = bindings[short];
     assert.ok(fn, `missing custom function for ${row.name}`);
     const args = Object.entries(row.args)
-      .filter(([key]): boolean => key !== "erasures_len")
+      .filter(([key]): boolean => key !== "room")
       .map(([key, value]): unknown => {
         if (key.endsWith("_len")) return [Array(Number(value)).fill(0)];
         if (value.startsWith("[")) return [JSON.parse(value) as number[]];
