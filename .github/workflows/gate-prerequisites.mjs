@@ -220,3 +220,47 @@ ${source.slice(start, end)}
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+function runRelease(root) {
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+  assert.ok(start >= 0, 'release-file step is missing');
+  const end = source.indexOf('\nstep "', start + 1);
+  assert.ok(end > start, 'release-file step has no end');
+  return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c',
+    `step() { :; }\n${source.slice(start, end)}`], {
+    cwd: root, encoding: 'utf8', timeout: 2000,
+  });
+}
+
+test('real release files pass with empty owner fields', () => {
+  const result = runRelease(dirname(dirname(gate)));
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+});
+
+for (const file of ['CITATION.cff', '.zenodo.json']) {
+  test(`a filled doi in ${file} fails release validation`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'gate-release-'));
+    try {
+      for (const name of ['CITATION.cff', '.zenodo.json']) {
+        let text = readFileSync(join(dirname(dirname(gate)), name), 'utf8');
+        if (name === file) {
+          if (name === 'CITATION.cff') text += '\ndoi: "10.invalid/example"\n';
+          else {
+            const value = JSON.parse(text);
+            value.doi = '10.invalid/example';
+            text = JSON.stringify(value);
+          }
+        }
+        writeFileSync(join(root, name), text);
+      }
+      const result = runRelease(root);
+      assert.ifError(result.error);
+      assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+      assert.match(`${result.stdout}${result.stderr}`, /doi/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
