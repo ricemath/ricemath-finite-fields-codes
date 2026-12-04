@@ -10,3 +10,4 @@ Drafted the 28-mutant classification and all 25 timeout audits; five distinguish
 Found another observable boundary: dimension-one RS generator needs exactly n coefficients; replacing subtraction with division demands n+1. Added its exact root-of-unity identity test; classification is now six killed and 22 equivalent.
 All six new regressions pass. Full-suite mutation baseline took 187 seconds under concurrent load; switched mutation execution to the focused regression target while the full project gate continues independently.
 Added an independent distance search over all 343 received words of the GF(7) [3,1,3] repetition code, with zero or one erasure, to cover rejection as well as correction.
+Refined the timeout audit: the inverted search carry has a finite but potentially enormous binary enumeration; the division <= mutant can instead make Euclid alternate forever. Production source remains unchanged.
