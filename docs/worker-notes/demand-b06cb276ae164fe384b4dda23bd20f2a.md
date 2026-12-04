@@ -13,3 +13,5 @@ All functional and compiler checks remain clean. clang-tidy now reports only Win
 Full gate passed core Rust, no_std tests and documentation; continuing through language bindings. Windows include ownership fixes are under focused lint verification.
 Final full-warning object builds and cppcheck passed; include-cleaner passed. Final full clang-tidy is running with the exact compiler-derived mingw include path from the gate. Scope audit: only named paths plus the required worker notes, 325 added lines.
 Full gate stopped in existing Go staticcheck because its default cache is read-only. Rerunning with process-local cache directories under /tmp; no repository configuration changes.
+Full clang-tidy passed without suppressions. Added the explicit Excel12v dispatch wrapper and a close-entry-point harness assertion; final focused verification follows. Gate retry uses writable process-local caches.
+Latest full-warning object builds and cppcheck pass after the explicit dispatch and close test. No code remains unwritten; pending full gate and final clang-tidy completion, with wine blocked by the missing Rust target.
