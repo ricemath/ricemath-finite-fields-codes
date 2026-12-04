@@ -8,3 +8,4 @@ Strict source types pass; corrected the one eslint dot-notation finding. Running
 Extended tests cover missing tools and malformed exception comments; corrected strict lint on the test-generated directive. Existing Rust and C checks are passing so far.
 Six focused Node tests pass in 0.77 seconds. Confirmed wrapper differences since the named base are type annotations, with no named API or behavior changes; ensured all Excel integers validate before wasm calls.
 Full gate stopped at staticcheck because the host cache is read-only; rerunning unchanged gate with XDG_CACHE_HOME in target/cache.
+Final scope review shows six Excel files, only appended gate steps, the exact AGENTS item, and the required worker note; 349 added lines before final note updates.
