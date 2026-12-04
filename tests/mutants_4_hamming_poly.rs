@@ -3,8 +3,8 @@
 mod common;
 
 use ricemath_finite_fields_codes::{
-    Error, Fp, extended_hamming_decode, first_primitive,
-    reed_muller::rm_decode, rs_decode::rs_decode_erasures,
+    Error, Fp, extended_hamming_decode, first_primitive, reed_muller::rm_decode,
+    rs_decode::rs_decode_erasures,
 };
 
 #[test]
@@ -12,7 +12,10 @@ fn extended_parity_error_is_removed() -> Result<(), Error> {
     // The zero message gives the zero codeword; only the overall parity bit is set.
     for r in 2..=6 {
         let decoded = extended_hamming_decode(r, 1_u64 << ((1_u32 << r) - 1))?;
-        assert_eq!((decoded.codeword, decoded.message, decoded.errors), (0, 0, 1));
+        assert_eq!(
+            (decoded.codeword, decoded.message, decoded.errors),
+            (0, 0, 1)
+        );
     }
     Ok(())
 }
@@ -25,7 +28,10 @@ fn search_checks_room_before_group_overflow() -> Result<(), Error> {
         let mut out = vec![9; room];
         assert_eq!(
             first_primitive(field, 64, &mut out),
-            Err(Error::BufferTooSmall { name: "out", needed: 65 })
+            Err(Error::BufferTooSmall {
+                name: "out",
+                needed: 65
+            })
         );
         assert!(out.iter().all(|&v| v == 9));
     }
