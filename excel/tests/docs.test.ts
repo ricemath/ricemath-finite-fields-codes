@@ -27,7 +27,7 @@ await test("Given the document, when the example runs, then output and source ma
   assert.ok(wasm, "RICEMATH_FINITE_FIELDS_CODES_WASM must name the module");
   const result = spawnSync(
     process.execPath,
-    [new URL("excel/examples/example.ts", root).pathname, wasm],
+    ["--experimental-strip-types", new URL("excel/examples/example.ts", root).pathname, wasm],
     { encoding: "utf8", timeout: 10000 },
   );
   assert.ifError(result.error);

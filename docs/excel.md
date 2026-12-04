@@ -22,6 +22,7 @@ dimensionless integers unless bits or symbols are specified. `u32` means
 0..4294967295; `u64` means 0..18446744073709551615. A prime `field` must be prime
 (the largest allowed prime is 4294967291). Ranges flatten row by row; polynomial
 coefficients start with the constant coefficient. Trailing zeros are allowed.
+For factorization, the polynomial must be nonzero; individual coefficients may be zero.
 An `out`, `rows`, `q` or `r` capacity range supplies its number of cells, not a
 write destination; its entries must be u32. The function returns a spill array,
 so leave the cells beside or below the formula empty.
