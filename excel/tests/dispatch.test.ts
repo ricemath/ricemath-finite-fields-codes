@@ -22,8 +22,8 @@ await test("four Excel functions equal f64 results, including zero and trailing 
     const expected = module.f64.polyDegree(a);
     assert.deepEqual(degree(range), [[expected.degree, expected.found]]);
     const b = [1, 2];
-    assert.deepEqual(add(7, range, [[1], [2]], 65), module.f64.polyAdd(7, a, b).map((v: number): number[] => [v]));
-    assert.deepEqual(sub(7, range, [[1], [2]], 65), module.f64.polySub(7, a, b).map((v: number): number[] => [v]));
+    assert.deepEqual(add(7, range, [[1], [2]], [[0, 0, 0]]), module.f64.polyAdd(7, a, b).map((v: number): number[] => [v]));
+    assert.deepEqual(sub(7, range, [[1], [2]], [[0, 0, 0]]), module.f64.polySub(7, a, b).map((v: number): number[] => [v]));
   }
 });
 
@@ -31,11 +31,11 @@ await test("invalid integers name their input in NUM errors", (): void => {
   for (const n of [-1, 0.5, NaN, Infinity, 4294967296]) {
     assert.throws((): unknown => is_prime(n), /#NUM!.*n/);
   }
-  assert.throws((): unknown => add(4, [[1]], [[1]], 65), /#NUM!.*p/);
+  assert.throws((): unknown => add(4, [[1]], [[1]], [[0, 0, 0]]), /#NUM!.*p/);
   assert.throws((): unknown => degree([[0.5]]), /#NUM!.*a/);
-  assert.throws((): unknown => sub(7, [[7]], [[1]], 65), /#NUM!.*a/);
-  assert.throws((): unknown => add(7, [[1]], [[1]], -1), /#NUM!.*out/);
-  assert.throws((): unknown => add(7, [[1]], [[1]], 0), /#VALUE!.*out/);
+  assert.throws((): unknown => sub(7, [[7]], [[1]], [[0, 0, 0]]), /#NUM!.*a/);
+  assert.throws((): unknown => add(7, [[1]], [[1]], [[-1]]), /#NUM!.*out/);
+  assert.throws((): unknown => add(7, [[1]], [[1]], []), /#VALUE!.*out/);
 });
 
 await test("error kinds map through the error factory and other exceptions pass", (): void => {
