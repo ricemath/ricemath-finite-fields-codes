@@ -657,7 +657,10 @@ mod tests {
                 if start.elapsed() >= Duration::from_secs(2) {
                     child.kill().unwrap();
                     child.wait().unwrap();
-                    assert!(start.elapsed() < Duration::from_secs(2), "rho search stalled");
+                    assert!(
+                        start.elapsed() < Duration::from_secs(2),
+                        "rho search stalled"
+                    );
                 }
                 std::thread::sleep(Duration::from_millis(5));
             }
