@@ -197,7 +197,8 @@ replay. Its `docs.c` check calls exported UDFs, requires exactly one table row
 per registered Excel id, checks the install text, and compares the example
 block line by line. The first difference prints its line number, expected
 line and found line. It also rejects a missing document, marker or text fence.
-The fixed gate builds one translation unit, so harness.c includes docs.c.
+The gate builds one translation unit, so `harness.c` includes `docs.c` with a
+`bugprone-suspicious-include` exception that is counted in the lint baseline.
 
 The gate writes native fixture results with the wasm crate's `fixture_results`
 example, then runs this command from the repository root:
