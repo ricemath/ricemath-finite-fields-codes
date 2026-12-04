@@ -19,3 +19,7 @@ end
 %! assert(err.field, 'r');
 %! assert(~isempty(err.reason));
 %! assert(err.message, ['invalid input r: ' err.reason]);
+
+%!test
+%! % Replay one native error of each represented kind in both public forms.
+%! test_replay('errors');

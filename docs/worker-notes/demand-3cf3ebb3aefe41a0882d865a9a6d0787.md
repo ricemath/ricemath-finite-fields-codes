@@ -3,3 +3,4 @@ I will reproduce the retained gate failure, then fix its cause within the author
 I will preserve the packet criteria and use focused Octave checks before the full project gate.
 I will record validation results and remaining limitations here.
 Reproduced the existing failure: is_prime rejects two outputs. Updated generator/gateway to return caller-owned C diagnostics and preserve uint64 inputs; next build and extend tests.
+The first failing test is confirmed. Public wrappers now forward the caller output count; the helper formats Rust Display messages and throws only for the one-output C-error form. Building the MEX before fixture replay.
