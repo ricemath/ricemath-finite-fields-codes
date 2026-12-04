@@ -12,3 +12,5 @@ Final scope review shows six Excel files, only appended gate steps, the exact AG
 Cached full-gate rerun has passed existing lint and reached Rust tests; waiting for Go checks with writable cache, then the Excel steps and timing report.
 Writable-cache rerun passed staticcheck, golangci-lint, and Go race tests; now running cross builds before the remaining language and Excel checks.
 Go cross builds passed; full gate has reached Perl checks. No Excel source changes are needed after the focused strict-tool and six-test pass.
+Full gate exited 0 with GATE GREEN; Excel source hashes are unchanged. Excel: functions.json matches the JSDoc: 0.00s; Excel: tsc --strict --noEmit: 4.60s; Excel: eslint (typescript-eslint strict) and prettier --check: 2.58s; Excel: manifest check: 0.00s; Excel: custom functions under Node over the wasm module: 0.34s; Excel: add-in build: 0.00s.
+Completed: full offline gate exits 0 with final gate line GATE GREEN; six Node tests pass, source hashes remain unchanged, and Excel step timings are recorded above. Launcher handles the commit.
