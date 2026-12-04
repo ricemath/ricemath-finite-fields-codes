@@ -220,3 +220,145 @@ ${source.slice(start, end)}
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+function runRelease(root) {
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+  assert.ok(start >= 0, 'release-file step is missing');
+  const end = source.indexOf('\nstep "', start + 1);
+  assert.ok(end > start, 'release-file step has no end');
+  return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c',
+    `step() { :; }\n${source.slice(start, end)}`], {
+    cwd: root, encoding: 'utf8', timeout: 2000,
+  });
+}
+
+test('real release files pass with empty owner fields', () => {
+  const result = runRelease(dirname(dirname(gate)));
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+});
+
+for (const file of ['CITATION.cff', '.zenodo.json']) {
+  test(`a filled doi in ${file} fails release validation`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'gate-release-'));
+    try {
+      for (const name of ['CITATION.cff', '.zenodo.json']) {
+        let text = readFileSync(join(dirname(dirname(gate)), name), 'utf8');
+        if (name === file) {
+          if (name === 'CITATION.cff') text += '\ndoi: "10.invalid/example"\n';
+          else {
+            const value = JSON.parse(text);
+            value.doi = '10.invalid/example';
+            text = JSON.stringify(value);
+          }
+        }
+        writeFileSync(join(root, name), text);
+      }
+      const result = runRelease(root);
+      assert.ifError(result.error);
+      assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+      assert.match(`${result.stdout}${result.stderr}`, /doi/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
+
+test('CI runs setup, prerequisite tests and the gate on push and pull request', () => {
+  const root = dirname(dirname(gate));
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  assert.match(workflow, /RUSTUP_TOOLCHAIN: 1\.100\.1/);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
+  assert.match(workflow, /rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n          cache: false/);
+  const commands = [
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ];
+  let previous = -1;
+  for (const command of commands) {
+    const offset = workflow.indexOf(`- run: ${command}`);
+    assert.ok(offset > previous, `${command} is missing or out of order`);
+    previous = offset;
+  }
+  const result = runPin(root);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+});
+
+for (const [file, key, value] of [
+  ['CITATION.cff', 'orcid', 'filled'],
+  ['CITATION.cff', 'date-released', '2026-12-04'],
+  ['.zenodo.json', 'publication_date', '2026-12-04'],
+  ['.zenodo.json', 'orcid', 'filled'],
+  ['.zenodo.json', 'title', 'different title'],
+  ['.zenodo.json', 'license', 'different license'],
+]) {
+  test(`invalid ${file} ${key} fails release validation`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'gate-release-'));
+    try {
+      for (const name of ['CITATION.cff', '.zenodo.json']) {
+        let text = readFileSync(join(dirname(dirname(gate)), name), 'utf8');
+        if (name === file) {
+          if (name === 'CITATION.cff') text += `\n${key}: "${value}"\n`;
+          else {
+            const metadata = JSON.parse(text);
+            if (key === 'orcid') metadata.creators.push({ name: 'Example', orcid: value });
+            else metadata[key] = value;
+            text = JSON.stringify(metadata);
+          }
+        }
+        writeFileSync(join(root, name), text);
+      }
+      const result = runRelease(root);
+      assert.ifError(result.error);
+      assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+      assert.match(`${result.stdout}${result.stderr}`, new RegExp(key));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
+
+test('CI setup installs gate prerequisites and stops when installation fails', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gate-setup-'));
+  try {
+    for (const status of [0, 7]) {
+      for (const command of ['sudo', 'rustup', 'python3', 'go', 'npm', 'cargo']) {
+        const path = join(root, command);
+        writeFileSync(path, `#!/bin/bash\nprintf '%s\\n' "${command} $*"\n` +
+          `exit ${command === 'go' ? status : 0}\n`);
+        chmodSync(path, 0o755);
+      }
+      const result = spawnSync('/bin/bash', [join(dirname(gate), '../.github/workflows/gate-setup.sh')], {
+        env: { PATH: root, HOME: root }, encoding: 'utf8', timeout: 2000,
+      });
+      assert.ifError(result.error);
+      assert.equal(result.status, status, `${result.stdout}${result.stderr}`);
+      if (status !== 0) {
+        assert.doesNotMatch(result.stdout, /cargo fetch/);
+        continue;
+      }
+      for (const target of targets) assert.ok(result.stdout.includes(target), target);
+      for (const packageName of [
+        'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
+        'liboctave-dev', 'libperl-critic-perl', 'libtest2-suite-perl', 'octave', 'perltidy',
+        'wine', 'wine64', 'typescript@5.9.3', 'ruff==0.17.6', 'pytest==9.2.0',
+        'miss_hit==0.9.44', 'gofumpt@v0.8.0', 'goimports@v0.31.0', 'staticcheck@v0.8.2',
+        'golangci-lint@v2.15.0', 'eslint@9', 'typescript-eslint@8', 'prettier@3', '@types/node@22',
+      ]) assert.ok(result.stdout.includes(packageName), packageName);
+      assert.match(result.stdout, /^cargo fetch --locked$/m);
+      assert.match(result.stdout, /^cargo fetch --locked --manifest-path capi\/Cargo.toml$/m);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
