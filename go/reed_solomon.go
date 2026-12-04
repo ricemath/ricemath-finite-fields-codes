@@ -18,7 +18,14 @@ func rsCheck(f Fp, n, k int, a uint32, name string, s []uint32, count int, out [
 	return checkRoom("out", out, need)
 }
 
-func rsEval(f Fp, p []uint32, x uint32) uint32 { v, _ := Eval(f, p, x); return v }
+func rsEval(f Fp, p []uint32, x uint32) uint32 {
+	x = f.Reduce(uint64(x))
+	var acc uint32
+	for i := len(p) - 1; i >= 0; i-- {
+		acc = f.Add(f.Mul(acc, x), p[i])
+	}
+	return acc
+}
 
 // RsGenerator writes g(x)=product_{i=1}^{n-k}(x-alpha^i), lowest degree first, zeroing the tail; returns coefficient count; units are GF(p) elements. Errors: InvalidInputError for n/k/alpha, then BufferTooSmallError for out.
 func RsGenerator(field Fp, n, k int, alpha uint32, out []uint32) (int, error) {
@@ -39,10 +46,12 @@ func RsEncode(field Fp, n, k int, alpha uint32, message, out []uint32) error {
 	}
 	shifted := make([]uint32, n)
 	copy(shifted[n-k:], message)
-	_, _ = RsGenerator(field, n, k, alpha, out)
+	if _, e := RsGenerator(field, n, k, alpha, out); e != nil {
+		return e
+	}
 	_, rem := polyDiv(field, trimPoly(shifted), out[:n-k+1])
-	_, _ = writePoly("out", polyCalc(field, "sub", 0, [3][]uint32{shifted, rem}), out)
-	return nil
+	_, e := writePoly("out", polyCalc(field, "sub", 0, [3][]uint32{shifted, rem}), out)
+	return e
 }
 
 // RsSyndromes writes word(alpha^j), j=1..n-k, zeroing the tail; units are GF(p) elements. Errors: InvalidInputError for n/k/alpha/word, then BufferTooSmallError for out.
