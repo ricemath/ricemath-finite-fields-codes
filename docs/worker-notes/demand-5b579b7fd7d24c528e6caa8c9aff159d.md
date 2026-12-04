@@ -6,3 +6,4 @@ Read the C signatures and scalar bridge; adding tests that replay native Rust re
 Tests were written before the implementation; native replay exposed an empty-argument decoding issue in the test helper, now corrected. Generated all 32 bindings and starting focused validation.
 Confirmed base gateway fails on missing poly_degree; fixed generated C signedness and separated MATLAB slice validation to satisfy metrics. Running the gate next.
 Focused Octave replay passed for all 32 wrappers. Expanding replay to three inputs per wrapper and checking malformed argument lengths for every wrapper while the full gate runs.
+Expanded focused tests pass. The gate found Python annotations and complexity requirements; split generator output conversion into a typed helper and reran lint without exceptions.
