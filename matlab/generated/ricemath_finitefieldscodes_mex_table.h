@@ -130,7 +130,7 @@ static mxArray *call_squarefree_factorization(const mxArray **args) {
     for (size_t i = 0; i < f_len; ++i) {
         f[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
-    RmFinitefieldscodesFactor out[65] = {0};
+    RmFinitefieldscodesFactor *out = mxCalloc(65, sizeof(*out));
     size_t out_len = {0};
     check(rm_finitefieldscodes_squarefree_factorization(field, f, f_len, out, 65, &out_len, &detail), &detail);
     mxFree(f);
@@ -145,7 +145,7 @@ static mxArray *call_distinct_degree_factorization(const mxArray **args) {
     for (size_t i = 0; i < f_len; ++i) {
         f[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
-    RmFinitefieldscodesFactor out[65] = {0};
+    RmFinitefieldscodesFactor *out = mxCalloc(65, sizeof(*out));
     size_t out_len = {0};
     check(rm_finitefieldscodes_distinct_degree_factorization(field, f, f_len, out, 65, &out_len, &detail), &detail);
     mxFree(f);
@@ -162,7 +162,7 @@ static mxArray *call_equal_degree_factorization(const mxArray **args) {
     }
     check_scalar(args[2]);
     const size_t d = (size_t)input_integer(args[2], 0, ((double)SIZE_MAX + 1.0), 0);
-    RmFinitefieldscodesFactor out[65] = {0};
+    RmFinitefieldscodesFactor *out = mxCalloc(65, sizeof(*out));
     size_t out_len = {0};
     check(rm_finitefieldscodes_equal_degree_factorization(field, f, f_len, d, out, 65, &out_len, &detail), &detail);
     mxFree(f);
@@ -177,7 +177,7 @@ static mxArray *call_factor(const mxArray **args) {
     for (size_t i = 0; i < f_len; ++i) {
         f[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
-    RmFinitefieldscodesFactor out[65] = {0};
+    RmFinitefieldscodesFactor *out = mxCalloc(65, sizeof(*out));
     size_t out_len = {0};
     check(rm_finitefieldscodes_factor(field, f, f_len, out, 65, &out_len, &detail), &detail);
     mxFree(f);

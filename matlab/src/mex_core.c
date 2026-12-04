@@ -73,7 +73,7 @@ static mxArray *column(const void *data, size_t count, mxClassID kind, size_t wi
     }
     return result;
 }
-static mxArray *factors(const RmFinitefieldscodesFactor *data, size_t count)
+static mxArray *factors(RmFinitefieldscodesFactor *data, size_t count)
 {
     const char *fields[] = {"multiplicity", "len", "coeffs"};
     mxArray *result = mxCreateStructMatrix((mwSize)count, 1, 3, fields);
@@ -83,6 +83,7 @@ static mxArray *factors(const RmFinitefieldscodesFactor *data, size_t count)
         mxSetFieldByNumber(result, (mwIndex)i, 2,
                            column(data[i].coeffs, data[i].len, mxUINT32_CLASS, sizeof(uint32_t)));
     }
+    mxFree(data);
     return result;
 }
 #include "ricemath_finitefieldscodes_mex_table.h"
