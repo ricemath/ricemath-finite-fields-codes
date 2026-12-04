@@ -75,4 +75,7 @@ fn highest_bch_message_and_single_low_bit_syndromes() {
     // Given the polynomial 1, when evaluated at every syndrome point, then each value is 1.
     assert_eq!(bch_syndromes(2, 7, 1, 1, &mut out), Ok(()));
     assert_eq!(out, [1, 1, 0]);
+    // x+1 at alpha and alpha² in GF(4): alpha+1 and alpha²+1 = alpha.
+    assert_eq!(bch_syndromes(2, 7, 1, 3, &mut out), Ok(()));
+    assert_eq!(out, [3, 2, 0]);
 }
