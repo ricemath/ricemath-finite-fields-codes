@@ -64,6 +64,9 @@ await test("Given a manifest, when checked, then invalid resources and XML fail"
     ["functions.json", "missing.json"],
     ["</OfficeApp>", "</Broken>"],
     ["0.1.0.0", "0.2.0.0"],
+    ['DefaultValue="Finite Fields Codes"', 'DefaultValue="Finite &bogus; Codes"'],
+    ['DefaultValue="Finite Fields Codes"', 'DefaultValue="Finite Fields Codes" broken="&"'],
+    ["</OfficeApp>", "<!-- invalid -- comment --></OfficeApp>"],
   ]) {
     const copy = sandbox();
     assert.ok(before !== undefined && after !== undefined);

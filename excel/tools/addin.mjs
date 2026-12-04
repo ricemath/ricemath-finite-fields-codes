@@ -87,7 +87,12 @@ function functionsJson(check) {
 function xml(source) {
   const stack = [];
   let roots = 0;
-  const clean = source.replace(/<\?xml\s[^?]*\?>/, "").replace(/<!--[\s\S]*?-->/g, "");
+  const clean = source.replace(/<\?xml\s[^?]*\?>/, "").replace(/<!--([\s\S]*?)-->/g, (_, body) => {
+    if (body.includes("--") || body.endsWith("-")) fail("malformed XML comment");
+    return "";
+  });
+  if (/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/.test(clean))
+    fail("malformed XML entity");
   const tokens = clean.match(/<[^>]*>|[^<]+/g) ?? [];
   if (tokens.join("") !== clean) fail("malformed XML syntax");
   for (const token of tokens) {
