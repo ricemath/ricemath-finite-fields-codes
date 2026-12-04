@@ -77,12 +77,12 @@ static void invalid(const XLOPER12 *value) {
 static void slice_cases(HMODULE library) {
     XLOPER12 *(WINAPI *function)(double, XLOPER12 *) = NULL; FARPROC address = symbol(library, "xll_is_irreducible");
     memcpy((void *)&function, (const void *)&address, sizeof(function)); if (function == NULL) { return; }
-    XLOPER12 cells[4] = {0}; uint32_t coefficients[] = {1, 1, 1, 0}; int32_t expected = 0;
+    XLOPER12 cells[4] = {0}; const uint32_t coefficients[] = {1, 1, 1, 0}; int32_t expected = 0;
     for (size_t i = 0; i < 4; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = (double)coefficients[i]; }
     XLOPER12 array = {0}; array.xltype = xltypeMulti; array.val.array.lparray = cells; array.val.array.rows = 2; array.val.array.columns = 2;
     check(rm_finitefieldscodes_is_irreducible(2, coefficients, 4, &expected, NULL) == 0); result(function(2, &array), (double)expected);
     invalid(function(1.5, &array)); invalid(function(2, NULL)); cells[0].val.num = 0.5; invalid(function(2, &array));
-    cells[0].xltype = xltypeErr; invalid(function(2, &array)); array.val.array.rows = -1; invalid(function(2, &array));
+    XLOPER12 bad_cell = {.xltype = xltypeErr}; array.val.array.lparray = &bad_cell; array.val.array.rows = 1; array.val.array.columns = 1; invalid(function(2, &array)); array.val.array.rows = -1; invalid(function(2, &array));
 }
 #define XLL_REPLAY_IMPLEMENTATION
 #include "udf_list.h"
