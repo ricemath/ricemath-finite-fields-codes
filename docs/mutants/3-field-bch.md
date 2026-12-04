@@ -84,3 +84,13 @@ limits. A bounded helper does not bound the loops in its callers.
 
 No production defect has been established. The unrestricted mutation run and
 location-filtered results are recorded below after verification.
+
+## New regression witnesses
+
+| Given / When / Then | Rust test in tests/mutants_3_field_bch.rs |
+|---|---|
+| Given g=0, when cyclic encoding validates g, then it returns InvalidInput(g). | cyclic_zero_generator_is_rejected |
+| Given two linear factors over GF(3), when equal-degree splitting receives exactly two slots, then both sorted factors and their multiplicities are returned; one slot reports needed=2. | equal_degree_accepts_exact_output_capacity |
+| Given a nonzero constant or linear polynomial, when square-free or distinct-degree grouping runs, then the exact part count and cleared unused entries match the degree boundary. | constant_and_linear_factorization_boundaries |
+| Given unreduced u32 representatives at the largest modulus, when subtraction runs, then the exact residues agree with integer congruence. | reduced_subtraction_at_largest_modulus |
+| Given the length-three repetition code and polynomials 1 and x+1, when encoding or evaluating syndromes, then the exact bits and GF(4) evaluations match and unused output is cleared. | highest_bch_message_and_single_low_bit_syndromes |
