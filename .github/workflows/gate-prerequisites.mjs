@@ -159,7 +159,6 @@ for (const hash of ['0123456789abcdef0123456789abcdef01234567', '0123456789ABCDE
       rmSync(root, { recursive: true, force: true });
     }
   });
-
 }
 
 test('Go lint waits for another runner and propagates lint failures', () => {
@@ -190,7 +189,6 @@ ${fragment}
     rmSync(root, { recursive: true, force: true });
   }
 });
-
 
 test('XLL cross builds link the GCC runtime statically and propagate compiler failures', () => {
   const source = readFileSync(gate, 'utf8');
