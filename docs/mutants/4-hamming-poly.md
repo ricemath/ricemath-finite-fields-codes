@@ -99,6 +99,7 @@ Verification:
 - The full workspace and `--no-default-features` tests passed.
 - The requested unrestricted command selects 636 mutations, rather than just the
   packet's 28; its first attempt was interrupted after the baseline, and its
-  second attempt has an external 180-second limit, so neither establishes a
+  second attempt passed its baseline but reached an external 180-second limit,
+  so neither establishes a
   complete six-file mutation census.
 - Final gate outcome is recorded when the remaining language checks finish.
