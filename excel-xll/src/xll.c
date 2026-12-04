@@ -22,8 +22,7 @@ static XLOPER12 *finish(int32_t code, double value) {
     return &result;
 }
 static int integer(double value, double limit, uint64_t *out) {
-    if (!(value >= 0 && value < limit)) { return 0; }
-    *out = (uint64_t)value; return (double)*out == value;
+    if (!(value >= 0 && value < limit)) { return 0; } *out = (uint64_t)value; return (double)*out == value;
 }
 /* All 64-bit values travel as raw bits, matching the fixture-results ABI. */
 static uint64_t word(double value) { uint64_t bits = 0; memcpy(&bits, &value, sizeof(bits)); return bits; }
@@ -246,8 +245,7 @@ static int register_row(XLOPER12 *module, const char *const *texts, int arity) {
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
-    FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    if (address == NULL) { return 0; }
+    FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12"); if (address == NULL) { return 0; }
     _Static_assert(sizeof(callback) == sizeof(address), "Windows function pointers");
     memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     XLOPER12 module = {0}; int ok = 1;

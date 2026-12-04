@@ -6,5 +6,4 @@
 #include <libloaderapi.h>
 #define XLL_REPLAY_IMPLEMENTATION
 #include "udf_list.h"
-unsigned xll_fixture_replay(HMODULE library, const char *path);
-unsigned xll_fixture_replay(HMODULE library, const char *path) { return replay(library, path); }
+unsigned xll_fixture_replay(HMODULE library, const char *path); unsigned xll_fixture_replay(HMODULE library, const char *path) { return replay(library, path); }

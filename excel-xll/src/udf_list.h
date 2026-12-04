@@ -3,7 +3,6 @@
 #undef XLL_REPLAY_IMPLEMENTATION
 /* Fixture replay: Given native results, each registered UDF preserves result bits or errors. */
 #include <stdlib.h>
-#include <inttypes.h>
 static size_t hex_slots(char *text, double *out) {
     size_t n = 0; char *next = NULL;
     if (strcmp(text, "-") == 0) { return 0; }
@@ -27,8 +26,7 @@ static int same_result(const XLOPER12 *got, const double *want, size_t n, int co
         const XLOPER12 *cell = &got->val.array.lparray[i];
         if (cell->xltype != xltypeNum || result_bits(cell->val.num) != result_bits(want[i])) { return 0; }
     }
-    return 1;
-}
+    return 1; }
 static XLOPER12 *call_u(FARPROC address, const double *slots, size_t len) {
     if (len < 1 || len > 512) { return NULL; }  XLOPER12 *(WINAPI *function)(double) = NULL; memcpy((void *)&function, (const void *)&address, sizeof(function)); if (function == NULL) { return NULL; } return function(slots[0]); }
 static XLOPER12 *call_uuu(FARPROC address, const double *slots, size_t len) {
