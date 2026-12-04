@@ -7,15 +7,7 @@ function result = ricemath_finitefieldscodes_call(name, varargin)
 
     if ~isempty(varargin) && ischar(varargin{1}) && strcmp(varargin{1}, '__slices__')
         varargin(1) = [];
-        for index = 1:numel(varargin)
-            value = varargin{index};
-            if ~(isnumeric(value) || islogical(value)) || ~isreal(value) || issparse(value)
-                error('ricemath:finitefieldscodes:invalid_input', 'Expected full real arrays');
-            end
-            if ~isa(value, 'uint64')
-                varargin{index} = double(value);
-            end
-        end
+        varargin = slice_inputs(varargin);
         result = ricemath_finitefieldscodes_mex(name, varargin{:});
         return
     end
@@ -35,4 +27,17 @@ function result = ricemath_finitefieldscodes_call(name, varargin)
         varargin{index} = bsxfun(@plus, double(varargin{index}), zeros(shape));
     end
     result = ricemath_finitefieldscodes_mex(name, varargin{:});
+end
+
+function args = slice_inputs(args)
+    % Validate slice inputs while preserving exact uint64 bit patterns.
+    for index = 1:numel(args)
+        value = args{index};
+        if ~(isnumeric(value) || islogical(value)) || ~isreal(value) || issparse(value)
+        error('ricemath:finitefieldscodes:invalid_input', 'Expected full real arrays');
+        end
+        if ~isa(value, 'uint64')
+        args{index} = double(value);
+        end
+    end
 end

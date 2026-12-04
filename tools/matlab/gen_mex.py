@@ -31,7 +31,7 @@ def slice_binding(name, params, structs):
             kind = kind.removeprefix("const ")
             lines.extend([f"    const size_t {key}_len = (size_t)element_count(args[{len(inputs)}]);",
                           f"    {kind} *{key} = mxCalloc({key}_len + 1, sizeof(*{key}));",
-                          f"    for (mwIndex i = 0; i < {key}_len; ++i) {{",
+                          f"    for (size_t i = 0; i < {key}_len; ++i) {{",
                           f"        {key}[i] = ({kind})input_integer(args[{len(inputs)}], i, "
                           f"{limit(kind)}, {int(kind == 'int32_t')});", "    }"])
             inputs.append(key)

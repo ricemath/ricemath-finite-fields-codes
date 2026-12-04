@@ -37,7 +37,7 @@ static mxArray *call_rs_encode(const mxArray **args) {
     const uint32_t alpha = (uint32_t)input_integer(args[3], 0, 4294967296.0, 0);
     const size_t message_len = (size_t)element_count(args[4]);
     uint32_t *message = mxCalloc(message_len + 1, sizeof(*message));
-    for (mwIndex i = 0; i < message_len; ++i) {
+    for (size_t i = 0; i < message_len; ++i) {
         message[i] = (uint32_t)input_integer(args[4], i, 4294967296.0, 0);
     }
     uint32_t out[130] = {0};
@@ -57,7 +57,7 @@ static mxArray *call_rs_syndromes(const mxArray **args) {
     const uint32_t alpha = (uint32_t)input_integer(args[3], 0, 4294967296.0, 0);
     const size_t word_len = (size_t)element_count(args[4]);
     uint32_t *word = mxCalloc(word_len + 1, sizeof(*word));
-    for (mwIndex i = 0; i < word_len; ++i) {
+    for (size_t i = 0; i < word_len; ++i) {
         word[i] = (uint32_t)input_integer(args[4], i, 4294967296.0, 0);
     }
     uint32_t out[130] = {0};
@@ -77,7 +77,7 @@ static mxArray *call_rs_decode(const mxArray **args) {
     const uint32_t alpha = (uint32_t)input_integer(args[3], 0, 4294967296.0, 0);
     const size_t word_len = (size_t)element_count(args[4]);
     uint32_t *word = mxCalloc(word_len + 1, sizeof(*word));
-    for (mwIndex i = 0; i < word_len; ++i) {
+    for (size_t i = 0; i < word_len; ++i) {
         word[i] = (uint32_t)input_integer(args[4], i, 4294967296.0, 0);
     }
     uint32_t out[130] = {0};
@@ -102,12 +102,12 @@ static mxArray *call_rs_decode_erasures(const mxArray **args) {
     const uint32_t alpha = (uint32_t)input_integer(args[3], 0, 4294967296.0, 0);
     const size_t word_len = (size_t)element_count(args[4]);
     uint32_t *word = mxCalloc(word_len + 1, sizeof(*word));
-    for (mwIndex i = 0; i < word_len; ++i) {
+    for (size_t i = 0; i < word_len; ++i) {
         word[i] = (uint32_t)input_integer(args[4], i, 4294967296.0, 0);
     }
     const size_t erasures_len = (size_t)element_count(args[5]);
     size_t *erasures = mxCalloc(erasures_len + 1, sizeof(*erasures));
-    for (mwIndex i = 0; i < erasures_len; ++i) {
+    for (size_t i = 0; i < erasures_len; ++i) {
         erasures[i] = (size_t)input_integer(args[5], i, ((double)SIZE_MAX + 1.0), 0);
     }
     uint32_t out[130] = {0};
@@ -127,7 +127,7 @@ static mxArray *call_squarefree_factorization(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t f_len = (size_t)element_count(args[1]);
     uint32_t *f = mxCalloc(f_len + 1, sizeof(*f));
-    for (mwIndex i = 0; i < f_len; ++i) {
+    for (size_t i = 0; i < f_len; ++i) {
         f[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     RmFinitefieldscodesFactor out[130] = {0};
@@ -142,7 +142,7 @@ static mxArray *call_distinct_degree_factorization(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t f_len = (size_t)element_count(args[1]);
     uint32_t *f = mxCalloc(f_len + 1, sizeof(*f));
-    for (mwIndex i = 0; i < f_len; ++i) {
+    for (size_t i = 0; i < f_len; ++i) {
         f[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     RmFinitefieldscodesFactor out[130] = {0};
@@ -157,7 +157,7 @@ static mxArray *call_equal_degree_factorization(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t f_len = (size_t)element_count(args[1]);
     uint32_t *f = mxCalloc(f_len + 1, sizeof(*f));
-    for (mwIndex i = 0; i < f_len; ++i) {
+    for (size_t i = 0; i < f_len; ++i) {
         f[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     check_scalar(args[2]);
@@ -174,7 +174,7 @@ static mxArray *call_factor(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t f_len = (size_t)element_count(args[1]);
     uint32_t *f = mxCalloc(f_len + 1, sizeof(*f));
-    for (mwIndex i = 0; i < f_len; ++i) {
+    for (size_t i = 0; i < f_len; ++i) {
         f[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     RmFinitefieldscodesFactor out[130] = {0};
@@ -193,7 +193,7 @@ static mxArray *call_weight_distribution(const mxArray **args) {
     const size_t k = (size_t)input_integer(args[2], 0, ((double)SIZE_MAX + 1.0), 0);
     const size_t generator_len = (size_t)element_count(args[3]);
     uint32_t *generator = mxCalloc(generator_len + 1, sizeof(*generator));
-    for (mwIndex i = 0; i < generator_len; ++i) {
+    for (size_t i = 0; i < generator_len; ++i) {
         generator[i] = (uint32_t)input_integer(args[3], i, 4294967296.0, 0);
     }
     uint64_t out[130] = {0};
@@ -228,7 +228,7 @@ static mxArray *call_macwilliams(const mxArray **args) {
     const uint32_t k = (uint32_t)input_integer(args[2], 0, 4294967296.0, 0);
     const size_t a_len = (size_t)element_count(args[3]);
     uint64_t *a = mxCalloc(a_len + 1, sizeof(*a));
-    for (mwIndex i = 0; i < a_len; ++i) {
+    for (size_t i = 0; i < a_len; ++i) {
         a[i] = input_word(args[3], i);
     }
     uint64_t out[130] = {0};
@@ -240,7 +240,7 @@ static mxArray *call_poly_degree(const mxArray **args) {
     RmFinitefieldscodesErrorDetail detail = {0};
     const size_t a_len = (size_t)element_count(args[0]);
     uint32_t *a = mxCalloc(a_len + 1, sizeof(*a));
-    for (mwIndex i = 0; i < a_len; ++i) {
+    for (size_t i = 0; i < a_len; ++i) {
         a[i] = (uint32_t)input_integer(args[0], i, 4294967296.0, 0);
     }
     size_t out = {0};
@@ -259,7 +259,7 @@ static mxArray *call_poly_scale(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t a_len = (size_t)element_count(args[1]);
     uint32_t *a = mxCalloc(a_len + 1, sizeof(*a));
-    for (mwIndex i = 0; i < a_len; ++i) {
+    for (size_t i = 0; i < a_len; ++i) {
         a[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     check_scalar(args[2]);
@@ -276,12 +276,12 @@ static mxArray *call_poly_div_rem(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t a_len = (size_t)element_count(args[1]);
     uint32_t *a = mxCalloc(a_len + 1, sizeof(*a));
-    for (mwIndex i = 0; i < a_len; ++i) {
+    for (size_t i = 0; i < a_len; ++i) {
         a[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     const size_t b_len = (size_t)element_count(args[2]);
     uint32_t *b = mxCalloc(b_len + 1, sizeof(*b));
-    for (mwIndex i = 0; i < b_len; ++i) {
+    for (size_t i = 0; i < b_len; ++i) {
         b[i] = (uint32_t)input_integer(args[2], i, 4294967296.0, 0);
     }
     uint32_t q[130] = {0};
@@ -303,7 +303,7 @@ static mxArray *call_poly_eval(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t a_len = (size_t)element_count(args[1]);
     uint32_t *a = mxCalloc(a_len + 1, sizeof(*a));
-    for (mwIndex i = 0; i < a_len; ++i) {
+    for (size_t i = 0; i < a_len; ++i) {
         a[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     check_scalar(args[2]);
@@ -319,17 +319,17 @@ static mxArray *call_poly_mul_mod(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t a_len = (size_t)element_count(args[1]);
     uint32_t *a = mxCalloc(a_len + 1, sizeof(*a));
-    for (mwIndex i = 0; i < a_len; ++i) {
+    for (size_t i = 0; i < a_len; ++i) {
         a[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     const size_t b_len = (size_t)element_count(args[2]);
     uint32_t *b = mxCalloc(b_len + 1, sizeof(*b));
-    for (mwIndex i = 0; i < b_len; ++i) {
+    for (size_t i = 0; i < b_len; ++i) {
         b[i] = (uint32_t)input_integer(args[2], i, 4294967296.0, 0);
     }
     const size_t m_len = (size_t)element_count(args[3]);
     uint32_t *m = mxCalloc(m_len + 1, sizeof(*m));
-    for (mwIndex i = 0; i < m_len; ++i) {
+    for (size_t i = 0; i < m_len; ++i) {
         m[i] = (uint32_t)input_integer(args[3], i, 4294967296.0, 0);
     }
     uint32_t out[130] = {0};
@@ -346,14 +346,14 @@ static mxArray *call_poly_pow_mod(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t a_len = (size_t)element_count(args[1]);
     uint32_t *a = mxCalloc(a_len + 1, sizeof(*a));
-    for (mwIndex i = 0; i < a_len; ++i) {
+    for (size_t i = 0; i < a_len; ++i) {
         a[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     check_scalar(args[2]);
     const uint64_t e = input_word(args[2], 0);
     const size_t m_len = (size_t)element_count(args[3]);
     uint32_t *m = mxCalloc(m_len + 1, sizeof(*m));
-    for (mwIndex i = 0; i < m_len; ++i) {
+    for (size_t i = 0; i < m_len; ++i) {
         m[i] = (uint32_t)input_integer(args[3], i, 4294967296.0, 0);
     }
     uint32_t out[130] = {0};
@@ -588,7 +588,7 @@ static mxArray *call_is_irreducible(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t f_len = (size_t)element_count(args[1]);
     uint32_t *f = mxCalloc(f_len + 1, sizeof(*f));
-    for (mwIndex i = 0; i < f_len; ++i) {
+    for (size_t i = 0; i < f_len; ++i) {
         f[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     int32_t out = {0};
@@ -602,7 +602,7 @@ static mxArray *call_order_of_x(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t f_len = (size_t)element_count(args[1]);
     uint32_t *f = mxCalloc(f_len + 1, sizeof(*f));
-    for (mwIndex i = 0; i < f_len; ++i) {
+    for (size_t i = 0; i < f_len; ++i) {
         f[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     uint64_t out = {0};
@@ -616,7 +616,7 @@ static mxArray *call_is_primitive(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t f_len = (size_t)element_count(args[1]);
     uint32_t *f = mxCalloc(f_len + 1, sizeof(*f));
-    for (mwIndex i = 0; i < f_len; ++i) {
+    for (size_t i = 0; i < f_len; ++i) {
         f[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     int32_t out = {0};
@@ -751,7 +751,7 @@ static mxArray *call_rm1_decode_soft(const mxArray **args) {
     const uint32_t m = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t soft_len = (size_t)element_count(args[1]);
     int32_t *soft = mxCalloc(soft_len + 1, sizeof(*soft));
-    for (mwIndex i = 0; i < soft_len; ++i) {
+    for (size_t i = 0; i < soft_len; ++i) {
         soft[i] = (int32_t)input_integer(args[1], i, 2147483648.0, 1);
     }
     RmFinitefieldscodesBinaryDecoded out = {0};
@@ -770,12 +770,12 @@ static mxArray *call_poly_add(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t a_len = (size_t)element_count(args[1]);
     uint32_t *a = mxCalloc(a_len + 1, sizeof(*a));
-    for (mwIndex i = 0; i < a_len; ++i) {
+    for (size_t i = 0; i < a_len; ++i) {
         a[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     const size_t b_len = (size_t)element_count(args[2]);
     uint32_t *b = mxCalloc(b_len + 1, sizeof(*b));
-    for (mwIndex i = 0; i < b_len; ++i) {
+    for (size_t i = 0; i < b_len; ++i) {
         b[i] = (uint32_t)input_integer(args[2], i, 4294967296.0, 0);
     }
     uint32_t out[130] = {0};
@@ -791,12 +791,12 @@ static mxArray *call_poly_sub(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t a_len = (size_t)element_count(args[1]);
     uint32_t *a = mxCalloc(a_len + 1, sizeof(*a));
-    for (mwIndex i = 0; i < a_len; ++i) {
+    for (size_t i = 0; i < a_len; ++i) {
         a[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     const size_t b_len = (size_t)element_count(args[2]);
     uint32_t *b = mxCalloc(b_len + 1, sizeof(*b));
-    for (mwIndex i = 0; i < b_len; ++i) {
+    for (size_t i = 0; i < b_len; ++i) {
         b[i] = (uint32_t)input_integer(args[2], i, 4294967296.0, 0);
     }
     uint32_t out[130] = {0};
@@ -812,12 +812,12 @@ static mxArray *call_poly_mul(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t a_len = (size_t)element_count(args[1]);
     uint32_t *a = mxCalloc(a_len + 1, sizeof(*a));
-    for (mwIndex i = 0; i < a_len; ++i) {
+    for (size_t i = 0; i < a_len; ++i) {
         a[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     const size_t b_len = (size_t)element_count(args[2]);
     uint32_t *b = mxCalloc(b_len + 1, sizeof(*b));
-    for (mwIndex i = 0; i < b_len; ++i) {
+    for (size_t i = 0; i < b_len; ++i) {
         b[i] = (uint32_t)input_integer(args[2], i, 4294967296.0, 0);
     }
     uint32_t out[130] = {0};
@@ -833,12 +833,12 @@ static mxArray *call_poly_rem(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t a_len = (size_t)element_count(args[1]);
     uint32_t *a = mxCalloc(a_len + 1, sizeof(*a));
-    for (mwIndex i = 0; i < a_len; ++i) {
+    for (size_t i = 0; i < a_len; ++i) {
         a[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     const size_t b_len = (size_t)element_count(args[2]);
     uint32_t *b = mxCalloc(b_len + 1, sizeof(*b));
-    for (mwIndex i = 0; i < b_len; ++i) {
+    for (size_t i = 0; i < b_len; ++i) {
         b[i] = (uint32_t)input_integer(args[2], i, 4294967296.0, 0);
     }
     uint32_t out[130] = {0};
@@ -854,12 +854,12 @@ static mxArray *call_poly_gcd(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t a_len = (size_t)element_count(args[1]);
     uint32_t *a = mxCalloc(a_len + 1, sizeof(*a));
-    for (mwIndex i = 0; i < a_len; ++i) {
+    for (size_t i = 0; i < a_len; ++i) {
         a[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     const size_t b_len = (size_t)element_count(args[2]);
     uint32_t *b = mxCalloc(b_len + 1, sizeof(*b));
-    for (mwIndex i = 0; i < b_len; ++i) {
+    for (size_t i = 0; i < b_len; ++i) {
         b[i] = (uint32_t)input_integer(args[2], i, 4294967296.0, 0);
     }
     uint32_t out[130] = {0};
@@ -875,7 +875,7 @@ static mxArray *call_poly_monic(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t a_len = (size_t)element_count(args[1]);
     uint32_t *a = mxCalloc(a_len + 1, sizeof(*a));
-    for (mwIndex i = 0; i < a_len; ++i) {
+    for (size_t i = 0; i < a_len; ++i) {
         a[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     uint32_t out[130] = {0};
@@ -890,7 +890,7 @@ static mxArray *call_poly_derivative(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     const size_t a_len = (size_t)element_count(args[1]);
     uint32_t *a = mxCalloc(a_len + 1, sizeof(*a));
-    for (mwIndex i = 0; i < a_len; ++i) {
+    for (size_t i = 0; i < a_len; ++i) {
         a[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
     uint32_t out[130] = {0};
