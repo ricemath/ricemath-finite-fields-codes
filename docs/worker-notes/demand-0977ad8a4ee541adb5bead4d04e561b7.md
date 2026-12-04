@@ -23,3 +23,4 @@ Focused mutant baseline passes and the first polynomial survivor matches the equ
 12:38 UTC: Focused mutation run completed: 28 tested, six caught, 22 missed, all documented as equivalent; std and no_std tests passed. Awaiting remaining Go/Perl/MATLAB/Excel gate checks.
 12:39 UTC: Mutation classifications are confirmed for all 28 packet entries. The repeated unrestricted run passed its baseline; its full 636-mutant census cannot finish within the allotted run budget.
 12:39 UTC: Gate stopped on Staticcheck writing its read-only home cache, after Rust std/no_std success. Restarted the declared gate with XDG_CACHE_HOME under target; unrestricted mutation rerun reached its 180-second limit.
+- 2026-12-04T12:40:49Z launcher: no commit for 60 s; 1041 s elapsed. Files changed so far: docs/mutants/4-hamming-poly.md, docs/worker-notes/demand-0977ad8a4ee541adb5bead4d04e561b7.md, tests/mutants_4_hamming_poly.rs.
