@@ -5,3 +5,4 @@ Validate focused Node tests, strict tooling, and the complete offline project ga
 Dispatch tests failed before implementation as expected; added engine, range adapters, four functions, and strict package configuration.
 Added all six Excel gate steps and the required AGENTS item; formatting and strict checks are running before focused wasm dispatch tests.
 Strict source types pass; corrected the one eslint dot-notation finding. Running typed dispatch tests against the freshly built wasm module.
+Extended tests cover missing tools and malformed exception comments; corrected strict lint on the test-generated directive. Existing Rust and C checks are passing so far.
