@@ -8,7 +8,7 @@ const marker = "<!-- expected output of excel/examples/example.ts -->";
 function block(document: string, language: string): string {
   const section = document.split(marker)[1];
   assert.ok(section, "missing example marker");
-  const content = section.split(`\`\`\`${language}\n`)[1]?;
+  const content = section.split(`\`\`\`${language}\n`)[1];
   assert.ok(content, `missing ${language} block`);
   const end = content.indexOf("\n```");
   assert.ok(end >= 0, `unclosed ${language} block`);
@@ -33,7 +33,10 @@ await test("Given the document, when the example runs, then output and source ma
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
   equalLines(result.stdout, block(document, "text"));
-  assert.equal(block(document, "ts"), readFileSync(new URL("excel/examples/example.ts", root), "utf8"));
+  assert.equal(
+    block(document, "ts"),
+    readFileSync(new URL("excel/examples/example.ts", root), "utf8"),
+  );
 });
 await test("Given one changed output line, when compared, then the failure names the line", (): void => {
   const document = readFileSync(new URL("docs/excel.md", root), "utf8");
@@ -45,12 +48,22 @@ await test("Given one changed output line, when compared, then the failure names
 });
 await test("Given the document, when read, then sections and every function id exist", (): void => {
   const document = readFileSync(new URL("docs/excel.md", root), "utf8");
-  for (const title of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const title of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(document.includes(`## ${title}\n`), `missing section ${title}`);
   }
   assert.match(document, /owner steps/i);
   assert.doesNotMatch(document, /TODO/);
-  const metadata = JSON.parse(readFileSync(new URL("excel/generated/functions.json", root), "utf8")) as {
+  const metadata = JSON.parse(
+    readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
+  ) as {
     functions: { id: string }[];
   };
   for (const { id } of metadata.functions) {
