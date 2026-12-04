@@ -71,8 +71,13 @@ await test("error kinds map through the error factory and other exceptions pass"
 
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const prerequisiteHelpers = gate.slice(gate.indexOf("fail()"), gate.indexOf("# Prerequisites"));
-const lintStart = gate.indexOf('step "Excel: eslint (typescript-eslint strict) and prettier --check"');
-const lintExceptions = gate.slice(lintStart, gate.indexOf('if [ ! -d "$JS_TOOLS/node_modules/typescript-eslint"', lintStart));
+const lintStart = gate.indexOf(
+  'step "Excel: eslint (typescript-eslint strict) and prettier --check"',
+);
+const lintExceptions = gate.slice(
+  lintStart,
+  gate.indexOf('if [ ! -d "$JS_TOOLS/node_modules/typescript-eslint"', lintStart),
+);
 
 async function excelSnapshot(): Promise<string[]> {
   const files = await readdir("excel", { recursive: true, withFileTypes: true });
@@ -86,14 +91,21 @@ async function excelSnapshot(): Promise<string[]> {
 await test("gate requires missing tools and leaves Excel files unchanged", async (): Promise<void> => {
   const before = await excelSnapshot();
   for (const tool of ["tsc", "eslint"]) {
-    const result = spawnSync("/bin/bash", ["-c", `set -eu
+    const result = spawnSync(
+      "/bin/bash",
+      [
+        "-c",
+        `set -eu
 ${prerequisiteHelpers}
 PATH=/missing-excel-test-tools
 require_tool ${tool}
-`], {
-      encoding: "utf8",
-      timeout: 5000,
-    });
+`,
+      ],
+      {
+        encoding: "utf8",
+        timeout: 5000,
+      },
+    );
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, new RegExp(`required tool ${tool} is not installed`));
     assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
@@ -109,14 +121,21 @@ await test("gate rejects lint exceptions without a rule or reason with file and 
   const directive = ["// eslint", "disable-next-line"].join("-");
   for (const suffix of ["", " no-alert", " -- reason", " no-alert -- "]) {
     await writeFile(`${cwd}/excel/src/invalid.ts`, `${directive}${suffix}\n`);
-    const result = spawnSync("/bin/bash", ["-c", `set -eu
+    const result = spawnSync(
+      "/bin/bash",
+      [
+        "-c",
+        `set -eu
 step() { :; }
-${lintExceptions}`], {
-      cwd,
-      env: { ...process.env, RICEMATH_JS_TOOLS: "/missing-excel-test-tools" },
-      encoding: "utf8",
-      timeout: 5000,
-    });
+${lintExceptions}`,
+      ],
+      {
+        cwd,
+        env: { ...process.env, RICEMATH_JS_TOOLS: "/missing-excel-test-tools" },
+        encoding: "utf8",
+        timeout: 5000,
+      },
+    );
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /excel\/src\/invalid.ts:1:/);
   }
@@ -143,5 +162,8 @@ node
   });
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /required Rust target wasm32-unknown-unknown is not installed/);
-  assert.doesNotMatch(`${result.stdout}${result.stderr}`, /SKIPPED|GATE GREEN|unexpected Node execution/);
+  assert.doesNotMatch(
+    `${result.stdout}${result.stderr}`,
+    /SKIPPED|GATE GREEN|unexpected Node execution/,
+  );
 });
