@@ -119,7 +119,11 @@ function checkBindings(bindings: Record<string, unknown>): void {
   for (const member of members) {
     const name = customName(member);
     assert.equal(typeof bindings[name], "function", `missing custom function for ${member}`);
-    assert.equal(source.match(new RegExp(`@customfunction ${name.toUpperCase()}\\s`, "g"))?.length, 1, `custom function id for ${member}`);
+    assert.equal(
+      source.match(new RegExp(`@customfunction ${name.toUpperCase()}\\s`, "g"))?.length,
+      1,
+      `custom function id for ${member}`,
+    );
   }
 }
 await test("Given every f64 member, when bindings are checked, then each has a custom function", (): void => {
@@ -127,7 +131,14 @@ await test("Given every f64 member, when bindings are checked, then each has a c
 });
 await test("Given a missing binding, when coverage runs, then it names that member", (): void => {
   for (const member of members) {
-    const missing = Object.fromEntries(Object.entries(bindings).filter(([key]): boolean => key !== customName(member)));
-    assert.throws(() => { checkBindings(missing); }, new RegExp(`missing custom function for ${member}`));
+    const missing = Object.fromEntries(
+      Object.entries(bindings).filter(([key]): boolean => key !== customName(member)),
+    );
+    assert.throws(
+      () => {
+        checkBindings(missing);
+      },
+      new RegExp(`missing custom function for ${member}`),
+    );
   }
 });
