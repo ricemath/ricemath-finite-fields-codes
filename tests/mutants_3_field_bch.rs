@@ -23,13 +23,19 @@ fn equal_degree_accepts_exact_output_capacity() {
     // Given (x+1)(x+2) over GF(3), when splitting into two slots, then both roots survive.
     let field = Fp::new(3).unwrap();
     let mut out = [Factor::EMPTY; 2];
-    assert_eq!(equal_degree_factorization(field, &[2, 0, 1], 1, &mut out), Ok(2));
+    assert_eq!(
+        equal_degree_factorization(field, &[2, 0, 1], 1, &mut out),
+        Ok(2)
+    );
     assert_eq!(out[0].poly(), &[1, 1]);
     assert_eq!(out[1].poly(), &[2, 1]);
     assert!(out.iter().all(|g| g.multiplicity == 1));
     assert_eq!(
         equal_degree_factorization(field, &[2, 0, 1], 1, &mut out[..1]),
-        Err(Error::BufferTooSmall { name: "out", needed: 2 })
+        Err(Error::BufferTooSmall {
+            name: "out",
+            needed: 2
+        })
     );
 }
 
@@ -38,7 +44,10 @@ fn constant_and_linear_factorization_boundaries() {
     // Given constants or x, when grouping factors, then only x produces a nonempty part.
     let field = Fp::new(3).unwrap();
     for group in [squarefree_factorization, distinct_degree_factorization] {
-        let mut out = [Factor { multiplicity: 99, ..Factor::EMPTY }; 2];
+        let mut out = [Factor {
+            multiplicity: 99,
+            ..Factor::EMPTY
+        }; 2];
         assert_eq!(group(field, &[2], &mut out), Ok(0));
         assert_eq!(out, [Factor::EMPTY; 2]);
         assert_eq!(group(field, &[0, 2], &mut out), Ok(1));
