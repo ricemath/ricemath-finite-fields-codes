@@ -23,8 +23,7 @@ def slice_binding(
 ) -> tuple[list[str], list[str]]:
     """Bind pointer/length inputs and bounded caller-owned C output buffers."""
     lines = [
-        f"static mxArray *call_{name}(const mxArray **args) {{",
-        "    RmFinitefieldscodesErrorDetail detail = {0};",
+        f"static mxArray *call_{name}(const mxArray **args, RmFinitefieldscodesErrorDetail *detail) {{",
     ]
     inputs, actual, outputs = [], [], []
     index = 0
@@ -82,10 +81,15 @@ def slice_binding(
             )
             for line in lines
         ]
-    lines.append(f"    check({PREFIX}{name}({', '.join(actual)}, &detail), &detail);")
+    lines.append(f"    const int32_t status = {PREFIX}{name}({', '.join(actual)}, detail);")
     for kind, key in params[:-1]:
         if kind.startswith("const "):
             lines.append(f"    mxFree({key.lstrip('*')});")
+    lines.append("    if (status != 0) {")
+    for kind, key, _ in outputs:
+        if kind.endswith("Factor"):
+            lines.append(f"        mxFree({key});")
+    lines.extend(["        return mxCreateDoubleMatrix(0, 0, mxREAL);", "    }"])
     lines.extend(slice_output(name, outputs, structs))
     return inputs, lines
 
@@ -171,13 +175,13 @@ def generate() -> tuple[dict[str, str], list[str]]:
             inputs, lines = slice_binding(name, params, structs)
             args = ", ".join(inputs)
             files[f"+ricemath/+finitefieldscodes/{name}.m"] = (
-                f"function result = {name}({args})\n% {name.upper()} {help_text}\n"
+                f"function [result, err] = {name}({args})\n% {name.upper()} {help_text}\n"
                 "% Inputs: real integer vectors for slices and scalars for other arguments.\n"
                 "% Outputs: columns; division q/r, decode out/errors, degree out/found;\n"
                 "% factors have multiplicity, len and trimmed coeffs fields.\n"
                 "% Errors: ricemath:finitefieldscodes:<C kind name>.\n"
                 + COPYRIGHT
-                + f"    result = ricemath_finitefieldscodes_call('{name}', '__slices__', "
+                + f"    [result, err] = ricemath_finitefieldscodes_call(nargout, '{name}', '__slices__', "
                 + f"{args});\nend\n"
             )
             table.extend(lines)
@@ -190,17 +194,17 @@ def generate() -> tuple[dict[str, str], list[str]]:
         fields = structs.get(output, [])
         args = ", ".join(key for _, key in inputs)
         files[f"+ricemath/+finitefieldscodes/{name}.m"] = (
-            f"function result = {name}({args})\n% {name.upper()} {help_text}\n"
+            f"function [result, err] = {name}({args})\n% {name.upper()} {help_text}\n"
             f"% Usage: result = ricemath.finitefieldscodes.{name}({args});\n"
             f"% Inputs: {args}; real integer arrays, counts or bit masks (dimensionless).\n"
             "% Outputs: exact integer arrays; structs retain C field names.\n"
             "% Errors: ricemath:finitefieldscodes:<C kind name>; see C API checks.\n"
             + COPYRIGHT
-            + f"    result = ricemath_finitefieldscodes_call('{name}', {args});\nend\n"
+            + f"    [result, err] = ricemath_finitefieldscodes_call(nargout, '{name}', {args});\nend\n"
         )
         table.extend(
             (
-                f"static mxArray *call_{name}(const mxArray **args) {{",
+                f"static mxArray *call_{name}(const mxArray **args, RmFinitefieldscodesErrorDetail *detail) {{",
                 "    const mwSize count = element_count(args[0]);",
             )
         )
@@ -221,7 +225,6 @@ def generate() -> tuple[dict[str, str], list[str]]:
             [
                 "    for (mwIndex index = 0; index < count; ++index) {",
                 f"        {output} out;",
-                "        RmFinitefieldscodesErrorDetail detail = {0};",
             ]
         )
         for index, (kind, key) in enumerate(inputs):
@@ -231,9 +234,13 @@ def generate() -> tuple[dict[str, str], list[str]]:
                 "size_t": "((double)SIZE_MAX + 1.0)",
             }[kind]
             table.append(
-                f"        const {kind} {key} = ({kind})integer(args[{index}], index, {limit});"
+                (f"        const {kind} {key} = input_word(args[{index}], (size_t)index);"
+                 if kind == "uint64_t" else
+                 f"        const {kind} {key} = ({kind})input_integer(args[{index}], (size_t)index, {limit}, 0);")
             )
-        table.append(f"        check({PREFIX}{name}({args}, &out, &detail), &detail);")
+        table.extend([f"        if ({PREFIX}{name}({args}, &out, detail) != 0) {{",
+                      "            mxDestroyArray(result);",
+                      "            return mxCreateDoubleMatrix(0, 0, mxREAL);", "        }"])
         for field_index, (kind, key) in enumerate(fields):
             table.append(
                 f"        mxSetFieldByNumber(result, index, {field_index}, "
@@ -249,10 +256,10 @@ def generate() -> tuple[dict[str, str], list[str]]:
     table.extend(["static const Entry entries[] = {", *entries, "};", ""])
     files["ricemath_finitefieldscodes_mex_table.h"] = "\n".join(table)
     files["+ricemath/+finitefieldscodes/version.m"] = (
-        "function result = version()\n% VERSION Return the C library package version.\n"
+        "function [result, err] = version()\n% VERSION Return the C library package version.\n"
         "% Usage: result = ricemath.finitefieldscodes.version(); no inputs or errors.\n"
         + COPYRIGHT
-        + "    result = ricemath_finitefieldscodes_call('version');\nend\n"
+        + "    [result, err] = ricemath_finitefieldscodes_call(nargout, 'version');\nend\n"
     )
     return files, skipped
 
