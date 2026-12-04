@@ -327,3 +327,38 @@ for (const [file, key, value] of [
     }
   });
 }
+
+test('CI setup installs gate prerequisites and stops when installation fails', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gate-setup-'));
+  try {
+    for (const status of [0, 7]) {
+      for (const command of ['sudo', 'rustup', 'python3', 'go', 'npm', 'cargo']) {
+        const path = join(root, command);
+        writeFileSync(path, `#!/bin/bash\nprintf '%s\\n' "${command} $*"\n` +
+          `exit ${command === 'go' ? status : 0}\n`);
+        chmodSync(path, 0o755);
+      }
+      const result = spawnSync('/bin/bash', [join(dirname(gate), '../.github/workflows/gate-setup.sh')], {
+        env: { PATH: root, HOME: root }, encoding: 'utf8', timeout: 2000,
+      });
+      assert.ifError(result.error);
+      assert.equal(result.status, status, `${result.stdout}${result.stderr}`);
+      if (status !== 0) {
+        assert.doesNotMatch(result.stdout, /cargo fetch/);
+        continue;
+      }
+      for (const target of targets) assert.ok(result.stdout.includes(target), target);
+      for (const packageName of [
+        'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
+        'liboctave-dev', 'libperl-critic-perl', 'libtest2-suite-perl', 'octave', 'perltidy',
+        'wine', 'wine64', 'typescript@5.9.3', 'ruff==0.17.6', 'pytest==9.2.0',
+        'miss_hit==0.9.44', 'gofumpt@v0.8.0', 'goimports@v0.31.0', 'staticcheck@v0.8.2',
+        'golangci-lint@v2.15.0', 'eslint@9', 'typescript-eslint@8', 'prettier@3', '@types/node@22',
+      ]) assert.ok(result.stdout.includes(packageName), packageName);
+      assert.match(result.stdout, /^cargo fetch --locked$/m);
+      assert.match(result.stdout, /^cargo fetch --locked --manifest-path capi\/Cargo.toml$/m);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
