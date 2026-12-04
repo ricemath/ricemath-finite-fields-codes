@@ -13,7 +13,7 @@ end
 %!     end
 %! unwind_protect_cleanup
 %!     pkg('prefix', old_prefix, old_arch);
-%!     pkg('local_list', old_list);
+%!     if isfile(old_list), pkg('local_list', old_list); end
 %!     path(old_path);
 %!     if isfolder(workspace), rmdir(workspace, 's'); end
 %! end_unwind_protect
