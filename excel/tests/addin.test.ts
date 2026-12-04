@@ -70,3 +70,19 @@ await test("Given a manifest, when checked, then invalid resources and XML fail"
     assert.notEqual(run(copy, "check-manifest").status, 0);
   }
 });
+await test("Given build inputs, when built, then the repository layout is preserved", (): void => {
+  const out = mkdtempSync(join(tmpdir(), "ffcodes-dist-"));
+  const result = run(new URL(root).pathname, "build", out);
+  assert.equal(result.status, 0, String(result.stderr));
+  for (const path of [
+    "excel/src/functions.js",
+    "excel/src/engine.js",
+    "excel/src/register.js",
+    "wasm/js/finite-fields-codes.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+  ]) {
+    assert.ok(readFileSync(join(out, path)).length);
+  }
+});

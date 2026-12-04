@@ -118,7 +118,7 @@
         {
           "name": "a",
           "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
@@ -130,12 +130,12 @@
         {
           "name": "out",
           "description": "Capacity range, u32 entries, room for trimmed result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
       "result": {
-        "type": "any",
+        "type": "number",
         "dimensionality": "matrix"
       }
     },
@@ -153,24 +153,24 @@
         {
           "name": "a",
           "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "b",
           "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "out",
           "description": "Capacity range, u32 entries, room for trimmed result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
       "result": {
-        "type": "any",
+        "type": "number",
         "dimensionality": "matrix"
       }
     },
@@ -188,24 +188,24 @@
         {
           "name": "a",
           "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "b",
           "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "out",
           "description": "Capacity range, u32 entries, room for trimmed result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
       "result": {
-        "type": "any",
+        "type": "number",
         "dimensionality": "matrix"
       }
     },
@@ -223,18 +223,18 @@
         {
           "name": "a",
           "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "out",
           "description": "Capacity range, u32 entries, room for trimmed result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
       "result": {
-        "type": "any",
+        "type": "number",
         "dimensionality": "matrix"
       }
     },
@@ -252,24 +252,24 @@
         {
           "name": "a",
           "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "b",
           "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "out",
           "description": "Capacity range, u32 entries, room for trimmed result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
       "result": {
-        "type": "any",
+        "type": "number",
         "dimensionality": "matrix"
       }
     },
@@ -287,18 +287,18 @@
         {
           "name": "a",
           "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "out",
           "description": "Capacity range, u32 entries, room for trimmed result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
       "result": {
-        "type": "any",
+        "type": "number",
         "dimensionality": "matrix"
       }
     },
@@ -316,30 +316,30 @@
         {
           "name": "a",
           "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "b",
           "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "m",
           "description": "Modulus coefficients, nonzero, degree <=64, integers 0..field-1.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "out",
           "description": "Capacity range, u32 entries, room for trimmed result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
       "result": {
-        "type": "any",
+        "type": "number",
         "dimensionality": "matrix"
       }
     },
@@ -357,7 +357,7 @@
         {
           "name": "a",
           "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
@@ -369,18 +369,18 @@
         {
           "name": "m",
           "description": "Modulus coefficients, nonzero, degree <=64, integers 0..field-1.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "out",
           "description": "Capacity range, u32 entries, room for trimmed result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
       "result": {
-        "type": "any",
+        "type": "number",
         "dimensionality": "matrix"
       }
     },
@@ -398,7 +398,7 @@
         {
           "name": "a",
           "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
@@ -427,25 +427,25 @@
         {
           "name": "a",
           "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "b",
           "description": "Coefficients, degree <=64, integers 0..field-1, lowest first.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "q",
           "description": "Quotient capacity range, u32 entries.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "r",
           "description": "Remainder capacity range, u32 entries.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
@@ -579,12 +579,12 @@
         {
           "name": "out",
           "description": "Capacity range, u32 entries, room for trimmed result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
       "result": {
-        "type": "any",
+        "type": "number",
         "dimensionality": "matrix"
       }
     },
@@ -966,7 +966,7 @@
         {
           "name": "f",
           "description": "Coefficients, lowest first, degree 1..64, integers 0..field-1.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
@@ -989,7 +989,7 @@
         {
           "name": "f",
           "description": "Coefficients, lowest first, degree 1..64, integers 0..field-1.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
@@ -1012,7 +1012,7 @@
         {
           "name": "f",
           "description": "Coefficients, lowest first, degree 1..64, integers 0..field-1.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
@@ -1041,12 +1041,12 @@
         {
           "name": "out",
           "description": "Capacity range of u32 entries; room for the result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
       "result": {
-        "type": "any",
+        "type": "number",
         "dimensionality": "matrix"
       }
     },
@@ -1093,12 +1093,12 @@
         {
           "name": "out",
           "description": "Capacity range of u32 entries; room for the result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
       "result": {
-        "type": "any",
+        "type": "number",
         "dimensionality": "matrix"
       }
     },
@@ -1168,7 +1168,7 @@
         {
           "name": "rows",
           "description": "Capacity range of u32 entries, at least k rows.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
@@ -1272,7 +1272,7 @@
         {
           "name": "soft",
           "description": "Exactly 2^m signed integer samples, magnitude <=2^20; positive favors bit 0.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
@@ -1313,12 +1313,12 @@
         {
           "name": "out",
           "description": "Capacity range of u32 entries; room for the result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
       "result": {
-        "type": "any",
+        "type": "number",
         "dimensionality": "matrix"
       }
     },
@@ -1354,18 +1354,18 @@
         {
           "name": "message",
           "description": "Exactly k symbols, integers 0..field-1.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "out",
           "description": "Capacity range of u32 entries; room for the result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
       "result": {
-        "type": "any",
+        "type": "number",
         "dimensionality": "matrix"
       }
     },
@@ -1401,18 +1401,18 @@
         {
           "name": "word",
           "description": "Exactly n symbols, integers 0..field-1.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "out",
           "description": "Capacity range of u32 entries; room for the result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
       "result": {
-        "type": "any",
+        "type": "number",
         "dimensionality": "matrix"
       }
     },
@@ -1448,13 +1448,13 @@
         {
           "name": "word",
           "description": "Exactly n symbols, integers 0..field-1.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "out",
           "description": "Capacity range of u32 entries; room for the result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
@@ -1495,19 +1495,19 @@
         {
           "name": "word",
           "description": "Exactly n symbols, integers 0..field-1.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "erasures",
           "description": "Distinct erased symbol positions, integers 0..n-1; 2*errors+erasures <= n-k.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "out",
           "description": "Capacity range of u32 entries; room for the result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
@@ -1530,13 +1530,13 @@
         {
           "name": "f",
           "description": "Nonzero coefficients, lowest first, degree <=64, integers 0..field-1; distinct/equal degree require square-free f.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "out",
           "description": "Capacity range of u32 entries; room for the result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
@@ -1559,13 +1559,13 @@
         {
           "name": "f",
           "description": "Nonzero coefficients, lowest first, degree <=64, integers 0..field-1; distinct/equal degree require square-free f.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "out",
           "description": "Capacity range of u32 entries; room for the result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
@@ -1588,7 +1588,7 @@
         {
           "name": "f",
           "description": "Nonzero coefficients, lowest first, degree <=64, integers 0..field-1; distinct/equal degree require square-free f.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
@@ -1600,7 +1600,7 @@
         {
           "name": "out",
           "description": "Capacity range of u32 entries; room for the result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
@@ -1623,13 +1623,13 @@
         {
           "name": "f",
           "description": "Nonzero coefficients, lowest first, degree <=64, integers 0..field-1; distinct/equal degree require square-free f.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "out",
           "description": "Capacity range of u32 entries; room for the result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
@@ -1664,13 +1664,13 @@
         {
           "name": "generator",
           "description": "Exactly k*n symbols, row by row, integers 0..field-1.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         },
         {
           "name": "out",
           "description": "Capacity range of u32 entries; room for the result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
@@ -1746,7 +1746,7 @@
         {
           "name": "out",
           "description": "Capacity range of u32 entries; room for the result.",
-          "type": "any",
+          "type": "number",
           "dimensionality": "matrix"
         }
       ],
