@@ -16,3 +16,4 @@ The gate rerun uses a writable tool cache. Implementation and focused tests rema
 The writable-cache gate rerun has passed default Rust tests again and is progressing normally. No source changes since the successful focused Octave replay.
 Writable-cache rerun passed Rust/no_std/docs again and reached Go static analysis without the prior cache error. Continuing to the MATLAB gate checks.
 Go static analysis completed with 0 issues using the writable cache. The gate is running the Go race tests/benchmarks, then the remaining binding checks.
+The gate remains active in Go race tests/benchmarks; no new failures or source edits. Waiting for completion so the final result includes the required whole-project gate evidence.
