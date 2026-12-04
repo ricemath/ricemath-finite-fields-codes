@@ -155,7 +155,26 @@ The MISSED fallback reversal is the unresolved row above, not an equivalence.
 The search-time assertions add a regression bound, not a library runtime promise.
 
 The unrestricted full-suite replay with an eight-second timeout stopped at
-its unmutated baseline; it tested no mutations. The all-498 replay with the
-relevant Rust test files passed its baseline in three seconds and is recorded
-below on completion. Both replays use two jobs and two jobserver tasks to
-respect the repository CPU limit; their timeout differs from the packet command.
+its unmutated baseline and tested no mutations. The all-498 replay using the
+relevant test files was stopped because its compile cost exceeded the session
+budget; its recorded MISSED subtraction operator is in the equivalence table.
+These are bounded replays, not a completed run of the packet's full command.
+
+The final report-derived selection tested the original 38 operators plus the
+additional remainder equivalent and two injected Factor metadata deletions:
+41 tested, five caught, 35 MISSED, one TIMEOUT (factor:166:72, `>` to `>=`).
+Every MISSED operator is in a table above. The three original kills and two
+metadata deletions were caught. The eight-second timeout under concurrent gate
+load does not refute the nonconstant-factor invariant at factor:166.
+
+The final gate used writable caches under `target/gate-cache` through
+`XDG_CACHE_HOME`, `GOCACHE` and `GOLANGCI_LINT_CACHE`; no gate source changed.
+`nice -n 10 tools/gate.sh` exited zero and ended with `GATE GREEN`.
+Both standard and no_std suites passed, including the new regressions; the
+integration file took 0.50 seconds in the final no_std gate run.
+The unavailable microcontroller and wasm targets were skipped by the gate.
+
+Remaining work: find a bounded, contract-valid witness for rho:548 (`==` to
+`!=`) or prove equivalence including termination, then complete the unrestricted
+mutation replay. Do not replace this unresolved entry with a claim based only
+on sampled successful results. No production defect has been established.
