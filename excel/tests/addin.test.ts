@@ -25,7 +25,9 @@ function change(dir: string, path: string, before: string, after: string): void 
 }
 await test("Given metadata, when checked, then all 57 ids match registration", (): void => {
   assert.equal(run(new URL(root).pathname, "functions-json", "--check").status, 0);
-  const metadata = JSON.parse(readFileSync(new URL("excel/generated/functions.json", root), "utf8")) as {
+  const metadata = JSON.parse(
+    readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
+  ) as {
     functions: { id: string }[];
   };
   const source = readFileSync(new URL("excel/src/register.ts", root), "utf8");
