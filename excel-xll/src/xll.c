@@ -226,7 +226,7 @@ static XLOPER12 *run_uzuv_Vbp1(int32_t (*function)(uint32_t, size_t, uint32_t, c
     int32_t code = function((uint32_t)av, (size_t)bv, (uint32_t)cv, dv, dn, out, 65, NULL); if (code != 0) { return finish(code, 0); } double data[512] = {0}; size_t n = 0; for (size_t i = 0; i < written; ++i) { data[n++] = slot(out[i]); } return emit_values(0, data, n);
 }
 #define WRAP_uzuv_Vbp1(name) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a, double b, double c, XLOPER12 *d); XLOPER12 *WINAPI xll_##name(double a, double b, double c, XLOPER12 *d) { return run_uzuv_Vbp1(rm_finitefieldscodes_##name, a, b, c, d); }
-#define UDF(name, id, shape, help, params, ...) WRAP_##shape(name)
+#define UDF(name, id, shape, inputs, type, help, params, ...) WRAP_##shape(name)
 #include "udf_list.h"
 #undef UDF
 static int register_row(XLOPER12 *module, const char *const *texts, int arity) {
@@ -251,9 +251,9 @@ int WINAPI xlAutoOpen(void) {
     memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     XLOPER12 module = {0}; int ok = 1;
     if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
-#define UDF(name, id, shape, help, params, h1, h2, h3, h4, h5, h6) { \
-    const char *const texts[] = {("xll_" #name), XLL_TYPE_##shape, ("FFCODES." #id), params, "", "ricemath ffcodes", "", "", help, h1, h2, h3, h4, h5, h6}; \
-    if (!register_row(&module, texts, (int)(sizeof(XLL_TYPE_##shape) - 3))) { ok = 0; } \
+#define UDF(name, id, shape, inputs, type, help, params, h1, h2, h3, h4, h5, h6) { \
+    const char *const texts[] = {("xll_" #name), type, ("FFCODES." #id), params, "", "ricemath ffcodes", "", "", help, h1, h2, h3, h4, h5, h6}; \
+    ok &= register_row(&module, texts, (int)(sizeof(type) - 3)); \
 }
 #include "udf_list.h"
 #undef UDF
