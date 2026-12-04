@@ -28,13 +28,15 @@ await test("Given fixtures, when bound functions run, then every R row has equal
     const short = row.name.replace(/^poly_/, "");
     const fn = bindings[short];
     assert.ok(fn, `missing custom function for ${row.name}`);
-    const args = Object.entries(row.args).map(([key, value]): unknown => {
-      if (key.endsWith("_len")) return [Array(Number(value)).fill(0)];
-      if (value.startsWith("[")) return [JSON.parse(value) as number[]];
-      return /^(e|message|word|g|d)$/.test(key) && BigInt(value) > BigInt(Number.MAX_SAFE_INTEGER)
-        ? value
-        : Number(value);
-    });
+    const args = Object.entries(row.args)
+      .filter(([key]): boolean => key !== "erasures_len")
+      .map(([key, value]): unknown => {
+        if (key.endsWith("_len")) return [Array(Number(value)).fill(0)];
+        if (value.startsWith("[")) return [JSON.parse(value) as number[]];
+        return /^(e|message|word|g|d)$/.test(key) && BigInt(value) > BigInt(Number.MAX_SAFE_INTEGER)
+          ? value
+          : Number(value);
+      });
     if (row.name === "poly_div_rem") args.push([Array(129).fill(0)], [Array(129).fill(0)]);
     else if (
       (row.name.startsWith("poly_") && !["poly_eval", "poly_degree"].includes(row.name)) ||
@@ -72,7 +74,7 @@ function pack(name: string, result: unknown): bigint[] {
   if (/^(rs_decode|rs_decode_erasures)$/.test(name)) {
     return [Number(values[0]), ...(JSON.parse(String(values[1])) as number[])].map(bits);
   }
-  if (/factor/.test(name)) {
+  if (name.includes("factor")) {
     return (result as (number | string)[][]).flatMap((row): bigint[] =>
       [Number(row[0]), Number(row[1]), ...(JSON.parse(String(row[2])) as number[])].map(bits),
     );
@@ -121,8 +123,11 @@ await test("Given every f64 member, when bindings are checked, then each has a c
 });
 await test("Given a missing binding, when coverage runs, then it names that member", (): void => {
   for (const name of Object.keys(bindings)) {
-    const missing = { ...bindings };
-    delete missing[name];
-    assert.throws(() => checkBindings(missing), /missing custom function for/);
+    const missing = Object.fromEntries(
+      Object.entries(bindings).filter(([key]): boolean => key !== name),
+    );
+    assert.throws(() => {
+      checkBindings(missing);
+    }, /missing custom function for/);
   }
 });
