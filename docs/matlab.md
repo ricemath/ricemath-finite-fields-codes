@@ -28,11 +28,12 @@ pkg('load', 'ricemath-finitefieldscodes');
 ricemath.finitefieldscodes.is_prime(17)
 ```
 
-`build_pkg(out_dir, mex_file)` requires an output directory outside the checkout. It archives `matlab/src`, generated
-`+ricemath`, the MEX, `DESCRIPTION`, both licences and an `INDEX` from `tools/matlab/gen_mex.py --list` as
-`ricemath-finitefieldscodes-<version>.tar.gz`, then removes staging even on failure. Python 3 is needed only to build
-the archive. Rebuild the MEX for each Octave ABI and platform. Remove an installation with `pkg unload
-ricemath-finitefieldscodes` and `pkg uninstall -local ricemath-finitefieldscodes`.
+`build_pkg(out_dir, mex_file)` archives `matlab/src`, generated `+ricemath`, the MEX, `DESCRIPTION`,
+both licences and an `INDEX` from `tools/matlab/gen_mex.py --list`. It requires an output directory
+outside the checkout, removes staging on success or failure, and leaves
+`ricemath-finitefieldscodes-<version>.tar.gz`. Python 3 is required only for building.
+Rebuild for each Octave ABI/platform; remove with `pkg unload ricemath-finitefieldscodes`
+and `pkg uninstall -local ricemath-finitefieldscodes`.
 
 ## Build with MATLAB
 
@@ -48,13 +49,11 @@ addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
 Link options differ outside Linux. The owner runs `checkcode` on wrappers and examples before distribution.
-The package builder and `%!test` runner use Octave.
 
 ## API
 
 Prefix calls with `ricemath.finitefieldscodes.`; `field` is a prime modulus. The [C API](c-api.md)
 and [core specs](../spec/) define integer ranges and validation. Polynomial coefficients are lowest degree first.
-Wrappers infer slice lengths, allocate outputs and trim results.
 
 Scalar operations broadcast compatible arrays and singleton dimensions. Slice operations require scalar
 parameters and row or column vectors; outputs are columns, even empty. Numeric and logical inputs convert
@@ -137,16 +136,13 @@ Structs retain C names. Factor columns have uint32 `multiplicity`, uint64 `len`,
 
 ## Bits
 
-Results retain C integer classes. Binary coordinate `i` is bit `i` (MATLAB position `i+1`);
-use `bitset`, `bitget`, `bitxor` and `uint64` to avoid conversion through `double`.
+Binary coordinate `i` is bit `i` (MATLAB position `i+1`). Use `bitset`, `bitget`, `bitxor` and `uint64`.
 Binary decoded fields are uint64 `codeword`, `message` and uint32 `errors`; Reed-Solomon has
 uint32 column `out` and uint64 `errors`. Division returns uint32 columns `q`, `r`.
 Degree returns uint64 `out`, int32 `found` (zero for the zero polynomial); QR generators are uint64 `g1`, `g2`.
-
-Unsigned 128-bit results have uint64 fields `hi`, `lo`, representing `hi * 2^64 + lo`. `krawtchouk` has signed int64
-`hi` and unsigned uint64 `lo`, with the same formula. Keep halves separate for exact arithmetic. Converting 64-bit
-values or halves to `double` can lose bits above 2^53. The example prints only small exactly representable values using
-`%.12g`.
+Unsigned 128-bit results have uint64 `hi`, `lo`, representing `hi * 2^64 + lo`; `krawtchouk` uses signed int64 `hi`.
+Keep halves separate for exact arithmetic: conversion to `double` can lose bits above 2^53.
+The example prints small exactly representable values with `%.12g`.
 
 ## Lint and tests
 
@@ -159,9 +155,9 @@ smallest scope. No exception is needed here.
 
 The gate builds the MEX and runs every `matlab/tests/test_*.m` through `matlab/tests/run_tests.m`.
 
-Fixture replay compares native bits and error details across all computation functions. `test_docs.m` checks both blocks
-below and every public name; its drift test requires a line-specific failure. `test_pkg.m` builds, installs, loads and
-calls from a temporary prefix and registry without checkout paths, then uninstalls and removes folders with `onCleanup`.
+Fixture replay checks native bits and error details for all computation functions. `test_docs.m` checks both
+example blocks and every public name, and requires a line-specific failure on output drift. `test_pkg.m`
+builds, installs, loads and calls from a temporary prefix/registry without checkout paths, then cleans with `onCleanup`.
 
 ## Example
 
