@@ -6,6 +6,7 @@ BCH) for engineers and scientists who need integer results with no floating poin
 
 A pure Go port of every function is in `go/` (package `finitefieldscodes`, standard library only); see [docs/go.md](docs/go.md).
 A pure-Perl port is in `perl/` (`Math::RiceMath::FiniteFieldsCodes`, core runtime modules only); see [docs/perl.md](docs/perl.md).
+- MATLAB/Octave functions call the C library through one MEX gateway; see [docs/matlab.md](docs/matlab.md).
 
 The crate is `no_std`, allocates nothing, has no unsafe code and has no dependency.
 
