@@ -12,3 +12,4 @@ Clang analyzer flagged padding in arrays of the protected C Factor ABI; changed 
 Gate continues; adjusting output-buffer allocation for the C analyzer, then rerunning focused checks on the final sources.
 Final focused Octave suite passes in 5 seconds; Clang padding diagnostic resolved with MEX-owned factor buffers. Changes against the checkout base are confined to assigned paths plus this required notes file.
 Added property checks for the highest uint64 codeword bit and the largest uint64 exponent; native replay and shape/error tests remain the primary wrapper coverage.
+Rust tests and doctests passed in the gate; no_std validation is running. Final uint64 edge-property checks also passed, and generation drift and lint checks are clean.
