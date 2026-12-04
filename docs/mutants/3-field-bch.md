@@ -1,4 +1,4 @@
-Previously missed: 38; killed by this row: 1; equivalent: 34; unresolved: 3.
+Previously missed: 38; killed by this row: 3; equivalent: 34; unresolved: 1.
 
 Locations use the packet's production line numbers. No production code changes.
 The inventory gives locations and counts, not the operators; the replay below
@@ -95,6 +95,8 @@ location-filtered results are recorded below after verification.
 | Location | Mutation | Failing assertion witness |
 |---|---|---|
 | factor::equal_degree_factorization:222:35 | `/` to `*` | With degree six and d=3, exactly two output slots must succeed rather than report that eighteen slots are needed. |
+| field::rho_divisor:527:48 | `+` to `*` | The isolated proper-divisor witness fails its two-second search assertion and kills and reaps the stalled child. |
+| field::rho_divisor:546:15 | `*=` to `+=` | The same bounded witness rejects the stalled search after changing round growth to addition. |
 | bch::cyclic_encode:375:10 | `<` to `==` (additional coverage) | Generator zero must return InvalidInput(g), rather than reach ilog2(0). |
 | bch::bch_syndromes:286:44 | `^` to `\|` (additional coverage) | The second syndrome of x+1 in GF(4) must be two, rather than three. |
 
@@ -116,8 +118,6 @@ metadata deletions were caught by the new output checks.
 
 | Location | Mutation | Current limit of the evidence |
 |---|---|---|
-| field::rho_divisor:527:48 | `+` to `*` | The existing proper-divisor test times out under this change, which changes the orbit polynomial; a timeout does not prove a failing result assertion or equivalence. |
-| field::rho_divisor:546:15 | `*=` to `+=` | Linear growth of round lengths changes search cost, and the existing large-square test supplies only timeout evidence rather than a bounded assertion failure. |
 | field::rho_divisor:548:14 | `==` to `!=` | Reversing fallback selection still returns proper divisors in sampled cases, but equal termination behavior is unproved, so this is not classified as equivalent. |
 
 ## Additional survivor from the expanded location selection
@@ -136,10 +136,10 @@ The syndrome predicate reversal is an equivalent original survivor: all-ones
 is a codeword, so complementing a word leaves its syndromes unchanged. The
 new syndrome XOR/OR witness is an additional regression, outside the original
 38. The cyclic g<=2 survivor is also equivalent because x does not divide x^n+1.
-Thus the original accounting is one assertion kill, 34 equivalences and
-three rho search changes requiring further evidence.
+Thus the original accounting is three assertion kills, 34 equivalences and
+one rho fallback change requiring further evidence.
 
-## Verification results
+## Verification results from the earlier attempt
 
 cargo-mutants 27.1.0 completed the expanded location selection: 129 tested,
 72 caught, 35 MISSED, 22 TIMEOUT, zero unviable. Every MISSED entry is in the
@@ -158,7 +158,22 @@ passed. The new integration suite passed in standard and no_std modes in
 0.42 and 0.80 seconds respectively; a later complete-suite run took 0.89
 seconds for this file. Focused clippy with warnings denied also passed.
 
-The initial unrestricted command was interrupted after recording 13 mutations
-(nine caught, four timed out); an immediate restart encountered its still-held
-output lock. After the expanded selection finished, the unrestricted command
-was started again. Its final status and the project gate are recorded below.
+## Verification after the merge
+
+The bounded private-helper witness passes in 0.19 seconds with std; no_std
+retains direct proper-divisor assertions. Its std subprocess is killed and
+reaped after two seconds, below the five-second per-test requirement. Focused
+clippy with warnings denied passed. Given these square and semiprime inputs,
+when rho runs, then it must return proper divisors within the test bound
+(`src/field.rs`, `field::tests::mutant_rho_proper_divisors`).
+
+cargo-mutants 27.1.0 tested all five generated alternatives at field:527:48,
+546:15 and 548:14 against that witness: four caught, one MISSED, no TIMEOUT.
+The MISSED fallback reversal is the unresolved row above, not an equivalence.
+The search-time assertions add a regression bound, not a library runtime promise.
+
+The unrestricted full-suite replay with an eight-second timeout stopped at
+its unmutated baseline; it tested no mutations. The all-498 replay with the
+relevant Rust test files passed its baseline in three seconds and is recorded
+below on completion. Both replays use two jobs and two jobserver tasks to
+respect the repository CPU limit; their timeout differs from the packet command.
