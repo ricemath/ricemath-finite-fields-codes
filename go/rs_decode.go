@@ -40,7 +40,9 @@ func RsDecodeErasures(field Fp, n, k int, alpha uint32, word []uint32, erasures 
 		gamma = polyMul(field, gamma, []uint32{1, field.Neg(field.Pow(alpha, uint64(max(position, 0))))})
 	}
 	s := make([]uint32, n-k)
-	_ = RsSyndromes(field, n, k, alpha, word, s)
+	if e := RsSyndromes(field, n, k, alpha, word, s); e != nil {
+		return 0, e
+	}
 	lambda, length := rsLocator(field, s, gamma, len(erasures))
 	if 2*length > n-k+len(erasures) || Degree(lambda) != length {
 		return 0, &DecodingFailureError{}
@@ -68,8 +70,12 @@ func RsDecodeErasures(field Fp, n, k int, alpha uint32, word []uint32, erasures 
 	if roots != len(lambda)-1 || 2*errors+len(erasures) > n-k {
 		return 0, &DecodingFailureError{}
 	}
-	_, _ = writePoly("out", corrected, out)
-	_ = RsSyndromes(field, n, k, alpha, out[:n], s)
+	if _, e := writePoly("out", corrected, out); e != nil {
+		return 0, e
+	}
+	if e := RsSyndromes(field, n, k, alpha, out[:n], s); e != nil {
+		return 0, e
+	}
 	if Degree(s) >= 0 {
 		return 0, &DecodingFailureError{}
 	}
