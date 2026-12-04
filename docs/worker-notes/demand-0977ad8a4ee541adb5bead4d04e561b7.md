@@ -16,3 +16,5 @@ Focused mutant baseline passes and the first polynomial survivor matches the equ
 - 2026-12-04T12:34:41Z launcher: no commit for 61 s; 673 s elapsed. Files changed so far: docs/mutants/4-hamming-poly.md, docs/worker-notes/demand-0977ad8a4ee541adb5bead4d04e561b7.md, tests/mutants_4_hamming_poly.rs.
 12:35 UTC: All eight focused checks pass in 0.51 seconds; waiting for mutant builds and the language-wide gate.
 - 2026-12-04T12:36:12Z launcher: no commit for 60 s; 765 s elapsed. Files changed so far: docs/mutants/4-hamming-poly.md, docs/worker-notes/demand-0977ad8a4ee541adb5bead4d04e561b7.md, tests/mutants_4_hamming_poly.rs.
+12:36 UTC: Full workspace tests passed, including all new checks; the gate is continuing through no_std and language ports. Polynomial and Hamming equivalence survivors match the documentation.
+12:36 UTC: Started the requested full six-file command again with a 180-second external time limit; the focused 28-mutant run and gate remain the primary complete checks.
