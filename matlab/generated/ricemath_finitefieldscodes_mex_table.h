@@ -1,5 +1,5 @@
 static mxArray *call_is_prime(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), mxUINT32_CLASS, mxREAL);
     for (mwIndex index = 0; index < count; ++index) {
         uint32_t out;
@@ -11,7 +11,7 @@ static mxArray *call_is_prime(const mxArray **args) {
     return result;
 }
 static mxArray *call_krawtchouk(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     const char *fields[] = {"lo", "hi"};
     mxArray *result = mxCreateStructArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), 2, fields);
     for (mwIndex index = 0; index < count; ++index) {
@@ -28,7 +28,7 @@ static mxArray *call_krawtchouk(const mxArray **args) {
     return result;
 }
 static mxArray *call_bch_generator(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), mxUINT64_CLASS, mxREAL);
     for (mwIndex index = 0; index < count; ++index) {
         uint64_t out;
@@ -42,7 +42,7 @@ static mxArray *call_bch_generator(const mxArray **args) {
     return result;
 }
 static mxArray *call_bch_dimension(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), mxUINT32_CLASS, mxREAL);
     for (mwIndex index = 0; index < count; ++index) {
         uint32_t out;
@@ -56,7 +56,7 @@ static mxArray *call_bch_dimension(const mxArray **args) {
     return result;
 }
 static mxArray *call_bch_encode(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), mxUINT64_CLASS, mxREAL);
     for (mwIndex index = 0; index < count; ++index) {
         uint64_t out;
@@ -71,7 +71,7 @@ static mxArray *call_bch_encode(const mxArray **args) {
     return result;
 }
 static mxArray *call_qr_generators(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     const char *fields[] = {"g1", "g2"};
     mxArray *result = mxCreateStructArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), 2, fields);
     for (mwIndex index = 0; index < count; ++index) {
@@ -85,7 +85,7 @@ static mxArray *call_qr_generators(const mxArray **args) {
     return result;
 }
 static mxArray *call_cyclic_encode(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), mxUINT64_CLASS, mxREAL);
     for (mwIndex index = 0; index < count; ++index) {
         uint64_t out;
@@ -99,7 +99,7 @@ static mxArray *call_cyclic_encode(const mxArray **args) {
     return result;
 }
 static mxArray *call_bch_decode(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     const char *fields[] = {"codeword", "message", "errors"};
     mxArray *result = mxCreateStructArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), 3, fields);
     for (mwIndex index = 0; index < count; ++index) {
@@ -117,7 +117,7 @@ static mxArray *call_bch_decode(const mxArray **args) {
     return result;
 }
 static mxArray *call_sphere_volume(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     const char *fields[] = {"lo", "hi"};
     mxArray *result = mxCreateStructArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), 2, fields);
     for (mwIndex index = 0; index < count; ++index) {
@@ -133,7 +133,7 @@ static mxArray *call_sphere_volume(const mxArray **args) {
     return result;
 }
 static mxArray *call_plotkin_bound(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     const char *fields[] = {"lo", "hi"};
     mxArray *result = mxCreateStructArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), 2, fields);
     for (mwIndex index = 0; index < count; ++index) {
@@ -148,7 +148,7 @@ static mxArray *call_plotkin_bound(const mxArray **args) {
     return result;
 }
 static mxArray *call_griesmer_length(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), mxUINT64_CLASS, mxREAL);
     for (mwIndex index = 0; index < count; ++index) {
         uint64_t out;
@@ -162,7 +162,7 @@ static mxArray *call_griesmer_length(const mxArray **args) {
     return result;
 }
 static mxArray *call_hamming_encode(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), mxUINT64_CLASS, mxREAL);
     for (mwIndex index = 0; index < count; ++index) {
         uint64_t out;
@@ -175,7 +175,7 @@ static mxArray *call_hamming_encode(const mxArray **args) {
     return result;
 }
 static mxArray *call_hamming_syndrome(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), mxUINT32_CLASS, mxREAL);
     for (mwIndex index = 0; index < count; ++index) {
         uint32_t out;
@@ -188,7 +188,7 @@ static mxArray *call_hamming_syndrome(const mxArray **args) {
     return result;
 }
 static mxArray *call_hamming_decode(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     const char *fields[] = {"codeword", "message", "errors"};
     mxArray *result = mxCreateStructArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), 3, fields);
     for (mwIndex index = 0; index < count; ++index) {
@@ -204,7 +204,7 @@ static mxArray *call_hamming_decode(const mxArray **args) {
     return result;
 }
 static mxArray *call_extended_hamming_encode(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), mxUINT64_CLASS, mxREAL);
     for (mwIndex index = 0; index < count; ++index) {
         uint64_t out;
@@ -217,7 +217,7 @@ static mxArray *call_extended_hamming_encode(const mxArray **args) {
     return result;
 }
 static mxArray *call_extended_hamming_decode(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     const char *fields[] = {"codeword", "message", "errors"};
     mxArray *result = mxCreateStructArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), 3, fields);
     for (mwIndex index = 0; index < count; ++index) {
@@ -233,7 +233,7 @@ static mxArray *call_extended_hamming_decode(const mxArray **args) {
     return result;
 }
 static mxArray *call_count_irreducible(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     const char *fields[] = {"lo", "hi"};
     mxArray *result = mxCreateStructArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), 2, fields);
     for (mwIndex index = 0; index < count; ++index) {
@@ -248,7 +248,7 @@ static mxArray *call_count_irreducible(const mxArray **args) {
     return result;
 }
 static mxArray *call_count_primitive(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), mxUINT64_CLASS, mxREAL);
     for (mwIndex index = 0; index < count; ++index) {
         uint64_t out;
@@ -261,7 +261,7 @@ static mxArray *call_count_primitive(const mxArray **args) {
     return result;
 }
 static mxArray *call_rm_dimension(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), mxUINT32_CLASS, mxREAL);
     for (mwIndex index = 0; index < count; ++index) {
         uint32_t out;
@@ -274,7 +274,7 @@ static mxArray *call_rm_dimension(const mxArray **args) {
     return result;
 }
 static mxArray *call_rm_encode(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), mxUINT64_CLASS, mxREAL);
     for (mwIndex index = 0; index < count; ++index) {
         uint64_t out;
@@ -288,7 +288,7 @@ static mxArray *call_rm_encode(const mxArray **args) {
     return result;
 }
 static mxArray *call_rm_decode(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     const char *fields[] = {"codeword", "message", "errors"};
     mxArray *result = mxCreateStructArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), 3, fields);
     for (mwIndex index = 0; index < count; ++index) {
@@ -305,7 +305,7 @@ static mxArray *call_rm_decode(const mxArray **args) {
     return result;
 }
 static mxArray *call_rm1_decode_ml(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     const char *fields[] = {"codeword", "message", "errors"};
     mxArray *result = mxCreateStructArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), 3, fields);
     for (mwIndex index = 0; index < count; ++index) {
@@ -321,7 +321,7 @@ static mxArray *call_rm1_decode_ml(const mxArray **args) {
     return result;
 }
 static mxArray *call_singleton_bound(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     const char *fields[] = {"lo", "hi"};
     mxArray *result = mxCreateStructArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), 2, fields);
     for (mwIndex index = 0; index < count; ++index) {
@@ -337,7 +337,7 @@ static mxArray *call_singleton_bound(const mxArray **args) {
     return result;
 }
 static mxArray *call_hamming_bound(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     const char *fields[] = {"lo", "hi"};
     mxArray *result = mxCreateStructArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), 2, fields);
     for (mwIndex index = 0; index < count; ++index) {
@@ -353,7 +353,7 @@ static mxArray *call_hamming_bound(const mxArray **args) {
     return result;
 }
 static mxArray *call_gilbert_varshamov_bound(const mxArray **args) {
-    const mwSize count = mxGetNumberOfElements(args[0]);
+    const mwSize count = element_count(args[0]);
     const char *fields[] = {"lo", "hi"};
     mxArray *result = mxCreateStructArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), 2, fields);
     for (mwIndex index = 0; index < count; ++index) {
