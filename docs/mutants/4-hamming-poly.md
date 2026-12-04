@@ -65,9 +65,9 @@ a mathematical decreasing quantity is not an iteration cap after mutation.
 | hamming.rs:88 | `<<=` → `>>=` | No cap: parity_position reaches zero and remains zero while the loop condition stays true. |
 | irreducible.rs:95 | `&&` → `||` | No cap: e can reach zero and remain zero while `e % q == 0` stays true. |
 | irreducible.rs:96 | `/=` → `%=` | No cap: the first divisible e becomes zero and repeated remainders keep it zero. |
-| irreducible.rs:224:21 | `<` → `==` | No cap on the surrounding candidate loop: the carry fails and enumeration can cycle without reaching i=m. |
-| irreducible.rs:224:21 | `<` → `>` | No cap on the surrounding candidate loop: the carry fails and enumeration can cycle. |
-| irreducible.rs:224:39 | `==` → `!=` | No cap on the surrounding candidate loop: incorrect carries can repeat a candidate forever. |
+| irreducible.rs:224:21 | `<` → `==` | No cap on the surrounding candidate loop: the carry fails and the first coefficient can grow without reaching i=m. |
+| irreducible.rs:224:21 | `<` → `>` | No cap on the surrounding candidate loop: the carry fails and the first coefficient can grow without reaching i=m. |
+| irreducible.rs:224:39 | `==` → `!=` | No explicit counter, but at height zero the mutated carry enumerates at most `2^m` binary candidates and then reaches i=m; later heights exit immediately, so this remains finite but can be enormous. |
 | irreducible.rs:226 | `+=` → `*=` | No cap: i starts at zero and multiplying it leaves the carry loop at zero. |
 | irreducible.rs:231 | `+` → `*` | No cap: the zero starting coefficient never advances and the candidate repeats. |
 | poly.rs:74 | `degree` → `Some(1)` | No cap in division: even a zero remainder keeps reporting degree one and subtraction can stop making progress. |
@@ -75,7 +75,7 @@ a mathematical decreasing quantity is not an iteration cap after mutation.
 | poly.rs:99 | `>` → `<` | No cap in division: the unsigned length never satisfies `< 0`, so trimming never lowers the degree. |
 | poly.rs:100 | `-=` → `+=` | No cap: zero-tail trimming increases length and can continue until integer overflow rather than terminate by decreasing length. |
 | poly.rs:100 | `-=` → `/=` | No cap: a length-one zero polynomial repeatedly divides its length by one. |
-| poly.rs:229 | `<` → `<=` | No independent division cap, but this change returns early at equal degrees and does not itself remove the decrease on continued iterations. |
+| poly.rs:229 | `<` → `<=` | Division returns early at equal degrees; the uncapped Euclidean gcd loop can then alternate equal-degree remainders forever. |
 | poly.rs:232 | `-` → `+` | No cap: subtracting at the wrong degree need not cancel the remainder's leading term. |
 | poly.rs:236:45 | `+` → `*` | No cap: reading the wrong coefficient can prevent leading-term cancellation. |
 | poly.rs:236:45 | `+` → `-` | No cap: the wrong coefficient can prevent cancellation, or subtraction can underflow. |
