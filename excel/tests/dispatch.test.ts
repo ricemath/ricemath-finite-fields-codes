@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { resolve } from "node:path";
 import { test } from "node:test";
 import { FiniteFieldsCodesError, load, STATUS } from "../../wasm/js/finite-fields-codes.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -65,4 +67,41 @@ await test("error kinds map through the error factory and other exceptions pass"
   );
   setErrorFactory((code: string, message: string): Error => new Error(`custom ${code} ${message}`));
   assert.throws((): unknown => is_prime(-1), /custom #NUM!.*n/);
+});
+
+const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+const skippedTools = `set -eu
+step() { :; }
+have() { echo "SKIPPED: $1 is not installed"; return 1; }
+${excelGate}`;
+
+await test("gate skips missing tools and leaves Excel files unchanged", (): void => {
+  const result = spawnSync("bash", ["-c", skippedTools], {
+    env: { ...process.env, RICEMATH_JS_TOOLS: "/missing-excel-test-tools" },
+    encoding: "utf8",
+    timeout: 5000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /SKIPPED: tsc/);
+  assert.match(result.stdout, /SKIPPED: eslint/);
+  assert.match(result.stdout, /GATE GREEN\n$/);
+});
+
+await test("gate rejects lint exceptions without a rule or reason with file and line", async (): Promise<void> => {
+  const parent = resolve("target/excel");
+  await mkdir(parent, { recursive: true });
+  const cwd = await mkdtemp(`${parent}/gate-test-`);
+  await mkdir(`${cwd}/excel/src`, { recursive: true });
+  for (const suffix of ["", " no-alert", " -- reason", " no-alert -- "]) {
+    await writeFile(`${cwd}/excel/src/invalid.ts`, `// eslint${"-disable-next-line"}${suffix}\n`);
+    const result = spawnSync("bash", ["-c", skippedTools], {
+      cwd,
+      env: { ...process.env, RICEMATH_JS_TOOLS: "/missing-excel-test-tools" },
+      encoding: "utf8",
+      timeout: 5000,
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /excel\/src\/invalid.ts:1:/);
+  }
 });
