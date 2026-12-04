@@ -53,8 +53,12 @@ def generate() -> tuple[dict[str, str], list[str]]:
             + COPYRIGHT
             + f"    result = ricemath_finitefieldscodes_call('{name}', {args});\nend\n"
         )
-        table.append(f"static mxArray *call_{name}(const mxArray **args) {{")
-        table.append("    const mwSize count = mxGetNumberOfElements(args[0]);")
+        table.extend(
+            (
+                f"static mxArray *call_{name}(const mxArray **args) {{",
+                "    const mwSize count = mxGetNumberOfElements(args[0]);",
+            )
+        )
         dims = "mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0])"
         if fields:
             labels = ", ".join(f'"{key}"' for _, key in fields)
