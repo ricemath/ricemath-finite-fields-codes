@@ -65,7 +65,7 @@ const col = column;
 const u32 = integer;
 const list = range;
 import { FiniteFieldsCodesError, STATUS } from "../../wasm/js/finite-fields-codes.js";
-import type { BinaryDecoded } from "../../wasm/js/finite-fields-codes.js";
+import type { BinaryDecoded, FactorEntry, RsDecoded } from "../../wasm/js/finite-fields-codes.js";
 type Cell = number | string;
 type Range = number[][];
 function u64(value: Cell, name: string): bigint {
@@ -255,34 +255,23 @@ export function extended_hamming_encode(r: number, message: Cell): Cell {
 
 export { polynomial_eval as eval };
 
-function rsArgs(
-  field: number,
-  n: number,
-  k: number,
-  alpha: number,
-): [number, number, number, number] {
-  return [u32(field, "field"), u32(n, "n"), u32(k, "k"), u32(alpha, "alpha")];
+function rsArgs(p: number, n: number, k: number, a: number): [number, number, number, number] {
+  return [u32(p, "field"), u32(n, "n"), u32(k, "k"), u32(a, "alpha")];
 }
 
 function counts(values: readonly bigint[], out: Range): Cell[][] {
-  col(
-    values.map((): number => 0),
-    list(out, "out").length,
-  );
+  col(Array<number>(values.length).fill(0), list(out, "out").length);
   return values.map((v): Cell[] => [cell(v)]);
 }
 function factors(
-  values: readonly import("../../wasm/js/finite-fields-codes.js").FactorEntry[],
+  values: readonly FactorEntry[],
   out: Range,
 ): Cell[][] {
-  col(
-    values.map((): number => 0),
-    list(out, "out").length,
-  );
+  col(Array<number>(values.length).fill(0), list(out, "out").length);
   return values.map((v): Cell[] => [v.multiplicity, v.len, JSON.stringify(v.coeffs)]);
 }
 function rsResult(
-  value: import("../../wasm/js/finite-fields-codes.js").RsDecoded,
+  value: RsDecoded,
   out: Range,
 ): Cell[][] {
   col(value.codeword, list(out, "out").length);
@@ -291,12 +280,7 @@ function rsResult(
 function softSamples(soft: Range): number[] {
   return soft.flat().map((v): number => {
     if (!Number.isInteger(v) || v < -2147483648 || v > 2147483647) {
-      throw new FiniteFieldsCodesError(
-        STATUS.INVALID_INPUT,
-        "invalid_input",
-        "soft",
-        "expected i32",
-      );
+      throw new FiniteFieldsCodesError(STATUS.INVALID_INPUT, "invalid_input", "soft", "i32");
     }
     return v;
   });
