@@ -29,14 +29,15 @@ static unsigned docs_example(HMODULE library, char output[4][256]) {
 }
 
 /* Given a changed example line, comparison reports the first differing line. */
-static unsigned docs_compare(const char *block, char output[4][256]) {
+static unsigned docs_compare(const char *block, const char *output) {
     for (size_t i = 0; i < 4; ++i) {
-        size_t length = strlen(output[i]);
-        if (strncmp(block, output[i], length) != 0) {
+        const char *line = output + i * 256;
+        size_t length = strlen(line);
+        if (strncmp(block, line, length) != 0) {
             size_t found = strcspn(block, "\n");
             if (found > 255) { found = 255; }
             printf("XLL document example line %u differs:\nexpected: %sfound: %.*s\n",
-                   (unsigned)i + 1, output[i], (int)found, block);
+                   (unsigned)i + 1, line, (int)found, block);
             return 1;
         }
         block += length;
@@ -93,9 +94,8 @@ static unsigned docs_check(HMODULE library) {
     static char document[65536];
     size_t length = fread(document, 1, sizeof(document) - 1, file);
     int read_error = ferror(file);
-    int extra = fgetc(file);
     int close_error = fclose(file);
-    if (read_error != 0 || close_error != 0 || extra != EOF) {
+    if (read_error != 0 || close_error != 0 || length == sizeof(document) - 1) {
         puts("XLL document: unreadable or too large"); return 1;
     }
     document[length] = '\0';
@@ -108,7 +108,7 @@ static unsigned docs_check(HMODULE library) {
     if (strncmp(block, "\n```text\n", 9) != 0) {
         puts("XLL document: missing text fence after example marker"); return bad + 1;
     }
-    bad += docs_compare(block + 9, output);
+    bad += docs_compare(block + 9, output[0]);
     printf("XLL document: %u failures\n", bad);
     return bad;
 }

@@ -86,7 +86,7 @@ static void slice_cases(HMODULE library) {
 }
 #define XLL_REPLAY_IMPLEMENTATION
 #include "udf_list.h"
-#include "docs.c"
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds one translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     wchar_t path[1024];
