@@ -7,3 +7,4 @@ Strict source types pass; confirmed TypeScript parses the compact JSDoc tags. Fo
 Focused Excel suite passed: 1764 bound records with equal bits or mapped errors, 1186 unbound records counted. Added unsafe integer, malformed digit text, short capacity and row-major range edge checks; full gate continues.
 All nine Excel tests pass, including edge checks; strict types and lint pass. Kept compact JSDoc and restored the original four bindings unchanged to meet the row line limit; full gate is in no_std tests.
 Full gate passed Rust/std/no_std checks but staticcheck could not write its default cache on this host. Rerun with temporary writable cache environment; no repository configuration change.
+Final diff contains only the three named Excel files and this required worker note, under 400 added lines. Awaiting the full gate rerun with writable tool caches.
