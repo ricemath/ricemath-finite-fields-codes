@@ -32,3 +32,4 @@ Focused mutant baseline passes and the first polynomial survivor matches the equ
 - 2026-12-04T12:45:23Z launcher: no commit for 60 s; 1316 s elapsed. Files changed so far: docs/mutants/4-hamming-poly.md, docs/worker-notes/demand-0977ad8a4ee541adb5bead4d04e561b7.md, tests/mutants_4_hamming_poly.rs.
 12:45 UTC: Go cross builds passed; Perl syntax, documentation and static checks passed, and the Perl tests are running.
 12:46 UTC: Existing Perl polynomial, BCH-decoder and Hamming tests passed; waiting for the rest of the declared gate.
+12:46 UTC: Complete: seven new tests and the common helper pass; focused mutations confirm six caught and 22 equivalent, with all 25 timeout entries audited. Gate exited zero with GATE GREEN using a writable cache. The unrestricted 636-mutant census remains uncompleted after its time-limited rerun; production source is unchanged.
