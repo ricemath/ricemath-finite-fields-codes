@@ -5,6 +5,20 @@ function result = ricemath_finitefieldscodes_call(name, varargin)
     % Errors: ricemath:finitefieldscodes:invalid_input for invalid arrays or shapes.
     % Copyright (c) 2026 Kevin J. Rice
 
+    if ~isempty(varargin) && ischar(varargin{1}) && strcmp(varargin{1}, '__slices__')
+        varargin(1) = [];
+        for index = 1:numel(varargin)
+            value = varargin{index};
+            if ~(isnumeric(value) || islogical(value)) || ~isreal(value) || issparse(value)
+                error('ricemath:finitefieldscodes:invalid_input', 'Expected full real arrays');
+            end
+            if ~isa(value, 'uint64')
+                varargin{index} = double(value);
+            end
+        end
+        result = ricemath_finitefieldscodes_mex(name, varargin{:});
+        return
+    end
     shape = [1, 1];
     for index = 1:numel(varargin)
         if ~(isnumeric(varargin{index}) || islogical(varargin{index})) || ...
