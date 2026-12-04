@@ -105,6 +105,6 @@ static unsigned replay(HMODULE library, const char *path) {
     for (size_t i = 0; i < 57; ++i) { if ((i < 13 || i > 25) && state.seen_results[i] == 0) { printf("No valid replay: %s\n", expected_exports[i]); ++state.bad; } }
     if (end != state.rows_read || state.rows_read == 0 || ferror(file) != 0) { ++state.bad; }
     if (fclose(file) != 0) { ++state.bad; }
-    printf("XLL replay: %u rows, %u state.replayed, %u unregistered, %u differences\n", state.rows_read, state.replayed, state.skipped, state.bad);
+    printf("XLL replay: %u rows, %u replayed, %u unregistered, %u differences\n", state.rows_read, state.replayed, state.skipped, state.bad);
     return state.bad;
 }
