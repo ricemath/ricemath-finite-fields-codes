@@ -90,10 +90,16 @@ location-filtered results are recorded below after verification.
 
 ## New regression witnesses
 
+| Location | Mutation | Failing assertion witness |
+|---|---|---|
+| factor::equal_degree_factorization:222:35 | `/` to `*` | With degree six and d=3, exactly two output slots must succeed rather than report that eighteen slots are needed. |
+| bch::cyclic_encode:375:10 | `<` to `==` (additional coverage) | Generator zero must return InvalidInput(g), rather than reach ilog2(0). |
+| bch::bch_syndromes:286:44 | `^` to `\|` (additional coverage) | The second syndrome of x+1 in GF(4) must be two, rather than three. |
+
 | Given / When / Then | Rust test in tests/mutants_3_field_bch.rs |
 |---|---|
 | Given g=0, when cyclic encoding validates g, then it returns InvalidInput(g). | cyclic_zero_generator_is_rejected |
-| Given two linear factors over GF(3), when equal-degree splitting receives exactly two slots, then both sorted factors and their multiplicities are returned; one slot reports needed=2. | equal_degree_accepts_exact_output_capacity |
+| Given two linear factors over GF(3) or two binary cubic factors, when splitting receives exactly two slots, then both sorted factors and their multiplicities are returned; one slot for the linear factors reports needed=2. | equal_degree_accepts_exact_output_capacity |
 | Given a nonzero constant or linear polynomial, when square-free or distinct-degree grouping runs, then the exact part count and cleared unused entries match the degree boundary. | constant_and_linear_factorization_boundaries |
 | Given unreduced u32 representatives at the largest modulus, when subtraction runs, then the exact residues agree with integer congruence. | reduced_subtraction_at_largest_modulus |
 | Given the length-three repetition code and polynomials 1 and x+1, when encoding or evaluating syndromes, then the exact bits and GF(4) evaluations match and unused output is cleared. | highest_bch_message_and_single_low_bit_syndromes |
