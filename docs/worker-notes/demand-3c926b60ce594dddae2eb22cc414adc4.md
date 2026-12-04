@@ -6,3 +6,4 @@ Dispatch tests failed before implementation as expected; added engine, range ada
 Added all six Excel gate steps and the required AGENTS item; formatting and strict checks are running before focused wasm dispatch tests.
 Strict source types pass; corrected the one eslint dot-notation finding. Running typed dispatch tests against the freshly built wasm module.
 Extended tests cover missing tools and malformed exception comments; corrected strict lint on the test-generated directive. Existing Rust and C checks are passing so far.
+Six focused Node tests pass in 0.77 seconds. Confirmed wrapper differences since the named base are type annotations, with no named API or behavior changes; ensured all Excel integers validate before wasm calls.

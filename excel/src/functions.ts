@@ -33,9 +33,13 @@ export function degree(a: number[][]): (number | boolean)[][] {
  * @returns Column of sum coefficients, lowest degree first, integers 0 through field-1.
  */
 export function add(field: number, a: number[][], b: number[][], out: number[][]): number[][] {
-  return call((): number[][] =>
-    column(engine().f64.polyAdd(integer(field, "field"), range(a, "a"), range(b, "b")), out),
-  );
+  return call((): number[][] => {
+    const p = integer(field, "field");
+    const left = range(a, "a");
+    const right = range(b, "b");
+    const capacity = range(out, "out").length;
+    return column(engine().f64.polyAdd(p, left, right), capacity);
+  });
 }
 
 /**
@@ -48,7 +52,11 @@ export function add(field: number, a: number[][], b: number[][], out: number[][]
  * @returns Column of difference coefficients, lowest degree first, integers 0 through field-1.
  */
 export function sub(field: number, a: number[][], b: number[][], out: number[][]): number[][] {
-  return call((): number[][] =>
-    column(engine().f64.polySub(integer(field, "field"), range(a, "a"), range(b, "b")), out),
-  );
+  return call((): number[][] => {
+    const p = integer(field, "field");
+    const left = range(a, "a");
+    const right = range(b, "b");
+    const capacity = range(out, "out").length;
+    return column(engine().f64.polySub(p, left, right), capacity);
+  });
 }
