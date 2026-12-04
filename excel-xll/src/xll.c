@@ -65,7 +65,7 @@ static int register_row(XLOPER12 *module, const char *const *texts, int arity) {
         for (size_t j = 0; j < len; ++j) { strings[i][j + 1] = (XCHAR)(unsigned char)texts[i][j]; }
         values[i + 1].xltype = xltypeStr; values[i + 1].val.str = strings[i]; args[i + 1] = &values[i + 1];
     }
-    values[5].xltype = xltypeNum; values[5].val.num = 1;
+    args[5]->xltype = xltypeNum; args[5]->val.num = 1;
     return callback(xlfRegister, 10 + arity, args, &registered) == xlretSuccess && registered.xltype != xltypeErr;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
@@ -88,8 +88,8 @@ int WINAPI xlAutoOpen(void) {
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
-XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static XCHAR name[] = {16, 'r','i','c','e','m','a','t','h',' ','f','f','c','o','d','e','s'};
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return finish(9, 0); }
     result.xltype = xltypeStr; result.val.str = name; return &result;
