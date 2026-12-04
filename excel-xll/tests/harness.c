@@ -86,6 +86,7 @@ static void slice_cases(HMODULE library) {
 }
 #define XLL_REPLAY_IMPLEMENTATION
 #include "udf_list.h"
+/* The gate compiles a single harness translation unit. */
 #define XLL_DOCS_SOURCE "docs.c"
 #include XLL_DOCS_SOURCE
 #undef XLL_DOCS_SOURCE
