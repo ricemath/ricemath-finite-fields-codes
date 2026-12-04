@@ -636,6 +636,32 @@ mod tests {
     /// A proper divisor must split the input even when a rho batch collapses.
     #[test]
     fn mutant_rho_proper_divisors() {
+        #[cfg(feature = "std")]
+        if std::env::var_os("FFCODES_RHO_WITNESS_CHILD").is_none() {
+            use core::time::Duration;
+            use std::{process::Command, time::Instant};
+
+            // Given the square witnesses, require a result before the five-second test limit.
+            // Isolate the search so even a nonterminating mutation is stopped and reaped.
+            let mut child = Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "field::tests::mutant_rho_proper_divisors"])
+                .env("FFCODES_RHO_WITNESS_CHILD", "1")
+                .spawn()
+                .unwrap();
+            let start = Instant::now();
+            loop {
+                if let Some(status) = child.try_wait().unwrap() {
+                    assert!(status.success(), "proper-divisor assertions failed");
+                    return;
+                }
+                if start.elapsed() >= Duration::from_secs(2) {
+                    child.kill().unwrap();
+                    child.wait().unwrap();
+                    assert!(start.elapsed() < Duration::from_secs(2), "rho search stalled");
+                }
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        }
         for (p, q) in [
             (65_537_u64, 65_537),
             (65_537, 65_539),
