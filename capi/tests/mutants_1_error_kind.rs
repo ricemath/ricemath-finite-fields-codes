@@ -107,11 +107,10 @@ fn detail_text_truncates_at_exact_capacity_and_utf8_boundaries() {
 }
 
 #[test]
-fn exported_validation_preserves_core_reason_and_full_code() {
+fn exported_validation_preserves_core_reason_and_full_code() -> Result<(), &'static str> {
     // Given an invalid field, when the C wrapper runs, then the core diagnostic is preserved.
     let Err(Error::InvalidInput { name, reason }) = Fp::new(0) else {
-        assert!(false, "expected core field validation to fail");
-        return;
+        return Err("expected core field validation to fail");
     };
     let mut out = [u32::MAX; 1];
     let mut len = usize::MAX;
@@ -137,10 +136,12 @@ fn exported_validation_preserves_core_reason_and_full_code() {
     assert_text(&detail.field, name.as_bytes());
     assert_text(&detail.reason, reason.as_bytes());
     assert_eq!((out, len), ([u32::MAX; 1], usize::MAX));
+    Ok(())
 }
 
 #[test]
-fn exported_buffer_boundary_matches_core_and_clears_detail() -> Result<(), Error> {
+fn exported_buffer_boundary_matches_core_and_clears_detail()
+-> Result<(), Box<dyn core::error::Error>> {
     // Given a zero or exact output capacity, when adding, then diagnostics and bits match the core.
     let field = Fp::new(2)?;
     let input = [1];
@@ -150,8 +151,7 @@ fn exported_buffer_boundary_matches_core_and_clears_detail() -> Result<(), Error
     let mut detail = capi::RmFinitefieldscodesErrorDetail::default();
     let Err(Error::BufferTooSmall { name, needed }) = poly::add(field, &input, &other, &mut [])
     else {
-        assert!(false, "expected core buffer validation to fail");
-        return Ok(());
+        return Err("expected core buffer validation to fail".into());
     };
     // SAFETY: zero capacity still has a non-null aligned pointer; all outputs are distinct.
     let code = unsafe {
