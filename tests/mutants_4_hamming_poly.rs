@@ -85,3 +85,33 @@ fn rs_dimension_one_generator_fits_exact_room() -> Result<(), Error> {
     assert_eq!(out, [1; 4]);
     Ok(())
 }
+
+#[test]
+fn rs_small_repetition_code_matches_distance_search() -> Result<(), Error> {
+    let field = Fp::new(7)?;
+    for symbols in 0..343 {
+        let word = [symbols % 7, symbols / 7 % 7, symbols / 49];
+        for erased in [None, Some(0), Some(1), Some(2)] {
+            let erasures: Vec<usize> = erased.into_iter().collect();
+            // The [3,1,3] code consists exactly of constant words.
+            let expected = (0..7).find(|&symbol| {
+                let errors = word
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, value)| !erasures.contains(i) && **value != symbol)
+                    .count();
+                2 * errors + erasures.len() <= 2
+            });
+            let mut out = [9; 5];
+            let got = rs_decode_erasures(field, 3, 1, 2, &word, &erasures, &mut out);
+            if let Some(symbol) = expected {
+                let changed = word.iter().filter(|&&value| value != symbol).count();
+                assert_eq!(got, Ok(changed));
+                assert_eq!(out, [symbol, symbol, symbol, 0, 0]);
+            } else {
+                assert_eq!(got, Err(Error::DecodingFailure));
+            }
+        }
+    }
+    Ok(())
+}
