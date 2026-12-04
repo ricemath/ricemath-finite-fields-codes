@@ -18,3 +18,4 @@ Latest full-warning object builds and cppcheck pass after the explicit dispatch 
 Final scope review confirms no changes to existing gate steps, protected modules, fixtures or Cargo files. Excel C API facts: public Microsoft reference, own declarations (owner decision 2026-12-04).
 Final compiler, clang-tidy and cppcheck checks all exited 0. Full gate retry has passed Rust and documentation again and is running Go checks with writable caches.
 Go staticcheck and golangci-lint passed (0 issues); the full gate is now running Go race tests and benchmarks. Final focused XLL checks remain green.
+Go race tests passed in 25.736 s. The four named C export declarations are unchanged from acbc13876246; later C exports are intentionally outside this row. Waiting for the remaining gate steps.
