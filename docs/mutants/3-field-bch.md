@@ -1,16 +1,10 @@
 Previously missed: 38; killed by this row: 3; equivalent: 34; unresolved: 1.
 
-Locations use the packet's production line numbers. No production code changes.
-The inventory gives locations and counts, not the operators; the replay below
-selects all generated operators at those locations rather than guessing which
-ones survived the original run. Passing alone does not establish equivalence.
-The packet inventory predates other mutation rows; existing tests also catch
-some entries, so witness counts do not claim exclusive first detection.
-
-The new integration tests use exact mathematics: the roots 1 and 2 of x²+2
-in GF(3), the two rootless binary cubics whose product is 1+x+...+x^6,
-the repetition code of length three, the constant polynomial one,
-and congruence modulo the largest u32 prime. No fixture file is changed.
+Locations use the packet's production lines. Production code is unchanged.
+Operators were reconstructed with cargo-mutants 27.1.0 because the packet
+contains only locations and counts; existing mutation rows catch some entries.
+Tests use exact mathematics without changing fixtures. Passing alone does not
+establish equivalence.
 
 | Location | Mutation | Code fact establishing equivalence |
 |---|---|---|
@@ -48,9 +42,6 @@ and congruence modulo the largest u32 prime. No fixture file is changed.
 | sqfree::distinct_degree_factorization:215 | first `>` to `>=` | The added constant case still has constant gcd, leaving the second conjunct false. |
 | sqfree::distinct_degree_factorization:223 | `+` to `*` | Extra iterations cannot separate multiple remaining factors when their total degree is below twice the next possible irreducible degree. |
 | sqfree::distinct_degree_factorization:233 | `>` to `>=` | The additional unit is filtered from output and eleven part slots suffice since eleven distinct positive degrees require degree at least 66. |
-
-The syndrome regression also checks x+1 in GF(4), where field addition
-differs from bitwise OR. The replay determines which operators survive.
 
 ## Timeout inventory
 
@@ -120,25 +111,9 @@ location-filtered results are recorded below after verification.
 |---|---|---|
 | factor::equal_degree_factorization:222 | `/` to `%` | Valid d divides the degree, so the early check asks for zero slots, but write repeats the capacity check using the actual factor count before writing output. |
 
-This additional equivalent is outside the packet's original 38-count accounting.
-The zero-generator comparison and syndrome XOR/OR witnesses supply additional
-regressions outside the original survivor inventory. The expanded selection
-tests every operator at the named lines, including ones
-not listed as original survivors.
-
-The syndrome predicate reversal is an equivalent original survivor: all-ones
-is a codeword, so complementing a word leaves its syndromes unchanged. The
-new syndrome XOR/OR witness is an additional regression, outside the original
-38. The cyclic g<=2 survivor is also equivalent because x does not divide x^n+1.
-Thus the original accounting is three assertion kills, 34 equivalences and
-one rho fallback change requiring further evidence.
-
-## Earlier verification
-
-The earlier expanded selection tested 129 mutations: 72 caught, 35 MISSED,
-22 TIMEOUT, zero unviable. Its survivors were the equivalence table, the
-additional remainder operator and the unresolved rho fallback below; the
-bounded extra trial division at field:459 (`*` to `/`) timed out.
+The additional remainder operator and the zero-generator and syndrome OR
+regressions are outside the original 38. The accounting is three original
+kills, 34 equivalences and one unresolved rho fallback change.
 
 ## Verification after the merge
 
@@ -164,8 +139,10 @@ The final report-derived selection tested the original 38 operators plus the
 additional remainder equivalent and two injected Factor metadata deletions:
 41 tested, five caught, 35 MISSED, one TIMEOUT (factor:166:72, `>` to `>=`).
 Every MISSED operator is in a table above. The three original kills and two
-metadata deletions were caught. The eight-second timeout under concurrent gate
-load does not refute the nonconstant-factor invariant at factor:166.
+metadata deletions were caught. An isolated factor:166
+recheck with a twenty-second limit tested three mutations: the filter mutation
+was MISSED in one second and both injected metadata deletions were caught,
+with no TIMEOUT. The filter's nonconstant-factor invariant is unchanged.
 
 The final gate used writable caches under `target/gate-cache` through
 `XDG_CACHE_HOME`, `GOCACHE` and `GOLANGCI_LINT_CACHE`; no gate source changed.
