@@ -2,15 +2,13 @@
 
 ## Status
 
-The `ricemath.finitefieldscodes` functions and the local Octave package
-`ricemath-finitefieldscodes` are not published. One MEX gateway calls the exact integer C
-library. The wrappers provide shapes and diagnostics without duplicating its mathematics.
-Version: 0.1.0. Licence: MIT OR Apache-2.0.
+The `ricemath.finitefieldscodes` functions and local Octave package `ricemath-finitefieldscodes` are not published. One
+MEX gateway calls the exact integer C library. Version: 0.1.0. Licence: MIT OR Apache-2.0.
 
 ## Build with Octave
 
-From the repository root, with Rust, Python 3, Octave >= 8.0.0 and `mkoctfile`, run the
-Linux commands used by `tools/gate.sh`:
+From the repository root, with Rust, Python 3, Octave >= 8.0.0 and `mkoctfile`, run the Linux commands used by
+`tools/gate.sh`:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-finite-fields-codes-capi
@@ -30,18 +28,16 @@ pkg('load', 'ricemath-finitefieldscodes');
 ricemath.finitefieldscodes.is_prime(17)
 ```
 
-`build_pkg(out_dir, mex_file)` requires an output directory outside the checkout. It stages
-`matlab/src`, the generated `+ricemath` namespace, the supplied MEX, `DESCRIPTION`, both licences
-and an `INDEX` from `tools/matlab/gen_mex.py --list`. It removes staging on return or failure
-and leaves `ricemath-finitefieldscodes-<version>.tar.gz`. Python 3 is needed to build the archive,
-not to install or use it. The prebuilt MEX targets the build's Octave ABI and platform; rebuild
-for another platform. Use `pkg unload ricemath-finitefieldscodes` and
-`pkg uninstall -local ricemath-finitefieldscodes` to remove an installation.
+`build_pkg(out_dir, mex_file)` requires an output directory outside the checkout. It archives `matlab/src`, generated
+`+ricemath`, the MEX, `DESCRIPTION`, both licences and an `INDEX` from `tools/matlab/gen_mex.py --list` as
+`ricemath-finitefieldscodes-<version>.tar.gz`, then removes staging even on failure. Python 3 is needed only to build
+the archive. Rebuild the MEX for each Octave ABI and platform. Remove an installation with `pkg unload
+ricemath-finitefieldscodes` and `pkg uninstall -local ricemath-finitefieldscodes`.
 
 ## Build with MATLAB
 
-The MATLAB build is an owner step (D54). The gate has no MATLAB licence and does not run
-MATLAB or `checkcode`. Build the C static library above, then run this Linux command in MATLAB:
+The MATLAB build is an owner step (D54). The gate has no MATLAB licence and does not run MATLAB or `checkcode`. Build
+the C static library above, then run this Linux command in MATLAB:
 
 ```octave
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -51,39 +47,33 @@ mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-System link options differ outside Linux. Before distribution, the owner runs `checkcode`
-on the wrapper and example files in MATLAB. The package builder and `%!test` runner use Octave.
+System link options differ outside Linux. Before distribution, the owner runs `checkcode` on the wrapper and example
+files in MATLAB. The package builder and `%!test` runner use Octave.
 
 ## API
 
-Prefix every call below with `ricemath.finitefieldscodes.`. Arguments are dimensionless real
-integers. `field` is a prime modulus, not a handle. The [C API](c-api.md) and [core specs](../spec/)
-define ranges and validation. Polynomial coefficients are lowest degree first.
-The wrappers infer slice lengths, allocate outputs and trim results: callers pass no output
-buffer, capacity, pointer or diagnostic argument.
+Prefix calls with `ricemath.finitefieldscodes.`. Arguments are dimensionless real integers; `field` is a prime modulus.
+The [C API](c-api.md) and [core specs](../spec/) define ranges and validation. Polynomial coefficients are lowest degree
+first. Wrappers infer slice lengths, allocate outputs and trim results.
 
-Scalar-only operations broadcast compatible arrays, including singleton dimensions. Slice
-operations require scalars for other parameters and row or column vectors for slices; outputs
-are columns, including empty columns. Complex, sparse, fractional, nonfinite and out-of-range
-inputs raise `ricemath:finitefieldscodes:invalid_input`. Numeric and logical inputs are accepted;
-ordinary inputs convert to `double`, so supply exactly representable integers. Use `uint64`
-for full-width words and exponents. Nonnegative `int64` slice inputs also preserve their bits
-through `uint64`.
+Scalar-only operations broadcast compatible arrays, including singleton dimensions. Slice operations require scalar
+parameters and row or column vectors; outputs are columns, even empty. Complex, sparse, fractional, nonfinite and
+out-of-range inputs raise `ricemath:finitefieldscodes:invalid_input`. Numeric and logical inputs convert to `double`;
+supply exactly representable integers. Use `uint64` for full-width words and exponents. Nonnegative `int64` slice inputs
+preserve bits through `uint64`.
 
-`result = function(...)` raises native errors with identifier
-`ricemath:finitefieldscodes:<kind_name>`. `[result, err] = function(...)` returns `err = []` on
-success. On a C error it returns `result = []` and a diagnostic struct. Wrapper and MEX argument
-validation still raises in either form. Diagnostic fields are `status` (int32), `kind_name`,
-`field`, `reason`, `set` (uint32) and `message`. Presence bits in `set` control optional
-`expected`, `found`, `index` (uint64), `expected_value`, `found_value` (double). The last two slots
-are reserved and unset by this exact integer library. Native kind identifiers are `invalid_input`,
-`buffer_too_small`, `no_inverse`, `no_value`, `overflow`, `decoding_failure`, `null_pointer`,
-`panic` and `unknown_error`; see the C API for status encoding. No last-error state is stored.
+`result = function(...)` raises native errors with identifier `ricemath:finitefieldscodes:<kind_name>`. `[result, err] =
+function(...)` returns `err = []` on success. On a C error it returns `result = []` and a diagnostic struct. Wrapper and
+MEX argument validation still raises in either form. Diagnostic fields are `status` (int32), `kind_name`, `field`,
+`reason`, `set` (uint32) and `message`. Presence bits in `set` control optional `expected`, `found`, `index` (uint64),
+`expected_value`, `found_value` (double). The last two slots are reserved and unset by this exact integer library.
+Native kind identifiers are `invalid_input`, `buffer_too_small`, `no_inverse`, `no_value`, `overflow`,
+`decoding_failure`, `null_pointer`, `panic` and `unknown_error`; see the C API for status encoding. No last-error state
+is stored.
 
-The table covers every name from `--list`. C helpers `error_kind` and `error_kind_name` supply
-diagnostic information through `err`; they have no separate MATLAB wrappers. Structs retain
-C field names. A Factor is a struct column with `multiplicity` (uint32), `len` (uint64) and
-`coeffs` (trimmed uint32 column). Distinct-degree factoring uses `multiplicity` as a degree label.
+The table covers every name from `--list`. C helpers `error_kind` and `error_kind_name` supply `err` diagnostics without
+separate wrappers. Structs retain C field names. Factor columns have `multiplicity` (uint32), `len` (uint64), `coeffs`
+(trimmed uint32 column); distinct-degree factoring uses `multiplicity` as a degree label.
 
 | C export | MATLAB call (prefix above) | Arguments | Result / fields |
 |---|---|---|---|
@@ -148,27 +138,25 @@ C field names. A Factor is a struct column with `multiplicity` (uint32), `len` (
 
 ## Bits
 
-Results retain exact C integer classes. Binary coordinate `i` is bit `i` (MATLAB bit position
-`i+1`); use `bitset`, `bitget`, `bitxor` and `uint64` to avoid conversion through `double`.
-Binary decoded structs have uint64 `codeword`, `message` and uint32 `errors`. Reed-Solomon
-decoded structs have `out` (uint32 column), `errors` (uint64). Division returns uint32 columns
-`q`, `r`. Degree returns `out` (uint64), `found` (int32); `found = 0` for the zero polynomial.
+Results retain exact C integer classes. Binary coordinate `i` is bit `i` (MATLAB bit position `i+1`); use `bitset`,
+`bitget`, `bitxor` and `uint64` to avoid conversion through `double`. Binary decoded structs have uint64 `codeword`,
+`message` and uint32 `errors`. Reed-Solomon decoded structs have `out` (uint32 column), `errors` (uint64). Division
+returns uint32 columns `q`, `r`. Degree returns `out` (uint64), `found` (int32); `found = 0` for the zero polynomial.
 Quadratic-residue generators return uint64 `g1`, `g2`.
 
-Unsigned 128-bit results have uint64 fields `hi`, `lo`, representing `hi * 2^64 + lo`.
-`krawtchouk` has signed int64 `hi` and unsigned uint64 `lo`, with the same formula. Keep halves
-separate for exact arithmetic. Converting 64-bit values or halves to `double` can lose bits above
-2^53. The example prints only small exactly representable values using `%.12g`.
+Unsigned 128-bit results have uint64 fields `hi`, `lo`, representing `hi * 2^64 + lo`. `krawtchouk` has signed int64
+`hi` and unsigned uint64 `lo`, with the same formula. Keep halves separate for exact arithmetic. Converting 64-bit
+values or halves to `double` can lose bits above 2^53. The example prints only small exactly representable values using
+`%.12g`.
 
 ## Lint and tests
 
-Run `nice -n 10 tools/gate.sh`. The gate checks generated files with
-`python3 -I tools/matlab/gen_mex.py --check`, runs `mh_style matlab/`, `mh_lint matlab/` and
-`mh_metric --ci matlab/` when installed, and applies C warnings, static analysis and available
-C lint tools to the MEX gateway. Never edit generated files by hand.
+Run `nice -n 10 tools/gate.sh`. The gate checks generated files with `python3 -I tools/matlab/gen_mex.py --check`, runs
+`mh_style matlab/`, `mh_lint matlab/` and `mh_metric --ci matlab/` when installed, and applies C warnings, static
+analysis and available C lint tools to the MEX gateway. Never edit generated files by hand.
 
-Exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
-`% mh:ignore_style -- <reason>`, on the smallest scope. No exception is needed here.
+Exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`, on the
+smallest scope. No exception is needed here.
 
 The gate builds the MEX and runs every `matlab/tests/test_*.m` through `run_tests`:
 
@@ -177,11 +165,9 @@ cargo run --offline --locked -j 2 --quiet -p ricemath-finite-fields-codes-wasm -
 RICEMATH_FINITE_FIELDS_CODES_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 ```
 
-Fixture replay compares native result bits and error details across all computation functions.
-`test_docs.m` compares the script and output against both blocks below and checks every public
-name. Its drift test changes one output line in memory and requires a line-specific failure.
-`test_pkg.m` builds and installs in a temporary prefix and registry, removes checkout paths,
-loads and calls the package, then uninstalls and removes its folders with `onCleanup`.
+Fixture replay compares native bits and error details across all computation functions. `test_docs.m` checks both blocks
+below and every public name; its drift test requires a line-specific failure. `test_pkg.m` builds, installs, loads and
+calls from a temporary prefix and registry without checkout paths, then uninstalls and removes folders with `onCleanup`.
 
 ## Example
 
