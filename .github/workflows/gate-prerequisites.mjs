@@ -150,3 +150,32 @@ test('a pinned uses line passes the pin check', () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('Go lint waits for another runner and propagates lint failures', () => {
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('step "Go: staticcheck and golangci-lint"');
+  const end = source.indexOf('\nstep "', start + 1);
+  assert.ok(start >= 0 && end > start);
+  const fragment = source.slice(start, end);
+  const root = mkdtempSync(join(tmpdir(), 'gate-go-lint-'));
+  try {
+    mkdirSync(join(root, 'go'));
+    for (const status of [0, 7]) {
+      const result = spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', `
+step() { :; }
+staticcheck() { :; }
+golangci-lint() {
+  case " $* " in
+    *" --allow-serial-runners "*) return ${status} ;;
+    *) echo 'parallel golangci-lint is running' >&2; return 3 ;;
+  esac
+}
+${fragment}
+`], { cwd: root, encoding: 'utf8', timeout: 2000 });
+      assert.ifError(result.error);
+      assert.equal(result.status, status, `${result.stdout}${result.stderr}`);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
