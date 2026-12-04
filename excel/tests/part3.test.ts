@@ -11,6 +11,7 @@ assert.ok(wasm);
 const module = await load(await readFile(wasm));
 setEngine(module);
 const bindings = functions as Record<string, (...args: never[]) => unknown>;
+const zero = [[0, 0, 0, 0]];
 const capacity = [Array<number>(65).fill(0)];
 const cases: [string, unknown[], unknown[]][] = [
   ["extended_hamming_decode", [3, 0], [6, "18446744073709551615"]],
@@ -30,12 +31,8 @@ const cases: [string, unknown[], unknown[]][] = [
   ["rs_generator", [7, 6, 2, 3], [5, 4, 2, 2]],
   ["rs_encode", [7, 6, 2, 3, [[1, 2]]], [5, 4, 2, 2, [[0], [1]]]],
   ["rs_syndromes", [7, 6, 2, 3, [[0, 0, 0, 0, 0, 0]]], [5, 4, 2, 2, [[1, 2, 3, 4]]]],
-  ["rs_decode", [7, 6, 2, 3, [[1, 0, 0, 0, 0, 0]]], [5, 4, 2, 2, [[0, 0, 0, 0]]]],
-  [
-    "rs_decode_erasures",
-    [7, 6, 2, 3, [[1, 0, 0, 0, 0, 0]], [[0]]],
-    [5, 4, 2, 2, [[0, 0, 0, 0]], []],
-  ],
+  ["rs_decode", [7, 6, 2, 3, [[1, 0, 0, 0, 0, 0]]], [5, 4, 2, 2, zero]],
+  ["rs_decode_erasures", [7, 6, 2, 3, [[1, 0, 0, 0, 0, 0]], [[0]]], [5, 4, 2, 2, zero, []]],
   ["squarefree_factorization", [2, [[1, 0, 1]]], [3, [[1]]]],
   ["distinct_degree_factorization", [2, [[0, 1, 1]]], [3, [[1]]]],
   ["equal_degree_factorization", [2, [[0, 1, 1]], 1], [3, [[2, 0, 1]], 1]],
@@ -86,14 +83,12 @@ await test("Given invalid input per module, when part 3 runs, then Excel errors 
     assert.ok(fn);
     assert.throws(() => fn(...([-1] as never[])), /#NUM!/);
   }
-});
 
-await test("Given invalid ranges and capacities, when part 3 runs, then Excel rejects them", (): void => {
   for (const v of [NaN, Infinity, 0.5, 2147483648, -2147483649]) {
     assert.throws(() => functions.rm1_decode_soft(1, [[v, 1]]), /#NUM!.*soft/);
   }
   assert.throws(() => functions.factor(2, [[1, 1]], []), /#VALUE!.*out/);
   assert.throws(() => functions.rm_generator(1, 2, []), /#VALUE!/);
-  assert.throws(() => functions.rs_decode(5, 4, 2, 2, [[0, 0, 0, 0]], []), /#VALUE!.*out/);
+  assert.throws(() => functions.rs_decode(5, 4, 2, 2, zero, []), /#VALUE!.*out/);
   assert.throws(() => functions.macwilliams(2, 0, 0, [[0.5]], [[0]]), /#NUM!.*a/);
 });

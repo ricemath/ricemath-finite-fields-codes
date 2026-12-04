@@ -61,7 +61,6 @@ await test("Given fixtures, when bound functions run, then every R row has equal
   assert.equal(replayed, results.length);
   console.log(`Excel replay: ${String(replayed)} R rows with equal bits`);
 });
-
 function pack(name: string, result: unknown): bigint[] {
   const values = (Array.isArray(result) ? result.flat() : [result]) as (
     number | boolean | string
@@ -109,7 +108,6 @@ await test("Given invalid integers or short capacities, when new bindings run, t
   assert.throws(() => functions.bch_syndromes(4, 19, 1, 0, []), /#VALUE!/);
   assert.deepEqual(functions.mul(5, [[1], [2]], [[3, 4]], [[0, 0, 0]]), [[3], [0], [3]]);
 });
-
 const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
 const members = Object.keys(module.f64).filter((name): boolean => name !== "call");
 function customName(member: string): string {
