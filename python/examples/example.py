@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Print the same lines as capi/examples/example.c, through the Python package."""
 
