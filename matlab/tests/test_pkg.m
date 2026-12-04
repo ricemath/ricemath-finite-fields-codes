@@ -25,6 +25,9 @@ end
 %! workspace = tempname();
 %! mkdir(workspace);
 %! old_path = path();
+%! entries = strsplit(old_path, pathsep());
+%! entries = cellfun(@make_absolute_filename, entries, 'UniformOutput', false);
+%! path(strjoin(entries, pathsep()));
 %! [old_prefix, old_arch] = pkg('prefix');
 %! old_list = pkg('local_list');
 %! pkg('prefix', fullfile(workspace, 'installed'), fullfile(workspace, 'arch'));
