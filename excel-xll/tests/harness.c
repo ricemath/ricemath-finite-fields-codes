@@ -73,6 +73,17 @@ static void result(const XLOPER12 *value, double expected) {
 static void invalid(const XLOPER12 *value) {
     check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
 }
+/* Given a rectangular range, row-major coercion matches the C polynomial; malformed cells fail. */
+static void slice_cases(HMODULE library) {
+    XLOPER12 *(WINAPI *function)(double, XLOPER12 *) = NULL; FARPROC address = symbol(library, "xll_is_irreducible");
+    memcpy((void *)&function, (const void *)&address, sizeof(function)); if (function == NULL) { return; }
+    XLOPER12 cells[4] = {0}; uint32_t coefficients[] = {1, 1, 1, 0}; int32_t expected = 0;
+    for (size_t i = 0; i < 4; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = (double)coefficients[i]; }
+    XLOPER12 array = {0}; array.xltype = xltypeMulti; array.val.array.lparray = cells; array.val.array.rows = 2; array.val.array.columns = 2;
+    check(rm_finitefieldscodes_is_irreducible(2, coefficients, 4, &expected, NULL) == 0); result(function(2, &array), (double)expected);
+    invalid(function(1.5, &array)); invalid(function(2, NULL)); cells[0].val.num = 0.5; invalid(function(2, &array));
+    cells[0].xltype = xltypeErr; invalid(function(2, &array)); array.val.array.rows = -1; invalid(function(2, &array));
+}
 #define XLL_REPLAY_IMPLEMENTATION
 #include "udf_list.h"
 int main(int argc, char **argv) {
@@ -86,7 +97,7 @@ int main(int argc, char **argv) {
     memcpy((void *)&open_addin, (const void *)&address, sizeof(open_addin));
     if (open_addin == NULL || open_addin() != 1) { return 2; }
     check(registrations == 44);
-    failures += replay(library, argv[2]);
+    slice_cases(library); failures += replay(library, argv[2]);
     for (size_t i = 0; i < 44; ++i) { check(seen[i] == 1); }
     XLOPER12 *(WINAPI *prime)(double) = NULL;
     address = symbol(library, "xll_is_prime"); memcpy((void *)&prime, (const void *)&address, sizeof(prime));
