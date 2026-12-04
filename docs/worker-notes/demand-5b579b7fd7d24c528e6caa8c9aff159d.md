@@ -8,3 +8,5 @@ Confirmed base gateway fails on missing poly_degree; fixed generated C signednes
 Focused Octave replay passed for all 32 wrappers. Expanding replay to three inputs per wrapper and checking malformed argument lengths for every wrapper while the full gate runs.
 Expanded focused tests pass. The gate found Python annotations and complexity requirements; split generator output conversion into a typed helper and reran lint without exceptions.
 Strict GCC analyzer passed; Python lint passes with no new exceptions. The full gate has passed fixture, spec, Rust formatting, Clippy and lint checks and continues through language bindings.
+Clang analyzer flagged padding in arrays of the protected C Factor ABI; changed factor buffers to MEX-managed allocations, preserving the ABI without a lint suppression.
+Gate continues; adjusting output-buffer allocation for the C analyzer, then rerunning focused checks on the final sources.
