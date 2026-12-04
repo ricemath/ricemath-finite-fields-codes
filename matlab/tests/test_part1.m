@@ -36,11 +36,12 @@ end
 %! end
 %! assert(all(seen));
 %! for index = 1:numel(all_names)
-%!     assert(exist(['ricemath.finitefieldscodes.' all_names{index}], 'file'), 2);
+%!     assert(exist(fullfile('matlab/generated/+ricemath/+finitefieldscodes', ...
+%!                          [all_names{index} '.m']), 'file'), 2);
 %! end
 
 %!test
-%! assert(ricemath.finitefieldscodes.is_prime([2, 4; 5, 6]), [1, 0; 1, 0]);
+%! assert(double(ricemath.finitefieldscodes.is_prime([2, 4; 5, 6])), [1, 0; 1, 0]);
 %! assert(size(ricemath.finitefieldscodes.hamming_syndrome(3, zeros(2, 3))), [2, 3]);
 %! assert(size(ricemath.finitefieldscodes.hamming_syndrome([3; 3], zeros(1, 3))), [2, 3]);
 %! manifest = fileread('Cargo.toml');

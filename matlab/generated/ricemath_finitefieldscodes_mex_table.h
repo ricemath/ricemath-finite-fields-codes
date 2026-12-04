@@ -240,7 +240,7 @@ static mxArray *call_count_irreducible(const mxArray **args) {
         RmFinitefieldscodesU128 out;
         RmFinitefieldscodesErrorDetail detail = {0};
         const uint32_t field = (uint32_t)integer(args[0], index, 4294967296.0);
-        const size_t m = (size_t)integer(args[1], index, 18446744073709551616.0);
+        const size_t m = (size_t)integer(args[1], index, ((double)SIZE_MAX + 1.0));
         check(rm_finitefieldscodes_count_irreducible(field, m, &out, &detail), &detail);
         mxSetFieldByNumber(result, index, 0, scalar(&out.lo, mxUINT64_CLASS));
         mxSetFieldByNumber(result, index, 1, scalar(&out.hi, mxUINT64_CLASS));
@@ -254,7 +254,7 @@ static mxArray *call_count_primitive(const mxArray **args) {
         uint64_t out;
         RmFinitefieldscodesErrorDetail detail = {0};
         const uint32_t field = (uint32_t)integer(args[0], index, 4294967296.0);
-        const size_t m = (size_t)integer(args[1], index, 18446744073709551616.0);
+        const size_t m = (size_t)integer(args[1], index, ((double)SIZE_MAX + 1.0));
         check(rm_finitefieldscodes_count_primitive(field, m, &out, &detail), &detail);
         memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));
     }
