@@ -30,7 +30,7 @@ export function records(
       status: Number(status),
     };
   });
-  assert.equal(end, `END ${result.length}`);
+  assert.equal(end, `END ${String(result.length)}`);
   return result;
 }
 export async function fixtures(
@@ -64,7 +64,13 @@ export async function fixtures(
               {
                 name,
                 case: label,
-                args: Object.fromEntries(args.split(";").map((pair): string[] => pair.split("="))),
+                args: Object.fromEntries(
+                  args.split(";").map((pair): [string, string] => {
+                    const [key, value] = pair.split("=");
+                    assert.ok(key && value);
+                    return [key, value];
+                  }),
+                ) as Record<string, string>,
               },
             ];
       }),

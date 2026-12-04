@@ -40,7 +40,11 @@ await test("Given fixtures, when bound functions run, then every R row has equal
         : Number(value);
     });
     if (row.name === "poly_div_rem") args.push([Array(129).fill(0)], [Array(129).fill(0)]);
-    else if ((row.name.startsWith("poly_") && !["poly_eval", "poly_degree"].includes(row.name)) || row.name === "bch_syndromes") args.push([Array(129).fill(0)]);
+    else if (
+      (row.name.startsWith("poly_") && !["poly_eval", "poly_degree"].includes(row.name)) ||
+      row.name === "bch_syndromes"
+    )
+      args.push([Array(129).fill(0)]);
     const invoke = (): unknown => fn(...(args as never[]));
     if (record.status) {
       const code = [1, 4].includes(record.status & 255) ? "#NUM!" : "#VALUE!";
@@ -56,7 +60,7 @@ await test("Given fixtures, when bound functions run, then every R row has equal
   }
   assert.equal(Object.keys(functions).length, 31, "all 27 new bindings must exist");
   console.log(
-    `Excel replay: ${replayed} bound rows with equal bits; ${results.length - replayed} unbound`,
+    `Excel replay: ${String(replayed)} bound rows with equal bits; ${String(results.length - replayed)} unbound`,
     Object.fromEntries(unbound),
   );
 });
