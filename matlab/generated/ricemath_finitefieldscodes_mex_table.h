@@ -20,9 +20,9 @@ static mxArray *call_rs_generator(const mxArray **args) {
     const size_t k = (size_t)input_integer(args[2], 0, ((double)SIZE_MAX + 1.0), 0);
     check_scalar(args[3]);
     const uint32_t alpha = (uint32_t)input_integer(args[3], 0, 4294967296.0, 0);
-    uint32_t out[130] = {0};
+    uint32_t out[65] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_rs_generator(field, n, k, alpha, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_rs_generator(field, n, k, alpha, out, 65, &out_len, &detail), &detail);
     return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
 }
 static mxArray *call_rs_encode(const mxArray **args) {
@@ -40,8 +40,8 @@ static mxArray *call_rs_encode(const mxArray **args) {
     for (size_t i = 0; i < message_len; ++i) {
         message[i] = (uint32_t)input_integer(args[4], i, 4294967296.0, 0);
     }
-    uint32_t out[130] = {0};
-    check(rm_finitefieldscodes_rs_encode(field, n, k, alpha, message, message_len, out, 130, &detail), &detail);
+    uint32_t out[65] = {0};
+    check(rm_finitefieldscodes_rs_encode(field, n, k, alpha, message, message_len, out, 65, &detail), &detail);
     mxFree(message);
     return column(out, n, mxUINT32_CLASS, sizeof(*out));
 }
@@ -60,8 +60,8 @@ static mxArray *call_rs_syndromes(const mxArray **args) {
     for (size_t i = 0; i < word_len; ++i) {
         word[i] = (uint32_t)input_integer(args[4], i, 4294967296.0, 0);
     }
-    uint32_t out[130] = {0};
-    check(rm_finitefieldscodes_rs_syndromes(field, n, k, alpha, word, word_len, out, 130, &detail), &detail);
+    uint32_t out[65] = {0};
+    check(rm_finitefieldscodes_rs_syndromes(field, n, k, alpha, word, word_len, out, 65, &detail), &detail);
     mxFree(word);
     return column(out, n - k, mxUINT32_CLASS, sizeof(*out));
 }
@@ -80,9 +80,9 @@ static mxArray *call_rs_decode(const mxArray **args) {
     for (size_t i = 0; i < word_len; ++i) {
         word[i] = (uint32_t)input_integer(args[4], i, 4294967296.0, 0);
     }
-    uint32_t out[130] = {0};
+    uint32_t out[65] = {0};
     size_t out_errors = {0};
-    check(rm_finitefieldscodes_rs_decode(field, n, k, alpha, word, word_len, out, 130, &out_errors, &detail), &detail);
+    check(rm_finitefieldscodes_rs_decode(field, n, k, alpha, word, word_len, out, 65, &out_errors, &detail), &detail);
     mxFree(word);
     const char *fields[] = {"out", "errors"};
     mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
@@ -110,9 +110,9 @@ static mxArray *call_rs_decode_erasures(const mxArray **args) {
     for (size_t i = 0; i < erasures_len; ++i) {
         erasures[i] = (size_t)input_integer(args[5], i, ((double)SIZE_MAX + 1.0), 0);
     }
-    uint32_t out[130] = {0};
+    uint32_t out[65] = {0};
     size_t out_errors = {0};
-    check(rm_finitefieldscodes_rs_decode_erasures(field, n, k, alpha, word, word_len, erasures, erasures_len, out, 130, &out_errors, &detail), &detail);
+    check(rm_finitefieldscodes_rs_decode_erasures(field, n, k, alpha, word, word_len, erasures, erasures_len, out, 65, &out_errors, &detail), &detail);
     mxFree(word);
     mxFree(erasures);
     const char *fields[] = {"out", "errors"};
@@ -130,9 +130,9 @@ static mxArray *call_squarefree_factorization(const mxArray **args) {
     for (size_t i = 0; i < f_len; ++i) {
         f[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
-    RmFinitefieldscodesFactor out[130] = {0};
+    RmFinitefieldscodesFactor out[65] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_squarefree_factorization(field, f, f_len, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_squarefree_factorization(field, f, f_len, out, 65, &out_len, &detail), &detail);
     mxFree(f);
     return factors(out, out_len);
 }
@@ -145,9 +145,9 @@ static mxArray *call_distinct_degree_factorization(const mxArray **args) {
     for (size_t i = 0; i < f_len; ++i) {
         f[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
-    RmFinitefieldscodesFactor out[130] = {0};
+    RmFinitefieldscodesFactor out[65] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_distinct_degree_factorization(field, f, f_len, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_distinct_degree_factorization(field, f, f_len, out, 65, &out_len, &detail), &detail);
     mxFree(f);
     return factors(out, out_len);
 }
@@ -162,9 +162,9 @@ static mxArray *call_equal_degree_factorization(const mxArray **args) {
     }
     check_scalar(args[2]);
     const size_t d = (size_t)input_integer(args[2], 0, ((double)SIZE_MAX + 1.0), 0);
-    RmFinitefieldscodesFactor out[130] = {0};
+    RmFinitefieldscodesFactor out[65] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_equal_degree_factorization(field, f, f_len, d, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_equal_degree_factorization(field, f, f_len, d, out, 65, &out_len, &detail), &detail);
     mxFree(f);
     return factors(out, out_len);
 }
@@ -177,9 +177,9 @@ static mxArray *call_factor(const mxArray **args) {
     for (size_t i = 0; i < f_len; ++i) {
         f[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
-    RmFinitefieldscodesFactor out[130] = {0};
+    RmFinitefieldscodesFactor out[65] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_factor(field, f, f_len, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_factor(field, f, f_len, out, 65, &out_len, &detail), &detail);
     mxFree(f);
     return factors(out, out_len);
 }
@@ -196,8 +196,8 @@ static mxArray *call_weight_distribution(const mxArray **args) {
     for (size_t i = 0; i < generator_len; ++i) {
         generator[i] = (uint32_t)input_integer(args[3], i, 4294967296.0, 0);
     }
-    uint64_t out[130] = {0};
-    check(rm_finitefieldscodes_weight_distribution(field, n, k, generator, generator_len, out, 130, &detail), &detail);
+    uint64_t out[65] = {0};
+    check(rm_finitefieldscodes_weight_distribution(field, n, k, generator, generator_len, out, 65, &detail), &detail);
     mxFree(generator);
     return column(out, n + 1, mxUINT64_CLASS, sizeof(*out));
 }
@@ -231,8 +231,8 @@ static mxArray *call_macwilliams(const mxArray **args) {
     for (size_t i = 0; i < a_len; ++i) {
         a[i] = input_word(args[3], i);
     }
-    uint64_t out[130] = {0};
-    check(rm_finitefieldscodes_macwilliams(q, n, k, a, a_len, out, 130, &detail), &detail);
+    uint64_t out[65] = {0};
+    check(rm_finitefieldscodes_macwilliams(q, n, k, a, a_len, out, 65, &detail), &detail);
     mxFree(a);
     return column(out, n + 1, mxUINT64_CLASS, sizeof(*out));
 }
@@ -264,9 +264,9 @@ static mxArray *call_poly_scale(const mxArray **args) {
     }
     check_scalar(args[2]);
     const uint32_t c = (uint32_t)input_integer(args[2], 0, 4294967296.0, 0);
-    uint32_t out[130] = {0};
+    uint32_t out[65] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_poly_scale(field, a, a_len, c, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_poly_scale(field, a, a_len, c, out, 65, &out_len, &detail), &detail);
     mxFree(a);
     return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
 }
@@ -284,11 +284,11 @@ static mxArray *call_poly_div_rem(const mxArray **args) {
     for (size_t i = 0; i < b_len; ++i) {
         b[i] = (uint32_t)input_integer(args[2], i, 4294967296.0, 0);
     }
-    uint32_t q[130] = {0};
+    uint32_t q[65] = {0};
     size_t q_len = {0};
-    uint32_t r[130] = {0};
+    uint32_t r[65] = {0};
     size_t r_len = {0};
-    check(rm_finitefieldscodes_poly_div_rem(field, a, a_len, b, b_len, q, 130, &q_len, r, 130, &r_len, &detail), &detail);
+    check(rm_finitefieldscodes_poly_div_rem(field, a, a_len, b, b_len, q, 65, &q_len, r, 65, &r_len, &detail), &detail);
     mxFree(a);
     mxFree(b);
     const char *fields[] = {"q", "r"};
@@ -332,9 +332,9 @@ static mxArray *call_poly_mul_mod(const mxArray **args) {
     for (size_t i = 0; i < m_len; ++i) {
         m[i] = (uint32_t)input_integer(args[3], i, 4294967296.0, 0);
     }
-    uint32_t out[130] = {0};
+    uint32_t out[65] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_poly_mul_mod(field, a, a_len, b, b_len, m, m_len, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_poly_mul_mod(field, a, a_len, b, b_len, m, m_len, out, 65, &out_len, &detail), &detail);
     mxFree(a);
     mxFree(b);
     mxFree(m);
@@ -356,9 +356,9 @@ static mxArray *call_poly_pow_mod(const mxArray **args) {
     for (size_t i = 0; i < m_len; ++i) {
         m[i] = (uint32_t)input_integer(args[3], i, 4294967296.0, 0);
     }
-    uint32_t out[130] = {0};
+    uint32_t out[65] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_poly_pow_mod(field, a, a_len, e, m, m_len, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_poly_pow_mod(field, a, a_len, e, m, m_len, out, 65, &out_len, &detail), &detail);
     mxFree(a);
     mxFree(m);
     return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
@@ -416,8 +416,8 @@ static mxArray *call_bch_syndromes(const mxArray **args) {
     const uint32_t t = (uint32_t)input_integer(args[2], 0, 4294967296.0, 0);
     check_scalar(args[3]);
     const uint64_t word = input_word(args[3], 0);
-    uint32_t out[130] = {0};
-    check(rm_finitefieldscodes_bch_syndromes(m, prim, t, word, out, 130, &detail), &detail);
+    uint32_t out[65] = {0};
+    check(rm_finitefieldscodes_bch_syndromes(m, prim, t, word, out, 65, &detail), &detail);
     return column(out, (size_t)t * 2, mxUINT32_CLASS, sizeof(*out));
 }
 static mxArray *call_qr_generators(const mxArray **args) {
@@ -630,9 +630,9 @@ static mxArray *call_first_irreducible(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     check_scalar(args[1]);
     const size_t m = (size_t)input_integer(args[1], 0, ((double)SIZE_MAX + 1.0), 0);
-    uint32_t out[130] = {0};
+    uint32_t out[65] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_first_irreducible(field, m, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_first_irreducible(field, m, out, 65, &out_len, &detail), &detail);
     return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
 }
 static mxArray *call_first_primitive(const mxArray **args) {
@@ -641,9 +641,9 @@ static mxArray *call_first_primitive(const mxArray **args) {
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     check_scalar(args[1]);
     const size_t m = (size_t)input_integer(args[1], 0, ((double)SIZE_MAX + 1.0), 0);
-    uint32_t out[130] = {0};
+    uint32_t out[65] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_first_primitive(field, m, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_first_primitive(field, m, out, 65, &out_len, &detail), &detail);
     return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
 }
 static mxArray *call_count_irreducible(const mxArray **args) {
@@ -693,9 +693,9 @@ static mxArray *call_rm_generator(const mxArray **args) {
     const uint32_t r = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
     check_scalar(args[1]);
     const uint32_t m = (uint32_t)input_integer(args[1], 0, 4294967296.0, 0);
-    uint64_t rows[130] = {0};
+    uint64_t rows[65] = {0};
     size_t rows_len = {0};
-    check(rm_finitefieldscodes_rm_generator(r, m, rows, 130, &rows_len, &detail), &detail);
+    check(rm_finitefieldscodes_rm_generator(r, m, rows, 65, &rows_len, &detail), &detail);
     return column(rows, rows_len, mxUINT64_CLASS, sizeof(*rows));
 }
 static mxArray *call_rm_encode(const mxArray **args) {
@@ -778,9 +778,9 @@ static mxArray *call_poly_add(const mxArray **args) {
     for (size_t i = 0; i < b_len; ++i) {
         b[i] = (uint32_t)input_integer(args[2], i, 4294967296.0, 0);
     }
-    uint32_t out[130] = {0};
+    uint32_t out[65] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_poly_add(field, a, a_len, b, b_len, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_poly_add(field, a, a_len, b, b_len, out, 65, &out_len, &detail), &detail);
     mxFree(a);
     mxFree(b);
     return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
@@ -799,9 +799,9 @@ static mxArray *call_poly_sub(const mxArray **args) {
     for (size_t i = 0; i < b_len; ++i) {
         b[i] = (uint32_t)input_integer(args[2], i, 4294967296.0, 0);
     }
-    uint32_t out[130] = {0};
+    uint32_t out[65] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_poly_sub(field, a, a_len, b, b_len, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_poly_sub(field, a, a_len, b, b_len, out, 65, &out_len, &detail), &detail);
     mxFree(a);
     mxFree(b);
     return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
@@ -820,9 +820,9 @@ static mxArray *call_poly_mul(const mxArray **args) {
     for (size_t i = 0; i < b_len; ++i) {
         b[i] = (uint32_t)input_integer(args[2], i, 4294967296.0, 0);
     }
-    uint32_t out[130] = {0};
+    uint32_t out[129] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_poly_mul(field, a, a_len, b, b_len, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_poly_mul(field, a, a_len, b, b_len, out, 129, &out_len, &detail), &detail);
     mxFree(a);
     mxFree(b);
     return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
@@ -841,9 +841,9 @@ static mxArray *call_poly_rem(const mxArray **args) {
     for (size_t i = 0; i < b_len; ++i) {
         b[i] = (uint32_t)input_integer(args[2], i, 4294967296.0, 0);
     }
-    uint32_t out[130] = {0};
+    uint32_t out[65] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_poly_rem(field, a, a_len, b, b_len, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_poly_rem(field, a, a_len, b, b_len, out, 65, &out_len, &detail), &detail);
     mxFree(a);
     mxFree(b);
     return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
@@ -862,9 +862,9 @@ static mxArray *call_poly_gcd(const mxArray **args) {
     for (size_t i = 0; i < b_len; ++i) {
         b[i] = (uint32_t)input_integer(args[2], i, 4294967296.0, 0);
     }
-    uint32_t out[130] = {0};
+    uint32_t out[65] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_poly_gcd(field, a, a_len, b, b_len, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_poly_gcd(field, a, a_len, b, b_len, out, 65, &out_len, &detail), &detail);
     mxFree(a);
     mxFree(b);
     return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
@@ -878,9 +878,9 @@ static mxArray *call_poly_monic(const mxArray **args) {
     for (size_t i = 0; i < a_len; ++i) {
         a[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
-    uint32_t out[130] = {0};
+    uint32_t out[65] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_poly_monic(field, a, a_len, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_poly_monic(field, a, a_len, out, 65, &out_len, &detail), &detail);
     mxFree(a);
     return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
 }
@@ -893,9 +893,9 @@ static mxArray *call_poly_derivative(const mxArray **args) {
     for (size_t i = 0; i < a_len; ++i) {
         a[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
     }
-    uint32_t out[130] = {0};
+    uint32_t out[65] = {0};
     size_t out_len = {0};
-    check(rm_finitefieldscodes_poly_derivative(field, a, a_len, out, 130, &out_len, &detail), &detail);
+    check(rm_finitefieldscodes_poly_derivative(field, a, a_len, out, 65, &out_len, &detail), &detail);
     mxFree(a);
     return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
 }
