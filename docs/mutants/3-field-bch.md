@@ -1,4 +1,4 @@
-Previously missed: 38; killed by this row: pending measurement; equivalent: pending measurement.
+Previously missed: 38; killed by this row: 2 confirmed, 1 under recheck; equivalent: 32; unresolved: 3.
 
 Locations use the packet's production line numbers. No production code changes.
 The inventory gives locations and counts, not the operators; the replay below
@@ -95,3 +95,17 @@ location-filtered results are recorded below after verification.
 | Given a nonzero constant or linear polynomial, when square-free or distinct-degree grouping runs, then the exact part count and cleared unused entries match the degree boundary. | constant_and_linear_factorization_boundaries |
 | Given unreduced u32 representatives at the largest modulus, when subtraction runs, then the exact residues agree with integer congruence. | reduced_subtraction_at_largest_modulus |
 | Given the length-three repetition code and polynomials 1 and x+1, when encoding or evaluating syndromes, then the exact bits and GF(4) evaluations match and unused output is cleared. | highest_bch_message_and_single_low_bit_syndromes |
+
+The first focused witness run tested five mutations (the tool additionally
+injected two deletions in Factor construction): four were caught and the
+degree/d to degree*d mutation survived the degree-one-only case. The final
+capacity witness adds d=3; its separate recheck is in progress. Both injected
+metadata deletions were caught by the new output checks.
+
+## Search changes requiring further evidence
+
+| Location | Mutation | Current limit of the evidence |
+|---|---|---|
+| field::rho_divisor:527:48 | `+` to `*` | The existing proper-divisor test times out under this change, which changes the orbit polynomial; a timeout does not prove a failing result assertion or equivalence. |
+| field::rho_divisor:546:15 | `*=` to `+=` | Linear growth of round lengths changes search cost, and the existing large-square test supplies only timeout evidence rather than a bounded assertion failure. |
+| field::rho_divisor:548:14 | `==` to `!=` | Reversing fallback selection still returns proper divisors in sampled cases, but equal termination behavior is unproved, so this is not classified as equivalent. |
