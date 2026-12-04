@@ -29,9 +29,9 @@ static unsigned docs_example(HMODULE library, char output[4][256]) {
 }
 
 /* Given a changed example line, comparison reports the first differing line. */
-static unsigned docs_compare(const char *block, const char *output) {
+static unsigned docs_compare(const char *block, const char output[4][256]) {
     for (size_t i = 0; i < 4; ++i) {
-        const char *line = output + i * 256;
+        const char *line = output[i];
         size_t length = strlen(line);
         if (strncmp(block, line, length) != 0) {
             size_t found = strcspn(block, "\n");
@@ -108,7 +108,7 @@ static unsigned docs_check(HMODULE library) {
     if (strncmp(block, "\n```text\n", 9) != 0) {
         puts("XLL document: missing text fence after example marker"); return bad + 1;
     }
-    bad += docs_compare(block + 9, output[0]);
+    bad += docs_compare(block + 9, (const char (*)[256])output);
     printf("XLL document: %u failures\n", bad);
     return bad;
 }
