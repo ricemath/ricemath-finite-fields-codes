@@ -145,19 +145,22 @@ test('an unpinned uses line fails the pin check', () => {
   }
 });
 
-test('a pinned uses line passes the pin check', () => {
-  const root = mkdtempSync(join(tmpdir(), 'gate-pin-'));
-  try {
-    const dir = join(root, '.github/workflows');
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, 'ci.yml'), '- uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # v4\n');
-    const result = runPin(root);
-    assert.ifError(result.error);
-    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
+for (const hash of ['0123456789abcdef0123456789abcdef01234567', '0123456789ABCDEF0123456789ABCDEF01234567']) {
+  test(`a pinned uses line passes the pin check (${hash})`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'gate-pin-'));
+    try {
+      const dir = join(root, '.github/workflows');
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'ci.yml'), `- uses: actions/checkout@${hash} # v4\n`);
+      const result = runPin(root);
+      assert.ifError(result.error);
+      assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+}
 
 test('Go lint waits for another runner and propagates lint failures', () => {
   const source = readFileSync(gate, 'utf8');
