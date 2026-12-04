@@ -256,21 +256,38 @@ export function extended_hamming_encode(r: number, message: Cell): Cell {
 export { polynomial_eval as eval };
 
 function counts(values: readonly bigint[], out: Range): Cell[][] {
-  col(values.map((): number => 0), list(out, "out").length);
+  col(
+    values.map((): number => 0),
+    list(out, "out").length,
+  );
   return values.map((v): Cell[] => [cell(v)]);
 }
-function factors(values: readonly import("../../wasm/js/finite-fields-codes.js").FactorEntry[], out: Range): Cell[][] {
-  col(values.map((): number => 0), list(out, "out").length);
+function factors(
+  values: readonly import("../../wasm/js/finite-fields-codes.js").FactorEntry[],
+  out: Range,
+): Cell[][] {
+  col(
+    values.map((): number => 0),
+    list(out, "out").length,
+  );
   return values.map((v): Cell[] => [v.multiplicity, v.len, JSON.stringify(v.coeffs)]);
 }
-function rsResult(value: import("../../wasm/js/finite-fields-codes.js").RsDecoded, out: Range): Cell[][] {
+function rsResult(
+  value: import("../../wasm/js/finite-fields-codes.js").RsDecoded,
+  out: Range,
+): Cell[][] {
   col(value.codeword, list(out, "out").length);
   return [[value.errors, JSON.stringify(value.codeword)]];
 }
 function softSamples(soft: Range): number[] {
   return soft.flat().map((v): number => {
     if (!Number.isInteger(v) || v < -2147483648 || v > 2147483647) {
-      throw new FiniteFieldsCodesError(STATUS.INVALID_INPUT, "invalid_input", "soft", "expected i32");
+      throw new FiniteFieldsCodesError(
+        STATUS.INVALID_INPUT,
+        "invalid_input",
+        "soft",
+        "expected i32",
+      );
     }
     return v;
   });
@@ -293,7 +310,9 @@ export function is_primitive(field: number, f: Range): boolean {
 }
 /** Find the first monic irreducible polynomial by height then lower coefficients. @customfunction FIRST_IRREDUCIBLE @param field Prime modulus, integer 2..4294967295. @param m Degree, integer 1..64. @param out Capacity range of u32 entries; room for the result. @returns Column of m+1 coefficients, integers 0..field-1, lowest first. */
 export function first_irreducible(field: number, m: number, out: Range): Range {
-  return call(() => col(engine().f64.firstIrreducible(u32(field, "field"), u32(m, "m")), list(out, "out").length));
+  return call(() =>
+    col(engine().f64.firstIrreducible(u32(field, "field"), u32(m, "m")), list(out, "out").length),
+  );
 }
 /** Count monic irreducible polynomials. @customfunction COUNT_IRREDUCIBLE @param field Prime modulus, integer 2..4294967295. @param m Degree, integer 1..64. @returns Polynomial count, exact integer; digit text above 2^53-1. */
 export function count_irreducible(field: number, m: number): Cell {
@@ -301,7 +320,9 @@ export function count_irreducible(field: number, m: number): Cell {
 }
 /** Find the first monic primitive polynomial by height then lower coefficients. @customfunction FIRST_PRIMITIVE @param field Prime modulus, integer 2..4294967295. @param m Degree, integer 1..64. @param out Capacity range of u32 entries; room for the result. @returns Column of m+1 coefficients, integers 0..field-1, lowest first. */
 export function first_primitive(field: number, m: number, out: Range): Range {
-  return call(() => col(engine().f64.firstPrimitive(u32(field, "field"), u32(m, "m")), list(out, "out").length));
+  return call(() =>
+    col(engine().f64.firstPrimitive(u32(field, "field"), u32(m, "m")), list(out, "out").length),
+  );
 }
 /** Count monic primitive polynomials. @customfunction COUNT_PRIMITIVE @param field Prime modulus, integer 2..4294967295. @param m Degree, integer 1..64. @returns Polynomial count, exact integer; digit text above 2^53-1. */
 export function count_primitive(field: number, m: number): Cell {
@@ -332,50 +353,177 @@ export function rm1_decode_soft(m: number, soft: Range): Cell[][] {
   return call(() => decoded(engine().f64.rm1DecodeSoft(u32(m, "m"), softSamples(soft))));
 }
 /** Construct the narrow-sense Reed-Solomon generator. @customfunction RS_GENERATOR @param field Prime modulus, integer 2..4294967295. @param n Length in symbols, integer 2..64, divides field-1. @param k Dimension in symbols, integer 1..n-1. @param alpha Field element, u32, multiplicative order exactly n. @param out Capacity range of u32 entries; room for the result. @returns Column of symbols, integers 0..field-1; generator n-k+1, encoder n, syndromes n-k. */
-export function rs_generator(field: number, n: number, k: number, alpha: number, out: Range): Range {
-  return call(() => col(engine().f64.rsGenerator(u32(field, "field"), u32(n, "n"), u32(k, "k"), u32(alpha, "alpha")), list(out, "out").length));
+export function rs_generator(
+  field: number,
+  n: number,
+  k: number,
+  alpha: number,
+  out: Range,
+): Range {
+  return call(() =>
+    col(
+      engine().f64.rsGenerator(u32(field, "field"), u32(n, "n"), u32(k, "k"), u32(alpha, "alpha")),
+      list(out, "out").length,
+    ),
+  );
 }
 /** Encode a systematic Reed-Solomon message. @customfunction RS_ENCODE @param field Prime modulus, integer 2..4294967295. @param n Length in symbols, integer 2..64, divides field-1. @param k Dimension in symbols, integer 1..n-1. @param alpha Field element, u32, multiplicative order exactly n. @param message Exactly k symbols, integers 0..field-1. @param out Capacity range of u32 entries; room for the result. @returns Column of symbols, integers 0..field-1; generator n-k+1, encoder n, syndromes n-k. */
-export function rs_encode(field: number, n: number, k: number, alpha: number, message: Range, out: Range): Range {
-  return call(() => col(engine().f64.rsEncode(u32(field, "field"), u32(n, "n"), u32(k, "k"), u32(alpha, "alpha"), list(message, "message")), list(out, "out").length));
+export function rs_encode(
+  field: number,
+  n: number,
+  k: number,
+  alpha: number,
+  message: Range,
+  out: Range,
+): Range {
+  return call(() =>
+    col(
+      engine().f64.rsEncode(
+        u32(field, "field"),
+        u32(n, "n"),
+        u32(k, "k"),
+        u32(alpha, "alpha"),
+        list(message, "message"),
+      ),
+      list(out, "out").length,
+    ),
+  );
 }
 /** Compute n-k Reed-Solomon syndromes. @customfunction RS_SYNDROMES @param field Prime modulus, integer 2..4294967295. @param n Length in symbols, integer 2..64, divides field-1. @param k Dimension in symbols, integer 1..n-1. @param alpha Field element, u32, multiplicative order exactly n. @param word Exactly n symbols, integers 0..field-1. @param out Capacity range of u32 entries; room for the result. @returns Column of symbols, integers 0..field-1; generator n-k+1, encoder n, syndromes n-k. */
-export function rs_syndromes(field: number, n: number, k: number, alpha: number, word: Range, out: Range): Range {
-  return call(() => col(engine().f64.rsSyndromes(u32(field, "field"), u32(n, "n"), u32(k, "k"), u32(alpha, "alpha"), list(word, "word")), list(out, "out").length));
+export function rs_syndromes(
+  field: number,
+  n: number,
+  k: number,
+  alpha: number,
+  word: Range,
+  out: Range,
+): Range {
+  return call(() =>
+    col(
+      engine().f64.rsSyndromes(
+        u32(field, "field"),
+        u32(n, "n"),
+        u32(k, "k"),
+        u32(alpha, "alpha"),
+        list(word, "word"),
+      ),
+      list(out, "out").length,
+    ),
+  );
 }
 /** Correct Reed-Solomon symbol errors. @customfunction RS_DECODE @param field Prime modulus, integer 2..4294967295. @param n Length in symbols, integer 2..64, divides field-1. @param k Dimension in symbols, integer 1..n-1. @param alpha Field element, u32, multiplicative order exactly n. @param word Exactly n symbols, integers 0..field-1. @param out Capacity range of u32 entries; room for the result. @returns One row: errors (symbol count), codeword (JSON array of n symbols). */
-export function rs_decode(field: number, n: number, k: number, alpha: number, word: Range, out: Range): Cell[][] {
-  return call(() => rsResult(engine().f64.rsDecode(u32(field, "field"), u32(n, "n"), u32(k, "k"), u32(alpha, "alpha"), list(word, "word")), out));
+export function rs_decode(
+  field: number,
+  n: number,
+  k: number,
+  alpha: number,
+  word: Range,
+  out: Range,
+): Cell[][] {
+  return call(() =>
+    rsResult(
+      engine().f64.rsDecode(
+        u32(field, "field"),
+        u32(n, "n"),
+        u32(k, "k"),
+        u32(alpha, "alpha"),
+        list(word, "word"),
+      ),
+      out,
+    ),
+  );
 }
 /** Correct Reed-Solomon errors and erasures. @customfunction RS_DECODE_ERASURES @param field Prime modulus, integer 2..4294967295. @param n Length in symbols, integer 2..64, divides field-1. @param k Dimension in symbols, integer 1..n-1. @param alpha Field element, u32, multiplicative order exactly n. @param word Exactly n symbols, integers 0..field-1. @param erasures Distinct erased symbol positions, integers 0..n-1; 2*errors+erasures <= n-k. @param out Capacity range of u32 entries; room for the result. @returns One row: errors (symbol count), codeword (JSON array of n symbols). */
-export function rs_decode_erasures(field: number, n: number, k: number, alpha: number, word: Range, erasures: Range, out: Range): Cell[][] {
-  return call(() => rsResult(engine().f64.rsDecodeErasures(u32(field, "field"), u32(n, "n"), u32(k, "k"), u32(alpha, "alpha"), list(word, "word"), list(erasures, "erasures")), out));
+export function rs_decode_erasures(
+  field: number,
+  n: number,
+  k: number,
+  alpha: number,
+  word: Range,
+  erasures: Range,
+  out: Range,
+): Cell[][] {
+  return call(() =>
+    rsResult(
+      engine().f64.rsDecodeErasures(
+        u32(field, "field"),
+        u32(n, "n"),
+        u32(k, "k"),
+        u32(alpha, "alpha"),
+        list(word, "word"),
+        list(erasures, "erasures"),
+      ),
+      out,
+    ),
+  );
 }
 /** Factor a polynomial over a prime field. @customfunction SQUAREFREE_FACTORIZATION @param field Prime modulus, integer 2..4294967295. @param f Nonzero coefficients, lowest first, degree <=64, integers 0..field-1; distinct/equal degree require square-free f. @param out Capacity range of u32 entries; room for the result. @returns Rows: multiplicity (degree label for distinct-degree), len, coeffs (JSON array, lowest first). */
 export function squarefree_factorization(field: number, f: Range, out: Range): Cell[][] {
-  return call(() => factors(engine().f64.squarefreeFactorization(u32(field, "field"), list(f, "f")), out));
+  return call(() =>
+    factors(engine().f64.squarefreeFactorization(u32(field, "field"), list(f, "f")), out),
+  );
 }
 /** Factor a polynomial over a prime field. @customfunction DISTINCT_DEGREE_FACTORIZATION @param field Prime modulus, integer 2..4294967295. @param f Nonzero coefficients, lowest first, degree <=64, integers 0..field-1; distinct/equal degree require square-free f. @param out Capacity range of u32 entries; room for the result. @returns Rows: multiplicity (degree label for distinct-degree), len, coeffs (JSON array, lowest first). */
 export function distinct_degree_factorization(field: number, f: Range, out: Range): Cell[][] {
-  return call(() => factors(engine().f64.distinctDegreeFactorization(u32(field, "field"), list(f, "f")), out));
+  return call(() =>
+    factors(engine().f64.distinctDegreeFactorization(u32(field, "field"), list(f, "f")), out),
+  );
 }
 /** Factor a polynomial over a prime field. @customfunction EQUAL_DEGREE_FACTORIZATION @param field Prime modulus, integer 2..4294967295. @param f Nonzero coefficients, lowest first, degree <=64, integers 0..field-1; distinct/equal degree require square-free f. @param d Common irreducible degree, integer 1..degree(f), dividing degree(f). @param out Capacity range of u32 entries; room for the result. @returns Rows: multiplicity (degree label for distinct-degree), len, coeffs (JSON array, lowest first). */
-export function equal_degree_factorization(field: number, f: Range, d: number, out: Range): Cell[][] {
-  return call(() => factors(engine().f64.equalDegreeFactorization(u32(field, "field"), u32(d, "d"), list(f, "f")), out));
+export function equal_degree_factorization(
+  field: number,
+  f: Range,
+  d: number,
+  out: Range,
+): Cell[][] {
+  return call(() =>
+    factors(
+      engine().f64.equalDegreeFactorization(u32(field, "field"), u32(d, "d"), list(f, "f")),
+      out,
+    ),
+  );
 }
 /** Factor a polynomial over a prime field. @customfunction FACTOR @param field Prime modulus, integer 2..4294967295. @param f Nonzero coefficients, lowest first, degree <=64, integers 0..field-1; distinct/equal degree require square-free f. @param out Capacity range of u32 entries; room for the result. @returns Rows: multiplicity (degree label for distinct-degree), len, coeffs (JSON array, lowest first). */
 export function factor(field: number, f: Range, out: Range): Cell[][] {
   return call(() => factors(engine().f64.factor(u32(field, "field"), list(f, "f")), out));
 }
 /** Count linear code messages by codeword weight. @customfunction WEIGHT_DISTRIBUTION @param field Prime modulus, integer 2..4294967295. @param n Length in symbols, integer 1..64. @param k Dimension, integer 1..n; field^k <= 2^24. @param generator Exactly k*n symbols, row by row, integers 0..field-1. @param out Capacity range of u32 entries; room for the result. @returns Column of n+1 counts, weight 0 first; digit text above 2^53-1. */
-export function weight_distribution(field: number, n: number, k: number, generator: Range, out: Range): Cell[][] {
-  return call(() => counts(engine().f64.weightDistribution(u32(field, "field"), u32(n, "n"), u32(k, "k"), list(generator, "generator")), out));
+export function weight_distribution(
+  field: number,
+  n: number,
+  k: number,
+  generator: Range,
+  out: Range,
+): Cell[][] {
+  return call(() =>
+    counts(
+      engine().f64.weightDistribution(
+        u32(field, "field"),
+        u32(n, "n"),
+        u32(k, "k"),
+        list(generator, "generator"),
+      ),
+      out,
+    ),
+  );
 }
 /** Evaluate a q-ary Krawtchouk polynomial. @customfunction KRAWTCHOUK @param q Alphabet size, integer 2..4294967295. @param n Length in symbols, integer 0..64. @param j Polynomial degree, integer 0..n. @param x Weight, integer 0..n. @returns Signed integer i128; digit text outside the exact number range. */
 export function krawtchouk(q: number, n: number, j: number, x: number): Cell {
-  return call(() => cell(engine().f64.krawtchouk(u32(q, "q"), u32(n, "n"), u32(j, "j"), u32(x, "x"))));
+  return call(() =>
+    cell(engine().f64.krawtchouk(u32(q, "q"), u32(n, "n"), u32(j, "j"), u32(x, "x"))),
+  );
 }
 /** Transform a code weight distribution to its dual. @customfunction MACWILLIAMS @param q Alphabet size, integer 2..4294967295. @param n Length in symbols, integer 0..64. @param k Code dimension, u32; distribution sums to q^k. @param a Exactly n+1 u64 counts, weight 0 first; digit text above 2^53-1. @param out Capacity range of u32 entries; room for the result. @returns Column of n+1 u64 counts; digit text above 2^53-1. */
 export function macwilliams(q: number, n: number, k: number, a: Cell[][], out: Range): Cell[][] {
-  return call(() => counts(engine().f64.macwilliams(u32(q, "q"), u32(n, "n"), u32(k, "k"), a.flat().map((v): bigint => u64(v, "a"))), out));
+  return call(() =>
+    counts(
+      engine().f64.macwilliams(
+        u32(q, "q"),
+        u32(n, "n"),
+        u32(k, "k"),
+        a.flat().map((v): bigint => u64(v, "a")),
+      ),
+      out,
+    ),
+  );
 }
