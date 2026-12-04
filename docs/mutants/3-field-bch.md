@@ -1,4 +1,4 @@
-Previously missed: 38; killed by this row: 2; equivalent: 33; unresolved: 3.
+Previously missed: 38; killed by this row: 1; equivalent: 34; unresolved: 3.
 
 Locations use the packet's production line numbers. No production code changes.
 The inventory gives locations and counts, not the operators; the replay below
@@ -20,6 +20,7 @@ and congruence modulo the largest u32 prime. No fixture file is changed.
 | bch::qr_generators:333 | first `^` to `\|` | Nonzero squares modulo a prime never include exponent zero, so bit zero of squares is clear. |
 | bch::qr_generators:333 | second `^` to `\|` | The nonsquares mask also excludes exponent zero, so its bit zero is clear. |
 | bch::qr_generators:338 | `-` to `/` | For odd n, integer (n/1)/2 equals (n-1)/2. |
+| bch::cyclic_encode:375:10 | `<` to `<=` | The extra rejected mask g=2 represents x, which never divides x^n+1, so the later divisibility check already rejects it. |
 | bch::cyclic_encode:375 | `\|` to `^` | Bit n and bit zero in the modulus are distinct. |
 | bch::cyclic_encode:383 | `^` to `\|` | Shifted message and remainder occupy disjoint bit ranges. |
 | factor::trial:111 | `+` to `*` | Replacing i+1 by i*1 adds only a final Frobenius update whose result is unused. |
@@ -118,11 +119,14 @@ metadata deletions were caught by the new output checks.
 | factor::equal_degree_factorization:222 | `/` to `%` | Valid d divides the degree, so the early check asks for zero slots, but write repeats the capacity check using the actual factor count before writing output. |
 
 This additional equivalent is outside the packet's original 38-count accounting.
-The expanded selection tests every operator at the named lines, including ones
+The zero-generator comparison and syndrome XOR/OR witnesses supply additional
+regressions outside the original survivor inventory. The expanded selection
+tests every operator at the named lines, including ones
 not listed as original survivors.
 
 The syndrome predicate reversal is an equivalent original survivor: all-ones
 is a codeword, so complementing a word leaves its syndromes unchanged. The
 new syndrome XOR/OR witness is an additional regression, outside the original
-38. Thus the original accounting is two assertion kills, 33 equivalences and
+38. The cyclic g<=2 survivor is also equivalent because x does not divide x^n+1.
+Thus the original accounting is one assertion kill, 34 equivalences and
 three rho search changes requiring further evidence.
