@@ -6,3 +6,4 @@ Added all 27 bindings with exact wide-integer conversion and spill shapes. TypeS
 Strict source types pass; confirmed TypeScript parses the compact JSDoc tags. Focused native results and wasm builds are ready for replay; checking field order and exact result bits next.
 Focused Excel suite passed: 1764 bound records with equal bits or mapped errors, 1186 unbound records counted. Added unsafe integer, malformed digit text, short capacity and row-major range edge checks; full gate continues.
 All nine Excel tests pass, including edge checks; strict types and lint pass. Kept compact JSDoc and restored the original four bindings unchanged to meet the row line limit; full gate is in no_std tests.
+Full gate passed Rust/std/no_std checks but staticcheck could not write its default cache on this host. Rerun with temporary writable cache environment; no repository configuration change.
