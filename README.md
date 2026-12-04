@@ -8,6 +8,7 @@ A pure Go port of every function is in `go/` (package `finitefieldscodes`, stand
 A pure-Perl port is in `perl/` (`Math::RiceMath::FiniteFieldsCodes`, core runtime modules only); see [docs/perl.md](docs/perl.md).
 - MATLAB/Octave functions call the C library through one MEX gateway; see [docs/matlab.md](docs/matlab.md).
 - [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
 
 The crate is `no_std`, allocates nothing, has no unsafe code and has no dependency.
 
