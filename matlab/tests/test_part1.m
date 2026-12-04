@@ -3,6 +3,7 @@ function test_part1()
     % Usage: test('test_part1.m'); no inputs or outputs.
     % Copyright (c) 2026 Kevin J. Rice
 end
+
 %!test
 %! % Expected result bits come from the native Rust fixture_results run in the gate.
 %! file = fopen(getenv('RICEMATH_FINITE_FIELDS_CODES_RESULTS'), 'r');
