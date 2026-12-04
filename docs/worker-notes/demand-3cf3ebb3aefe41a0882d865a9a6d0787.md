@@ -9,3 +9,6 @@ Full replay now reports 2950 rows across all 57 functions with zero differences.
 Generator lint now passes without exceptions; generated files match regeneration. The full gate has passed fixture/spec checks, Rust formatting/clippy and repository lint checks and is running the project tests.
 Reviewed scope and patch size: 352 added handwritten implementation/test lines, plus regenerated wrappers/table and required work notes. No fixtures, core Rust, C API or gate files changed; the owner-approved generator/gateway extension supplies the required public two-output behavior.
 All default-feature Rust tests and doctests passed in the gate. The gate is now running no_std tests; there are no unresolved implementation findings.
+The gate continues through no_std integration tests with no failures. Focused Octave run already passes the full suite in under a minute; waiting for the gate's MATLAB C lint/build/replay step.
+Default and no_std tests and warning-as-error documentation builds passed. The optional microcontroller target is absent and was skipped by the gate; other binding checks are proceeding.
+The gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerunning with XDG_CACHE_HOME inside target/ changes only the process environment, not project configuration.
