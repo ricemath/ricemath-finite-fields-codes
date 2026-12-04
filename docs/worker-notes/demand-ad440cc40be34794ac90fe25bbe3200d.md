@@ -9,3 +9,4 @@ All nine Excel tests pass, including edge checks; strict types and lint pass. Ke
 Full gate passed Rust/std/no_std checks but staticcheck could not write its default cache on this host. Rerun with temporary writable cache environment; no repository configuration change.
 Final diff contains only the three named Excel files and this required worker note, under 400 added lines. Awaiting the full gate rerun with writable tool caches.
 - 2026-12-04T06:51:36Z launcher: no commit for 60 s; 556 s elapsed. Files changed so far: docs/worker-notes/demand-ad440cc40be34794ac90fe25bbe3200d.md, excel/src/functions.ts, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts.
+Writable-cache gate rerun remains active; no source changes since the passing focused suite and clean formatting check.
