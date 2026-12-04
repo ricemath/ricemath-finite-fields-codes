@@ -28,36 +28,63 @@ await test("Given fixtures, when bound functions run, then every R row has equal
     assert.equal(record.case, row.case);
     const short = row.name.replace(/^poly_/, "");
     const fn = bindings[short];
-    if (!fn) { unbound.set(row.name, (unbound.get(row.name) ?? 0) + 1); continue; }
+    if (!fn) {
+      unbound.set(row.name, (unbound.get(row.name) ?? 0) + 1);
+      continue;
+    }
     const args = Object.entries(row.args).map(([key, value]): unknown => {
       if (key.endsWith("_len")) return [Array(Number(value)).fill(0)];
       if (value.startsWith("[")) return [JSON.parse(value) as number[]];
-      return /^(e|message|word|g|d)$/.test(key) && BigInt(value) > BigInt(Number.MAX_SAFE_INTEGER) ? value : Number(value);
+      return /^(e|message|word|g|d)$/.test(key) && BigInt(value) > BigInt(Number.MAX_SAFE_INTEGER)
+        ? value
+        : Number(value);
     });
+    if (row.name === "poly_div_rem") args.push([Array(129).fill(0)], [Array(129).fill(0)]);
+    else if ((row.name.startsWith("poly_") && !["poly_eval", "poly_degree"].includes(row.name)) || row.name === "bch_syndromes") args.push([Array(129).fill(0)]);
     const invoke = (): unknown => fn(...(args as never[]));
     if (record.status) {
       const code = [1, 4].includes(record.status & 255) ? "#NUM!" : "#VALUE!";
-      assert.throws(invoke, (error: unknown): boolean => error instanceof Error && error.message.startsWith(code), `${name}: ${row.case}`);
+      assert.throws(
+        invoke,
+        (error: unknown): boolean => error instanceof Error && error.message.startsWith(code),
+        `${name}: ${row.case}`,
+      );
     } else {
       assert.deepEqual(pack(row.name, invoke()), record.out, `${name}: ${row.case}`);
     }
     replayed++;
   }
   assert.equal(Object.keys(functions).length, 31, "all 27 new bindings must exist");
-  console.log(`Excel replay: ${replayed} bound rows with equal bits; ${results.length - replayed} unbound`, Object.fromEntries(unbound));
+  console.log(
+    `Excel replay: ${replayed} bound rows with equal bits; ${results.length - replayed} unbound`,
+    Object.fromEntries(unbound),
+  );
 });
 
 function pack(name: string, result: unknown): bigint[] {
-  const values = (Array.isArray(result) ? result.flat() : [result]) as (number | boolean | string)[];
+  const values = (Array.isArray(result) ? result.flat() : [result]) as (
+    number | boolean | string
+  )[];
   if (name === "poly_div_rem") {
     const [q, r] = values.map((v): number[] => JSON.parse(String(v)) as number[]);
     assert.ok(q && r);
     return [q.length, ...q, ...r].map(bits);
   }
-  const wide = /^(bch_generator|bch_encode|cyclic_encode|hamming_encode|extended_hamming_encode|griesmer_length)$/.test(name);
-  if (/^(sphere_volume|singleton_bound|hamming_bound|gilbert_varshamov_bound|plotkin_bound)$/.test(name)) {
+  const wide =
+    /^(bch_generator|bch_encode|cyclic_encode|hamming_encode|extended_hamming_encode|griesmer_length)$/.test(
+      name,
+    );
+  if (
+    /^(sphere_volume|singleton_bound|hamming_bound|gilbert_varshamov_bound|plotkin_bound)$/.test(
+      name,
+    )
+  ) {
     const n = BigInt(String(values[0]));
     return [n >> 64n, BigInt.asUintN(64, n)];
   }
-  return values.map((v, i): bigint => wide || name === "qr_generators" || (name.endsWith("decode") && i < 2) ? BigInt(String(v)) : bits(Number(v)));
+  return values.map((v, i): bigint =>
+    wide || name === "qr_generators" || (name.endsWith("decode") && i < 2)
+      ? BigInt(String(v))
+      : bits(Number(v)),
+  );
 }
