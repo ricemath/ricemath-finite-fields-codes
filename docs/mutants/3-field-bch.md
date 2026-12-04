@@ -14,7 +14,6 @@ and congruence modulo the largest u32 prime. No fixture file is changed.
 | bch::generator:107 | `\|` to `^` | Minimal-polynomial coefficients are binary and each shifted coefficient occupies a distinct bit. |
 | bch::check_code:131 | `-` to `/` | n is odd, so integer n/2 equals (n-1)/2. |
 | bch::bch_encode:241 | `^` to `\|` | The shifted message has zero low degree bits and the remainder has only those bits. |
-| bch::bch_syndromes:286 | `^` to `\|` at the word mask | XOR and OR with a single-bit mask have the same nonzero predicate except when word equals that mask, where both predicates are true. |
 | bch::qr_generators:324 | `\|` to `^` | Bit n and bit zero are distinct for every accepted n. |
 | bch::qr_generators:333 | first `^` to `\|` | Nonzero squares modulo a prime never include exponent zero, so bit zero of squares is clear. |
 | bch::qr_generators:333 | second `^` to `\|` | The nonsquares mask also excludes exponent zero, so its bit zero is clear. |
@@ -45,8 +44,8 @@ and congruence modulo the largest u32 prime. No fixture file is changed.
 | sqfree::distinct_degree_factorization:223 | `+` to `*` | Extra iterations cannot separate multiple remaining factors when their total degree is below twice the next possible irreducible degree. |
 | sqfree::distinct_degree_factorization:233 | `>` to `>=` | The additional unit is filtered from output and eleven part slots suffice since eleven distinct positive degrees require degree at least 66. |
 
-The word-mask equivalence at bch:286 concerns replacing `&` with `^`,
-not replacing the outer field addition; verification will identify the actual survivor.
+The syndrome regression also checks x+1 in GF(4), where field addition
+differs from bitwise OR. The replay determines which operators survive.
 
 ## Timeout inventory
 
