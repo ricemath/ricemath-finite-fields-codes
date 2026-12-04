@@ -88,4 +88,17 @@ a mathematical decreasing quantity is not an iteration cap after mutation.
 | reed_muller.rs:268:37 | `&` → `^` | No cap: sub can cycle without reaching zero. |
 | reed_muller.rs:268:37 | `&` → `\|` | No cap: OR with a nonzero mask prevents sub from reaching zero. |
 
-Verification results are recorded below after the mutation runs and repository gate.
+Verification:
+
+- cargo-mutants 27.1.0, restricted by exact location/operator expressions to the
+  packet's 28 mutants and running `--test mutants_4_hamming_poly`: **28 tested,
+  6 caught, 22 missed**, with no timeout or unviable mutation; every survivor is
+  listed in the equivalent table above.
+- The seven new regression/property tests plus the common helper check pass in
+  0.51 seconds together (0.58 seconds in the workspace gate).
+- The full workspace and `--no-default-features` tests passed.
+- The requested unrestricted command selects 636 mutations, rather than just the
+  packet's 28; its first attempt was interrupted after the baseline, and its
+  second attempt has an external 180-second limit, so neither establishes a
+  complete six-file mutation census.
+- Final gate outcome is recorded when the remaining language checks finish.
