@@ -60,6 +60,7 @@ await test("Given a manifest, when checked, then invalid resources and XML fail"
   assert.equal(run(dir, "check-manifest").status, 0);
   for (const [before, after] of [
     ["FFCODES", "WRONG"],
+    ["https://localhost:3000/", "http://localhost:3000/"],
     ["functions.json", "missing.json"],
     ["</OfficeApp>", "</Broken>"],
     ["0.1.0.0", "0.2.0.0"],
