@@ -6,3 +6,4 @@ Keep the existing gate steps and repository rules intact; report unavailable Win
 Harness first failed as expected for the absent ABI header; added fresh ABI declarations, X-macro rows and checked scalar wrappers. Both C translation units now compiled with the full warning flags.
 Added the four XLL gate stages and exact AGENTS quality item. Running direct clang-tidy/cppcheck despite the missing Rust Windows target.
 Direct gcc checks passed. Corrected cppcheck findings about const input and pointer-visible assignments; the full gate is still running. Rust Windows target remains unavailable locally.
+Resolved direct lint diagnostics by splitting declarations, including used headers directly, and validating registration through a metadata table. No lint suppressions added.
