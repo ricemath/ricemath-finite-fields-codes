@@ -117,3 +117,18 @@ end
 %! % x equals one modulo x+1, including at the largest uint64 exponent.
 %! value = ricemath.finitefieldscodes.poly_pow_mod(2, [0, 1], intmax('uint64'), [1, 1]);
 %! assert(value, uint32(1));
+
+%!test
+%! % A degree-64 product needs all 129 coefficients allowed by the C API.
+%! a = zeros(1, 65); a(end) = 1;
+%! product = ricemath.finitefieldscodes.poly_mul(2, a, a);
+%! assert(size(product), [129, 1]);
+%! assert(product(end), uint32(1));
+%! assert(all(product(1:end-1) == 0));
+%! % Slice functions require scalar parameters, even when supplied as vectors.
+%! try
+%!     ricemath.finitefieldscodes.poly_add([2, 2], [], []);
+%!     error('test:missing', 'Expected invalid_input for scalar length');
+%! catch failure
+%!     assert(failure.identifier, 'ricemath:finitefieldscodes:invalid_input');
+%! end
