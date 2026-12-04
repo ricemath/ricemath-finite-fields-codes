@@ -3,3 +3,4 @@ Read repository rules and wrapper signatures before writing dispatch tests first
 Keep edits within named task files plus this required worker record.
 Validate focused Node tests, strict tooling, and the complete offline project gate.
 Dispatch tests failed before implementation as expected; added engine, range adapters, four functions, and strict package configuration.
+Added all six Excel gate steps and the required AGENTS item; formatting and strict checks are running before focused wasm dispatch tests.
