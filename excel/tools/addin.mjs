@@ -97,11 +97,7 @@ function xml(source) {
   if (tokens.join("") !== clean) fail("malformed XML syntax");
   for (const token of tokens) {
     if (!token.startsWith("<")) {
-      if (
-        (!stack.length && token.trim()) ||
-        /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/.test(token)
-      )
-        fail("malformed XML text");
+      if (!stack.length && token.trim()) fail("malformed XML text");
       continue;
     }
     const tag = /^<(\/?)([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*"[^"<>]*")*)\s*(\/?)>$/.exec(token);
