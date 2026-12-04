@@ -35,8 +35,8 @@ static unsigned docs_compare(const char *block, char output[4][256]) {
         if (strncmp(block, output[i], length) != 0) {
             size_t found = strcspn(block, "\n");
             if (found > 255) { found = 255; }
-            printf("XLL document example line %zu differs:\nexpected: %sfound: %.*s\n",
-                   i + 1, output[i], (int)found, block);
+            printf("XLL document example line %u differs:\nexpected: %sfound: %.*s\n",
+                   (unsigned)i + 1, output[i], (int)found, block);
             return 1;
         }
         block += length;
