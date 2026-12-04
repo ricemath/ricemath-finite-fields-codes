@@ -109,3 +109,13 @@ metadata deletions were caught by the new output checks.
 | field::rho_divisor:527:48 | `+` to `*` | The existing proper-divisor test times out under this change, which changes the orbit polynomial; a timeout does not prove a failing result assertion or equivalence. |
 | field::rho_divisor:546:15 | `*=` to `+=` | Linear growth of round lengths changes search cost, and the existing large-square test supplies only timeout evidence rather than a bounded assertion failure. |
 | field::rho_divisor:548:14 | `==` to `!=` | Reversing fallback selection still returns proper divisors in sampled cases, but equal termination behavior is unproved, so this is not classified as equivalent. |
+
+## Additional survivor from the expanded location selection
+
+| Location | Mutation | Checkable reason |
+|---|---|---|
+| factor::equal_degree_factorization:222 | `/` to `%` | Valid d divides the degree, so the early check asks for zero slots, but write repeats the capacity check using the actual factor count before writing output. |
+
+This additional equivalent is outside the packet's original 38-count accounting.
+The expanded selection tests every operator at the named lines, including ones
+not listed as original survivors.
