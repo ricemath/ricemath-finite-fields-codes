@@ -321,7 +321,7 @@ for path in pathlib.Path("excel").rglob("*"):
 PYTHON
 if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
   if have eslint; then eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests; fi
-else echo "SKIPPED: typescript-eslint is not installed"; fi
+else echo "SKIPPED: eslint requires typescript-eslint, which is not installed"; fi
 if have prettier; then prettier --config excel/package.json --check excel; fi
 
 step "Excel: manifest check"

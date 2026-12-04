@@ -8,7 +8,7 @@ import { is_prime, degree, add, sub } from "../src/functions.ts";
 await test("engine before setEngine throws", (): void => {
   assert.throws((): unknown => engine(), /engine/i);
 });
-const path = process.env["RICEMATH_FINITE_FIELDS_CODES_WASM"];
+const path = process.env.RICEMATH_FINITE_FIELDS_CODES_WASM;
 assert.ok(path, "RICEMATH_FINITE_FIELDS_CODES_WASM must be set");
 const module = await load(await readFile(path));
 setEngine(module);
