@@ -42,7 +42,7 @@ static mxArray *scalar(const void *value, mxClassID kind)
     memcpy(mxGetData(result), value, mxGetElementSize(result));
     return result;
 }
-static double input_integer(const mxArray *arg, mwIndex index, double limit, int signed_input)
+static double input_integer(const mxArray *arg, size_t index, double limit, int signed_input)
 {
     const double value = mxIsUint64(arg) ? (double)((const uint64_t *)mxGetData(arg))[index]
                                         : mxGetPr(arg)[index];
@@ -58,7 +58,7 @@ static void check_scalar(const mxArray *arg)
         mexErrMsgIdAndTxt("ricemath:finitefieldscodes:invalid_input", "Expected a scalar");
     }
 }
-static uint64_t input_word(const mxArray *arg, mwIndex index)
+static uint64_t input_word(const mxArray *arg, size_t index)
 {
     if (mxIsUint64(arg)) {
         return ((const uint64_t *)mxGetData(arg))[index];
