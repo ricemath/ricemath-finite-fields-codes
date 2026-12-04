@@ -22,8 +22,14 @@ await test("four Excel functions equal f64 results, including zero and trailing 
     const expected = module.f64.polyDegree(a);
     assert.deepEqual(degree(range), [[expected.degree, expected.found]]);
     const b = [1, 2];
-    assert.deepEqual(add(7, range, [[1], [2]], [[0, 0, 0]]), module.f64.polyAdd(7, a, b).map((v: number): number[] => [v]));
-    assert.deepEqual(sub(7, range, [[1], [2]], [[0, 0, 0]]), module.f64.polySub(7, a, b).map((v: number): number[] => [v]));
+    assert.deepEqual(
+      add(7, range, [[1], [2]], [[0, 0, 0]]),
+      module.f64.polyAdd(7, a, b).map((v: number): number[] => [v]),
+    );
+    assert.deepEqual(
+      sub(7, range, [[1], [2]], [[0, 0, 0]]),
+      module.f64.polySub(7, a, b).map((v: number): number[] => [v]),
+    );
   }
 });
 
@@ -41,12 +47,22 @@ await test("invalid integers name their input in NUM errors", (): void => {
 await test("error kinds map through the error factory and other exceptions pass", (): void => {
   for (const status of [STATUS.INVALID_INPUT, STATUS.NO_VALUE, STATUS.OVERFLOW]) {
     const code = status === STATUS.OVERFLOW ? "#VALUE!" : "#NUM!";
-    assert.throws((): unknown => call((): never => {
-      throw new FiniteFieldsCodesError(status, "test", "n", "reason");
-    }), new RegExp(`${code}.*n`));
+    assert.throws(
+      (): unknown =>
+        call((): never => {
+          throw new FiniteFieldsCodesError(status, "test", "n", "reason");
+        }),
+      new RegExp(`${code}.*n`),
+    );
   }
   const original = new Error("original");
-  assert.throws((): unknown => call((): never => { throw original; }), (error: unknown): boolean => error === original);
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw original;
+      }),
+    (error: unknown): boolean => error === original,
+  );
   setErrorFactory((code: string, message: string): Error => new Error(`custom ${code} ${message}`));
   assert.throws((): unknown => is_prime(-1), /custom #NUM!.*n/);
 });

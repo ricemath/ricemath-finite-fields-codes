@@ -38,7 +38,12 @@ export function range(value: number[][], name: string): number[] {
 }
 export function column(values: readonly number[], out: number[][]): number[][] {
   if (range(out, "out").length < values.length) {
-    throw new FiniteFieldsCodesError(STATUS.BUFFER_TOO_SMALL, "buffer_too_small", "out", "needs room for the trimmed result");
+    throw new FiniteFieldsCodesError(
+      STATUS.BUFFER_TOO_SMALL,
+      "buffer_too_small",
+      "out",
+      "needs room for the trimmed result",
+    );
   }
   return values.map((value: number): number[] => [value]);
 }
