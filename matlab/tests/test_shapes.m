@@ -132,3 +132,10 @@ end
 %! catch failure
 %!     assert(failure.identifier, 'ricemath:finitefieldscodes:invalid_input');
 %! end
+
+%!test
+%! % The same exponent must retain its bits in either MATLAB integer class.
+%! exponent = intmax('int64');
+%! expected = ricemath.finitefieldscodes.poly_pow_mod(2, [0, 1], uint64(exponent), [1, 1, 1]);
+%! actual = ricemath.finitefieldscodes.poly_pow_mod(2, [0, 1], exponent, [1, 1, 1]);
+%! assert(actual, expected);

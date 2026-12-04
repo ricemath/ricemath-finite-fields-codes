@@ -30,13 +30,15 @@ function result = ricemath_finitefieldscodes_call(name, varargin)
 end
 
 function args = slice_inputs(args)
-    % Validate slice inputs while preserving exact uint64 bit patterns.
+    % Validate slice inputs while preserving exact nonnegative 64-bit integers.
     for index = 1:numel(args)
         value = args{index};
         if ~(isnumeric(value) || islogical(value)) || ~isreal(value) || issparse(value)
             error('ricemath:finitefieldscodes:invalid_input', 'Expected full real arrays');
         end
-        if ~isa(value, 'uint64')
+        if isa(value, 'int64') && all(value(:) >= 0)
+            args{index} = uint64(value);
+        elseif ~isa(value, 'uint64')
             args{index} = double(value);
         end
     end
