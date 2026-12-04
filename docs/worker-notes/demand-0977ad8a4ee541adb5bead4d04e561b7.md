@@ -6,3 +6,5 @@ Focused boundary tests pass in 0.18 seconds; full sweep baseline took 47 seconds
 Stopped the 636-mutant sweep after its baseline and started exactly the 28 listed mutants with two workers. Added a missing-locator-root regression that checks the caller output on rejection.
 Initial gate stopped at rustfmt; applied rustfmt and restarted the gate. The decoder root test checks an observable untouched output buffer, not just its final error status.
 - 2026-12-04T12:28:32Z launcher: no commit for 60 s; 305 s elapsed. Files changed so far: docs/worker-notes/demand-0977ad8a4ee541adb5bead4d04e561b7.md, tests/mutants_4_hamming_poly.rs.
+Drafted the 28-mutant classification and all 25 timeout audits; five distinguishable cases have regressions, including decoder output preservation. Awaiting mutation evidence and gate results.
+Found another observable boundary: dimension-one RS generator needs exactly n coefficients; replacing subtraction with division demands n+1. Added its exact root-of-unity identity test; classification is now six killed and 22 equivalent.

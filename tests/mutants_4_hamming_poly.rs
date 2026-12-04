@@ -73,3 +73,15 @@ fn rs_missing_locator_root_preserves_output() -> Result<(), Error> {
     assert_eq!(out, [9; 5]);
     Ok(())
 }
+
+#[test]
+fn rs_dimension_one_generator_fits_exact_room() -> Result<(), Error> {
+    // All nonidentity fourth roots of unity give (x^4-1)/(x-1).
+    let mut out = [9; 4];
+    assert_eq!(
+        ricemath_finite_fields_codes::rs_generator(Fp::new(5)?, 4, 1, 2, &mut out),
+        Ok(4)
+    );
+    assert_eq!(out, [1; 4]);
+    Ok(())
+}
