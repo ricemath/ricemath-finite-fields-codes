@@ -46,3 +46,8 @@ listed name-arm deletions were explicitly reported caught. The runner exits
 The five new tests passed together in 0.05 seconds in the focused run and
 0.00 seconds in the workspace run. The complete offline workspace test run
 and focused clippy check passed.
+
+The full gate exited 0 with final line `GATE GREEN`, using
+`XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh` so staticcheck
+could write its cache inside the checkout. The first gate attempt stopped
+because the default staticcheck cache directory was read-only.
