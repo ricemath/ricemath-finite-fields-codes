@@ -11,3 +11,4 @@ Strict GCC analyzer passed; Python lint passes with no new exceptions. The full 
 Clang analyzer flagged padding in arrays of the protected C Factor ABI; changed factor buffers to MEX-managed allocations, preserving the ABI without a lint suppression.
 Gate continues; adjusting output-buffer allocation for the C analyzer, then rerunning focused checks on the final sources.
 Final focused Octave suite passes in 5 seconds; Clang padding diagnostic resolved with MEX-owned factor buffers. Changes against the checkout base are confined to assigned paths plus this required notes file.
+Added property checks for the highest uint64 codeword bit and the largest uint64 exponent; native replay and shape/error tests remain the primary wrapper coverage.

@@ -109,3 +109,11 @@ end
 %!         assert(failure.identifier, 'ricemath:finitefieldscodes:invalid_input');
 %!     end
 %! end
+
+%!test
+%! % Constant RM(0,6) spans all coordinates, including the highest uint64 bit.
+%! rows = ricemath.finitefieldscodes.rm_generator(0, 6);
+%! assert(rows, bitcmp(uint64(0)));
+%! % x equals one modulo x+1, including at the largest uint64 exponent.
+%! value = ricemath.finitefieldscodes.poly_pow_mod(2, [0, 1], intmax('uint64'), [1, 1]);
+%! assert(value, uint32(1));
