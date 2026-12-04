@@ -3,6 +3,8 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
+# Resolve the repository toolchain before rustup or cargo inspects prerequisites.
+cd "${BASH_SOURCE[0]%/*}/.."
 # Tool folders this gate adds, once, before any build.
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
@@ -34,7 +36,6 @@ python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytes
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null || fail "required Rust component clippy is not installed"
 
-cd "$(dirname "$0")/.."
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
@@ -16,7 +16,7 @@ const tools = [
   'x86_64-w64-mingw32-gcc',
 ];
 
-function run({ missingTarget, missingTool, rustupFailure = false }) {
+function run({ missingTarget, missingTool, rustupFailure = false, checkToolchainDirectory = false }) {
   const root = mkdtempSync(join(tmpdir(), 'gate-prereq-'));
   try {
     const bin = join(root, 'bin');
@@ -28,13 +28,16 @@ function run({ missingTarget, missingTool, rustupFailure = false }) {
       if (tool === 'rustup') {
         body = rustupFailure ? 'exit 9' : `printf '%s\\n' ${targets.filter((name) => name !== missingTarget).join(' ')}`;
       }
+      if (tool === 'rustup' && checkToolchainDirectory) {
+        body = `[ "$PWD" = "$GATE_ROOT" ] || exit 9\n${body}`;
+      }
       if (tool === 'cargo') body = 'echo "unexpected cargo invocation" >&2; exit 73';
       writeFileSync(path, `#!/bin/bash\n${body}\n`);
       chmodSync(path, 0o755);
     }
     return spawnSync('/bin/bash', [gate], {
       cwd: root,
-      env: { HOME: root, PATH: bin },
+      env: { HOME: root, PATH: bin, GATE_ROOT: dirname(dirname(gate)) },
       encoding: 'utf8',
       timeout: 2000,
     });
@@ -68,6 +71,11 @@ for (const target of targets) {
 
 test('Rust target discovery failure is diagnosed', () => {
   check(run({ rustupFailure: true }), 'cannot list installed Rust targets');
+});
+
+test('Rust targets are checked using the checkout toolchain from another directory', () => {
+  check(run({ missingTarget: targets[2], checkToolchainDirectory: true }),
+    `required Rust target ${targets[2]} is not installed`);
 });
 
 const allowedSkipped = [
