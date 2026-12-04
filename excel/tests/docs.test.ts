@@ -18,7 +18,7 @@ function equalLines(actual: string, expected: string): void {
   const lines = actual.split("\n");
   const wanted = expected.split("\n");
   for (let i = 0; i < Math.max(lines.length, wanted.length); i++) {
-    assert.equal(lines[i], wanted[i], `example output line ${i + 1}`);
+    assert.equal(lines[i], wanted[i], `example output line ${String(i + 1)}`);
   }
 }
 await test("Given the document, when the example runs, then output and source match", (): void => {
@@ -41,10 +41,15 @@ await test("Given the document, when the example runs, then output and source ma
 await test("Given one changed output line, when compared, then the failure names the line", (): void => {
   const document = readFileSync(new URL("docs/excel.md", root), "utf8");
   const expected = block(document, "text");
-  const changed = expected.split("\n");
-  changed[1] = `${changed[1]} changed`;
-  assert.throws((): void => equalLines(changed.join("\n"), expected), /example output line 2/);
-  assert.throws((): void => equalLines(expected + "extra\n", expected), /example output line/);
+  const line = expected.split("\n")[1];
+  assert.ok(line);
+  const changed = document.replace(line, `${line} changed`);
+  assert.throws((): void => {
+    equalLines(expected, block(changed, "text"));
+  }, /example output line 2/);
+  assert.throws((): void => {
+    equalLines(expected + "extra\n", expected);
+  }, /example output line/);
 });
 await test("Given the document, when read, then sections and every function id exist", (): void => {
   const document = readFileSync(new URL("docs/excel.md", root), "utf8");
