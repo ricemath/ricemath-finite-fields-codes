@@ -62,9 +62,12 @@ def slice_binding(
             outputs.append((kind, key, buffered))
             # C API degree limits: products need 129 coefficients, other outputs at most 65.
             capacity = 129 if name == "poly_mul" else 65
-            lines.append(
-                f"    {kind} {key}" + (f"[{capacity}] = {{0}};" if buffered else " = {0};")
-            )
+            if kind.endswith("Factor"):
+                lines.append(f"    {kind} *{key} = mxCalloc({capacity}, sizeof(*{key}));")
+            else:
+                lines.append(
+                    f"    {kind} {key}" + (f"[{capacity}] = {{0}};" if buffered else " = {0};")
+                )
             actual.append(key if buffered else "&" + key)
             if buffered:
                 actual.append(str(capacity))
