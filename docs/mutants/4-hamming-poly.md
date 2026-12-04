@@ -102,4 +102,6 @@ Verification:
   second attempt passed its baseline but reached an external 180-second limit,
   so neither establishes a
   complete six-file mutation census.
-- Final gate outcome is recorded when the remaining language checks finish.
+- `XDG_CACHE_HOME="$PWD/target/gate-cache" nice -n 10 tools/gate.sh`
+  exited 0 and ended with **GATE GREEN**; the cache override avoids the sandbox
+  read-only home cache, with no repository configuration change.
