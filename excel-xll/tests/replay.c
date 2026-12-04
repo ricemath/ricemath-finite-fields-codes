@@ -74,34 +74,37 @@ static XLOPER12 *invoke(HMODULE library, const char *name, const double *slots, 
         if (strcmp(name, replay_routes[i].name) == 0) { char symbol_name[128]; (void)snprintf(symbol_name, sizeof(symbol_name), "xll_%s", name); return replay_routes[i].call(GetProcAddress(library, symbol_name), slots, len); }
     } return NULL;
 }
+struct ReplayState { unsigned bad, rows_read, replayed, skipped; unsigned seen_results[57]; };
+static void replay_row(HMODULE library, char *line, struct ReplayState *state) {
+    char *next = NULL; char *cols[7] = {0}; size_t count = 0;
+    for (char *s = strtok_r(line, "\t\r\n", &next); s != NULL && count < 7; s = strtok_r(NULL, "\t\r\n", &next)) { cols[count++] = s; }
+    if (count != 7 || strcmp(cols[0], "R") != 0) { ++state->bad; return; }
+    ++state->rows_read; unsigned id = 0; int status = 0;
+    id = (unsigned)strtoul(cols[1], NULL, 10); status = (int)strtol(cols[5], NULL, 10); if (id >= 57) { ++state->bad; return; }
+    if (id >= 13 && id <= 25) { ++state->skipped; return; }
+    double args[512] = {0}; double want[512] = {0}; size_t na = hex_slots(cols[3], args); size_t nw = hex_slots(cols[4], want);
+    if (na > 512 || nw > 512) { ++state->bad; return; }
+    const XLOPER12 *got = invoke(library, expected_exports[id], args, na); ++state->replayed;
+    if (!same_result(got, want, nw, status)) { if (state->bad < 10) { printf("XLL difference: %s [%s], status %d\n", expected_exports[id], cols[2], status); } ++state->bad; }
+    else if (status == 0) { ++state->seen_results[id]; }
+}
 static unsigned replay(HMODULE library, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { printf("XLL replay: missing results file %s\n", path); return 1; }
-    unsigned bad = 0; unsigned rows_read = 0; unsigned replayed = 0; unsigned skipped = 0; unsigned end = 0;
-    unsigned seen_results[57] = {0};
+    struct ReplayState state = {0}; unsigned end = 0;
     for (size_t i = 0; i < 57; ++i) {
         if (i >= 13 && i <= 25) { continue; }
         char symbol_name[128]; (void)snprintf(symbol_name, sizeof(symbol_name), "xll_%s", expected_exports[i]);
-        if (GetProcAddress(library, symbol_name) == NULL) { printf("Missing UDF rm_finitefieldscodes_%s\n", expected_exports[i]); ++bad; }
+        if (GetProcAddress(library, symbol_name) == NULL) { printf("Missing UDF rm_finitefieldscodes_%s\n", expected_exports[i]); ++state.bad; }
     }
     char line[32768];
     while (fgets(line, sizeof(line), file) != NULL) {
         if (strncmp(line, "END ", 4) == 0) { end = (unsigned)strtoul(line + 4, NULL, 10); break; }
-        char *next = NULL; char *cols[7] = {0}; size_t count = 0;
-        for (char *s = strtok_r(line, "\t\r\n", &next); s != NULL && count < 7; s = strtok_r(NULL, "\t\r\n", &next)) { cols[count++] = s; }
-        if (count != 7 || strcmp(cols[0], "R") != 0) { ++bad; continue; }
-        ++rows_read; unsigned id = 0; int status = 0;
-        id = (unsigned)strtoul(cols[1], NULL, 10); status = (int)strtol(cols[5], NULL, 10); if (id >= 57) { ++bad; continue; }
-        if (id >= 13 && id <= 25) { ++skipped; continue; }
-        double args[512] = {0}; double want[512] = {0}; size_t na = hex_slots(cols[3], args); size_t nw = hex_slots(cols[4], want);
-        if (na > 512 || nw > 512) { ++bad; continue; }
-        const XLOPER12 *got = invoke(library, expected_exports[id], args, na); ++replayed;
-        if (!same_result(got, want, nw, status)) { if (bad < 10) { printf("XLL difference: %s [%s], status %d\n", expected_exports[id], cols[2], status); } ++bad; }
-        else if (status == 0) { ++seen_results[id]; }
+        replay_row(library, line, &state);
     }
-    for (size_t i = 0; i < 57; ++i) { if ((i < 13 || i > 25) && seen_results[i] == 0) { printf("No valid replay: %s\n", expected_exports[i]); ++bad; } }
-    if (end != rows_read || rows_read == 0 || ferror(file) != 0) { ++bad; }
-    if (fclose(file) != 0) { ++bad; }
-    printf("XLL replay: %u rows, %u replayed, %u unregistered, %u differences\n", rows_read, replayed, skipped, bad);
-    return bad;
+    for (size_t i = 0; i < 57; ++i) { if ((i < 13 || i > 25) && state.seen_results[i] == 0) { printf("No valid replay: %s\n", expected_exports[i]); ++state.bad; } }
+    if (end != state.rows_read || state.rows_read == 0 || ferror(file) != 0) { ++state.bad; }
+    if (fclose(file) != 0) { ++state.bad; }
+    printf("XLL replay: %u rows, %u state.replayed, %u unregistered, %u differences\n", state.rows_read, state.replayed, state.skipped, state.bad);
+    return state.bad;
 }

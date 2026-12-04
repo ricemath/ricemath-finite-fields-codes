@@ -37,6 +37,9 @@ static XLOPER12 *emit_values(int32_t code, const double *data, size_t n) {
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
     result.val.array.rows = 1; result.val.array.columns = (int32_t)n; return &result;
 }
+static int signed_cell(double value, int32_t *out) {
+    if (!(value >= -2147483648.0 && value < 2147483648.0)) { return 0; } *out = (int32_t)value; return (double)*out == value;
+}
 static int slice(XLOPER12 *input, void *data, size_t *len, char kind) {
     XLOPER12 coerced = {0}; XLOPER12 type = {0}; type.xltype = xltypeInt; type.val.w = xltypeMulti;
     XLOPER12 *args[] = {input, &type};
@@ -49,9 +52,7 @@ static int slice(XLOPER12 *input, void *data, size_t *len, char kind) {
         if (cell->xltype != xltypeNum) { ok = 0; break; }
         double number = cell->val.num;
         if (kind == 'v') { ((uint64_t *)data)[i] = word(number); }
-        else if (kind == 's') {
-            if (!(number >= -2147483648.0 && number < 2147483648.0)) { ok = 0; break; }
-            int32_t signed_value = (int32_t)number; ok = (double)signed_value == number; ((int32_t *)data)[i] = signed_value;
+        else if (kind == 's') { ok = signed_cell(number, &((int32_t *)data)[i]);
         } else {
             ok = integer(number, 4294967296.0, &v);
             if (kind == 'e') { ((size_t *)data)[i] = (size_t)v; } else { ((uint32_t *)data)[i] = (uint32_t)v; }
