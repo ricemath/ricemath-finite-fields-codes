@@ -24,10 +24,10 @@ static int equals(const XLOPER12 *value, const char *text) {
     return 1;
 }
 struct Registration { const char *procedure; const char *type; const char *name;
-    const char *params; const char *help; const char *arg_help[4]; int arity; };
+    const char *params; const char *help; const char *arg_help[6]; int arity; };
 static const struct Registration rows[] = {
-#define UDF(name, id, shape, help, params, h1, h2, h3, h4) \
-    {("xll_" #name), XLL_TYPE_##shape, ("FFCODES." #id), params, help, {h1, h2, h3, h4}, XLL_ARITY_##shape},
+#define UDF(name, id, shape, help, params, h1, h2, h3, h4, h5, h6) \
+    {("xll_" #name), XLL_TYPE_##shape, ("FFCODES." #id), params, help, {h1, h2, h3, h4, h5, h6}, XLL_ARITY_##shape},
 #include "udf_list.h"
 #undef UDF
 };
@@ -66,6 +66,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out)
 static FARPROC symbol(HMODULE library, const char *name) {
     FARPROC address = GetProcAddress(library, name); check(address != NULL); return address;
 }
+static double raw_slot(uint64_t bits) { double value = 0; memcpy(&value, &bits, sizeof(value)); return value; }
 static void result(const XLOPER12 *value, double expected) {
     check(value != NULL && value->xltype == xltypeNum && value->val.num == expected);
 }
@@ -98,7 +99,7 @@ int main(int argc, char **argv) {
     address = symbol(library, "xll_bch_generator"); memcpy((void *)&bch, (const void *)&address, sizeof(bch));
     if (bch == NULL) { return 2; }
     check(rm_finitefieldscodes_bch_generator(4, 19, 1, &large, NULL) == 0);
-    result(bch(4, 19, 1), (double)large); invalid(bch(1, 19, 1)); invalid(bch(4, 19, -1));
+    result(bch(4, 19, 1), raw_slot(large)); invalid(bch(1, 19, 1)); invalid(bch(4, 19, -1));
     address = symbol(library, "xll_bch_dimension"); memcpy((void *)&bch, (const void *)&address, sizeof(bch));
     if (bch == NULL) { return 2; }
     check(rm_finitefieldscodes_bch_dimension(4, 19, 1, &small, NULL) == 0);
@@ -107,8 +108,8 @@ int main(int argc, char **argv) {
     address = symbol(library, "xll_bch_encode"); memcpy((void *)&encode, (const void *)&address, sizeof(encode));
     if (encode == NULL) { return 2; }
     check(rm_finitefieldscodes_bch_encode(4, 19, 1, 5, &large, NULL) == 0);
-    result(encode(4, 19, 1, 5), (double)large); invalid(encode(1, 19, 1, 5));
-    invalid(encode(4, 19, 1, -1)); invalid(encode(4, 19, 1, 18446744073709551616.0));
+    result(encode(4, 19, 1, raw_slot(5)), raw_slot(large)); invalid(encode(1, 19, 1, 5));
+    invalid(encode(4, 19, 1, raw_slot(UINT64_MAX)));
     int (WINAPI *close_addin)(void) = NULL;
     address = symbol(library, "xlAutoClose"); memcpy((void *)&close_addin, (const void *)&address, sizeof(close_addin));
     if (close_addin == NULL) { return 2; }
