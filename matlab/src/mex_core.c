@@ -1,4 +1,4 @@
-/* Scalar MEX boundary; generated functions call the C library without formulas. */
+/* MEX boundary; generated functions call the C library without formulas. */
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -7,6 +7,7 @@
 typedef struct {
     const char *name;
     int count;
+    int slices;
     mxArray *(*call)(const mxArray **args);
 } Entry;
 static mwSize element_count(const mxArray *arg)
@@ -41,6 +42,49 @@ static mxArray *scalar(const void *value, mxClassID kind)
     memcpy(mxGetData(result), value, mxGetElementSize(result));
     return result;
 }
+static double input_integer(const mxArray *arg, mwIndex index, double limit, int signed_input)
+{
+    const double value = mxIsUint64(arg) ? (double)((const uint64_t *)mxGetData(arg))[index]
+                                        : mxGetPr(arg)[index];
+    if (!isfinite(value) || value < (signed_input ? -2147483648.0 : 0.0) ||
+        value >= limit || floor(value) != value) {
+        mexErrMsgIdAndTxt("ricemath:finitefieldscodes:invalid_input", "Integer out of range");
+    }
+    return value;
+}
+static void check_scalar(const mxArray *arg)
+{
+    if (element_count(arg) != 1) {
+        mexErrMsgIdAndTxt("ricemath:finitefieldscodes:invalid_input", "Expected a scalar");
+    }
+}
+static uint64_t input_word(const mxArray *arg, mwIndex index)
+{
+    if (mxIsUint64(arg)) {
+        return ((const uint64_t *)mxGetData(arg))[index];
+    }
+    return (uint64_t)input_integer(arg, index, 18446744073709551616.0, 0);
+}
+static mxArray *column(const void *data, size_t count, mxClassID kind, size_t width)
+{
+    mxArray *result = mxCreateNumericMatrix((mwSize)count, 1, kind, mxREAL);
+    if (count != 0) {
+        memcpy(mxGetData(result), data, count * width);
+    }
+    return result;
+}
+static mxArray *factors(const RmFinitefieldscodesFactor *data, size_t count)
+{
+    const char *fields[] = {"multiplicity", "len", "coeffs"};
+    mxArray *result = mxCreateStructMatrix((mwSize)count, 1, 3, fields);
+    for (size_t i = 0; i < count; ++i) {
+        mxSetFieldByNumber(result, (mwIndex)i, 0, scalar(&data[i].multiplicity, mxUINT32_CLASS));
+        mxSetFieldByNumber(result, (mwIndex)i, 1, scalar(&data[i].len, mxUINT64_CLASS));
+        mxSetFieldByNumber(result, (mwIndex)i, 2,
+                           column(data[i].coeffs, data[i].len, mxUINT32_CLASS, sizeof(uint32_t)));
+    }
+    return result;
+}
 #include "ricemath_finitefieldscodes_mex_table.h"
 static mxArray *functions(void)
 {
@@ -59,6 +103,14 @@ static void validate(const Entry *entry, int nrhs, const mxArray **prhs)
     }
     for (int index = 1; index < nrhs; ++index) {
         const mxArray *arg = prhs[index];
+        if (entry->slices) {
+            if ((!mxIsDouble(arg) && !mxIsUint64(arg)) || mxIsComplex(arg) || mxIsSparse(arg) ||
+                mxGetNumberOfDimensions(arg) != 2 ||
+                (mxGetM(arg) > 1 && mxGetN(arg) > 1)) {
+                mexErrMsgIdAndTxt("ricemath:finitefieldscodes:invalid_input", "Expected a real vector");
+            }
+            continue;
+        }
         if (!mxIsDouble(arg) || mxIsComplex(arg) || mxIsSparse(arg) ||
             mxGetNumberOfDimensions(arg) != mxGetNumberOfDimensions(prhs[1]) ||
             memcmp(mxGetDimensions(arg), mxGetDimensions(prhs[1]),

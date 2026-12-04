@@ -70,7 +70,8 @@ end
 %!     if numel(cols) < 6 || ~strcmp(cols{1}, 'R') || ~strcmp(cols{6}, '0'), continue; end
 %!     id = str2double(cols{2}); index = find(ids == id);
 %!     if isempty(index) || seen(index), continue; end
-%!     values = cellfun(@hex2num, strsplit(cols{4}, ','));
+%!     values = [];
+%!     if ~strcmp(cols{4}, '-'), values = cellfun(@hex2num, strsplit(cols{4}, ',')); end
 %!     args = shape_args(id, values);
 %!     result = feval(['ricemath.finitefieldscodes.' names{index}], args{:});
 %!     expected = [];
