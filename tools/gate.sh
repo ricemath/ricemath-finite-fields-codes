@@ -44,7 +44,7 @@ step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
 step "workflow actions are pinned by full commit hash"
-pin_re='^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]*[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+@[0-9a-f]{40}[[:space:]]+#[[:space:]]*[^[:space:]]+[[:space:]]*$'
+pin_re='^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]*[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+@[0-9a-fA-F]{40}[[:space:]]+#[[:space:]]*[^[:space:]]+[[:space:]]*$'
 if [ -d .github/workflows ]; then
   while IFS= read -r -d '' f; do
     while IFS= read -r line || [ -n "$line" ]; do
