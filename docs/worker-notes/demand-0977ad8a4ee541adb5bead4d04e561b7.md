@@ -13,3 +13,4 @@ Added an independent distance search over all 343 received words of the GF(7) [3
 Refined the timeout audit: the inverted search carry has a finite but potentially enormous binary enumeration; the division <= mutant can instead make Euclid alternate forever. Production source remains unchanged.
 - 2026-12-04T12:33:09Z launcher: no commit for 60 s; 581 s elapsed. Files changed so far: docs/mutants/4-hamming-poly.md, docs/worker-notes/demand-0977ad8a4ee541adb5bead4d04e561b7.md, tests/mutants_4_hamming_poly.rs.
 Focused mutant baseline passes and the first polynomial survivor matches the equivalence proof. Builds are slow under the shared build lock; waiting for the focused mutation run and gate without changing scope.
+- 2026-12-04T12:34:41Z launcher: no commit for 61 s; 673 s elapsed. Files changed so far: docs/mutants/4-hamming-poly.md, docs/worker-notes/demand-0977ad8a4ee541adb5bead4d04e561b7.md, tests/mutants_4_hamming_poly.rs.
