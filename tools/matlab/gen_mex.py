@@ -88,7 +88,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
             )
         if not fields:
             table.append(
-                "        memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));"
+                "        memcpy((char *)mxGetData(result) + index * sizeof(out),"
+                " &out, sizeof(out));"
             )
         table.extend(["    }", "    return result;", "}"])
         entries.append(f'    {{"{name}", {len(inputs)}, call_{name}}},')
