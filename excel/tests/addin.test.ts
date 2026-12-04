@@ -86,7 +86,9 @@ await test("Given build inputs, when built, then the repository layout is preser
     "excel/src/functions.html",
     "excel/generated/functions.json",
     "excel/manifest.xml",
-    ...(process.env.RICEMATH_FINITE_FIELDS_CODES_WASM ? ["excel/src/finite_fields_codes.wasm"] : []),
+    ...(process.env.RICEMATH_FINITE_FIELDS_CODES_WASM
+      ? ["excel/src/finite_fields_codes.wasm"]
+      : []),
   ]) {
     assert.ok(readFileSync(join(out, path)).length);
   }
