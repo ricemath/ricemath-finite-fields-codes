@@ -4,7 +4,8 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
 
 static XllCallback callback;
 static _Thread_local XLOPER12 result;

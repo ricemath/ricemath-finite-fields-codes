@@ -9,3 +9,5 @@ Direct gcc checks passed. Corrected cppcheck findings about const input and poin
 Resolved direct lint diagnostics by splitting declarations, including used headers directly, and validating registration through a metadata table. No lint suppressions added.
 Compiler and cppcheck are clean; clang-tidy rerun is finishing. Replaced a fixed mingw include path with a path derived from the compiler installation.
 Focused compiler/cppcheck reruns pass with no suppressions. Reviewing ABI offsets, registration argument positions and special callback constants while the full no_std gate checks run.
+All functional and compiler checks remain clean. clang-tidy now reports only Windows include ownership; adding the specific platform declaration headers instead of suppressing include-cleaner.
+Full gate passed core Rust, no_std tests and documentation; continuing through language bindings. Windows include ownership fixes are under focused lint verification.

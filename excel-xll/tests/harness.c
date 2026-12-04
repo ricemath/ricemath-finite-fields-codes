@@ -5,7 +5,11 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stringapiset.h>
+#include <winnls.h>
+#include <wchar.h>
 
 static unsigned registrations, failures;
 static unsigned seen[4];
