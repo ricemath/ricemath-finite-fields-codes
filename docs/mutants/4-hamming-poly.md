@@ -41,7 +41,7 @@ internal buffers retain their documented zero-tail invariant.
 | rs_decode.rs:203:44 | `\|\|` → `&&` | A degree deficit is rejected by the later root-count check, while an excessive locator length is rejected by the later correction-bound check. |
 | rs_decode.rs:226 | `+=` → `*=` | Gamma divides the locator, so after its degree and root-count checks the number of non-erased corrections is at most `length-erasures.len()`, making the error-count bound redundant. |
 
-For the last two entries, Berlekamp–Massey keeps locator degree at most length;
+For the last two entries, the locator update keeps degree at most length;
 Gamma's f distinct coordinate roots remain factors throughout the updates. A full
 set of locator roots outside Gamma has nonzero Forney magnitudes (a zero magnitude
 would cancel a factor and contradict the minimal modified-syndrome recurrence).
