@@ -258,7 +258,6 @@ export { polynomial_eval as eval };
 function rsArgs(p: number, n: number, k: number, a: number): [number, number, number, number] {
   return [u32(p, "field"), u32(n, "n"), u32(k, "k"), u32(a, "alpha")];
 }
-
 function counts(values: readonly bigint[], out: Range): Cell[][] {
   col(Array<number>(values.length).fill(0), list(out, "out").length);
   return values.map((v): Cell[] => [cell(v)]);

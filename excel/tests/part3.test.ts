@@ -5,7 +5,6 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/finite-fields-codes.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-
 const wasm = process.env.RICEMATH_FINITE_FIELDS_CODES_WASM;
 assert.ok(wasm);
 const module = await load(await readFile(wasm));
@@ -83,7 +82,6 @@ await test("Given invalid input per module, when part 3 runs, then Excel errors 
     assert.ok(fn);
     assert.throws(() => fn(...([-1] as never[])), /#NUM!/);
   }
-
   for (const v of [NaN, Infinity, 0.5, 2147483648, -2147483649]) {
     assert.throws(() => functions.rm1_decode_soft(1, [[v, 1]]), /#NUM!.*soft/);
   }
