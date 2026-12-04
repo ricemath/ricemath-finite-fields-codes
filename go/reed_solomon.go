@@ -18,6 +18,7 @@ func rsCheck(f Fp, n, k int, a uint32, name string, s []uint32, count int, out [
 	return checkRoom("out", out, need)
 }
 
+// rsEval evaluates a validated polynomial using Horner's method.
 func rsEval(f Fp, p []uint32, x uint32) uint32 {
 	x = f.Reduce(uint64(x))
 	var acc uint32

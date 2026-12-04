@@ -2,7 +2,7 @@ package finitefieldscodes
 
 import "math/bits"
 
-func bchLocator(s []uint32, n, prim, m uint32) ([65]uint32, int) {
+func bchLocator(s []uint32, n, prim, m uint32) (locator [65]uint32, degree int) {
 	lambda, previous := [65]uint32{1}, [65]uint32{1}
 	length, shift, last := 0, 1, uint32(1)
 	for i, syndrome := range s {
