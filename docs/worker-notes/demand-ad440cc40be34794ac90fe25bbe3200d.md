@@ -2,3 +2,4 @@ Implement the second Excel function group and fixture replay within the named Ex
 Read repository rules and wrapper contracts, then write a failing replay test before bindings.
 Validate with the Excel checks and the repository gate; record replay counts and any limits.
 Replay test written first; verified it fails when the results environment variable is absent. Reading raw bit records and matching fixture rows in generator order; next add the 27 bindings.
+Added all 27 bindings with exact wide-integer conversion and spill shapes. TypeScript reserves eval in strict mode, so export it through a named alias. Gate is running; next resolve strict lint and replay findings.

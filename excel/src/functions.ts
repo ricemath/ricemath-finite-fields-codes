@@ -182,7 +182,7 @@ export function pow_mod(
 }
 
 /** Evaluate a polynomial. @customfunction EVAL @param field Prime modulus, integer 2..4294967295. @param a Coefficients, degree <=64, integers 0..field-1, lowest first. @param x Field element, integer 0..4294967295. @returns Field element, integer 0..field-1. */
-export function eval(field: number, a: number[][], x: number): number {
+function polynomial_eval(field: number, a: number[][], x: number): number {
   return call(() => engine().f64.polyEval(integer(field, "field"), integer(x, "x"), range(a, "a")));
 }
 
@@ -341,3 +341,5 @@ export function extended_hamming_encode(r: number, message: Cell): Cell {
     cell(engine().f64.extendedHammingEncode(integer(r, "r"), u64(message, "message"))),
   );
 }
+
+export { polynomial_eval as eval };
