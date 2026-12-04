@@ -17,6 +17,6 @@ go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 # The Excel checks resolve these packages from this directory.
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 npm install --prefix "$JS_TOOLS" --no-audit --no-fund \
-  eslint@9 typescript-eslint@8 prettier@3 typescript@5.9.3
+  eslint@9 typescript-eslint@8 prettier@3 typescript@5.9.3 @types/node@22
 cargo fetch --locked
 cargo fetch --locked --manifest-path capi/Cargo.toml

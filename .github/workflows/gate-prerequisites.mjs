@@ -264,3 +264,66 @@ for (const file of ['CITATION.cff', '.zenodo.json']) {
     }
   });
 }
+
+test('CI runs setup, prerequisite tests and the gate on push and pull request', () => {
+  const root = dirname(dirname(gate));
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  assert.match(workflow, /RUSTUP_TOOLCHAIN: 1\.100\.1/);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
+  assert.match(workflow, /rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n          cache: false/);
+  const commands = [
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ];
+  let previous = -1;
+  for (const command of commands) {
+    const offset = workflow.indexOf(`- run: ${command}`);
+    assert.ok(offset > previous, `${command} is missing or out of order`);
+    previous = offset;
+  }
+  const result = runPin(root);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+});
+
+for (const [file, key, value] of [
+  ['CITATION.cff', 'orcid', 'filled'],
+  ['CITATION.cff', 'date-released', '2026-12-04'],
+  ['.zenodo.json', 'publication_date', '2026-12-04'],
+  ['.zenodo.json', 'orcid', 'filled'],
+  ['.zenodo.json', 'title', 'different title'],
+  ['.zenodo.json', 'license', 'different license'],
+]) {
+  test(`invalid ${file} ${key} fails release validation`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'gate-release-'));
+    try {
+      for (const name of ['CITATION.cff', '.zenodo.json']) {
+        let text = readFileSync(join(dirname(dirname(gate)), name), 'utf8');
+        if (name === file) {
+          if (name === 'CITATION.cff') text += `\n${key}: "${value}"\n`;
+          else {
+            const metadata = JSON.parse(text);
+            if (key === 'orcid') metadata.creators.push({ name: 'Example', orcid: value });
+            else metadata[key] = value;
+            text = JSON.stringify(metadata);
+          }
+        }
+        writeFileSync(join(root, name), text);
+      }
+      const result = runRelease(root);
+      assert.ifError(result.error);
+      assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+      assert.match(`${result.stdout}${result.stderr}`, new RegExp(key));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
