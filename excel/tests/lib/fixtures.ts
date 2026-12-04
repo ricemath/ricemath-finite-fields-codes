@@ -70,7 +70,7 @@ export async function fixtures(
                     assert.ok(key && value);
                     return [key, value];
                   }),
-                ) as Record<string, string>,
+                ),
               },
             ];
       }),
