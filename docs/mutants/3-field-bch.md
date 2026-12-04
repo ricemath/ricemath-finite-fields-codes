@@ -138,3 +138,27 @@ new syndrome XOR/OR witness is an additional regression, outside the original
 38. The cyclic g<=2 survivor is also equivalent because x does not divide x^n+1.
 Thus the original accounting is one assertion kill, 34 equivalences and
 three rho search changes requiring further evidence.
+
+## Verification results
+
+cargo-mutants 27.1.0 completed the expanded location selection: 129 tested,
+72 caught, 35 MISSED, 22 TIMEOUT, zero unviable. Every MISSED entry is in the
+original equivalence table, the additional-survivor table or the rho fallback
+row. The selection used `--no-shuffle -j 2 --jobserver-tasks 2 --timeout 8`
+and cargo test arguments `--lib --test mutants_3_field_bch --test field
+--test bch --test qr_codes --test factor --test sqfree`. The eight-second
+limit is a harness bound, not a new test or proof of nontermination; in
+particular the bounded extended trial-division equivalent at field:459 (`*`
+to `/`) timed out under concurrent verification.
+
+The separate final witness selection used only `--test mutants_3_field_bch`
+and caught all five generated mutations, including the tool's two extra
+Factor metadata deletions. The full final core Rust suite and its 86 doctests
+passed. The new integration suite passed in standard and no_std modes in
+0.42 and 0.80 seconds respectively; a later complete-suite run took 0.89
+seconds for this file. Focused clippy with warnings denied also passed.
+
+The initial unrestricted command was interrupted after recording 13 mutations
+(nine caught, four timed out); an immediate restart encountered its still-held
+output lock. After the expanded selection finished, the unrestricted command
+was started again. Its final status and the project gate are recorded below.
