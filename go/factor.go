@@ -46,7 +46,7 @@ func factorSplit(field Fp, h []uint32, d int, state *uint64, label uint32) []Fac
 	}
 }
 
-func factorLess(a, b Factor) bool {
+func factorLess(a, b *Factor) bool {
 	for i := MaxDegree; i >= 0; i-- {
 		if a.Coeffs[i] != b.Coeffs[i] {
 			return a.Coeffs[i] < b.Coeffs[i]
@@ -85,7 +85,7 @@ func factorRun(field Fp, f []uint32, d int, out []Factor, stage string) (int, er
 	switch stage {
 	case "squarefree", "distinct":
 		parts = map[string]func(Fp, []uint32) []Factor{"squarefree": squarefreeParts, "distinct": distinctParts}[stage](field, f)
-		less = func(a, b Factor) bool { return a.Multiplicity < b.Multiplicity }
+		less = func(a, b *Factor) bool { return a.Multiplicity < b.Multiplicity }
 	case "equal":
 		groups := distinctParts(field, f)
 		if len(groups) != 1 || int(groups[0].Multiplicity) != d {
@@ -96,8 +96,12 @@ func factorRun(field Fp, f []uint32, d int, out []Factor, stage string) (int, er
 		}
 		parts = factorSplit(field, f, d, &state, 1)
 	case "full":
-		for _, g := range squarefreeParts(field, f) {
-			for _, h := range distinctParts(field, g.Poly()) {
+		groups := squarefreeParts(field, f)
+		for i := range groups {
+			g := &groups[i]
+			degrees := distinctParts(field, g.Poly())
+			for j := range degrees {
+				h := &degrees[j]
 				parts = append(parts, factorSplit(field, h.Poly(), int(h.Multiplicity), &state, g.Multiplicity)...)
 			}
 		}

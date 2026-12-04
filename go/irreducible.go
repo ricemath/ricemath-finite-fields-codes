@@ -55,7 +55,8 @@ func overflowError() error { return &OverflowError{Reason: "p^m - 1 exceeds u64"
 
 func groupSize(field Fp, m int) (uint64, error) {
 	power := new(big.Int).Exp(big.NewInt(int64(field.p)), big.NewInt(int64(m)), nil)
-	if power.Sub(power, big.NewInt(1)); !power.IsUint64() {
+	power.Sub(power, big.NewInt(1))
+	if !power.IsUint64() {
 		return 0, overflowError()
 	}
 	return power.Uint64(), nil
@@ -197,7 +198,8 @@ func CountIrreducible(field Fp, m int) (*big.Int, error) {
 		}
 		term := new(big.Int).Exp(big.NewInt(int64(field.p)), big.NewInt(int64(m/d)), nil)
 		side := sums[(1-sign)/2]
-		if side.Add(side, term); !fits128(term) || !fits128(side) {
+		side.Add(side, term)
+		if !fits128(term) || !fits128(side) {
 			return nil, &OverflowError{Reason: "polynomial count arithmetic exceeds u128"}
 		}
 	}
