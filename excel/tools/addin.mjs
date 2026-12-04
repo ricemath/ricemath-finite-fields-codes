@@ -124,7 +124,9 @@ function checkManifest() {
     fail("manifest namespace must be FFCODES");
   if (!source.includes(`<Version>${JSON.parse(text("excel/package.json")).version}.0</Version>`))
     fail("manifest Version does not match package.json");
-  for (const match of source.matchAll(/(?:DefaultValue|SourceLocation)="(https:[^"]+)"/g)) {
+  for (const match of source.matchAll(
+    /(?:<bt:Url\b[^>]*|<SourceLocation\s+)DefaultValue="([^"]+)"/g,
+  )) {
     const url = new URL(match[1]);
     if (
       url.origin !== "https://localhost:3000" ||
