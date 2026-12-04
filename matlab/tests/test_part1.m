@@ -3,7 +3,6 @@ function test_part1()
     % Usage: test('test_part1.m'); no inputs or outputs.
     % Copyright (c) 2026 Kevin J. Rice
 end
-
 %!test
 %! % Expected result bits come from the native Rust fixture_results run in the gate.
 %! file = fopen(getenv('RICEMATH_FINITE_FIELDS_CODES_RESULTS'), 'r');
@@ -39,7 +38,6 @@ end
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+finitefieldscodes', ...
 %!                          [all_names{index} '.m']), 'file'), 2);
 %! end
-
 %!test
 %! assert(double(ricemath.finitefieldscodes.is_prime([2, 4; 5, 6])), [1, 0; 1, 0]);
 %! assert(size(ricemath.finitefieldscodes.hamming_syndrome(3, zeros(2, 3))), [2, 3]);
@@ -47,9 +45,7 @@ end
 %! manifest = fileread('Cargo.toml');
 %! version = regexp(manifest, 'version = "([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.finitefieldscodes.version(), version{1});
-
 %!error <r> ricemath.finitefieldscodes.hamming_encode(0, 0)
-
 %!test
 %! try
 %!     ricemath.finitefieldscodes.hamming_encode(0, 0);
@@ -57,7 +53,6 @@ end
 %! catch failure
 %!     assert(failure.identifier, 'ricemath:finitefieldscodes:invalid_input');
 %! end
-
 %!test
 %! words = ricemath.finitefieldscodes.hamming_encode(3, [0, 1; 2, 3]);
 %! decoded = ricemath.finitefieldscodes.hamming_decode(3, double(words));

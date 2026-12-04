@@ -4,13 +4,11 @@
 #include <string.h>
 #include "mex.h"
 #include "ricemath_finitefieldscodes.h"
-
 typedef struct {
     const char *name;
     int count;
     mxArray *(*call)(const mxArray **args);
 } Entry;
-
 static void check(int32_t code, const RmFinitefieldscodesErrorDetail *detail)
 {
     if (code != 0) {
@@ -20,7 +18,6 @@ static void check(int32_t code, const RmFinitefieldscodesErrorDetail *detail)
         mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
     }
 }
-
 static double integer(const mxArray *arg, mwIndex index, double limit)
 {
     const double value = mxGetPr(arg)[index];
@@ -30,16 +27,13 @@ static double integer(const mxArray *arg, mwIndex index, double limit)
     }
     return value;
 }
-
 static mxArray *scalar(const void *value, mxClassID kind)
 {
     mxArray *result = mxCreateNumericMatrix(1, 1, kind, mxREAL);
     memcpy(mxGetData(result), value, mxGetElementSize(result));
     return result;
 }
-
 #include "ricemath_finitefieldscodes_mex_table.h"
-
 static mxArray *functions(void)
 {
     const size_t count = sizeof(entries) / sizeof(entries[0]);
@@ -50,7 +44,6 @@ static mxArray *functions(void)
     mxSetCell(result, (mwIndex)count, mxCreateString("version"));
     return result;
 }
-
 static void validate(const Entry *entry, int nrhs, const mxArray **prhs)
 {
     if (nrhs != entry->count + 1) {
@@ -67,7 +60,6 @@ static void validate(const Entry *entry, int nrhs, const mxArray **prhs)
         }
     }
 }
-
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[128];
