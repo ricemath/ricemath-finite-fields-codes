@@ -1,4 +1,4 @@
-"""Generate scalar MATLAB wrappers and the MEX dispatch table from the C header."""
+"""Generate MATLAB wrappers and the MEX dispatch table from the C header."""
 
 import argparse
 import difflib
@@ -13,8 +13,140 @@ TYPES = {
     "uint32_t": "mxUINT32_CLASS",
     "uint64_t": "mxUINT64_CLASS",
     "int64_t": "mxINT64_CLASS",
+    "int32_t": "mxINT32_CLASS",
     "size_t": "mxUINT64_CLASS",
 }
+
+
+def slice_binding(
+    name: str, params: list[list[str]], structs: dict[str, list[tuple[str, str]]]
+) -> tuple[list[str], list[str]]:
+    """Bind pointer/length inputs and bounded caller-owned C output buffers."""
+    lines = [
+        f"static mxArray *call_{name}(const mxArray **args) {{",
+        "    RmFinitefieldscodesErrorDetail detail = {0};",
+    ]
+    inputs, actual, outputs = [], [], []
+    index = 0
+    while index < len(params) - 1:
+        kind, key = params[index]
+        key = key.lstrip("*")
+        if kind.startswith("const "):
+            kind = kind.removeprefix("const ")
+            lines.extend(
+                [
+                    f"    const size_t {key}_len = (size_t)element_count(args[{len(inputs)}]);",
+                    f"    {kind} *{key} = mxCalloc({key}_len + 1, sizeof(*{key}));",
+                    f"    for (size_t i = 0; i < {key}_len; ++i) {{",
+                    (
+                        f"        {key}[i] = ({kind})input_integer(args[{len(inputs)}], i, "
+                        f"{limit(kind)}, {int(kind == 'int32_t')});"
+                    ),
+                    "    }",
+                ]
+            )
+            inputs.append(key)
+            actual.extend([key, f"{key}_len"])
+            index += 2
+            continue
+        if "*" not in params[index][1]:
+            lines.append(f"    check_scalar(args[{len(inputs)}]);")
+            lines.append(
+                f"    const {kind} {key} = ({kind})input_integer(args[{len(inputs)}], "
+                f"0, {limit(kind)}, 0);"
+            )
+            inputs.append(key)
+            actual.append(key)
+        else:
+            buffered = index + 1 < len(params) and params[index + 1][1] == key + "_cap"
+            outputs.append((kind, key, buffered))
+            # C API degree limits: products need 129 coefficients, other outputs at most 65.
+            capacity = 129 if name == "poly_mul" else 65
+            if kind.endswith("Factor"):
+                lines.append(f"    {kind} *{key} = mxCalloc({capacity}, sizeof(*{key}));")
+            else:
+                lines.append(
+                    f"    {kind} {key}" + (f"[{capacity}] = {{0}};" if buffered else " = {0};")
+                )
+            actual.append(key if buffered else "&" + key)
+            if buffered:
+                actual.append(str(capacity))
+                index += 1
+        index += 1
+    if "uint64_t" in (kind for kind, _ in params):
+        lines = [
+            re.sub(
+                r"\(uint64_t\)input_integer\((args\[\d+\]), (i|0), [^,]+, [01]\)",
+                r"input_word(\1, \2)",
+                line,
+            )
+            for line in lines
+        ]
+    lines.append(f"    check({PREFIX}{name}({', '.join(actual)}, &detail), &detail);")
+    for kind, key in params[:-1]:
+        if kind.startswith("const "):
+            lines.append(f"    mxFree({key.lstrip('*')});")
+    lines.extend(slice_output(name, outputs, structs))
+    return inputs, lines
+
+
+def slice_output(
+    name: str, outputs: list[tuple[str, str, bool]], structs: dict[str, list[tuple[str, str]]]
+) -> list[str]:
+    """Convert C output scalars, buffers and records to exact MATLAB values."""
+    lines: list[str] = []
+    values = []
+    known = {
+        "rs_encode": "n",
+        "rs_syndromes": "n - k",
+        "rs_decode": "n",
+        "rs_decode_erasures": "n",
+        "weight_distribution": "n + 1",
+        "macwilliams": "n + 1",
+        "bch_syndromes": "(size_t)t * 2",
+    }
+    for kind, key, buffered in outputs:
+        if key.endswith("_len"):
+            continue
+        if buffered:
+            count = key + "_len" if any(k == key + "_len" for _, k, _ in outputs) else known[name]
+            value = (
+                f"factors({key}, {count})"
+                if kind.endswith("Factor")
+                else f"column({key}, {count}, {TYPES[kind]}, sizeof(*{key}))"
+            )
+        elif kind in structs:
+            for field_kind, field in structs[kind]:
+                values.append((field, f"scalar(&{key}.{field}, {TYPES[field_kind]})"))
+            continue
+        else:
+            value = f"scalar(&{key}, {TYPES[kind]})"
+        values.append((key.removeprefix("out_") if key != "out" else key, value))
+    if len(values) == 1:
+        lines.append(f"    return {values[0][1]};")
+    else:
+        labels = ", ".join(f'"{key}"' for key, _ in values)
+        lines.extend(
+            [
+                f"    const char *fields[] = {{{labels}}};",
+                f"    mxArray *result = mxCreateStructMatrix(1, 1, {len(values)}, fields);",
+            ]
+        )
+        for i, (_, value) in enumerate(values):
+            lines.append(f"    mxSetFieldByNumber(result, 0, {i}, {value});")
+        lines.append("    return result;")
+    lines.append("}")
+    return lines
+
+
+def limit(kind: str) -> str:
+    """Exclusive upper bound for each supported integer input."""
+    return {
+        "uint32_t": "4294967296.0",
+        "int32_t": "2147483648.0",
+        "uint64_t": "18446744073709551616.0",
+        "size_t": "((double)SIZE_MAX + 1.0)",
+    }[kind]
 
 
 def generate() -> tuple[dict[str, str], list[str]]:
@@ -36,7 +168,20 @@ def generate() -> tuple[dict[str, str], list[str]]:
             or params[-2][1] != "*out"
             or any("*" in kind + key for kind, key in params[:-2])
         ):
-            skipped.append(name)
+            inputs, lines = slice_binding(name, params, structs)
+            args = ", ".join(inputs)
+            files[f"+ricemath/+finitefieldscodes/{name}.m"] = (
+                f"function result = {name}({args})\n% {name.upper()} {help_text}\n"
+                "% Inputs: real integer vectors for slices and scalars for other arguments.\n"
+                "% Outputs: columns; division q/r, decode out/errors, degree out/found;\n"
+                "% factors have multiplicity, len and trimmed coeffs fields.\n"
+                "% Errors: ricemath:finitefieldscodes:<C kind name>.\n"
+                + COPYRIGHT
+                + f"    result = ricemath_finitefieldscodes_call('{name}', '__slices__', "
+                + f"{args});\nend\n"
+            )
+            table.extend(lines)
+            entries.append(f'    {{"{name}", {len(inputs)}, 1, call_{name}}},')
             continue
         inputs, output = params[:-2], params[-2][0]
         if any(kind not in TYPES for kind, _ in inputs):
@@ -100,7 +245,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
                 " &out, sizeof(out));"
             )
         table.extend(["    }", "    return result;", "}"])
-        entries.append(f'    {{"{name}", {len(inputs)}, call_{name}}},')
+        entries.append(f'    {{"{name}", {len(inputs)}, 0, call_{name}}},')
     table.extend(["static const Entry entries[] = {", *entries, "};", ""])
     files["ricemath_finitefieldscodes_mex_table.h"] = "\n".join(table)
     files["+ricemath/+finitefieldscodes/version.m"] = (
@@ -122,7 +267,8 @@ def main() -> int:
     files, skipped = generate()
     if args.list or args.list_skipped:
         names = skipped if args.list_skipped else [Path(p).stem for p in files if p.endswith(".m")]
-        print("\n".join(sorted(names)))
+        if names:
+            print("\n".join(sorted(names)))
         return 0
     existing = {str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()}
     failed = False
