@@ -19,3 +19,4 @@ Final scope review confirms no changes to existing gate steps, protected modules
 Final compiler, clang-tidy and cppcheck checks all exited 0. Full gate retry has passed Rust and documentation again and is running Go checks with writable caches.
 Go staticcheck and golangci-lint passed (0 issues); the full gate is now running Go race tests and benchmarks. Final focused XLL checks remain green.
 Go race tests passed in 25.736 s. The four named C export declarations are unchanged from acbc13876246; later C exports are intentionally outside this row. Waiting for the remaining gate steps.
+- 2026-12-04T13:42:58Z launcher: no commit for 61 s; 701 s elapsed. Files changed so far: AGENTS.md, PROVENANCE.md, docs/worker-notes/demand-b06cb276ae164fe384b4dda23bd20f2a.md, excel-xll/.clang-tidy, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/src/xll_abi.h, excel-xll/tests/harness.c, tools/gate.sh.
