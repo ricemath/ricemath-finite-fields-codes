@@ -19,8 +19,7 @@ fn extended_parity_error_is_removed() -> Result<(), Error> {
 
 #[test]
 fn search_checks_room_before_group_overflow() -> Result<(), Error> {
-    // A degree-64 binary primitive search overflows its group order only above 64;
-    // GF(3) already overflows at degree 64, but the output check must come first.
+    // GF(3) has a group order above u64 at degree 64; room is checked first.
     let field = Fp::new(3)?;
     for room in [63, 64] {
         let mut out = vec![9; room];
@@ -53,5 +52,18 @@ fn rs_rejects_words_outside_every_correction_ball() -> Result<(), Error> {
             );
         }
     }
+    Ok(())
+}
+
+#[test]
+fn rs_missing_locator_root_preserves_output() -> Result<(), Error> {
+    // In GF(7), alpha=2 has order three; this word has no codeword at distance one.
+    // Its locator root lies outside the three coordinate points.
+    let mut out = [9; 5];
+    assert_eq!(
+        rs_decode_erasures(Fp::new(7)?, 3, 1, 2, &[1, 2, 0], &[], &mut out),
+        Err(Error::DecodingFailure)
+    );
+    assert_eq!(out, [9; 5]);
     Ok(())
 }
