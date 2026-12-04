@@ -5,3 +5,4 @@ cargo-mutants is installed; the six-file sweep contains 636 mutants. Added bound
 Focused boundary tests pass in 0.18 seconds; full sweep baseline took 47 seconds. Preparing an exact 28-mutant subset to keep verification within the session budget.
 Stopped the 636-mutant sweep after its baseline and started exactly the 28 listed mutants with two workers. Added a missing-locator-root regression that checks the caller output on rejection.
 Initial gate stopped at rustfmt; applied rustfmt and restarted the gate. The decoder root test checks an observable untouched output buffer, not just its final error status.
+- 2026-12-04T12:28:32Z launcher: no commit for 60 s; 305 s elapsed. Files changed so far: docs/worker-notes/demand-0977ad8a4ee541adb5bead4d04e561b7.md, tests/mutants_4_hamming_poly.rs.
