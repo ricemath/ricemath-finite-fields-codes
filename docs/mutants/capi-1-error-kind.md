@@ -33,3 +33,16 @@ presence bits, zeroed unused fields, null output precedence, optional detail,
 exact output capacity against the core result, and complete detail clearing on
 success. Diagnostic text tests check empty text, exact lengths 31 and 127,
 overlong text, UTF-8 cuts, zero padding, and final nul bytes in the fixed arrays.
+
+Validation used cargo-mutants 27.1.0, offline, for package
+`ricemath-finite-fields-codes-capi` and file `capi/src/lib.rs`, with
+`--no-shuffle -j 2 -o target/mutants-capi-1` (two workers follow the repository
+CPU limit). The baseline tested 57 mutants: 9 missed, 42 caught, 5 unviable,
+and 1 timeout. The rerun with these tests and `-v` tested the same 57: no
+missed mutants, 51 caught, 5 unviable, and the same text-loop timeout. All nine
+listed name-arm deletions were explicitly reported caught. The runner exits
+3 because of that timeout, which is not an equivalent mutant.
+
+The five new tests passed together in 0.05 seconds in the focused run and
+0.00 seconds in the workspace run. The complete offline workspace test run
+and focused clippy check passed.
