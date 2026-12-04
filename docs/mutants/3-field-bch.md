@@ -1,4 +1,4 @@
-Previously missed: 38; killed by this row: 3; equivalent: 32; unresolved: 3.
+Previously missed: 38; killed by this row: 2; equivalent: 33; unresolved: 3.
 
 Locations use the packet's production line numbers. No production code changes.
 The inventory gives locations and counts, not the operators; the replay below
@@ -15,6 +15,7 @@ and congruence modulo the largest u32 prime. No fixture file is changed.
 | bch::generator:107 | `\|` to `^` | Minimal-polynomial coefficients are binary and each shifted coefficient occupies a distinct bit. |
 | bch::check_code:131 | `-` to `/` | n is odd, so integer n/2 equals (n-1)/2. |
 | bch::bch_encode:241 | `^` to `\|` | The shifted message has zero low degree bits and the remainder has only those bits. |
+| bch::bch_syndromes:286:76 | `!=` to `==` | Complementing every coefficient adds 1+x+...+x^(n-1), whose value is zero at every syndrome point because beta^n=1 and beta!=1. |
 | bch::qr_generators:324 | `\|` to `^` | Bit n and bit zero are distinct for every accepted n. |
 | bch::qr_generators:333 | first `^` to `\|` | Nonzero squares modulo a prime never include exponent zero, so bit zero of squares is clear. |
 | bch::qr_generators:333 | second `^` to `\|` | The nonsquares mask also excludes exponent zero, so its bit zero is clear. |
@@ -119,3 +120,9 @@ metadata deletions were caught by the new output checks.
 This additional equivalent is outside the packet's original 38-count accounting.
 The expanded selection tests every operator at the named lines, including ones
 not listed as original survivors.
+
+The syndrome predicate reversal is an equivalent original survivor: all-ones
+is a codeword, so complementing a word leaves its syndromes unchanged. The
+new syndrome XOR/OR witness is an additional regression, outside the original
+38. Thus the original accounting is two assertion kills, 33 equivalences and
+three rho search changes requiring further evidence.
