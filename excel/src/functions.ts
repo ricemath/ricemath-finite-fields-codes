@@ -254,7 +254,6 @@ export function extended_hamming_encode(r: number, message: Cell): Cell {
 }
 
 export { polynomial_eval as eval };
-
 function rsArgs(p: number, n: number, k: number, a: number): [number, number, number, number] {
   return [u32(p, "field"), u32(n, "n"), u32(k, "k"), u32(a, "alpha")];
 }
