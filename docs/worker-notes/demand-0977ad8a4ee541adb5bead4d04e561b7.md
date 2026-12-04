@@ -11,3 +11,4 @@ Found another observable boundary: dimension-one RS generator needs exactly n co
 All six new regressions pass. Full-suite mutation baseline took 187 seconds under concurrent load; switched mutation execution to the focused regression target while the full project gate continues independently.
 Added an independent distance search over all 343 received words of the GF(7) [3,1,3] repetition code, with zero or one erasure, to cover rejection as well as correction.
 Refined the timeout audit: the inverted search carry has a finite but potentially enormous binary enumeration; the division <= mutant can instead make Euclid alternate forever. Production source remains unchanged.
+- 2026-12-04T12:33:09Z launcher: no commit for 60 s; 581 s elapsed. Files changed so far: docs/mutants/4-hamming-poly.md, docs/worker-notes/demand-0977ad8a4ee541adb5bead4d04e561b7.md, tests/mutants_4_hamming_poly.rs.
