@@ -2,6 +2,9 @@
 #include "xll_abi.h"
 #include "ricemath_finitefieldscodes.h"
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 
 static XllCallback callback;
 static _Thread_local XLOPER12 result;
@@ -18,7 +21,7 @@ static int integer(double value, double limit, uint64_t *out) {
     *out = (uint64_t)value; return (double)*out == value;
 }
 static int triple(double a, double b, double c, uint32_t *m, uint32_t *prim, uint32_t *t) {
-    uint64_t x = 0, y = 0, z = 0;
+    uint64_t x = 0; uint64_t y = 0; uint64_t z = 0;
     if (!integer(a, 4294967296.0, &x) || !integer(b, 4294967296.0, &y) ||
         !integer(c, 4294967296.0, &z)) { return 0; }
     *m = (uint32_t)x; *prim = (uint32_t)y; *t = (uint32_t)z; return 1;
@@ -29,16 +32,18 @@ static XLOPER12 *run_prime(double a) {
     int32_t code = rm_finitefieldscodes_is_prime((uint32_t)n, &out, NULL);
     return finish(code, (double)out);
 }
-#define BCH_RUN(shape, type) \
-static XLOPER12 *run_##shape(int32_t (*function)(uint32_t, uint32_t, uint32_t, type *, RmFinitefieldscodesErrorDetail *), double a, double b, double c) { \
-    uint32_t m = 0, prim = 0, t = 0; type out = 0; \
+typedef uint32_t BchResult_bch32;
+typedef uint64_t BchResult_bch64;
+#define BCH_RUN(shape) \
+static XLOPER12 *run_##shape(int32_t (*function)(uint32_t, uint32_t, uint32_t, BchResult_##shape *, RmFinitefieldscodesErrorDetail *), double a, double b, double c) { \
+    uint32_t m = 0; uint32_t prim = 0; uint32_t t = 0; BchResult_##shape out = 0; \
     if (!triple(a, b, c, &m, &prim, &t)) { return finish(1, 0); } \
     int32_t code = function(m, prim, t, &out, NULL); return finish(code, (double)out); \
 }
-BCH_RUN(bch32, uint32_t)
-BCH_RUN(bch64, uint64_t)
+BCH_RUN(bch32)
+BCH_RUN(bch64)
 static XLOPER12 *run_encode(double a, double b, double c, double d) {
-    uint32_t m = 0, prim = 0, t = 0; uint64_t message = 0, out = 0;
+    uint32_t m = 0; uint32_t prim = 0; uint32_t t = 0; uint64_t message = 0; uint64_t out = 0;
     if (!triple(a, b, c, &m, &prim, &t) || !integer(d, 18446744073709551616.0, &message)) { return finish(1, 0); }
     int32_t code = rm_finitefieldscodes_bch_encode(m, prim, t, message, &out, NULL);
     return finish(code, (double)out);
@@ -55,7 +60,7 @@ static XLOPER12 *run_encode(double a, double b, double c, double d) {
 #include "udf_list.h"
 #undef UDF
 static int register_row(XLOPER12 *module, const char *const *texts, int arity) {
-    XLOPER12 values[14] = {0}, *args[14] = {0}, registered = {0};
+    XLOPER12 values[14] = {0}; XLOPER12 *args[14] = {0}; XLOPER12 registered = {0};
     XCHAR strings[13][256] = {{0}};
     args[0] = module;
     for (size_t i = 0; i < 13; ++i) {
@@ -73,11 +78,11 @@ int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     if (address == NULL) { return 0; }
     _Static_assert(sizeof(callback) == sizeof(address), "Windows function pointers");
-    memcpy(&callback, &address, sizeof(callback));
+    memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     XLOPER12 module = {0}; int ok = 1;
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
 #define UDF(name, id, shape, help, params, h1, h2, h3, h4) { \
-    const char *const texts[] = {"xll_" #name, XLL_TYPE_##shape, "FFCODES." #id, params, "", "ricemath ffcodes", "", "", help, h1, h2, h3, h4}; \
+    const char *const texts[] = {("xll_" #name), XLL_TYPE_##shape, ("FFCODES." #id), params, "", "ricemath ffcodes", "", "", help, h1, h2, h3, h4}; \
     if (!register_row(&module, texts, XLL_ARITY_##shape)) { ok = 0; } \
 }
 #include "udf_list.h"
