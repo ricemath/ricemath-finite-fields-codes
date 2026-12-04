@@ -165,23 +165,15 @@ perl -MFile::Find -e '
   }}, "perl");
   exit $bad;
 '
-if have perlcritic; then
-  perlcritic --profile perl/.perlcriticrc perl
-fi
+perlcritic --profile perl/.perlcriticrc perl
 
 step "Perl: perltidy -st shows no change"
-if have perltidy; then
-  while IFS= read -r -d '' f; do
-    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-  done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0)
-fi
+while IFS= read -r -d '' f; do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0)
 
 step "Perl: tests under prove"
-if perl -MTest2::V0 -e1 2>/dev/null; then
-  prove -I perl/lib -r perl/t
-else
-  echo "SKIPPED: Test2::V0 is not installed; Perl tests under prove"
-fi
+prove -I perl/lib -r perl/t
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
@@ -191,88 +183,62 @@ cargo build --offline --locked $J --release -p ricemath-finite-fields-codes-capi
 mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
-if have nm; then
-  H=capi/include/ricemath_finitefieldscodes.h
-  grep -o 'rm_finitefieldscodes_[a-z0-9_]*(' "$H" | tr -d '(' | sort >target/capi/declared.txt
-  nm -D --defined-only target/release/libricemath_finite_fields_codes_capi.so | awk '{print $3}' |
-    grep '^rm_finitefieldscodes_' | sort >target/capi/exported.txt
-  diff -u target/capi/declared.txt target/capi/exported.txt
-fi
+H=capi/include/ricemath_finitefieldscodes.h
+grep -o 'rm_finitefieldscodes_[a-z0-9_]*(' "$H" | tr -d '(' | sort >target/capi/declared.txt
+nm -D --defined-only target/release/libricemath_finite_fields_codes_capi.so | awk '{print $3}' |
+  grep '^rm_finitefieldscodes_' | sort >target/capi/exported.txt
+diff -u target/capi/declared.txt target/capi/exported.txt
 
 step "C library: header is valid C99 and C++11"
-if have cc && have c++; then
-  printf '#include "ricemath_finitefieldscodes.h"\nint main(void) { return 0; }\n' >target/capi/check.c
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include -fsyntax-only target/capi/check.c
-  cp target/capi/check.c target/capi/check.cpp
-  c++ -std=c++11 -Wall -Wextra -Werror -pedantic -Icapi/include -fsyntax-only target/capi/check.cpp
-fi
+printf '#include "ricemath_finitefieldscodes.h"\nint main(void) { return 0; }\n' >target/capi/check.c
+cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include -fsyntax-only target/capi/check.c
+cp target/capi/check.c target/capi/check.cpp
+c++ -std=c++11 -Wall -Wextra -Werror -pedantic -Icapi/include -fsyntax-only target/capi/check.cpp
 
 step "C library: C99 smoke test"
-if have cc; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
-if have cc; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm -o target/capi/example-static
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_finite_fields_codes_capi -Wl,-rpath,"$PWD/target/release" -o target/capi/example-shared
-  awk '
-    $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
-    marker && $0 == "```text" { block = 1; next }
-    block && $0 == "```" { exit }
-    block { print }
-  ' docs/c-api.md >target/capi/example-expected.txt
-  test -s target/capi/example-expected.txt
-  target/capi/example-static >target/capi/example-static.txt
-  target/capi/example-shared >target/capi/example-shared.txt
-  diff -u target/capi/example-expected.txt target/capi/example-static.txt
-  diff -u target/capi/example-expected.txt target/capi/example-shared.txt
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm -o target/capi/example-static
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_finite_fields_codes_capi -Wl,-rpath,"$PWD/target/release" -o target/capi/example-shared
+awk '
+  $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/c-api.md >target/capi/example-expected.txt
+test -s target/capi/example-expected.txt
+target/capi/example-static >target/capi/example-static.txt
+target/capi/example-shared >target/capi/example-shared.txt
+diff -u target/capi/example-expected.txt target/capi/example-static.txt
+diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
-if have node; then
-  if [ -d "$(rustc --print sysroot)/lib/rustlib/wasm32-unknown-unknown" ]; then
-    cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-finite-fields-codes-wasm
-    mkdir -p target/wasm
-    cp target/wasm32-unknown-unknown/release/ricemath_finite_fields_codes_wasm.wasm target/wasm/finite_fields_codes.wasm
-    node wasm/tests/check-types.mjs target/wasm/finite_fields_codes.wasm
-    cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results >target/wasm/fixture_results.tsv
-    node wasm/tests/replay.mjs target/wasm/finite_fields_codes.wasm target/wasm/fixture_results.tsv
-  else
-    echo "SKIPPED: the target wasm32-unknown-unknown is not installed"
-  fi
-fi
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-finite-fields-codes-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_finite_fields_codes_wasm.wasm target/wasm/finite_fields_codes.wasm
+node wasm/tests/check-types.mjs target/wasm/finite_fields_codes.wasm
+cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results >target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/finite_fields_codes.wasm target/wasm/fixture_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
-if have node; then
-  if [ -d "$(rustc --print sysroot)/lib/rustlib/wasm32-unknown-unknown" ]; then
-    awk '
-      $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
-      marker && $0 == "```text" { block = 1; next }
-      block && $0 == "```" { exit }
-      block { print }
-    ' docs/wasm.md >target/wasm/example-expected.txt
-    test -s target/wasm/example-expected.txt
-    node wasm/js/example.mjs target/wasm/finite_fields_codes.wasm >target/wasm/example-actual.txt
-    diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
-  else
-    echo "SKIPPED: the target wasm32-unknown-unknown is not installed"
-  fi
-fi
+awk '
+  $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/wasm.md >target/wasm/example-expected.txt
+test -s target/wasm/example-expected.txt
+node wasm/js/example.mjs target/wasm/finite_fields_codes.wasm >target/wasm/example-actual.txt
+diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
 
 step "Python: ruff check and ruff format --check (python/)"
-if have ruff; then
-  ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
-fi
+ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
 
 step "Python: package tests under pytest (ctypes over the C library)"
-if python3 -c 'import pytest' 2>/dev/null; then
-  mkdir -p target/python
-  cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > target/python/fixture_results.tsv
-  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FINITE_FIELDS_CODES_LIB="$PWD/target/release/libricemath_finite_fields_codes_capi.so" RICEMATH_FINITE_FIELDS_CODES_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-else
-  echo "SKIPPED: pytest is not installed"
-fi
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FINITE_FIELDS_CODES_LIB="$PWD/target/release/libricemath_finite_fields_codes_capi.so" RICEMATH_FINITE_FIELDS_CODES_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
@@ -287,40 +253,34 @@ for path in pathlib.Path("matlab").rglob("*.m"):
         if "pragma Justify" in line and not re.search(r'Justify\(mh_metric, "[^"]+", "[^"\s][^"]*"\);', line):
             raise SystemExit(f"{path}: metric exception needs a reason")
 PYTHON
-for tool in mh_style mh_lint; do if have "$tool"; then "$tool" matlab/; fi; done
-if have mh_metric; then mh_metric --ci matlab/; fi
+mh_style matlab/
+mh_lint matlab/
+mh_metric --ci matlab/
 step "MATLAB: MEX gateway C lint"
-if have mkoctfile; then
-  MEX_INC=(-Icapi/include -Imatlab/src -Imatlab/generated -isystem "$(mkoctfile -p OCTINCLUDEDIR)")
-  MEX_WARN=(-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla)
-  if have gcc; then gcc -std=c99 "${MEX_WARN[@]}" -fanalyzer "${MEX_INC[@]}" -c matlab/src/mex_core.c -o /dev/null; fi
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 "${MEX_WARN[@]}" "${MEX_INC[@]}"; fi
-  # cppcheck supports -I, but interprets -isystem as an exclusion named "system".
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I "$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c; fi
-fi
+MEX_INC=(-Icapi/include -Imatlab/src -Imatlab/generated -isystem "$(mkoctfile -p OCTINCLUDEDIR)")
+MEX_WARN=(-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla)
+gcc -std=c99 "${MEX_WARN[@]}" -fanalyzer "${MEX_INC[@]}" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 "${MEX_WARN[@]}" "${MEX_INC[@]}"
+# cppcheck supports -I, but interprets -isystem as an exclusion named "system".
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I "$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c
 step "MATLAB: mkoctfile --mex build and Octave tests"
-if have octave && have mkoctfile; then
-  cargo build --offline --locked $J --release -p ricemath-finite-fields-codes-capi
-  mkdir -p target/matlab
-  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_finitefieldscodes_mex.mex
-  cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > target/matlab/fixture_results.tsv
-  RICEMATH_FINITE_FIELDS_CODES_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-fi
+cargo build --offline --locked $J --release -p ricemath-finite-fields-codes-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_finitefieldscodes_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_FINITE_FIELDS_CODES_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
-JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
-  if have node; then node excel/tools/addin.mjs functions-json --check; fi
+  node excel/tools/addin.mjs functions-json --check
 else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
 
 step "Excel: tsc --strict --noEmit"
-if have tsc; then
-  tsc -p excel/tsconfig.json --noEmit
-  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-    tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
-  else echo "SKIPPED: @types/node is not installed; Excel test types"; fi
+tsc -p excel/tsconfig.json --noEmit
+if [ ! -d "$JS_TOOLS/node_modules/@types/node" ]; then
+  fail "required tool @types/node is not installed"
 fi
+tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 python3 -I - <<'PYTHON'
@@ -335,65 +295,46 @@ for path in pathlib.Path("excel").rglob("*"):
         ):
             raise SystemExit(f"{path}:{number}: eslint-disable needs a rule and -- reason")
 PYTHON
-if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-  if have eslint; then eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests; fi
-else echo "SKIPPED: eslint requires typescript-eslint, which is not installed"; fi
-if have prettier; then prettier --config excel/package.json --check excel; fi
+if [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  fail "required tool typescript-eslint is not installed"
+fi
+require_tool eslint
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+require_tool prettier
+prettier --config excel/package.json --check excel
 
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
-  if have node; then node excel/tools/addin.mjs check-manifest; fi
+  node excel/tools/addin.mjs check-manifest
 else echo "SKIPPED: excel/manifest.xml is not present"; fi
 
 step "Excel: custom functions under Node over the wasm module"
-if have node; then
-  if [ -d "$(rustc --print sysroot)/lib/rustlib/wasm32-unknown-unknown" ] && [ -f target/wasm/finite_fields_codes.wasm ]; then
-    RICEMATH_FINITE_FIELDS_CODES_WASM="$PWD/target/wasm/finite_fields_codes.wasm" RICEMATH_FINITE_FIELDS_CODES_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
-  else echo "SKIPPED: the target wasm32-unknown-unknown is not installed"; fi
-fi
+RICEMATH_FINITE_FIELDS_CODES_WASM="$PWD/target/wasm/finite_fields_codes.wasm" RICEMATH_FINITE_FIELDS_CODES_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
-  if have node && have tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
+  node excel/tools/addin.mjs build target/excel/dist
 else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
 
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
-xll_ready() {
-  if ! have "$XLL_CC"; then return 1; fi
-  if [ ! -d "$(rustc --print sysroot)/lib/rustlib/$XLL_TARGET/lib" ]; then
-    echo "SKIPPED: the Rust target $XLL_TARGET is not installed"; return 1
-  fi
-}
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
 step "XLL: capi static library (windows-gnu)"
-if xll_ready; then
-  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-finite-fields-codes-capi
-fi
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-finite-fields-codes-capi
 step "XLL: cross build with -Werror"
-if xll_ready; then
-  mkdir -p target/xll
-  NATIVE_OUTPUT=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-finite-fields-codes-capi --crate-type staticlib -- --print native-static-libs 2>&1)
-  NATIVE=$(printf '%s\n' "$NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
-  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
-  XLL_LIB="target/$XLL_TARGET/release/libricemath_finite_fields_codes_capi.a"
-  $XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_finitefieldscodes.xll
-  $XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
-fi
+mkdir -p target/xll
+NATIVE_OUTPUT=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-finite-fields-codes-capi --crate-type staticlib -- --print native-static-libs 2>&1)
+NATIVE=$(printf '%s\n' "$NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+XLL_LIB="target/$XLL_TARGET/release/libricemath_finite_fields_codes_capi.a"
+$XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_finitefieldscodes.xll
+$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 step "XLL: clang-tidy and cppcheck"
-if xll_ready; then
-  XLL_INCLUDE="$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include"
-  if have clang-tidy; then
-    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -isystem "$XLL_INCLUDE" -std=c11 -Icapi/include -Iexcel-xll/src
-  fi
-  if have cppcheck; then
-    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
-  fi
-fi
+XLL_INCLUDE="$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include"
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -isystem "$XLL_INCLUDE" -std=c11 -Icapi/include -Iexcel-xll/src
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
-if xll_ready && have wine; then
-  cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > target/xll/fixture_results.tsv
-  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_finitefieldscodes.xll target/xll/fixture_results.tsv tests/fixtures
-fi
+cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_finitefieldscodes.xll target/xll/fixture_results.tsv tests/fixtures
 
 printf '\nGATE GREEN\n'
