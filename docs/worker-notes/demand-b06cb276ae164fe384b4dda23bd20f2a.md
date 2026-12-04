@@ -12,3 +12,4 @@ Focused compiler/cppcheck reruns pass with no suppressions. Reviewing ABI offset
 All functional and compiler checks remain clean. clang-tidy now reports only Windows include ownership; adding the specific platform declaration headers instead of suppressing include-cleaner.
 Full gate passed core Rust, no_std tests and documentation; continuing through language bindings. Windows include ownership fixes are under focused lint verification.
 Final full-warning object builds and cppcheck passed; include-cleaner passed. Final full clang-tidy is running with the exact compiler-derived mingw include path from the gate. Scope audit: only named paths plus the required worker notes, 325 added lines.
+Full gate stopped in existing Go staticcheck because its default cache is read-only. Rerunning with process-local cache directories under /tmp; no repository configuration changes.
