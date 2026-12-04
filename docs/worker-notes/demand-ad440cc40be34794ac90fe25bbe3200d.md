@@ -4,3 +4,4 @@ Validate with the Excel checks and the repository gate; record replay counts and
 Replay test written first; verified it fails when the results environment variable is absent. Reading raw bit records and matching fixture rows in generator order; next add the 27 bindings.
 Added all 27 bindings with exact wide-integer conversion and spill shapes. TypeScript reserves eval in strict mode, so export it through a named alias. Gate is running; next resolve strict lint and replay findings.
 Strict source types pass; confirmed TypeScript parses the compact JSDoc tags. Focused native results and wasm builds are ready for replay; checking field order and exact result bits next.
+Focused Excel suite passed: 1764 bound records with equal bits or mapped errors, 1186 unbound records counted. Added unsafe integer, malformed digit text, short capacity and row-major range edge checks; full gate continues.
