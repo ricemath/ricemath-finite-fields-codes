@@ -22,3 +22,5 @@ Cross-platform Go builds are still running without reported failures. No additio
 Go cross builds completed; Perl syntax and POD checks passed. The gate has advanced to Perl lint and the remaining language bindings.
 Perl lint and formatting checks passed. Perl fixture tests are running; no implementation changes since the successful Octave validation.
 The existing Perl suite remains active and has passed its Hamming fixture checks. Continuing the full gate; the MATLAB tests already passed separately.
+Perl 6105 tests, C 531 smoke checks, and Python 148 tests passed. Optional wasm target absent. MATLAB generator/style/lint checks passed; gate now checks MATLAB metrics and MEX C lint. Existing Python executable-mode lint diagnostics were reported outside this task's scope.
+MATLAB metrics and MEX C lint/build passed. Gate Octave replay: 2950 rows, 57 functions, 0 differences (11.270 seconds full replay, 1.998 seconds error sampling). Measuring the entire Octave test invocation for the requested step timing while remaining Excel checks finish.
