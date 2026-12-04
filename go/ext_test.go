@@ -18,8 +18,8 @@ func TestExtFieldReplay(t *testing.T) {
 			a, out := r.list("a"), slices.Repeat([]uint32{7}, 40)
 			switch name {
 			case "trace", "norm":
-				v, e := map[string]func([]uint32) (uint32, error){"trace": f.Trace, "norm": f.Norm}[name](a)
-				return value(v), e
+				v, err := map[string]func([]uint32) (uint32, error){"trace": f.Trace, "norm": f.Norm}[name](a)
+				return value(v), err
 			case "add", "sub", "mul":
 				e = map[string]func([]uint32, []uint32, []uint32) error{"add": f.Add, "sub": f.Sub, "mul": f.Mul}[name](a, r.list("b"), out)
 			default:

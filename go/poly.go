@@ -111,7 +111,7 @@ func polyMul(f Fp, args ...[]uint32) []uint32 {
 	return trimPoly(out)
 }
 
-func polyDiv(f Fp, a, b []uint32) ([]uint32, []uint32) {
+func polyDiv(f Fp, a, b []uint32) (quotient, remainder []uint32) {
 	r, q := append([]uint32(nil), a...), make([]uint32, max(0, len(a)-len(b)+1))
 	inv := f.Pow(b[len(b)-1], uint64(f.p)-2)
 	for len(r) >= len(b) {
@@ -150,7 +150,7 @@ func Monic(f Fp, a, out []uint32) (int, error) { return polyRun(f, "A", out, "mo
 
 // DivRem writes a=q*b+r in GF(p), deg(r)<deg(b), returning coefficient counts.
 // Errors: InvalidInputError for a/b (zero b), BufferTooSmallError for q/r; q is written before checking r.
-func DivRem(f Fp, a, b, q, r []uint32) (int, int, error) {
+func DivRem(f Fp, a, b, q, r []uint32) (quotientLen, remainderLen int, err error) {
 	v := [][]uint32{a, b}
 	if e := polyCheck(f, "aB", v...); e != nil {
 		return 0, 0, e
