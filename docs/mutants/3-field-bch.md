@@ -1,4 +1,4 @@
-Previously missed: 38; killed by this row: 2 confirmed, 1 under recheck; equivalent: 32; unresolved: 3.
+Previously missed: 38; killed by this row: 3; equivalent: 32; unresolved: 3.
 
 Locations use the packet's production line numbers. No production code changes.
 The inventory gives locations and counts, not the operators; the replay below
@@ -99,7 +99,7 @@ location-filtered results are recorded below after verification.
 The first focused witness run tested five mutations (the tool additionally
 injected two deletions in Factor construction): four were caught and the
 degree/d to degree*d mutation survived the degree-one-only case. The final
-capacity witness adds d=3; its separate recheck is in progress. Both injected
+capacity witness adds d=3; its separate recheck caught all five mutations. Both injected
 metadata deletions were caught by the new output checks.
 
 ## Search changes requiring further evidence
