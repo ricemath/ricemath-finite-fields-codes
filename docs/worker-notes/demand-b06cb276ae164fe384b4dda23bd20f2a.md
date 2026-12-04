@@ -2,3 +2,4 @@ Implement the XLL ABI, registration, four UDFs and C harness within the assigned
 Use the owner-approved public API facts without network or SDK files; record provenance first.
 Write the harness before the implementation, then run focused builds and the complete project gate.
 Keep the existing gate steps and repository rules intact; report unavailable Windows tooling explicitly.
+- 2026-12-04T13:33:48Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: PROVENANCE.md, docs/worker-notes/demand-b06cb276ae164fe384b4dda23bd20f2a.md, excel-xll/tests/harness.c.
