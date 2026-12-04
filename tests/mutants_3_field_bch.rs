@@ -30,6 +30,16 @@ fn equal_degree_accepts_exact_output_capacity() {
     assert_eq!(out[0].poly(), &[1, 1]);
     assert_eq!(out[1].poly(), &[2, 1]);
     assert!(out.iter().all(|g| g.multiplicity == 1));
+    // The two rootless binary cubics multiply to 1+x+...+x^6; here d is not one.
+    let binary = Fp::new(2).unwrap();
+    let mut cubics = [Factor::EMPTY; 2];
+    assert_eq!(
+        equal_degree_factorization(binary, &[1; 7], 3, &mut cubics),
+        Ok(2)
+    );
+    assert_eq!(cubics[0].poly(), &[1, 1, 0, 1]);
+    assert_eq!(cubics[1].poly(), &[1, 0, 1, 1]);
+    assert!(cubics.iter().all(|g| g.multiplicity == 1));
     assert_eq!(
         equal_degree_factorization(field, &[2, 0, 1], 1, &mut out[..1]),
         Err(Error::BufferTooSmall {
