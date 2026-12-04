@@ -45,7 +45,7 @@ function test_replay(mode)
     % Lock the native producer coverage against every computational wrapper.
     assert(isempty(names(~seen)), 'Native producer is missing bound functions');
     if strcmp(mode, 'errors')
-        assert(kinds, [1, 3, 4, 5, 6]);
+        assert(kinds, [1, 4, 5, 6]);
     end
     fprintf('Octave replay: %d rows, %d functions, %d differences, %.3f seconds\n', ...
             rows, sum(seen), numel(problems), toc(started));
@@ -167,7 +167,7 @@ function args = replay_args(id, v)
 end
 
 function slots = replay_slots(id, result)
-    if any(id == [11, 33:38, 49, 50])
+    if any(id == [11, 33:37, 49])
         hi = result.hi;
         if isa(hi, 'int64')
             hi = typecast(hi, 'uint64');
@@ -175,7 +175,7 @@ function slots = replay_slots(id, result)
         slots = typecast([hi; result.lo], 'double');
     elseif id == 30
         slots = typecast([result.g1; result.g2], 'double');
-    elseif any(id == [26, 28, 31, 39, 42, 53])
+    elseif any(id == [26, 28, 31, 38, 39, 42, 50, 53])
         slots = typecast(result, 'double');
     elseif id == 13
         slots = double([result.out, uint64(result.found)]);
