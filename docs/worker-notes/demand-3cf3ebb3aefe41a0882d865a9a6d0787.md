@@ -12,3 +12,4 @@ All default-feature Rust tests and doctests passed in the gate. The gate is now 
 The gate continues through no_std integration tests with no failures. Focused Octave run already passes the full suite in under a minute; waiting for the gate's MATLAB C lint/build/replay step.
 Default and no_std tests and warning-as-error documentation builds passed. The optional microcontroller target is absent and was skipped by the gate; other binding checks are proceeding.
 The gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerunning with XDG_CACHE_HOME inside target/ changes only the process environment, not project configuration.
+The gate rerun uses a writable tool cache. Implementation and focused tests remain unchanged; monitoring for the final GATE GREEN result.
