@@ -46,7 +46,6 @@ end
 %! manifest = fileread('Cargo.toml');
 %! version = regexp(manifest, 'version = "([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.finitefieldscodes.version(), version{1});
-%!error <r> ricemath.finitefieldscodes.hamming_encode(0, 0)
 %!test
 %! try
 %!     ricemath.finitefieldscodes.hamming_encode(0, 0);
