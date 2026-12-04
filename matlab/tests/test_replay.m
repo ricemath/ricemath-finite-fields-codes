@@ -42,8 +42,8 @@ function test_replay(mode)
         end
         kinds = union(kinds, kind);
     end
-    % The native producer has no fixtures for these bound functions; lock that gap.
-    assert(names(~seen), {'poly_degree'});
+    % Lock the native producer coverage against every computational wrapper.
+    assert(isempty(names(~seen)), 'Native producer is missing bound functions');
     if strcmp(mode, 'errors')
         assert(kinds, [1, 3, 4, 5, 6]);
     end
@@ -129,60 +129,91 @@ end
 %! end
 
 function args = replay_args(id, v)
- args = num2cell(v);
- if any(id == [28, 29, 32]), args{4} = typecast(v(4), 'uint64'); end
- if id == 31
-     args{2} = typecast(v(2), 'uint64');
-     args{3} = typecast(v(3), 'uint64');
- end
- if any(id == [38:43, 55]), args{end} = typecast(v(end), 'uint64'); end
- if any(id == [53, 54]), args{3} = typecast(v(3), 'uint64'); end
- if any(id == [1, 47, 48, 52]), return; end
- if any(id == [2, 3, 4]), args = [num2cell(v(1:4)), {v(5:end)}];
- elseif id == 5
-     count = v(5); args = [num2cell(v(1:4)), {v(6:5+count), v(6+count:end)}];
- elseif any(id == [6, 7, 9, 19, 20, 44, 45, 46, 56])
-     args = {v(1), v(2:end)};
- elseif id == 8, args = {v(1), v(3:end), v(2)};
- elseif any(id == [10, 12]), args = [num2cell(v(1:3)), {v(4:end)}];
- elseif id == 13, args = {v};
- elseif any(id == [14:18, 22])
-     count = v(2); args = {v(1), v(3:2+count), v(3+count:end)};
- elseif any(id == [21, 23]), args = {v(1), v(3:end), v(2)};
- elseif id == 24
-     a = v(2); b = v(3);
-     args = {v(1), v(4:3+a), v(4+a:3+a+b), v(4+a+b:end)};
- elseif id == 25
-     count = v(2);
-     args = {v(1), v(4:3+count), typecast(v(3), 'uint64'), v(4+count:end)};
- elseif id == 29, args{4} = typecast(v(4), 'uint64');
- end
- if id == 12, args{4} = typecast(args{4}, 'uint64'); end
+    args = word_args(id, v);
+    if any(id == [1, 47, 48, 52])
+        return
+    end
+    if any(id == [2, 3, 4])
+        args = [num2cell(v(1:4)), {v(5:end)}];
+    elseif id == 5
+        count = v(5);
+        args = [num2cell(v(1:4)), {v(6:5 + count), v(6 + count:end)}];
+    elseif any(id == [6, 7, 9, 19, 20, 44, 45, 46, 56])
+        args = {v(1), v(2:end)};
+    elseif id == 8
+        args = {v(1), v(3:end), v(2)};
+    elseif any(id == [10, 12])
+        args = [num2cell(v(1:3)), {v(4:end)}];
+    elseif id == 13
+        args = {v};
+    elseif any(id == [14:18, 22])
+        count = v(2);
+        args = {v(1), v(3:2 + count), v(3 + count:end)};
+    elseif any(id == [21, 23])
+        args = {v(1), v(3:end), v(2)};
+    elseif id == 24
+        a = v(2);
+        b = v(3);
+        args = {v(1), v(4:3 + a), v(4 + a:3 + a + b), v(4 + a + b:end)};
+    elseif id == 25
+        count = v(2);
+        args = {v(1), v(4:3 + count), typecast(v(3), 'uint64'), v(4 + count:end)};
+    elseif id == 29
+        args{4} = typecast(v(4), 'uint64');
+    end
+    if id == 12
+        args{4} = typecast(args{4}, 'uint64');
+    end
 end
 
 function slots = replay_slots(id, result)
- if any(id == [11, 33:38, 49, 50])
-     hi = result.hi;
-     if isa(hi, 'int64'), hi = typecast(hi, 'uint64'); end
-     slots = typecast([hi; result.lo], 'double');
- elseif id == 30
-     slots = typecast([result.g1; result.g2], 'double');
- elseif any(id == [26, 28, 31, 39, 42, 53])
-     slots = typecast(result, 'double');
- elseif id == 13, slots = double([result.out, uint64(result.found)]);
- elseif id == 22, slots = [numel(result.q); double(result.q); double(result.r)];
- elseif any(id == [4, 5]), slots = [double(result.errors); double(result.out)];
- elseif any(id == [6:9])
-     slots = [];
-     for index = 1:numel(result)
-         slots = [slots; double(result(index).multiplicity); ...
-                  double(result(index).len); double(result(index).coeffs)];
-     end
- elseif any(id == [32, 41, 43, 54:56])
-     slots = [typecast(result.codeword, 'double'); ...
-              typecast(result.message, 'double'); double(result.errors)];
- elseif any(id == [10, 12, 45, 52]), slots = typecast(result(:), 'double');
- else, slots = double(result(:));
- end
- slots = slots(:);
+    if any(id == [11, 33:38, 49, 50])
+        hi = result.hi;
+        if isa(hi, 'int64')
+            hi = typecast(hi, 'uint64');
+        end
+        slots = typecast([hi; result.lo], 'double');
+    elseif id == 30
+        slots = typecast([result.g1; result.g2], 'double');
+    elseif any(id == [26, 28, 31, 39, 42, 53])
+        slots = typecast(result, 'double');
+    elseif id == 13
+        slots = double([result.out, uint64(result.found)]);
+    elseif id == 22
+        slots = [numel(result.q); double(result.q); double(result.r)];
+    elseif any(id == [4, 5])
+        slots = [double(result.errors); double(result.out)];
+    elseif any(id == [6:9])
+        slots = [];
+        for index = 1:numel(result)
+            slots = [slots; double(result(index).multiplicity); ...
+                     double(result(index).len); double(result(index).coeffs)];
+        end
+    elseif any(id == [32, 41, 43, 54:56])
+        slots = [typecast(result.codeword, 'double'); ...
+                 typecast(result.message, 'double'); double(result.errors)];
+    elseif any(id == [10, 12, 45, 52])
+        slots = typecast(result(:), 'double');
+    else
+        slots = double(result(:));
+    end
+    slots = slots(:);
+end
+
+function args = word_args(id, v)
+    % Word slots contain uint64 bit patterns rather than numeric doubles.
+    args = num2cell(v);
+    if any(id == [28, 29, 32])
+        args{4} = typecast(v(4), 'uint64');
+    end
+    if id == 31
+        args{2} = typecast(v(2), 'uint64');
+        args{3} = typecast(v(3), 'uint64');
+    end
+    if any(id == [38:43, 55])
+        args{end} = typecast(v(end), 'uint64');
+    end
+    if any(id == [53, 54])
+        args{3} = typecast(v(3), 'uint64');
+    end
 end
