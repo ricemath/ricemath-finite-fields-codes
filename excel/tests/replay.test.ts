@@ -92,3 +92,13 @@ function pack(name: string, result: unknown): bigint[] {
       : bits(Number(v)),
   );
 }
+
+await test("Given invalid integers or short capacities, when new bindings run, then Excel errors result", (): void => {
+  for (const value of [-1, 0.5, NaN, Infinity, 2 ** 53, "18446744073709551616", "-1", "1.5"]) {
+    assert.throws(() => functions.bch_encode(4, 19, 1, value), /#NUM!.*message/);
+  }
+  assert.throws(() => functions.mul(5, [[1]], [[1]], []), /#VALUE!/);
+  assert.throws(() => functions.div_rem(5, [[1]], [[1]], [], []), /#VALUE!/);
+  assert.throws(() => functions.bch_syndromes(4, 19, 1, 0, []), /#VALUE!/);
+  assert.deepEqual(functions.mul(5, [[1], [2]], [[3, 4]], [[0, 0, 0]]), [[3], [0], [3]]);
+});

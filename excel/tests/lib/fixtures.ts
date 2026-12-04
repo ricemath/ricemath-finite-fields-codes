@@ -49,30 +49,20 @@ export async function fixtures(
       readFile(new URL(`../../../tests/${path}.tsv`, import.meta.url), "utf8"),
     ),
   );
-  return files.flatMap((text) =>
-    text
-      .split("\n")
-      .filter((line): boolean => !!line && !line.startsWith("#") && !line.startsWith("function\t"))
-      .flatMap((line) => {
-        const [full, label, args, error] = line.split("\t");
-        assert.ok(full && label && args && error);
-        const name = full.startsWith("poly::") ? full.replace("::", "_") : full.split("::").pop();
-        assert.ok(name);
-        return !names.includes(name) || error.startsWith("BufferTooSmall")
-          ? []
-          : [
-              {
-                name,
-                case: label,
-                args: Object.fromEntries(
-                  args.split(";").map((pair): [string, string] => {
-                    const [key, value] = pair.split("=");
-                    assert.ok(key && value);
-                    return [key, value];
-                  }),
-                ),
-              },
-            ];
-      }),
-  );
+  const rows: { name: string; case: string; args: Record<string, string> }[] = [];
+  for (const line of files.join("\n").split("\n")) {
+    if (!line || line.startsWith("#") || line.startsWith("function\t")) continue;
+    const [full, label, args, error] = line.split("\t");
+    assert.ok(full && label && args && error);
+    const name = full.startsWith("poly::") ? full.replace("::", "_") : full.split("::").pop();
+    assert.ok(name);
+    if (!names.includes(name) || error.startsWith("BufferTooSmall")) continue;
+    const pairs = args.split(";").map((pair): [string, string] => {
+      const [key, value] = pair.split("=");
+      assert.ok(key && value);
+      return [key, value];
+    });
+    rows.push({ name, case: label, args: Object.fromEntries(pairs) });
+  }
+  return rows;
 }
