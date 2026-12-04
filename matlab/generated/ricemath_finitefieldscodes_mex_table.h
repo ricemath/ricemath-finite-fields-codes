@@ -6,7 +6,7 @@ static mxArray *call_is_prime(const mxArray **args) {
         RmFinitefieldscodesErrorDetail detail = {0};
         const uint32_t n = (uint32_t)integer(args[0], index, 4294967296.0);
         check(rm_finitefieldscodes_is_prime(n, &out, &detail), &detail);
-        memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));
+        memcpy((char *)mxGetData(result) + (size_t)index * sizeof(out), &out, sizeof(out));
     }
     return result;
 }
@@ -37,7 +37,7 @@ static mxArray *call_bch_generator(const mxArray **args) {
         const uint32_t prim = (uint32_t)integer(args[1], index, 4294967296.0);
         const uint32_t t = (uint32_t)integer(args[2], index, 4294967296.0);
         check(rm_finitefieldscodes_bch_generator(m, prim, t, &out, &detail), &detail);
-        memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));
+        memcpy((char *)mxGetData(result) + (size_t)index * sizeof(out), &out, sizeof(out));
     }
     return result;
 }
@@ -51,7 +51,7 @@ static mxArray *call_bch_dimension(const mxArray **args) {
         const uint32_t prim = (uint32_t)integer(args[1], index, 4294967296.0);
         const uint32_t t = (uint32_t)integer(args[2], index, 4294967296.0);
         check(rm_finitefieldscodes_bch_dimension(m, prim, t, &out, &detail), &detail);
-        memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));
+        memcpy((char *)mxGetData(result) + (size_t)index * sizeof(out), &out, sizeof(out));
     }
     return result;
 }
@@ -66,7 +66,7 @@ static mxArray *call_bch_encode(const mxArray **args) {
         const uint32_t t = (uint32_t)integer(args[2], index, 4294967296.0);
         const uint64_t message = (uint64_t)integer(args[3], index, 18446744073709551616.0);
         check(rm_finitefieldscodes_bch_encode(m, prim, t, message, &out, &detail), &detail);
-        memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));
+        memcpy((char *)mxGetData(result) + (size_t)index * sizeof(out), &out, sizeof(out));
     }
     return result;
 }
@@ -94,7 +94,7 @@ static mxArray *call_cyclic_encode(const mxArray **args) {
         const uint64_t g = (uint64_t)integer(args[1], index, 18446744073709551616.0);
         const uint64_t message = (uint64_t)integer(args[2], index, 18446744073709551616.0);
         check(rm_finitefieldscodes_cyclic_encode(n, g, message, &out, &detail), &detail);
-        memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));
+        memcpy((char *)mxGetData(result) + (size_t)index * sizeof(out), &out, sizeof(out));
     }
     return result;
 }
@@ -157,7 +157,7 @@ static mxArray *call_griesmer_length(const mxArray **args) {
         const uint32_t k = (uint32_t)integer(args[1], index, 4294967296.0);
         const uint64_t d = (uint64_t)integer(args[2], index, 18446744073709551616.0);
         check(rm_finitefieldscodes_griesmer_length(q, k, d, &out, &detail), &detail);
-        memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));
+        memcpy((char *)mxGetData(result) + (size_t)index * sizeof(out), &out, sizeof(out));
     }
     return result;
 }
@@ -170,7 +170,7 @@ static mxArray *call_hamming_encode(const mxArray **args) {
         const uint32_t r = (uint32_t)integer(args[0], index, 4294967296.0);
         const uint64_t message = (uint64_t)integer(args[1], index, 18446744073709551616.0);
         check(rm_finitefieldscodes_hamming_encode(r, message, &out, &detail), &detail);
-        memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));
+        memcpy((char *)mxGetData(result) + (size_t)index * sizeof(out), &out, sizeof(out));
     }
     return result;
 }
@@ -183,7 +183,7 @@ static mxArray *call_hamming_syndrome(const mxArray **args) {
         const uint32_t r = (uint32_t)integer(args[0], index, 4294967296.0);
         const uint64_t word = (uint64_t)integer(args[1], index, 18446744073709551616.0);
         check(rm_finitefieldscodes_hamming_syndrome(r, word, &out, &detail), &detail);
-        memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));
+        memcpy((char *)mxGetData(result) + (size_t)index * sizeof(out), &out, sizeof(out));
     }
     return result;
 }
@@ -212,7 +212,7 @@ static mxArray *call_extended_hamming_encode(const mxArray **args) {
         const uint32_t r = (uint32_t)integer(args[0], index, 4294967296.0);
         const uint64_t message = (uint64_t)integer(args[1], index, 18446744073709551616.0);
         check(rm_finitefieldscodes_extended_hamming_encode(r, message, &out, &detail), &detail);
-        memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));
+        memcpy((char *)mxGetData(result) + (size_t)index * sizeof(out), &out, sizeof(out));
     }
     return result;
 }
@@ -256,7 +256,7 @@ static mxArray *call_count_primitive(const mxArray **args) {
         const uint32_t field = (uint32_t)integer(args[0], index, 4294967296.0);
         const size_t m = (size_t)integer(args[1], index, ((double)SIZE_MAX + 1.0));
         check(rm_finitefieldscodes_count_primitive(field, m, &out, &detail), &detail);
-        memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));
+        memcpy((char *)mxGetData(result) + (size_t)index * sizeof(out), &out, sizeof(out));
     }
     return result;
 }
@@ -269,7 +269,7 @@ static mxArray *call_rm_dimension(const mxArray **args) {
         const uint32_t r = (uint32_t)integer(args[0], index, 4294967296.0);
         const uint32_t m = (uint32_t)integer(args[1], index, 4294967296.0);
         check(rm_finitefieldscodes_rm_dimension(r, m, &out, &detail), &detail);
-        memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));
+        memcpy((char *)mxGetData(result) + (size_t)index * sizeof(out), &out, sizeof(out));
     }
     return result;
 }
@@ -283,7 +283,7 @@ static mxArray *call_rm_encode(const mxArray **args) {
         const uint32_t m = (uint32_t)integer(args[1], index, 4294967296.0);
         const uint64_t message = (uint64_t)integer(args[2], index, 18446744073709551616.0);
         check(rm_finitefieldscodes_rm_encode(r, m, message, &out, &detail), &detail);
-        memcpy((char *)mxGetData(result) + index * sizeof(out), &out, sizeof(out));
+        memcpy((char *)mxGetData(result) + (size_t)index * sizeof(out), &out, sizeof(out));
     }
     return result;
 }
