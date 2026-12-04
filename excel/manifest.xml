@@ -22,11 +22,9 @@
         <Namespace resid="Namespace" />
       </ExtensionPoint></AllFormFactors>
     </Host></Hosts>
-    <Resources>
-      <bt:Urls><bt:Url id="Page" DefaultValue="https://localhost:3000/excel/src/functions.html" />
+    <Resources><bt:Urls><bt:Url id="Page" DefaultValue="https://localhost:3000/excel/src/functions.html" />
         <bt:Url id="Script" DefaultValue="https://localhost:3000/excel/src/register.js" />
         <bt:Url id="Metadata" DefaultValue="https://localhost:3000/excel/generated/functions.json" /></bt:Urls>
-      <bt:ShortStrings><bt:String id="Namespace" DefaultValue="FFCODES" /></bt:ShortStrings>
-    </Resources>
+      <bt:ShortStrings><bt:String id="Namespace" DefaultValue="FFCODES" /></bt:ShortStrings></Resources>
   </VersionOverrides>
 </OfficeApp>
