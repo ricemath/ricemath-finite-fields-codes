@@ -36,13 +36,13 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out)
         check(equals(args[4], params)); check(equals(args[9], help)); \
         check(count == 10 + XLL_ARITY_##shape); \
         check(equals(args[10], h1)); \
-        if (count > 11) { check(equals(args[11], h2)); check(equals(args[12], h3)); } \
+        if (count >= 13) { check(equals(args[11], h2)); check(equals(args[12], h3)); } \
         if (count > 13) { check(equals(args[13], h4)); } \
     } \
     ++row;
 #include "udf_list.h"
 #undef UDF
-    ++registrations; out->xltype = xltypeNum; out->val.num = (double)registrations;
+    check(row == 4); ++registrations; out->xltype = xltypeNum; out->val.num = (double)registrations;
     return xlretSuccess;
 }
 static FARPROC symbol(HMODULE library, const char *name) {

@@ -5,3 +5,4 @@ Keep the existing gate steps and repository rules intact; report unavailable Win
 - 2026-12-04T13:33:48Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: PROVENANCE.md, docs/worker-notes/demand-b06cb276ae164fe384b4dda23bd20f2a.md, excel-xll/tests/harness.c.
 Harness first failed as expected for the absent ABI header; added fresh ABI declarations, X-macro rows and checked scalar wrappers. Both C translation units now compiled with the full warning flags.
 Added the four XLL gate stages and exact AGENTS quality item. Running direct clang-tidy/cppcheck despite the missing Rust Windows target.
+Direct gcc checks passed. Corrected cppcheck findings about const input and pointer-visible assignments; the full gate is still running. Rust Windows target remains unavailable locally.
