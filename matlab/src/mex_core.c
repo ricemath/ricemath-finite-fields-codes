@@ -8,7 +8,7 @@ typedef struct {
     const char *name;
     int count;
     int slices;
-    mxArray *(*call)(const mxArray **args);
+    mxArray *(*call)(const mxArray **args, RmFinitefieldscodesErrorDetail *detail);
 } Entry;
 static mwSize element_count(const mxArray *arg)
 {
@@ -17,24 +17,6 @@ static mwSize element_count(const mxArray *arg)
         mexErrMsgIdAndTxt("ricemath:finitefieldscodes:invalid_input", "Array is too large");
     }
     return (mwSize)count;
-}
-static void check(int32_t code, const RmFinitefieldscodesErrorDetail *detail)
-{
-    if (code != 0) {
-        char identifier[100];
-        (void)snprintf(identifier, sizeof(identifier), "ricemath:finitefieldscodes:%s",
-                       rm_finitefieldscodes_error_kind_name(code));
-        mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
-    }
-}
-static double integer(const mxArray *arg, mwIndex index, double limit)
-{
-    const double value = mxGetPr(arg)[index];
-    if (!isfinite(value) || value < 0.0 || value >= limit || floor(value) != value) {
-        mexErrMsgIdAndTxt("ricemath:finitefieldscodes:invalid_input",
-                          "Expected a finite nonnegative integer within the C argument range");
-    }
-    return value;
 }
 static mxArray *scalar(const void *value, mxClassID kind)
 {
@@ -112,7 +94,7 @@ static void validate(const Entry *entry, int nrhs, const mxArray **prhs)
             }
             continue;
         }
-        if (!mxIsDouble(arg) || mxIsComplex(arg) || mxIsSparse(arg) ||
+        if ((!mxIsDouble(arg) && !mxIsUint64(arg)) || mxIsComplex(arg) || mxIsSparse(arg) ||
             mxGetNumberOfDimensions(arg) != mxGetNumberOfDimensions(prhs[1]) ||
             memcmp(mxGetDimensions(arg), mxGetDimensions(prhs[1]),
                    (size_t)mxGetNumberOfDimensions(arg) * sizeof(mwSize)) != 0) {
@@ -121,12 +103,36 @@ static void validate(const Entry *entry, int nrhs, const mxArray **prhs)
         }
     }
 }
+static mxArray *diagnostic(const RmFinitefieldscodesErrorDetail *detail)
+{
+    const char *fields[] = {"status", "kind_name", "field", "reason", "set"};
+    const char *numeric[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t integers[] = {detail->expected, detail->found, detail->index};
+    const double values[] = {detail->expected_value, detail->found_value};
+    mxArray *result = mxCreateStructMatrix(1, 1, 5, fields);
+    mxSetField(result, 0, "status", scalar(&detail->code, mxINT32_CLASS));
+    mxSetField(result, 0, "kind_name", mxCreateString(rm_finitefieldscodes_error_kind_name(detail->code)));
+    mxSetField(result, 0, "field", mxCreateString(detail->field));
+    mxSetField(result, 0, "reason", mxCreateString(detail->reason));
+    mxSetField(result, 0, "set", scalar(&detail->set, mxUINT32_CLASS));
+    for (size_t i = 0; i < 5; ++i) {
+        if ((detail->set & (UINT32_C(1) << i)) != 0) {
+            (void)mxAddField(result, numeric[i]);
+            mxSetField(result, 0, numeric[i], i < 3 ? scalar(&integers[i], mxUINT64_CLASS)
+                                                   : scalar(&values[i - 3], mxDOUBLE_CLASS));
+        }
+    }
+    return result;
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[128];
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) {
         mexErrMsgIdAndTxt("ricemath:finitefieldscodes:invalid_input", "Expected a function name");
+    }
+    if (nlhs == 2) {
+        plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
     }
     if (nrhs == 1 && strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_finitefieldscodes_version());
@@ -139,7 +145,12 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     for (size_t index = 0; index < sizeof(entries) / sizeof(entries[0]); ++index) {
         if (strcmp(name, entries[index].name) == 0) {
             validate(&entries[index], nrhs, prhs);
-            plhs[0] = entries[index].call(prhs + 1);
+            RmFinitefieldscodesErrorDetail detail = {0};
+            plhs[0] = entries[index].call(prhs + 1, &detail);
+            if (nlhs == 2 && detail.code != 0) {
+                mxDestroyArray(plhs[1]);
+                plhs[1] = diagnostic(&detail);
+            }
             return;
         }
     }
