@@ -86,6 +86,7 @@ static void slice_cases(HMODULE library) {
 }
 #define XLL_REPLAY_IMPLEMENTATION
 #include "udf_list.h"
+#include "docs.c"
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     wchar_t path[1024];
@@ -98,6 +99,7 @@ int main(int argc, char **argv) {
     if (open_addin == NULL || open_addin() != 1) { return 2; }
     check(registrations == 44);
     slice_cases(library); failures += replay(library, argv[2]);
+    failures += docs_check(library);
     for (size_t i = 0; i < 44; ++i) { check(seen[i] == 1); }
     XLOPER12 *(WINAPI *prime)(double) = NULL;
     address = symbol(library, "xll_is_prime"); memcpy((void *)&prime, (const void *)&address, sizeof(prime));
