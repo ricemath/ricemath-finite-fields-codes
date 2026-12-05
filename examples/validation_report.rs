@@ -1,10 +1,4 @@
 //! Deterministic exact fixture validation, grouped by function and oracle routes.
-#[expect(
-    dead_code,
-    clippy::panic,
-    clippy::indexing_slicing,
-    reason = "shared test helper reused by the validation report example"
-)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
