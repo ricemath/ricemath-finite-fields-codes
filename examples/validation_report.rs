@@ -128,16 +128,16 @@ fn out_list<T: core::fmt::Display>(values: &[T]) -> String {
     format!("out={}", list(values))
 }
 
-fn factors(factors: &[Factor]) -> Result<String, Error> {
+fn factors(factors: &[Factor]) -> String {
     let parts: Vec<String> = factors
         .iter()
         .map(|factor| format!("{}^{}", list(factor.poly()), factor.multiplicity))
         .collect();
-    Ok(if parts.is_empty() {
+    if parts.is_empty() {
         "factors=-".to_owned()
     } else {
         format!("factors={}", parts.join("|"))
-    })
+    }
 }
 
 fn decoded(decoded: &ff::BinaryDecoded) -> String {
@@ -219,12 +219,20 @@ fn polynomial(r: &Row, name: &str) -> Result<String, Error> {
                 list(prefix(&rem, nr)?)
             ));
         }
-        "scale" => poly::scale(f, &a, r.u32("c")?, &mut out)?,
-        "monic" => poly::monic(f, &a, &mut out)?,
-        "eval" => return poly::eval(f, &a, r.u32("x")?).map(value),
-        "derivative" => poly::derivative(f, &a, &mut out)?,
-        "mul_mod" => poly::mul_mod(f, &a, &r.list("b")?, &r.list("m")?, &mut out)?,
-        "pow_mod" => poly::pow_mod(f, &a, r.u64("e")?, &r.list("m")?, &mut out)?,
+        _ => return polynomial_unary_or_modular(r, name, f, &a),
+    };
+    Ok(out_list(prefix(&out, len)?))
+}
+
+fn polynomial_unary_or_modular(r: &Row, name: &str, f: Fp, a: &[u32]) -> Result<String, Error> {
+    let mut out = [7; 2 * ff::MAX_LEN + 3];
+    let len = match name {
+        "scale" => poly::scale(f, a, r.u32("c")?, &mut out)?,
+        "monic" => poly::monic(f, a, &mut out)?,
+        "eval" => return poly::eval(f, a, r.u32("x")?).map(value),
+        "derivative" => poly::derivative(f, a, &mut out)?,
+        "mul_mod" => poly::mul_mod(f, a, &r.list("b")?, &r.list("m")?, &mut out)?,
+        "pow_mod" => poly::pow_mod(f, a, r.u64("e")?, &r.list("m")?, &mut out)?,
         _ => return Err(unknown()),
     };
     Ok(out_list(prefix(&out, len)?))
@@ -246,7 +254,7 @@ fn factoring(r: &Row, name: &str) -> Result<String, Error> {
         "factor" => ff::factor(f, &a, &mut fs)?,
         _ => return Err(unknown()),
     };
-    factors(prefix(&fs, count)?)
+    Ok(factors(prefix(&fs, count)?))
 }
 
 fn binary_code(r: &Row, name: &str) -> Result<String, Error> {
