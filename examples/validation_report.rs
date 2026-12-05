@@ -1,8 +1,4 @@
 //! Deterministic exact fixture validation, grouped by function and oracle routes.
-#[path = "../tests/common/mod.rs"]
-mod common;
-
-use common::{Row, decoded, factors, list, out_list, value};
 use ricemath_finite_fields_codes::{self as ff, Error, ExtField, Factor, Fp, poly};
 use std::collections::BTreeMap;
 use std::io::{self, Write};
@@ -299,4 +295,51 @@ fn main() -> Result<ExitCode, Box<dyn core::error::Error>> {
     } else {
         ExitCode::FAILURE
     })
+}
+
+#[cfg(test)]
+#[path = "../tests/common/mod.rs"]
+mod common;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn given_fixture_text_when_parsed_then_rows_and_errors_are_preserved() {
+        let text = std::fs::read_to_string("tests/fixtures/values.tsv")
+            .unwrap_or_else(|error| panic!("fixture: {error}"));
+        let parsed = parse_rows(&text).unwrap_or_else(|error| panic!("parse: {error}"));
+        let expected = common::all_rows();
+        assert_eq!(parsed.len(), expected.len());
+        for (actual, expected) in parsed.iter().zip(&expected) {
+            assert_eq!(actual.function, expected.function);
+            assert_eq!(actual.case, expected.case);
+            assert_eq!(actual.args, expected.args);
+            assert_eq!(actual.error, expected.error);
+            assert_eq!(actual.out, expected.out);
+            assert_eq!(actual.routes, expected.routes);
+            let got = evaluate(actual);
+            let got = match got {
+                Ok(out) => ("-".to_owned(), out),
+                Err(error) => (error_text(&error), "-".to_owned()),
+            };
+            assert_eq!(got, (expected.error.clone(), expected.out.clone()));
+        }
+    }
+
+    #[test]
+    fn given_malformed_fixture_when_parsed_then_an_error_is_returned() {
+        for text in ["", "bad header", "function\tcase\targs\terror\tout\troutes\nshort"] {
+            assert!(parse_rows(text).is_err());
+        }
+    }
+
+    #[test]
+    fn given_output_length_when_checked_then_only_valid_prefixes_are_returned() {
+        let out = [1, 2];
+        assert_eq!(prefix(&out, 0), Ok([].as_slice()));
+        assert_eq!(prefix(&out, 2), Ok(out.as_slice()));
+        assert!(matches!(prefix(&out, 3), Err(Error::BufferTooSmall { needed: 3, .. })));
+    }
 }
