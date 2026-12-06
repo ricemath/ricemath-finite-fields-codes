@@ -8,7 +8,6 @@ Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
 1. Given q=2,n=4,d=4, when tests/sverif.rs::bounds_order_has_a_real_counterexample runs, then Hamming exceeds Singleton while both agree with independent exact formulas.
 2. Given the small bounds grid, when tests/bounds.rs::bounds_order_on_small_grid runs, then every input is checked against independent definitions without a guard that hides failed comparisons.
-
 KEY_TAIL: SVERIF-FIX-2-COMPLETE-AUDIT
 TITLE: Complete independent oracle and binding evidence
 SIZE: m
