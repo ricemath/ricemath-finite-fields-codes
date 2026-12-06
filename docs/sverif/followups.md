@@ -13,7 +13,7 @@ TITLE: Complete independent oracle and binding evidence
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F1 and F3. No ignored test to turn on. May change tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md, docs/sverif/followups.md, and scope documentation with separate owner authorization for protected paths. Complete the missing per-function independent points, binding inventory/error coverage, item docs/examples and source comparisons; report unavailable sources honestly. Do not change src/ to resolve the false bounds-order statement.
+F1, F3 and F4. No ignored test to turn on. May change tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md, docs/sverif/followups.md, and scope documentation with separate owner authorization for protected paths. Resolve the Octave gate failure without weakening the gate; complete the missing per-function independent points, binding inventory/error coverage, item docs/examples and source comparisons; report unavailable sources honestly. Do not change src/ to resolve the false bounds-order statement.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
 1. Given the public spec inventory, when tests/sverif.rs::fresh_points_match_exactly runs, then every function has 3–6 independently checked fresh points or an explicit unavailable-source reason and no reference value is handwritten.
