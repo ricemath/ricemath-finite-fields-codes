@@ -1,13 +1,15 @@
 """Generate exact fresh inputs using repository O/S routes; never call the crate."""
 from __future__ import annotations
- import argparse
+
+import argparse
 import ast
 import importlib.metadata
 import importlib.util
 import inspect
 from collections import Counter
 from pathlib import Path
- ROOT = Path(__file__).resolve().parents[2]
+
+ROOT = Path(__file__).resolve().parents[2]
 def load(name: str) -> object:
     """Load an approved repository oracle without running its command entry point."""
     spec = importlib.util.spec_from_file_location( name, ROOT / "tools/oracle" / f"{name}.py" )
