@@ -1,0 +1,28 @@
+# Draft spec, status proposed; not in spec/.
+name: rs_decode_erasures
+module: rs_decode
+status: proposed
+row: RS-ERASURES
+functions: [rs_decode_erasures]
+no_rows: []
+signatures: |
+  pub fn rs_decode_erasures(p: u32, n: u32, k: u32, word: &[u32], erased: &[u32], out: &mut [u32]) -> Result<usize, Error>
+summary: "Reed-Solomon decoder with known erasure positions"
+fixture: values.tsv rs_decode_erasures
+formula: "errata locator from the erasures, Berlekamp-Massey on modified syndromes; correct when 2e + s <= n - k"
+range_note: "erased positions below n and distinct (InvalidInput erased); 2e + s above n - k: DecodingFailure"
+citations:
+  - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in this row)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "exact Python integers (formulas.py)"
+    test: tests/rs_decode_erasures.rs
+  - route: S
+    what: "search for the codeword nearest outside the erased positions"
+    test: tests/rs_decode_erasures.rs
+  - route: P
+    what: "every pattern with 2e + s <= n - k is corrected on small codes"
+    test: tests/rs_decode_erasures.rs
+types: [exact integers: u32 elements]
