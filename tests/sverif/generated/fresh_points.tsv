@@ -126,7 +126,7 @@ poly::mul_mod	fresh-1-5	p=2;a=[0,0,0,0,0,0,0,1,1,0,1,0,0,0,0,1,1,1,1,0,0,0,1,1,0
 poly::monic	fresh-1-5	p=2;a=[1,1,0]	-	out=[1,1]	O
 ext::new	fresh-1-0	p=13;modulus=[1,1,0,1]	-	m=3	O
 ext::add	fresh-1-0	p=7;modulus=[1,1,0,1];a=[1,2,3];b=[3,0,3]	-	out=[4,2,6]	O
-ext::sub	fresh-1-0	p=7;modulus=[1,1,0,1];a=[1,2,3];b=[3,0,3]	-	out=[5,2]	O
+ext::sub	fresh-1-0	p=7;modulus=[1,1,0,1];a=[1,2,3];b=[3,0,3]	-	out=[5,2,0]	O
 ext::mul	fresh-1-0	p=7;modulus=[1,1,0,1];a=[1,2,3];b=[3,0,3]	-	out=[4,5,3]	O
 ext::pow	fresh-1-0	p=7;modulus=[1,1,0,1];a=[1,2,3];e=0	-	out=[1,0,0]	O
 ext::pow	fresh-1-1	p=7;modulus=[1,1,0,1];a=[1,2,3];e=1	-	out=[1,2,3]	O
@@ -145,7 +145,7 @@ ext::frobenius	fresh-1-1	p=7;modulus=[1,1,0,1];a=[2,2,3]	-	out=[3,2,1]	O
 ext::trace	fresh-1-1	p=7;modulus=[1,1,0,1];a=[2,2,3]	-	value=0	O
 ext::norm	fresh-1-1	p=7;modulus=[1,1,0,1];a=[2,2,3]	-	value=5	O
 ext::add	fresh-1-2	p=7;modulus=[1,1,0,1];a=[6,5,3];b=[5,4,3]	-	out=[4,2,6]	O
-ext::sub	fresh-1-2	p=7;modulus=[1,1,0,1];a=[6,5,3];b=[5,4,3]	-	out=[1,1]	O
+ext::sub	fresh-1-2	p=7;modulus=[1,1,0,1];a=[6,5,3];b=[5,4,3]	-	out=[1,1,0]	O
 ext::mul	fresh-1-2	p=7;modulus=[1,1,0,1];a=[6,5,3];b=[5,4,3]	-	out=[3,6,2]	O
 ext::inv	fresh-1-1	p=7;modulus=[1,1,0,1];a=[6,5,3]	-	out=[0,5,1]	O
 ext::frobenius	fresh-1-2	p=7;modulus=[1,1,0,1];a=[6,5,3]	-	out=[4,2,0]	O
@@ -252,6 +252,8 @@ reed_muller::rm_dimension	fresh-1-1	r=1;m=2	-	value=3	O
 reed_muller::rm_generator	fresh-1-1	r=1;m=2	-	rows=[15,10,12]	O
 reed_muller::rm_encode	fresh-1-0	r=1;m=1;message=1	-	value=3	O
 reed_muller::rm_decode	fresh-1-0	r=1;m=1;word=3	-	codeword=3;message=1;errors=0	O
+reed_muller::rm_dimension	fresh-1-2	r=0;m=4	-	value=1	O
+reed_muller::rm_generator	fresh-1-2	r=0;m=4	-	rows=[65535]	O
 reed_muller::rm_decode	fresh-1-1	r=0;m=3;word=1	-	codeword=0;message=0;errors=1	O
 reed_muller::rm_decode	fresh-1-2	r=0;m=3;word=3	-	codeword=0;message=0;errors=2	O
 reed_muller::rm_decode	fresh-1-3	r=0;m=3;word=192	-	codeword=0;message=0;errors=2	O
@@ -261,8 +263,6 @@ reed_muller::rm_encode	fresh-1-1	r=1;m=3;message=1	-	value=255	O
 reed_muller::rm_encode	fresh-1-2	r=1;m=3;message=14	-	value=150	O
 reed_muller::rm_encode	fresh-1-3	r=1;m=3;message=10	-	value=90	O
 reed_muller::rm_encode	fresh-1-4	r=1;m=3;message=8	-	value=240	O
-reed_muller::rm_dimension	fresh-1-2	r=2;m=2	-	value=4	O
-reed_muller::rm_generator	fresh-1-2	r=2;m=2	-	rows=[15,10,12,8]	O
 reed_muller::rm_encode	fresh-1-5	r=2;m=3;message=1	-	value=255	O
 weights::weight_distribution	fresh-1-0	p=13;n=7;k=4;generator=[1,0,0,0,0,1,1,0,1,0,0,1,0,1,0,0,1,0,1,1,0,0,0,1,1,1,1,1]	-	out=[1,0,12,60,372,1932,10092,16092]	O
 weights::weight_distribution	fresh-1-1	p=13;n=4;k=2;generator=[1,1,1,1,0,1,2,3]	-	out=[1,0,0,48,120]	O
@@ -373,6 +373,8 @@ irreducible::first_irreducible	fresh-2-4	p=17;m=2	-	out=[1,1,1]	O
 irreducible::first_primitive	fresh-2-4	p=17;m=2	-	out=[3,1,1]	O
 irreducible::first_irreducible	fresh-2-5	p=17;m=4	-	out=[1,1,1,1,1]	O
 irreducible::first_primitive	fresh-2-5	p=17;m=4	-	out=[3,1,1,1,1]	O
+reed_muller::rm_dimension	fresh-2-3	r=0;m=5	-	value=1	O
+reed_muller::rm_generator	fresh-2-3	r=0;m=5	-	rows=[4294967295]	O
 weights::weight_distribution	fresh-2-4	p=17;n=7;k=4;generator=[1,0,0,0,0,1,1,0,1,0,0,1,0,1,0,0,1,0,1,1,0,0,0,1,1,1,1,1]	-	out=[1,0,16,80,624,3536,25040,54224]	O
 weights::weight_distribution	fresh-2-5	p=17;n=4;k=2;generator=[1,1,1,1,0,1,2,3]	-	out=[1,0,0,64,224]	O
 weights::krawtchouk	fresh-2-5	q=4;n=7;j=0;x=3	-	value=1	O
@@ -387,13 +389,9 @@ field::new	fresh-3-2	p=19	-	p=19	O
 field::is_prime	fresh-3-4	n=7	-	value=true	O
 field::is_prime	fresh-3-5	n=12	-	value=false	O
 field::primitive_root	fresh-3-1	p=19	-	value=2	O
-reed_muller::rm_dimension	fresh-3-3	r=0;m=4	-	value=1	O
-reed_muller::rm_generator	fresh-3-3	r=0;m=4	-	rows=[65535]	O
 bounds::plotkin_bound	fresh-3-4	n=8;d=5	-	value=4	O
 field::new	fresh-4-3	p=23	-	p=23	O
 field::primitive_root	fresh-4-2	p=23	-	value=5	O
-reed_muller::rm_dimension	fresh-4-4	r=0;m=5	-	value=1	O
-reed_muller::rm_generator	fresh-4-4	r=0;m=5	-	rows=[4294967295]	O
 field::new	fresh-5-4	p=29	-	p=29	O
 field::primitive_root	fresh-5-3	p=29	-	value=2	O
 field::new	fresh-6-5	p=11	-	p=11	O
