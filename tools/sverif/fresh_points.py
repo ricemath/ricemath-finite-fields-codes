@@ -61,10 +61,8 @@ def extension(name: str, params: dict, data: dict, p: int) -> str:
     return actual
 
 
-def calculate(function: str, data: dict, fo: object, ex: object, qr: object) -> object:
-    """Evaluate exact definitions independently of the Rust implementation."""
-    module, name = function.split("::")
-    params = dict(data)
+def validate(module: str, name: str, data: dict, fo: object) -> None:
+    """Validate the domain before calling low-level formula helpers."""
     p = data.get("p", 2)
     if module == "poly":
         for key in ("a", "b", "m"):
@@ -77,41 +75,38 @@ def calculate(function: str, data: dict, fo: object, ex: object, qr: object) -> 
         for key in ("a", "b"):
             if key in data:
                 fo.ext_elem(key, data[key], p, m)
-    if module == "sqfree" and name == "distinct_degree_factorization":
-        if fo.pgcd(data["f"], fo.pderiv(data["f"], p), p) != [1]:
-            raise ValueError
+    if (module == "sqfree" and name == "distinct_degree_factorization"
+            and fo.pgcd(data["f"], fo.pderiv(data["f"], p), p) != [1]):
+        raise ValueError
     if name == "equal_degree_factorization":
         raise ValueError
-    if module == "field" and name in {"add", "sub", "mul", "neg", "pow", "div"}:
-        a, b = data["a"], data.get("b", 1)
-        result = {
-            "add": lambda a=a, b=b, p=p, data=data, fo=fo: (a + b) % p,
-            "sub": lambda a=a, b=b, p=p, data=data, fo=fo: (a - b) % p,
-            "mul": lambda a=a, b=b, p=p, data=data, fo=fo: a * b % p,
-            "neg": lambda a=a, b=b, p=p, data=data, fo=fo: -a % p,
-            "pow": lambda a=a, b=b, p=p, data=data, fo=fo: pow(a, data["e"], p),
-            "div": lambda a=a, b=b, p=p, data=data, fo=fo: a * fo.field_inv(b, p) % p,
-        }[name]()
-    elif module == "poly" and name == "degree":
-        result = len(fo.trim(data["a"])) - 1
-        result = "none" if result < 0 else result
 
-    else:
-        return call_oracle(module, name, params, data, p, fo, ex, qr)
+
+def calculate(function: str, data: dict, sources: tuple) -> object:
+    """Evaluate exact definitions independently of Rust."""
+    module, name = function.split("::")
+    fo, _ex, _qr = sources
+    validate(module, name, data, fo)
+    p, a, b = data.get("p", 2), data.get("a", 0), data.get("b", 1)
+    if module == "field" and name in {"add", "sub", "mul", "neg", "pow", "div"}:
+        operations = {"add": lambda: (a+b) % p, "sub": lambda: (a-b) % p,
+                      "mul": lambda: a*b % p, "neg": lambda: -a % p,
+                      "pow": lambda: pow(a, data["e"], p),
+                      "div": lambda: a*fo.field_inv(b, p) % p}
+        return operations[name]()
+    if module == "poly" and name == "degree":
+        return len(fo.trim(a))-1 if fo.trim(a) else "none"
+    result = call_oracle(function, data, sources)
+    if module == "ext" and name in {"add", "sub"}:
+        return fo.pad(result, len(data["modulus"])-1)
     return result
 
 
-def call_oracle(
-    module: str,
-    name: str,
-    params: dict,
-    data: dict,
-    p: int,
-    fo: object,
-    ex: object,
-    qr: object,
-) -> object:
+def call_oracle(function: str, data: dict, sources: tuple) -> object:
     """Resolve a repository oracle call by its explicit mathematical name."""
+    module, name = function.split("::")
+    fo, ex, qr = sources
+    params, p = dict(data), data.get("p", 2)
     actual = ALIASES.get(name, name)
     if module == "poly":
         actual = {
@@ -134,8 +129,7 @@ def call_oracle(
     fn = getattr(source, actual)
     params["msg"] = data.get("message")
     params["gen"] = data.get("generator")
-    result = fn(**{k: params[k] for k in inspect.signature(fn).parameters})
-    return result
+    return fn(**{k: params[k] for k in inspect.signature(fn).parameters})
 
 
 def render(module: str, name: str, result: object) -> str:
@@ -160,14 +154,40 @@ def render(module: str, name: str, result: object) -> str:
     if isinstance(result, list):
         return f"{'rows' if name == 'rm_generator' else 'out'}={str(result).replace(' ', '')}"
     if isinstance(result, tuple):
-        if name == "div_rem":
-            return f"q={str(result[0]).replace(' ', '')};r={str(result[1]).replace(' ', '')}"
-        if name == "qr_generators":
-            return f"g1={result[0]};g2={result[1]}"
-        if name == "rs_decode":
-            return f"out={str(result[0]).replace(' ', '')};errors={result[1]}"
-        return f"codeword={result[0]};message={result[1]};errors={result[2]}"
+        return render_tuple(name, result)
     return f"value={result}"
+
+
+def render_tuple(name: str, result: tuple) -> str:
+    """Render multiple exact outputs in signature order."""
+    if name == "div_rem":
+        return f"q={str(result[0]).replace(' ', '')};r={str(result[1]).replace(' ', '')}"
+    if name == "rs_decode":
+        return f"out={str(result[0]).replace(' ', '')};errors={result[1]}"
+    return f"codeword={result[0]};message={result[1]};errors={result[2]}"
+
+
+def perturb(data: dict, trial: int) -> dict:
+    """Vary local inputs deterministically; reference values are always recomputed."""
+    for key in ("a", "b", "message", "word", "soft", "f", "e"):
+        if key in data:
+            value, modulus = data[key], data.get("p", 2)
+            data[key] = ([(x+trial+i) % modulus for i,x in enumerate(value)]
+                         if isinstance(value, list) else value ^ trial)
+            return data
+    key = next((k for k in ("p", "q", "n", "m") if k in data), None)
+    if key:
+        data[key] = (11,13,17,19,23,29)[trial % 6] if key == "p" else data[key]+trial
+    return data
+
+
+def bounded(data: dict) -> bool:
+    """Keep fresh generation finite; existing replay covers large endpoints."""
+    return (len(data.get("modulus", [])) <= 5 and data.get("p", 2) <= 29
+            and data.get("p", 2)**data.get("k", 1) <= 4096
+            and len(data.get("f", [])) <= 9 and data.get("n", 1) <= 32
+            and (not isinstance(data.get("m", 1), int) or data.get("m", 1) <= 4)
+            and data.get("k", 1) <= 5)
 
 
 def main() -> None:
@@ -202,40 +222,14 @@ def main() -> None:
                 for k, v in (part.split("=", 1) for part in text.split(";"))
             }
             module, name = function.split("::")
-            if (
-                len(data.get("modulus", [])) > 5
-                or data.get("p", 2) ** data.get("k", 1) > 4096
-                or data.get("p", 2) > 29
-                or len(data.get("f", [])) > 9
-                or data.get("n", 1) > 32
-                or (isinstance(data.get("m", 1), int) and data.get("m", 1) > 4)
-                or data.get("k", 1) > 5
-            ):
+            if not bounded(data):
                 continue
-            for key in ("a", "b", "message", "word", "soft", "f", "e", "n", "p"):
-                if key in data and key not in {"p", "n"}:
-                    value = data[key]
-                    modulus = data.get("p", 2)
-                    data[key] = (
-                        [(x + trial + i) % modulus for i, x in enumerate(value)]
-                        if isinstance(value, list)
-                        else value ^ trial
-                    )
-                    break
-            else:
-                if "p" in data:
-                    data["p"] = (11, 13, 17, 19, 23, 29)[trial % 6]
-                elif "q" in data:
-                    data["q"] += trial
-                elif "n" in data:
-                    data["n"] += trial
-                elif "m" in data:
-                    data["m"] = trial % 6 + 1
+            data = perturb(data, trial)
             fresh = ";".join(f"{k}={str(v).replace(' ', '')}" for k, v in data.items())
             if (function, fresh) in seen:
                 continue
             try:
-                result = calculate(function, data, fo, ex, qr)
+                result = calculate(function, data, (fo, ex, qr))
                 output = render(module, name, result)
                 rows.append(
                     [
