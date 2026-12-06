@@ -153,3 +153,9 @@ unmutated baseline (127 seconds build, 46 seconds test), then was interrupted by
 its 180-second budget before any completed mutation outcome. These attempts do
 not establish a completed unrestricted sweep. The original-list replay and eight
 isolated helper checks are the completed mutation results.
+
+Gate environment: XDG_CACHE_HOME, GOCACHE and GOLANGCI_LINT_CACHE use writable
+caches below target; OCTAVE_HISTFILE is /dev/null. TMPDIR must use the assigned
+external temporary directory: the Octave package test deliberately rejects package
+output inside the checkout. That isolated test passes 2/2 with the external path.
+These are process settings only; no gate or port source was changed.
