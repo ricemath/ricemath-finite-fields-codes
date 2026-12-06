@@ -82,3 +82,11 @@ The full unfiltered 583-mutation run was attempted but not completed within the
 session budget: initial scratch storage failed, and complete-suite rebuilds were
 too slow. The completed scan covers every mutation supplied in the task, rather
 than claiming a new exhaustive mutation inventory for these modules.
+
+The repository gate passed every check before its final XLL Wine harness, including
+standard/no_std Rust tests and all binding replays. The final harness could not
+start: `wineserver` tried to create its server directory under the read-only
+`/run/user/1000/wine`. Redirecting the writable cache fixed an earlier Go-lint
+cache failure, but setting a writable `XDG_RUNTIME_DIR` did not redirect Wine.
+The standalone harness reproduced the same failure, so `GATE GREEN` was not
+obtained in this environment; no gate check or production code was weakened.
