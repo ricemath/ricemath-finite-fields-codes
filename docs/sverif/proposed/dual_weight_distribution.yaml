@@ -1,0 +1,25 @@
+# Draft spec, status proposed; not in spec/.
+name: dual_weight_distribution
+module: weights
+status: proposed
+row: DUAL-WEIGHTS
+functions: [dual_weight_distribution]
+no_rows: []
+signatures: |
+  pub fn dual_weight_distribution(p: u32, n: u32, a: &[u128], out: &mut [u128]) -> Result<usize, Error>
+summary: "weight distribution of the dual code from that of the code"
+fixture: values.tsv dual_weight_distribution
+formula: "B_j = (1/|C|) sum_i A_i K_j(i), exact division"
+range_note: "a.len() == n + 1 (InvalidInput a); no exact division: InvalidInput a; overflow: Overflow; short slice: BufferTooSmall"
+citations:
+  - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in this row)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "exact Python integers (formulas.py)"
+    test: tests/dual_weight_distribution.rs
+  - route: P
+    what: "applying it twice returns the input; the result sums to p^(n-k)"
+    test: tests/dual_weight_distribution.rs
+types: [exact integers: u128 counts]
