@@ -60,3 +60,25 @@ not an iteration cap. No production change is made here.
 | `reed_muller.rs:268:32`, `rm_decode` | `-` to `/` | No explicit cap: division by one preserves a nonzero subset state. |
 | `reed_muller.rs:268:37`, `rm_decode` | `&` to `^` | No explicit cap: for mask 1 the subset state remains 1 forever. |
 | `reed_muller.rs:268:37`, `rm_decode` | `&` to `\|` | No explicit cap: for mask 1 the subset state remains 1 forever. |
+
+Verification used cargo-mutants 27.1.0 with two workers. Selecting the 43 supplied
+mutations and running the affected module tests plus the existing and new mutation
+regressions produced 21 original survivors, both generator mutations caught,
+19 timeouts, and the formerly timed-out `pow_mod_buf` mutation caught.
+The existing long `single_errors_and_distances` test was skipped for this scan;
+the repository gate runs it. All new tests together passed in 0.50 seconds.
+
+The tool also emitted the following two struct-field deletions despite the function
+filter, bringing this scan to 45 mutations. Both initially appeared missed because
+this module-only run omitted the existing factor regression suite; a separate run
+with `tests/mutants_2_factor_poly.rs` caught both.
+
+| Location | Mutation | Reason and verification |
+|---|---|---|
+| `factor.rs:77:9`, `entry` | delete `len` | This is not equivalent because defaulting the factor length to zero corrupts its polynomial metadata, which the existing factor-metadata regression observes. |
+| `factor.rs:78:9`, `entry` | delete `multiplicity` | This is not equivalent because defaulting multiplicity to zero loses the factor exponent, which the existing factor-metadata regression observes. |
+
+The full unfiltered 583-mutation run was attempted but not completed within the
+session budget: initial scratch storage failed, and complete-suite rebuilds were
+too slow. The completed scan covers every mutation supplied in the task, rather
+than claiming a new exhaustive mutation inventory for these modules.
