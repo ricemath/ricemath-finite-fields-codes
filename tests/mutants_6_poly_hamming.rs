@@ -37,14 +37,26 @@ fn hamming_boundary_bits_and_extended_parity() {
     // The all-one word has even intersection with each parity-check row.
     assert_eq!(hamming::hamming_encode(6, (1 << 57) - 1), Ok(u64::MAX >> 1));
     assert_eq!(hamming::hamming_syndrome(6, u64::MAX >> 1), Ok(0));
-    assert_eq!(hamming::extended_hamming_encode(6, (1 << 57) - 1), Ok(u64::MAX));
+    assert_eq!(
+        hamming::extended_hamming_encode(6, (1 << 57) - 1),
+        Ok(u64::MAX)
+    );
     let decoded = hamming::extended_hamming_decode(6, u64::MAX ^ (1 << 63)).unwrap();
-    assert_eq!((decoded.codeword, decoded.message, decoded.errors), (u64::MAX, (1 << 57) - 1, 1));
+    assert_eq!(
+        (decoded.codeword, decoded.message, decoded.errors),
+        (u64::MAX, (1 << 57) - 1, 1)
+    );
 }
 
 #[test]
 fn majority_tie_is_failure_and_transform_tie_chooses_least_word() {
-    assert_eq!(reed_muller::rm_decode(0, 2, 0b0011), Err(Error::DecodingFailure));
+    assert_eq!(
+        reed_muller::rm_decode(0, 2, 0b0011),
+        Err(Error::DecodingFailure)
+    );
     let decoded = reed_muller::rm1_decode_soft(2, &[0; 4]).unwrap();
-    assert_eq!((decoded.codeword, decoded.message, decoded.errors), (0, 0, 0));
+    assert_eq!(
+        (decoded.codeword, decoded.message, decoded.errors),
+        (0, 0, 0)
+    );
 }
