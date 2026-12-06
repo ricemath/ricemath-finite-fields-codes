@@ -159,3 +159,5 @@ caches below target; OCTAVE_HISTFILE is /dev/null. TMPDIR must use the assigned
 external temporary directory: the Octave package test deliberately rejects package
 output inside the checkout. That isolated test passes 2/2 with the external path.
 These are process settings only; no gate or port source was changed.
+
+Final gate reached XLL clang-tidy/cppcheck at the session limit; GATE GREEN was not observed. All earlier gate stages, including Octave with external temporary storage, passed. A complete gate run remains required.
