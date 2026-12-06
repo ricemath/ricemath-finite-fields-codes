@@ -713,4 +713,34 @@ mod tests {
         assert_eq!(out.first(), Some(&5));
         assert_eq!(out.get(1), Some(&79));
     }
+
+    #[test]
+    fn modular_helpers_preserve_units_zero_and_large_residues() {
+        // Given unit/zero residues, when powering or multiplying, then exact identities hold.
+        assert_eq!(super::mul_mod_u64(u64::MAX - 1, u64::MAX - 1, u64::MAX), 1);
+        assert_eq!(super::mul_mod_u64(0, 17, 19), 0);
+        assert_eq!(pow_mod_u64(u64::MAX - 1, 1, u64::MAX), u64::MAX - 1);
+        assert_eq!(pow_mod_u64(0, 0, 7), 1);
+        assert_eq!(pow_mod_u64(0, 1, 7), 0);
+        assert_eq!(pow_mod_u64(6, u64::MAX, 7), 6);
+        assert_eq!(pow_mod_u64(6, u64::MAX - 1, 7), 1);
+        assert_eq!(super::gcd_u64(0, 0), 0);
+        assert_eq!(super::gcd_u64(0, 21), 21);
+        assert_eq!(super::gcd_u64(21, 0), 21);
+        assert_eq!(super::gcd_u64(21, 14), 7);
+        assert_eq!(super::narrow(u64::from(u32::MAX)), u32::MAX);
+    }
+
+    #[test]
+    fn strong_prime_test_covers_both_accepting_residues() {
+        // 17 is prime; 9 is composite and fails the strong test to base two.
+        assert!(super::strong_probable_prime(17, 1, 4, 17));
+        assert!(super::strong_probable_prime(17, 1, 4, 1));
+        assert!(super::strong_probable_prime(17, 1, 4, 16));
+        assert!(super::strong_probable_prime(17, 1, 4, 2));
+        assert!(!super::strong_probable_prime(9, 1, 3, 2));
+        for n in [0, 1, 4095, 4096, 4097, 67 * 67] {
+            assert!(!is_prime_u64(n));
+        }
+    }
 }
