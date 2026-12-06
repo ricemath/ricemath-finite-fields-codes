@@ -56,6 +56,8 @@ def main() -> None:
             data = {k: ast.literal_eval(v) for k, v in
                     (part.split("=", 1) for part in text.split(";"))}
             module, name = function.split("::")
+            if data.get("p", 2) > 29 or len(data.get("f", [])) > 9 or data.get("n", 1) > 32 or data.get("m", 1) > 4 or data.get("k", 1) > 5:
+                continue
             for key in ("a", "b", "message", "word", "soft", "f", "e", "n", "p"):
                 if key in data and key not in {"p", "n"}:
                     value = data[key]
