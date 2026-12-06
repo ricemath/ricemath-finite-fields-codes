@@ -1,0 +1,26 @@
+# Draft spec, status proposed; not in spec/.
+name: golay
+module: golay
+status: proposed
+row: GOLAY-CODES
+functions: [golay_encode, golay_decode]
+no_rows: []
+signatures: |
+  pub fn golay_encode(extended: bool, message: u64) -> Result<u64, Error>
+  pub fn golay_decode(extended: bool, word: u64) -> Result<BinaryDecoded, Error>
+summary: "binary Golay codes [23,12,7] and extended [24,12,8]"
+fixture: values.tsv golay
+formula: "cyclic code with a generator polynomial of degree 11 over GF(2); the extended code adds the overall parity bit"
+range_note: "message below 2^12 (InvalidInput message); word below 2^23 or 2^24 (InvalidInput word); more than 3 errors: DecodingFailure"
+citations:
+  - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in this row)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "exact Python integers (formulas.py)"
+    test: tests/golay.rs
+  - route: P
+    what: "every error of weight up to 3 is corrected; minimum distance 7 and 8 by search"
+    test: tests/golay.rs
+types: [exact integers: u64 words]

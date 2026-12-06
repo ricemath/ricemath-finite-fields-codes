@@ -1,0 +1,25 @@
+# Draft spec, status proposed; not in spec/.
+name: min_distance_bounds
+module: bounds
+status: proposed
+row: DIST-BOUNDS
+functions: [min_distance_bounds]
+no_rows: []
+signatures: |
+  pub fn min_distance_bounds(p: u32, n: u32, k: u32) -> Result<(u128, u128), Error>
+summary: "lower and upper bound on the minimum distance of an [n,k] code over GF(p)"
+fixture: values.tsv min_distance_bounds
+formula: "lower from Gilbert-Varshamov, upper the least of Singleton, Hamming and Griesmer"
+range_note: "n above MAX_LEN or k above n (InvalidInput)"
+citations:
+  - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in this row)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "exact Python integers (formulas.py)"
+    test: tests/min_distance_bounds.rs
+  - route: P
+    what: "lower <= upper; known codes of the crate lie between"
+    test: tests/min_distance_bounds.rs
+types: [exact integers: u128 bounds]

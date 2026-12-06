@@ -1,0 +1,25 @@
+# Draft spec, status proposed; not in spec/.
+name: hamming_parity_check
+module: hamming
+status: proposed
+row: HAMMING-H
+functions: [hamming_parity_check]
+no_rows: []
+signatures: |
+  pub fn hamming_parity_check(r: u32, out: &mut [u64]) -> Result<usize, Error>
+summary: "rows of the parity-check matrix of the Hamming code, one u64 per row"
+fixture: values.tsv hamming_parity_check
+formula: "column j (1-based) is the binary expansion of j"
+range_note: "r in 2..=6 (else InvalidInput r); short slice: BufferTooSmall"
+citations:
+  - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in this row)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "exact Python integers (formulas.py)"
+    test: tests/hamming_parity_check.rs
+  - route: P
+    what: "every codeword of hamming_encode has zero product with each row"
+    test: tests/hamming_parity_check.rs
+types: [exact integers: u64 words]
