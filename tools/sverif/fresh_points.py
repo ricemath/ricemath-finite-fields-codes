@@ -1,15 +1,13 @@
 """Generate exact fresh inputs using repository O/S routes; never call the crate."""
 from __future__ import annotations
-
-import argparse
+ import argparse
 import ast
 import importlib.metadata
 import importlib.util
 import inspect
 from collections import Counter
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[2]
+ ROOT = Path(__file__).resolve().parents[2]
 def load(name: str) -> object:
     """Load an approved repository oracle without running its command entry point."""
     spec = importlib.util.spec_from_file_location( name, ROOT / "tools/oracle" / f"{name}.py" )
@@ -89,11 +87,8 @@ def call_oracle(function: str, data: dict, sources: tuple) -> object:
             "pow_mod": "ppowmod", "derivative": "pderiv" }.get(name, "p" + name)
     if module == "ext":
         actual = extension(name, params, data, p)
-    source = ( ex
-        if actual in {"minimum", "orders"}
-        else qr
-        if name in {"qr_generators", "cyclic_encode"}
-        else fo )
+    source = ( ex if actual in {"minimum", "orders"}
+        else qr if name in {"qr_generators", "cyclic_encode"} else fo )
     actual = {"qr_generators": "qr", "cyclic_encode": "encode"}.get(name, actual)
     fn = getattr(source, actual)
     params["msg"] = data.get("message")
@@ -155,10 +150,8 @@ def main() -> None:
         parser.error("SKIPPED: source-code reading is not approved by PROVENANCE.md")
     fo, _br, ex, qr, _ml = [ load(n)
         for n in ("formulas", "brute", "gen_ext_minpoly", "gen_qr_codes", "gen_rm1_ml") ]
-    original = [ line.split("\t")
-        for p in [ ROOT / "tests/fixtures/values.tsv",
-            *sorted((ROOT / "tests/data").glob("*.tsv")) ]
-        for line in p.read_text().splitlines()
+    original = [ line.split("\t") for p in [ ROOT / "tests/fixtures/values.tsv",
+            *sorted((ROOT / "tests/data").glob("*.tsv")) ] for line in p.read_text().splitlines()
         if not line.startswith(("#", "function\t")) ]
     seen = {(r[0], r[2]) for r in original}
     rows, counts = [], Counter()
@@ -187,10 +180,8 @@ def main() -> None:
     header = ( f"# generator: tools/sverif/fresh_points.py {args.date} mpmath {version('mpmath')} "
         f"upstream none; exact integers; sympy {version('sympy')}\n" )
     dest = ROOT / "tests/sverif/generated/fresh_points.tsv"
-    dest.write_text( header
-        + "function\tcase\targs\terror\tout\troutes\n"
-        + "\n".join("\t".join(r) for r in rows)
-        + "\n" )
+    dest.write_text( header + "function\tcase\targs\terror\tout\troutes\n"
+        + "\n".join("\t".join(r) for r in rows) + "\n" )
     print( f"generated {len(rows)} fresh points for {len(counts)} functions; O only, S/X SKIPPED" )
 if __name__ == "__main__":
     main()
