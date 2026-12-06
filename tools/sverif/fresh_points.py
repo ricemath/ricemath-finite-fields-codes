@@ -32,15 +32,10 @@ ALIASES = { "new": "field_new", "order": "mult_order", "inv": "field_inv",
 def extension(name: str, params: dict, data: dict, p: int) -> str:
     """Map quotient-algebra arguments to the independent oracle."""
     params["f"] = data["modulus"]
-    actual = "ext_" + name
-    if name in {"add", "sub"}:
-        actual = "p" + name
+    actual = {"add": "padd", "sub": "psub", "min_poly": "minimum",
+              "order": "orders"}.get(name, "ext_"+name)
     if name == "frobenius":
         actual, params["e"] = "ext_pow", p
-    if name == "min_poly":
-        actual = "minimum"
-    if name == "order":
-        actual = "orders"
     return actual
 def validate(module: str, name: str, data: dict, fo: object) -> None:
     """Validate the domain before calling low-level formula helpers."""
