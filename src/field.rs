@@ -719,6 +719,7 @@ mod tests {
         // Given unit/zero residues, when powering or multiplying, then exact identities hold.
         assert_eq!(super::mul_mod_u64(u64::MAX - 1, u64::MAX - 1, u64::MAX), 1);
         assert_eq!(super::mul_mod_u64(0, 17, 19), 0);
+        assert_eq!(pow_mod_u64(u64::MAX - 1, 1, u64::MAX), u64::MAX - 1);
         assert_eq!(pow_mod_u64(0, 0, 7), 1);
         assert_eq!(pow_mod_u64(0, 1, 7), 0);
         assert_eq!(pow_mod_u64(6, u64::MAX, 7), 6);
