@@ -47,7 +47,7 @@ checks! { r;
     "hamming::extended_hamming_encode" => math::hamming::extended_hamming_encode(r.u32("r"), r.u64("message")).map(value),
     "hamming::extended_hamming_decode" => math::hamming::extended_hamming_decode(r.u32("r"), r.u64("word")).map(|d| common::decoded(&d)),
     "reed_muller::rm_dimension" => math::reed_muller::rm_dimension(r.u32("r"), r.u32("m")).map(value),
-    "reed_muller::rm_generator" => { let mut out = [99; 135]; let n = math::reed_muller::rm_generator(r.u32("r"), r.u32("m"), &mut out)?; Ok(output(&out, n)) },
+    "reed_muller::rm_generator" => { let mut out = [99; 135]; let n = math::reed_muller::rm_generator(r.u32("r"), r.u32("m"), &mut out)?; Ok(format!("rows={}",common::list(&out[..n]))) },
     "reed_muller::rm_encode" => math::reed_muller::rm_encode(r.u32("r"), r.u32("m"), r.u64("message")).map(value),
     "reed_muller::rm_decode" => math::reed_muller::rm_decode(r.u32("r"), r.u32("m"), r.u64("word")).map(|d| common::decoded(&d)),
     "reed_muller::rm1_decode_ml" => math::reed_muller::rm1_decode_ml(r.u32("m"), r.u64("word")).map(|d| common::decoded(&d)),
@@ -126,16 +126,17 @@ fn fresh_points_match_exactly() {
     // Given independent oracle points, when each API runs, then exact text agrees.
     let rows = fresh_rows();
     assert!(!rows.is_empty());
+    let mut failures = Vec::new();
     for r in rows {
-        assert_eq!(
-            evaluate(&r).unwrap_or_else(|e| panic!("{} {:?}: {e}", r.function, r.args)),
-            r.out,
-            "{} {} {:?}",
-            r.function,
-            r.case,
-            r.args
-        );
+        let actual = evaluate(&r).unwrap_or_else(|e| common::error_text(&e));
+        if actual != r.out {
+            failures.push(format!(
+                "{} {:?}: {actual} != {}",
+                r.function, r.args, r.out
+            ));
+        }
     }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 #[test]
 fn fresh_points_are_not_committed_inputs() {
