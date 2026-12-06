@@ -54,7 +54,7 @@ not an iteration cap. No production change is made here.
 | `poly.rs:236:45`, `div_rem_buf` | `+` to `-` | No explicit cap: wrong coordinates can prevent cancellation or cause arithmetic underflow. |
 | `poly.rs:237:25`, `div_rem_buf` | `+` to `*` | No explicit cap: writing the wrong remainder coordinate can leave its leading term unchanged. |
 | `poly.rs:237:25`, `div_rem_buf` | `+` to `-` | No explicit cap: wrong coordinates can prevent cancellation or cause arithmetic underflow. |
-| `poly.rs:286:27`, `pow_mod_buf` | `==` to `!=` | Bounded: the outer exponent loop has at most 64 iterations and each unmutated division reduces degree; a timeout is workload amplification rather than an unbounded loop. |
+| `poly.rs:286:27`, `pow_mod_buf` | `==` to `!=` | Bounded locally: the exponent loop has at most 64 iterations and unmutated division reduces degree, but this does not bound callers consuming the wrong result. |
 | `reed_muller.rs:250:19`, `rm_decode` | `-=` to `/=` | No explicit cap: dividing `start` by one leaves the while-loop state unchanged. |
 | `reed_muller.rs:268:32`, `rm_decode` | `-` to `+` | No explicit cap: for mask 2 the subset state can remain 2 forever. |
 | `reed_muller.rs:268:32`, `rm_decode` | `-` to `/` | No explicit cap: division by one preserves a nonzero subset state. |
