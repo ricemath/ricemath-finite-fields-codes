@@ -8,9 +8,10 @@ import importlib.util
 import inspect
 from collections import Counter
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
-def load(name: str) -> object:
+def load(name: str) -> ModuleType:
     """Load an approved repository oracle without running its command entry point."""
     spec = importlib.util.spec_from_file_location( name, ROOT / "tools/oracle" / f"{name}.py" )
     assert spec is not None
@@ -37,7 +38,7 @@ def extension(name: str, params: dict, data: dict, p: int) -> str:
     if name == "frobenius":
         actual, params["e"] = "ext_pow", p
     return actual
-def validate(module: str, name: str, data: dict, fo: object) -> None:
+def validate(module: str, name: str, data: dict, fo: ModuleType) -> None:
     """Validate the domain before calling low-level formula helpers."""
     p = data.get("p", 2)
     if module == "poly":
@@ -77,7 +78,7 @@ def call_oracle(function: str, data: dict, sources: tuple) -> object:
     """Resolve a repository oracle call by its explicit mathematical name."""
     module, name = function.split("::")
     fo, ex, qr = sources
-    params, p = dict(data), data.get("p", 2)
+    params, p = data.copy(), data.get("p", 2)
     actual = ALIASES.get(name, name)
     if module == "poly":
         actual = { "div_rem": "pdivmod", "rem": "prem", "mul_mod": "pmulmod",
@@ -99,6 +100,7 @@ def render(module: str, name: str, result: object) -> str:
         return f"{'m' if module == 'ext' else 'p'}={result}"
     if name in { "factor", "equal_degree_factorization", "squarefree_factorization",
         "distinct_degree_factorization" }:
+        assert isinstance(result, list)
         pairs = ( [(f, 1) for f in result] if name == "equal_degree_factorization" else result )
         text = "|".join(f"{str(f).replace(' ', '')}^{n}" for f, n in pairs) or "-"
         return f"factors={text}"
@@ -147,8 +149,8 @@ def main() -> None:
         parser.error("SKIPPED: source-code reading is not approved by PROVENANCE.md")
     fo, _br, ex, qr, _ml = [ load(n)
         for n in ("formulas", "brute", "gen_ext_minpoly", "gen_qr_codes", "gen_rm1_ml") ]
-    original = [ line.split("\t") for p in [ ROOT / "tests/fixtures/values.tsv",
-            *sorted((ROOT / "tests/data").glob("*.tsv")) ] for line in p.read_text().splitlines()
+    original = [ line.split("\t") for p in ( ROOT / "tests/fixtures/values.tsv",
+            *sorted((ROOT / "tests/data").glob("*.tsv")) ) for line in p.read_text().splitlines()
         if not line.startswith(("#", "function\t")) ]
     seen = {(r[0], r[2]) for r in original}
     rows, counts = [], Counter()
