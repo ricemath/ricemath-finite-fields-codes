@@ -8,7 +8,10 @@ import importlib.util
 import inspect
 from collections import Counter
 from pathlib import Path
-from types import ModuleType
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
 def load(name: str) -> ModuleType:
