@@ -1,8 +1,8 @@
 //! Independent exact fresh-point audit of the public functions.
 #[cfg(test)]
 mod common;
-use common::{Row, value, out_list};
-use ricemath_finite_fields_codes::{self as math, Error, Factor, Fp, ExtField};
+use common::{Row, out_list, value};
+use ricemath_finite_fields_codes::{self as math, Error, ExtField, Factor, Fp};
 
 fn output<T: core::fmt::Display + PartialEq + From<u8>>(out: &[T], n: usize) -> String {
     assert!(out[n..].iter().all(|v| *v == T::from(0)));
@@ -95,4 +95,66 @@ checks! { r;
     "ext::norm" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; f.norm(&r.list("a")).map(value) },
     "ext::order" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; f.order(&r.list("a")).map(value) },
     "ext::min_poly" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; let mut out = [99; 70]; let n = f.min_poly(&r.list("a"), &mut out)?; Ok(output(&out,n)) },
+}
+fn fresh_rows() -> Vec<Row> {
+    include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+        .skip(1)
+        .map(|s| {
+            let c: Vec<_> = s.split('\t').collect();
+            assert_eq!(c.len(), 6);
+            Row {
+                function: c[0].into(),
+                case: c[1].into(),
+                args: c[2]
+                    .split(';')
+                    .map(|s| {
+                        let (k, v) = s.split_once('=').unwrap();
+                        (k.into(), v.into())
+                    })
+                    .collect(),
+                error: c[3].into(),
+                out: c[4].into(),
+                routes: c[5].into(),
+            }
+        })
+        .collect()
+}
+#[test]
+fn fresh_points_match_exactly() {
+    // Given independent oracle points, when each API runs, then exact text agrees.
+    let rows = fresh_rows();
+    assert!(!rows.is_empty());
+    for r in rows {
+        assert_eq!(
+            evaluate(&r).unwrap(),
+            r.out,
+            "{} {} {:?}",
+            r.function,
+            r.case,
+            r.args
+        );
+    }
+}
+#[test]
+fn fresh_points_are_not_committed_inputs() {
+    // Given fresh inputs, when compared with fixtures, then no input tuple repeats.
+    let old = common::all_rows();
+    for r in fresh_rows() {
+        assert!(
+            !old.iter()
+                .any(|o| o.function == r.function && o.args == r.args)
+        );
+    }
+}
+#[test]
+fn bounds_order_has_a_real_counterexample() {
+    // Given the D4.16 grid, when bounds are compared, then no conditional hides violations.
+    let (q, n, d) = (2, 4, 4);
+    let ham = math::hamming_bound(q, n, d).unwrap();
+    let singleton = math::singleton_bound(q, n, d).unwrap();
+    assert!(ham > singleton);
+    assert_eq!(ham, u128::from(q).pow(n) / (1 + u128::from(n)));
+    assert_eq!(singleton, u128::from(q).pow(n - d + 1));
 }
