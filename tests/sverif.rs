@@ -128,7 +128,7 @@ fn fresh_points_match_exactly() {
     assert!(!rows.is_empty());
     for r in rows {
         assert_eq!(
-            evaluate(&r).unwrap(),
+            evaluate(&r).unwrap_or_else(|e| panic!("{} {:?}: {e}", r.function, r.args)),
             r.out,
             "{} {} {:?}",
             r.function,
