@@ -118,3 +118,24 @@ The unrestricted command found 498 mutants and passed its unmutated baseline
 36 and the repository gate. The original-list replay selects the exact mutation
 names with cargo-mutants 27.1.0 and runs the library plus affected integration
 suites. Final replay and gate results will be recorded below.
+
+The isolated direct-helper replay caught all eight selected mutations in 32
+seconds, with no TIMEOUT; its unmutated baseline passed. These eight are additional
+to the original 36 and do not inflate the first-line killed count.
+
+| Location | Additional mutation(s) caught | New test |
+|---|---|---|
+| field::mul_mod_u64:376:27 | `*` to `+` or `/` (2) | `modular_helpers_preserve_units_zero_and_large_residues` |
+| field::pow_mod_u64:383:22 | `%` to `/` or `+` (2) | `modular_helpers_preserve_units_zero_and_large_residues` |
+| field::pow_mod_u64:385:21 | `%` to `/` or `+` (2) | `modular_helpers_preserve_units_zero_and_large_residues` |
+| field::strong_probable_prime:433:15 | `\|\|` to `&&` | `strong_prime_test_covers_both_accepting_residues` |
+| field::strong_probable_prime:438:14 | `==` to `!=` | `strong_prime_test_covers_both_accepting_residues` |
+
+The first isolated replay caught seven and missed the initial-base addition at
+field:383:22; adding the exact exponent-one identity with modulus u64::MAX caught
+it in the final replay. The real helper passes that identity in under 0.01 seconds.
+A prior helper replay failed its build baseline when shared temporary storage
+filled; a later run used scratch space below target. Running older factorization
+tests alongside direct assertions can still time out under broken arithmetic, so
+the final helper replay selects only the two new field tests. No production defect
+has been established.
