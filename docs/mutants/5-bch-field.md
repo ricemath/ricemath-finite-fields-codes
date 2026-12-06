@@ -139,3 +139,17 @@ filled; a later run used scratch space below target. Running older factorization
 tests alongside direct assertions can still time out under broken arithmetic, so
 the final helper replay selects only the two new field tests. No production defect
 has been established.
+
+The exact original-list replay completed in ten minutes: 38 tested, 34 MISSED,
+two caught and two unviable. The two caught cases were the tool's injected
+Factor metadata deletions. The two unviable cases were the shortcut multiplications
+at field:414:15; a separate library-only replay with target scratch space tested
+both successfully and reported both MISSED in ten seconds. Thus all 36 original
+mutations have a tested outcome, and every MISSED has a row above (35 equivalent,
+one unresolved); none of the original mutations is claimed newly killed.
+
+Both unrestricted 498-mutant sweeps were attempted. The second passed its final
+unmutated baseline (127 seconds build, 46 seconds test), then was interrupted by
+its 180-second budget before any completed mutation outcome. These attempts do
+not establish a completed unrestricted sweep. The original-list replay and eight
+isolated helper checks are the completed mutation results.
