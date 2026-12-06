@@ -1,5 +1,6 @@
 """Generate exact fresh inputs using repository O/S routes; never call the crate."""
 from __future__ import annotations
+
 import argparse
 import ast
 import importlib.metadata
@@ -7,6 +8,7 @@ import importlib.util
 import inspect
 from collections import Counter
 from pathlib import Path
+
 ROOT = Path(__file__).resolve().parents[2]
 def load(name: str) -> object:
     """Load an approved repository oracle without running its command entry point."""
@@ -26,7 +28,7 @@ ALIASES = { "new": "field_new", "order": "mult_order", "inv": "field_inv",
     "is_irreducible": "rabin_irreducible", "squarefree_factorization": "squarefree",
     "distinct_degree_factorization": "ddf", "equal_degree_factorization": "edf",
     "extended_hamming_encode": "ext_hamming_encode",
-    "extended_hamming_decode": "ext_hamming_decode", }
+    "extended_hamming_decode": "ext_hamming_decode" }
 def extension(name: str, params: dict, data: dict, p: int) -> str:
     """Map quotient-algebra arguments to the independent oracle."""
     params["f"] = data["modulus"]
@@ -84,7 +86,7 @@ def call_oracle(function: str, data: dict, sources: tuple) -> object:
     actual = ALIASES.get(name, name)
     if module == "poly":
         actual = { "div_rem": "pdivmod", "rem": "prem", "mul_mod": "pmulmod",
-            "pow_mod": "ppowmod", "derivative": "pderiv", }.get(name, "p" + name)
+            "pow_mod": "ppowmod", "derivative": "pderiv" }.get(name, "p" + name)
     if module == "ext":
         actual = extension(name, params, data, p)
     source = ( ex
@@ -104,7 +106,7 @@ def render(module: str, name: str, result: object) -> str:
     if name == "new":
         return f"{'m' if module == 'ext' else 'p'}={result}"
     if name in { "factor", "equal_degree_factorization", "squarefree_factorization",
-        "distinct_degree_factorization", }:
+        "distinct_degree_factorization" }:
         pairs = ( [(f, 1) for f in result] if name == "equal_degree_factorization" else result )
         text = "|".join(f"{str(f).replace(' ', '')}^{n}" for f, n in pairs) or "-"
         return f"factors={text}"
@@ -155,7 +157,7 @@ def main() -> None:
         for n in ("formulas", "brute", "gen_ext_minpoly", "gen_qr_codes", "gen_rm1_ml") ]
     original = [ line.split("\t")
         for p in [ ROOT / "tests/fixtures/values.tsv",
-            *sorted((ROOT / "tests/data").glob("*.tsv")), ]
+            *sorted((ROOT / "tests/data").glob("*.tsv")) ]
         for line in p.read_text().splitlines()
         if not line.startswith(("#", "function\t")) ]
     seen = {(r[0], r[2]) for r in original}
@@ -177,7 +179,7 @@ def main() -> None:
                 result = calculate(function, data, (fo, ex, qr))
                 output = render(module, name, result)
                 rows.append( [ function, f"fresh-{trial}-{counts[function]}",
-                        fresh, "-", output, "O", ] )
+                        fresh, "-", output, "O" ] )
                 seen.add((function, fresh))
                 counts[function] += 1
             except (ValueError, KeyError, AttributeError, fo.OracleError, IndexError):
