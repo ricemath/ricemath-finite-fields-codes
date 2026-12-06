@@ -42,7 +42,7 @@ family, shared by the functions of the same row.
 4. `rs_decode_erasures` (#7): draft `proposed/rs_decode_erasures.yaml`. Decide: the bound `2e + s <= n - k`
    and the output layout.
 5. `min_distance_bounds` (#6): draft `proposed/min_distance_bounds.yaml`. Decide: which bounds give lower and upper.
-6. `rs2_encode` (#8): draft `proposed/rs2_encode.yaml`. Decide: field representation and the cap on n.
+6. `rs2_encode` (#8): no draft. Decide: field representation and the cap on n.
 7. `weight_distribution_from_generator` (#2): no draft. Decide: matrix layout and the cap.
 8. `berlekamp_factor` (#11): no draft. Decide: is it worth it beside Cantor-Zassenhaus.
 9. Others (#4, #5, #10, #12 to #18): no draft. Each needs the decision in its needs column.
