@@ -184,6 +184,6 @@ def main() -> None:
     dest = ROOT / "tests/sverif/generated/fresh_points.tsv"
     dest.write_text( header + "function\tcase\targs\terror\tout\troutes\n"
         + "\n".join("\t".join(r) for r in rows) + "\n" )
-    print( f"generated {len(rows)} fresh points for {len(counts)} functions; O only, S/X SKIPPED" )
+    print( f"generated {len(rows)} fresh points for {len({r[0] for r in rows})} functions; O only, S/X SKIPPED" )
 if __name__ == "__main__":
     main()
