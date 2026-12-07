@@ -71,3 +71,37 @@ The Rust test `tests::version_is_set` in `src/lib.rs` proves the following crite
   Default and no_std tests, doctests, report replay, lint, documentation, and the
   `thumbv7em-none-eabihf` build all passed.
 - The focused version test first failed on `0.0.0`, before release metadata was updated.
+
+## crates.io package
+
+- Gate step `crates.io package: file list and size` output line:
+  `crates.io package: 67 files, archive 180517 bytes` (gate run of this row; the size changes as files change).
+- Extra paths in the `include` list of `Cargo.toml` (tuple `EXTRA` of the gate step), each with
+  the test that reads it:
+  - `docs/validation-report.json`, `docs/release-checklist-0.1.md`: `src/lib.rs` unit test
+    `version_is_set` (`include_str!`).
+- Files left out with a `!` entry at the end of `include` (owner answer of 2026-12-07: the
+  package holds the tests of the crate's functions, not the tests of the repository):
+  - `tests/check_fn_docs.rs`: runs `tools/lint/check_fn_docs.py` on the repository.
+  - `tests/doc_examples.rs`: reads `docs/guide/` and checks the links of `README.md` and the
+    guide to repository documents.
+  - `tests/generator_refactor.rs`: reads `tools/` (`ruff.toml` and the oracle generator).
+  - `tests/lint_standard.rs`: runs `tools/lint/check_lints.py`; it needs `.cargo/config.toml`
+    and the `[workspace.lints.*]` tables, which the normalized `Cargo.toml` does not hold.
+  - `tests/sverif.rs`: reads `tools/oracle/gen_fixtures.py`.
+- Owner steps for trusted publishing, after the first publish by hand:
+  1. crates.io, crate settings of `ricemath-finite-fields-codes`, Trusted Publishing: add
+     repository `ricemath/ricemath-finite-fields-codes-rust`, workflow `release.yml`,
+     environment `crates-io`.
+  2. GitHub, repository settings, Environments: add the environment `crates-io` with required
+     reviewers.
+  3. Later versions: push a tag `v<version>` that is equal to the version of `Cargo.toml`.
+     `.github/workflows/release.yml` runs the gate, `cargo publish --dry-run --locked`, and then
+     publishes with a short-lived token from `rust-lang/crates-io-auth-action` (no stored token).
+- Proof, run once in a copy of the packed folder outside the repository (a temporary folder
+  that was removed after the run):
+  - `cargo package --allow-dirty --offline`: exit 0. Last line:
+    ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.30s``.
+  - `cargo test --offline` in a copy of `target/package/ricemath-finite-fields-codes-0.1.0/`:
+    exit 0. Last line:
+    `test result: ok. 86 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s`.
