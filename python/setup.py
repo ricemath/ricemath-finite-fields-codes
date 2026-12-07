@@ -42,7 +42,9 @@ class BuildPyWithLibrary(build_py):
         # The workspace of the repository root, found from this file's own path.
         manifest = str(ROOT / "Cargo.toml")
         crate = "ricemath-finite-fields-codes-capi"
-        self.spawn([cargo, "build", "--release", "--locked", "--manifest-path", manifest, "-p", crate])
+        self.spawn(
+            [cargo, "build", "--release", "--locked", "--manifest-path", manifest, "-p", crate],
+        )
         target = os.environ.get("CARGO_BUILD_TARGET")
         target_dir = Path(os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target")))
         release = target_dir / target / "release" if target else target_dir / "release"
