@@ -954,12 +954,28 @@ def all_families() -> None:
     bch_rows()
 
 
+FRESH = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+
+
+def fresh_inputs() -> set[tuple[str, str]]:
+    """Return the (function, args) pairs of the independent fresh points (empty without the file)."""
+    if not FRESH.is_file():
+        return set()
+    return {(c[0], c[2]) for c in (line.split("\t") for line in FRESH.read_text().splitlines())
+            if len(c) == 6 and not line.startswith(("#", "function\t"))}
+
+
 def dedupe(base: int) -> None:
-    """Keep the first base rows as they are; drop a later row that repeats an earlier one."""
+    """Keep the first base rows as they are; drop a later row that repeats an earlier one.
+
+    A later row on an input of tests/sverif/generated/fresh_points.tsv is dropped as well: the
+    fresh points must stay inputs that no fixture row has.
+    """
     seen = {tuple(r) for r in ROWS[:base]}
+    fresh = fresh_inputs() if len(ROWS) > base else set()
     kept = ROWS[:base]
     for r in ROWS[base:]:
-        if tuple(r) not in seen:
+        if tuple(r) not in seen and (r[0], r[2]) not in fresh:
             seen.add(tuple(r))
             kept.append(r)
     ROWS[:] = kept
