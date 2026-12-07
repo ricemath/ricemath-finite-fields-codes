@@ -72,6 +72,16 @@ fn bounds_order_on_small_grid() {
                 let packing_volume = sphere_definition(q, n, (d - 1) / 2);
                 let covering_volume = sphere_definition(q, n, d - 1);
                 assert_eq!(
+                    sphere_volume(q, n, (d - 1) / 2).unwrap(),
+                    packing_volume,
+                    "Packing volume: q={q}, n={n}, d={d}"
+                );
+                assert_eq!(
+                    sphere_volume(q, n, d - 1).unwrap(),
+                    covering_volume,
+                    "Covering volume: q={q}, n={n}, d={d}"
+                );
+                assert_eq!(
                     gilbert_varshamov_bound(q, n, d).unwrap(),
                     words.div_ceil(covering_volume),
                     "Gilbert-Varshamov: q={q}, n={n}, d={d}"

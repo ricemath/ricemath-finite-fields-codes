@@ -154,6 +154,7 @@ fn bounds_order_has_a_real_counterexample() {
     let ham = math::hamming_bound(q, n, d).unwrap();
     let singleton = math::singleton_bound(q, n, d).unwrap();
     assert!(ham > singleton);
-    assert_eq!(ham, u128::from(q).pow(n) / (1 + u128::from(n)));
+    let radius_one_volume = 1 + u128::from(n) * u128::from(q - 1);
+    assert_eq!(ham, u128::from(q).pow(n) / radius_one_volume);
     assert_eq!(singleton, u128::from(q).pow(n - d + 1));
 }
