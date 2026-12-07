@@ -345,27 +345,35 @@ cargo clippy --offline --locked $J --manifest-path "$PYO3_TOML" --all-targets --
 cargo test --offline --locked $J --manifest-path "$PYO3_TOML"
 PYTHONDONTWRITEBYTECODE=1 RICEMATH_FINITE_FIELDS_CODES_LIB="$PWD/target/release/libricemath_finite_fields_codes_capi.so" PYRMFINITEFIELDSCODES_PYO3_LIB="$PWD/python/pyo3/target/debug/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 
-step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' 2>/dev/null; then
-  mkdir -p target/wheels target/wheel-run
-  find target/wheels -maxdepth 1 -name 'pyrmfinitefieldscodes-*.whl' -delete
-  python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmfinitefieldscodes-0.1.0-py3-none-*.whl')
-  test "${#WHEELS[@]}" -eq 1 || { echo "expected one pyrmfinitefieldscodes wheel, found ${#WHEELS[@]}"; exit 1; }
-  case "${WHEELS[0]}" in *-any.whl) echo "wheel is not platform specific: ${WHEELS[0]}"; exit 1 ;; esac
-  python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(0 if any(n.startswith("pyrmfinitefieldscodes/_lib/") and not n.endswith("/") for n in names) else "wheel has no pyrmfinitefieldscodes/_lib/")' "${WHEELS[0]}"
-  test -x target/wheel-venv/bin/python || python3 -m venv --system-site-packages target/wheel-venv
-  target/wheel-venv/bin/python -m pip install --quiet --force-reinstall --no-deps --no-index "${WHEELS[0]}"
-  (
-    cd target/wheel-run
-    unset RICEMATH_FINITE_FIELDS_CODES_LIB PYTHONPATH
-    "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import sys, pyrmfinitefieldscodes as p; sys.exit(0 if "site-packages" in p.__file__ else "not the installed wheel: " + p.__file__)'
-    PYTHONDONTWRITEBYTECODE=1 RICEMATH_FINITE_FIELDS_CODES_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-      "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
-  )
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+step "Python: wheel build with maturin (pyo3 module and ctypes layer), fresh venv install, pyo3 replay"
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (the wheel step builds with it)"
+mkdir -p target/wheels target/wheel-run
+find target/wheels -maxdepth 1 -name 'pyrmfinitefieldscodes-*.whl' -delete
+(cd python && maturin build --release --locked --offline --quiet --out ../target/wheels)
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmfinitefieldscodes-0.1.0-cp311-abi3-*.whl')
+test "${#WHEELS[@]}" -eq 1 || { echo "expected one pyrmfinitefieldscodes abi3 wheel, found ${#WHEELS[@]}"; exit 1; }
+python3 -I - "${WHEELS[0]}" <<'PY'
+import re
+import sys
+import zipfile
+
+names = set(zipfile.ZipFile(sys.argv[1]).namelist())
+package = "pyrmfinitefieldscodes/"
+layer = ["__init__.py", "_errors.py", "_functions.py", "_native.py", "_types.py", "py.typed"]
+missing = [package + name for name in layer if package + name not in names]
+native = [n for n in names if re.fullmatch(r"pyrmfinitefieldscodes/_native_pyo3\.(abi3\.so|pyd)", n)]
+if missing or len(native) != 1:
+    sys.exit(f"wheel content: missing ctypes layer files {missing}, pyo3 abi3 extension {native}")
+PY
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
+(
+  cd target/wheel-run
+  unset RICEMATH_FINITE_FIELDS_CODES_LIB PYTHONPATH
+  "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import sys, pyrmfinitefieldscodes as p, pyrmfinitefieldscodes._native_pyo3 as n; sys.exit(0 if "site-packages" in p.__file__ and p.BACKEND == "pyo3" and n.__file__.endswith((".abi3.so", ".pyd")) else "not the installed pyo3 wheel: " + p.__file__ + " " + p.BACKEND)'
+  PYTHONDONTWRITEBYTECODE=1 PYRMFINITEFIELDSCODES_BACKEND=pyo3 RICEMATH_FINITE_FIELDS_CODES_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider -rs "$OLDPWD/python/tests/test_replay.py"
+)
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
