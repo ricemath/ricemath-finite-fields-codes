@@ -27,3 +27,4 @@ Tests only; no src change outside #[cfg(test)]. Run gate at the end.
 - last: gate rerun after the clippy fix is still running at session end; mutants re-run partial (0 missed so far).
 - 2026-12-07T20:15:02Z launcher: no commit for 60 s; 1558 s elapsed. Files changed so far: docs/mutants/7-bch-field.md, docs/worker-notes/demand-354d9da067e44796b6cc7cdca4df3acf.md, tests/mutants_7_bch_field.rs.
 - 2026-12-07T20:16:03Z launcher: no commit for 60 s; 1619 s elapsed. Files changed so far: docs/mutants/7-bch-field.md, docs/worker-notes/demand-354d9da067e44796b6cc7cdca4df3acf.md, tests/mutants_7_bch_field.rs.
+- 2026-12-07T20:17:03Z launcher: no commit for 60 s; 1680 s elapsed. Files changed so far: docs/mutants/7-bch-field.md, docs/worker-notes/demand-354d9da067e44796b6cc7cdca4df3acf.md, tests/mutants_7_bch_field.rs.
