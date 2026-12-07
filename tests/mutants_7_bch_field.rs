@@ -85,10 +85,10 @@ fn prime_test_at_the_trial_bound() {
 }
 
 #[test]
-fn equal_degree_split_needs_exactly_degree_over_d_entries() {
+fn equal_degree_split_needs_exactly_degree_over_d_entries() -> Result<(), Error> {
     // Given (x^2 + 1)(x^2 + x + 2) over GF(3) and d = 2, when splitting, then 2 entries suffice
     // and 1 entry is too small with needed = 4 / 2.
-    let f3 = Fp::new(3).unwrap_or_else(|_| unreachable!());
+    let f3 = Fp::new(3)?;
     let f = [2, 1, 0, 1, 1];
     let mut out = [Factor::EMPTY; 2];
     assert_eq!(equal_degree_factorization(f3, &f, 2, &mut out), Ok(2));
@@ -102,26 +102,28 @@ fn equal_degree_split_needs_exactly_degree_over_d_entries() {
             needed: 2
         })
     );
+    Ok(())
 }
 
 #[test]
-fn equal_degree_split_over_gf2_with_degree_three() {
+fn equal_degree_split_over_gf2_with_degree_three() -> Result<(), Error> {
     // Given (x^3 + x + 1)(x^3 + x^2 + 1) = x^6 + ... + 1 over GF(2), when d = 3, then both
     // cubics come out in canonical order.
-    let f2 = Fp::new(2).unwrap_or_else(|_| unreachable!());
+    let f2 = Fp::new(2)?;
     let mut out = [Factor::EMPTY; 3];
     assert_eq!(equal_degree_factorization(f2, &[1; 7], 3, &mut out), Ok(2));
     assert_eq!(out[0].poly(), &[1, 1, 0, 1]);
     assert_eq!(out[1].poly(), &[1, 0, 1, 1]);
     assert_eq!(out[2], Factor::EMPTY);
+    Ok(())
 }
 
 #[test]
-fn distinct_degree_of_two_linear_factors_of_degree_two() {
+fn distinct_degree_of_two_linear_factors_of_degree_two() -> Result<(), Error> {
     // Given a degree-2 product of two distinct linears, when grouped, then one part of
     // irreducible degree 1 (not one part of degree 2).
     for (p, f) in [(2_u32, [0_u32, 1, 1]), (3, [2, 0, 1]), (5, [2, 3, 1])] {
-        let field = Fp::new(p).unwrap_or_else(|_| unreachable!());
+        let field = Fp::new(p)?;
         let mut out = [Factor::EMPTY; 2];
         assert_eq!(
             distinct_degree_factorization(field, &f, &mut out),
@@ -133,23 +135,25 @@ fn distinct_degree_of_two_linear_factors_of_degree_two() {
         assert_eq!(out[1], Factor::EMPTY);
     }
     // x^2 + 1 over GF(3) is irreducible: one part of degree 2.
-    let f3 = Fp::new(3).unwrap_or_else(|_| unreachable!());
+    let f3 = Fp::new(3)?;
     let mut out = [Factor::EMPTY; 1];
     assert_eq!(
         distinct_degree_factorization(f3, &[1, 0, 1], &mut out),
         Ok(1)
     );
     assert_eq!(out[0].multiplicity, 2);
+    Ok(())
 }
 
 #[test]
-fn squarefree_of_a_constant_and_a_pth_power() {
+fn squarefree_of_a_constant_and_a_pth_power() -> Result<(), Error> {
     // Given a nonzero constant, when factoring, then there are no parts.
-    let f3 = Fp::new(3).unwrap_or_else(|_| unreachable!());
+    let f3 = Fp::new(3)?;
     let mut out = [Factor::EMPTY; 2];
     assert_eq!(squarefree_factorization(f3, &[2], &mut out), Ok(0));
     assert_eq!(out, [Factor::EMPTY; 2]);
     // (x + 1)^3 = x^3 + 1 over GF(3): one part x + 1 with multiplicity 3.
     assert_eq!(squarefree_factorization(f3, &[1, 0, 0, 1], &mut out), Ok(1));
     assert_eq!((out[0].poly(), out[0].multiplicity), (&[1, 1][..], 3));
+    Ok(())
 }
