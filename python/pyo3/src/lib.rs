@@ -27,7 +27,7 @@ struct Kind {
     /// The C status number of the kind (the low byte of a C status).
     status: i32,
     /// The name that `rm_finitefieldscodes_error_kind_name` returns.
-    kind_name: &'static str,
+    c_name: &'static str,
     /// The class name in the ctypes layer.
     class: &'static str,
     /// The second base of the class (the first is `FiniteFieldsCodesError`).
@@ -38,55 +38,55 @@ struct Kind {
 const KINDS: [Kind; 9] = [
     Kind {
         status: 1,
-        kind_name: "invalid_input",
+        c_name: "invalid_input",
         class: "InvalidInputError",
         base: Base::Value,
     },
     Kind {
         status: 2,
-        kind_name: "buffer_too_small",
+        c_name: "buffer_too_small",
         class: "BufferTooSmallError",
         base: Base::Value,
     },
     Kind {
         status: 3,
-        kind_name: "no_inverse",
+        c_name: "no_inverse",
         class: "NoInverseError",
         base: Base::Arithmetic,
     },
     Kind {
         status: 4,
-        kind_name: "no_value",
+        c_name: "no_value",
         class: "NoValueError",
         base: Base::Arithmetic,
     },
     Kind {
         status: 5,
-        kind_name: "overflow",
+        c_name: "overflow",
         class: "NumericOverflowError",
         base: Base::Arithmetic,
     },
     Kind {
         status: 6,
-        kind_name: "decoding_failure",
+        c_name: "decoding_failure",
         class: "DecodingFailureError",
         base: Base::Arithmetic,
     },
     Kind {
         status: 7,
-        kind_name: "null_pointer",
+        c_name: "null_pointer",
         class: "NullPointerError",
         base: Base::Value,
     },
     Kind {
         status: 8,
-        kind_name: "panic",
+        c_name: "panic",
         class: "PanicError",
         base: Base::Runtime,
     },
     Kind {
         status: 9,
-        kind_name: "unknown_error",
+        c_name: "unknown_error",
         class: "UnknownError",
         base: Base::Runtime,
     },
@@ -132,10 +132,10 @@ fn build<'py>(
         )));
     };
     let class = class_of(module, kind)?;
-    let error = class.call1((format!("{}: {name}: {reason}", kind.kind_name),))?;
+    let error = class.call1((format!("{}: {name}: {reason}", kind.c_name),))?;
     error.setattr("status", status)?;
     error.setattr("kind", kind.status)?;
-    error.setattr("kind_name", kind.kind_name)?;
+    error.setattr("kind_name", kind.c_name)?;
     error.setattr("name", name)?;
     error.setattr("reason", reason)?;
     let position = status >> 8;
@@ -222,8 +222,8 @@ fn make_class<'py>(
 }
 
 /// The module initializer: adds the exception classes and the functions.
-#[pymodule]
-fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let exception = py.get_type::<pyo3::exceptions::PyException>();
     let root = make_class(
