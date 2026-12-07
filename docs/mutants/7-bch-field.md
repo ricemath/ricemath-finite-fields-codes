@@ -13,7 +13,7 @@ Tool: cargo-mutants 27.1.0. Tests of this row: `tests/mutants_7_bch_field.rs`.
 | src/factor.rs:222 (equal_degree_factorization) | `/` to `*` | `equal_degree_split_needs_exactly_degree_over_d_entries` |
 | src/sqfree.rs:223 (distinct_degree_factorization) | loop bound | `distinct_degree_of_two_linear_factors_of_degree_two` |
 
-The check run of this row (`--re` on these lines, `--timeout 30`) had reported 0 MISSED when the session ended; it had not finished, and several mutants hit the 30 s limit.
+The check run of this row (`--re` on these lines, `--timeout 30`) finished with 53 caught, 1 MISSED and 62 over the 30 s limit (out of 116 mutants on these lines).
 
 ## Equivalent mutants
 
