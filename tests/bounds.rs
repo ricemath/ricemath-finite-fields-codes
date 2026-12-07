@@ -46,17 +46,46 @@ fn perfect_codes_meet_hamming_bound() {
     assert_eq!(hamming_bound(3, 11, 5).unwrap(), 3_u128.pow(6));
 }
 
+// Direct binomial definition for the small grid; no bound API supplies expectations.
+fn sphere_definition(q: u32, n: u32, radius: u32) -> u128 {
+    fn factorial(n: u32) -> u128 {
+        (1..=n).map(u128::from).product()
+    }
+
+    // n <= 20, so even the unreduced factorial products fit in u128.
+    (0..=radius)
+        .map(|i| {
+            let choose = factorial(n) / (factorial(i) * factorial(n - i));
+            choose * u128::from(q - 1).pow(i)
+        })
+        .sum()
+}
+
 #[test]
 fn bounds_order_on_small_grid() {
+    // Given the small grid, when bounds run, then each matches its exact definition.
+    // Bounds need not be ordered: each one is checked unconditionally.
     for q in [2, 3, 4] {
-        for n in 2..=20 {
-            for d in 3..n {
-                let gv = gilbert_varshamov_bound(q, n, d).unwrap();
-                let ham = hamming_bound(q, n, d).unwrap();
-                let sing = singleton_bound(q, n, d).unwrap();
-                if gv <= ham && ham <= sing {
-                    assert!(gv <= ham && ham <= sing, "q={q}, n={n}, d={d}");
-                }
+        for n in 1..=20 {
+            for d in 1..=n {
+                let words = u128::from(q).pow(n);
+                let packing_volume = sphere_definition(q, n, (d - 1) / 2);
+                let covering_volume = sphere_definition(q, n, d - 1);
+                assert_eq!(
+                    gilbert_varshamov_bound(q, n, d).unwrap(),
+                    words.div_ceil(covering_volume),
+                    "Gilbert-Varshamov: q={q}, n={n}, d={d}"
+                );
+                assert_eq!(
+                    hamming_bound(q, n, d).unwrap(),
+                    words / packing_volume,
+                    "Hamming: q={q}, n={n}, d={d}"
+                );
+                assert_eq!(
+                    singleton_bound(q, n, d).unwrap(),
+                    u128::from(q).pow(n - d + 1),
+                    "Singleton: q={q}, n={n}, d={d}"
+                );
             }
         }
     }
