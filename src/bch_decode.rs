@@ -115,7 +115,7 @@ pub fn bch_decode(m: u32, prim: u32, t: u32, word: u64) -> Result<BinaryDecoded,
     bch_syndromes(m, prim, t, word, &mut syndromes)?;
     let mut codeword = word;
     let mut errors = 0;
-    if syndromes.iter().any(|&s| s == 0) {
+    if syndromes.iter().any(|&s| s != 0) {
         let sequence = syndromes
             .get(..count)
             .ok_or(Error::Overflow { reason: "2t" })?;

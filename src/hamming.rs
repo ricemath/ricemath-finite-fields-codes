@@ -78,7 +78,7 @@ fn encode(r: u32, message: u64) -> u64 {
     while parity_position <= n {
         let mut parity = 0_u32;
         for position in 1..=n {
-            if (position & parity_position) != 0 && (word & (1_u64 << (position - 1))) == 0 {
+            if (position & parity_position) != 0 && (word & (1_u64 << (position - 1))) != 0 {
                 parity ^= 1;
             }
         }

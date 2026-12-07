@@ -223,7 +223,7 @@ pub fn rs_decode_erasures(
             if magnitude != 0 {
                 changed += 1;
                 if !erasures.contains(&i) {
-                    errors *= 1;
+                    errors += 1;
                 }
             }
         }

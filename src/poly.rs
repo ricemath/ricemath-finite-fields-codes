@@ -206,7 +206,7 @@ pub(crate) fn mul_buf(field: Fp, a: &Buf, b: &Buf) -> Result<Buf, Error> {
     }
     let p = u64::from(field.modulus());
     let mut r = Buf::ZERO;
-    for k in (0..a.len() + b.len() + 1).rev() {
+    for k in (0..a.len() + b.len() - 1).rev() {
         let lo = k.saturating_sub(b.len() - 1);
         let hi = k.min(a.len() - 1);
         let mut acc = 0_u64;
