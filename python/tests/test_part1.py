@@ -12,8 +12,8 @@ import unittest
 from pathlib import Path
 
 import pytest
-import ricemath_finite_fields_codes as api
-from ricemath_finite_fields_codes import _errors, _functions, _native
+import pyrmfinitefieldscodes as api
+from pyrmfinitefieldscodes import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 VALID_CASES = 2
@@ -86,7 +86,7 @@ def test_errors(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_surface() -> None:
     """Given the package, its stub signatures and version match the checked-in API."""
-    tree = ast.parse((ROOT / "python/ricemath_finite_fields_codes/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmfinitefieldscodes/__init__.pyi").read_text())
     signatures = {
         n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }

@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-import ricemath_finite_fields_codes as api
+import pyrmfinitefieldscodes as api
 
 same = unittest.TestCase().assertEqual
 MASK = (1 << 64) - 1

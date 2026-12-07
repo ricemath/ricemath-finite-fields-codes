@@ -11,8 +11,8 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-import ricemath_finite_fields_codes as api
-from ricemath_finite_fields_codes import _errors, _functions, _native
+import pyrmfinitefieldscodes as api
+from pyrmfinitefieldscodes import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = [name for name, _ in _native.PROTOTYPES[3:]]
@@ -132,7 +132,7 @@ def test_errors(name: str, args: tuple, monkeypatch: pytest.MonkeyPatch) -> None
 def test_surface() -> None:
     """Given the part-two surface, all functions have two cases and matching stubs."""
     same(sorted(r[0] for r in ROWS), sorted(PART2 * VALID_CASES))
-    tree = ast.parse((ROOT / "python/ricemath_finite_fields_codes/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmfinitefieldscodes/__init__.pyi").read_text())
     signatures = {
         n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }
