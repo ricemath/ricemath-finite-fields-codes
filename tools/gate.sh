@@ -281,6 +281,28 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FINITE_FIELDS_CODES_LIB="$PWD/target/release/libricemath_finite_fields_codes_capi.so" RICEMATH_FINITE_FIELDS_CODES_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+  mkdir -p target/wheels target/wheel-run
+  find target/wheels -maxdepth 1 -name 'pyrmfinitefieldscodes-*.whl' -delete
+  python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels python
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmfinitefieldscodes-0.1.0-py3-none-*.whl')
+  test "${#WHEELS[@]}" -eq 1 || { echo "expected one pyrmfinitefieldscodes wheel, found ${#WHEELS[@]}"; exit 1; }
+  case "${WHEELS[0]}" in *-any.whl) echo "wheel is not platform specific: ${WHEELS[0]}"; exit 1 ;; esac
+  python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(0 if any(n.startswith("pyrmfinitefieldscodes/_lib/") and not n.endswith("/") for n in names) else "wheel has no pyrmfinitefieldscodes/_lib/")' "${WHEELS[0]}"
+  test -x target/wheel-venv/bin/python || python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --force-reinstall --no-deps --no-index "${WHEELS[0]}"
+  (
+    cd target/wheel-run
+    unset RICEMATH_FINITE_FIELDS_CODES_LIB PYTHONPATH
+    "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import sys, pyrmfinitefieldscodes as p; sys.exit(0 if "site-packages" in p.__file__ else "not the installed wheel: " + p.__file__)'
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_FINITE_FIELDS_CODES_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
