@@ -2,6 +2,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Replay every native fixture call with identical transport bits and error fields."""
 
+import importlib.machinery
+import inspect
 import os
 import struct
 import unittest
@@ -218,7 +220,7 @@ def compare_call(row: Row) -> None:
     function, layout = CALLS[name]
     values = arguments(layout, row.args)
     # Match Rust's scratch capacities, including its 64-entry factor buffer.
-    parameters = function.__signature__.parameters
+    parameters = inspect.signature(function).parameters
     buffers = {
         key: [0] * (64 if "factor" in name else 65 if key == "rows" else 129)
         for key in ("out", "q", "r", "rows")
@@ -263,3 +265,20 @@ def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RICEMATH_FINITE_FIELDS_CODES_RESULTS", raising=False)
     with pytest.raises(pytest.fail.Exception, match="RICEMATH_FINITE_FIELDS_CODES_RESULTS"):
         read_rows()
+
+
+def test_backend_is_the_expected_one() -> None:
+    """Given PYRMFINITEFIELDSCODES_BACKEND, when the package loads, then that backend serves calls.
+
+    For "pyo3" every public function must come from the compiled `_native_pyo3` extension module.
+    """
+    expected = os.environ.get("PYRMFINITEFIELDSCODES_BACKEND")
+    if expected is None:
+        pytest.skip("PYRMFINITEFIELDSCODES_BACKEND is not set")
+    same(api.BACKEND, expected)
+    if expected == "pyo3":
+        native = importlib.import_module("pyrmfinitefieldscodes._native_pyo3")
+        loader = native.__spec__.loader if native.__spec__ else None
+        same(isinstance(loader, importlib.machinery.ExtensionFileLoader), True)
+        for name in api.__all__:
+            same(getattr(api, name), getattr(native, name))
