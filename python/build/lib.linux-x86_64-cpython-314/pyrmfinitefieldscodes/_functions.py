@@ -3,39 +3,14 @@
 
 import ctypes
 from collections.abc import Callable
-from dataclasses import make_dataclass
 from inspect import Parameter, Signature
 
 from ._errors import check
 from ._native import LIB, PROTOTYPES, TYPES, ErrorDetail
+from ._types import FUNCTIONS, BinaryDecoded, Factor, QrGenerators
 
-for name in ("BinaryDecoded", "QrGenerators"):
-    globals()[name] = make_dataclass(name, [(n, int) for n, _ in TYPES[name]._fields_], frozen=True)
-Factor = make_dataclass(
-    "Factor",
-    [("multiplicity", int), ("len", int), ("coeffs", tuple[int, ...])],
-    frozen=True,
-)
-CALLS = """is_prime:n;poly_degree:a;poly_add:field a b out;poly_sub:field a b out
-poly_mul:field a b out;poly_rem:field a b out;poly_gcd:field a b out;poly_monic:field a out
-poly_derivative:field a out;poly_scale:field a c out;poly_div_rem:field a b q r;poly_eval:field a x
-poly_mul_mod:field a b m out;poly_pow_mod:field a e m out;bch_generator:m prim t
-bch_dimension:m prim t;bch_encode:m prim t message;bch_syndromes:m prim t word out;qr_generators:n
-cyclic_encode:n g message;bch_decode:m prim t word;sphere_volume:q n r;singleton_bound:q n d
-hamming_bound:q n d;gilbert_varshamov_bound:q n d;plotkin_bound:n d;griesmer_length:q k d
-hamming_encode:r message;hamming_syndrome:r word;hamming_decode:r word
-extended_hamming_encode:r message;extended_hamming_decode:r word
-is_irreducible:field f;order_of_x:field f;is_primitive:field f
-first_irreducible:field m out;first_primitive:field m out;count_irreducible:field m
-count_primitive:field m;rm_dimension:r m;rm_generator:r m rows;rm_encode:r m message
-rm_decode:r m word;rm1_decode_ml:m word;rm1_decode_soft:m soft
-rs_generator:field n k alpha out;rs_encode:field n k alpha message out
-rs_syndromes:field n k alpha word out;rs_decode:field n k alpha word out
-rs_decode_erasures:field n k alpha word erasures out;squarefree_factorization:field f out
-distinct_degree_factorization:field f out;equal_degree_factorization:field f d out
-factor:field f out;weight_distribution:field n k generator out;krawtchouk:q n j x
-macwilliams:q n k a out"""
-FUNCTIONS = dict(line.split(":") for line in CALLS.strip().replace("\n", ";").split(";"))
+__all__ = list(FUNCTIONS)
+_RECORDS = {"BinaryDecoded": BinaryDecoded, "QrGenerators": QrGenerators}
 
 
 def integer(value: int, kind: str) -> int:
@@ -62,7 +37,7 @@ def result_of(storage: dict, buffers: dict, name: str) -> object:
     if hasattr(result := storage["out"], "hi"):
         return (result.hi << 64) | result.lo
     if hasattr(result, "_fields_"):
-        return globals()[type(result).__name__](*(getattr(result, f) for f, _ in result._fields_))
+        return _RECORDS[type(result).__name__](*(getattr(result, f) for f, _ in result._fields_))
     return (
         bool(result.value)
         if name in ("is_prime", "is_irreducible", "is_primitive")
@@ -113,5 +88,4 @@ def factory(name: str, parameters: str) -> Callable:
     return function
 
 
-__all__ = list(FUNCTIONS)
 globals().update({name: factory(name, params) for name, params in FUNCTIONS.items()})

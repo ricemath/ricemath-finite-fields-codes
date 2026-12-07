@@ -337,7 +337,7 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FINITE_FIELDS_CODES_LIB="$PWD/target/release/libricemath_finite_fields_codes_capi.so" RICEMATH_FINITE_FIELDS_CODES_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
-step "Python pyo3: cargo fmt, build, clippy and test of python/pyo3; pytest of its exception classes"
+step "Python pyo3: cargo fmt, build, clippy and test of python/pyo3; pytest of its exception classes and function parity"
 PYO3_TOML=python/pyo3/Cargo.toml
 cargo fmt --manifest-path "$PYO3_TOML" --check
 cargo build --offline --locked $J --manifest-path "$PYO3_TOML"

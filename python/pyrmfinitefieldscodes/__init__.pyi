@@ -1,11 +1,73 @@
 # Copyright (c) 2026 Kevin J. Rice
 from collections.abc import MutableSequence as M
 from collections.abc import Sequence as Seq
-from dataclasses import dataclass
 
 from ._errors import ErrorKind as ErrorKind
 from ._errors import FiniteFieldsCodesError as FiniteFieldsCodesError
-from ._functions import __all__ as __all__
+from ._types import BinaryDecoded as BinaryDecoded
+from ._types import Factor as Factor
+from ._types import QrGenerators as QrGenerators
+
+__all__ = [
+    "bch_decode",
+    "bch_dimension",
+    "bch_encode",
+    "bch_generator",
+    "bch_syndromes",
+    "count_irreducible",
+    "count_primitive",
+    "cyclic_encode",
+    "distinct_degree_factorization",
+    "equal_degree_factorization",
+    "extended_hamming_decode",
+    "extended_hamming_encode",
+    "factor",
+    "first_irreducible",
+    "first_primitive",
+    "gilbert_varshamov_bound",
+    "griesmer_length",
+    "hamming_bound",
+    "hamming_decode",
+    "hamming_encode",
+    "hamming_syndrome",
+    "is_irreducible",
+    "is_prime",
+    "is_primitive",
+    "krawtchouk",
+    "macwilliams",
+    "order_of_x",
+    "plotkin_bound",
+    "poly_add",
+    "poly_degree",
+    "poly_derivative",
+    "poly_div_rem",
+    "poly_eval",
+    "poly_gcd",
+    "poly_monic",
+    "poly_mul",
+    "poly_mul_mod",
+    "poly_pow_mod",
+    "poly_rem",
+    "poly_scale",
+    "poly_sub",
+    "qr_generators",
+    "rm1_decode_ml",
+    "rm1_decode_soft",
+    "rm_decode",
+    "rm_dimension",
+    "rm_encode",
+    "rm_generator",
+    "rs_decode",
+    "rs_decode_erasures",
+    "rs_encode",
+    "rs_generator",
+    "rs_syndromes",
+    "singleton_bound",
+    "sphere_volume",
+    "squarefree_factorization",
+    "weight_distribution",
+]
+BACKEND: str
 
 __version__: str
 
@@ -36,17 +98,6 @@ def hamming_bound(q: int, n: int, d: int) -> int: ...
 def gilbert_varshamov_bound(q: int, n: int, d: int) -> int: ...
 def plotkin_bound(n: int, d: int) -> int: ...
 def griesmer_length(q: int, k: int, d: int) -> int: ...
-
-@dataclass(frozen=True)
-class BinaryDecoded:
-    codeword: int
-    message: int
-    errors: int
-
-@dataclass(frozen=True)
-class QrGenerators:
-    g1: int
-    g2: int
 
 class LibraryNotFoundError(OSError): ...
 class InvalidInputError(FiniteFieldsCodesError, ValueError): ...
@@ -97,9 +148,3 @@ def factor(field: int, f: Seq[int], out: M[Factor | None]) -> int: ...
 def weight_distribution(field: int, n: int, k: int, generator: Seq[int], out: M[int]) -> None: ...
 def krawtchouk(q: int, n: int, j: int, x: int) -> int: ...
 def macwilliams(q: int, n: int, k: int, a: Seq[int], out: M[int]) -> None: ...
-
-@dataclass(frozen=True)
-class Factor:
-    multiplicity: int
-    len: int
-    coeffs: tuple[int, ...]
