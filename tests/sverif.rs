@@ -169,7 +169,7 @@ fn dense_fixture_passes_skip_fresh_point_inputs() {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tools/oracle/gen_fixtures.py");
     let source = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"));
     assert!(source.contains("\"generated\" / \"fresh_points.tsv\""));
-    assert!(source.contains("(r[0], r[2]) not in fresh"));
+    assert!(source.contains("tuple(r[:3:2]) not in fresh"));
 }
 #[test]
 fn bounds_order_has_a_real_counterexample() {
