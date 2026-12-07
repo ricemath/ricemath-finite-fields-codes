@@ -78,15 +78,17 @@ The Rust test `tests::version_is_set` in `src/lib.rs` proves the following crite
   `crates.io package: 113 files, archive 258359 bytes` (gate run of this row; the size changes as files change).
 - Extra paths in the `include` list of `Cargo.toml` (tuple `EXTRA` of the gate step), each with
   the test that reads it:
-  - `docs/validation-report.json`, `docs/release-checklist-0.1.md`: `src/lib.rs` test
+  - `docs/validation-report.json`, `docs/release-checklist-0.1.md`: `src/lib.rs` unit test
     `version_is_set` (`include_str!`).
-  - `docs/guide/**`, `spec/**`, `docs/go.md`, `docs/perl.md`, `docs/matlab.md`, `docs/excel.md`,
-    `docs/excel-xll.md`, `docs/c-api.md`, `docs/wasm.md`, `docs/python.md`:
-    `tests/doc_examples.rs` test `guide_links_and_task_coverage` (reads the guide and checks
-    that each link target of `README.md` and the guide is a file).
-  - `tools/oracle/gen_fixtures.py`: `tests/sverif.rs` (reads the generator source).
-  - `tools/lint/**`: `tests/check_fn_docs.rs` (`check_fn_docs.py`), `tests/lint_standard.rs`
-    (`check_lints.py`), `tests/generator_refactor.rs` (`ruff.toml`).
+- Files left out with a `!` entry at the end of `include` (owner answer of 2026-12-07: the
+  package holds the tests of the crate's functions, not the tests of the repository):
+  - `tests/check_fn_docs.rs`: runs `tools/lint/check_fn_docs.py` on the repository.
+  - `tests/doc_examples.rs`: reads `docs/guide/` and checks the links of `README.md` and the
+    guide to repository documents.
+  - `tests/generator_refactor.rs`: reads `tools/` (`ruff.toml` and the oracle generator).
+  - `tests/lint_standard.rs`: runs `tools/lint/check_lints.py`; it needs `.cargo/config.toml`
+    and the `[workspace.lints.*]` tables, which the normalized `Cargo.toml` does not hold.
+  - `tests/sverif.rs`: reads `tools/oracle/gen_fixtures.py`.
 - Owner steps for trusted publishing, after the first publish by hand:
   1. crates.io, crate settings of `ricemath-finite-fields-codes`, Trusted Publishing: add
      repository `ricemath/ricemath-finite-fields-codes-rust`, workflow `release.yml`,
@@ -96,13 +98,10 @@ The Rust test `tests::version_is_set` in `src/lib.rs` proves the following crite
   3. Later versions: push a tag `v<version>` that is equal to the version of `Cargo.toml`.
      `.github/workflows/release.yml` runs the gate, `cargo publish --dry-run --locked`, and then
      publishes with a short-lived token from `rust-lang/crates-io-auth-action` (no stored token).
-- Proof, run once in a copy of the packed folder outside the repository:
+- Proof, run once in a copy of the packed folder outside the repository (a temporary folder
+  that was removed after the run):
   - `cargo package --allow-dirty --offline`: exit 0. Last line:
-    ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.49s``.
+    ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.30s``.
   - `cargo test --offline` in a copy of `target/package/ricemath-finite-fields-codes-0.1.0/`:
-    exit 101. Last line: ``error: test failed, to rerun pass `--test lint_standard` ``.
-    With `--no-fail-fast`, every other test target passes. The 2 tests of
-    `tests/lint_standard.rs` fail: `check_lints.py` checks the workspace tables
-    `[workspace.lints.*]` of `Cargo.toml` and the file `.cargo/config.toml`. `cargo package`
-    writes a normalized `Cargo.toml` without the workspace tables, so no `include` path can
-    correct this. Open point for the owner (`NEEDS_OWNER.json`).
+    exit 0. Last line:
+    `test result: ok. 86 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s`.
