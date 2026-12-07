@@ -16,6 +16,12 @@ DEFAULT = Path(__file__).resolve().parents[1] / "target/debug/lib_native_pyo3.so
 VARIANTS = ("InvalidInput", "BufferTooSmall", "NoInverse", "NoValue", "Overflow", "DecodingFailure")
 
 
+def expect(condition: object) -> None:
+    """Fail the test when the condition is false."""
+    if not condition:
+        raise AssertionError
+
+
 def load() -> ModuleType:
     """Import the built extension module under its package name."""
     if NAME in sys.modules:
@@ -23,7 +29,8 @@ def load() -> ModuleType:
     path = os.environ.get("PYRMFINITEFIELDSCODES_PYO3_LIB", str(DEFAULT))
     loader = importlib.machinery.ExtensionFileLoader(NAME, path)
     spec = importlib.util.spec_from_file_location(NAME, path, loader=loader)
-    assert spec is not None
+    if spec is None:
+        raise ImportError(NAME)
     module = importlib.util.module_from_spec(spec)
     sys.modules[NAME] = module
     loader.exec_module(module)
@@ -48,8 +55,8 @@ def fields(error: BaseException) -> dict[str, object]:
 def test_module_imports() -> None:
     """Given the built module, when it is imported, then it imports with no error."""
     module = load()
-    assert module.__name__ == NAME
-    assert sys.modules[NAME] is module
+    expect(module.__name__ == NAME)
+    expect(sys.modules[NAME] is module)
 
 
 @pytest.mark.parametrize("index", range(len(_errors.ERRORS)))
@@ -58,16 +65,16 @@ def test_class_matches_ctypes_class(index: int) -> None:
     module = load()
     ctypes_class = _errors.ERRORS[index]
     pyo3_class = getattr(module, ctypes_class.__name__)
-    assert pyo3_class is module.ERRORS[index]
-    assert pyo3_class.status_kind == index + 1 == _errors.ErrorKind[_errors.KINDS[index]]
-    assert pyo3_class.__module__ == NAME
-    assert pyo3_class.__doc__ == ctypes_class.__doc__
+    expect(pyo3_class is module.ERRORS[index])
+    expect(pyo3_class.status_kind == index + 1 == _errors.ErrorKind[_errors.KINDS[index]])
+    expect(pyo3_class.__module__ == NAME)
+    expect(pyo3_class.__doc__ == ctypes_class.__doc__)
     names = [base.__name__ for base in pyo3_class.__bases__]
-    assert names == [base.__name__ for base in ctypes_class.__bases__]
-    assert pyo3_class.__bases__[0] is module.FiniteFieldsCodesError
-    assert pyo3_class.__bases__[1] is ctypes_class.__bases__[1]
-    assert module.FiniteFieldsCodesError.__bases__ == _errors.FiniteFieldsCodesError.__bases__
-    assert len(module.ERRORS) == len(_errors.ERRORS)
+    expect(names == [base.__name__ for base in ctypes_class.__bases__])
+    expect(pyo3_class.__bases__[0] is module.FiniteFieldsCodesError)
+    expect(pyo3_class.__bases__[1] is ctypes_class.__bases__[1])
+    expect(module.FiniteFieldsCodesError.__bases__ == _errors.FiniteFieldsCodesError.__bases__)
+    expect(len(module.ERRORS) == len(_errors.ERRORS))
 
 
 @pytest.mark.parametrize("kind", range(1, len(_errors.ERRORS) + 1))
@@ -79,19 +86,19 @@ def test_status_raises_ctypes_class_and_fields(kind: int, position: int | None) 
     expected = ctypes_error(status, "p", "not prime")
     with pytest.raises(module.FiniteFieldsCodesError) as caught:
         module.raise_status(status, "p", "not prime")
-    assert type(caught.value).__name__ == type(expected).__name__
-    assert fields(caught.value) == fields(expected)
-    assert caught.value.position == position
-    assert str(caught.value) == str(expected)
+    expect(type(caught.value).__name__ == type(expected).__name__)
+    expect(fields(caught.value) == fields(expected))
+    expect(caught.value.position == position)
+    expect(str(caught.value) == str(expected))
 
 
 def test_status_zero_and_unknown() -> None:
     """Given status 0 nothing is raised; given an unknown low byte, a plain ValueError."""
     module = load()
-    assert module.raise_status(0) is None
+    expect(module.raise_status(0) is None)
     with pytest.raises(ValueError, match="not an error status") as caught:
         module.raise_status(10)
-    assert not isinstance(caught.value, module.FiniteFieldsCodesError)
+    expect(not isinstance(caught.value, module.FiniteFieldsCodesError))
 
 
 @pytest.mark.parametrize("variant", VARIANTS)
@@ -102,9 +109,9 @@ def test_core_error_maps_to_ctypes_class(variant: str) -> None:
     with pytest.raises(module.FiniteFieldsCodesError) as caught:
         module.raise_core_error(variant)
     expected = ctypes_error(status, caught.value.name, caught.value.reason)
-    assert type(caught.value).__name__ == type(expected).__name__
-    assert caught.value.kind_name == expected.kind_name
-    assert caught.value.status == expected.status == status
+    expect(type(caught.value).__name__ == type(expected).__name__)
+    expect(caught.value.kind_name == expected.kind_name)
+    expect(caught.value.status == expected.status == status)
 
 
 def test_unknown_core_variant() -> None:
