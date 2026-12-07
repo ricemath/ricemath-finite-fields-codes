@@ -341,7 +341,7 @@ step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' 2>/dev/null; then
   mkdir -p target/wheels target/wheel-run
   find target/wheels -maxdepth 1 -name 'pyrmfinitefieldscodes-*.whl' -delete
-  python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels python
+  python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
   mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmfinitefieldscodes-0.1.0-py3-none-*.whl')
   test "${#WHEELS[@]}" -eq 1 || { echo "expected one pyrmfinitefieldscodes wheel, found ${#WHEELS[@]}"; exit 1; }
   case "${WHEELS[0]}" in *-any.whl) echo "wheel is not platform specific: ${WHEELS[0]}"; exit 1 ;; esac
