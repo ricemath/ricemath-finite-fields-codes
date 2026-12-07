@@ -15,7 +15,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyInt, PyList, PySlice};
 use ricemath_finite_fields_codes::{
-    BinaryDecoded, Error, Fp, bch, bch_decode, bounds, is_prime as core_is_prime, poly,
+    BinaryDecoded, Error, Fp, bch, bounds, is_prime as core_is_prime, poly,
 };
 
 /// Converts one integer argument to the C type `kind` of the ctypes layer, or raises
@@ -464,7 +464,7 @@ fn bch_decode<'py>(
     let (m, prim, t, word) = (u32_arg(m)?, u32_arg(prim)?, u32_arg(t)?, u64_arg(word)?);
     let py = module.py();
     let d = py
-        .detach(|| bch_decode::bch_decode(m, prim, t, word))
+        .detach(|| ricemath_finite_fields_codes::bch_decode::bch_decode(m, prim, t, word))
         .map_err(|e| fault(module, &e, &["m", "prim", "t", "word", "out"]))?;
     decoded(py, d)
 }
