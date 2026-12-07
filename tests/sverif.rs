@@ -1,0 +1,158 @@
+//! Independent exact fresh-point audit of the public functions.
+#[cfg(test)]
+mod common;
+use common::{Row, out_list, value};
+use ricemath_finite_fields_codes::{self as math, Error, ExtField, Factor, Fp};
+
+fn output<T: core::fmt::Display + PartialEq + From<u8>>(out: &[T], n: usize) -> String {
+    assert!(out[n..].iter().all(|v| *v == T::from(0)));
+    out_list(&out[..n])
+}
+macro_rules! checks {
+    ($r:ident; $($name:literal => $body:expr,)*) => {
+        fn evaluate($r: &Row) -> Result<String, Error> {
+            match $r.function.as_str() { $($name => $body,)* other => panic!("unmapped {other}") }
+        }
+    };
+}
+checks! { r;
+    "field::is_prime" => Ok(value(math::field::is_prime(r.u32("n")))),
+    "poly::degree" => Ok(math::poly::degree(&r.list("a")).map_or_else(|| value("none"), value)),
+    "poly::add" => { let mut out = [99; 135]; let n = math::poly::add(r.field(), &r.list("a"), &r.list("b"), &mut out)?; Ok(output(&out, n)) },
+    "poly::sub" => { let mut out = [99; 135]; let n = math::poly::sub(r.field(), &r.list("a"), &r.list("b"), &mut out)?; Ok(output(&out, n)) },
+    "poly::mul" => { let mut out = [99; 135]; let n = math::poly::mul(r.field(), &r.list("a"), &r.list("b"), &mut out)?; Ok(output(&out, n)) },
+    "poly::rem" => { let mut out = [99; 135]; let n = math::poly::rem(r.field(), &r.list("a"), &r.list("b"), &mut out)?; Ok(output(&out, n)) },
+    "poly::gcd" => { let mut out = [99; 135]; let n = math::poly::gcd(r.field(), &r.list("a"), &r.list("b"), &mut out)?; Ok(output(&out, n)) },
+    "poly::monic" => { let mut out = [99; 135]; let n = math::poly::monic(r.field(), &r.list("a"), &mut out)?; Ok(output(&out, n)) },
+    "poly::derivative" => { let mut out = [99; 135]; let n = math::poly::derivative(r.field(), &r.list("a"), &mut out)?; Ok(output(&out, n)) },
+    "poly::scale" => { let mut out = [99; 135]; let n = math::poly::scale(r.field(), &r.list("a"), r.u32("c"), &mut out)?; Ok(output(&out, n)) },
+    "poly::eval" => math::poly::eval(r.field(), &r.list("a"), r.u32("x")).map(value),
+    "poly::div_rem" => { let (mut q,mut rem) = ([99;135],[99;135]); let (n,m) = math::poly::div_rem(r.field(), &r.list("a"), &r.list("b"), &mut q, &mut rem)?; Ok(format!("q={};r={}", common::list(&q[..n]), common::list(&rem[..m]))) },
+    "poly::mul_mod" => { let mut out = [99; 135]; let n = math::poly::mul_mod(r.field(), &r.list("a"), &r.list("b"), &r.list("m"), &mut out)?; Ok(output(&out, n)) },
+    "poly::pow_mod" => { let mut out = [99; 135]; let n = math::poly::pow_mod(r.field(), &r.list("a"), r.u64("e"), &r.list("m"), &mut out)?; Ok(output(&out, n)) },
+    "irreducible::is_irreducible" => math::irreducible::is_irreducible(r.field(), &r.list("f")).map(value),
+    "irreducible::is_primitive" => math::irreducible::is_primitive(r.field(), &r.list("f")).map(value),
+    "irreducible::order_of_x" => math::irreducible::order_of_x(r.field(), &r.list("f")).map(value),
+    "irreducible::first_irreducible" => { let mut out = [99; 135]; let n = math::irreducible::first_irreducible(r.field(), r.usize("m"), &mut out)?; Ok(output(&out, n)) },
+    "irreducible::first_primitive" => { let mut out = [99; 135]; let n = math::irreducible::first_primitive(r.field(), r.usize("m"), &mut out)?; Ok(output(&out, n)) },
+    "irreducible::count_irreducible" => math::irreducible::count_irreducible(r.field(), r.usize("m")).map(value),
+    "irreducible::count_primitive" => math::irreducible::count_primitive(r.field(), r.usize("m")).map(value),
+    "sqfree::squarefree_factorization" => { let mut out = vec![Factor::EMPTY; 65]; let n = math::sqfree::squarefree_factorization(r.field(), &r.list("f"), &mut out)?; Ok(common::factors(&out,n)) },
+    "sqfree::distinct_degree_factorization" => { let mut out = vec![Factor::EMPTY; 65]; let n = math::sqfree::distinct_degree_factorization(r.field(), &r.list("f"), &mut out)?; Ok(common::factors(&out,n)) },
+    "factor::equal_degree_factorization" => { let mut out = vec![Factor::EMPTY; 65]; let n = math::factor::equal_degree_factorization(r.field(), &r.list("f"), r.usize("d"), &mut out)?; Ok(common::factors(&out,n)) },
+    "factor::factor" => { let mut out = vec![Factor::EMPTY; 65]; let n = math::factor::factor(r.field(), &r.list("f"), &mut out)?; Ok(common::factors(&out,n)) },
+    "hamming::hamming_encode" => math::hamming::hamming_encode(r.u32("r"), r.u64("message")).map(value),
+    "hamming::hamming_syndrome" => math::hamming::hamming_syndrome(r.u32("r"), r.u64("word")).map(value),
+    "hamming::hamming_decode" => math::hamming::hamming_decode(r.u32("r"), r.u64("word")).map(|d| common::decoded(&d)),
+    "hamming::extended_hamming_encode" => math::hamming::extended_hamming_encode(r.u32("r"), r.u64("message")).map(value),
+    "hamming::extended_hamming_decode" => math::hamming::extended_hamming_decode(r.u32("r"), r.u64("word")).map(|d| common::decoded(&d)),
+    "reed_muller::rm_dimension" => math::reed_muller::rm_dimension(r.u32("r"), r.u32("m")).map(value),
+    "reed_muller::rm_generator" => { let mut out = [99; 135]; let n = math::reed_muller::rm_generator(r.u32("r"), r.u32("m"), &mut out)?; Ok(format!("rows={}",common::list(&out[..n]))) },
+    "reed_muller::rm_encode" => math::reed_muller::rm_encode(r.u32("r"), r.u32("m"), r.u64("message")).map(value),
+    "reed_muller::rm_decode" => math::reed_muller::rm_decode(r.u32("r"), r.u32("m"), r.u64("word")).map(|d| common::decoded(&d)),
+    "reed_muller::rm1_decode_ml" => math::reed_muller::rm1_decode_ml(r.u32("m"), r.u64("word")).map(|d| common::decoded(&d)),
+    "weights::weight_distribution" => { let mut out = [99; 135]; math::weights::weight_distribution(r.field(), r.usize("n"), r.usize("k"), &r.list("generator"), &mut out)?; Ok(output(&out, r.usize("n")+1)) },
+    "weights::krawtchouk" => math::weights::krawtchouk(r.u32("q"), r.u32("n"), r.u32("j"), r.u32("x")).map(value),
+    "weights::macwilliams" => { let mut out = [99; 135]; math::weights::macwilliams(r.u32("q"), r.usize("n"), r.u32("k"), &r.list64("a"), &mut out)?; Ok(output(&out, r.usize("n")+1)) },
+    "bounds::sphere_volume" => math::bounds::sphere_volume(r.u32("q"), r.u32("n"), r.u32("r")).map(value),
+    "bounds::singleton_bound" => math::bounds::singleton_bound(r.u32("q"), r.u32("n"), r.u32("d")).map(value),
+    "bounds::hamming_bound" => math::bounds::hamming_bound(r.u32("q"), r.u32("n"), r.u32("d")).map(value),
+    "bounds::gilbert_varshamov_bound" => math::bounds::gilbert_varshamov_bound(r.u32("q"), r.u32("n"), r.u32("d")).map(value),
+    "bounds::plotkin_bound" => math::bounds::plotkin_bound(r.u32("n"), r.u32("d")).map(value),
+    "bounds::griesmer_length" => math::bounds::griesmer_length(r.u32("q"), r.u32("k"), r.u64("d")).map(value),
+    "reed_solomon::rs_generator" => { let mut out = [99; 135]; let n = math::reed_solomon::rs_generator(r.field(), r.usize("n"), r.usize("k"), r.u32("alpha"), &mut out)?; Ok(output(&out, n)) },
+    "reed_solomon::rs_encode" => { let mut out = [99; 135]; math::reed_solomon::rs_encode(r.field(), r.usize("n"), r.usize("k"), r.u32("alpha"), &r.list("message"), &mut out)?; Ok(output(&out, r.usize("n"))) },
+    "reed_solomon::rs_syndromes" => { let mut out = [99; 135]; math::reed_solomon::rs_syndromes(r.field(), r.usize("n"), r.usize("k"), r.u32("alpha"), &r.list("word"), &mut out)?; Ok(output(&out, r.usize("n")-r.usize("k"))) },
+    "rs_decode::rs_decode" => { let mut out = [99; 135]; let errors = math::rs_decode::rs_decode(r.field(), r.usize("n"), r.usize("k"), r.u32("alpha"), &r.list("word"), &mut out)?; Ok(format!("{};errors={errors}", output(&out, r.usize("n")))) },
+    "bch::bch_generator" => math::bch::bch_generator(r.u32("m"), r.u32("prim"), r.u32("t")).map(value),
+    "bch::bch_dimension" => math::bch::bch_dimension(r.u32("m"), r.u32("prim"), r.u32("t")).map(value),
+    "bch::bch_encode" => math::bch::bch_encode(r.u32("m"), r.u32("prim"), r.u32("t"), r.u64("message")).map(value),
+    "bch::bch_syndromes" => { let mut out = [99; 135]; math::bch::bch_syndromes(r.u32("m"), r.u32("prim"), r.u32("t"), r.u64("word"), &mut out)?; Ok(output(&out, 2*r.usize("t"))) },
+    "bch::qr_generators" => math::bch::qr_generators(r.u32("n")).map(|(a,b)| format!("g1={a};g2={b}")),
+    "bch::cyclic_encode" => math::bch::cyclic_encode(r.u32("n"), r.u64("g"), r.u64("message")).map(value),
+    "bch_decode::bch_decode" => math::bch_decode::bch_decode(r.u32("m"), r.u32("prim"), r.u32("t"), r.u64("word")).map(|d| common::decoded(&d)),
+    "field::add" => Ok(value(r.field().add(r.u32("a"),r.u32("b")))),
+    "field::sub" => Ok(value(r.field().sub(r.u32("a"),r.u32("b")))),
+    "field::mul" => Ok(value(r.field().mul(r.u32("a"),r.u32("b")))),
+    "field::div" => r.field().div(r.u32("a"),r.u32("b")).map(value),
+    "field::neg" => Ok(value(r.field().neg(r.u32("a")))),
+    "field::pow" => Ok(value(r.field().pow(r.u32("a"),r.u64("e")))),
+    "field::inv" => r.field().inv(r.u32("a")).map(value),
+    "field::order" => r.field().order(r.u32("a")).map(value),
+    "field::primitive_root" => Ok(value(r.field().primitive_root())),
+    "field::new" => Fp::new(r.u32("p")).map(|f| format!("p={}",f.modulus())),
+    "ext::new" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; Ok(format!("m={}",f.degree())) },
+    "ext::add" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; let mut out = [99; 70]; f.add(&r.list("a"), &r.list("b"), &mut out)?; let n = f.degree(); Ok(output(&out,n)) },
+    "ext::sub" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; let mut out = [99; 70]; f.sub(&r.list("a"), &r.list("b"), &mut out)?; let n = f.degree(); Ok(output(&out,n)) },
+    "ext::mul" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; let mut out = [99; 70]; f.mul(&r.list("a"), &r.list("b"), &mut out)?; let n = f.degree(); Ok(output(&out,n)) },
+    "ext::inv" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; let mut out = [99; 70]; f.inv(&r.list("a"), &mut out)?; let n = f.degree(); Ok(output(&out,n)) },
+    "ext::pow" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; let mut out = [99; 70]; f.pow(&r.list("a"), r.u64("e"), &mut out)?; let n = f.degree(); Ok(output(&out,n)) },
+    "ext::frobenius" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; let mut out = [99; 70]; f.frobenius(&r.list("a"), &mut out)?; let n = f.degree(); Ok(output(&out,n)) },
+    "ext::trace" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; f.trace(&r.list("a")).map(value) },
+    "ext::norm" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; f.norm(&r.list("a")).map(value) },
+    "ext::order" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; f.order(&r.list("a")).map(value) },
+    "ext::min_poly" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; let mut out = [99; 70]; let n = f.min_poly(&r.list("a"), &mut out)?; Ok(output(&out,n)) },
+}
+fn fresh_rows() -> Vec<Row> {
+    include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+        .skip(1)
+        .map(|s| {
+            let c: Vec<_> = s.split('\t').collect();
+            assert_eq!(c.len(), 6);
+            Row {
+                function: c[0].into(),
+                case: c[1].into(),
+                args: c[2]
+                    .split(';')
+                    .map(|s| {
+                        let (k, v) = s.split_once('=').unwrap();
+                        (k.into(), v.into())
+                    })
+                    .collect(),
+                error: c[3].into(),
+                out: c[4].into(),
+                routes: c[5].into(),
+            }
+        })
+        .collect()
+}
+#[test]
+fn fresh_points_match_exactly() {
+    // Given independent oracle points, when each API runs, then exact text agrees.
+    let rows = fresh_rows();
+    assert!(!rows.is_empty());
+    let mut failures = Vec::new();
+    for r in rows {
+        let actual = evaluate(&r).unwrap_or_else(|e| common::error_text(&e));
+        if actual != r.out {
+            failures.push(format!(
+                "{} {:?}: {actual} != {}",
+                r.function, r.args, r.out
+            ));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+#[test]
+fn fresh_points_are_not_committed_inputs() {
+    // Given fresh inputs, when compared with fixtures, then no input tuple repeats.
+    let old = common::all_rows();
+    for r in fresh_rows() {
+        assert!(
+            !old.iter()
+                .any(|o| o.function == r.function && o.args == r.args)
+        );
+    }
+}
+#[test]
+fn bounds_order_has_a_real_counterexample() {
+    // Given the D4.16 grid, when bounds are compared, then no conditional hides violations.
+    let (q, n, d) = (2, 4, 4);
+    let ham = math::hamming_bound(q, n, d).unwrap();
+    let singleton = math::singleton_bound(q, n, d).unwrap();
+    assert!(ham > singleton);
+    assert_eq!(ham, u128::from(q).pow(n) / (1 + u128::from(n)));
+    assert_eq!(singleton, u128::from(q).pow(n - d + 1));
+}
