@@ -31,7 +31,7 @@ The gate builds this wheel, installs it in a fresh virtual environment, checks t
 `pyrmfinitefieldscodes._native_pyo3` is the compiled module in use, and replays the fixture results of
 `python/tests/test_replay.py` through it.
 
-## Call overhead: ctypes vs pyo3
+### Call overhead: ctypes vs pyo3
 
 A ctypes call converts each argument through its `argtypes`, builds the C detail struct, and goes through
 libffi; a pyo3 call converts the arguments in compiled code and calls the Rust core directly. For small
