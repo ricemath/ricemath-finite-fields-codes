@@ -107,13 +107,8 @@ ALLOWED = (
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
 PREFIXES = ("src/", "tests/", "examples/")
-# Extra paths of the Cargo.toml include list; each is read by a test (docs/release-checklist-0.1.md).
-EXTRA = (
-    "docs/validation-report.json", "docs/release-checklist-0.1.md", "docs/guide/",
-    "docs/go.md", "docs/perl.md", "docs/matlab.md", "docs/excel.md", "docs/excel-xll.md",
-    "docs/c-api.md", "docs/wasm.md", "docs/python.md", "spec/",
-    "tools/oracle/gen_fixtures.py", "tools/lint/",
-)
+# Extra paths of the Cargo.toml include list; src/lib.rs reads each (docs/release-checklist-0.1.md).
+EXTRA = ("docs/validation-report.json", "docs/release-checklist-0.1.md")
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000
 
