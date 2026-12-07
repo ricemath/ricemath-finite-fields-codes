@@ -343,7 +343,7 @@ cargo fmt --manifest-path "$PYO3_TOML" --check
 cargo build --offline --locked $J --manifest-path "$PYO3_TOML"
 cargo clippy --offline --locked $J --manifest-path "$PYO3_TOML" --all-targets -- -D warnings
 cargo test --offline --locked $J --manifest-path "$PYO3_TOML"
-PYTHONDONTWRITEBYTECODE=1 RICEMATH_FINITE_FIELDS_CODES_LIB="$PWD/target/release/libricemath_finite_fields_codes_capi.so" PYRMFINITEFIELDSCODES_PYO3_LIB="$PWD/python/pyo3/target/debug/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests python/tests/test_pyo3_parity.py
+PYTHONDONTWRITEBYTECODE=1 RICEMATH_FINITE_FIELDS_CODES_LIB="$PWD/target/release/libricemath_finite_fields_codes_capi.so" PYRMFINITEFIELDSCODES_PYO3_LIB="$PWD/python/pyo3/target/debug/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 
 step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' 2>/dev/null; then

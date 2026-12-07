@@ -1,5 +1,4 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: INP001  # pytest file of a folder without __init__.py, as the other tests here
 """Given the ctypes layer and the pyo3 module, their public functions agree."""
 
 import array
@@ -19,7 +18,7 @@ from pyrmfinitefieldscodes import _functions, _types
 
 NAME = "pyrmfinitefieldscodes._native_pyo3"
 DONE = 27  # functions of the modules field, poly, bch, bch_decode and bounds
-PYTHON = Path(__file__).resolve().parents[1]
+PYTHON = Path(__file__).resolve().parents[2]
 DEFAULT = PYTHON / "pyo3/target/debug/lib_native_pyo3.so"
 LIB = Path(os.environ.get("PYRMFINITEFIELDSCODES_PYO3_LIB", str(DEFAULT)))
 needs_pyo3 = pytest.mark.skipif(not LIB.is_file(), reason="the pyo3 module is not built")
@@ -107,7 +106,7 @@ def outcome(function: object, args: tuple) -> tuple:
     args = tuple(list(a) if isinstance(a, list) else a for a in args)
     try:
         result = function(*args)
-    except Exception as error:  # noqa: BLE001 - every error class is compared
+    except (ArithmeticError, RuntimeError, TypeError, ValueError) as error:
         values = {k: int(v) if k == "kind" else v for k, v in vars(error).items()}
         return ("error", type(error).__name__, str(error), values)
     return ("ok", result, args)
