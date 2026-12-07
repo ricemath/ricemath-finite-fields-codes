@@ -135,16 +135,63 @@ fn fresh_points_match_exactly() {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+/// True when `tests/fixtures/values.tsv` carries the `# density:` header line of
+/// `gen_fixtures.py --density K` with K above 1 (a denser grid than the committed one).
+fn fixtures_are_dense() -> bool {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/values.tsv");
+    let text = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    text.lines()
+        .take_while(|l| l.starts_with('#'))
+        .any(|l| l.starts_with("# density:"))
+}
+/// The fresh rows that repeat an input tuple of `old`. `fresh_points.py` excludes every input of
+/// the committed (density 1) grid, so there any repeat is a fault. The extra seeded passes of a
+/// denser grid sample between the committed rows and can land on a fresh point by chance; there a
+/// repeat is a fault only when the two independent oracles disagree on its error or output.
+fn repeated_inputs(old: &[Row], fresh: &[Row], dense: bool) -> Vec<String> {
+    let mut faults = Vec::new();
+    for r in fresh {
+        for o in old
+            .iter()
+            .filter(|o| o.function == r.function && o.args == r.args)
+        {
+            if !dense || o.error != r.error || o.out != r.out {
+                faults.push(format!(
+                    "{} {:?} ({} vs {}): {}|{} != {}|{}",
+                    r.function, r.args, r.case, o.case, r.error, r.out, o.error, o.out
+                ));
+            }
+        }
+    }
+    faults
+}
 #[test]
 fn fresh_points_are_not_committed_inputs() {
-    // Given fresh inputs, when compared with fixtures, then no input tuple repeats.
-    let old = common::all_rows();
-    for r in fresh_rows() {
-        assert!(
-            !old.iter()
-                .any(|o| o.function == r.function && o.args == r.args)
-        );
-    }
+    // Given fresh inputs, when compared with fixtures, then no committed input tuple repeats,
+    // and a repeat of a denser grid row has the same error and output.
+    let faults = repeated_inputs(&common::all_rows(), &fresh_rows(), fixtures_are_dense());
+    assert!(faults.is_empty(), "{}", faults.join("\n"));
+}
+#[test]
+fn dense_grid_repeat_of_a_fresh_point_is_a_cross_check() {
+    // Regression: the denser grid of --density 10 repeats the input of the fresh point
+    // poly::monic fresh-1-1 (and 53 more) with the same output. Given that repeat, when
+    // the grid is dense, then it passes; when the grid is the committed one, or the outputs
+    // differ, then it is a fault.
+    let fresh = fresh_rows();
+    let hit = fresh
+        .iter()
+        .find(|r| r.function == "poly::monic" && r.case == "fresh-1-1")
+        .expect("fresh point poly::monic fresh-1-1")
+        .clone();
+    let mut dense_row = hit.clone();
+    dense_row.case = "dense-pass".into();
+    let old = vec![dense_row.clone()];
+    assert!(repeated_inputs(&old, &fresh, true).is_empty());
+    assert_eq!(repeated_inputs(&old, &fresh, false).len(), 1);
+    let mut other = dense_row;
+    other.out.push('0');
+    assert_eq!(repeated_inputs(&[other], &fresh, true).len(), 1);
 }
 #[test]
 fn bounds_order_has_a_real_counterexample() {
