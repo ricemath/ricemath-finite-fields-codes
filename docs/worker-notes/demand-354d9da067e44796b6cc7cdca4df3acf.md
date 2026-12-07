@@ -32,3 +32,4 @@ Tests only; no src change outside #[cfg(test)]. Run gate at the end.
 - 2026-12-07T20:19:34Z launcher: no commit for 60 s; 1831 s elapsed. Files changed so far: docs/mutants/7-bch-field.md, docs/worker-notes/demand-354d9da067e44796b6cc7cdca4df3acf.md, tests/mutants_7_bch_field.rs.
 - 2026-12-07T20:20:35Z launcher: no commit for 60 s; 1891 s elapsed. Files changed so far: docs/mutants/7-bch-field.md, docs/worker-notes/demand-354d9da067e44796b6cc7cdca4df3acf.md, tests/mutants_7_bch_field.rs.
 - 2026-12-07T20:21:35Z launcher: no commit for 60 s; 1952 s elapsed. Files changed so far: docs/mutants/7-bch-field.md, docs/worker-notes/demand-354d9da067e44796b6cc7cdca4df3acf.md, tests/mutants_7_bch_field.rs.
+- final: tools/gate.sh ended with GATE GREEN; targeted mutant re-run: 53 caught, 1 missed (listed equivalent), 62 over 30 s.
