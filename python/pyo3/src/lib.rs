@@ -36,15 +36,60 @@ struct Kind {
 
 /// The error kinds in C status order, as in `python/pyrmfinitefieldscodes/_errors.py`.
 const KINDS: [Kind; 9] = [
-    Kind { status: 1, kind_name: "invalid_input", class: "InvalidInputError", base: Base::Value },
-    Kind { status: 2, kind_name: "buffer_too_small", class: "BufferTooSmallError", base: Base::Value },
-    Kind { status: 3, kind_name: "no_inverse", class: "NoInverseError", base: Base::Arithmetic },
-    Kind { status: 4, kind_name: "no_value", class: "NoValueError", base: Base::Arithmetic },
-    Kind { status: 5, kind_name: "overflow", class: "NumericOverflowError", base: Base::Arithmetic },
-    Kind { status: 6, kind_name: "decoding_failure", class: "DecodingFailureError", base: Base::Arithmetic },
-    Kind { status: 7, kind_name: "null_pointer", class: "NullPointerError", base: Base::Value },
-    Kind { status: 8, kind_name: "panic", class: "PanicError", base: Base::Runtime },
-    Kind { status: 9, kind_name: "unknown_error", class: "UnknownError", base: Base::Runtime },
+    Kind {
+        status: 1,
+        kind_name: "invalid_input",
+        class: "InvalidInputError",
+        base: Base::Value,
+    },
+    Kind {
+        status: 2,
+        kind_name: "buffer_too_small",
+        class: "BufferTooSmallError",
+        base: Base::Value,
+    },
+    Kind {
+        status: 3,
+        kind_name: "no_inverse",
+        class: "NoInverseError",
+        base: Base::Arithmetic,
+    },
+    Kind {
+        status: 4,
+        kind_name: "no_value",
+        class: "NoValueError",
+        base: Base::Arithmetic,
+    },
+    Kind {
+        status: 5,
+        kind_name: "overflow",
+        class: "NumericOverflowError",
+        base: Base::Arithmetic,
+    },
+    Kind {
+        status: 6,
+        kind_name: "decoding_failure",
+        class: "DecodingFailureError",
+        base: Base::Arithmetic,
+    },
+    Kind {
+        status: 7,
+        kind_name: "null_pointer",
+        class: "NullPointerError",
+        base: Base::Value,
+    },
+    Kind {
+        status: 8,
+        kind_name: "panic",
+        class: "PanicError",
+        base: Base::Runtime,
+    },
+    Kind {
+        status: 9,
+        kind_name: "unknown_error",
+        class: "UnknownError",
+        base: Base::Runtime,
+    },
 ];
 
 /// The name of the module, as Python sees it.
@@ -82,7 +127,9 @@ fn build<'py>(
     reason: &str,
 ) -> PyResult<Bound<'py, PyAny>> {
     let Some(kind) = kind_of(status) else {
-        return Err(PyValueError::new_err(format!("status {status} is not an error status")));
+        return Err(PyValueError::new_err(format!(
+            "status {status} is not an error status"
+        )));
     };
     let class = class_of(module, kind)?;
     let error = class.call1((format!("{}: {name}: {reason}", kind.kind_name),))?;
@@ -92,50 +139,70 @@ fn build<'py>(
     error.setattr("name", name)?;
     error.setattr("reason", reason)?;
     let position = status >> 8;
-    error.setattr("position", if position == 0 { None } else { Some(position - 1) })?;
+    error.setattr(
+        "position",
+        if position == 0 {
+            None
+        } else {
+            Some(position - 1)
+        },
+    )?;
     Ok(error)
 }
 
 /// Raises the exception of a nonzero C status, as `check` of the ctypes layer does.
 #[pyfunction]
-#[pyo3(signature = (status, name = "", reason = ""))]
-fn raise_status(module: &Bound<'_, PyModule>, status: i32, name: &str, reason: &str) -> PyResult<()> {
+#[pyo3(pass_module, signature = (status, name = "", reason = ""))]
+fn raise_status(
+    module: &Bound<'_, PyModule>,
+    status: i32,
+    name: &str,
+    reason: &str,
+) -> PyResult<()> {
     if status == 0 {
         return Ok(());
     }
     Err(PyErr::from_value(build(module, status, name, reason)?))
 }
 
-/// Raises the exception of a sample core error of the variant `variant`
+/// Returns a sample core error of the variant `variant`
 /// (`InvalidInput`, `BufferTooSmall`, `NoInverse`, `NoValue`, `Overflow`, `DecodingFailure`).
-#[pyfunction]
-fn raise_core_error(module: &Bound<'_, PyModule>, variant: &str) -> PyResult<()> {
-    let e = match variant {
-        "InvalidInput" => Error::InvalidInput { name: "p", reason: "not prime" },
-        "BufferTooSmall" => Error::BufferTooSmall { name: "out", needed: 4 },
+fn sample(variant: &str) -> PyResult<Error> {
+    Ok(match variant {
+        "InvalidInput" => Error::InvalidInput {
+            name: "p",
+            reason: "not prime",
+        },
+        "BufferTooSmall" => Error::BufferTooSmall {
+            name: "out",
+            needed: 4,
+        },
         "NoInverse" => Error::NoInverse,
         "NoValue" => Error::NoValue { reason: "no bound" },
-        "Overflow" => Error::Overflow { reason: "too large" },
+        "Overflow" => Error::Overflow {
+            reason: "too large",
+        },
         "DecodingFailure" => Error::DecodingFailure,
-        _ => return Err(PyValueError::new_err(format!("unknown core error variant {variant}"))),
-    };
-    let (status, name, reason) = status_of(&e);
+        _ => {
+            return Err(PyValueError::new_err(format!(
+                "unknown core error variant {variant}"
+            )));
+        }
+    })
+}
+
+/// Raises the exception that a sample core error of the variant `variant` maps to.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn raise_core_error(module: &Bound<'_, PyModule>, variant: &str) -> PyResult<()> {
+    let (status, name, reason) = status_of(&sample(variant)?);
     Err(PyErr::from_value(build(module, status, name, &reason)?))
 }
 
 /// Returns the C status of a sample core error of the variant `variant`.
 #[pyfunction]
-fn core_error_status(module: &Bound<'_, PyModule>, variant: &str) -> PyResult<i32> {
-    match raise_core_error(module, variant) {
-        Ok(()) => Ok(0),
-        Err(err) => {
-            let value = err.value(module.py());
-            if value.is_instance_of::<PyValueError>() && !value.hasattr("status")? {
-                return Err(err);
-            }
-            value.getattr("status")?.extract()
-        }
-    }
+fn core_error_status(variant: &str) -> PyResult<i32> {
+    Ok(status_of(&sample(variant)?).0)
 }
 
 /// Makes the class `name` with the bases `bases` and the docstring `doc`, in the module.
@@ -172,9 +239,17 @@ fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
             Base::Arithmetic => py.get_type::<pyo3::exceptions::PyArithmeticError>(),
             Base::Runtime => py.get_type::<pyo3::exceptions::PyRuntimeError>(),
         };
-        let label = kind.class.trim_end_matches("Error").replace("NumericOverflow", "Overflow");
+        let label = kind
+            .class
+            .trim_end_matches("Error")
+            .replace("NumericOverflow", "Overflow");
         let bases = PyTuple::new(py, [root.clone(), base.into_any()])?;
-        let class = make_class(module, kind.class, &bases, &format!("Native {label} failure."))?;
+        let class = make_class(
+            module,
+            kind.class,
+            &bases,
+            &format!("Native {label} failure."),
+        )?;
         class.setattr("status_kind", kind.status)?;
         errors.push(class);
     }
@@ -192,8 +267,20 @@ mod tests {
     #[test]
     fn statuses_follow_the_c_layer() {
         let cases = [
-            (Error::InvalidInput { name: "p", reason: "r" }, 1),
-            (Error::BufferTooSmall { name: "out", needed: 2 }, 2),
+            (
+                Error::InvalidInput {
+                    name: "p",
+                    reason: "r",
+                },
+                1,
+            ),
+            (
+                Error::BufferTooSmall {
+                    name: "out",
+                    needed: 2,
+                },
+                2,
+            ),
             (Error::NoInverse, 3),
             (Error::NoValue { reason: "r" }, 4),
             (Error::Overflow { reason: "r" }, 5),
@@ -208,7 +295,10 @@ mod tests {
     fn kinds_cover_every_status_once() {
         for (i, kind) in KINDS.iter().enumerate() {
             assert_eq!(usize::try_from(kind.status).ok(), Some(i + 1));
-            assert_eq!(kind_of(kind.status | (3 << 8)).map(|k| k.class), Some(kind.class));
+            assert_eq!(
+                kind_of(kind.status | (3 << 8)).map(|k| k.class),
+                Some(kind.class)
+            );
         }
         assert!(kind_of(0).is_none());
         assert!(kind_of(10).is_none());
