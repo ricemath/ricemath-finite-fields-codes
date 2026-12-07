@@ -64,9 +64,12 @@ fn write_out(out: &Bound<'_, PyAny>, values: &[u32]) -> PyResult<()> {
 pub(crate) fn fault(module: &Bound<'_, PyModule>, e: &Error, params: &[&str]) -> PyErr {
     let (status, field, reason, expected) = match *e {
         Error::InvalidInput { name, reason } => (1, name, reason, None),
-        Error::BufferTooSmall { name, needed } => {
-            (2, name, "output buffer is too small", u64::try_from(needed).ok())
-        }
+        Error::BufferTooSmall { name, needed } => (
+            2,
+            name,
+            "output buffer is too small",
+            u64::try_from(needed).ok(),
+        ),
         Error::NoInverse => (3, "", "no inverse", None),
         Error::NoValue { reason } => (4, "", reason, None),
         Error::Overflow { reason } => (5, "", reason, None),
@@ -106,7 +109,11 @@ fn decoded<'py>(py: Python<'py>, d: BinaryDecoded) -> PyResult<Bound<'py, PyAny>
 }
 
 /// Returns the prime field of `field`, or the error of the C layer.
-fn field_of(module: &Bound<'_, PyModule>, field: &Bound<'_, PyAny>, params: &[&str]) -> PyResult<Fp> {
+fn field_of(
+    module: &Bound<'_, PyModule>,
+    field: &Bound<'_, PyAny>,
+    params: &[&str],
+) -> PyResult<Fp> {
     Fp::new(u32_arg(field)?).map_err(|e| fault(module, &e, params))
 }
 
@@ -129,7 +136,9 @@ fn poly_degree(py: Python<'_>, a: &Bound<'_, PyAny>) -> PyResult<Option<usize>> 
 }
 
 /// The C parameters of a two-input polynomial function.
-const POLY2: &[&str] = &["field", "a", "a_len", "b", "b_len", "out", "out_cap", "out_len"];
+const POLY2: &[&str] = &[
+    "field", "a", "a_len", "b", "b_len", "out", "out_cap", "out_len",
+];
 /// The C parameters of a one-input polynomial function.
 const POLY1: &[&str] = &["field", "a", "a_len", "out", "out_cap", "out_len"];
 
@@ -157,11 +166,31 @@ macro_rules! poly2 {
         }
     };
 }
-poly2!(poly_add, poly::add, "Sum `a + b` over GF(p); returns the trimmed length.");
-poly2!(poly_sub, poly::sub, "Difference `a - b` over GF(p); returns the trimmed length.");
-poly2!(poly_mul, poly::mul, "Product `a * b` over GF(p); returns the trimmed length.");
-poly2!(poly_rem, poly::rem, "Remainder of `a / b` over GF(p); returns the trimmed length.");
-poly2!(poly_gcd, poly::gcd, "Monic gcd of `a` and `b` over GF(p); returns the trimmed length.");
+poly2!(
+    poly_add,
+    poly::add,
+    "Sum `a + b` over GF(p); returns the trimmed length."
+);
+poly2!(
+    poly_sub,
+    poly::sub,
+    "Difference `a - b` over GF(p); returns the trimmed length."
+);
+poly2!(
+    poly_mul,
+    poly::mul,
+    "Product `a * b` over GF(p); returns the trimmed length."
+);
+poly2!(
+    poly_rem,
+    poly::rem,
+    "Remainder of `a / b` over GF(p); returns the trimmed length."
+);
+poly2!(
+    poly_gcd,
+    poly::gcd,
+    "Monic gcd of `a` and `b` over GF(p); returns the trimmed length."
+);
 
 /// Defines a one-input polynomial function `out = f(field, a)` that returns the length.
 macro_rules! poly1 {
@@ -186,8 +215,16 @@ macro_rules! poly1 {
         }
     };
 }
-poly1!(poly_monic, poly::monic, "Monic scaling of `a` over GF(p); returns the trimmed length.");
-poly1!(poly_derivative, poly::derivative, "Derivative of `a` over GF(p); returns the trimmed length.");
+poly1!(
+    poly_monic,
+    poly::monic,
+    "Monic scaling of `a` over GF(p); returns the trimmed length."
+);
+poly1!(
+    poly_derivative,
+    poly::derivative,
+    "Derivative of `a` over GF(p); returns the trimmed length."
+);
 
 /// Scales `a` by the constant `c` over GF(p); returns the trimmed length.
 #[pyfunction]
@@ -269,7 +306,12 @@ fn poly_mul_mod(
         "field", "a", "a_len", "b", "b_len", "m", "m_len", "out", "out_cap", "out_len",
     ];
     let field = field_of(module, field, P)?;
-    let (a, b, m, mut o) = (u32_slice(a)?, u32_slice(b)?, u32_slice(m)?, out_buffer(out)?);
+    let (a, b, m, mut o) = (
+        u32_slice(a)?,
+        u32_slice(b)?,
+        u32_slice(m)?,
+        out_buffer(out)?,
+    );
     let n = module
         .py()
         .detach(|| poly::mul_mod(field, &a, &b, &m, &mut o))
@@ -449,9 +491,24 @@ macro_rules! bound3 {
         }
     };
 }
-bound3!(sphere_volume, bounds::sphere_volume, r, "Volume of a Hamming ball of radius `r`.");
-bound3!(singleton_bound, bounds::singleton_bound, d, "Singleton upper bound on the codeword count.");
-bound3!(hamming_bound, bounds::hamming_bound, d, "Hamming upper bound on the codeword count.");
+bound3!(
+    sphere_volume,
+    bounds::sphere_volume,
+    r,
+    "Volume of a Hamming ball of radius `r`."
+);
+bound3!(
+    singleton_bound,
+    bounds::singleton_bound,
+    d,
+    "Singleton upper bound on the codeword count."
+);
+bound3!(
+    hamming_bound,
+    bounds::hamming_bound,
+    d,
+    "Hamming upper bound on the codeword count."
+);
 bound3!(
     gilbert_varshamov_bound,
     bounds::gilbert_varshamov_bound,

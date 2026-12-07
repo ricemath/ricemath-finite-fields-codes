@@ -10,6 +10,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_finite_fields_codes::Error;
 
+mod functions;
+
 /// The Python base exception class of one error kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Base {
@@ -120,7 +122,7 @@ fn class_of<'py>(module: &Bound<'py, PyModule>, kind: &Kind) -> PyResult<Bound<'
 }
 
 /// Builds the exception instance of a nonzero C status with its field name and reason.
-fn build<'py>(
+pub(crate) fn build<'py>(
     module: &Bound<'py, PyModule>,
     status: i32,
     name: &str,
@@ -257,6 +259,8 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core_error, module)?)?;
     module.add_function(wrap_pyfunction!(core_error_status, module)?)?;
+    module.add("__version__", env!("CARGO_PKG_VERSION"))?;
+    functions::add_all(module)?;
     Ok(())
 }
 
