@@ -36,7 +36,6 @@ macro_rules! int_arg {
 }
 int_arg!(u32_arg, u32, "u");
 int_arg!(u64_arg, u64, "v");
-int_arg!(usize_arg, usize, "s");
 
 /// Converts a slice input to a vector of `u32` values (C type `u`).
 fn u32_slice(value: &Bound<'_, PyAny>) -> PyResult<Vec<u32>> {
@@ -104,7 +103,7 @@ fn record<'py>(py: Python<'py>, name: &str) -> PyResult<Bound<'py, PyAny>> {
 }
 
 /// Returns a core decode result as `BinaryDecoded` of the package.
-fn decoded<'py>(py: Python<'py>, d: BinaryDecoded) -> PyResult<Bound<'py, PyAny>> {
+fn decoded(py: Python<'_>, d: BinaryDecoded) -> PyResult<Bound<'_, PyAny>> {
     record(py, "BinaryDecoded")?.call1((d.codeword, d.message, d.errors))
 }
 
