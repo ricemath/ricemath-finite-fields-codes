@@ -958,7 +958,7 @@ FRESH = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 
 
 def fresh_inputs() -> set[tuple[str, str]]:
-    """Return the (function, args) pairs of the independent fresh points (empty without the file)."""
+    """Return the (function, args) pairs of the fresh points (empty without the file)."""
     if not FRESH.is_file():
         return set()
     lines = [x for x in FRESH.read_text().splitlines() if not x.startswith(("#", "function\t"))]
