@@ -187,7 +187,7 @@ fn dense_grid_repeat_of_a_fresh_point_is_a_cross_check() {
     let mut dense_row = hit.clone();
     dense_row.case = "dense-pass".into();
     let old = vec![dense_row.clone()];
-    assert!(repeated_inputs(&old, &fresh, true).is_empty());
+    assert_eq!(repeated_inputs(&old, &fresh, true), Vec::<String>::new());
     assert_eq!(repeated_inputs(&old, &fresh, false).len(), 1);
     let mut other = dense_row;
     other.out.push('0');
