@@ -30,18 +30,14 @@ def result_of(storage: dict, buffers: dict, name: str) -> object:
         return (
             tuple(lengths)
             if "q" in buffers
-            else next(
-                iter(lengths), storage["count"].value if "count" in storage else None
-            )
+            else next(iter(lengths), storage["count"].value if "count" in storage else None)
         )
     if "found" in storage:
         return storage["out"].value if storage["found"].value else None
     if hasattr(result := storage["out"], "hi"):
         return (result.hi << 64) | result.lo
     if hasattr(result, "_fields_"):
-        return _RECORDS[type(result).__name__](
-            *(getattr(result, f) for f, _ in result._fields_)
-        )
+        return _RECORDS[type(result).__name__](*(getattr(result, f) for f, _ in result._fields_))
     return (
         bool(result.value)
         if name in ("is_prime", "is_irreducible", "is_primitive")
@@ -51,9 +47,7 @@ def result_of(storage: dict, buffers: dict, name: str) -> object:
 
 def factory(name: str, parameters: str) -> Callable:
     """Build a typed native call with independent buffers and diagnostic storage."""
-    signature = Signature(
-        Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in parameters.split()
-    )
+    signature = Signature(Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in parameters.split())
     kinds = dict(PROTOTYPES)[name]
 
     def function(*args: object, **kwargs: object) -> object:
@@ -83,17 +77,13 @@ def factory(name: str, parameters: str) -> Callable:
         check(getattr(LIB, "rm_finitefieldscodes_" + name)(*native), storage["detail"])
         for key, target in buffers.items():
             target[:] = [
-                Factor(v.multiplicity, v.len, tuple(v.coeffs))
-                if hasattr(v, "coeffs")
-                else v
+                Factor(v.multiplicity, v.len, tuple(v.coeffs)) if hasattr(v, "coeffs") else v
                 for v in list(storage[key])[: len(target)]
             ]
         return result_of(storage, buffers, name)
 
     function.__name__ = name
-    function.__doc__ = (
-        f"Call {name}({', '.join(parameters.split())}); integers are exact."
-    )
+    function.__doc__ = f"Call {name}({', '.join(parameters.split())}); integers are exact."
     function.__signature__ = signature
     return function
 

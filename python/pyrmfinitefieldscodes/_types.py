@@ -30,7 +30,17 @@ class Factor:
     coeffs: tuple[int, ...]
 
 
-KIND_NAMES = ["INVALID_INPUT", "BUFFER_TOO_SMALL", "NO_INVERSE", "NO_VALUE", "OVERFLOW", "DECODING_FAILURE", "NULL_POINTER", "PANIC", "UNKNOWN_ERROR"]
+KIND_NAMES = [
+    "INVALID_INPUT",
+    "BUFFER_TOO_SMALL",
+    "NO_INVERSE",
+    "NO_VALUE",
+    "OVERFLOW",
+    "DECODING_FAILURE",
+    "NULL_POINTER",
+    "PANIC",
+    "UNKNOWN_ERROR",
+]
 CALLS = """is_prime:n;poly_degree:a;poly_add:field a b out;poly_sub:field a b out
 poly_mul:field a b out;poly_rem:field a b out;poly_gcd:field a b out;poly_monic:field a out
 poly_derivative:field a out;poly_scale:field a c out;poly_div_rem:field a b q r;poly_eval:field a x
@@ -50,6 +60,4 @@ rs_decode_erasures:field n k alpha word erasures out;squarefree_factorization:fi
 distinct_degree_factorization:field f out;equal_degree_factorization:field f d out
 factor:field f out;weight_distribution:field n k generator out;krawtchouk:q n j x
 macwilliams:q n k a out"""
-FUNCTIONS = dict(
-    line.split(":") for line in CALLS.strip().replace("\n", ";").split(";")
-)
+FUNCTIONS = dict(line.split(":") for line in CALLS.strip().replace("\n", ";").split(";"))

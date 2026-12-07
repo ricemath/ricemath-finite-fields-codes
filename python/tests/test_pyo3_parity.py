@@ -3,7 +3,6 @@
 
 import array
 import ast
-import copy
 import importlib
 import importlib.machinery
 import importlib.util
@@ -103,7 +102,7 @@ def load() -> ModuleType:
 
 def outcome(function: object, args: tuple) -> tuple:
     """Return the result and the arguments after the call, or the error class, text and fields."""
-    args = copy.deepcopy(args)
+    args = tuple(list(a) if isinstance(a, list) else a for a in args)
     try:
         result = function(*args)
     except Exception as error:  # noqa: BLE001 - every error class is compared
@@ -125,12 +124,13 @@ def test_signatures_match() -> None:
     names = implemented()
     expect(len(names) >= 27)
     for name in names:
-        ours, theirs = inspect.signature(getattr(module, name)), inspect.signature(
-            getattr(_functions, name)
+        ours, theirs = (
+            inspect.signature(getattr(module, name)),
+            inspect.signature(getattr(_functions, name)),
         )
         expect(
             [(p.name, p.kind, p.default) for p in ours.parameters.values()]
-            == [(p.name, p.kind, p.default) for p in theirs.parameters.values()]
+            == [(p.name, p.kind, p.default) for p in theirs.parameters.values()],
         )
 
 
@@ -146,7 +146,11 @@ def test_same_result_or_error(name: str, args: tuple) -> None:
 def test_cases_raise_errors() -> None:
     """Given the error cases, at least one raises each of several error classes."""
     module = load()
-    kinds = {outcome(getattr(module, n), a)[1] for n, a in CASES if outcome(getattr(module, n), a)[0] == "error"}
+    kinds = {
+        outcome(getattr(module, n), a)[1]
+        for n, a in CASES
+        if outcome(getattr(module, n), a)[0] == "error"
+    }
     expect({"InvalidInputError", "BufferTooSmallError", "ValueError"} <= kinds)
 
 
