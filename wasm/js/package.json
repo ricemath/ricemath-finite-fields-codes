@@ -1,7 +1,7 @@
 {
   "name": "@ricemath/finite-fields-codes",
   "version": "0.1.0",
-  "private": true,
+  "description": "Finite-field and coding-theory functions as a WebAssembly module with a JavaScript wrapper.",
   "type": "module",
   "main": "./finite-fields-codes.js",
   "types": "./finite-fields-codes.d.ts",
@@ -10,6 +10,26 @@
       "types": "./finite-fields-codes.d.ts",
       "default": "./finite-fields-codes.js"
     }
+  },
+  "files": [
+    "finite-fields-codes.js",
+    "finite-fields-codes.d.ts",
+    "finite-fields-codes.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-finite-fields-codes-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }

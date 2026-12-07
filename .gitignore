@@ -8,3 +8,9 @@ __pycache__/
 *.swp
 .codegraph/
 .ruff_cache/
+# Made by wasm/build-npm.sh for the npm package; never commit a built .wasm.
+/wasm/js/finite-fields-codes.wasm
+/wasm/js/LICENSE-MIT
+/wasm/js/LICENSE-APACHE
+/wasm/js/NOTICE
+/wasm/js/*.tgz
