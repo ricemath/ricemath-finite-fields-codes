@@ -6,3 +6,4 @@ Tests only; no src change outside #[cfg(test)]. Run gate at the end.
 - turn 10: listed mutants; analysed sites; most MISSED look equivalent (disjoint-bit ^/|, odd n, unused last Frobenius). Writing tests now.
 - turn 20: report drafted; cargo mutants (116 mutants on MISSED lines, 30 s timeout) and tools/gate.sh running in background.
 - 2026-12-07T19:53:05Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/mutants/7-bch-field.md, docs/worker-notes/demand-354d9da067e44796b6cc7cdca4df3acf.md, tests/mutants_7_bch_field.rs.
+- 2026-12-07T19:54:05Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/mutants/7-bch-field.md, docs/worker-notes/demand-354d9da067e44796b6cc7cdca4df3acf.md, tests/mutants_7_bch_field.rs.
