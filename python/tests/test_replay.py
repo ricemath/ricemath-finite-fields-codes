@@ -279,6 +279,6 @@ def test_backend_is_the_expected_one() -> None:
     if expected == "pyo3":
         native = importlib.import_module("pyrmfinitefieldscodes._native_pyo3")
         loader = native.__spec__.loader if native.__spec__ else None
-        same(isinstance(loader, importlib.machinery.ExtensionFileLoader), True)
+        same(type(loader), importlib.machinery.ExtensionFileLoader)
         for name in api.__all__:
             same(getattr(api, name), getattr(native, name))
