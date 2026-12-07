@@ -954,12 +954,28 @@ def all_families() -> None:
     bch_rows()
 
 
-def dedupe(base: int) -> None:
-    """Keep the first base rows as they are; drop a later row that repeats an earlier one."""
+FRESH = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+
+
+def fresh_inputs() -> frozenset[tuple[str, ...]]:
+    """Return the (function, args) pairs of the fresh points (empty without the file)."""
+    if not FRESH.is_file():
+        return frozenset()
+    lines = [x for x in FRESH.read_text().splitlines() if not x.startswith(("#", "function\t"))]
+    return frozenset((c[0], c[2]) for c in (x.split("\t") for x in lines) if len(c) == 6)
+
+
+def dedupe(base: int, fresh: frozenset[tuple[str, ...]] = frozenset()) -> None:
+    """Keep the first base rows as they are; drop a later row that repeats an earlier one.
+
+    A later row whose (function, args) is in fresh (the inputs of
+    tests/sverif/generated/fresh_points.tsv) is dropped as well: the
+    fresh points must stay inputs that no fixture row has.
+    """
     seen = {tuple(r) for r in ROWS[:base]}
     kept = ROWS[:base]
     for r in ROWS[base:]:
-        if tuple(r) not in seen:
+        if tuple(r) not in seen and tuple(r[:3:2]) not in fresh:
             seen.add(tuple(r))
             kept.append(r)
     ROWS[:] = kept
@@ -992,7 +1008,7 @@ def main() -> int:
     for j in range(1, density):
         rng.seed(20261201 + j)
         all_families()
-    dedupe(base)
+    dedupe(base, fresh_inputs() if density > 1 else frozenset())
     cols = ["function", "case", "args", "error", "out", "routes"]
     lines = [*header(date, density), "\t".join(cols)] + ["\t".join(r) for r in ROWS]
     fix.mkdir(parents=True, exist_ok=True)
