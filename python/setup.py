@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Build the C library of capi/ with cargo and put it inside the platform wheel."""
 
@@ -39,9 +40,11 @@ class BuildPyWithLibrary(build_py):
         if cargo is None:
             message = "cargo is not on PATH; it is needed to build the C library"
             raise RuntimeError(message)
-        command = [cargo, "build", "--release", "--locked"]
-        command += ["-p", "ricemath-finite-fields-codes-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603 - fixed argument list
+        subprocess.run(
+            [cargo, "build", "--release", "--locked", "-p", "ricemath-finite-fields-codes-capi"],
+            cwd=ROOT,
+            check=True,
+        )
         target = os.environ.get("CARGO_BUILD_TARGET")
         target_dir = Path(os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target")))
         release = target_dir / target / "release" if target else target_dir / "release"
