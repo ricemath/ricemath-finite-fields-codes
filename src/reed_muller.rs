@@ -261,7 +261,7 @@ pub fn rm_decode(r: u32, m: u32, word: u64) -> Result<BinaryDecoded, Error> {
                 let mut vote = 0u64;
                 let mut sub = mask;
                 loop {
-                    vote ^= (w >> (base | sub)) & 1;
+                    vote ^= (w >> (base ^ sub)) & 1;
                     if sub == 0 {
                         break;
                     }
