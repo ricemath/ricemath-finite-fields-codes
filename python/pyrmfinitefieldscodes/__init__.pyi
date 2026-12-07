@@ -1,11 +1,15 @@
 # Copyright (c) 2026 Kevin J. Rice
 from collections.abc import MutableSequence as M
 from collections.abc import Sequence as Seq
-from dataclasses import dataclass
 
 from ._errors import ErrorKind as ErrorKind
 from ._errors import FiniteFieldsCodesError as FiniteFieldsCodesError
-from ._functions import __all__ as __all__
+from ._types import BinaryDecoded as BinaryDecoded
+from ._types import Factor as Factor
+from ._types import QrGenerators as QrGenerators
+
+__all__: list[str]
+BACKEND: str
 
 __version__: str
 
@@ -37,16 +41,7 @@ def gilbert_varshamov_bound(q: int, n: int, d: int) -> int: ...
 def plotkin_bound(n: int, d: int) -> int: ...
 def griesmer_length(q: int, k: int, d: int) -> int: ...
 
-@dataclass(frozen=True)
-class BinaryDecoded:
-    codeword: int
-    message: int
-    errors: int
 
-@dataclass(frozen=True)
-class QrGenerators:
-    g1: int
-    g2: int
 
 class LibraryNotFoundError(OSError): ...
 class InvalidInputError(FiniteFieldsCodesError, ValueError): ...
@@ -98,8 +93,3 @@ def weight_distribution(field: int, n: int, k: int, generator: Seq[int], out: M[
 def krawtchouk(q: int, n: int, j: int, x: int) -> int: ...
 def macwilliams(q: int, n: int, k: int, a: Seq[int], out: M[int]) -> None: ...
 
-@dataclass(frozen=True)
-class Factor:
-    multiplicity: int
-    len: int
-    coeffs: tuple[int, ...]
