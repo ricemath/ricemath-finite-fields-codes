@@ -142,9 +142,34 @@ fn fresh_points_are_not_committed_inputs() {
     for r in fresh_rows() {
         assert!(
             !old.iter()
-                .any(|o| o.function == r.function && o.args == r.args)
+                .any(|o| o.function == r.function && o.args == r.args),
+            "{} {} {:?} is a fixture input",
+            r.function,
+            r.case,
+            r.args
         );
     }
+}
+#[test]
+fn dense_fixture_passes_skip_fresh_point_inputs() {
+    // Regression: `gen_fixtures.py --density 10` wrote a row on the input of the fresh point
+    // poly::monic fresh-1-1 (and 53 more), so the test above failed on the denser fixtures.
+    // Given that fresh point, when the fixtures are read, then no fixture row has its input,
+    // and the generator drops a dense-pass row on any input of fresh_points.tsv.
+    let fresh = fresh_rows();
+    let hit = fresh
+        .iter()
+        .find(|r| r.function == "poly::monic" && r.case == "fresh-1-1")
+        .expect("fresh point poly::monic fresh-1-1");
+    assert!(
+        !common::all_rows()
+            .iter()
+            .any(|o| o.function == hit.function && o.args == hit.args)
+    );
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tools/oracle/gen_fixtures.py");
+    let source = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    assert!(source.contains("\"generated\" / \"fresh_points.tsv\""));
+    assert!(source.contains("tuple(r[:3:2]) not in fresh"));
 }
 #[test]
 fn bounds_order_has_a_real_counterexample() {
