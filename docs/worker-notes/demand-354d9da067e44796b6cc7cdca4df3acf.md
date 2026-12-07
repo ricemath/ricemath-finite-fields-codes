@@ -3,3 +3,4 @@ Plan: read AGENTS.md, inspect the MISSED mutant sites in src/bch.rs, field.rs, s
 Write tests in tests/mutants_7_bch_field.rs (public API) that kill them; document equivalents and TIMEOUT loop limits in docs/mutants/7-bch-field.md.
 Tests only; no src change outside #[cfg(test)]. Run gate at the end.
 - 2026-12-07T19:50:33Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-354d9da067e44796b6cc7cdca4df3acf.md.
+- turn 10: listed mutants; analysed sites; most MISSED look equivalent (disjoint-bit ^/|, odd n, unused last Frobenius). Writing tests now.
