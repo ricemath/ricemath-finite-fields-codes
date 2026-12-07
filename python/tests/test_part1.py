@@ -11,8 +11,8 @@ import sys
 import unittest
 from pathlib import Path
 
-import pytest
 import pyrmfinitefieldscodes as api
+import pytest
 from pyrmfinitefieldscodes import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
