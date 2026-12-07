@@ -283,8 +283,9 @@ It is not published; see [docs/wasm.md](docs/wasm.md) for building, calling and 
 
 ## Python
 
-The package `ricemath_finite_fields_codes` in `python/` calls the C library through `ctypes`, with exact integers and one exception class for each error kind.
-It is not published; see [docs/python.md](docs/python.md) for setup, the API table, threads and a checked example.
+The package `pyrmfinitefieldscodes` in `python/` calls the C library through `ctypes`, with exact integers and one exception class for each error kind.
+The PyPI package is `pyrmfinitefieldscodes` (platform wheels with the C library inside): `pip install pyrmfinitefieldscodes`.
+See [docs/python.md](docs/python.md) for setup, the API table, threads and a checked example.
 
 ## Citations and licence
 

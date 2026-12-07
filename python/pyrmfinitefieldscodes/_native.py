@@ -50,15 +50,27 @@ class LibraryNotFoundError(OSError):
 
 
 def load() -> ctypes.CDLL:
-    """Load and type every C export, reporting both library search locations."""
-    suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
-    filename = "libricemath_finite_fields_codes_capi" + suffix
-    fallback = Path(__file__).resolve().parents[2] / "target/release" / filename
+    """Load and type every C export, reporting all three library search locations."""
+    stem = "ricemath_finite_fields_codes_capi"
+    names = {"darwin": f"lib{stem}.dylib", "win32": f"{stem}.dll"}
+    filename = names.get(sys.platform, f"lib{stem}.so")
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    fallback = here.parents[1] / "target/release" / filename
     configured = os.environ.get("RICEMATH_FINITE_FIELDS_CODES_LIB")
+    if configured is not None:
+        candidate = configured
+    elif bundled.is_file():
+        candidate = str(bundled)
+    else:
+        candidate = str(fallback)
     try:
-        lib = ctypes.CDLL(configured if configured is not None else str(fallback))
+        lib = ctypes.CDLL(candidate)
     except OSError as error:
-        message = f"RICEMATH_FINITE_FIELDS_CODES_LIB={configured!r}; repository library: {fallback}"
+        message = (
+            f"RICEMATH_FINITE_FIELDS_CODES_LIB={configured!r}; "
+            f"wheel library: {bundled}; repository library: {fallback}"
+        )
         raise LibraryNotFoundError(message) from error
     for name, params in PROTOTYPES:
         function = getattr(lib, "rm_finitefieldscodes_" + name)

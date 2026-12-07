@@ -10,8 +10,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
+import pyrmfinitefieldscodes as api
 import pytest
-import ricemath_finite_fields_codes as api
 
 same = unittest.TestCase().assertEqual
 MASK = (1 << 64) - 1

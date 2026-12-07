@@ -6,7 +6,7 @@ import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 
-import ricemath_finite_fields_codes as api
+import pyrmfinitefieldscodes as api
 from test_replay import CALLS, NAMES, Row, arguments, buffer_result, read_rows, scalar_result
 
 same = unittest.TestCase().assertEqual

@@ -11,9 +11,9 @@ import sys
 import unittest
 from pathlib import Path
 
+import pyrmfinitefieldscodes as api
 import pytest
-import ricemath_finite_fields_codes as api
-from ricemath_finite_fields_codes import _errors, _functions, _native
+from pyrmfinitefieldscodes import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 VALID_CASES = 2
@@ -86,7 +86,7 @@ def test_errors(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_surface() -> None:
     """Given the package, its stub signatures and version match the checked-in API."""
-    tree = ast.parse((ROOT / "python/ricemath_finite_fields_codes/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmfinitefieldscodes/__init__.pyi").read_text())
     signatures = {
         n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }
@@ -96,7 +96,7 @@ def test_surface() -> None:
     version = (ROOT / "Cargo.toml").read_text().split('version = "', 1)[1].split('"')[0]
     same(api.__version__, version)
     child = subprocess.run(
-        [sys.executable, "-c", "import ricemath_finite_fields_codes"],
+        [sys.executable, "-c", "import pyrmfinitefieldscodes"],
         env=os.environ | {"RICEMATH_FINITE_FIELDS_CODES_LIB": str(ROOT / "target/missing-library")},
         capture_output=True,
         check=False,

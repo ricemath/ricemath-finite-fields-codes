@@ -83,6 +83,7 @@ const allowedSkipped = [
   'SKIPPED: no JavaScript files',
   'SKIPPED: excel/tools/addin.mjs is not present',
   'SKIPPED: excel/manifest.xml is not present',
+  'SKIPPED: setuptools or wheel is not installed',
 ];
 
 test('remaining SKIPPED lines name a repository file guard', () => {

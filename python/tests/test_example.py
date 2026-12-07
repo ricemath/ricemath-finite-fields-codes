@@ -9,7 +9,7 @@ import sys
 import unittest
 from pathlib import Path
 
-import ricemath_finite_fields_codes as api
+import pyrmfinitefieldscodes as api
 
 same = unittest.TestCase().assertEqual
 ROOT = Path(__file__).resolve().parents[2]
@@ -63,4 +63,7 @@ def test_document_sections() -> None:
     """Given docs/python.md, then it has the required sections in order."""
     text = (ROOT / "docs/python.md").read_text()
     titles = re.findall(r"^## (.+)$", text, re.MULTILINE)
-    same(titles, ["Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"])
+    same(
+        titles,
+        ["Status", "Install", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"],
+    )
