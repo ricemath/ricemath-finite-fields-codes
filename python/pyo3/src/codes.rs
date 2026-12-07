@@ -11,7 +11,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyInt, PyList, PySlice, PyTuple};
 use ricemath_finite_fields_codes::{
-    Factor, factor as fac, hamming, irreducible, reed_muller, reed_solomon, rs_decode, sqfree,
+    Factor, factor as fac, hamming, irreducible, reed_muller, reed_solomon, rs_decode as rsd, sqfree,
     weights,
 };
 
@@ -425,7 +425,7 @@ rs_fn!(
 );
 rs_fn!(
     rs_decode,
-    rs_decode::rs_decode,
+    rsd::rs_decode,
     word,
     usize,
     &["field", "n", "k", "alpha", "word", "word_len", "out", "out_cap", "out_errors"],
@@ -456,7 +456,7 @@ fn rs_decode_erasures(
     let mut o = vec![0u32; out.len()?];
     let count = module
         .py()
-        .detach(|| rs_decode::rs_decode_erasures(field, n, k, alpha, &word, &erasures, &mut o))
+        .detach(|| rsd::rs_decode_erasures(field, n, k, alpha, &word, &erasures, &mut o))
         .map_err(|e| fault(module, &e, P))?;
     write(out, o)?;
     Ok(count)

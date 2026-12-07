@@ -4,7 +4,7 @@
 //!
 //! Done here: `field` (`is_prime`), `poly`, `bch`, `bch_decode` and `bounds`. The modules
 //! `hamming`, `irreducible`, `reed_muller`, `reed_solomon`, `rs_decode`, `sqfree`, `factor` and
-//! `weights` are the scope of the continuation task.
+//! `weights` are in `codes.rs`.
 //!
 //! An integer argument that does not fit the C type of the ctypes layer raises `ValueError`
 //! with the message of the ctypes layer. A slice input is any sized iterable of integers (for
@@ -23,7 +23,7 @@ use ricemath_finite_fields_codes::{
 macro_rules! int_arg {
     ($name:ident, $t:ty, $kind:literal) => {
         #[doc = concat!("Converts an argument to `", stringify!($t), "` (C type `", $kind, "`).")]
-        fn $name(value: &Bound<'_, PyAny>) -> PyResult<$t> {
+        pub(crate) fn $name(value: &Bound<'_, PyAny>) -> PyResult<$t> {
             let message = concat!("value must fit C type ", $kind);
             if !value.is_instance_of::<PyInt>() {
                 return Err(PyValueError::new_err(message));
@@ -98,17 +98,17 @@ pub(crate) fn fault(module: &Bound<'_, PyModule>, e: &Error, params: &[&str]) ->
 }
 
 /// Returns the class `name` of the pure-Python module `pyrmfinitefieldscodes._types`.
-fn record<'py>(py: Python<'py>, name: &str) -> PyResult<Bound<'py, PyAny>> {
+pub(crate) fn record<'py>(py: Python<'py>, name: &str) -> PyResult<Bound<'py, PyAny>> {
     py.import("pyrmfinitefieldscodes._types")?.getattr(name)
 }
 
 /// Returns a core decode result as `BinaryDecoded` of the package.
-fn decoded(py: Python<'_>, d: BinaryDecoded) -> PyResult<Bound<'_, PyAny>> {
+pub(crate) fn decoded(py: Python<'_>, d: BinaryDecoded) -> PyResult<Bound<'_, PyAny>> {
     record(py, "BinaryDecoded")?.call1((d.codeword, d.message, d.errors))
 }
 
 /// Returns the prime field of `field`, or the error of the C layer.
-fn field_of(
+pub(crate) fn field_of(
     module: &Bound<'_, PyModule>,
     field: &Bound<'_, PyAny>,
     params: &[&str],

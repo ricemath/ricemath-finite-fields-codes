@@ -10,6 +10,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_finite_fields_codes::Error;
 
+mod codes;
 mod functions;
 
 /// The Python base exception class of one error kind.
@@ -261,6 +262,7 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(core_error_status, module)?)?;
     module.add("__version__", env!("CARGO_PKG_VERSION"))?;
     functions::add_all(module)?;
+    codes::add_all(module)?;
     Ok(())
 }
 
