@@ -75,7 +75,7 @@ The Rust test `tests::version_is_set` in `src/lib.rs` proves the following crite
 ## crates.io package
 
 - Gate step `crates.io package: file list and size` output line:
-  `crates.io package: 113 files, archive 258359 bytes` (gate run of this row; the size changes as files change).
+  `crates.io package: 67 files, archive 180517 bytes` (gate run of this row; the size changes as files change).
 - Extra paths in the `include` list of `Cargo.toml` (tuple `EXTRA` of the gate step), each with
   the test that reads it:
   - `docs/validation-report.json`, `docs/release-checklist-0.1.md`: `src/lib.rs` unit test
