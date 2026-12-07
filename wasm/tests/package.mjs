@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -16,7 +16,7 @@ const wasmDir = join(here, "..");
 const jsDir = join(wasmDir, "js");
 const root = join(wasmDir, "..");
 const NAME = "@ricemath/finite-fields-codes";
-const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
+const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: "utf8", maxBuffer: 1 << 30, stdio: ["ignore", "pipe", "inherit"] });
 
 /** First `R` row with status 0 of the recorded fixture results. */
 function recordedRow() {
@@ -67,7 +67,7 @@ test("npm pack tarball installs and load() with no argument loads the packaged m
     assert.ok(listed.includes("finite-fields-codes.wasm"), "the tarball lists the .wasm file");
 
     const app = join(tmp, "app");
-    run("mkdir", ["-p", app], tmp);
+    mkdirSync(app);
     writeFileSync(join(app, "package.json"), JSON.stringify({ name: "app", private: true, type: "module" }));
     run(
       "npm",
