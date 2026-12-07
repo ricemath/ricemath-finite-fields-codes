@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: INP001  # pytest file of a folder without __init__.py, as the other tests here
 """Given the ctypes layer and the pyo3 module, their public functions agree."""
 
 import array
@@ -17,6 +18,7 @@ import pytest
 from pyrmfinitefieldscodes import _functions, _types
 
 NAME = "pyrmfinitefieldscodes._native_pyo3"
+DONE = 27  # functions of the modules field, poly, bch, bch_decode and bounds
 PYTHON = Path(__file__).resolve().parents[1]
 DEFAULT = PYTHON / "pyo3/target/debug/lib_native_pyo3.so"
 LIB = Path(os.environ.get("PYRMFINITEFIELDSCODES_PYO3_LIB", str(DEFAULT)))
@@ -122,7 +124,7 @@ def test_signatures_match() -> None:
     """Given both layers, each pyo3 name has the signature of the ctypes function."""
     module = load()
     names = implemented()
-    expect(len(names) >= 27)
+    expect(len(names) >= DONE)
     for name in names:
         ours, theirs = (
             inspect.signature(getattr(module, name)),
