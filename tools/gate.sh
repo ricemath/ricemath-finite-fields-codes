@@ -330,7 +330,8 @@ node wasm/js/example.mjs target/wasm/finite_fields_codes.wasm >target/wasm/examp
 diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
 
 step "Python: ruff check and ruff format --check (python/)"
-ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
+ruff check --config tools/lint/ruff.toml --select ALL python
+ruff format --config tools/lint/ruff.toml --check python
 
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
