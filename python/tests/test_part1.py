@@ -96,7 +96,7 @@ def test_surface() -> None:
     version = (ROOT / "Cargo.toml").read_text().split('version = "', 1)[1].split('"')[0]
     same(api.__version__, version)
     child = subprocess.run(
-        [sys.executable, "-c", "import ricemath_finite_fields_codes"],
+        [sys.executable, "-c", "import pyrmfinitefieldscodes"],
         env=os.environ | {"RICEMATH_FINITE_FIELDS_CODES_LIB": str(ROOT / "target/missing-library")},
         capture_output=True,
         check=False,

@@ -2,8 +2,25 @@
 
 ## Status
 
-The package `ricemath_finite_fields_codes` in `python/` is not published. There is no wheel and no
-upload to PyPI. It is a thin layer over the C library of `capi/`, and it uses the standard library only.
+The package `pyrmfinitefieldscodes` in `python/` is a thin layer over the C library of `capi/`, and it
+uses the standard library only. It is built as platform wheels (`py3-none-<platform>`) that hold the C
+library in `pyrmfinitefieldscodes/_lib/`. Nothing in this repository uploads it; the owner publishes.
+
+## Install
+
+```sh
+pip install pyrmfinitefieldscodes
+```
+
+```python
+import pyrmfinitefieldscodes
+```
+
+To build a wheel from a checkout (needs Rust, `setuptools` and `wheel`):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python
+```
 
 ## Why ctypes
 
@@ -20,10 +37,11 @@ against the C type of the parameter, and a value that does not fit raises `Value
 cargo build --offline --locked --release -p ricemath-finite-fields-codes-capi
 ```
 
-2. Make the package visible: `PYTHONPATH=python`. The package loads
-   `target/release/libricemath_finite_fields_codes_capi.so` (`.dylib` or `.dll` on other systems).
-   To use another file, set `RICEMATH_FINITE_FIELDS_CODES_LIB` to its path.
-   If the file cannot be loaded, `LibraryNotFoundError` names both locations.
+2. Make the package visible: `PYTHONPATH=python`. The package loads, in this order, the file named by
+   `RICEMATH_FINITE_FIELDS_CODES_LIB`, then `_lib/libricemath_finite_fields_codes_capi.so` next to
+   `_native.py` (an installed wheel), then `target/release/libricemath_finite_fields_codes_capi.so`
+   (`.dylib` on macOS, `ricemath_finite_fields_codes_capi.dll` on Windows).
+   If the file cannot be loaded, `LibraryNotFoundError` names all three locations.
 
 3. Run the example from the repository root:
 
