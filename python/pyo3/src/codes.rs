@@ -11,8 +11,8 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyInt, PyList, PySlice, PyTuple};
 use ricemath_finite_fields_codes::{
-    Factor, factor as fac, hamming, irreducible, reed_muller, reed_solomon, rs_decode as rsd, sqfree,
-    weights,
+    Factor, factor as fac, hamming, irreducible, reed_muller, reed_solomon, rs_decode as rsd,
+    sqfree, weights,
 };
 
 use crate::functions::{decoded, fault, field_of, record, u32_arg, u64_arg};
@@ -215,8 +215,14 @@ macro_rules! first_poly {
         }
     };
 }
-first_poly!(first_irreducible, "First monic irreducible polynomial of degree `m`.");
-first_poly!(first_primitive, "First monic primitive polynomial of degree `m`.");
+first_poly!(
+    first_irreducible,
+    "First monic irreducible polynomial of degree `m`."
+);
+first_poly!(
+    first_primitive,
+    "First monic primitive polynomial of degree `m`."
+);
 
 /// Number of monic irreducible polynomials of degree `m` over GF(p).
 #[pyfunction]
@@ -412,7 +418,16 @@ rs_fn!(
     reed_solomon::rs_encode,
     message,
     (),
-    &["field", "n", "k", "alpha", "message", "message_len", "out", "out_cap"],
+    &[
+        "field",
+        "n",
+        "k",
+        "alpha",
+        "message",
+        "message_len",
+        "out",
+        "out_cap"
+    ],
     "Systematic Reed-Solomon encoding, written to `out`."
 );
 rs_fn!(
@@ -420,7 +435,9 @@ rs_fn!(
     reed_solomon::rs_syndromes,
     word,
     (),
-    &["field", "n", "k", "alpha", "word", "word_len", "out", "out_cap"],
+    &[
+        "field", "n", "k", "alpha", "word", "word_len", "out", "out_cap"
+    ],
     "The `n - k` syndromes of a received word, written to `out`."
 );
 rs_fn!(
@@ -428,14 +445,23 @@ rs_fn!(
     rsd::rs_decode,
     word,
     usize,
-    &["field", "n", "k", "alpha", "word", "word_len", "out", "out_cap", "out_errors"],
+    &[
+        "field",
+        "n",
+        "k",
+        "alpha",
+        "word",
+        "word_len",
+        "out",
+        "out_cap",
+        "out_errors"
+    ],
     "Reed-Solomon error decoding; returns the corrected symbol count."
 );
 
 /// Reed-Solomon error and erasure decoding; returns the corrected symbol count.
 #[pyfunction]
 #[pyo3(pass_module)]
-#[allow(clippy::too_many_arguments)]
 fn rs_decode_erasures(
     module: &Bound<'_, PyModule>,
     field: &Bound<'_, PyAny>,
@@ -447,8 +473,17 @@ fn rs_decode_erasures(
     out: &Bound<'_, PyAny>,
 ) -> PyResult<usize> {
     const P: &[&str] = &[
-        "field", "n", "k", "alpha", "word", "word_len", "erasures", "erasures_len", "out",
-        "out_cap", "out_errors",
+        "field",
+        "n",
+        "k",
+        "alpha",
+        "word",
+        "word_len",
+        "erasures",
+        "erasures_len",
+        "out",
+        "out_cap",
+        "out_errors",
     ];
     let field = field_of(module, field, P)?;
     let (n, k, alpha) = (usize_arg(n)?, usize_arg(k)?, u32_arg(alpha)?);
@@ -543,7 +578,13 @@ fn weight_distribution(
     out: &Bound<'_, PyAny>,
 ) -> PyResult<()> {
     const P: &[&str] = &[
-        "field", "n", "k", "generator", "generator_len", "out", "out_cap",
+        "field",
+        "n",
+        "k",
+        "generator",
+        "generator_len",
+        "out",
+        "out_cap",
     ];
     let field = field_of(module, field, P)?;
     let (n, k, g) = (usize_arg(n)?, usize_arg(k)?, slice_of(generator, u32_arg)?);
@@ -572,7 +613,7 @@ fn krawtchouk(
         .map_err(|e| fault(module, &e, &["q", "n", "j", "x", "out"]))
 }
 
-/// MacWilliams transform of the weight distribution `a`, written to `out`.
+/// The `MacWilliams` transform of the weight distribution `a`, written to `out`.
 #[pyfunction]
 #[pyo3(pass_module)]
 fn macwilliams(
@@ -584,7 +625,12 @@ fn macwilliams(
     out: &Bound<'_, PyAny>,
 ) -> PyResult<()> {
     const P: &[&str] = &["q", "n", "k", "a", "a_len", "out", "out_cap"];
-    let (q, n, k, a) = (u32_arg(q)?, usize_arg(n)?, u32_arg(k)?, slice_of(a, u64_arg)?);
+    let (q, n, k, a) = (
+        u32_arg(q)?,
+        usize_arg(n)?,
+        u32_arg(k)?,
+        slice_of(a, u64_arg)?,
+    );
     let mut o = vec![0u64; out.len()?];
     module
         .py()
