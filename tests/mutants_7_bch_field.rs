@@ -103,7 +103,7 @@ fn equal_degree_split_over_gf2_with_degree_three() {
 fn distinct_degree_of_two_linear_factors_of_degree_two() {
     // Given a degree-2 product of two distinct linears, when grouped, then one part of
     // irreducible degree 1 (not one part of degree 2).
-    for (p, f) in [(2_u32, [0_u32, 1, 1]), (3, [2, 0, 1]), (5, [1, 3, 1])] {
+    for (p, f) in [(2_u32, [0_u32, 1, 1]), (3, [2, 0, 1]), (5, [2, 3, 1])] {
         let field = Fp::new(p).unwrap_or_else(|_| unreachable!());
         let mut out = [Factor::EMPTY; 2];
         assert_eq!(distinct_degree_factorization(field, &f, &mut out), Ok(1), "p={p}");
