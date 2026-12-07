@@ -8,6 +8,7 @@ pyrmfinitefieldscodes/__init__.pyi
 pyrmfinitefieldscodes/_errors.py
 pyrmfinitefieldscodes/_functions.py
 pyrmfinitefieldscodes/_native.py
+pyrmfinitefieldscodes/_types.py
 pyrmfinitefieldscodes/py.typed
 pyrmfinitefieldscodes.egg-info/PKG-INFO
 pyrmfinitefieldscodes.egg-info/SOURCES.txt
