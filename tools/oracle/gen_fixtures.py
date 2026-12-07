@@ -961,8 +961,8 @@ def fresh_inputs() -> set[tuple[str, str]]:
     """Return the (function, args) pairs of the independent fresh points (empty without the file)."""
     if not FRESH.is_file():
         return set()
-    return {(c[0], c[2]) for c in (line.split("\t") for line in FRESH.read_text().splitlines())
-            if len(c) == 6 and not line.startswith(("#", "function\t"))}
+    lines = [x for x in FRESH.read_text().splitlines() if not x.startswith(("#", "function\t"))]
+    return {(c[0], c[2]) for c in (x.split("\t") for x in lines) if len(c) == 6}
 
 
 def dedupe(base: int) -> None:
