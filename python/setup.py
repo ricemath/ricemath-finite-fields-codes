@@ -4,7 +4,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -40,11 +39,10 @@ class BuildPyWithLibrary(build_py):
         if cargo is None:
             message = "cargo is not on PATH; it is needed to build the C library"
             raise RuntimeError(message)
-        subprocess.run(
-            [cargo, "build", "--release", "--locked", "-p", "ricemath-finite-fields-codes-capi"],
-            cwd=ROOT,
-            check=True,
-        )
+        # The workspace of the repository root, found from this file's own path.
+        manifest = str(ROOT / "Cargo.toml")
+        crate = "ricemath-finite-fields-codes-capi"
+        self.spawn([cargo, "build", "--release", "--locked", "--manifest-path", manifest, "-p", crate])
         target = os.environ.get("CARGO_BUILD_TARGET")
         target_dir = Path(os.environ.get("CARGO_TARGET_DIR", str(ROOT / "target")))
         release = target_dir / target / "release" if target else target_dir / "release"
