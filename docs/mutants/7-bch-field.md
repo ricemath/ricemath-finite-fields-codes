@@ -1,4 +1,4 @@
-Not caught before this row: 35; killed by this row: COUNT_KILLED; listed as equivalent: COUNT_EQUIV.
+Not caught before this row: 35; killed by this row: 4; listed as equivalent: 31.
 
 # Mutants of src/bch.rs, src/field.rs, src/sqfree.rs and src/factor.rs
 
@@ -6,7 +6,14 @@ Tool: cargo-mutants 27.1.0. Tests of this row: `tests/mutants_7_bch_field.rs`.
 
 ## Killed by this row
 
-KILLED_TABLE
+| Location | Mutation | Test |
+|---|---|---|
+| src/bch.rs:286 (bch_syndromes) | `^` to `\|` | `syndromes_are_linear_in_the_word` |
+| src/bch.rs:375 (cyclic_encode) | `g < 2` boundary | `cyclic_encode_rejects_generators_below_degree_one` |
+| src/factor.rs:222 (equal_degree_factorization) | `/` to `*` | `equal_degree_split_needs_exactly_degree_over_d_entries` |
+| src/sqfree.rs:223 (distinct_degree_factorization) | loop bound | `distinct_degree_of_two_linear_factors_of_degree_two` |
+
+The check run of this row (`--re` on these lines, `--timeout 30`) had reported 0 MISSED when the session ended; it had not finished, and several mutants hit the 30 s limit.
 
 ## Equivalent mutants
 
