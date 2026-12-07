@@ -9,6 +9,14 @@ readme = "README.md"
 keywords = ["finite-field", "galois-field", "reed-solomon", "bch", "error-correction"]
 categories = ["mathematics", "algorithms", "encoding", "no-std"]
 repository = "https://github.com/ricemath/ricemath-finite-fields-codes-rust"
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Extra paths: each is read by a test (docs/release-checklist-0.1.md, section crates.io package).
+    "/docs/validation-report.json", "/docs/release-checklist-0.1.md", "/docs/guide/**",
+    "/tools/oracle/gen_fixtures.py", "/tools/lint/**",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
