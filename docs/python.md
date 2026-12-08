@@ -1,5 +1,16 @@
 # Python package
 
+## Status
+
+The package `pyrmathfinitefieldscodes` in `python/` has two layers with the same public names, signatures
+and error classes: the compiled pyo3 extension module `pyrmathfinitefieldscodes._native_pyo3`
+(`python/pyo3/`) and a ctypes layer over the C library of `capi/`. The wheel uses the compiled module:
+maturin builds platform wheels (`cp311-abi3-<platform>`, one wheel for CPython 3.11 and later) that hold
+`_native_pyo3` and the ctypes layer files. `import pyrmathfinitefieldscodes` takes every function from
+`_native_pyo3` (`pyrmathfinitefieldscodes.BACKEND == "pyo3"`); only when that module is absent or incomplete
+(a source checkout on `PYTHONPATH`) does it fall back to the ctypes layer, which then needs the C library
+(see Setup). The wheel holds no C library.
+
 ## Install
 
 ```sh
@@ -31,17 +42,6 @@ Then install the wheel file from `target/wheels` with `pip install`.
 The gate builds a wheel and installs it in a fresh virtual environment.
 It checks that `pyrmathfinitefieldscodes._native_pyo3` is the compiled module in use.
 Then it replays the fixture results of `python/tests/test_replay.py` through it.
-
-## Status
-
-The package `pyrmathfinitefieldscodes` in `python/` has two layers with the same public names, signatures
-and error classes: the compiled pyo3 extension module `pyrmathfinitefieldscodes._native_pyo3`
-(`python/pyo3/`) and a ctypes layer over the C library of `capi/`. The wheel uses the compiled module:
-maturin builds platform wheels (`cp311-abi3-<platform>`, one wheel for CPython 3.11 and later) that hold
-`_native_pyo3` and the ctypes layer files. `import pyrmathfinitefieldscodes` takes every function from
-`_native_pyo3` (`pyrmathfinitefieldscodes.BACKEND == "pyo3"`); only when that module is absent or incomplete
-(a source checkout on `PYTHONPATH`) does it fall back to the ctypes layer, which then needs the C library
-(see Setup). The wheel holds no C library.
 
 ### Call overhead: ctypes vs pyo3
 
