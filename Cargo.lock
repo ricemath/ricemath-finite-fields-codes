@@ -8,14 +8,14 @@ version = "0.1.1"
 
 [[package]]
 name = "ricemath-finite-fields-codes-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-finite-fields-codes",
 ]
 
 [[package]]
 name = "ricemath-finite-fields-codes-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-finite-fields-codes",
  "ricemath-finite-fields-codes-capi",

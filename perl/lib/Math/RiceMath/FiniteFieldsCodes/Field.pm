@@ -6,7 +6,7 @@ use Exporter qw(import);
 use Math::BigInt;
 use Math::RiceMath::FiniteFieldsCodes::Error;
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(is_prime);
 
 my @SMALL_PRIMES = ( 2, 3,   5,    7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61 );

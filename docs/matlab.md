@@ -2,7 +2,7 @@
 
 ## Status
 
-Not published. Version 0.1.0, MIT OR Apache-2.0. `ricemath.finitefieldscodes` calls C through one MEX gateway.
+Not published. Version 0.1.1, MIT OR Apache-2.0. `ricemath.finitefieldscodes` calls C through one MEX gateway.
 
 ## Build with Octave
 

@@ -7,7 +7,7 @@ use Math::RiceMath::FiniteFieldsCodes::Error ();
 use Math::RiceMath::FiniteFieldsCodes::Types ();
 use Math::RiceMath::FiniteFieldsCodes::Field qw(is_prime);
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 use Math::RiceMath::FiniteFieldsCodes::Poly
     qw(degree add sub scale mul div_rem rem monic gcd eval derivative mul_mod pow_mod);
 use Math::RiceMath::FiniteFieldsCodes::Bch

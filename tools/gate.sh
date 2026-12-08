@@ -55,6 +55,14 @@ if [ -d .github/workflows ]; then
   done < <(find .github/workflows -maxdepth 1 -name '*.yml' -print0)
 fi
 
+step "workflows name no retired macOS runner (macos-13, macos-14); check and self-test"
+python3 -I tools/check_runners.py --self-test
+python3 -I tools/check_runners.py
+
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
 step "wheels.yml publishes on py-v* tags with trusted publishing only"
 python3 -I - <<'PY'
 import re
@@ -426,7 +434,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (th
 mkdir -p target/wheels target/wheel-run
 find target/wheels -maxdepth 1 -name 'pyrmathfinitefieldscodes-*.whl' -delete
 (cd python && maturin build --release --locked --offline --quiet --out ../target/wheels)
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfinitefieldscodes-0.1.0-cp311-abi3-*.whl')
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfinitefieldscodes-0.1.1-cp311-abi3-*.whl')
 test "${#WHEELS[@]}" -eq 1 || { echo "expected one pyrmathfinitefieldscodes abi3 wheel, found ${#WHEELS[@]}"; exit 1; }
 python3 -I - "${WHEELS[0]}" <<'PY'
 import re
