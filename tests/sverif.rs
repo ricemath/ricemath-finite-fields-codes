@@ -261,7 +261,6 @@ fn f2_bounds_grid_has_no_guard() {
     assert!(!source.contains("if gv <= ham && ham <= sing"), "{path}");
 }
 #[test]
-#[ignore = "open finding F3 of docs/sverif/report.md: PLAN.md scope prose says no erasures"]
 fn f3_plan_scope_prose_matches_tree() {
     // Given src/rs_decode.rs has erasure decoding, when PLAN.md is read, then it does not say
     // that release 0.1 has no erasures.
@@ -270,4 +269,154 @@ fn f3_plan_scope_prose_matches_tree() {
     let plan = std::fs::read_to_string(format!("{root}/PLAN.md")).unwrap();
     assert!(src.contains("fn rs_decode_erasures"));
     assert!(!plan.contains("no list decoding, no erasures"), "PLAN.md");
+}
+/// Spec functions that no binding exposes. Each is a method of `Fp` or `ExtField`; the bindings take
+/// the prime `p` as a plain parameter and call `Fp::new` inside, so no field or ext method has its own
+/// export. docs/sverif/report.md must name each of them.
+const NOT_EXPOSED: [&str; 24] = [
+    "ext::add",
+    "ext::degree",
+    "ext::frobenius",
+    "ext::inv",
+    "ext::min_poly",
+    "ext::mul",
+    "ext::new",
+    "ext::norm",
+    "ext::order",
+    "ext::pow",
+    "ext::sub",
+    "ext::trace",
+    "field::add",
+    "field::div",
+    "field::inv",
+    "field::modulus",
+    "field::mul",
+    "field::neg",
+    "field::new",
+    "field::order",
+    "field::pow",
+    "field::primitive_root",
+    "field::reduce",
+    "field::sub",
+];
+fn repo_text(path: &str) -> String {
+    let full = format!("{}/{path}", env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(&full).unwrap_or_else(|e| panic!("{full}: {e}"))
+}
+/// Snake-case export names of a binding, read from the binding's own call table.
+fn binding_exports(binding: &str) -> std::collections::BTreeSet<String> {
+    match binding {
+        "capi" => repo_text("capi/src/lib.rs")
+            .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+            .filter_map(|w| w.strip_prefix("rm_finitefieldscodes_"))
+            .map(str::to_owned)
+            .collect(),
+        // Second column of the TABLE rows: `["camelName", "snake_name", layout, kind]`.
+        "wasm" => repo_text("wasm/js/finite-fields-codes.js")
+            .lines()
+            .filter_map(|l| l.trim().strip_prefix("[\""))
+            .filter_map(|l| l.split('"').nth(2).map(str::to_owned))
+            .collect(),
+        // `name:layout` entries of the CALLS string of the Python package.
+        "python" => {
+            let text = repo_text("python/pyrmfinitefieldscodes/_types.py");
+            let start = text.find("CALLS = \"\"\"").unwrap() + "CALLS = \"\"\"".len();
+            let body = text.get(start..).unwrap();
+            let body = body.get(..body.find("\"\"\"").unwrap()).unwrap();
+            body.split([';', '\n'])
+                .filter_map(|e| e.split(':').next())
+                .map(|n| n.trim().to_owned())
+                .filter(|n| !n.is_empty())
+                .collect()
+        }
+        other => panic!("unknown binding {other}"),
+    }
+}
+/// Name a binding uses for a spec function: `poly::add` is `poly_add`, `field::is_prime` is
+/// `is_prime`, and the functions of the code modules keep their own names.
+fn binding_name(spec: &str) -> String {
+    let (module, function) = spec.split_once("::").unwrap();
+    match module {
+        "poly" => format!("poly_{function}"),
+        _ => function.to_owned(),
+    }
+}
+#[test]
+fn per_binding_inventory_covers_every_spec_function() {
+    // Given the 81 spec functions, when each binding's call table is read, then each function is
+    // exposed and named by the binding's replay test, or it is in NOT_EXPOSED; never both.
+    let inventory = spec_inventory();
+    assert_eq!(inventory.len(), 81);
+    let replays = [
+        ("capi", "capi/tests/replay.rs"),
+        ("wasm", "wasm/tests/replay.mjs"),
+        ("python", "python/tests/test_replay.py"),
+    ];
+    let mut failures = Vec::new();
+    for (binding, replay) in replays {
+        let exports = binding_exports(binding);
+        let replay_text = repo_text(replay);
+        let mut exposed = 0;
+        for spec in &inventory {
+            let (module, function) = spec.split_once("::").unwrap();
+            let name = binding_name(spec);
+            let named = NOT_EXPOSED.contains(&spec.as_str());
+            // A prefixed form (`field_pow`, `ext_min_poly`) also counts as exposed.
+            let prefixed = format!("{module}_{function}");
+            let found = exports.contains(&name) || exports.contains(&prefixed);
+            match (found, named) {
+                (true, true) => failures.push(format!(
+                    "{binding}: {spec} is exposed but named as not exposed"
+                )),
+                (false, false) => {
+                    failures.push(format!("{binding}: {spec} is neither exposed nor named"));
+                }
+                (true, false) => {
+                    exposed += 1;
+                    // The wasm replay compares every numbered slot; capi and python name each call.
+                    if binding != "wasm" && !replay_text.contains(&name) {
+                        failures.push(format!(
+                            "{binding}: {spec} is exposed but {replay} does not replay it"
+                        ));
+                    }
+                }
+                (false, true) => {}
+            }
+        }
+        if exposed + NOT_EXPOSED.len() != inventory.len() {
+            failures.push(format!(
+                "{binding}: {exposed} exposed + {} named != 81",
+                NOT_EXPOSED.len()
+            ));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+#[test]
+fn wasm_replay_covers_every_numbered_function() {
+    // Given the 57 exposed functions, when the wasm replay runs, then it reads the shared rows for
+    // every function number of the call table (0 to 56).
+    let source = repo_text("wasm/src/lib.rs");
+    let numbers = (0..57)
+        .filter(|n| source.contains(&format!("        {n}: \"")))
+        .count();
+    assert_eq!(numbers, 57);
+    assert_eq!(binding_exports("wasm").len(), 57);
+}
+#[test]
+fn report_names_each_function_that_is_not_exposed() {
+    // Given docs/sverif/report.md, when it is read, then its per-binding inventory is not SKIPPED and
+    // it names each spec function that no binding exposes.
+    let report = repo_text("docs/sverif/report.md");
+    assert!(
+        !report.contains("Per-binding inventory against the 81 spec functions: partly checked")
+    );
+    assert!(!report.contains("- Per-binding inventory against the 81 spec functions. The C"));
+    for spec in NOT_EXPOSED {
+        assert!(
+            report.contains(&format!("`{spec}`")),
+            "report does not name `{spec}`"
+        );
+    }
+    assert!(report.contains("tests/sverif.rs::per_binding_inventory_covers_every_spec_function"));
 }

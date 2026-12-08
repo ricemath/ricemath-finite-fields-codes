@@ -1,7 +1,39 @@
 # Release 0.1 verification report
 
-Audit date 2026-12-08 (recheck 1, after the fix rows SVERIF-FIX-1 and SVERIF-FIX-2). Grade B. No implementation
-defect has been found. This row did not change src/. A SKIPPED check is not a pass.
+Audit date 2026-12-08 (recheck 2, after the fix rows SVERIF-FIX-R2-1 and SVERIF-FIX-R2-2). Grade A: no finding
+is open. No implementation defect has been found. This row did not change src/. A SKIPPED check is not a pass.
+
+## Recheck 2 (2026-12-08)
+
+Base of this row: commit 86fe5710, the merge of a0ae0e86 (the dev-001 merge of both fix rows) into the earlier
+recheck-2 head 07fba0a4 (base 78f1b2e5). `git diff --stat 07fba0a4 86fe5710` is empty, so the merge changed no
+file that this check reads. The heads of both fix rows are ancestors of this base:
+`git merge-base --is-ancestor 6590b41f HEAD` exits 0 (SVERIF-FIX-R2-1-PLAN-SCOPE-PROSE), and
+`git merge-base --is-ancestor c0fb7e24 HEAD` exits 0 (SVERIF-FIX-R2-2-BINDING-FIELD-EXT-REPLAY).
+
+Command: `cargo test --offline --test sverif`. Result on 86fe5710: 11 passed, 0 failed, 0 ignored (0.21 s).
+`cargo test --offline --test bounds`: 6 passed. No test in tests/sverif.rs has `#[ignore]`.
+
+| Finding | Grade | Status 2026-12-08 (recheck 2) | Evidence |
+|---|---|---|---|
+| F3: stale scope prose (D6.5) | - | closed (yes) | The fix row SVERIF-FIX-R2-1 removed the `#[ignore]` of tests/sverif.rs::f3_plan_scope_prose_matches_tree, and the test passes. PLAN.md cut 4 now says `no list decoding. Erasure decoding is present in the tree: src/rs_decode.rs::rs_decode_erasures`, and cut 7 names erasure decoding, the C ABI (`capi/`) and the Python binding as present in the tree. |
+| Per-binding inventory (SKIPPED in recheck 0) | - | checked (yes) | tests/sverif.rs::per_binding_inventory_covers_every_spec_function, ::report_names_each_function_that_is_not_exposed and ::wasm_replay_covers_every_numbered_function pass (row SVERIF-FIX-R2-2). |
+| F1, F1 exemption, F2, F4 | - | closed (unchanged) | Their tests pass in the run above; see recheck 1. |
+
+Gate: `bash tools/gate.sh` with a run-local `XDG_CACHE_HOME` exited 0, last line `GATE GREEN`. With `TMPDIR` set to a
+folder inside the checkout (target/sverif-tmp), the gate exits 1 at the Octave step: matlab/tests/test_pkg.m stops
+with `Output directory must be outside the checkout` (test_pkg.m 1 of 2 blocks passed). This is a deliberate check
+of the test, not a code defect and not a recurrence of F4, so the gate was run with the default TMPDIR.
+
+SKIPPED statements, tried again in recheck 2:
+- mpmath: `python3 -I -c 'import mpmath'` succeeds (mpmath 1.3.0). No SKIPPED statement depends on a numeric
+  oracle, so mpmath and tools/oracle/ do not change any of them.
+- Still SKIPPED, with the same reasons as recheck 1: wasm named-member parity beyond isPrime, polyAdd and
+  bchGenerator (needs a row that may change wasm/tests/); the 815 unregistered XLL rows (needs a row that may
+  change the XLL layer); the error-metadata comparison for each core `Error` variant in each binding other than
+  C (same reason); the item-by-item rustdoc audit and D2.x to D5.x, D1.20, D6.1, D6.2, D6.4, D7.4 (the fresh
+  points are value evidence for each function, not a proof of each clause). These are stated coverage limits
+  (D1.19), not findings: no check found a wrong value or a wrong statement. They do not lower the grade.
 
 ## Recheck 1 (2026-12-08)
 
@@ -25,12 +57,23 @@ tests/sverif.rs::f3_plan_scope_prose_matches_tree of the open finding F3. `cargo
 
 - mpmath: `python3 -I -c 'import mpmath'` now succeeds (mpmath 1.3.0). No SKIPPED statement depends on mpmath. The
   statements below need binding or prose evidence, not a numeric oracle.
-- Per-binding inventory against the 81 spec functions: partly checked. A word search for each function name (snake
-  case and camel case) in the binding sources found: go 81 of 81; wasm 70 of 81; capi 68 of 81; python 68 of 81.
-  Not found in capi and python: ext::inv, ext::pow, ext::frobenius, ext::trace, ext::norm, ext::min_poly,
-  field::modulus, field::reduce, field::neg, field::pow, field::inv, field::div, field::primitive_root (wasm: the
-  same without ext::pow and field::pow). A word search can miss a prefixed name, so this is not proof that the
-  functions are absent. Still SKIPPED: a replay of each of these functions in each binding.
+- Per-binding inventory against the 81 spec functions: checked (row SVERIF-FIX-R2-2). The test
+  tests/sverif.rs::per_binding_inventory_covers_every_spec_function reads the call table of each binding
+  (capi/src/lib.rs `rm_finitefieldscodes_*` exports, the TABLE of wasm/js/finite-fields-codes.js, the CALLS
+  string of python/pyrmfinitefieldscodes/_types.py) and requires each spec function to be exposed (plain or
+  prefixed name, for example `pow` or `field_pow`) or named as not exposed, never both. Result: capi, wasm and
+  python each expose 57 of the 81 functions, the same 57. capi/tests/replay.rs and python/tests/test_replay.py
+  name each of the 57; wasm/tests/replay.mjs replays every function number 0 to 56
+  (::wasm_replay_covers_every_numbered_function). The earlier word-search counts (wasm 70, capi 68, python 68)
+  were too high: bare names such as `add`, `new` and `order` matched other words.
+- Not exposed in capi, wasm or python (24 functions, all methods of `Fp` or `ExtField`; the bindings take the
+  prime as the parameter `field`/`p` and call `Fp::new` inside, but give no field or ext method its own export):
+  `field::new`, `field::modulus`, `field::reduce`, `field::add`, `field::sub`, `field::neg`, `field::mul`,
+  `field::pow`, `field::inv`, `field::div`, `field::order`, `field::primitive_root`, `ext::new`, `ext::degree`,
+  `ext::add`, `ext::sub`, `ext::mul`, `ext::inv`, `ext::pow`, `ext::frobenius`, `ext::trace`, `ext::norm`,
+  `ext::min_poly`, `ext::order`. `field::is_prime` is exposed as `is_prime` and replayed in all three. So no
+  field or ext function other than `is_prime` has a binding replay; the core tests and the fresh points
+  (::fresh_points_match_exactly) are their value evidence.
 - Wasm named-member parity beyond isPrime, polyAdd and bchGenerator: SKIPPED (needs a row that may change
   wasm/tests/).
 - The 815 unregistered XLL rows: SKIPPED (needs a row that may change the XLL layer).
@@ -71,12 +114,13 @@ Evidence that was read and not changed in this row:
 - Excel XLL: 2950 rows, 2135 replayed, **815 unregistered**, 0 differences (gate output 2026-12-07).
 - Python: python/tests/test_replay.py makes an inventory of the native-call layouts. Go replay uses the shared rows.
 
+The per-binding inventory is no longer SKIPPED: see "SKIPPED statements, tried again" above.
+
 SKIPPED (not done, not assumed):
-- Per-binding inventory against the 81 spec functions. The C, Octave and wasm replays name 57 functions. This row does not list the 24 functions outside that set.
 - Wasm named-member parity for every member except isPrime, polyAdd and bchGenerator.
 - The 815 unregistered XLL rows.
 - An error-metadata comparison for each core `Error` variant in each binding other than C.
 - An item-by-item audit of rustdoc text and examples. Only `python3 -I tools/lint/check_fn_docs.py` (all public functions documented) was run.
 - The D2.x to D5.x statements and D1.20, D6.1, D6.2, D6.4, D7.4 stay SKIPPED. The fresh points are value evidence for each function, not a proof of each clause.
 
-SVERIF: B 2026-12-08 df5130bf
+SVERIF: A 2026-12-08 86fe5710
