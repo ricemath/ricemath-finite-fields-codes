@@ -1,0 +1,10 @@
+FFCODES-PYPI-PUBLISH-JOB: publish job in wheels.yml on py-v* tags
+
+- wheels.yml triggers on py-v* tags and workflow_dispatch only (no v* trigger).
+- New publish job: needs the build jobs, environment pypi, id-token write only there,
+  checks the version against the tag, checks dist file names, then uploads via
+  pypa/gh-action-pypi-publish (trusted publishing, no secret).
+- tools/gate.sh: structural plain-text check of wheels.yml.
+- docs/python-release.md: release steps and trusted publisher fields.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
