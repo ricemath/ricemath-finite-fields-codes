@@ -351,7 +351,7 @@ test('CI setup installs gate prerequisites and stops when installation fails', (
       for (const target of targets) assert.ok(result.stdout.includes(target), target);
       for (const packageName of [
         'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
-        'liboctave-dev', 'libperl-critic-perl', 'libtest2-suite-perl', 'octave', 'perltidy',
+        'octave-dev', 'libperl-critic-perl', 'libtest2-suite-perl', 'octave', 'perltidy',
         'wine', 'wine64', 'typescript@5.9.3', 'ruff==0.17.6', 'pytest==9.2.0',
         'miss_hit==0.9.44', 'gofumpt@v0.8.0', 'goimports@v0.31.0', 'staticcheck@v0.8.2',
         'golangci-lint@v2.15.0', 'eslint@9', 'typescript-eslint@8', 'prettier@3', '@types/node@22',
