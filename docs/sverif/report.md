@@ -25,12 +25,23 @@ tests/sverif.rs::f3_plan_scope_prose_matches_tree of the open finding F3. `cargo
 
 - mpmath: `python3 -I -c 'import mpmath'` now succeeds (mpmath 1.3.0). No SKIPPED statement depends on mpmath. The
   statements below need binding or prose evidence, not a numeric oracle.
-- Per-binding inventory against the 81 spec functions: partly checked. A word search for each function name (snake
-  case and camel case) in the binding sources found: go 81 of 81; wasm 70 of 81; capi 68 of 81; python 68 of 81.
-  Not found in capi and python: ext::inv, ext::pow, ext::frobenius, ext::trace, ext::norm, ext::min_poly,
-  field::modulus, field::reduce, field::neg, field::pow, field::inv, field::div, field::primitive_root (wasm: the
-  same without ext::pow and field::pow). A word search can miss a prefixed name, so this is not proof that the
-  functions are absent. Still SKIPPED: a replay of each of these functions in each binding.
+- Per-binding inventory against the 81 spec functions: checked (row SVERIF-FIX-R2-2). The test
+  tests/sverif.rs::per_binding_inventory_covers_every_spec_function reads the call table of each binding
+  (capi/src/lib.rs `rm_finitefieldscodes_*` exports, the TABLE of wasm/js/finite-fields-codes.js, the CALLS
+  string of python/pyrmfinitefieldscodes/_types.py) and requires each spec function to be exposed (plain or
+  prefixed name, for example `pow` or `field_pow`) or named as not exposed, never both. Result: capi, wasm and
+  python each expose 57 of the 81 functions, the same 57. capi/tests/replay.rs and python/tests/test_replay.py
+  name each of the 57; wasm/tests/replay.mjs replays every function number 0 to 56
+  (::wasm_replay_covers_every_numbered_function). The earlier word-search counts (wasm 70, capi 68, python 68)
+  were too high: bare names such as `add`, `new` and `order` matched other words.
+- Not exposed in capi, wasm or python (24 functions, all methods of `Fp` or `ExtField`; the bindings take the
+  prime as the parameter `field`/`p` and call `Fp::new` inside, but give no field or ext method its own export):
+  `field::new`, `field::modulus`, `field::reduce`, `field::add`, `field::sub`, `field::neg`, `field::mul`,
+  `field::pow`, `field::inv`, `field::div`, `field::order`, `field::primitive_root`, `ext::new`, `ext::degree`,
+  `ext::add`, `ext::sub`, `ext::mul`, `ext::inv`, `ext::pow`, `ext::frobenius`, `ext::trace`, `ext::norm`,
+  `ext::min_poly`, `ext::order`. `field::is_prime` is exposed as `is_prime` and replayed in all three. So no
+  field or ext function other than `is_prime` has a binding replay; the core tests and the fresh points
+  (::fresh_points_match_exactly) are their value evidence.
 - Wasm named-member parity beyond isPrime, polyAdd and bchGenerator: SKIPPED (needs a row that may change
   wasm/tests/).
 - The 815 unregistered XLL rows: SKIPPED (needs a row that may change the XLL layer).
@@ -71,8 +82,9 @@ Evidence that was read and not changed in this row:
 - Excel XLL: 2950 rows, 2135 replayed, **815 unregistered**, 0 differences (gate output 2026-12-07).
 - Python: python/tests/test_replay.py makes an inventory of the native-call layouts. Go replay uses the shared rows.
 
+The per-binding inventory is no longer SKIPPED: see "SKIPPED statements, tried again" above.
+
 SKIPPED (not done, not assumed):
-- Per-binding inventory against the 81 spec functions. The C, Octave and wasm replays name 57 functions. This row does not list the 24 functions outside that set.
 - Wasm named-member parity for every member except isPrime, polyAdd and bchGenerator.
 - The 815 unregistered XLL rows.
 - An error-metadata comparison for each core `Error` variant in each binding other than C.
