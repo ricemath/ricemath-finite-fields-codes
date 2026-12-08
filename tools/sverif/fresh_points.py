@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -146,45 +147,68 @@ def fixture_line(line: str) -> tuple[str, str, str]:
     """Split one oracle-rendered row into function, args and output text."""
     cols = line.split("\t")
     return cols[0], cols[2], cols[4] if cols[3] == "-" else ""
-def candidates(fo: ModuleType, qr: ModuleType, rows: list[list[str]]) -> list[tuple[str, str, str]]:
-    """Enumerate inputs for functions that perturbation misses; outputs come from oracles."""
-    found: list[tuple[str, str, str]] = []
-    def keep(function: str, args: str, compute: object) -> None:
+class Found(list):
+    """Collect (function, args, output) rows; a domain error from the oracle skips a row."""
+    def __init__(self, fo: ModuleType) -> None:
+        super().__init__()
+        self.fo = fo
+    def keep(self, function: str, args: str, compute: Callable[[], object]) -> None:
+        """Compute the reference value with an oracle and render it, or skip the input."""
         try:
-            result = compute() if callable(compute) else compute
-        except (ValueError, KeyError, IndexError, AssertionError, fo.OracleError):
+            result = compute()
+        except (ValueError, KeyError, IndexError, AssertionError, self.fo.OracleError):
             return
-        found.append((function, args, render(*function.split("::"), result)))
+        module, name = function.split("::")
+        self.append((function, args, render(module, name, result)))
+def bch_candidates(found: Found, fo: ModuleType, qr: ModuleType) -> None:
+    """Enumerate BCH and quadratic-residue code parameters."""
     for m, t in ((3, 1), (4, 1), (4, 2), (4, 3), (5, 1), (5, 2), (5, 3), (6, 2)):
         for prim in range(1 << m | 1, 1 << (m + 1), 2):
             for name in ("bch_generator", "bch_dimension"):
-                keep(f"bch::{name}", f"m={m};prim={prim};t={t}",
-                     lambda n=name, a=(m, prim, t): getattr(fo, n)(*a))
+                found.keep(f"bch::{name}", f"m={m};prim={prim};t={t}",
+                           lambda n=name, a=(m, prim, t): getattr(fo, n)(*a))
     for n in (23, 31, 41, 47, 71, 73, 79):
-        keep("bch::qr_generators", f"n={n}", lambda n=n: tuple(qr.qr(n)))
+        found.keep("bch::qr_generators", f"n={n}", lambda n=n: tuple(qr.qr(n)))
+def field_candidates(found: Found, fo: ModuleType) -> None:
+    """Enumerate Reed-Solomon generators and prime-field constructors."""
     for p, n, k in ((7, 6, 3), (7, 6, 1), (11, 10, 4), (11, 10, 7), (13, 12, 5), (13, 12, 9)):
         for alpha in range(2, p):
-            keep("reed_solomon::rs_generator", f"p={p};n={n};k={k};alpha={alpha}",
-                 lambda a=(p, n, k, alpha): fo.rs_generator(*a))
+            found.keep("reed_solomon::rs_generator", f"p={p};n={n};k={k};alpha={alpha}",
+                       lambda a=(p, n, k, alpha): fo.rs_generator(*a))
     for p in (3, 5, 7):
         for m in (1, 2, 3):
-            keep("field::modulus", f"p={p}", lambda p=p: fo.field_new(p))
+            found.keep("field::modulus", f"p={p}", lambda p=p: fo.field_new(p))
             for a in (0, p - 1, p, 7 * p + m, p**m + 1):
-                keep("field::reduce", f"p={p};a={a}", lambda p=p, a=a: fo.field_new(p) and a % p)
+                found.keep("field::reduce", f"p={p};a={a}",
+                           lambda p=p, a=a: fo.field_new(p) and a % p)
+def derived_candidates(found: Found, fo: ModuleType, rows: list[list[str]]) -> None:
+    """Reuse inputs of already generated fresh rows; outputs are recomputed by the oracle."""
     for args, _ in rows_of(rows, "ext::new"):
-        keep("ext::degree", args, lambda d=parse(args): fo.ext_new(d["p"], d["modulus"]))
+        d = parse(args)
+        found.keep("ext::degree", args, lambda d=d: fo.ext_new(d["p"], d["modulus"]))
     for args, out in rows_of(rows, "weights::weight_distribution"):
         d = parse(args)
         a = ast.literal_eval(out.removeprefix("out="))
-        keep("weights::macwilliams", f"q={d['p']};n={d['n']};k={d['k']};a={a}".replace(" ", ""),
-             lambda d=d, a=a: fo.macwilliams(d["p"], d["n"], d["k"], a))
+        found.keep("weights::macwilliams",
+                   f"q={d['p']};n={d['n']};k={d['k']};a={a}".replace(" ", ""),
+                   lambda d=d, a=a: fo.macwilliams(d["p"], d["n"], d["k"], a))
+def edf_candidates(found: Found, fo: ModuleType) -> None:
+    """Build products of distinct irreducibles of equal degree."""
     for p, d in ((2, 2), (2, 3), (3, 2), (5, 1), (3, 1), (2, 4)):
         irreducible = [f for f in all_monic(p, d) if fo.rabin_irreducible(f, p)][:3]
         for i in range(len(irreducible) - 1):
             f = fo.pmul(irreducible[i], irreducible[i + 1], p)
-            keep("factor::equal_degree_factorization",
-                 f"p={p};f={f};d={d}".replace(" ", ""), lambda f=f, d=d, p=p: fo.edf(f, d, p))
-    return found
+            found.keep("factor::equal_degree_factorization",
+                       f"p={p};f={f};d={d}".replace(" ", ""),
+                       lambda f=f, d=d, p=p: fo.edf(f, d, p))
+def candidates(fo: ModuleType, qr: ModuleType, rows: list[list[str]]) -> list[tuple[str, str, str]]:
+    """Enumerate inputs for functions that perturbation misses; outputs come from oracles."""
+    found = Found(fo)
+    bch_candidates(found, fo, qr)
+    field_candidates(found, fo)
+    derived_candidates(found, fo, rows)
+    edf_candidates(found, fo)
+    return list(found)
 def rows_of(rows: list[list[str]], function: str) -> list[tuple[str, str]]:
     """Select the arguments and outputs of already generated fresh rows of one function."""
     return [(r[2], r[4]) for r in rows if r[0] == function]
@@ -253,7 +277,7 @@ def main() -> None:
                 continue
     found = candidates(fo, qr, rows)
     found += [fixture_line(line) for line in module_rows(
-        *(load(n) for n in ("gen_poly_counts", "gen_rm1_ml", "gen_rs_erasures")), fo)]
+        load("gen_poly_counts"), load("gen_rm1_ml"), load("gen_rs_erasures"), fo)]
     for function, fresh, output in found:
         if output and counts[function] < 6 and (function, fresh) not in seen:
             rows.append([function, f"fresh-x-{counts[function]}", fresh, "-", output, "O"])
