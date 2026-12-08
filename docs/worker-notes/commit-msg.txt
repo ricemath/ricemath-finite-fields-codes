@@ -1,0 +1,7 @@
+FFCODES-SVERIF-FIX-2-COMPLETE-AUDIT: fresh points for every spec function
+
+The generator now enumerates oracle inputs for the 14 functions that
+perturbation missed. tests/sverif.rs checks 3 to 6 fresh points for each of
+the 81 spec functions. bch::qr_generators is exempt with a stated reason.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
