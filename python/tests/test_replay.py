@@ -268,7 +268,7 @@ def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_backend_is_the_expected_one() -> None:
-    """Given PYRMATHFINITEFIELDSCODES_BACKEND, when the package loads, then that backend serves calls.
+    """Given PYRMATHFINITEFIELDSCODES_BACKEND, when the package loads, then it serves calls.
 
     For "pyo3" every public function must come from the compiled `_native_pyo3` extension module.
     """
