@@ -81,6 +81,11 @@ checks! { r;
     "field::order" => r.field().order(r.u32("a")).map(value),
     "field::primitive_root" => Ok(value(r.field().primitive_root())),
     "field::new" => Fp::new(r.u32("p")).map(|f| format!("p={}",f.modulus())),
+    "field::modulus" => Ok(value(r.field().modulus())),
+    "field::reduce" => Ok(value(r.field().reduce(r.u64("a")))),
+    "ext::degree" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; Ok(value(f.degree())) },
+    "reed_muller::rm1_decode_soft" => { let soft: Vec<i32> = r.arg("soft").trim_matches(['[', ']']).split(',').map(|s| s.parse().unwrap()).collect(); math::reed_muller::rm1_decode_soft(r.u32("m"), &soft).map(|d| common::decoded(&d)) },
+    "rs_decode::rs_decode_erasures" => { let mut out = vec![0; r.usize("room")]; let erasures: Vec<usize> = r.list("erasures").into_iter().map(|e| e as usize).collect(); let errors = math::rs_decode::rs_decode_erasures(r.field(), r.usize("n"), r.usize("k"), r.u32("alpha"), &r.list("word"), &erasures, &mut out)?; Ok(format!("{};errors={errors}", output(&out, r.usize("n")))) },
     "ext::new" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; Ok(format!("m={}",f.degree())) },
     "ext::add" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; let mut out = [99; 70]; f.add(&r.list("a"), &r.list("b"), &mut out)?; let n = f.degree(); Ok(output(&out,n)) },
     "ext::sub" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; let mut out = [99; 70]; f.sub(&r.list("a"), &r.list("b"), &mut out)?; let n = f.degree(); Ok(output(&out,n)) },
@@ -134,6 +139,70 @@ fn fresh_points_match_exactly() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+/// Public functions of spec/*.yaml as `module::function`.
+fn spec_inventory() -> Vec<String> {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
+    let mut names = Vec::new();
+    for entry in std::fs::read_dir(dir).unwrap_or_else(|e| panic!("{dir}: {e}")) {
+        let text = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+        let module = text
+            .lines()
+            .find_map(|l| l.strip_prefix("name: "))
+            .unwrap()
+            .trim();
+        let list = text
+            .lines()
+            .find_map(|l| l.strip_prefix("functions: "))
+            .unwrap();
+        for f in list.trim().trim_matches(['[', ']']).split(',') {
+            names.push(format!("{module}::{}", f.trim()));
+        }
+    }
+    names.sort();
+    names
+}
+#[test]
+fn every_spec_function_has_three_to_six_fresh_points() {
+    // Given the public spec inventory, when fresh points are counted, then each function has
+    // 3 to 6 oracle-computed points (no function is exempt: every source is available).
+    // Unavailable-source reasons, also listed in docs/sverif/report.md.
+    let exempt = [(
+        "bch::qr_generators",
+        "every length the oracle accepts (gen_qr_codes.qr) is already a committed fixture input",
+    )];
+    let inventory = spec_inventory();
+    assert_eq!(inventory.len(), 81);
+    let rows = fresh_rows();
+    // tests/data/qr_codes.tsv holds the committed two-route rows of the exempt function.
+    let committed_rows = include_str!("data/qr_codes.tsv");
+    for (f, reason) in exempt {
+        assert!(
+            rows.iter().all(|r| r.function != f),
+            "{f} is exempt: {reason}"
+        );
+        let committed = committed_rows
+            .lines()
+            .filter(|l| l.starts_with(f) && l.split('\t').nth(3) == Some("-"))
+            .count();
+        assert!(
+            committed >= 3,
+            "{f}: {committed} committed value rows; {reason}"
+        );
+    }
+    let bad: Vec<_> = inventory
+        .iter()
+        .filter(|f| exempt.iter().all(|(e, _)| e != f))
+        .filter_map(|f| {
+            let n = rows.iter().filter(|r| &r.function == f).count();
+            (!(3..=6).contains(&n)).then(|| format!("{f}: {n}"))
+        })
+        .collect();
+    assert!(bad.is_empty(), "fresh point count out of 3..=6: {bad:?}");
+    assert!(
+        rows.iter()
+            .all(|r| inventory.contains(&r.function) && r.error == "-")
+    );
 }
 #[test]
 fn fresh_points_are_not_committed_inputs() {
