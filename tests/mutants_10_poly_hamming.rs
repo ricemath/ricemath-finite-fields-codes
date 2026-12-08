@@ -27,7 +27,15 @@ fn erasure_decoding_matches_a_search_over_all_codewords() {
             codewords.push(c);
         }
     }
-    let erasure_sets: [&[usize]; 7] = [&[], &[0], &[5], &[1, 4], &[0, 2, 3], &[5, 4, 3], &[0, 1, 2, 3]];
+    let erasure_sets: [&[usize]; 7] = [
+        &[],
+        &[0],
+        &[5],
+        &[1, 4],
+        &[0, 2, 3],
+        &[5, 4, 3],
+        &[0, 1, 2, 3],
+    ];
     let mut state = 1_u64;
     for erasures in erasure_sets {
         for _ in 0..600 {
