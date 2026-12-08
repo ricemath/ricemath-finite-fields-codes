@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathfinitefieldscodes"
 version = "0.1.0"
-description = "Finite fields, polynomial factoring and Reed-Solomon, BCH, Hamming and Reed-Muller codes over exact integers (pyo3 extension module, with a ctypes layer over the Rust C library)."
+description = "Exact finite field arithmetic, polynomial factoring, error-correcting codes and code bounds for Python."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -25,7 +25,10 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/ricemath/ricemath-finite-fields-codes"
+Documentation = "https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-finite-fields-codes-rust"
+Issues = "https://github.com/ricemath/ricemath-finite-fields-codes/issues"
 
 [tool.maturin]
 # The wheel holds the compiled pyo3 module (abi3, CPython 3.11 and later) and the ctypes layer files.
