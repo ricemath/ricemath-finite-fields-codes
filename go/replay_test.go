@@ -90,7 +90,8 @@ func list[T any](v []T) string {
 func outList[T any](v []T) string { return "out=" + list(v) }
 func factors(f []Factor, count int) string {
 	parts := make([]string, count)
-	for i, x := range f[:count] {
+	for i := range f[:count] {
+		x := &f[i]
 		parts[i] = fmt.Sprintf("%s^%d", list(x.Poly()), x.Multiplicity)
 	}
 	if count == 0 {
