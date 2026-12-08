@@ -19,3 +19,4 @@ list equivalent mutants and TIMEOUT loop limits in docs/mutants/9-bch-field.md, 
 - 2026-12-08T10:03:47Z launcher: no commit for 60 s; 945 s elapsed. Files changed so far: docs/mutants/9-bch-field.md, docs/worker-notes/demand-acefb43dc9a94c4eb8d0817dca313d82.md, tests/mutants_9_bch_field.rs.
 - 2026-12-08T10:04:48Z launcher: no commit for 60 s; 1006 s elapsed. Files changed so far: docs/mutants/9-bch-field.md, docs/worker-notes/demand-acefb43dc9a94c4eb8d0817dca313d82.md, tests/mutants_9_bch_field.rs.
 - 2026-12-08T10:05:48Z launcher: no commit for 60 s; 1066 s elapsed. Files changed so far: docs/mutants/9-bch-field.md, docs/worker-notes/demand-acefb43dc9a94c4eb8d0817dca313d82.md, tests/mutants_9_bch_field.rs.
+- gate running in background; mutants check run ended (timeouts at 30 s)
