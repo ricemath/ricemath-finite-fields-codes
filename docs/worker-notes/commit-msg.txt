@@ -1,0 +1,9 @@
+FFCODES-SVERIF-FIX-2-COMPLETE-AUDIT: split fresh-point candidates for lint
+
+Fix the post-check findings in tools/sverif/fresh_points.py:
+- C901: split candidates() into per-family helpers with a Found collector.
+- B008: compute parse(args) before the lambda, not in its default.
+- pyright: pass explicit positional arguments to render() and module_rows().
+Regenerated tests/sverif/generated/fresh_points.tsv is byte-identical.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
