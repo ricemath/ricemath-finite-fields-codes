@@ -329,6 +329,13 @@ test -s target/wasm/example-expected.txt
 node wasm/js/example.mjs target/wasm/finite_fields_codes.wasm >target/wasm/example-actual.txt
 diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
 
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
