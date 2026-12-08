@@ -73,7 +73,7 @@ if tag_triggers != ["'py-v*'"]:
     fail("the only tag trigger must be py-v*")
 if not re.search(r"^  workflow_dispatch:\s*$", text, re.MULTILINE):
     fail("workflow_dispatch trigger is missing")
-if re.search(r"""['"]?v\*['"]?""", text.split("jobs:")[0]):
+if re.search(r"""(?<![-\w])v\*""", text.split("\njobs:\n", 1)[0]):
     fail("a v* tag trigger is still present")
 
 # Split the jobs: a job starts at a two-space indented key under "jobs:".
