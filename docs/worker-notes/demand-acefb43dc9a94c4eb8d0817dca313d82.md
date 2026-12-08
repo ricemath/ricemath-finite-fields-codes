@@ -4,3 +4,4 @@ tests/mutants_9_bch_field.rs (public API) or #[cfg(test)] modules (private fns),
 list equivalent mutants and TIMEOUT loop limits in docs/mutants/9-bch-field.md, run gate.
 - 2026-12-08T09:49:32Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-acefb43dc9a94c4eb8d0817dca313d82.md.
 - started cargo mutants on the 36 missed lines (timeout 30 s) in background; reading code
+- 2026-12-08T09:51:03Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-acefb43dc9a94c4eb8d0817dca313d82.md.
