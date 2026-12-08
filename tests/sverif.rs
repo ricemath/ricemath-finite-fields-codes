@@ -242,12 +242,14 @@ fn dense_fixture_passes_skip_fresh_point_inputs() {
 }
 #[test]
 fn bounds_order_has_a_real_counterexample() {
-    // Given the D4.16 grid, when bounds are compared, then no conditional hides violations.
+    // Given q=2, n=4, d=4, when bounds run, then Hamming exceeds Singleton.
+    // Both still match their independent exact definitions (the packing radius is 1).
     let (q, n, d) = (2, 4, 4);
     let ham = math::hamming_bound(q, n, d).unwrap();
     let singleton = math::singleton_bound(q, n, d).unwrap();
     assert!(ham > singleton);
-    assert_eq!(ham, u128::from(q).pow(n) / (1 + u128::from(n)));
+    let radius_one_volume = 1 + u128::from(n) * u128::from(q - 1);
+    assert_eq!(ham, u128::from(q).pow(n) / radius_one_volume);
     assert_eq!(singleton, u128::from(q).pow(n - d + 1));
 }
 #[test]
