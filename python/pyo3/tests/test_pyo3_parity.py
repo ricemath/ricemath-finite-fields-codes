@@ -14,13 +14,13 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmfinitefieldscodes import _functions, _types
+from pyrmathfinitefieldscodes import _functions, _types
 
-NAME = "pyrmfinitefieldscodes._native_pyo3"
+NAME = "pyrmathfinitefieldscodes._native_pyo3"
 DONE = 27  # functions of the modules field, poly, bch, bch_decode and bounds
 PYTHON = Path(__file__).resolve().parents[2]
 DEFAULT = PYTHON / "pyo3/target/debug/lib_native_pyo3.so"
-LIB = Path(os.environ.get("PYRMFINITEFIELDSCODES_PYO3_LIB", str(DEFAULT)))
+LIB = Path(os.environ.get("PYRMATHFINITEFIELDSCODES_PYO3_LIB", str(DEFAULT)))
 needs_pyo3 = pytest.mark.skipif(not LIB.is_file(), reason="the pyo3 module is not built")
 
 # (function, arguments); a list argument in an output position is copied for each layer.
@@ -195,13 +195,13 @@ def test_source_has_no_unsafe_and_no_numpy() -> None:
 
 def reload_package(fake: ModuleType | None) -> ModuleType:
     """Import the package again with the pyo3 module replaced by `fake` (None: absent)."""
-    saved = {k: v for k, v in sys.modules.items() if k.startswith("pyrmfinitefieldscodes")}
+    saved = {k: v for k, v in sys.modules.items() if k.startswith("pyrmathfinitefieldscodes")}
     try:
         for key in saved:
-            if key in ("pyrmfinitefieldscodes", NAME):
+            if key in ("pyrmathfinitefieldscodes", NAME):
                 del sys.modules[key]
         sys.modules[NAME] = fake  # None makes the import raise ImportError
-        return importlib.import_module("pyrmfinitefieldscodes")
+        return importlib.import_module("pyrmathfinitefieldscodes")
     finally:
         sys.modules.pop(NAME, None)
         sys.modules.update(saved)
@@ -233,7 +233,7 @@ def test_backend_ctypes_when_absent() -> None:
 
 def test_stubs_match_signatures() -> None:
     """Given the .pyi stubs, every public function has a stub with the same parameters."""
-    tree = ast.parse((PYTHON / "pyrmfinitefieldscodes/__init__.pyi").read_text())
+    tree = ast.parse((PYTHON / "pyrmathfinitefieldscodes/__init__.pyi").read_text())
     stubs = {
         node.name: [a.arg for a in node.args.args]
         for node in tree.body

@@ -9,7 +9,7 @@ import sys
 import unittest
 from pathlib import Path
 
-import pyrmfinitefieldscodes as api
+import pyrmathfinitefieldscodes as api
 
 same = unittest.TestCase().assertEqual
 ROOT = Path(__file__).resolve().parents[2]

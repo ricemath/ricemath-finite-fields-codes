@@ -1,5 +1,5 @@
 name: wheels
-# Builds the pyrmfinitefieldscodes platform wheels with maturin (cp311-abi3-<platform>: the pyo3 module
+# Builds the pyrmathfinitefieldscodes platform wheels with maturin (cp311-abi3-<platform>: the pyo3 module
 # _native_pyo3 and the ctypes layer files) and keeps them as workflow artifacts.
 # No publish step and no secret: the owner uploads to PyPI.
 on:
@@ -47,10 +47,10 @@ jobs:
           python -m venv wheel-venv
           if [ -x wheel-venv/Scripts/python.exe ]; then PY=wheel-venv/Scripts/python.exe; else PY=wheel-venv/bin/python; fi
           "$PY" -m pip install pytest
-          "$PY" -m pip install --no-deps --no-index --find-links wheelhouse pyrmfinitefieldscodes
+          "$PY" -m pip install --no-deps --no-index --find-links wheelhouse pyrmathfinitefieldscodes
           mkdir -p wheel-run
           cd wheel-run
-          PYRMFINITEFIELDSCODES_BACKEND=pyo3 RICEMATH_FINITE_FIELDS_CODES_RESULTS="$PWD/../fixture_results.tsv" \
+          PYRMATHFINITEFIELDSCODES_BACKEND=pyo3 RICEMATH_FINITE_FIELDS_CODES_RESULTS="$PWD/../fixture_results.tsv" \
             "../$PY" -m pytest -q -p no:cacheprovider -rs ../python/tests/test_replay.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

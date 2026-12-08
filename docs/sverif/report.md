@@ -60,7 +60,7 @@ tests/sverif.rs::f3_plan_scope_prose_matches_tree of the open finding F3. `cargo
 - Per-binding inventory against the 81 spec functions: checked (row SVERIF-FIX-R2-2). The test
   tests/sverif.rs::per_binding_inventory_covers_every_spec_function reads the call table of each binding
   (capi/src/lib.rs `rm_finitefieldscodes_*` exports, the TABLE of wasm/js/finite-fields-codes.js, the CALLS
-  string of python/pyrmfinitefieldscodes/_types.py) and requires each spec function to be exposed (plain or
+  string of python/pyrmathfinitefieldscodes/_types.py) and requires each spec function to be exposed (plain or
   prefixed name, for example `pow` or `field_pow`) or named as not exposed, never both. Result: capi, wasm and
   python each expose 57 of the 81 functions, the same 57. capi/tests/replay.rs and python/tests/test_replay.py
   name each of the 57; wasm/tests/replay.mjs replays every function number 0 to 56

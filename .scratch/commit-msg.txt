@@ -1,6 +1,6 @@
-FFCODES-PYTHON-WHEEL-PYRMFINITEFIELDSCODES: pyrmfinitefieldscodes package and platform wheel
+FFCODES-PYTHON-WHEEL-PYRMATHFINITEFIELDSCODES: pyrmathfinitefieldscodes package and platform wheel
 
-Rename the Python package to pyrmfinitefieldscodes, load the bundled _lib/ library of an
+Rename the Python package to pyrmathfinitefieldscodes, load the bundled _lib/ library of an
 installed wheel, add pyproject.toml and setup.py (cargo build, py3-none-<platform> wheel),
 and a gate step that builds, installs and replays the wheel.
 

@@ -190,6 +190,12 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -344,25 +350,25 @@ cargo fmt --manifest-path "$PYO3_TOML" --check
 cargo build --offline --locked $J --manifest-path "$PYO3_TOML"
 cargo clippy --offline --locked $J --manifest-path "$PYO3_TOML" --all-targets -- -D warnings
 cargo test --offline --locked $J --manifest-path "$PYO3_TOML"
-PYTHONDONTWRITEBYTECODE=1 RICEMATH_FINITE_FIELDS_CODES_LIB="$PWD/target/release/libricemath_finite_fields_codes_capi.so" PYRMFINITEFIELDSCODES_PYO3_LIB="$PWD/python/pyo3/target/debug/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
+PYTHONDONTWRITEBYTECODE=1 RICEMATH_FINITE_FIELDS_CODES_LIB="$PWD/target/release/libricemath_finite_fields_codes_capi.so" PYRMATHFINITEFIELDSCODES_PYO3_LIB="$PWD/python/pyo3/target/debug/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 
 step "Python: wheel build with maturin (pyo3 module and ctypes layer), fresh venv install, pyo3 replay"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (the wheel step builds with it)"
 mkdir -p target/wheels target/wheel-run
-find target/wheels -maxdepth 1 -name 'pyrmfinitefieldscodes-*.whl' -delete
+find target/wheels -maxdepth 1 -name 'pyrmathfinitefieldscodes-*.whl' -delete
 (cd python && maturin build --release --locked --offline --quiet --out ../target/wheels)
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmfinitefieldscodes-0.1.0-cp311-abi3-*.whl')
-test "${#WHEELS[@]}" -eq 1 || { echo "expected one pyrmfinitefieldscodes abi3 wheel, found ${#WHEELS[@]}"; exit 1; }
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfinitefieldscodes-0.1.0-cp311-abi3-*.whl')
+test "${#WHEELS[@]}" -eq 1 || { echo "expected one pyrmathfinitefieldscodes abi3 wheel, found ${#WHEELS[@]}"; exit 1; }
 python3 -I - "${WHEELS[0]}" <<'PY'
 import re
 import sys
 import zipfile
 
 names = set(zipfile.ZipFile(sys.argv[1]).namelist())
-package = "pyrmfinitefieldscodes/"
+package = "pyrmathfinitefieldscodes/"
 layer = ["__init__.py", "_errors.py", "_functions.py", "_native.py", "_types.py", "py.typed"]
 missing = [package + name for name in layer if package + name not in names]
-native = [n for n in names if re.fullmatch(r"pyrmfinitefieldscodes/_native_pyo3\.(abi3\.so|pyd)", n)]
+native = [n for n in names if re.fullmatch(r"pyrmathfinitefieldscodes/_native_pyo3\.(abi3\.so|pyd)", n)]
 if missing or len(native) != 1:
     sys.exit(f"wheel content: missing ctypes layer files {missing}, pyo3 abi3 extension {native}")
 PY
@@ -371,8 +377,8 @@ target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEE
 (
   cd target/wheel-run
   unset RICEMATH_FINITE_FIELDS_CODES_LIB PYTHONPATH
-  "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import sys, pyrmfinitefieldscodes as p, pyrmfinitefieldscodes._native_pyo3 as n; sys.exit(0 if "site-packages" in p.__file__ and p.BACKEND == "pyo3" and n.__file__.endswith((".abi3.so", ".pyd")) else "not the installed pyo3 wheel: " + p.__file__ + " " + p.BACKEND)'
-  PYTHONDONTWRITEBYTECODE=1 PYRMFINITEFIELDSCODES_BACKEND=pyo3 RICEMATH_FINITE_FIELDS_CODES_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+  "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import sys, pyrmathfinitefieldscodes as p, pyrmathfinitefieldscodes._native_pyo3 as n; sys.exit(0 if "site-packages" in p.__file__ and p.BACKEND == "pyo3" and n.__file__.endswith((".abi3.so", ".pyd")) else "not the installed pyo3 wheel: " + p.__file__ + " " + p.BACKEND)'
+  PYTHONDONTWRITEBYTECODE=1 PYRMATHFINITEFIELDSCODES_BACKEND=pyo3 RICEMATH_FINITE_FIELDS_CODES_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider -rs "$OLDPWD/python/tests/test_replay.py"
 )
 

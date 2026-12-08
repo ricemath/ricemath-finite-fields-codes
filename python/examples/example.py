@@ -4,7 +4,7 @@
 
 import sys
 
-import pyrmfinitefieldscodes as api
+import pyrmathfinitefieldscodes as api
 
 
 def line(text: str) -> None:

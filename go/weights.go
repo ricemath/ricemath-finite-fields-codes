@@ -73,7 +73,7 @@ func Krawtchouk(q, n, j, x uint32) (*big.Int, error) {
 }
 
 // Macwilliams writes the dual distribution sum_i a[i]*K_j(i)/q^k in word counts. Errors: InvalidInputError for q, n, then a (length, size, negative/nonintegral counts); BufferTooSmallError for out; OverflowError for signed-128 intermediates or counts above uint64. Output beyond n clears.
-func Macwilliams(q uint32, n int, k uint32, a []uint64, out []uint64) error {
+func Macwilliams(q uint32, n int, k uint32, a, out []uint64) error {
 	if e := weightInputs("qn", q < 2, n < 0 || n > 64); e != nil {
 		return e
 	}

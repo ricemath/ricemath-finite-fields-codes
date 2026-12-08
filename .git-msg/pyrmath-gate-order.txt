@@ -1,0 +1,7 @@
+FFCODES-PYPI-NAME-PYRMATH: run the old-prefix check before the first Python step
+
+The rename to pyrmath was already present at this head: git grep for the old
+prefix prints nothing. This change moves the step "Python: package name prefix
+is pyrmath" in tools/gate.sh ahead of the first Python step, as the task requires.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
