@@ -261,7 +261,6 @@ fn f2_bounds_grid_has_no_guard() {
     assert!(!source.contains("if gv <= ham && ham <= sing"), "{path}");
 }
 #[test]
-#[ignore = "open finding F3 of docs/sverif/report.md: PLAN.md scope prose says no erasures"]
 fn f3_plan_scope_prose_matches_tree() {
     // Given src/rs_decode.rs has erasure decoding, when PLAN.md is read, then it does not say
     // that release 0.1 has no erasures.
