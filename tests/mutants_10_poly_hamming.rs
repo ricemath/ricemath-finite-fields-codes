@@ -3,7 +3,7 @@
 //! maximum-likelihood decoder of first-order Reed-Muller codes agree with a search over every codeword.
 
 use ricemath_finite_fields_codes::{
-    Error, Fp, rm_encode, rm1_decode_ml, rs_decode::rs_decode_erasures, rs_encode,
+    Error, Fp, reed_muller::rm1_decode_ml, rm_encode, rs_decode::rs_decode_erasures, rs_encode,
 };
 
 /// Deterministic pseudo-random sequence (64-bit linear congruential step, high bits).
