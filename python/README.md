@@ -21,6 +21,8 @@ The wheels are for these platforms:
 
 A wheel has no runtime dependency.
 
+Read the [install guide](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python-notes.md).
+
 ## Example
 
 This example corrects one wrong bit in a Hamming code word. Then it factors x^2 + 4 over GF(5).
