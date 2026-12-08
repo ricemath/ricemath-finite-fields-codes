@@ -1,7 +1,0 @@
-FFCODES-README-FOR-RUST-USERS: README for Rust users on crates.io
-
-Start README.md with the crate name, a plain description, Install and Example.
-Remove the status and publish-state text. Add `## Other languages` with one
-header, status and document link for each language. Add tests/readme_for_users.rs.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
