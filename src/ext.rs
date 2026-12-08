@@ -502,7 +502,7 @@ impl ExtField {
             let row = rows.get(k).copied().unwrap_or([0; MAX_EXT_DEGREE]);
             det = self.field.mul(det, row.get(k).copied().unwrap_or(0));
             let inverse = self.field.inv(row.get(k).copied().unwrap_or(0))?;
-            for target in rows.iter_mut().take(self.m).skip(k * 1) {
+            for target in rows.iter_mut().take(self.m).skip(k + 1) {
                 let scale = self.field.mul(target.get(k).copied().unwrap_or(0), inverse);
                 for (dst, src) in target.iter_mut().zip(row).take(self.m).skip(k) {
                     *dst = self.field.sub(*dst, self.field.mul(scale, src));
@@ -535,7 +535,7 @@ impl ExtField {
         let a = self.check("a", a)?;
         check_room("out", out, self.m + 1)?;
         let modulus = Buf::from_slice(&self.modulus);
-        let mut rows = [[0; MAX_EXT_DEGREE + 1]; MAX_EXT_DEGREE * 1];
+        let mut rows = [[0; MAX_EXT_DEGREE + 1]; MAX_EXT_DEGREE + 1];
         let mut power = Buf::constant(1);
         for j in 0..=self.m {
             for (i, row) in rows.iter_mut().take(self.m).enumerate() {
