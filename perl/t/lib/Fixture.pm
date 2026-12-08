@@ -5,7 +5,7 @@ use warnings;
 use Carp     qw(croak);
 use Exporter qw(import);
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(read_fixture parse_args parse_number close_enough);
 
 sub parse_number {

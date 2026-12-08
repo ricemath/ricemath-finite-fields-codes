@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathfinitefieldscodes"
-version = "0.1.0"
+version = "0.1.1"
 description = "Exact finite field arithmetic, polynomial factoring, error-correcting codes and code bounds for Python."
 readme = "README.md"
 license = "MIT OR Apache-2.0"

@@ -7,7 +7,7 @@ use List::Util qw(first max);
 use Math::RiceMath::FiniteFieldsCodes::Error;
 my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $INVALID = $ERROR . 'InvalidInput';
-our $VERSION   = "0.1.0";
+our $VERSION   = "0.1.1";
 our @EXPORT_OK = qw(degree add sub scale mul div_rem rem monic gcd eval derivative mul_mod pow_mod);
 sub _invalid { my ( $n, $r ) = @_; return $INVALID->throw( name => $n, reason => $r ) }
 

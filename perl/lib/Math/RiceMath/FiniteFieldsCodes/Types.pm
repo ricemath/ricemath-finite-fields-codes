@@ -3,7 +3,7 @@ package Math::RiceMath::FiniteFieldsCodes::Types;
 use strict;
 use warnings;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 sub MAX_DEGREE { return 64 }
 sub MAX_LEN    { return MAX_DEGREE() + 1 }
