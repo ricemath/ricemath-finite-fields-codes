@@ -17,7 +17,10 @@ fn heading_position(heading: &str) -> Option<usize> {
 #[test]
 fn readme_starts_with_the_crate_name() {
     // Given the README, when the first line is read, then it is the crate name only.
-    assert_eq!(README.lines().next(), Some("# ricemath-finite-fields-codes"));
+    assert_eq!(
+        README.lines().next(),
+        Some("# ricemath-finite-fields-codes")
+    );
 }
 
 #[test]
@@ -30,9 +33,15 @@ fn readme_main_headings_are_in_order() {
     assert!(example.is_some(), "missing ## Example");
     assert!(citations.is_some(), "missing ## Citations and licence");
     assert!(install < example, "## Install must come before ## Example");
-    assert!(example < citations, "## Example must come before ## Citations and licence");
+    assert!(
+        example < citations,
+        "## Example must come before ## Citations and licence"
+    );
     if let Some(other) = heading_position("## Other languages") {
-        assert!(example < Some(other), "## Other languages must come after ## Example");
+        assert!(
+            example < Some(other),
+            "## Other languages must come after ## Example"
+        );
     }
 }
 
