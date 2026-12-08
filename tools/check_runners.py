@@ -20,11 +20,11 @@ def retired_lines(text: str) -> list[tuple[int, str]]:
 def self_test() -> None:
     """Check the rule on known good and bad lines."""
     assert retired_lines("runs-on: macos-13\n") == [(1, "runs-on: macos-13")]
-    assert retired_lines("os: macos-14, target: aarch64\n") != []
-    assert retired_lines("runs-on: macos-15-intel\n") == []
-    assert retired_lines("runs-on: macos-15\n") == []
-    assert retired_lines("runs-on: macos-latest\n") == []
-    assert retired_lines("runs-on: macos-130\n") == []
+    assert retired_lines("os: macos-14, target: aarch64\n")
+    assert not retired_lines("runs-on: macos-15-intel\n")
+    assert not retired_lines("runs-on: macos-15\n")
+    assert not retired_lines("runs-on: macos-latest\n")
+    assert not retired_lines("runs-on: macos-130\n")
     print("check_runners: self-test passed")
 
 
