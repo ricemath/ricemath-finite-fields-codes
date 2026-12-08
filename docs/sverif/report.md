@@ -1,11 +1,82 @@
-# Release 0.1 verification report Audit date 2026-12-06; base e4e2bd910c148fe0c326782ef72fd9d86994139c. Provisional grade B; independent audit incomplete and gate failed. No implementation defect has been established. No protected implementation file was edited. Each statement id below has its own stated status; ids sharing evidence are grouped. SKIPPED is not a pass. Float rounding, 17-digit output, and f32/f64 checks do not apply to exact integers (dod.md introduction and PLAN.md C1).
-| Statement ids | Status | Evidence |
-|---|---|---|
-| D7.7 | no | F4 (B): required gate command exited 1 at MATLAB/Octave shutdown; two replay comparisons had zero differences. Excel steps were not reached. This is an unresolved gate failure, not a demonstrated arithmetic defect. |
-| D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10, D1.11, D1.12, D1.13, D1.14, D1.15, D1.16, D1.19, D1.17, D1.18, D6.3, D7.1, D7.2, D7.3, D7.6 | yes | **D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10, D1.11, D1.12, D1.13, D1.14, D1.15, D1.16, D1.19, D1.17, D1.18**: `python3 -I tools/check_specs.py`: 14 specs, 81 functions, 81 implemented; src/lib.rs exports and module paths, compiled public calls in tests/sverif.rs and existing replay tests. F1 records missing source text explicitly; no exhaustive upstream catalog claim. PLAN.md scope/cuts versus module exports and 81-function spec inventory; newer QR/erasure functions are explicit spec additions.<br>**D6.3**: src/lib.rs documents exact integers/no tolerance; PLAN.md C1 documents checked overflow. Float-template precision clauses are inapplicable.<br>**D7.1**: `python3 -I tools/check_fixtures.py`: 4 files match MANIFEST; oracle imports do not call the crate. Fresh generator imports repository Python oracles only.<br>**D7.2**: tests/fixtures.rs::value_rows_have_two_routes_and_error_rows_no_value checks all committed fixture routes. Fresh O-only rows are separate, explicitly limited evidence under F1.<br>**D7.3**: tests/common/mod.rs compares exact output/error text; tests/replay_guard.rs rejects wrong value, error name, missing validation and untrimmed output; fresh output helper checks padding.<br>**D7.6**: Focused test output: freshness and bounds checks pass; generated checks use local input rows, no service or Petri interaction; final timing recorded below. |
-| D1.20, D2.1, D2.2, D2.3, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11, D2.12, D2.13, D2.14, D2.15, D2.16, D2.17, D2.18, D2.19, D2.20, D2.21, D2.22, D2.23, D2.24, D3.1, D3.2, D3.3, D3.4, D3.5, D3.6, D3.7, D3.8, D3.9, D3.10, D3.11, D3.12, D3.13, D3.14, D3.15, D3.16, D3.17, D3.18, D3.19, D3.20, D3.21, D3.22, D3.23, D3.24, D3.25, D3.26, D4.1, D4.2, D4.3, D4.4, D4.5, D4.6, D4.7, D4.8, D4.9, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15, D4.17, D4.18, D4.19, D5.1, D5.2, D5.3, D5.4, D5.5, D5.6, D5.7, D5.8, D5.9, D5.10, D5.11, D5.12, D5.13, D5.14, D5.15, D5.16, D5.17, D5.18, D5.19, D5.20, D5.21, D5.22, D5.23, D5.24, D5.25, D5.26, D5.27, D5.28, D5.29, D5.30, D5.31, D5.32, D5.33, D6.1, D6.2, D6.4, D7.4 | SKIPPED | **D1.20**: F1: Cargo.toml has no core dependencies and lib.rs forbids unsafe; full portability gate still pending.<br>**D2.1, D2.2, D2.3, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11, D2.12, D2.13, D2.14, D2.15, D2.16, D2.17, D2.18, D2.19, D2.20, D2.21, D2.22, D2.23, D2.24, D3.1, D3.2, D3.3, D3.4, D3.5, D3.6, D3.7, D3.8, D3.9, D3.10, D3.11, D3.12, D3.13, D3.14, D3.15, D3.16, D3.17, D3.18, D3.19, D3.20, D3.21, D3.22, D3.23, D3.24, D3.25, D3.26, D4.1, D4.2, D4.3, D4.4, D4.5, D4.6, D4.7, D4.8, D4.9, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15, D4.17, D4.18, D4.19, D5.1, D5.2, D5.3, D5.4, D5.5, D5.6, D5.7, D5.8, D5.9, D5.10, D5.11, D5.12, D5.13, D5.14, D5.15, D5.16, D5.17, D5.18, D5.19, D5.20, D5.21, D5.22, D5.23, D5.24, D5.25, D5.26, D5.27, D5.28, D5.29, D5.30, D5.31, D5.32, D5.33, D6.1, D6.2, D6.4, D7.4**: F1: independent verification remains incomplete; existing passing tests alone do not prove every clause. |
-| D4.16, D6.5, D7.5 | no | **D4.16**: F2: tests/sverif.rs::bounds_order_has_a_real_counterexample, q=2,n=4,d=4; independent formulas give Hamming=3 and Singleton=2.<br>**D6.5**: F3: PLAN.md cut 7 calls Python/C later, and cut 4 says no erasures; base contains python/, capi/ and spec/rs_decode.yaml::rs_decode_erasures.<br>**D7.5**: F2: tests/bounds.rs::bounds_order_on_small_grid guards its only inequality assertion with the same inequality. |
-F1 (B), all SKIPPED statements: sympy is not installed (`ModuleNotFoundError`), mpmath is unavailable, and approved book/paper text is absent. No network was used per session constraint. `--upstream-src` refuses unapproved source-code reads: PROVENANCE.md approves sympy documentation/value calls, not its source. Fresh functions without points: `bch::bch_dimension`, `bch::bch_generator`, `bch::qr_generators`, `ext::degree`, `factor::equal_degree_factorization`, `field::modulus`, `field::reduce`, `irreducible::count_irreducible`, `irreducible::count_primitive`, `reed_muller::rm1_decode_ml`, `reed_muller::rm1_decode_soft`, `reed_solomon::rs_generator`, `rs_decode::rs_decode_erasures`, `weights::macwilliams`. The fresh generator uses bounded perturbations and route O; it does not yet supply 3–6 cross-checked points for every function or cover all range endpoints/regime switches. These are unfinished audit checks, not evidence of correctness. Full item-by-item rustdoc/example and binding error-path audits remain incomplete. F2 (B), D4.16 and D7.5: the bounds-order test silently excludes counterexamples. Expected by the exact definitions in tools/oracle/formulas.py: for (q,n,d)=(2,4,4), floor(16/(1+4))=3 and 2^(4-4+1)=2. Actual Rust results equal these values; the universal ordering is false. The new passing counterexample test stays enabled. Follow-up must test valid hypotheses and independently verify the bounds; it must not change a correct formula to satisfy an invalid ordering. F3 (B), D6.5: scope prose is stale relative to present binding surfaces and erasure decoding. This is a documentation finding; no absent future binding is graded C. Binding evidence read early: capi/tests/replay.rs covers 57 declared mathematical functions and compares C with core results/buffers; capi/tests/mutants_1_error_kind.rs checks kinds 0–9, position bits, text truncation, null outputs and detail clearing. wasm/tests/replay.mjs compares native slot bits and asserts every numbered function occurs, but named-member parity directly exercises only isPrime/polyAdd/bchGenerator. python/tests/test_replay.py inventories the native-call layouts; Go replay uses shared exact rows. Full metadata/error-variant coverage and wrapper inventory reconciliation are SKIPPED (F1), not assumed from these reads. Commands: `python3 -I tools/lint/check_fn_docs.py` → public function docs: ok. Stub scan `rg -n 'todo!|unimplemented!|panic!' src/` found only the deliberate worker-panic unit test at src/field.rs:669; no stub found. cargo public-api is unavailable; root pub use/module exports were used. cargo llvm-cov is installed; the field/poly/bounds subset passed 14 tests and reported 35.69% core line coverage, not whole-suite coverage or correctness evidence. Focused results: `cargo test --offline --locked -j 2 --test sverif` (also verified with an isolated target directory): 4 passed, 0 failed, 0 ignored in under 0.5 s. `cargo test --offline --test sverif -- --ignored`: 0 tests, exit 0 (no C/D/F findings). Fresh data: 396 exact O-only points, 67 functions; this is partial independent coverage. Final gate: workspace tests and 86 Rust doctests passed; validation report comparison passed; no_std suite, rustdoc, microcontroller and Go cross-builds, 6105 Perl tests, 531 C smoke checks, 2950 wasm replay rows and 148 Python tests passed. Final gate exited 1 at MATLAB/Octave: both Octave replays reported 2950 rows, 57 functions, 0 differences; output ended with `error: ignoring const execution_exception& while preparing to exit`. GATE GREEN was not reached (F4).
-Repair validation (2026-12-06): Pyright reports zero errors, refurb reports no findings, and Ruff passes for tools/sverif/fresh_points.py. Regeneration produced the same 396 fresh points for 67 functions. All four focused sverif tests pass. The required gate command with local temporary/cache directories again exited 1 at Octave shutdown: both replays reported 2950 rows, 57 functions, 0 differences, followed by `error: ignoring const execution_exception& while preparing to exit`. This confirms unresolved F4; GATE GREEN was not reached.
+# Release 0.1 verification report
 
-SVERIF: B 2026-12-06 e4e2bd910c148fe0c326782ef72fd9d86994139c
+Audit date 2026-12-08 (recheck 1, after the fix rows SVERIF-FIX-1 and SVERIF-FIX-2). Grade B. No implementation
+defect has been found. This row did not change src/. A SKIPPED check is not a pass.
+
+## Recheck 1 (2026-12-08)
+
+Base of this row: commit df5130bf, the merge of dev-001 (commit 93b6c931) into this row. The merged heads of both
+fix rows are ancestors of this base: `git merge-base --is-ancestor 2c62b0e1 HEAD` exits 0 (SVERIF-FIX-1), and
+afcb863c is in the history (SVERIF-FIX-2).
+
+Command: `cargo test --offline --test sverif`. Result: 7 passed, 0 failed, 1 ignored (0.28 s). The ignored test is
+tests/sverif.rs::f3_plan_scope_prose_matches_tree of the open finding F3. `cargo test --offline --test bounds`:
+6 passed.
+
+| Finding | Grade | Status 2026-12-08 | Evidence |
+|---|---|---|---|
+| F1: fresh points missing for 14 functions | - | closed (yes) | tests/sverif.rs::every_spec_function_has_three_to_six_fresh_points and ::fresh_points_match_exactly pass: 80 of 81 spec functions have 3 to 6 oracle points, compared as exact text. |
+| F1 exemption: `bch::qr_generators` | - | closed (unavailable source, stated) | The oracle accepts only the six committed lengths. The test asserts no fresh row and at least 3 committed value rows. |
+| F4: gate failed at Octave shutdown (D7.7) | - | closed (yes) | The gate of this row exited 0 with last line `GATE GREEN`, as on 2026-12-07. No root cause is known, so the fault can occur again on another host. |
+| F2: guarded bounds-order check (D4.16, D7.5) | - | closed (yes) | The #[ignore] of tests/sverif.rs::f2_bounds_grid_has_no_guard is removed and the test passes: tests/bounds.rs (from SVERIF-FIX-1, commit 2c62b0e1) has no `if gv <= ham && ham <= sing`. tests/bounds.rs passes (6 tests), and tests/sverif.rs::bounds_order_has_a_real_counterexample passes (q=2, n=4, d=4: Hamming 3 > Singleton 2, each equal to its exact formula). |
+| F3: stale scope prose (D6.5) | B | open (no) | tests/sverif.rs::f3_plan_scope_prose_matches_tree is ignored and fails: PLAN.md cut 4 says `no list decoding, no erasures`, and src/rs_decode.rs has `fn rs_decode_erasures`. PLAN.md is outside the scope of this row. |
+
+### SKIPPED statements, tried again
+
+- mpmath: `python3 -I -c 'import mpmath'` now succeeds (mpmath 1.3.0). No SKIPPED statement depends on mpmath. The
+  statements below need binding or prose evidence, not a numeric oracle.
+- Per-binding inventory against the 81 spec functions: partly checked. A word search for each function name (snake
+  case and camel case) in the binding sources found: go 81 of 81; wasm 70 of 81; capi 68 of 81; python 68 of 81.
+  Not found in capi and python: ext::inv, ext::pow, ext::frobenius, ext::trace, ext::norm, ext::min_poly,
+  field::modulus, field::reduce, field::neg, field::pow, field::inv, field::div, field::primitive_root (wasm: the
+  same without ext::pow and field::pow). A word search can miss a prefixed name, so this is not proof that the
+  functions are absent. Still SKIPPED: a replay of each of these functions in each binding.
+- Wasm named-member parity beyond isPrime, polyAdd and bchGenerator: SKIPPED (needs a row that may change
+  wasm/tests/).
+- The 815 unregistered XLL rows: SKIPPED (needs a row that may change the XLL layer).
+- Error-metadata comparison for each core `Error` variant in each binding other than C: SKIPPED (same reason).
+- Item-by-item rustdoc audit; D2.x to D5.x, D1.20, D6.1, D6.2, D6.4, D7.4: SKIPPED. The fresh points are value
+  evidence for each function, not a proof of each clause.
+
+## Record of 2026-12-07 (before the fix rows)
+
+| Finding | Status 2026-12-07 | Evidence |
+|---|---|---|
+| F4: gate failed at Octave shutdown (D7.7) | resolved in this environment | `bash tools/gate.sh` on the base of this row exited 0. Its last line was `GATE GREEN`. The gate runs the MATLAB/Octave step (tools/gate.sh lines 402-407) before the XLL step, which printed `XLL replay: 2950 rows, 2135 replayed, 815 unregistered, 0 differences`. The gate was not changed. The earlier `error: ignoring const execution_exception&` at Octave exit did not occur again. This row found no root cause, so the fault can occur again on another host. |
+| F1: fresh points missing for 14 functions | resolved, with one stated exemption | tools/sverif/fresh_points.py now generates 471 points for 80 of the 81 spec functions (`generated 471 fresh points for 80 functions`). tests/sverif.rs::every_spec_function_has_three_to_six_fresh_points reads spec/*.yaml (81 functions) and requires 3 to 6 points for each function. tests/sverif.rs::fresh_points_match_exactly compares each point with the Rust result as exact text. All 6 sverif tests pass (0.11 s). |
+| F1 exemption: `bch::qr_generators` | unavailable source, stated | The oracle `tools/oracle/gen_qr_codes.py::qr` accepts n = 7, 17, 23, 31, 41, 47 and raises `ValueError` for 71 and 73. All six lengths are already committed in tests/data/qr_codes.tsv, so no fresh input exists. The test asserts that there is no fresh row and at least 3 committed value rows. |
+| F2: bounds order (D4.16, D7.5) | no (unchanged; row SVERIF-FIX-1) | tests/sverif.rs::bounds_order_has_a_real_counterexample: for q=2, n=4, d=4, Hamming = 3 and Singleton = 2. The universal ordering statement is false. This row did not change src/. |
+| F3: stale scope prose (D6.5) | open; needs an authorized documentation row | PLAN.md cut 7 says Python/C come later, and cut 4 says no erasures. The base has python/, capi/ and `rs_decode::rs_decode_erasures`. PLAN.md is not in the scope of this row, so the prose is not changed. See docs/sverif/followups.md. |
+
+## How the fresh points are made (no handwritten reference value)
+
+- Perturbed fixture inputs go to tools/oracle/formulas.py, gen_ext_minpoly.py and gen_qr_codes.py (route O). This method gives the 67 functions of the 2026-12-06 report.
+- For the 13 functions that perturbation missed, inputs are enumerated and the outputs are computed as follows:
+  `bch::bch_generator`, `bch::bch_dimension`, `reed_solomon::rs_generator` and `factor::equal_degree_factorization`
+  use formulas.py. `weights::macwilliams` uses formulas.py on fresh weight distributions. `field::modulus` and
+  `field::reduce` use `formulas.field_new` and `a mod p`. `ext::degree` uses `formulas.ext_new`.
+  `irreducible::count_irreducible` and `irreducible::count_primitive` use `gen_poly_counts.rows` (necklace formula
+  and brute enumeration). `reed_muller::rm1_decode_ml` and `reed_muller::rm1_decode_soft` use `gen_rm1_ml.row`
+  (transform and exhaustive search must agree). `rs_decode::rs_decode_erasures` uses `gen_rs_erasures.row` (decoder
+  compared with brute force).
+- Each fresh input is excluded if it occurs in tests/fixtures/values.tsv or tests/data/*.tsv.
+- Generator header: mpmath 1.3.0 and sympy 1.14.0 are now installed. The generator only records their versions and does not call them. Upstream source-code reading is still refused (`--upstream-src`, PROVENANCE.md).
+
+## Bindings and error variants: what is covered and what is SKIPPED
+
+Evidence that was read and not changed in this row:
+- C: capi/tests/replay.rs compares 57 declared functions with core results and buffers. capi/tests/mutants_1_error_kind.rs checks error kinds 0-9, position bits, text truncation, null outputs and detail clearing.
+- Octave/MATLAB: 2950 rows, 57 functions, 0 differences (2026-12-06 report). The 2026-12-07 gate passed this step.
+- wasm: wasm/tests/replay.mjs compares slot bits for every numbered function. Named-member parity runs only isPrime, polyAdd and bchGenerator.
+- Excel XLL: 2950 rows, 2135 replayed, **815 unregistered**, 0 differences (gate output 2026-12-07).
+- Python: python/tests/test_replay.py makes an inventory of the native-call layouts. Go replay uses the shared rows.
+
+SKIPPED (not done, not assumed):
+- Per-binding inventory against the 81 spec functions. The C, Octave and wasm replays name 57 functions. This row does not list the 24 functions outside that set.
+- Wasm named-member parity for every member except isPrime, polyAdd and bchGenerator.
+- The 815 unregistered XLL rows.
+- An error-metadata comparison for each core `Error` variant in each binding other than C.
+- An item-by-item audit of rustdoc text and examples. Only `python3 -I tools/lint/check_fn_docs.py` (all public functions documented) was run.
+- The D2.x to D5.x statements and D1.20, D6.1, D6.2, D6.4, D7.4 stay SKIPPED. The fresh points are value evidence for each function, not a proof of each clause.
+
+SVERIF: B 2026-12-08 df5130bf

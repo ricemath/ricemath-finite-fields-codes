@@ -160,13 +160,38 @@ const parseLayout = (layout) =>
     return { kind: "scalar", name: t, type: "u" };
   });
 
+/** File name of the module that the npm package holds next to this file (wasm/build-npm.sh copies it). */
+export const WASM_FILE = "finite-fields-codes.wasm";
+
 /**
- * Load the module and return the precision objects.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Read the packaged module: node:fs in Node (fetch cannot read a file: URL there), fetch in a browser.
+ * The module specifiers are variables so that a browser bundler does not try to resolve them.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+const packagedBytes = async () => {
+  const url = new URL(WASM_FILE, import.meta.url);
+  const proc = /** @type {{ versions?: { node?: string } } | undefined} */ (Reflect.get(globalThis, "process"));
+  if (url.protocol === "file:" && proc?.versions?.node !== undefined) {
+    const fsName = "node:fs/promises";
+    const urlName = "node:url";
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return /** @type {ArrayBufferView} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+};
+
+/**
+ * Load the module and return the precision objects. With no argument, the module file of the package
+ * (finite-fields-codes.wasm next to this file) is loaded.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: object}>}
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(/** @type {BufferSource} */ (source));
+  const input = source === undefined ? await packagedBytes() : source;
+  const module = input instanceof WebAssembly.Module ? input : await WebAssembly.compile(/** @type {BufferSource} */ (input));
   const instance = await WebAssembly.instantiate(module, {});
   const x = instance.exports;
   // These ABI exports take and return numeric slots; memory is the exported linear memory.

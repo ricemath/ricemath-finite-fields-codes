@@ -81,6 +81,11 @@ checks! { r;
     "field::order" => r.field().order(r.u32("a")).map(value),
     "field::primitive_root" => Ok(value(r.field().primitive_root())),
     "field::new" => Fp::new(r.u32("p")).map(|f| format!("p={}",f.modulus())),
+    "field::modulus" => Ok(value(r.field().modulus())),
+    "field::reduce" => Ok(value(r.field().reduce(r.u64("a")))),
+    "ext::degree" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; Ok(value(f.degree())) },
+    "reed_muller::rm1_decode_soft" => { let soft: Vec<i32> = r.arg("soft").trim_matches(['[', ']']).split(',').map(|s| s.parse().unwrap()).collect(); math::reed_muller::rm1_decode_soft(r.u32("m"), &soft).map(|d| common::decoded(&d)) },
+    "rs_decode::rs_decode_erasures" => { let mut out = vec![0; r.usize("room")]; let erasures: Vec<usize> = r.list("erasures").into_iter().map(|e| e as usize).collect(); let errors = math::rs_decode::rs_decode_erasures(r.field(), r.usize("n"), r.usize("k"), r.u32("alpha"), &r.list("word"), &erasures, &mut out)?; Ok(format!("{};errors={errors}", output(&out, r.usize("n")))) },
     "ext::new" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; Ok(format!("m={}",f.degree())) },
     "ext::add" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; let mut out = [99; 70]; f.add(&r.list("a"), &r.list("b"), &mut out)?; let n = f.degree(); Ok(output(&out,n)) },
     "ext::sub" => { let f = ExtField::new(r.field(), &r.list("modulus"))?; let mut out = [99; 70]; f.sub(&r.list("a"), &r.list("b"), &mut out)?; let n = f.degree(); Ok(output(&out,n)) },
@@ -135,6 +140,70 @@ fn fresh_points_match_exactly() {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+/// Public functions of spec/*.yaml as `module::function`.
+fn spec_inventory() -> Vec<String> {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/spec");
+    let mut names = Vec::new();
+    for entry in std::fs::read_dir(dir).unwrap_or_else(|e| panic!("{dir}: {e}")) {
+        let text = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+        let module = text
+            .lines()
+            .find_map(|l| l.strip_prefix("name: "))
+            .unwrap()
+            .trim();
+        let list = text
+            .lines()
+            .find_map(|l| l.strip_prefix("functions: "))
+            .unwrap();
+        for f in list.trim().trim_matches(['[', ']']).split(',') {
+            names.push(format!("{module}::{}", f.trim()));
+        }
+    }
+    names.sort();
+    names
+}
+#[test]
+fn every_spec_function_has_three_to_six_fresh_points() {
+    // Given the public spec inventory, when fresh points are counted, then each function has
+    // 3 to 6 oracle-computed points (no function is exempt: every source is available).
+    // Unavailable-source reasons, also listed in docs/sverif/report.md.
+    let exempt = [(
+        "bch::qr_generators",
+        "every length the oracle accepts (gen_qr_codes.qr) is already a committed fixture input",
+    )];
+    let inventory = spec_inventory();
+    assert_eq!(inventory.len(), 81);
+    let rows = fresh_rows();
+    // tests/data/qr_codes.tsv holds the committed two-route rows of the exempt function.
+    let committed_rows = include_str!("data/qr_codes.tsv");
+    for (f, reason) in exempt {
+        assert!(
+            rows.iter().all(|r| r.function != f),
+            "{f} is exempt: {reason}"
+        );
+        let committed = committed_rows
+            .lines()
+            .filter(|l| l.starts_with(f) && l.split('\t').nth(3) == Some("-"))
+            .count();
+        assert!(
+            committed >= 3,
+            "{f}: {committed} committed value rows; {reason}"
+        );
+    }
+    let bad: Vec<_> = inventory
+        .iter()
+        .filter(|f| exempt.iter().all(|(e, _)| e != f))
+        .filter_map(|f| {
+            let n = rows.iter().filter(|r| &r.function == f).count();
+            (!(3..=6).contains(&n)).then(|| format!("{f}: {n}"))
+        })
+        .collect();
+    assert!(bad.is_empty(), "fresh point count out of 3..=6: {bad:?}");
+    assert!(
+        rows.iter()
+            .all(|r| inventory.contains(&r.function) && r.error == "-")
+    );
+}
 #[test]
 fn fresh_points_are_not_committed_inputs() {
     // Given fresh inputs, when compared with fixtures, then no input tuple repeats.
@@ -173,11 +242,32 @@ fn dense_fixture_passes_skip_fresh_point_inputs() {
 }
 #[test]
 fn bounds_order_has_a_real_counterexample() {
-    // Given the D4.16 grid, when bounds are compared, then no conditional hides violations.
+    // Given q=2, n=4, d=4, when bounds run, then Hamming exceeds Singleton.
+    // Both still match their independent exact definitions (the packing radius is 1).
     let (q, n, d) = (2, 4, 4);
     let ham = math::hamming_bound(q, n, d).unwrap();
     let singleton = math::singleton_bound(q, n, d).unwrap();
     assert!(ham > singleton);
-    assert_eq!(ham, u128::from(q).pow(n) / (1 + u128::from(n)));
+    let radius_one_volume = 1 + u128::from(n) * u128::from(q - 1);
+    assert_eq!(ham, u128::from(q).pow(n) / radius_one_volume);
     assert_eq!(singleton, u128::from(q).pow(n - d + 1));
+}
+#[test]
+fn f2_bounds_grid_has_no_guard() {
+    // Given tests/bounds.rs, when the small-grid check is read, then no conditional skips a
+    // failed ordering comparison (the guard asserted only what it had already tested).
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/bounds.rs");
+    let source = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    assert!(!source.contains("if gv <= ham && ham <= sing"), "{path}");
+}
+#[test]
+#[ignore = "open finding F3 of docs/sverif/report.md: PLAN.md scope prose says no erasures"]
+fn f3_plan_scope_prose_matches_tree() {
+    // Given src/rs_decode.rs has erasure decoding, when PLAN.md is read, then it does not say
+    // that release 0.1 has no erasures.
+    let root = env!("CARGO_MANIFEST_DIR");
+    let src = std::fs::read_to_string(format!("{root}/src/rs_decode.rs")).unwrap();
+    let plan = std::fs::read_to_string(format!("{root}/PLAN.md")).unwrap();
+    assert!(src.contains("fn rs_decode_erasures"));
+    assert!(!plan.contains("no list decoding, no erasures"), "PLAN.md");
 }

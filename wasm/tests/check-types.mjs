@@ -41,9 +41,13 @@ if (members.length === 0) problems.push("no member found in `Functions`");
 diff("in f64 but not in `Functions`", keys, members);
 diff("in `Functions` but not in f64", members, keys);
 
-// The package is private and has no dependency.
+// The package is public (published to npm by .github/workflows/npm.yml), ships the .wasm file and has
+// no dependency.
 const pkg = JSON.parse(readFileSync(join(js, "package.json"), "utf8"));
-if (pkg.private !== true) problems.push("package.json is not private");
+if (pkg.private !== undefined) problems.push("package.json has a private key");
+if (!Array.isArray(pkg.files) || !pkg.files.includes("finite-fields-codes.wasm")) {
+  problems.push("package.json files does not list finite-fields-codes.wasm");
+}
 for (const k of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]) {
   if (pkg[k] !== undefined && Object.keys(pkg[k]).length > 0) problems.push(`package.json has ${k}`);
 }

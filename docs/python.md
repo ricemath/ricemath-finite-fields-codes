@@ -2,8 +2,42 @@
 
 ## Status
 
-The package `ricemath_finite_fields_codes` in `python/` is not published. There is no wheel and no
-upload to PyPI. It is a thin layer over the C library of `capi/`, and it uses the standard library only.
+The package `pyrmfinitefieldscodes` in `python/` has two layers with the same public names, signatures
+and error classes: the compiled pyo3 extension module `pyrmfinitefieldscodes._native_pyo3`
+(`python/pyo3/`) and a ctypes layer over the C library of `capi/`. The wheel uses the compiled module:
+maturin builds platform wheels (`cp311-abi3-<platform>`, one wheel for CPython 3.11 and later) that hold
+`_native_pyo3` and the ctypes layer files. `import pyrmfinitefieldscodes` takes every function from
+`_native_pyo3` (`pyrmfinitefieldscodes.BACKEND == "pyo3"`); only when that module is absent or incomplete
+(a source checkout on `PYTHONPATH`) does it fall back to the ctypes layer, which then needs the C library
+(see Setup). The wheel holds no C library. Nothing in this repository uploads it; the owner publishes.
+
+## Install
+
+```sh
+pip install pyrmfinitefieldscodes
+```
+
+```python
+import pyrmfinitefieldscodes
+```
+
+To build a wheel from a checkout (needs Rust and maturin 1.x):
+
+```sh
+cd python && maturin build --release --locked --offline --out ../target/wheels
+```
+
+The gate builds this wheel, installs it in a fresh virtual environment, checks that
+`pyrmfinitefieldscodes._native_pyo3` is the compiled module in use, and replays the fixture results of
+`python/tests/test_replay.py` through it.
+
+### Call overhead: ctypes vs pyo3
+
+A ctypes call converts each argument through its `argtypes`, builds the C detail struct, and goes through
+libffi; a pyo3 call converts the arguments in compiled code and calls the Rust core directly. For small
+inputs (for example `is_prime(7)`) the work is almost all call overhead, and the pyo3 call is several
+times faster than the ctypes call. For large inputs the Rust work dominates and both are about equal.
+The results are the same exact integers and the same error classes in both layers.
 
 ## Why ctypes
 
@@ -20,10 +54,11 @@ against the C type of the parameter, and a value that does not fit raises `Value
 cargo build --offline --locked --release -p ricemath-finite-fields-codes-capi
 ```
 
-2. Make the package visible: `PYTHONPATH=python`. The package loads
-   `target/release/libricemath_finite_fields_codes_capi.so` (`.dylib` or `.dll` on other systems).
-   To use another file, set `RICEMATH_FINITE_FIELDS_CODES_LIB` to its path.
-   If the file cannot be loaded, `LibraryNotFoundError` names both locations.
+2. Make the package visible: `PYTHONPATH=python`. The package loads, in this order, the file named by
+   `RICEMATH_FINITE_FIELDS_CODES_LIB`, then `_lib/libricemath_finite_fields_codes_capi.so` next to
+   `_native.py` (an installed wheel), then `target/release/libricemath_finite_fields_codes_capi.so`
+   (`.dylib` on macOS, `ricemath_finite_fields_codes_capi.dll` on Windows).
+   If the file cannot be loaded, `LibraryNotFoundError` names all three locations.
 
 3. Run the example from the repository root:
 

@@ -106,6 +106,7 @@ mod tests {
         // Given release metadata, when inspected, then the version and guard agree.
         assert_eq!(super::VERSION, "0.1.0");
         assert!(include_str!("../Cargo.toml").contains("version = \"0.1.0\""));
+        assert!(include_str!("../Cargo.toml").contains("publish = false"));
         assert!(include_str!("../Cargo.lock").contains("version = \"0.1.0\""));
         assert!(include_str!("../CITATION.cff").contains("version: 0.1.0"));
 

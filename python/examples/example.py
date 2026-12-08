@@ -4,7 +4,7 @@
 
 import sys
 
-import ricemath_finite_fields_codes as api
+import pyrmfinitefieldscodes as api
 
 
 def line(text: str) -> None:

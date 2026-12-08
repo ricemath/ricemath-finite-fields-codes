@@ -100,4 +100,8 @@ export interface Module {
   readonly f64: Functions;
 }
 
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
+/** File name of the module packaged next to finite-fields-codes.js. */
+export const WASM_FILE: "finite-fields-codes.wasm";
+
+/** With no argument, loads the packaged finite-fields-codes.wasm next to finite-fields-codes.js. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
