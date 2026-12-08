@@ -1,46 +1,32 @@
-# ricemath-finite-fields-codes: finite fields and error-correcting codes in Rust
+# ricemath-finite-fields-codes
 
-Exact finite field (Galois field, GF(p) and GF(p^m)) arithmetic, polynomial factoring over GF(p)
-(Rabin, Cantor-Zassenhaus) and error-correcting codes (Hamming, Reed-Muller, Reed-Solomon, binary
-BCH) for engineers and scientists who need integer results with no floating point.
+This crate calculates exact finite field (Galois field) arithmetic in GF(p) and GF(p^m).
+It also factors polynomials over GF(p) with Rabin's test and the Cantor-Zassenhaus method.
+It encodes and corrects words with Hamming, Reed-Muller, Reed-Solomon and binary BCH codes.
+It is for engineers and scientists who need exact integer results with no floating point.
 
-A pure Go port of every function is in `go/` (package `finitefieldscodes`, standard library only); see [docs/go.md](docs/go.md).
-A pure-Perl port is in `perl/` (`Math::RiceMath::FiniteFieldsCodes`, core runtime modules only); see [docs/perl.md](docs/perl.md).
-- MATLAB/Octave functions call the C library through one MEX gateway; see [docs/matlab.md](docs/matlab.md).
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
+- `no_std`, with no allocation.
+- No unsafe code and no dependency.
+- No `f32` and no `f64`: every value is an exact integer.
+- The same result on every platform.
 
-The crate is `no_std`, allocates nothing, has no unsafe code and has no dependency.
+## Install
 
-## Status: 0.1.0 ready for the owner's publish
-
-Release 0.1.0 implements all planned modules. See [the release checklist](docs/release-checklist-0.1.md)
-for validation results and owner decisions. Nothing is published; `publish = false` remains set.
-
-## What you can compute
-
-[Guide index and “Which function do I need?”](docs/guide/index.md).
-
-- [Prime field GF(p) arithmetic](docs/guide/prime-field-arithmetic-gf-p.md): inverse, power, multiplicative order, primitive root, prime test (`p < 2^32`).
-- [Extension field GF(p^m) arithmetic](docs/guide/extension-field-arithmetic-gf-p-m.md): product, inverse, Frobenius, trace, norm (degree 1 to 32).
-- [Irreducible and primitive polynomials](docs/guide/irreducible-and-primitive-polynomials.md): Rabin's test, order of `x`, first polynomial of a degree.
-- [Polynomial factoring over GF(p)](docs/guide/polynomial-factoring-over-gf-p.md): square-free, distinct-degree and Cantor-Zassenhaus factorization (degree up to 64).
-- [Hamming and Reed-Muller codes](docs/guide/hamming-and-reed-muller-codes.md): encode and correct binary words, SECDED with the extended Hamming code.
-- [Reed-Solomon encode and decode](docs/guide/reed-solomon-encode-and-decode.md): codes over GF(p) with Berlekamp-Massey, Chien search and Forney's formula.
-- [BCH encode and decode](docs/guide/bch-encode-and-decode.md): binary primitive narrow-sense BCH codes, length up to 63.
-- [Weight distribution and MacWilliams identity](docs/guide/weight-distribution-and-macwilliams-identity.md): codeword weight counts, dual code, Krawtchouk polynomials.
-- [Bounds on code size](docs/guide/code-size-bounds.md): Singleton, Hamming (sphere packing), Gilbert-Varshamov, Plotkin, Griesmer.
-
-## Install and correct errors with Reed-Solomon
-
-The crate is not on crates.io. Use a local copy of this repository:
-
-```toml
-[dependencies]
-ricemath-finite-fields-codes = { path = "../ricemath-finite-fields-codes-rust" }
+```sh
+cargo add ricemath-finite-fields-codes
 ```
 
-Encode two symbols over GF(7), damage two symbols and correct them:
+Or add this line to the `[dependencies]` section of your `Cargo.toml`:
+
+```toml
+ricemath-finite-fields-codes = "0.1"
+```
+
+For `no_std`, turn off the default feature `std`: add `default-features = false` to that line.
+
+## Example
+
+This example encodes two symbols over GF(7). It damages two symbols and then corrects them:
 
 ```rust
 use ricemath_finite_fields_codes::{Fp, rs_decode, rs_encode};
@@ -56,13 +42,27 @@ assert_eq!((errors, fixed), (2, sent));
 assert_eq!(fixed[4..], [4, 5]); // the message is in the high positions
 ```
 
+## What you can calculate
+
+Start at the [guide index and “Which function do I need?”](docs/guide/index.md).
+
+- [Prime field GF(p) arithmetic](docs/guide/prime-field-arithmetic-gf-p.md): inverse, power, multiplicative order, primitive root, prime test (`p < 2^32`).
+- [Extension field GF(p^m) arithmetic](docs/guide/extension-field-arithmetic-gf-p-m.md): product, inverse, Frobenius, trace, norm (degree 1 to 32).
+- [Irreducible and primitive polynomials](docs/guide/irreducible-and-primitive-polynomials.md): Rabin's test, order of `x`, first polynomial of a degree.
+- [Polynomial factoring over GF(p)](docs/guide/polynomial-factoring-over-gf-p.md): square-free, distinct-degree and Cantor-Zassenhaus factorization (degree up to 64).
+- [Hamming and Reed-Muller codes](docs/guide/hamming-and-reed-muller-codes.md): encode and correct binary words, SECDED with the extended Hamming code.
+- [Reed-Solomon encode and decode](docs/guide/reed-solomon-encode-and-decode.md): codes over GF(p) with Berlekamp-Massey, Chien search and Forney's formula.
+- [BCH encode and decode](docs/guide/bch-encode-and-decode.md): binary primitive narrow-sense BCH codes, length up to 63.
+- [Weight distribution and MacWilliams identity](docs/guide/weight-distribution-and-macwilliams-identity.md): codeword weight counts, dual code, Krawtchouk polynomials.
+- [Bounds on code size](docs/guide/code-size-bounds.md): Singleton, Hamming (sphere packing), Gilbert-Varshamov, Plotkin, Griesmer.
+
 ## Function validation and ranges
 
-Counts and fixture routes below come from [the validation report](docs/validation-report.json);
-ranges and methods come from `spec/*.yaml`. Names use the fixture identifiers: `field` methods
-belong to `Fp`, and `ext` methods belong to `ExtField`. O = definitions, S = independent search
-or formula, X = sympy values; each module also has property tests (route P). Routes listed in
-the table have nonzero row counts, including error rows. Every comparison is exact.
+The counts and fixture routes come from [the validation report](docs/validation-report.json).
+The ranges and methods come from `spec/*.yaml`. Names are the fixture identifiers: `field` methods
+belong to `Fp`, and `ext` methods belong to `ExtField`. The routes are: O = definitions, S =
+independent search or formula, X = sympy values. Each module also has property tests (route P).
+The table lists only routes with nonzero row counts, error rows included. Every comparison is exact.
 
 | Function | What it gives | Stated range | Value rows | Error rows | Fixture routes |
 |---|---|---|---:|---:|---|
@@ -258,9 +258,9 @@ assert!(matches!(Fp::new(12), Err(Error::InvalidInput { .. })));
 assert!(matches!(plotkin_bound(10, 2), Err(Error::NoValue { .. })));
 ```
 
-The crate uses no `f32` and no `f64`: every value is an exact integer and there is no tolerance. For
-`no_std`, turn off the default feature `std`:
-`ricemath-finite-fields-codes = { path = "...", default-features = false }`.
+The crate uses no `f32` and no `f64`. Every value is an exact integer, and there is no tolerance.
+For `no_std`, turn off the default feature `std`:
+`ricemath-finite-fields-codes = { version = "0.1", default-features = false }`.
 
 ## Accuracy and validation
 
@@ -271,21 +271,47 @@ textbook method in Python integers. S is a second method, such as brute-force se
 algebra. X is sympy 1.14.0. These fixtures show agreement on these cases, not a proof for all
 inputs. Speed is not measured.
 
-## C library
+## Other languages
 
-The `capi/` library exposes 60 C functions with caller-owned outputs and error details.
-It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking and a checked example.
+### Python
 
-## JavaScript and WebAssembly
+The repository of this crate also contains a binding over the C library for Python (package `pyrmfinitefieldscodes`).
+Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
-The `wasm/` crate builds a WebAssembly module with 57 of the functions, and `wasm/js/` holds a JavaScript wrapper for Node 22 and browsers.
-It is not published; see [docs/wasm.md](docs/wasm.md) for building, calling and a checked example.
+### C
 
-## Python
+The repository of this crate also contains a binding over the C library for C (`capi/`, 60 C functions).
+Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-The package `pyrmfinitefieldscodes` in `python/` calls the C library through `ctypes`, with exact integers and one exception class for each error kind.
-The PyPI package is `pyrmfinitefieldscodes` (platform wheels with the C library inside): `pip install pyrmfinitefieldscodes`.
-See [docs/python.md](docs/python.md) for setup, the API table, threads and a checked example.
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a binding over this crate for WebAssembly and JavaScript (`wasm/`, 57 functions).
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (`go/`, package `finitefieldscodes`).
+Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a complete port for Perl (`perl/`, `Math::RiceMath::FiniteFieldsCodes`).
+Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (Office add-in).
+Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (XLL add-in).
+Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave.
+Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
