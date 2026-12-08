@@ -370,7 +370,7 @@ fn per_binding_inventory_covers_every_spec_function() {
                     "{binding}: {spec} is exposed but named as not exposed"
                 )),
                 (false, false) => {
-                    failures.push(format!("{binding}: {spec} is neither exposed nor named"))
+                    failures.push(format!("{binding}: {spec} is neither exposed nor named"));
                 }
                 (true, false) => {
                     exposed += 1;
