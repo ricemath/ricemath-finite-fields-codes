@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The pyo3 extension module `pyrmfinitefieldscodes._native_pyo3`.
+//! The pyo3 extension module `pyrmathfinitefieldscodes._native_pyo3`.
 //!
-//! It holds the exception classes of the ctypes layer (`python/pyrmfinitefieldscodes/_errors.py`)
+//! It holds the exception classes of the ctypes layer (`python/pyrmathfinitefieldscodes/_errors.py`)
 //! with the same names, bases, fields and C status numbers, and maps each core [`Error`] to the
 //! class that the ctypes layer raises for the same C status.
 
@@ -37,7 +37,7 @@ struct Kind {
     base: Base,
 }
 
-/// The error kinds in C status order, as in `python/pyrmfinitefieldscodes/_errors.py`.
+/// The error kinds in C status order, as in `python/pyrmathfinitefieldscodes/_errors.py`.
 const KINDS: [Kind; 9] = [
     Kind {
         status: 1,
@@ -96,7 +96,7 @@ const KINDS: [Kind; 9] = [
 ];
 
 /// The name of the module, as Python sees it.
-const MODULE: &str = "pyrmfinitefieldscodes._native_pyo3";
+const MODULE: &str = "pyrmathfinitefieldscodes._native_pyo3";
 
 /// Returns the C status, the field name and the reason of a core error, as the C layer
 /// (`capi/src/lib.rs`, `fault_of`) gives them with no parameter position.

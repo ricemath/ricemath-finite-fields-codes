@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The public functions of the ctypes layer (`python/pyrmfinitefieldscodes/_functions.py`), grouped
+//! The public functions of the ctypes layer (`python/pyrmathfinitefieldscodes/_functions.py`), grouped
 //! by source module of the core crate, with the same names, parameters, results and errors.
 //!
 //! Done here: `field` (`is_prime`), `poly`, `bch`, `bch_decode` and `bounds`. The modules
@@ -97,9 +97,9 @@ pub(crate) fn fault(module: &Bound<'_, PyModule>, e: &Error, params: &[&str]) ->
     }
 }
 
-/// Returns the class `name` of the pure-Python module `pyrmfinitefieldscodes._types`.
+/// Returns the class `name` of the pure-Python module `pyrmathfinitefieldscodes._types`.
 pub(crate) fn record<'py>(py: Python<'py>, name: &str) -> PyResult<Bound<'py, PyAny>> {
-    py.import("pyrmfinitefieldscodes._types")?.getattr(name)
+    py.import("pyrmathfinitefieldscodes._types")?.getattr(name)
 }
 
 /// Returns a core decode result as `BinaryDecoded` of the package.

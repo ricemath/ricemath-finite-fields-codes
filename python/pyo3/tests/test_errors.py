@@ -9,9 +9,9 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmfinitefieldscodes import _errors, _native
+from pyrmathfinitefieldscodes import _errors, _native
 
-NAME = "pyrmfinitefieldscodes._native_pyo3"
+NAME = "pyrmathfinitefieldscodes._native_pyo3"
 DEFAULT = Path(__file__).resolve().parents[1] / "target/debug/lib_native_pyo3.so"
 VARIANTS = ("InvalidInput", "BufferTooSmall", "NoInverse", "NoValue", "Overflow", "DecodingFailure")
 
@@ -26,7 +26,7 @@ def load() -> ModuleType:
     """Import the built extension module under its package name."""
     if NAME in sys.modules:
         return sys.modules[NAME]
-    path = os.environ.get("PYRMFINITEFIELDSCODES_PYO3_LIB", str(DEFAULT))
+    path = os.environ.get("PYRMATHFINITEFIELDSCODES_PYO3_LIB", str(DEFAULT))
     loader = importlib.machinery.ExtensionFileLoader(NAME, path)
     spec = importlib.util.spec_from_file_location(NAME, path, loader=loader)
     if spec is None:

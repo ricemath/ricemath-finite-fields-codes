@@ -93,7 +93,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "pyrmfinitefieldscodes-pyo3"
+name = "pyrmathfinitefieldscodes-pyo3"
 version = "0.1.0"
 dependencies = [
  "pyo3",

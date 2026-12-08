@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
-import pyrmfinitefieldscodes as api
+import pyrmathfinitefieldscodes as api
 import pytest
 
 same = unittest.TestCase().assertEqual
@@ -268,16 +268,16 @@ def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_backend_is_the_expected_one() -> None:
-    """Given PYRMFINITEFIELDSCODES_BACKEND, when the package loads, then that backend serves calls.
+    """Given PYRMATHFINITEFIELDSCODES_BACKEND, when the package loads, then that backend serves calls.
 
     For "pyo3" every public function must come from the compiled `_native_pyo3` extension module.
     """
-    expected = os.environ.get("PYRMFINITEFIELDSCODES_BACKEND")
+    expected = os.environ.get("PYRMATHFINITEFIELDSCODES_BACKEND")
     if expected is None:
-        pytest.skip("PYRMFINITEFIELDSCODES_BACKEND is not set")
+        pytest.skip("PYRMATHFINITEFIELDSCODES_BACKEND is not set")
     same(api.BACKEND, expected)
     if expected == "pyo3":
-        native = importlib.import_module("pyrmfinitefieldscodes._native_pyo3")
+        native = importlib.import_module("pyrmathfinitefieldscodes._native_pyo3")
         loader = native.__spec__.loader if native.__spec__ else None
         same(type(loader), importlib.machinery.ExtensionFileLoader)
         for name in api.__all__:
