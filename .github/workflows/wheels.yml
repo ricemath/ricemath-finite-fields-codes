@@ -20,8 +20,8 @@ jobs:
           - { os: ubuntu-24.04, target: x86_64, manylinux: musllinux_1_2, replay: false }
           - { os: ubuntu-24.04-arm, target: aarch64, manylinux: manylinux_2_28, replay: true }
           - { os: ubuntu-24.04-arm, target: aarch64, manylinux: musllinux_1_2, replay: false }
-          - { os: macos-13, target: x86_64, manylinux: 'off', replay: true }
-          - { os: macos-14, target: aarch64, manylinux: 'off', replay: true }
+          - { os: macos-15-intel, target: x86_64, manylinux: 'off', replay: true }
+          - { os: macos-15, target: aarch64, manylinux: 'off', replay: true }
           - { os: windows-2022, target: x64, manylinux: 'off', replay: true }
     env:
       MACOSX_DEPLOYMENT_TARGET: '11.0'
