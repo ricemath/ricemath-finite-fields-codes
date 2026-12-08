@@ -319,7 +319,7 @@ fn binding_exports(binding: &str) -> std::collections::BTreeSet<String> {
             .collect(),
         // `name:layout` entries of the CALLS string of the Python package.
         "python" => {
-            let text = repo_text("python/pyrmfinitefieldscodes/_types.py");
+            let text = repo_text("python/pyrmathfinitefieldscodes/_types.py");
             let start = text.find("CALLS = \"\"\"").unwrap() + "CALLS = \"\"\"".len();
             let body = text.get(start..).unwrap();
             let body = body.get(..body.find("\"\"\"").unwrap()).unwrap();

@@ -1,11 +1,11 @@
 [package]
-name = "pyrmfinitefieldscodes-pyo3"
+name = "pyrmathfinitefieldscodes-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 publish = false
-description = "pyo3 extension module pyrmfinitefieldscodes._native_pyo3 over the finite-field and coding-theory crate."
+description = "pyo3 extension module pyrmathfinitefieldscodes._native_pyo3 over the finite-field and coding-theory crate."
 
 [lib]
 name = "_native_pyo3"
