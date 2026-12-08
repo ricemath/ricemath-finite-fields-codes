@@ -1,7 +1,32 @@
 # Release 0.1 verification report
 
-Audit date 2026-12-08 (recheck 1, after the fix rows SVERIF-FIX-1 and SVERIF-FIX-2). Grade B. No implementation
-defect has been found. This row did not change src/. A SKIPPED check is not a pass.
+Audit date 2026-12-08 (recheck 2, after the fix rows SVERIF-FIX-R2-1 and SVERIF-FIX-R2-2). Grade A: no finding
+is open. No implementation defect has been found. This row did not change src/. A SKIPPED check is not a pass.
+
+## Recheck 2 (2026-12-08)
+
+Base of this row: commit 78f1b2e5. The heads of both fix rows are ancestors of this base:
+`git merge-base --is-ancestor 6590b41f HEAD` exits 0 (SVERIF-FIX-R2-1-PLAN-SCOPE-PROSE), and
+`git merge-base --is-ancestor c0fb7e24 HEAD` exits 0 (SVERIF-FIX-R2-2-BINDING-FIELD-EXT-REPLAY).
+
+Command: `cargo test --offline --test sverif`. Result: 11 passed, 0 failed, 0 ignored (0.24 s).
+`cargo test --offline --test bounds`: 6 passed. No test in tests/sverif.rs has `#[ignore]`.
+
+| Finding | Grade | Status 2026-12-08 (recheck 2) | Evidence |
+|---|---|---|---|
+| F3: stale scope prose (D6.5) | - | closed (yes) | The fix row SVERIF-FIX-R2-1 removed the `#[ignore]` of tests/sverif.rs::f3_plan_scope_prose_matches_tree, and the test passes. PLAN.md cut 4 now says `no list decoding. Erasure decoding is present in the tree: src/rs_decode.rs::rs_decode_erasures`, and cut 7 names erasure decoding, the C ABI (`capi/`) and the Python binding as present in the tree. |
+| Per-binding inventory (SKIPPED in recheck 0) | - | checked (yes) | tests/sverif.rs::per_binding_inventory_covers_every_spec_function, ::report_names_each_function_that_is_not_exposed and ::wasm_replay_covers_every_numbered_function pass (row SVERIF-FIX-R2-2). |
+| F1, F1 exemption, F2, F4 | - | closed (unchanged) | Their tests pass in the run above; see recheck 1. |
+
+SKIPPED statements, tried again in recheck 2:
+- mpmath: `python3 -I -c 'import mpmath'` succeeds (mpmath 1.3.0). No SKIPPED statement depends on a numeric
+  oracle, so mpmath and tools/oracle/ do not change any of them.
+- Still SKIPPED, with the same reasons as recheck 1: wasm named-member parity beyond isPrime, polyAdd and
+  bchGenerator (needs a row that may change wasm/tests/); the 815 unregistered XLL rows (needs a row that may
+  change the XLL layer); the error-metadata comparison for each core `Error` variant in each binding other than
+  C (same reason); the item-by-item rustdoc audit and D2.x to D5.x, D1.20, D6.1, D6.2, D6.4, D7.4 (the fresh
+  points are value evidence for each function, not a proof of each clause). These are stated coverage limits
+  (D1.19), not findings: no check found a wrong value or a wrong statement. They do not lower the grade.
 
 ## Recheck 1 (2026-12-08)
 
@@ -91,4 +116,4 @@ SKIPPED (not done, not assumed):
 - An item-by-item audit of rustdoc text and examples. Only `python3 -I tools/lint/check_fn_docs.py` (all public functions documented) was run.
 - The D2.x to D5.x statements and D1.20, D6.1, D6.2, D6.4, D7.4 stay SKIPPED. The fresh points are value evidence for each function, not a proof of each clause.
 
-SVERIF: B 2026-12-08 df5130bf
+SVERIF: A 2026-12-08 78f1b2e5
