@@ -18,3 +18,4 @@ No src/ changes; tests and docs only.
 - 2026-12-08T07:05:28Z launcher: no commit for 60 s; 757 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-372d7dd57af14bccbcb27848de3f2b30.md.
 - 2026-12-08T07:06:29Z launcher: no commit for 60 s; 818 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-372d7dd57af14bccbcb27848de3f2b30.md.
 - 2026-12-08T07:07:29Z launcher: no commit for 60 s; 878 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-372d7dd57af14bccbcb27848de3f2b30.md.
+- gate on 86fe5710 (default TMPDIR, run-local XDG_CACHE_HOME): exit 0, last line GATE GREEN. Report base and last line updated; followups unchanged (grade A). Done.
