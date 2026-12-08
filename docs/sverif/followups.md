@@ -1,17 +1,4 @@
-KEY_TAIL: SVERIF-FIX-R2-1-BOUNDS-GUARD-REMOVAL
-TITLE: Bring the unguarded bounds grid check into the audited branch
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-F2. Turn on tests/sverif.rs::f2_bounds_grid_has_no_guard (remove its #[ignore]). The fix of SVERIF-FIX-1 (commit 2c62b0e1, on dev-001) removes the guard `if gv <= ham && ham <= sing` from tests/bounds.rs::bounds_order_on_small_grid; this row makes sure that change is in the audited head and checks each bound against its exact definition.
-Files it may change: tests/bounds.rs, tests/sverif.rs.
-Limits: tests only.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
-CRITERIA:
-1. Given the head, when tests/sverif.rs::f2_bounds_grid_has_no_guard runs without #[ignore], then it passes.
-2. Given q in 2..=4 and 1 <= d <= n <= 20, when tests/bounds.rs::bounds_order_on_small_grid runs, then every Gilbert-Varshamov, Hamming and Singleton value equals its exact formula with no conditional around the assertion.
-3. Given q=2, n=4, d=4, when tests/sverif.rs::bounds_order_has_a_real_counterexample runs, then Hamming 3 exceeds Singleton 2.
-KEY_TAIL: SVERIF-FIX-R2-2-PLAN-SCOPE-PROSE
+KEY_TAIL: SVERIF-FIX-R2-1-PLAN-SCOPE-PROSE
 TITLE: Correct the stale scope prose of PLAN.md
 SIZE: m
 DEPENDS_ON: none
@@ -22,7 +9,7 @@ Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
 1. Given the head, when tests/sverif.rs::f3_plan_scope_prose_matches_tree runs without #[ignore], then it passes.
 2. Given PLAN.md, when cuts 4 and 7 are read, then they name erasure decoding, the C ABI and the Python binding as present in the tree.
-KEY_TAIL: SVERIF-FIX-R2-3-BINDING-FIELD-EXT-REPLAY
+KEY_TAIL: SVERIF-FIX-R2-2-BINDING-FIELD-EXT-REPLAY
 TITLE: Replay field and ext functions in every binding
 SIZE: m
 DEPENDS_ON: none

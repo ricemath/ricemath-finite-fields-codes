@@ -5,19 +5,20 @@ defect has been found. This row did not change src/. A SKIPPED check is not a pa
 
 ## Recheck 1 (2026-12-08)
 
-Base of this row: commit afcb863c (the source head of SVERIF-FIX-2). The merged head of SVERIF-FIX-1, commit
-2c62b0e1, is on dev-001 but is not an ancestor of this base (`git merge-base --is-ancestor 2c62b0e1 HEAD` exits 1).
-So the tests/bounds.rs change of SVERIF-FIX-1 is not in the tree that this row checks.
+Base of this row: commit df5130bf, the merge of dev-001 (commit 93b6c931) into this row. The merged heads of both
+fix rows are ancestors of this base: `git merge-base --is-ancestor 2c62b0e1 HEAD` exits 0 (SVERIF-FIX-1), and
+afcb863c is in the history (SVERIF-FIX-2).
 
-Command: `cargo test --offline --test sverif -- --include-ignored`. Result: 6 passed, 2 failed (0.22 s). The two
-failed tests are the ignored tests of the open findings F2 and F3. Without `--include-ignored`: 6 passed, 2 ignored.
+Command: `cargo test --offline --test sverif`. Result: 7 passed, 0 failed, 1 ignored (0.28 s). The ignored test is
+tests/sverif.rs::f3_plan_scope_prose_matches_tree of the open finding F3. `cargo test --offline --test bounds`:
+6 passed.
 
 | Finding | Grade | Status 2026-12-08 | Evidence |
 |---|---|---|---|
 | F1: fresh points missing for 14 functions | - | closed (yes) | tests/sverif.rs::every_spec_function_has_three_to_six_fresh_points and ::fresh_points_match_exactly pass: 80 of 81 spec functions have 3 to 6 oracle points, compared as exact text. |
 | F1 exemption: `bch::qr_generators` | - | closed (unavailable source, stated) | The oracle accepts only the six committed lengths. The test asserts no fresh row and at least 3 committed value rows. |
 | F4: gate failed at Octave shutdown (D7.7) | - | closed (yes) | The gate of this row exited 0 with last line `GATE GREEN`, as on 2026-12-07. No root cause is known, so the fault can occur again on another host. |
-| F2: guarded bounds-order check (D4.16, D7.5) | B | open (no) | tests/sverif.rs::f2_bounds_grid_has_no_guard is ignored and fails: tests/bounds.rs at this base still has `if gv <= ham && ham <= sing`. `git show 2c62b0e1:tests/bounds.rs` and `git show origin/dev-001:tests/bounds.rs` have 0 occurrences of that guard, so the fix exists but is not in this base. tests/sverif.rs::bounds_order_has_a_real_counterexample passes (q=2, n=4, d=4: Hamming 3 > Singleton 2). |
+| F2: guarded bounds-order check (D4.16, D7.5) | - | closed (yes) | The #[ignore] of tests/sverif.rs::f2_bounds_grid_has_no_guard is removed and the test passes: tests/bounds.rs (from SVERIF-FIX-1, commit 2c62b0e1) has no `if gv <= ham && ham <= sing`. tests/bounds.rs passes (6 tests), and tests/sverif.rs::bounds_order_has_a_real_counterexample passes (q=2, n=4, d=4: Hamming 3 > Singleton 2, each equal to its exact formula). |
 | F3: stale scope prose (D6.5) | B | open (no) | tests/sverif.rs::f3_plan_scope_prose_matches_tree is ignored and fails: PLAN.md cut 4 says `no list decoding, no erasures`, and src/rs_decode.rs has `fn rs_decode_erasures`. PLAN.md is outside the scope of this row. |
 
 ### SKIPPED statements, tried again
@@ -78,4 +79,4 @@ SKIPPED (not done, not assumed):
 - An item-by-item audit of rustdoc text and examples. Only `python3 -I tools/lint/check_fn_docs.py` (all public functions documented) was run.
 - The D2.x to D5.x statements and D1.20, D6.1, D6.2, D6.4, D7.4 stay SKIPPED. The fresh points are value evidence for each function, not a proof of each clause.
 
-SVERIF: B 2026-12-08 afcb863c
+SVERIF: B 2026-12-08 df5130bf
