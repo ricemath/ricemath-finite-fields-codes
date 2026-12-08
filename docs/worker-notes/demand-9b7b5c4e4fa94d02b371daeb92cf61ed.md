@@ -13,3 +13,4 @@ retry SKIPPED statements, update docs/sverif/report.md (new SVERIF line) and rew
 - 2026-12-08T04:08:59Z launcher: no commit for 60 s; 512 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-9b7b5c4e4fa94d02b371daeb92cf61ed.md, tests/sverif.rs.
 - 2026-12-08T04:09:59Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-9b7b5c4e4fa94d02b371daeb92cf61ed.md, tests/sverif.rs.
 - 2026-12-08T04:11:00Z launcher: no commit for 60 s; 633 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-9b7b5c4e4fa94d02b371daeb92cf61ed.md, tests/sverif.rs.
+- Gate: GATE GREEN (run with the default temp dirs; the sandbox refused the TMPDIR/XDG_CACHE_HOME override). Done: grade B, F2/F3 open, 3 follow-up rows.
