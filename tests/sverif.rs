@@ -366,20 +366,29 @@ fn per_binding_inventory_covers_every_spec_function() {
             let prefixed = format!("{module}_{function}");
             let found = exports.contains(&name) || exports.contains(&prefixed);
             match (found, named) {
-                (true, true) => failures.push(format!("{binding}: {spec} is exposed but named as not exposed")),
-                (false, false) => failures.push(format!("{binding}: {spec} is neither exposed nor named")),
+                (true, true) => failures.push(format!(
+                    "{binding}: {spec} is exposed but named as not exposed"
+                )),
+                (false, false) => {
+                    failures.push(format!("{binding}: {spec} is neither exposed nor named"))
+                }
                 (true, false) => {
                     exposed += 1;
                     // The wasm replay compares every numbered slot; capi and python name each call.
                     if binding != "wasm" && !replay_text.contains(&name) {
-                        failures.push(format!("{binding}: {spec} is exposed but {replay} does not replay it"));
+                        failures.push(format!(
+                            "{binding}: {spec} is exposed but {replay} does not replay it"
+                        ));
                     }
                 }
                 (false, true) => {}
             }
         }
         if exposed + NOT_EXPOSED.len() != inventory.len() {
-            failures.push(format!("{binding}: {exposed} exposed + {} named != 81", NOT_EXPOSED.len()));
+            failures.push(format!(
+                "{binding}: {exposed} exposed + {} named != 81",
+                NOT_EXPOSED.len()
+            ));
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
@@ -389,7 +398,9 @@ fn wasm_replay_covers_every_numbered_function() {
     // Given the 57 exposed functions, when the wasm replay runs, then it reads the shared rows for
     // every function number of the call table (0 to 56).
     let source = repo_text("wasm/src/lib.rs");
-    let numbers = (0..57).filter(|n| source.contains(&format!("        {n}: \""))).count();
+    let numbers = (0..57)
+        .filter(|n| source.contains(&format!("        {n}: \"")))
+        .count();
     assert_eq!(numbers, 57);
     assert_eq!(binding_exports("wasm").len(), 57);
 }
@@ -398,10 +409,15 @@ fn report_names_each_function_that_is_not_exposed() {
     // Given docs/sverif/report.md, when it is read, then its per-binding inventory is not SKIPPED and
     // it names each spec function that no binding exposes.
     let report = repo_text("docs/sverif/report.md");
-    assert!(!report.contains("Per-binding inventory against the 81 spec functions: partly checked"));
+    assert!(
+        !report.contains("Per-binding inventory against the 81 spec functions: partly checked")
+    );
     assert!(!report.contains("- Per-binding inventory against the 81 spec functions. The C"));
     for spec in NOT_EXPOSED {
-        assert!(report.contains(&format!("`{spec}`")), "report does not name `{spec}`");
+        assert!(
+            report.contains(&format!("`{spec}`")),
+            "report does not name `{spec}`"
+        );
     }
     assert!(report.contains("tests/sverif.rs::per_binding_inventory_covers_every_spec_function"));
 }
