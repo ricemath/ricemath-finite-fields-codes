@@ -5,11 +5,13 @@ is open. No implementation defect has been found. This row did not change src/. 
 
 ## Recheck 2 (2026-12-08)
 
-Base of this row: commit 78f1b2e5. The heads of both fix rows are ancestors of this base:
+Base of this row: commit 86fe5710, the merge of a0ae0e86 (the dev-001 merge of both fix rows) into the earlier
+recheck-2 head 07fba0a4 (base 78f1b2e5). `git diff --stat 07fba0a4 86fe5710` is empty, so the merge changed no
+file that this check reads. The heads of both fix rows are ancestors of this base:
 `git merge-base --is-ancestor 6590b41f HEAD` exits 0 (SVERIF-FIX-R2-1-PLAN-SCOPE-PROSE), and
 `git merge-base --is-ancestor c0fb7e24 HEAD` exits 0 (SVERIF-FIX-R2-2-BINDING-FIELD-EXT-REPLAY).
 
-Command: `cargo test --offline --test sverif`. Result: 11 passed, 0 failed, 0 ignored (0.24 s).
+Command: `cargo test --offline --test sverif`. Result on 86fe5710: 11 passed, 0 failed, 0 ignored (0.21 s).
 `cargo test --offline --test bounds`: 6 passed. No test in tests/sverif.rs has `#[ignore]`.
 
 | Finding | Grade | Status 2026-12-08 (recheck 2) | Evidence |
@@ -121,4 +123,4 @@ SKIPPED (not done, not assumed):
 - An item-by-item audit of rustdoc text and examples. Only `python3 -I tools/lint/check_fn_docs.py` (all public functions documented) was run.
 - The D2.x to D5.x statements and D1.20, D6.1, D6.2, D6.4, D7.4 stay SKIPPED. The fresh points are value evidence for each function, not a proof of each clause.
 
-SVERIF: A 2026-12-08 78f1b2e5
+SVERIF: A 2026-12-08 86fe5710
