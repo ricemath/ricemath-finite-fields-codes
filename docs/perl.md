@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::FiniteFieldsCodes` version 0.1.0 is not on CPAN. Nothing is
+`Math::RiceMath::FiniteFieldsCodes` version 0.1.1 is not on CPAN. Nothing is
 published. The local distribution is in `perl/`, licensed MIT OR Apache-2.0.
 
 ## Why this route

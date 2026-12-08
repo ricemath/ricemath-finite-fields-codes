@@ -4,7 +4,7 @@ use warnings;
 use Exporter qw(import);
 use Math::BigInt;
 use Math::RiceMath::FiniteFieldsCodes::Error;
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(weight_distribution krawtchouk macwilliams);
 my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $I_MAX = Math::BigInt->new(2)->bpow(127)->bdec;

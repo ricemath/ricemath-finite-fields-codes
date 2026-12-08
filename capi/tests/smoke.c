@@ -337,7 +337,7 @@ static void fixed_functions(void)
         CHECK(rm_finitefieldscodes_error_kind(code) == (int32_t)i);
         CHECK(strcmp(rm_finitefieldscodes_error_kind_name(code), names[i]) == 0);
     }
-    CHECK(strcmp(rm_finitefieldscodes_version(), "0.1.0") == 0);
+    CHECK(strcmp(rm_finitefieldscodes_version(), "0.1.1") == 0);
 }
 
 int main(void)
