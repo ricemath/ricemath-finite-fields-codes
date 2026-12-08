@@ -1,9 +1,43 @@
 # Release 0.1 verification report
 
-Audit date 2026-12-07 (revision of the 2026-12-06 report). Provisional grade B. No implementation defect has been
-found. This row did not change src/. A SKIPPED check is not a pass.
+Audit date 2026-12-08 (recheck 1, after the fix rows SVERIF-FIX-1 and SVERIF-FIX-2). Grade B. No implementation
+defect has been found. This row did not change src/. A SKIPPED check is not a pass.
 
-## Findings and their status
+## Recheck 1 (2026-12-08)
+
+Base of this row: commit afcb863c (the source head of SVERIF-FIX-2). The merged head of SVERIF-FIX-1, commit
+2c62b0e1, is on dev-001 but is not an ancestor of this base (`git merge-base --is-ancestor 2c62b0e1 HEAD` exits 1).
+So the tests/bounds.rs change of SVERIF-FIX-1 is not in the tree that this row checks.
+
+Command: `cargo test --offline --test sverif -- --include-ignored`. Result: 6 passed, 2 failed (0.22 s). The two
+failed tests are the ignored tests of the open findings F2 and F3. Without `--include-ignored`: 6 passed, 2 ignored.
+
+| Finding | Grade | Status 2026-12-08 | Evidence |
+|---|---|---|---|
+| F1: fresh points missing for 14 functions | - | closed (yes) | tests/sverif.rs::every_spec_function_has_three_to_six_fresh_points and ::fresh_points_match_exactly pass: 80 of 81 spec functions have 3 to 6 oracle points, compared as exact text. |
+| F1 exemption: `bch::qr_generators` | - | closed (unavailable source, stated) | The oracle accepts only the six committed lengths. The test asserts no fresh row and at least 3 committed value rows. |
+| F4: gate failed at Octave shutdown (D7.7) | - | closed (yes) | The gate of this row exited 0 with last line `GATE GREEN`, as on 2026-12-07. No root cause is known, so the fault can occur again on another host. |
+| F2: guarded bounds-order check (D4.16, D7.5) | B | open (no) | tests/sverif.rs::f2_bounds_grid_has_no_guard is ignored and fails: tests/bounds.rs at this base still has `if gv <= ham && ham <= sing`. `git show 2c62b0e1:tests/bounds.rs` and `git show origin/dev-001:tests/bounds.rs` have 0 occurrences of that guard, so the fix exists but is not in this base. tests/sverif.rs::bounds_order_has_a_real_counterexample passes (q=2, n=4, d=4: Hamming 3 > Singleton 2). |
+| F3: stale scope prose (D6.5) | B | open (no) | tests/sverif.rs::f3_plan_scope_prose_matches_tree is ignored and fails: PLAN.md cut 4 says `no list decoding, no erasures`, and src/rs_decode.rs has `fn rs_decode_erasures`. PLAN.md is outside the scope of this row. |
+
+### SKIPPED statements, tried again
+
+- mpmath: `python3 -I -c 'import mpmath'` now succeeds (mpmath 1.3.0). No SKIPPED statement depends on mpmath. The
+  statements below need binding or prose evidence, not a numeric oracle.
+- Per-binding inventory against the 81 spec functions: partly checked. A word search for each function name (snake
+  case and camel case) in the binding sources found: go 81 of 81; wasm 70 of 81; capi 68 of 81; python 68 of 81.
+  Not found in capi and python: ext::inv, ext::pow, ext::frobenius, ext::trace, ext::norm, ext::min_poly,
+  field::modulus, field::reduce, field::neg, field::pow, field::inv, field::div, field::primitive_root (wasm: the
+  same without ext::pow and field::pow). A word search can miss a prefixed name, so this is not proof that the
+  functions are absent. Still SKIPPED: a replay of each of these functions in each binding.
+- Wasm named-member parity beyond isPrime, polyAdd and bchGenerator: SKIPPED (needs a row that may change
+  wasm/tests/).
+- The 815 unregistered XLL rows: SKIPPED (needs a row that may change the XLL layer).
+- Error-metadata comparison for each core `Error` variant in each binding other than C: SKIPPED (same reason).
+- Item-by-item rustdoc audit; D2.x to D5.x, D1.20, D6.1, D6.2, D6.4, D7.4: SKIPPED. The fresh points are value
+  evidence for each function, not a proof of each clause.
+
+## Record of 2026-12-07 (before the fix rows)
 
 | Finding | Status 2026-12-07 | Evidence |
 |---|---|---|
@@ -44,4 +78,4 @@ SKIPPED (not done, not assumed):
 - An item-by-item audit of rustdoc text and examples. Only `python3 -I tools/lint/check_fn_docs.py` (all public functions documented) was run.
 - The D2.x to D5.x statements and D1.20, D6.1, D6.2, D6.4, D7.4 stay SKIPPED. The fresh points are value evidence for each function, not a proof of each clause.
 
-SVERIF: B 2026-12-07
+SVERIF: B 2026-12-08 afcb863c
