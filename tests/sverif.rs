@@ -253,7 +253,6 @@ fn bounds_order_has_a_real_counterexample() {
     assert_eq!(singleton, u128::from(q).pow(n - d + 1));
 }
 #[test]
-#[ignore = "open finding F2 of docs/sverif/report.md: guarded bounds-order check in tests/bounds.rs"]
 fn f2_bounds_grid_has_no_guard() {
     // Given tests/bounds.rs, when the small-grid check is read, then no conditional skips a
     // failed ordering comparison (the guard asserted only what it had already tested).
