@@ -55,6 +55,75 @@ if [ -d .github/workflows ]; then
   done < <(find .github/workflows -maxdepth 1 -name '*.yml' -print0)
 fi
 
+step "wheels.yml publishes on py-v* tags with trusted publishing only"
+python3 -I - <<'PY'
+import re
+from pathlib import Path
+
+text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+lines = text.splitlines()
+
+
+def fail(message):
+    raise SystemExit(f"wheels.yml: {message}")
+
+
+tag_triggers = re.findall(r"^\s*tags:\s*\[(.*?)\]", text, re.MULTILINE)
+if tag_triggers != ["'py-v*'"]:
+    fail("the only tag trigger must be py-v*")
+if not re.search(r"^  workflow_dispatch:\s*$", text, re.MULTILINE):
+    fail("workflow_dispatch trigger is missing")
+if re.search(r"""['"]?v\*['"]?""", text.split("jobs:")[0]):
+    fail("a v* tag trigger is still present")
+
+# Split the jobs: a job starts at a two-space indented key under "jobs:".
+jobs_part = text.split("\njobs:\n", 1)[1]
+job_starts = [m for m in re.finditer(r"^  ([A-Za-z0-9_-]+):\s*$", jobs_part, re.MULTILINE)]
+jobs = {}
+for i, m in enumerate(job_starts):
+    end = job_starts[i + 1].start() if i + 1 < len(job_starts) else len(jobs_part)
+    jobs[m.group(1)] = jobs_part[m.start():end]
+if "publish" not in jobs:
+    fail("job publish is missing")
+publish = jobs["publish"]
+build_jobs = [name for name in jobs if name != "publish"]
+if not build_jobs:
+    fail("no build job")
+needs = re.search(r"^    needs:\s*(.+?)\s*$", publish, re.MULTILINE)
+if not needs:
+    fail("publish has no needs")
+needed = re.findall(r"[A-Za-z0-9_-]+", needs.group(1))
+if not needed or not set(needed) <= set(build_jobs):
+    fail("publish must need the build jobs")
+if not re.search(r"^    environment:\s*\n\s+name:\s*pypi\s*\n\s+url:\s*https://pypi\.org/p/pyrmathfinitefieldscodes\s*$",
+                 publish, re.MULTILINE):
+    fail("publish environment must be pypi with the pyrmathfinitefieldscodes url")
+if not re.search(r"startsWith\(github\.ref, 'refs/tags/py-v'\)", publish):
+    fail("publish must run only for refs/tags/py-v")
+if "ubuntu-24.04" not in re.findall(r"runs-on:\s*(\S+)", publish):
+    fail("publish must run on ubuntu-24.04")
+if not re.search(r"^      id-token: write\s*$", publish, re.MULTILINE):
+    fail("publish needs id-token: write")
+for name, body in jobs.items():
+    if name != "publish" and "id-token" in body:
+        fail(f"job {name} must not have id-token")
+if "id-token" in text.split("\njobs:\n", 1)[0]:
+    fail("top-level permissions must not have id-token")
+if not re.search(r"pattern:\s*wheels-\*", publish) or not re.search(r"merge-multiple:\s*true", publish):
+    fail("publish must download wheels-* with merge-multiple")
+if "python/pyproject.toml" not in publish or "GITHUB_REF#refs/tags/py-v" not in publish:
+    fail("publish needs the version check against the py-v tag")
+if "pyrmathfinitefieldscodes-" not in publish:
+    fail("publish needs the dist file name check")
+if not re.search(r"uses:\s*pypa/gh-action-pypi-publish@[0-9a-f]{40}\s+#\s*v\S+", publish):
+    fail("publish must use a pinned pypa/gh-action-pypi-publish")
+if not re.search(r"packages-dir:\s*dist", publish):
+    fail("publish must set packages-dir: dist")
+for line in lines:
+    if re.search(r"^\s*(-\s*)?uses:", line) and not re.search(r"@[0-9a-f]{40}\s+#\s*v\S+\s*$", line):
+        fail(f"unpinned action: {line.strip()}")
+PY
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
