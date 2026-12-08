@@ -1,5 +1,0 @@
-FFCODES-SVERIF-FIX-2-COMPLETE-AUDIT: rustfmt tests/sverif.rs
-
-The gate step `cargo fmt --check` failed on tests/sverif.rs. Formatting only.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
