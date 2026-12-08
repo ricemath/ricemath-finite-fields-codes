@@ -146,8 +146,15 @@ fn spec_inventory() -> Vec<String> {
     let mut names = Vec::new();
     for entry in std::fs::read_dir(dir).unwrap_or_else(|e| panic!("{dir}: {e}")) {
         let text = std::fs::read_to_string(entry.unwrap().path()).unwrap();
-        let module = text.lines().find_map(|l| l.strip_prefix("name: ")).unwrap().trim();
-        let list = text.lines().find_map(|l| l.strip_prefix("functions: ")).unwrap();
+        let module = text
+            .lines()
+            .find_map(|l| l.strip_prefix("name: "))
+            .unwrap()
+            .trim();
+        let list = text
+            .lines()
+            .find_map(|l| l.strip_prefix("functions: "))
+            .unwrap();
         for f in list.trim().trim_matches(['[', ']']).split(',') {
             names.push(format!("{module}::{}", f.trim()));
         }
@@ -170,12 +177,18 @@ fn every_spec_function_has_three_to_six_fresh_points() {
     // tests/data/qr_codes.tsv holds the committed two-route rows of the exempt function.
     let committed_rows = include_str!("data/qr_codes.tsv");
     for (f, reason) in exempt {
-        assert!(rows.iter().all(|r| r.function != f), "{f} is exempt: {reason}");
+        assert!(
+            rows.iter().all(|r| r.function != f),
+            "{f} is exempt: {reason}"
+        );
         let committed = committed_rows
             .lines()
             .filter(|l| l.starts_with(f) && l.split('\t').nth(3) == Some("-"))
             .count();
-        assert!(committed >= 3, "{f}: {committed} committed value rows; {reason}");
+        assert!(
+            committed >= 3,
+            "{f}: {committed} committed value rows; {reason}"
+        );
     }
     let bad: Vec<_> = inventory
         .iter()
@@ -186,7 +199,10 @@ fn every_spec_function_has_three_to_six_fresh_points() {
         })
         .collect();
     assert!(bad.is_empty(), "fresh point count out of 3..=6: {bad:?}");
-    assert!(rows.iter().all(|r| inventory.contains(&r.function) && r.error == "-"));
+    assert!(
+        rows.iter()
+            .all(|r| inventory.contains(&r.function) && r.error == "-")
+    );
 }
 #[test]
 fn fresh_points_are_not_committed_inputs() {
