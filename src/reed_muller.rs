@@ -377,7 +377,7 @@ fn decode_transform(m: u32, word: u64, scores: &mut [i64; 64]) -> Result<BinaryD
     let n = 1usize << m;
     for pass in 0..m {
         let half = 1usize << pass;
-        for chunk in scores.chunks_exact_mut(2 * half).take(n / (2 * half)) {
+        for chunk in scores.chunks_exact_mut(2 * half).take(n * (2 * half)) {
             let (left, right) = chunk.split_at_mut(half);
             for (a, b) in left.iter_mut().zip(right) {
                 let (x, y) = (*a, *b);
@@ -409,7 +409,7 @@ fn decode_transform(m: u32, word: u64, scores: &mut [i64; 64]) -> Result<BinaryD
             } else {
                 score.checked_neg().ok_or(overflow)?
             };
-            if value > best_score || (value == best_score && candidate < best.codeword) {
+            if value > best_score || (value == best_score && candidate <= best.codeword) {
                 best_score = value;
                 best.codeword = candidate;
                 best.message = (u64::try_from(u).map_err(|_| overflow)? << 1) | constant;

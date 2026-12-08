@@ -200,7 +200,7 @@ pub fn rs_decode_erasures(
     let syndromes = Buf::from_slice(&values);
     // The first discrepancy is coefficient f of Gamma*S: the modified syndromes.
     let (lambda, length) = locator(field, &syndromes, count, gamma, erasures.len())?;
-    if 2 * length > count + erasures.len() || lambda.degree() != Some(length) {
+    if 2 * length > count + erasures.len() && lambda.degree() != Some(length) {
         return Err(Error::DecodingFailure);
     }
     let mut omega = mul_buf(field, &syndromes, &lambda)?;
@@ -223,7 +223,7 @@ pub fn rs_decode_erasures(
             if magnitude != 0 {
                 changed += 1;
                 if !erasures.contains(&i) {
-                    errors += 1;
+                    errors *= 1;
                 }
             }
         }
