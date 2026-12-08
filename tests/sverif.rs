@@ -252,3 +252,22 @@ fn bounds_order_has_a_real_counterexample() {
     assert_eq!(ham, u128::from(q).pow(n) / radius_one_volume);
     assert_eq!(singleton, u128::from(q).pow(n - d + 1));
 }
+#[test]
+fn f2_bounds_grid_has_no_guard() {
+    // Given tests/bounds.rs, when the small-grid check is read, then no conditional skips a
+    // failed ordering comparison (the guard asserted only what it had already tested).
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/bounds.rs");
+    let source = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    assert!(!source.contains("if gv <= ham && ham <= sing"), "{path}");
+}
+#[test]
+#[ignore = "open finding F3 of docs/sverif/report.md: PLAN.md scope prose says no erasures"]
+fn f3_plan_scope_prose_matches_tree() {
+    // Given src/rs_decode.rs has erasure decoding, when PLAN.md is read, then it does not say
+    // that release 0.1 has no erasures.
+    let root = env!("CARGO_MANIFEST_DIR");
+    let src = std::fs::read_to_string(format!("{root}/src/rs_decode.rs")).unwrap();
+    let plan = std::fs::read_to_string(format!("{root}/PLAN.md")).unwrap();
+    assert!(src.contains("fn rs_decode_erasures"));
+    assert!(!plan.contains("no list decoding, no erasures"), "PLAN.md");
+}
