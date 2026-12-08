@@ -18,6 +18,11 @@ Command: `cargo test --offline --test sverif`. Result: 11 passed, 0 failed, 0 ig
 | Per-binding inventory (SKIPPED in recheck 0) | - | checked (yes) | tests/sverif.rs::per_binding_inventory_covers_every_spec_function, ::report_names_each_function_that_is_not_exposed and ::wasm_replay_covers_every_numbered_function pass (row SVERIF-FIX-R2-2). |
 | F1, F1 exemption, F2, F4 | - | closed (unchanged) | Their tests pass in the run above; see recheck 1. |
 
+Gate: `bash tools/gate.sh` with a run-local `XDG_CACHE_HOME` exited 0, last line `GATE GREEN`. With `TMPDIR` set to a
+folder inside the checkout (target/sverif-tmp), the gate exits 1 at the Octave step: matlab/tests/test_pkg.m stops
+with `Output directory must be outside the checkout` (test_pkg.m 1 of 2 blocks passed). This is a deliberate check
+of the test, not a code defect and not a recurrence of F4, so the gate was run with the default TMPDIR.
+
 SKIPPED statements, tried again in recheck 2:
 - mpmath: `python3 -I -c 'import mpmath'` succeeds (mpmath 1.3.0). No SKIPPED statement depends on a numeric
   oracle, so mpmath and tools/oracle/ do not change any of them.
