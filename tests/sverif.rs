@@ -159,11 +159,27 @@ fn spec_inventory() -> Vec<String> {
 fn every_spec_function_has_three_to_six_fresh_points() {
     // Given the public spec inventory, when fresh points are counted, then each function has
     // 3 to 6 oracle-computed points (no function is exempt: every source is available).
+    // Unavailable-source reasons, also listed in docs/sverif/report.md.
+    let exempt = [(
+        "bch::qr_generators",
+        "every length the oracle accepts (gen_qr_codes.qr) is already a committed fixture input",
+    )];
     let inventory = spec_inventory();
     assert_eq!(inventory.len(), 81);
     let rows = fresh_rows();
+    // tests/data/qr_codes.tsv holds the committed two-route rows of the exempt function.
+    let committed_rows = include_str!("data/qr_codes.tsv");
+    for (f, reason) in exempt {
+        assert!(rows.iter().all(|r| r.function != f), "{f} is exempt: {reason}");
+        let committed = committed_rows
+            .lines()
+            .filter(|l| l.starts_with(f) && l.split('\t').nth(3) == Some("-"))
+            .count();
+        assert!(committed >= 3, "{f}: {committed} committed value rows; {reason}");
+    }
     let bad: Vec<_> = inventory
         .iter()
+        .filter(|f| exempt.iter().all(|(e, _)| e != f))
         .filter_map(|f| {
             let n = rows.iter().filter(|r| &r.function == f).count();
             (!(3..=6).contains(&n)).then(|| format!("{f}: {n}"))
