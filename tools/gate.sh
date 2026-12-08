@@ -55,6 +55,10 @@ if [ -d .github/workflows ]; then
   done < <(find .github/workflows -maxdepth 1 -name '*.yml' -print0)
 fi
 
+step "workflows name no retired macOS runner (macos-13, macos-14); check and self-test"
+python3 -I tools/check_runners.py --self-test
+python3 -I tools/check_runners.py
+
 step "wheels.yml publishes on py-v* tags with trusted publishing only"
 python3 -I - <<'PY'
 import re
