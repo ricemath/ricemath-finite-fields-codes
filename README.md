@@ -300,7 +300,7 @@ Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
 
 ### Excel (Office add-in)
 
-The repository of this crate also contains a binding over the C library for Excel (Office add-in).
+The repository of this crate also contains a binding over the WebAssembly module for Excel (Office add-in).
 Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
 
 ### Excel (XLL add-in)
