@@ -6,6 +6,7 @@ import ast
 import importlib.metadata
 import importlib.util
 import inspect
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -20,6 +21,7 @@ def load(name: str) -> ModuleType:
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 def version(name: str) -> str:
@@ -57,8 +59,6 @@ def validate(module: str, name: str, data: dict, fo: ModuleType) -> None:
                 fo.ext_elem(key, data[key], p, m)
     if (module == "sqfree" and name == "distinct_degree_factorization"
             and fo.pgcd(data["f"], fo.pderiv(data["f"], p), p) != [1]):
-        raise ValueError
-    if name == "equal_degree_factorization":
         raise ValueError
 def calculate(function: str, data: dict, sources: tuple) -> object:
     """Evaluate exact definitions independently of Rust."""
@@ -142,6 +142,77 @@ def bounded(data: dict) -> bool:
             and len(data.get("f", [])) <= 9 and data.get("n", 1) <= 32
             and (not isinstance(data.get("m", 1), int) or data.get("m", 1) <= 4)
             and data.get("k", 1) <= 5)
+def fixture_line(line: str) -> tuple[str, str, str]:
+    """Split one oracle-rendered row into function, args and output text."""
+    cols = line.split("\t")
+    return cols[0], cols[2], cols[4] if cols[3] == "-" else ""
+def candidates(fo: ModuleType, qr: ModuleType, rows: list[list[str]]) -> list[tuple[str, str, str]]:
+    """Enumerate inputs for functions that perturbation misses; outputs come from oracles."""
+    found: list[tuple[str, str, str]] = []
+    def keep(function: str, args: str, compute: object) -> None:
+        try:
+            result = compute() if callable(compute) else compute
+        except (ValueError, KeyError, IndexError, AssertionError, fo.OracleError):
+            return
+        found.append((function, args, render(*function.split("::"), result)))
+    for m, t in ((3, 1), (4, 1), (4, 2), (4, 3), (5, 1), (5, 2), (5, 3), (6, 2)):
+        for prim in range(1 << m | 1, 1 << (m + 1), 2):
+            for name in ("bch_generator", "bch_dimension"):
+                keep(f"bch::{name}", f"m={m};prim={prim};t={t}",
+                     lambda n=name, a=(m, prim, t): getattr(fo, n)(*a))
+    for n in (23, 31, 41, 47, 71, 73, 79):
+        keep("bch::qr_generators", f"n={n}", lambda n=n: tuple(qr.qr(n)))
+    for p, n, k in ((7, 6, 3), (7, 6, 1), (11, 10, 4), (11, 10, 7), (13, 12, 5), (13, 12, 9)):
+        for alpha in range(2, p):
+            keep("reed_solomon::rs_generator", f"p={p};n={n};k={k};alpha={alpha}",
+                 lambda a=(p, n, k, alpha): fo.rs_generator(*a))
+    for p in (3, 5, 7):
+        for m in (1, 2, 3):
+            keep("field::modulus", f"p={p}", lambda p=p: fo.field_new(p))
+            for a in (0, p - 1, p, 7 * p + m, p**m + 1):
+                keep("field::reduce", f"p={p};a={a}", lambda p=p, a=a: fo.field_new(p) and a % p)
+    for args, _ in rows_of(rows, "ext::new"):
+        keep("ext::degree", args, lambda d=parse(args): fo.ext_new(d["p"], d["modulus"]))
+    for args, out in rows_of(rows, "weights::weight_distribution"):
+        d = parse(args)
+        a = ast.literal_eval(out.removeprefix("out="))
+        keep("weights::macwilliams", f"q={d['p']};n={d['n']};k={d['k']};a={a}".replace(" ", ""),
+             lambda d=d, a=a: fo.macwilliams(d["p"], d["n"], d["k"], a))
+    for p, d in ((2, 2), (2, 3), (3, 2), (5, 1), (3, 1), (2, 4)):
+        irreducible = [f for f in all_monic(p, d) if fo.rabin_irreducible(f, p)][:3]
+        for i in range(len(irreducible) - 1):
+            f = fo.pmul(irreducible[i], irreducible[i + 1], p)
+            keep("factor::equal_degree_factorization",
+                 f"p={p};f={f};d={d}".replace(" ", ""), lambda f=f, d=d, p=p: fo.edf(f, d, p))
+    return found
+def rows_of(rows: list[list[str]], function: str) -> list[tuple[str, str]]:
+    """Select the arguments and outputs of already generated fresh rows of one function."""
+    return [(r[2], r[4]) for r in rows if r[0] == function]
+def parse(args: str) -> dict:
+    """Parse the exact argument grammar."""
+    return {k: ast.literal_eval(v) for k, v in (part.split("=", 1) for part in args.split(";"))}
+def all_monic(p: int, d: int) -> list[list[int]]:
+    """List monic polynomials of degree d, low coefficient first."""
+    return [[(i // p**j) % p for j in range(d)] + [1] for i in range(p**d)]
+def module_rows(counts: ModuleType, ml: ModuleType, er: ModuleType, fo: ModuleType) -> list[str]:
+    """Use the two-route generators of the approved oracle modules for full rows."""
+    lines: list[str] = []
+    for p, m in ((2, 5), (2, 7), (3, 4), (5, 3), (7, 2), (11, 2), (13, 2)):
+        lines += counts.rows(p, m)
+    for m in (2, 3, 4):
+        for trial in range(1, 5):
+            word = (0x9E3779B97F4A7C15 * trial * m) % (1 << (1 << m))
+            lines.append(ml.row(m, word, "fresh"))
+            soft = [((7 * j + 3 * trial) % 11) - 5 for j in range(1 << m)]
+            lines.append(ml.row(m, soft, "fresh"))
+    for trial in range(1, 7):
+        msg = [trial % 7, (3 * trial) % 7]
+        word = fo.rs_encode(7, 6, 2, 3, msg)
+        erased = sorted({trial % 6, (trial + 2) % 6})
+        for i in erased:
+            word[i] = (word[i] + 1) % 7
+        lines.append(er.row(er.Case(7, 6, 2, 3, word, erased), None, "fresh"))
+    return lines
 def main() -> None:
     """Recompute perturbed inputs; exclude every pre-existing argument tuple."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -179,6 +250,14 @@ def main() -> None:
                 counts[function] += 1
             except (ValueError, KeyError, AttributeError, fo.OracleError, IndexError):
                 continue
+    found = candidates(fo, qr, rows)
+    found += [fixture_line(line) for line in module_rows(
+        *(load(n) for n in ("gen_poly_counts", "gen_rm1_ml", "gen_rs_erasures")), fo)]
+    for function, fresh, output in found:
+        if output and counts[function] < 6 and (function, fresh) not in seen:
+            rows.append([function, f"fresh-x-{counts[function]}", fresh, "-", output, "O"])
+            seen.add((function, fresh))
+            counts[function] += 1
     header = ( f"# generator: tools/sverif/fresh_points.py {args.date} mpmath {version('mpmath')} "
         f"upstream none; exact integers; sympy {version('sympy')}\n" )
     dest = ROOT / "tests/sverif/generated/fresh_points.tsv"
