@@ -18,7 +18,9 @@ mutant of line 145 that was not caught is `%` to `+` (see below), so the count a
 
 The baseline test run of the crate takes 28 s. The check run of this row used `--re` on the 36 lines
 and `--timeout 30`. That limit is too short for this crate, so most mutants on these lines are reported
-as TIMEOUT. Each mutant killed by this row was also checked by a change by hand: the test fails with the
+as TIMEOUT. Of 123 mutants on these lines it reported 64 caught, 57 TIMEOUT and 2 MISSED:
+`src/sqfree.rs:223:45` `+` to `*` and `src/sqfree.rs:233:62` `>` to `>=`. Both are in the table of
+equivalent mutants below. Each mutant killed by this row was also checked by a change by hand: the test fails with the
 change and passes without it. A full run with the default timeout takes longer than the session of this row.
 
 ## Equivalent mutants
