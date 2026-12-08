@@ -1,0 +1,5 @@
+# Worker notes demand-9b7b5c4e
+
+Plan: recheck open SVERIF findings after fix rows; un-ignore tests in tests/sverif.rs, run cargo test --test sverif,
+retry SKIPPED statements, update docs/sverif/report.md (new SVERIF line) and rewrite followups.md. Keep gate green.
+- FIX-1 head 2c62b0e1 not an ancestor of HEAD (base afcb863c = FIX-2 source head); tests/bounds.rs still guarded. F2 stays open. Running tests.
