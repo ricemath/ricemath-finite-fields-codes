@@ -149,7 +149,9 @@ def fixture_line(line: str) -> tuple[str, str, str]:
     return cols[0], cols[2], cols[4] if cols[3] == "-" else ""
 class Found(list):
     """Collect (function, args, output) rows; a domain error from the oracle skips a row."""
+
     def __init__(self, fo: ModuleType) -> None:
+        """Keep the oracle module whose OracleError marks an input outside the domain."""
         super().__init__()
         self.fo = fo
     def keep(self, function: str, args: str, compute: Callable[[], object]) -> None:
