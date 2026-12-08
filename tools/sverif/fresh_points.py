@@ -197,7 +197,8 @@ def all_monic(p: int, d: int) -> list[list[int]]:
 def module_rows(counts: ModuleType, ml: ModuleType, er: ModuleType, fo: ModuleType) -> list[str]:
     """Use the two-route generators of the approved oracle modules for full rows."""
     lines: list[str] = []
-    for p, m in ((2, 5), (2, 7), (3, 4), (5, 3), (7, 2), (11, 2), (13, 2)):
+    for p, m in ((2, 5), (2, 7), (3, 4), (5, 3), (7, 2), (11, 2), (13, 2), (2, 9), (2, 10),
+                 (3, 5), (3, 6), (5, 4), (17, 2), (19, 2), (23, 2), (29, 2)):
         lines += counts.rows(p, m)
     for m in (2, 3, 4):
         for trial in range(1, 5):
