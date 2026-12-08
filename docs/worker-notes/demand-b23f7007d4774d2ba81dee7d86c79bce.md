@@ -3,3 +3,4 @@ Plan: edit PLAN.md cuts 4 and 7 so they name erasure decoding, the C ABI (capi/)
 PLAN.md is in the packet's allowed scope, so the planned row is the owner's authorization to edit it.
 - 2026-12-08T05:49:01Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: PLAN.md, docs/worker-notes/demand-b23f7007d4774d2ba81dee7d86c79bce.md, tests/sverif.rs.
 - 2026-12-08T05:50:02Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: PLAN.md, docs/worker-notes/demand-b23f7007d4774d2ba81dee7d86c79bce.md, tests/sverif.rs.
+- 2026-12-08T05:51:02Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: PLAN.md, docs/worker-notes/demand-b23f7007d4774d2ba81dee7d86c79bce.md, tests/sverif.rs.
