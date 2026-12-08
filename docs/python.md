@@ -9,7 +9,7 @@ maturin builds platform wheels (`cp311-abi3-<platform>`, one wheel for CPython 3
 `_native_pyo3` and the ctypes layer files. `import pyrmathfinitefieldscodes` takes every function from
 `_native_pyo3` (`pyrmathfinitefieldscodes.BACKEND == "pyo3"`); only when that module is absent or incomplete
 (a source checkout on `PYTHONPATH`) does it fall back to the ctypes layer, which then needs the C library
-(see Setup). The wheel holds no C library. Nothing in this repository uploads it; the owner publishes.
+(see Setup). The wheel holds no C library.
 
 ## Install
 
@@ -21,15 +21,27 @@ pip install pyrmathfinitefieldscodes
 import pyrmathfinitefieldscodes
 ```
 
-To build a wheel from a checkout (needs Rust and maturin 1.x):
+The package needs Python 3.11 or later. A wheel has no runtime dependency.
+The wheels are for these platforms:
+
+- Linux x86_64 and aarch64 (manylinux_2_28 and musllinux_1_2)
+- macOS x86_64 and arm64 (11.0 or later)
+- Windows x64
+
+### Build from source
+
+You need a checkout of the repository, Rust and maturin 1.x.
+Run this command from the repository root to build a wheel:
 
 ```sh
-cd python && maturin build --release --locked --offline --out ../target/wheels
+cd python && maturin build --release --locked --out ../target/wheels
 ```
 
-The gate builds this wheel, installs it in a fresh virtual environment, checks that
-`pyrmathfinitefieldscodes._native_pyo3` is the compiled module in use, and replays the fixture results of
-`python/tests/test_replay.py` through it.
+Then install the wheel file from `target/wheels` with `pip install`.
+
+The gate builds a wheel and installs it in a fresh virtual environment.
+It checks that `pyrmathfinitefieldscodes._native_pyo3` is the compiled module in use.
+Then it replays the fixture results of `python/tests/test_replay.py` through it.
 
 ### Call overhead: ctypes vs pyo3
 
