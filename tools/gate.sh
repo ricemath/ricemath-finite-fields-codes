@@ -59,6 +59,10 @@ step "workflows name no retired macOS runner (macos-13, macos-14); check and sel
 python3 -I tools/check_runners.py --self-test
 python3 -I tools/check_runners.py
 
+step "workflow action pins: no bad publish pin, every uses: sha is 40 lowercase hex; check and self-test"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
