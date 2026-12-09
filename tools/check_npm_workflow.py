@@ -25,8 +25,11 @@ def jobs_of(lines: list[str]) -> dict[str, tuple[int, int]]:
         start = lines.index("jobs:") + 1
     except ValueError:
         return {}
-    starts = [(i + 1, m.group(1)) for i, line in enumerate(lines) if i >= start
-              for m in [JOB.match(line)] if m]
+    starts = []
+    for i, line in enumerate(lines):
+        match = JOB.match(line) if i >= start else None
+        if match:
+            starts.append((i + 1, match.group(1)))
     result = {}
     for k, (num, name) in enumerate(starts):
         end = starts[k + 1][0] - 1 if k + 1 < len(starts) else len(lines)
@@ -52,12 +55,17 @@ def check(text: str) -> list[str]:
             number = first + offset
             if PUBLISH.search(line) and "--dry-run" not in line:
                 if not has_env:
-                    problems.append(f"line {number}: npm publish without --dry-run has no environment: npm (job {name})")
+                    problems.append(
+                        f"line {number}: npm publish without --dry-run has no environment: npm "
+                        f"(job {name})")
                 elif not guarded:
-                    problems.append(f"line {number}: npm publish without --dry-run can run on workflow_dispatch (job {name})")
+                    problems.append(
+                        f"line {number}: npm publish without --dry-run can run on "
+                        f"workflow_dispatch (job {name})")
     for number, line in enumerate(lines, 1):
         if re.search(r"^\s*(-\s*)?uses:", line) and not PIN.search(line):
-            problems.append(f"line {number}: action is not pinned by a 40-character sha: {line.strip()}")
+            problems.append(
+                f"line {number}: action is not pinned by a 40-character sha: {line.strip()}")
     return problems
 
 
