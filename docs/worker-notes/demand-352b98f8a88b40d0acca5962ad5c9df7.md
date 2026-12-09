@@ -1,1 +1,0 @@
-- Plan: rewrite .github/workflows/npm.yml (tag publish in env npm, dry-run on dispatch), add tools/check_npm_workflow.py with --self-test, call from tools/gate.sh, run actionlint + gate.
