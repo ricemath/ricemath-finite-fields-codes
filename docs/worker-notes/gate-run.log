@@ -1747,3 +1747,55 @@ perl/t/12-types.t ........ ok
 perl/t/13-poly.t ......... ok
 perl/t/14-bch_decode.t ... ok
 perl/t/15-hamming.t ...... ok
+perl/t/16-reed_muller.t .. ok
+perl/t/17-sqfree.t ....... ok
+perl/t/20-docs.t ......... ok
+perl/t/21-dist.t ......... ok
+All tests successful.
+Files=9, Tests=6105, 111 wallclock secs ( 1.06 usr  0.10 sys + 105.95 cusr  0.79 csys = 107.90 CPU)
+Result: PASS
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+531 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.08s
+types check: 4 value exports and 58 members agree
+wasm replay: 2950 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+25 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 44%]
+........................................................................ [ 89%]
+...............s.                                                        [100%]
+160 passed, 1 skipped in 8.01s
+
+== Python pyo3: cargo fmt, build, clippy and test of python/pyo3; pytest of its exception classes and function parity
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
