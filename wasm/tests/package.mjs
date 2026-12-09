@@ -58,6 +58,13 @@ test("npm pack tarball installs and load() with no argument loads the packaged m
   assert.equal(pkg.private, undefined, "package.json has no private key");
   const cargoVersion = /^version\s*=\s*"([^"]+)"/m.exec(readFileSync(join(root, "Cargo.toml"), "utf8"))?.[1];
   assert.equal(pkg.version, cargoVersion, "package.json version equals the root Cargo.toml version");
+  const cargoRepo = /^repository\s*=\s*"([^"]+)"/m.exec(readFileSync(join(root, "Cargo.toml"), "utf8"))?.[1];
+  assert.ok(cargoRepo, "root Cargo.toml has a repository field");
+  assert.equal(pkg.repository?.url, `git+${cargoRepo}.git`, "package.json repository.url is git+ root Cargo.toml repository + .git");
+  assert.equal(pkg.repository?.directory, "wasm/js", "package.json repository.directory is wasm/js");
+  assert.ok(typeof pkg.homepage === "string" && pkg.homepage.startsWith(cargoRepo), "package.json homepage starts with the root Cargo.toml repository");
+  assert.ok(typeof pkg.bugs?.url === "string" && pkg.bugs.url.startsWith(cargoRepo), "package.json bugs.url starts with the root Cargo.toml repository");
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, "package.json keywords is a non-empty list");
 
   const tmp = mkdtempSync(join(tmpdir(), "ffcodes-npm-"));
   try {
@@ -65,6 +72,13 @@ test("npm pack tarball installs and load() with no argument loads the packaged m
     const listed = packed[0].files.map((f) => f.path).sort();
     assert.deepEqual(listed, [...pkg.files, "package.json"].sort(), "the tarball holds exactly the files list");
     assert.ok(listed.includes("finite-fields-codes.wasm"), "the tarball lists the .wasm file");
+    const unpacked = join(tmp, "unpacked");
+    mkdirSync(unpacked);
+    run("tar", ["-xzf", join(tmp, packed[0].filename), "-C", unpacked], tmp);
+    for (const f of listed) {
+      const text = readFileSync(join(unpacked, "package", f), "latin1");
+      assert.ok(!text.includes("ricemath-finite-fields-codes-rust"), `tarball file ${f} names ricemath-finite-fields-codes-rust`);
+    }
 
     const app = join(tmp, "app");
     mkdirSync(app);

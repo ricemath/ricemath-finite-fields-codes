@@ -30,7 +30,7 @@ send it.
 ## Documentation
 
 The functions, the argument layout and the error statuses are described in
-[docs/wasm.md](https://github.com/ricemath/ricemath-finite-fields-codes-rust/blob/HEAD/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-finite-fields-codes/blob/HEAD/docs/wasm.md).
 
 ## Licence
 
