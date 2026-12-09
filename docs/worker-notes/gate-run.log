@@ -1744,3 +1744,5 @@ perl/t/lib/Fixture.pm source OK
 == Perl: tests under prove
 perl/t/00-dist.t ......... ok
 perl/t/12-types.t ........ ok
+perl/t/13-poly.t ......... ok
+perl/t/14-bch_decode.t ... ok
