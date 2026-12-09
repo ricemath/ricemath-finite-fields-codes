@@ -1811,3 +1811,26 @@ All checks passed!
     Checking pyo3-ffi v0.30.1
     Checking pyo3 v0.30.1
     Checking pyrmathfinitefieldscodes-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.84s
+   Compiling pyrmathfinitefieldscodes-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work/python/pyo3)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.27s
+     Running unittests src/lib.rs (python/pyo3/target/debug/build/pyrmathfinitefieldscodes-pyo3/809851030c3457a1/out/_native_pyo3-809851030c3457a1)
+
+running 2 tests
+test tests::kinds_cover_every_status_once ... ok
+test tests::statuses_follow_the_c_layer ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+........................................................................ [ 63%]
+.........................................                                [100%]
+113 passed in 0.29s
+
+== Python: wheel build with maturin (pyo3 module and ctypes layer), fresh venv install, pyo3 replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathfinitefieldscodes/py.typed"
+📦 Including files matching "pyrmathfinitefieldscodes/*.pyi"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathfinitefieldscodes-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
