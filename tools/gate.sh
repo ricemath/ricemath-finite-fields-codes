@@ -63,6 +63,10 @@ step "workflow action pins: no bad publish pin, every uses: sha is 40 lowercase 
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
+step "npm.yml publishes only from tag npm-v* in environment npm; check and self-test"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
