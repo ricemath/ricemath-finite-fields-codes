@@ -2170,3 +2170,10 @@ Built add-in at target/excel/dist
 
 == XLL: capi static library (windows-gnu)
    Compiling ricemath-finite-fields-codes v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work)
+   Compiling ricemath-finite-fields-codes-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work/capi)
+    Finished `release` profile [optimized] target(s) in 7.93s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work/excel-xll/src/xll.c.
