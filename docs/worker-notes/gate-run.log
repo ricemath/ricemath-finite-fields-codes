@@ -402,3 +402,18 @@ lint standard v1: self-test ok
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work/capi/examples/example.c.
 1756 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work/capi/tests/smoke.c.
+3441 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-finite-fields-codes v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work)
+   Compiling ricemath-finite-fields-codes-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work/capi)
+   Compiling ricemath-finite-fields-codes-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work/wasm)
