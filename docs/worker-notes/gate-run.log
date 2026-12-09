@@ -1834,3 +1834,18 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 📦 Including files matching "pyrmathfinitefieldscodes/py.typed"
 📦 Including files matching "pyrmathfinitefieldscodes/*.pyi"
 📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathfinitefieldscodes-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+....                                                                     [100%]
+4 passed in 1.69s
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 58 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 58 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 58 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4456 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.09s
