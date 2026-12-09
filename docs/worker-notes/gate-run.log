@@ -2183,3 +2183,12 @@ Built add-in at target/excel/dist
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work/target/xll/wine'
+XLL replay: 2950 rows, 2135 replayed, 815 unregistered, 0 differences
+=FFCODES.IS_PRIME(97) | 1
+=FFCODES.BCH_DIMENSION(4,19,1) | 11
+=FFCODES.RM_DIMENSION(1,3) | 4
+=FFCODES.IS_PRIME(-1) | #NUM!
+XLL document: 0 failures
+XLL: 44 registrations, 0 failures
+
+GATE GREEN
