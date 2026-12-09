@@ -25,9 +25,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-finite-fields-codes-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-finite-fields-codes.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-finite-fields-codes/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-finite-fields-codes/issues"
+  },
+  "keywords": ["finite-field", "galois-field", "reed-solomon", "bch", "error-correction", "webassembly", "wasm"],
   "engines": {
     "node": ">=22"
   },
