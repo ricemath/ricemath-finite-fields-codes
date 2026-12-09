@@ -10,6 +10,16 @@
 | 4 | Gate types check and fixture replay | done |
 | 5 | Document and example | done |
 
+## Install from npm
+
+The package is on npm. Install it with this command:
+
+```sh
+npm install @ricemath/finite-fields-codes
+```
+
+Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/finite-fields-codes
+
 ## Build
 
 Adding the target is an owner step: `rustup target add wasm32-unknown-unknown`.
