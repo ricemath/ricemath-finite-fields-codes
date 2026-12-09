@@ -2177,3 +2177,9 @@ Built add-in at target/excel/dist
 
 == XLL: clang-tidy and cppcheck
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work/excel-xll/src/xll.c.
+77982 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work/excel-xll/tests/harness.c.
+159888 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work/target/xll/wine'
