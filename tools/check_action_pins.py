@@ -43,7 +43,7 @@ def self_test() -> None:
         "@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
         "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n"
     )
-    assert pin_problems(good, "good.yml") == []
+    assert not pin_problems(good, "good.yml")
     print("check_action_pins: self-test passed")
 
 
