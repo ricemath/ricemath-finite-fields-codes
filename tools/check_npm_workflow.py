@@ -44,7 +44,8 @@ def check(text: str) -> list[str]:
     if not any(re.match(r"^\s*tags:\s*\[\s*'npm-v\*'\s*\]\s*$", line) for line in lines):
         problems.append("tag pattern is not npm-v* (expected tags: ['npm-v*'])")
     if "npm-v" not in text or "package.json" not in text or "GITHUB_REF_NAME" not in text:
-        problems.append("tag/version check is missing (tag must equal npm-v + package.json version)")
+        problems.append(
+            "tag/version check is missing (tag must equal npm-v + package.json version)")
     jobs = jobs_of(lines)
     for name, (first, last) in jobs.items():
         block = lines[first - 1:last]
