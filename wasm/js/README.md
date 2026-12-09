@@ -21,7 +21,7 @@ console.log(m.f64.polyAdd(5, [1, 0, 1], [1, 1]));
 console.log(m.f64.sphereVolume(2, 7, 3));
 // Expected output:
 // true
-// [ 1, 1, 2 ]
+// [ 2, 1, 1 ]
 // 64n
 ```
 

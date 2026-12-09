@@ -285,6 +285,12 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 ### WebAssembly and JavaScript
 
+Install the JavaScript package from npm:
+
+```sh
+npm install @ricemath/finite-fields-codes
+```
+
 The repository of this crate also contains a binding over this crate for WebAssembly and JavaScript (`wasm/`, 57 functions).
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
