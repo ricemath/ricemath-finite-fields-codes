@@ -1,7 +1,8 @@
 """Fail when a workflow pins a known-bad action or a uses: sha that is not 40 lowercase hex.
 
-The publish action pin aef6c9b6... names a commit that does not exist in pypa/gh-action-pypi-publish,
-so the publish job fails with "manifest unknown". The gate has no network, so it checks only the
+The publish action pin aef6c9b6... names a commit that does not exist in
+pypa/gh-action-pypi-publish, so the publish job fails with "manifest unknown".
+The gate has no network, so it checks only the
 text of the workflow files under .github/workflows/. Standard library only.
 Run with --self-test to check the rule itself.
 """
@@ -38,7 +39,8 @@ def self_test() -> None:
         "short.yml:1: actions/checkout is not pinned to a 40-hex sha"
     ]
     good = (
-        "      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
+        "      - uses: pypa/gh-action-pypi-publish"
+        "@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
         "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n"
     )
     assert pin_problems(good, "good.yml") == []
