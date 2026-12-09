@@ -1740,3 +1740,7 @@ perl/t/16-reed_muller.t source OK
 perl/t/lib/Fixture.pm source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+perl/t/00-dist.t ......... ok
+perl/t/12-types.t ........ ok
