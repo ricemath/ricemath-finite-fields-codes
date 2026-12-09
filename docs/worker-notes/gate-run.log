@@ -417,3 +417,268 @@ All checks passed!
    Compiling ricemath-finite-fields-codes v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work)
    Compiling ricemath-finite-fields-codes-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work/capi)
    Compiling ricemath-finite-fields-codes-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117166-5b9445325f26492db398f1ced3d37ee3/demand-c60e2eb467994920a0ba92d383963ee3-20261208-215830/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 42.38s
+     Running unittests src/lib.rs (target/debug/build/ricemath-finite-fields-codes/b6f4814b9c80fbf9/out/ricemath_finite_fields_codes-b6f4814b9c80fbf9)
+
+running 17 tests
+test error::tests::room_and_invalid ... ok
+test field::tests::modular_helpers_preserve_units_zero_and_large_residues ... ok
+test factor::mutation_tests::prescribed_trial_sequence ... ok
+test field::tests::mutant_trial_wheel_steps ... ok
+test field::tests::primes_u64 ... ok
+test factor::mutation_tests::trial_draws_only_coefficients_below_the_degree ... ok
+test field::tests::mutant_factors_high_multiplicity ... ok
+test field::tests::mutant_factors_large_prime ... ok
+test field::tests::strong_prime_test_covers_both_accepting_residues ... ok
+test types::tests::empty_factor ... ok
+test field::tests::rho_watchdog_propagates_assertion_failure - should panic ... ok
+test poly::mutation_tests::scratch_product_capacity_and_monomial_identity ... ok
+test field::tests::mutant_factors_repeated_fives ... ok
+test tests::version_is_set ... ok
+test field::tests::mutant_factor_square_boundaries ... ok
+test field::tests::factors_of_known_numbers ... ok
+test field::tests::mutant_rho_proper_divisors ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/bch.rs (target/debug/build/ricemath-finite-fields-codes/5c11bad0ddd70781/out/bch-5c11bad0ddd70781)
+
+running 11 tests
+test replay_coverage_accepts_denser_fixtures ... ok
+test replay_coverage_rejects_missing_rows ... ok
+test systematic_codewords_have_zero_syndromes ... ok
+test validation_order_and_output_integrity ... ok
+test generators_divide_and_hamming_case ... ok
+test replay_generator ... ok
+test replay_encode ... ok
+test replay_dimension ... ok
+test replay_syndromes ... ok
+test bch_encoding_matches_cyclic_encoding ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/bch_decode.rs (target/debug/build/ricemath-finite-fields-codes/75c03cc78b74adee/out/bch_decode-75c03cc78b74adee)
+
+running 6 tests
+test validation_order_matches_syndromes ... ok
+test exhaustive_small_code_correction ... ok
+test beyond_radius_is_bounded_or_failure ... ok
+test replay_decode ... ok
+test common::common_helpers_are_used ... ok
+test seeded_larger_code_correction ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/bounds.rs (target/debug/build/ricemath-finite-fields-codes/f5005f2ab99d7193/out/bounds-f5005f2ab99d7193)
+
+running 6 tests
+test perfect_codes_meet_hamming_bound ... ok
+test griesmer_simplex_and_full_spheres ... ok
+test input_checks_and_overflow_edges ... ok
+test bounds_order_on_small_grid ... ok
+test common::common_helpers_are_used ... ok
+test replay_bounds ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/check_fn_docs.rs (target/debug/build/ricemath-finite-fields-codes/0164d1852bc565d8/out/check_fn_docs-0164d1852bc565d8)
+
+running 3 tests
+test given_missing_sections_when_checked_then_rejected ... ok
+test common::common_helpers_are_used ... ok
+test given_crate_when_checked_then_all_public_functions_have_sections ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-finite-fields-codes/d48f4a16c4d6100a/out/doc_examples-d48f4a16c4d6100a)
+
+running 16 tests
+test guide_bch_encode_and_decode ... ok
+test guide_extension_field_multiply_and_invert ... ok
+test guide_factor_equal_degree_and_errors ... ok
+test guide_factor_polynomial_over_gf_p ... ok
+test guide_prime_field_inverse_and_order ... ok
+test guide_prime_field_prime_test_and_errors ... ok
+test guide_reed_solomon_encode_and_decode ... ok
+test guide_weight_distribution_and_macwilliams_identity ... ok
+test readme_errors_and_input_rules ... ok
+test guide_hamming_and_reed_muller_correct_errors ... ok
+test guide_irreducible_errors ... ok
+test guide_links_and_task_coverage ... ok
+test guide_code_size_bounds ... ok
+test guide_irreducible_test_and_first_polynomial ... ok
+test readme_reed_solomon_quick_start ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/ext.rs (target/debug/build/ricemath-finite-fields-codes/8604689279a267ad/out/ext-8604689279a267ad)
+
+running 4 tests
+test input_order_and_reducible_moduli ... ok
+test common::common_helpers_are_used ... ok
+test exhaustive_small_fields_and_laws ... ok
+test replay_ext ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests/ext_minpoly.rs (target/debug/build/ricemath-finite-fields-codes/0bbb9dbbfa501f02/out/ext_minpoly-0bbb9dbbfa501f02)
+
+running 2 tests
+test common::common_helpers_are_used ... ok
+test replay_and_properties ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/factor.rs (target/debug/build/ricemath-finite-fields-codes/410cb9b73196dd5d/out/factor-410cb9b73196dd5d)
+
+running 10 tests
+test replay_coverage_accepts_denser_fixtures ... ok
+test multiplication_order_and_equal_degree ... ok
+test input_checks_and_capacity ... ok
+test replay_coverage_rejects_missing_rows ... ok
+test odd_characteristic_without_forming_prime_power ... ok
+test seeded_reconstruction_and_trial_division ... ok
+test structured_degree_64 ... ok
+test replay_equal_degree ... ok
+test replay_factor ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/field.rs (target/debug/build/ricemath-finite-fields-codes/929f6ff2519ee86a/out/field-929f6ff2519ee86a)
+
+running 4 tests
+test field_laws ... ok
+test prime_test_small_and_pseudoprimes ... ok
+test common::common_helpers_are_used ... ok
+test replay_field ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-finite-fields-codes/ed3578765d5e9a88/out/fixtures-ed3578765d5e9a88)
+
+running 4 tests
+test the_file_holds_the_plan ... ok
+test hard_cases_have_rows ... ok
+test value_rows_have_two_routes_and_error_rows_no_value ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/generator_refactor.rs (target/debug/build/ricemath-finite-fields-codes/81686c81cd3238c1/out/generator_refactor-81686c81cd3238c1)
+
+running 5 tests
+test given_generator_when_linted_then_no_baseline_is_needed ... ok
+test given_unusable_linter_when_probed_then_it_is_unavailable ... ok
+test common::common_helpers_are_used ... ok
+test given_routes_when_helpers_run_then_errors_and_sampling_stay_exact ... ok
+test given_failed_linter_when_checked_then_failure_is_reported ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/hamming.rs (target/debug/build/ricemath-finite-fields-codes/12c22ad873144d3a/out/hamming-12c22ad873144d3a)
+
+running 4 tests
+test input_ranges ... ok
+test common::common_helpers_are_used ... ok
+test replay_hamming_fixtures ... ok
+test single_errors_and_distances ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.67s
+
+     Running tests/irreducible.rs (target/debug/build/ricemath-finite-fields-codes/28c02cc3501d04c1/out/irreducible-28c02cc3501d04c1)
+
+running 7 tests
+test check_order_and_output_room ... ok
+test products_are_reducible ... ok
+test orders_and_first_primitive ... ok
+test gauss_counts ... ok
+test common::common_helpers_are_used ... ok
+test replay_irreducibility ... ok
+test replay_searches ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-finite-fields-codes/bd5d7528ef33b405/out/lint_standard-bd5d7528ef33b405)
+
+running 3 tests
+test common::common_helpers_are_used ... ok
+test given_rule_violations_when_self_tested_then_each_is_rejected ... ok
+test given_repository_when_checked_then_configuration_and_baselines_match ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.09s
+
+     Running tests/mutants_10_poly_hamming.rs (target/debug/build/ricemath-finite-fields-codes/4502c85729e23105/out/mutants_10_poly_hamming-4502c85729e23105)
+
+running 2 tests
+test erasure_decoding_matches_a_search_over_all_codewords ... ok
+test first_order_ml_decoding_picks_the_nearest_least_codeword ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.42s
+
+     Running tests/mutants_1_field.rs (target/debug/build/ricemath-finite-fields-codes/0452bf95af8a2d66/out/mutants_1_field-0452bf95af8a2d66)
+
+running 2 tests
+test subtraction_unreduced_operands ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/mutants_2_factor_poly.rs (target/debug/build/ricemath-finite-fields-codes/2690315dcf626eb8/out/mutants_2_factor_poly-2690315dcf626eb8)
+
+running 6 tests
+test equal_degree_exact_output_preserves_factor_metadata ... ok
+test monomial_products_retain_all_coefficients ... ok
+test constant_and_linear_degree_groups ... ok
+test equal_degree_short_output_is_unchanged ... ok
+test multiplicity_beyond_part_capacity_does_not_store_units ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/mutants_3_field_bch.rs (target/debug/build/ricemath-finite-fields-codes/aa04be8cf9b31bf8/out/mutants_3_field_bch-aa04be8cf9b31bf8)
+
+running 6 tests
+test constant_and_linear_factorization_boundaries ... ok
+test cyclic_zero_generator_is_rejected ... ok
+test reduced_subtraction_at_largest_modulus ... ok
+test highest_bch_message_and_single_low_bit_syndromes ... ok
+test equal_degree_accepts_exact_output_capacity ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/mutants_4_hamming_poly.rs (target/debug/build/ricemath-finite-fields-codes/86bc92a3a1f59279/out/mutants_4_hamming_poly-86bc92a3a1f59279)
+
+running 8 tests
+test rs_dimension_one_generator_fits_exact_room ... ok
+test rs_missing_locator_root_preserves_output ... ok
+test search_checks_room_before_group_overflow ... ok
+test rs_rejects_words_outside_every_correction_ball ... ok
+test extended_parity_error_is_removed ... ok
+test majority_tie_is_a_decoding_failure ... ok
+test rs_small_repetition_code_matches_distance_search ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/mutants_5_bch_field.rs (target/debug/build/ricemath-finite-fields-codes/9130e4bc7f45c78a/out/mutants_5_bch_field-9130e4bc7f45c78a)
+
+running 5 tests
+test bch_syndrome_errors_do_not_write_the_buffer ... ok
+test qr_input_boundaries_reject_composites_and_wrong_residues ... ok
+test factor_output_capacity_is_checked_before_writing ... ok
+test invalid_cyclic_arguments_preserve_validation_order ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/mutants_6_poly_hamming.rs (target/debug/build/ricemath-finite-fields-codes/0e0d4f7003619ad2/out/mutants_6_poly_hamming-0e0d4f7003619ad2)
+
+running 6 tests
+test hamming_boundary_bits_and_extended_parity ... ok
+test generator_reports_full_required_capacity ... ok
+test majority_tie_is_failure_and_transform_tie_chooses_least_word ... ok
+test multiplication_preserves_constant_and_linear_terms ... ok
