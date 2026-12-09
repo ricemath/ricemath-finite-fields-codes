@@ -1658,3 +1658,85 @@ ok  	github.com/ricemath/ricemath-finite-fields-codes-rust/go	0.012s
 ?   	github.com/ricemath/ricemath-finite-fields-codes-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes.pm syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Hamming.pm syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Poly.pm syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/ReedMuller.pm syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Bch.pm syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Error.pm syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Weights.pm syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/BchDecode.pm syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Bounds.pm syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Ext.pm syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Factor.pm syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Types.pm syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Sqfree.pm syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/RsDecode.pm syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Irreducible.pm syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/ReedSolomon.pm syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Field.pm syntax OK
+perl/t/14-bch_decode.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Fixture.pm syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/12-types.t syntax OK
+perl/t/15-hamming.t syntax OK
+perl/t/17-sqfree.t syntax OK
+perl/t/13-poly.t syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/16-reed_muller.t syntax OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes.pm pod syntax OK.
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Hamming.pm pod syntax OK.
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Poly.pm pod syntax OK.
+perl/lib/Math/RiceMath/FiniteFieldsCodes/ReedMuller.pm pod syntax OK.
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Bch.pm pod syntax OK.
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Weights.pm pod syntax OK.
+perl/lib/Math/RiceMath/FiniteFieldsCodes/BchDecode.pm pod syntax OK.
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Bounds.pm pod syntax OK.
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Ext.pm pod syntax OK.
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Factor.pm pod syntax OK.
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Types.pm pod syntax OK.
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Sqfree.pm pod syntax OK.
+perl/lib/Math/RiceMath/FiniteFieldsCodes/RsDecode.pm pod syntax OK.
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Irreducible.pm pod syntax OK.
+perl/lib/Math/RiceMath/FiniteFieldsCodes/ReedSolomon.pm pod syntax OK.
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Field.pm pod syntax OK.
+perl/t/lib/Fixture.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/Makefile.PL source OK
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes.pm source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Hamming.pm source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Poly.pm source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/ReedMuller.pm source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Bch.pm source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Error.pm source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Weights.pm source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/BchDecode.pm source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Bounds.pm source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Ext.pm source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Factor.pm source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Types.pm source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Sqfree.pm source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/RsDecode.pm source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Irreducible.pm source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/ReedSolomon.pm source OK
+perl/lib/Math/RiceMath/FiniteFieldsCodes/Field.pm source OK
+perl/t/14-bch_decode.t source OK
+perl/t/21-dist.t source OK
+perl/t/20-docs.t source OK
+perl/t/12-types.t source OK
+perl/t/15-hamming.t source OK
+perl/t/17-sqfree.t source OK
+perl/t/13-poly.t source OK
+perl/t/00-dist.t source OK
+perl/t/16-reed_muller.t source OK
+perl/t/lib/Fixture.pm source OK
+
+== Perl: perltidy -st shows no change
