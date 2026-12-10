@@ -17,16 +17,16 @@ The pure Go port is complete. Nothing is published.
 
 ## Use
 
-Module `github.com/ricemath/ricemath-finite-fields-codes-rust/go`, package `finitefieldscodes`: Go 1.24 or newer, standard library only.
+Module `ricemath.com/finite-fields-codes`, package `finitefieldscodes`: Go 1.24 or newer, standard library only.
 The module is not published. Clone the repository and add a local replacement to your application's `go.mod` (adjust the clone path):
 
 ```gomod
-require github.com/ricemath/ricemath-finite-fields-codes-rust/go v0.0.0
-replace github.com/ricemath/ricemath-finite-fields-codes-rust/go => ../ricemath-finite-fields-codes-rust/go
+require ricemath.com/finite-fields-codes v0.0.0
+replace ricemath.com/finite-fields-codes => ../ricemath-finite-fields-codes-rust/go
 ```
 
 ```go
-import "github.com/ricemath/ricemath-finite-fields-codes-rust/go"
+import "ricemath.com/finite-fields-codes"
 ```
 
 Construct initialized fields with `NewFp` or `NewExtField`; extension moduli may be reducible, so some elements have no inverse.

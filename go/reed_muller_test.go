@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/ricemath/ricemath-finite-fields-codes-rust/go/internal/fixture"
+	"ricemath.com/finite-fields-codes/internal/fixture"
 )
 
 func jsonArg[T any](r row, name string) T {
@@ -35,7 +35,7 @@ func TestRmDimensionRmGeneratorRmEncodeRmDecodeRm1DecodeMlRm1DecodeSoft(t *testi
 
 func replayData(t *testing.T, path string, count int, fn func(row) (string, error)) {
 	t.Helper()
-	table := must(fixture.Read("../tests/data/" + path))
+	table := must(fixture.Parse(repoFile(t, "tests/data/"+path)))
 	report := replayReport{}
 	for _, cols := range table.Rows {
 		r := row(cols)

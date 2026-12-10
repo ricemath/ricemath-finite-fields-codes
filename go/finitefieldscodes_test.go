@@ -10,14 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-finite-fields-codes-rust/go/internal/fixture"
+	"ricemath.com/finite-fields-codes/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "Cargo.toml")
 	if !strings.Contains(string(data), "version = \""+Version+"\"") {
 		t.Fatalf("version %q differs from Cargo.toml", Version)
 	}
@@ -58,7 +55,7 @@ func TestErrors(t *testing.T) {
 }
 
 func TestFixtureRead(t *testing.T) {
-	table, err := fixture.Read("../tests/fixtures/values.tsv")
+	table, err := fixture.Read("testdata/fixtures/values.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
