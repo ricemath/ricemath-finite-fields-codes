@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-finite-fields-codes-rust/go/internal/fixture"
+	"ricemath.com/finite-fields-codes/internal/fixture"
 )
 
 type searchFn func(Fp, int, []uint32) (int, error)
@@ -65,7 +65,7 @@ func TestFirstIrreducibleCheckOrderAndOutputRoom(t *testing.T) {
 }
 
 func TestCountPrimitiveReplay(t *testing.T) {
-	table := must(fixture.Read("../tests/data/poly_counts.tsv"))
+	table := must(fixture.Parse(repoFile(t, "tests/data/poly_counts.tsv")))
 	require(t, strings.Join(table.Columns, "\t") == "function\tcase\targs\terror\tout\troutes", table.Columns)
 	var counts [3]int
 	for _, f := range table.Rows {

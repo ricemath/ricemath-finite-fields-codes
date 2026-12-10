@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	finitefieldscodes "github.com/ricemath/ricemath-finite-fields-codes-rust/go"
+	finitefieldscodes "ricemath.com/finite-fields-codes"
 )
 
 func ExampleIsPrime() {

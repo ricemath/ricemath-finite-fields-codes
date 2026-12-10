@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/ricemath/ricemath-finite-fields-codes-rust/go/internal/fixture"
+	"ricemath.com/finite-fields-codes/internal/fixture"
 )
 
 func textValue[T any](v T, e error) (string, error) { return value(v), e }
@@ -27,7 +27,7 @@ func TestBchGeneratorBchDimensionBchEncodeBchSyndromesReplay(t *testing.T) {
 }
 
 func TestQrCyclicEncodeReplay(t *testing.T) {
-	table := must(fixture.Read("../tests/data/qr_codes.tsv"))
+	table := must(fixture.Parse(repoFile(t, "tests/data/qr_codes.tsv")))
 	report := replayReport{}
 	for _, columns := range table.Rows {
 		r := row(columns)
