@@ -18,11 +18,10 @@ The pure Go port is complete. Nothing is published.
 ## Use
 
 Module `ricemath.com/finite-fields-codes`, package `finitefieldscodes`: Go 1.24 or newer, standard library only.
-The module is not published. Clone the repository and add a local replacement to your application's `go.mod` (adjust the clone path):
+Install from the module proxy. See [go/README.md](../go/README.md) for more:
 
-```gomod
-require ricemath.com/finite-fields-codes v0.0.0
-replace ricemath.com/finite-fields-codes => ../ricemath-finite-fields-codes-rust/go
+```sh
+go get ricemath.com/finite-fields-codes@latest
 ```
 
 ```go
