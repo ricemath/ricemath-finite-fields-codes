@@ -21,6 +21,11 @@ func Read(path string) (*Table, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read fixtures: %w", err)
 	}
+	return Parse(data)
+}
+
+// Parse reads a table from the bytes of a fixture file.
+func Parse(data []byte) (*Table, error) {
 	table := &Table{}
 	lines := strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
 	for i, line := range lines {

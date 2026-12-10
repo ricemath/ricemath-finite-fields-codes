@@ -77,7 +77,7 @@ func docExampleBlocks(doc, source string) error {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readDocFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := readDocFile(t, "example_test.go")
 	if err := docExampleBlocks(doc, source); err != nil {
 		t.Fatal(err)
@@ -101,7 +101,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readDocFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	file, err := parser.ParseFile(token.NewFileSet(), "weights_test.go", nil, 0)
 	if err != nil {
 		t.Fatal(err)

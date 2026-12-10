@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-finite-fields-codes-rust/go/internal/fixture"
+	"ricemath.com/finite-fields-codes/internal/fixture"
 )
 
 type row []string
@@ -52,7 +52,7 @@ func (r row) list(name string) []uint32   { return parseList[uint32](r.arg(name)
 func (r row) list64(name string) []uint64 { return parseList[uint64](r.arg(name)) }
 func (r row) field() Fp                   { return must(NewFp(r.u32("p"))) }
 func allRows() []row {
-	table := must(fixture.Read("../tests/fixtures/values.tsv"))
+	table := must(fixture.Read("testdata/fixtures/values.tsv"))
 	if !reflect.DeepEqual(table.Columns, []string{"function", "case", "args", "error", "out", "routes"}) {
 		panic("values.tsv: column line")
 	}
