@@ -1,0 +1,19 @@
+ricemath-finite-fields-codes
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematical definitions.
+
+1. The formulas and methods are the definitions and textbook methods of finite fields and
+   coding theory (GF(p) and GF(p^m) arithmetic, Euclid, Rabin's irreducibility test, Yun's
+   square-free method, distinct-degree and Cantor-Zassenhaus factoring, Hamming, Reed-Muller,
+   Reed-Solomon and BCH codes, Berlekamp-Massey, Chien search, Forney's formula, Krawtchouk
+   polynomials, the MacWilliams identity, the code-size bounds). No text source was read for
+   the seed: the sources are cited in spec/*.yaml as not read.
+
+2. sympy (Python package), version 1.14.0, BSD-3-Clause
+   Used only by the fixture generator, for route X values (ntheory, galoistools). No code of
+   it is in this repository, and its source was not read.
+
+3. The library has no dependency.
