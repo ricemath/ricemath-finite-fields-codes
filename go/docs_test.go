@@ -134,3 +134,155 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	}
 	t.Fatal("function parity map not found")
 }
+
+func TestGoReadmeHasSectionsInOrder(t *testing.T) {
+	doc := readDocFile(t, "README.md")
+	last := -1
+	for _, head := range []string{"# finitefieldscodes\n", "## Install\n", "## Example\n", "## Functions\n", "## Errors\n", "## Accuracy\n", "## Versions\n", "## Documentation\n", "## Licence\n"} {
+		at := strings.Index(doc, "\n"+head)
+		if strings.HasPrefix(doc, head) {
+			at = 0
+		}
+		if at < 0 || at <= last {
+			t.Fatalf("README.md: section %q missing or out of order", strings.TrimSpace(head))
+		}
+		last = at
+	}
+	badge := "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/finite-fields-codes.svg)](https://pkg.go.dev/ricemath.com/finite-fields-codes)"
+	if !strings.Contains(doc, badge) {
+		t.Error("README.md: missing badge")
+	}
+}
+
+// readmeExampleError compares the README example with the first marked example.
+func readmeExampleError(doc, source string) error {
+	_, part, ok := strings.Cut(source, "// docs:start\n")
+	if !ok {
+		return fmt.Errorf("example_test.go: missing docs:start")
+	}
+	code, rest, ok := strings.Cut(part, "// docs:end")
+	if !ok {
+		return fmt.Errorf("example_test.go: missing docs:end")
+	}
+	lines := strings.Split(strings.TrimRight(code, "\t\n"), "\n")
+	for i, line := range lines {
+		lines[i] = strings.TrimPrefix(line, "\t")
+	}
+	_, goBlock, ok := strings.Cut(doc, "```go\n")
+	if !ok {
+		return fmt.Errorf("README.md: missing go block")
+	}
+	goBlock, _, _ = strings.Cut(goBlock, "\n```")
+	var body []string
+	for _, line := range strings.Split(goBlock, "\n") {
+		if strings.HasPrefix(line, "package main") || strings.HasPrefix(line, "import") ||
+			strings.HasPrefix(line, "func main") || strings.HasPrefix(line, "\tfinitefieldscodes \"") ||
+			line == "\t\"fmt\"" || line == ")" || line == "}" || line == "" {
+			continue
+		}
+		body = append(body, strings.TrimPrefix(line, "\t"))
+	}
+	if strings.Join(body, "\n") != strings.Join(lines, "\n") {
+		return fmt.Errorf("README.md: go block differs from the first marked example")
+	}
+	_, comments, ok := strings.Cut(rest, "// Output:\n")
+	if !ok {
+		return fmt.Errorf("example_test.go: missing Output")
+	}
+	var want []string
+	for _, line := range strings.Split(comments, "\n") {
+		line = strings.TrimSpace(line)
+		if !strings.HasPrefix(line, "//") {
+			break
+		}
+		want = append(want, strings.TrimPrefix(strings.TrimPrefix(line, "//"), " "))
+	}
+	_, text, ok := strings.Cut(doc, "```text\n")
+	if !ok {
+		return fmt.Errorf("README.md: missing text block")
+	}
+	text, _, _ = strings.Cut(text, "\n```")
+	got := strings.Split(text, "\n")
+	for i, value := range want {
+		if i >= len(got) || got[i] != value {
+			return fmt.Errorf("README.md: output line %d: want %q", i+1, value)
+		}
+	}
+	if len(got) != len(want) {
+		return fmt.Errorf("README.md: output line %d: extra line", len(want)+1)
+	}
+	return nil
+}
+
+func TestGoReadmeHoldsTheExample(t *testing.T) {
+	doc := readDocFile(t, "README.md")
+	source := readDocFile(t, "example_test.go")
+	if err := readmeExampleError(doc, source); err != nil {
+		t.Fatal(err)
+	}
+	changed := strings.Replace(doc, "```text\nIsPrime(0) = false", "```text\nIsPrime(0) = true", 1)
+	if err := readmeExampleError(changed, source); err == nil || !strings.Contains(err.Error(), "output line 1") {
+		t.Fatalf("changed output was not diagnosed: %v", err)
+	}
+}
+
+func TestGoDocLinks(t *testing.T) {
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		doc := readDocFile(t, name)
+		for _, part := range strings.Split(doc, "](")[1:] {
+			link, _, _ := strings.Cut(part, ")")
+			link, _, _ = strings.Cut(link, "#")
+			if strings.HasPrefix(link, "https://") {
+				continue
+			}
+			if strings.Contains(link, "://") || strings.HasPrefix(link, "/") || strings.HasPrefix(link, "..") {
+				t.Errorf("%s: link %q is not relative or https", name, link)
+				continue
+			}
+			if _, err := os.Stat(link); err != nil {
+				t.Errorf("%s: link %q: %v", name, link, err)
+			}
+		}
+	}
+}
+
+func TestGoChangelogTopVersion(t *testing.T) {
+	doc := readDocFile(t, "CHANGELOG.md")
+	_, rest, ok := strings.Cut(doc, "\n## [")
+	if !ok {
+		t.Fatal("CHANGELOG.md: no version entry")
+	}
+	top, _, _ := strings.Cut(rest, "]")
+	if top != Version {
+		t.Fatalf("CHANGELOG.md: top version %q, want %q", top, Version)
+	}
+	if !strings.Contains(doc, "`go/v<version>`") {
+		t.Error("CHANGELOG.md: missing tag form")
+	}
+}
+
+func TestGoFolderHasNoReplaceLine(t *testing.T) {
+	module := "ricemath.com/finite-fields-codes"
+	old := "github.com/ricemath/ricemath-finite-fields-codes" + "-rust/go"
+	err := filepath.WalkDir(".", func(path string, entry os.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || strings.HasSuffix(path, "_test.go") {
+			return err
+		}
+		data, err := os.ReadFile(filepath.Clean(path))
+		if err != nil {
+			return err
+		}
+		if strings.Contains(string(data), old) {
+			t.Errorf("%s names the old path", path)
+		}
+		for _, line := range strings.Split(string(data), "\n") {
+			if strings.Contains(line, "replace") && strings.Contains(line, module) {
+				t.Errorf("%s: replace line for the module: %q", path, line)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
