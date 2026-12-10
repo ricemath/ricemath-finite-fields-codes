@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["finite-field", "galois-field", "reed-solomon", "bch", "error-correction"]
 categories = ["mathematics", "algorithms", "encoding", "no-std"]
-repository = "https://github.com/ricemath/ricemath-finite-fields-codes-rust"
+repository = "https://github.com/ricemath/ricemath-finite-fields-codes"
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",

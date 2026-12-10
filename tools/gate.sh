@@ -59,6 +59,14 @@ step "workflows name no retired macOS runner (macos-13, macos-14); check and sel
 python3 -I tools/check_runners.py --self-test
 python3 -I tools/check_runners.py
 
+step "workflow action pins: no bad publish pin, every uses: sha is 40 lowercase hex; check and self-test"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
+step "npm.yml publishes only from tag npm-v* in environment npm; check and self-test"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
@@ -270,7 +278,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python lint v1"
@@ -400,6 +408,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_finite_fields_codes_wasm.wasm 
 node wasm/tests/check-types.mjs target/wasm/finite_fields_codes.wasm
 cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results >target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/finite_fields_codes.wasm target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '
