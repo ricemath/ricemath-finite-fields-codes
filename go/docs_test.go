@@ -171,6 +171,25 @@ func exampleOutputLines(rest string) ([]string, error) {
 	return want, nil
 }
 
+// readmeGoBody returns the README go block without the package, import and func main lines.
+func readmeGoBody(doc string) ([]string, error) {
+	_, goBlock, ok := strings.Cut(doc, "```go\n")
+	if !ok {
+		return nil, fmt.Errorf("README.md: missing go block")
+	}
+	goBlock, _, _ = strings.Cut(goBlock, "\n```")
+	var body []string
+	for _, line := range strings.Split(goBlock, "\n") {
+		if strings.HasPrefix(line, "package main") || strings.HasPrefix(line, "import") ||
+			strings.HasPrefix(line, "func main") || strings.HasPrefix(line, "\tfinitefieldscodes \"") ||
+			line == "\t\"fmt\"" || line == ")" || line == "}" || line == "" {
+			continue
+		}
+		body = append(body, strings.TrimPrefix(line, "\t"))
+	}
+	return body, nil
+}
+
 // readmeExampleError compares the README example with the first marked example.
 func readmeExampleError(doc, source string) error {
 	_, part, ok := strings.Cut(source, "// docs:start\n")
@@ -185,19 +204,9 @@ func readmeExampleError(doc, source string) error {
 	for i, line := range lines {
 		lines[i] = strings.TrimPrefix(line, "\t")
 	}
-	_, goBlock, ok := strings.Cut(doc, "```go\n")
-	if !ok {
-		return fmt.Errorf("README.md: missing go block")
-	}
-	goBlock, _, _ = strings.Cut(goBlock, "\n```")
-	var body []string
-	for _, line := range strings.Split(goBlock, "\n") {
-		if strings.HasPrefix(line, "package main") || strings.HasPrefix(line, "import") ||
-			strings.HasPrefix(line, "func main") || strings.HasPrefix(line, "\tfinitefieldscodes \"") ||
-			line == "\t\"fmt\"" || line == ")" || line == "}" || line == "" {
-			continue
-		}
-		body = append(body, strings.TrimPrefix(line, "\t"))
+	body, err := readmeGoBody(doc)
+	if err != nil {
+		return err
 	}
 	if strings.Join(body, "\n") != strings.Join(lines, "\n") {
 		return fmt.Errorf("README.md: go block differs from the first marked example")
