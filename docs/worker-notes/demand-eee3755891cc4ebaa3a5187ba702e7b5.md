@@ -1,0 +1,1 @@
+Go module path moved to ricemath.com/finite-fields-codes; repo-only tests use repoFile/repoDir (repo_test.go); fixture copy in go/testdata/fixtures; gate.sh got cmp check, GOFLAGS=-trimpath, RICEMATH_REPO_TESTS=1 and a standalone-copy step (no have_go function exists, so the step runs unconditionally). go test, vet, tidy ok; full gate not run.
