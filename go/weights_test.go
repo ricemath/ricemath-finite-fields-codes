@@ -3,7 +3,6 @@ package finitefieldscodes
 import (
 	"io/fs"
 	"math/big"
-	"os"
 	"reflect"
 	"regexp"
 	"strings"
