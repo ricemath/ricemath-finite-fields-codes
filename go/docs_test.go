@@ -154,6 +154,23 @@ func TestGoReadmeHasSectionsInOrder(t *testing.T) {
 	}
 }
 
+// exampleOutputLines reads the lines of the Output comment after an example body.
+func exampleOutputLines(rest string) ([]string, error) {
+	_, comments, ok := strings.Cut(rest, "// Output:\n")
+	if !ok {
+		return nil, fmt.Errorf("example_test.go: missing Output")
+	}
+	var want []string
+	for _, line := range strings.Split(comments, "\n") {
+		line = strings.TrimSpace(line)
+		if !strings.HasPrefix(line, "//") {
+			break
+		}
+		want = append(want, strings.TrimPrefix(strings.TrimPrefix(line, "//"), " "))
+	}
+	return want, nil
+}
+
 // readmeExampleError compares the README example with the first marked example.
 func readmeExampleError(doc, source string) error {
 	_, part, ok := strings.Cut(source, "// docs:start\n")
@@ -185,17 +202,9 @@ func readmeExampleError(doc, source string) error {
 	if strings.Join(body, "\n") != strings.Join(lines, "\n") {
 		return fmt.Errorf("README.md: go block differs from the first marked example")
 	}
-	_, comments, ok := strings.Cut(rest, "// Output:\n")
-	if !ok {
-		return fmt.Errorf("example_test.go: missing Output")
-	}
-	var want []string
-	for _, line := range strings.Split(comments, "\n") {
-		line = strings.TrimSpace(line)
-		if !strings.HasPrefix(line, "//") {
-			break
-		}
-		want = append(want, strings.TrimPrefix(strings.TrimPrefix(line, "//"), " "))
+	want, err := exampleOutputLines(rest)
+	if err != nil {
+		return err
 	}
 	_, text, ok := strings.Cut(doc, "```text\n")
 	if !ok {
@@ -264,25 +273,31 @@ func TestGoChangelogTopVersion(t *testing.T) {
 func TestGoFolderHasNoReplaceLine(t *testing.T) {
 	module := "ricemath.com/finite-fields-codes"
 	old := "github.com/ricemath/ricemath-finite-fields-codes" + "-rust/go"
-	err := filepath.WalkDir(".", func(path string, entry os.DirEntry, err error) error {
-		if err != nil || entry.IsDir() || strings.HasSuffix(path, "_test.go") {
-			return err
-		}
-		data, err := os.ReadFile(filepath.Clean(path))
+	var visit func(dir string)
+	visit = func(dir string) {
+		entries, err := os.ReadDir(dir)
 		if err != nil {
-			return err
+			t.Fatal(err)
 		}
-		if strings.Contains(string(data), old) {
-			t.Errorf("%s names the old path", path)
-		}
-		for _, line := range strings.Split(string(data), "\n") {
-			if strings.Contains(line, "replace") && strings.Contains(line, module) {
-				t.Errorf("%s: replace line for the module: %q", path, line)
+		for _, entry := range entries {
+			path := filepath.Join(dir, entry.Name())
+			if entry.IsDir() {
+				visit(path)
+				continue
+			}
+			if strings.HasSuffix(path, "_test.go") {
+				continue
+			}
+			data := readDocFile(t, path)
+			if strings.Contains(data, old) {
+				t.Errorf("%s names the old path", path)
+			}
+			for _, line := range strings.Split(data, "\n") {
+				if strings.Contains(line, "replace") && strings.Contains(line, module) {
+					t.Errorf("%s: replace line for the module: %q", path, line)
+				}
 			}
 		}
-		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
 	}
+	visit(".")
 }
