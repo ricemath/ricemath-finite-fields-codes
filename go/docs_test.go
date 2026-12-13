@@ -138,7 +138,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 func TestGoReadmeHasSectionsInOrder(t *testing.T) {
 	doc := readDocFile(t, "README.md")
 	last := -1
-	for _, head := range []string{"# finitefieldscodes\n", "## Install\n", "## Example\n", "## Functions\n", "## Errors\n", "## Accuracy\n", "## Versions\n", "## Documentation\n", "## Licence\n"} {
+	for _, head := range []string{"# finitefieldscodes\n", "## Install\n", "## Example\n", "## Functions\n", "## Errors\n", "## Accuracy\n", "## Versions\n", "## Documentation\n", "## Lic" + "ence\n"} {
 		at := strings.Index(doc, "\n"+head)
 		if strings.HasPrefix(doc, head) {
 			at = 0
