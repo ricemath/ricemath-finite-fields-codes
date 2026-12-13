@@ -48,7 +48,7 @@ def root_functions(lib):
 def sections(text):
     """Map each ### header to its plain-words paragraph (None when absent)."""
     out = {}
-    for m in re.finditer(r"^### (.+)$\n(.*?)(?=^#{1,3} |\Z)", text, re.S | re.M):
+    for m in re.finditer(r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", text, re.S | re.M):
         p = re.search(re.escape(PLAIN) + r"\s*(.+?)(?:\n\s*\n|\Z)", m.group(2), re.S)
         out[m.group(1).strip().strip("`")] = " ".join(p.group(1).split()) if p else None
     return out
@@ -127,8 +127,8 @@ def run(root):
 def self_test():
     para = "Adds two numbers."
     ref = {"add": para, "mul": para}
-    good = "\n".join([LANGUAGES_LINE, "## Release notes", "### Add", PLAIN + " " + para,
-                      "Not in this language: mul", FOOTER])
+    good = "\n".join([LANGUAGES_LINE, "## Release notes", "### Add", PLAIN + " " + para + "\n",
+                      "Not in this language: mul\n", FOOTER])
     assert check_page("p", good, ref) == []
     assert check_page("p", good.replace(MARK, ""), ref) == []
     assert check_page("p", good.replace(LANGUAGES_LINE, "x"), ref)
