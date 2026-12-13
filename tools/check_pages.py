@@ -1,5 +1,5 @@
-#!/usr/bin/env python3
 """Check the user pages of the repository. Use --self-test to test the checker."""
+
 import re
 import sys
 from pathlib import Path
@@ -7,29 +7,57 @@ from pathlib import Path
 B = "https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/"
 U = B + "docs/pages/under-construction.md#"
 LANGS = [
-    ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
-    ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
-    ("R (under construction)", U + "r"), ("Perl", "docs/perl.md"),
-    ("Java (under construction)", U + "java"), ("Ada (under construction)", U + "ada"),
+    ("Rust", "README.md"),
+    ("Go", "go/README.md"),
+    ("Python", "python/README.md"),
+    ("JavaScript and TypeScript", "wasm/js/README.md"),
+    ("C", "docs/c-api.md"),
+    ("R (under construction)", U + "r"),
+    ("Perl", "docs/perl.md"),
+    ("Java (under construction)", U + "java"),
+    ("Ada (under construction)", U + "ada"),
     ("Kotlin (under construction)", U + "kotlin"),
     ("Fortran (under construction)", U + "fortran"),
     ("MATLAB and Octave", "docs/matlab.md"),
-    ("C# and .NET (under construction)", U + "csharp"), ("Excel", "docs/excel.md"),
-    ("PHP (under construction)", U + "php"), ("Swift (under construction)", U + "swift"),
+    ("C# and .NET (under construction)", U + "csharp"),
+    ("Excel", "docs/excel.md"),
+    ("PHP (under construction)", U + "php"),
+    ("Swift (under construction)", U + "swift"),
     ("Visual Basic (under construction)", U + "vb"),
 ]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(
-    "[%s](%s)" % (n, u if u.startswith("http") else B + u) for n, u in LANGS)
+    f"[{n}]({u if u.startswith('http') else B + u})" for n, u in LANGS
+)
 FOOTER = (
     "---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
     "who makes this library.\n\nCopyright (c) 2026 Kevin J. Rice. Licensed under the "
-    "[MIT licence](" + B + "LICENSE-MIT) or the [Apache Licence 2.0](" + B
-    + "LICENSE-APACHE), at your option.\n\n<!-- user-page -->")
+    "[MIT licence]("
+    + B
+    + "LICENSE-MIT) or the [Apache Licence 2.0]("
+    + B
+    + "LICENSE-APACHE), at your option.\n\n<!-- user-page -->"
+)
 MARK = "<!-- user-page -->"
-BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
-          "route O", "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-         "docs/*.md", "docs/pages/*.md"]
+BANNED = [
+    "factory-progress",
+    "dev-0",
+    "PLAN.md",
+    "mutants",
+    "lint standard",
+    "fixture",
+    "route O",
+    "route X",
+    "not yet published",
+    "names no overlap",
+]
+PAGES = [
+    "README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+    "go/README.md",
+    "docs/*.md",
+    "docs/pages/*.md",
+]
 PLAIN = "**In plain words:**"
 
 
@@ -39,8 +67,8 @@ def norm(name):
 
 def root_functions(lib):
     names = []
-    for block in re.findall(r"pub use [^;]*;", lib, re.S):
-        inner = block[block.index("{"):] if "{" in block else block.split("::")[-1]
+    for block in re.findall(r"pub use [^;]*;", lib, re.DOTALL):
+        inner = block[block.index("{") :] if "{" in block else block.split("::")[-1]
         names += re.findall(r"\b([a-z][a-z0-9_]*)\b", inner)
     return sorted(set(names))
 
@@ -48,8 +76,12 @@ def root_functions(lib):
 def sections(text):
     """Map each ### header to its plain-words paragraph (None when absent)."""
     out = {}
-    for m in re.finditer(r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", text, re.S | re.M):
-        p = re.search(re.escape(PLAIN) + r"\s*(.+?)(?:\n\s*\n|\Z)", m.group(2), re.S)
+    for m in re.finditer(
+        r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", text, re.DOTALL | re.MULTILINE
+    ):
+        p = re.search(
+            re.escape(PLAIN) + r"\s*(.+?)(?:\n\s*\n|\Z)", m.group(2), re.DOTALL
+        )
         out[m.group(1).strip().strip("`")] = " ".join(p.group(1).split()) if p else None
     return out
 
@@ -99,7 +131,7 @@ def check_page(name, text, ref, special=False):
         if v != refn[key]:
             errs.append("plain words differ for " + k)
     omit = set()
-    for line in re.findall(r"^Not in this language:\s*(.+)$", body, re.M):
+    for line in re.findall(r"^Not in this language:\s*(.+)$", body, re.MULTILINE):
         omit |= {norm(x) for x in re.split(r"[,;]| and ", line.replace("`", ""))}
     omit = {o if o in refs_all else strip_new(o) for o in omit}
     for k in sorted(refs_all - seen - omit):
@@ -127,8 +159,16 @@ def run(root):
 def self_test():
     para = "Adds two numbers."
     ref = {"add": para, "mul": para}
-    good = "\n".join([LANGUAGES_LINE, "## Release notes", "### Add", PLAIN + " " + para + "\n",
-                      "Not in this language: mul\n", FOOTER])
+    good = "\n".join(
+        [
+            LANGUAGES_LINE,
+            "## Release notes",
+            "### Add",
+            PLAIN + " " + para + "\n",
+            "Not in this language: mul\n",
+            FOOTER,
+        ]
+    )
     assert check_page("p", good, ref) == []
     assert check_page("p", good.replace(MARK, ""), ref) == []
     assert check_page("p", good.replace(LANGUAGES_LINE, "x"), ref)
