@@ -41,7 +41,7 @@ fn plotkin_boundary_values() {
 #[test]
 fn error_display_text() {
     assert_eq!(Error::NoInverse.to_string(), "no inverse");
-    assert!(!Error::DecodingFailure.to_string().is_empty());
+    assert_ne!(Error::DecodingFailure.to_string(), "");
     let e = Error::InvalidInput {
         name: "x",
         reason: "bad",
@@ -118,7 +118,7 @@ fn bch_decode_single_error_and_clean_word() {
     let d = bch_decode(4, 19, 2, 465).unwrap();
     assert_eq!((d.codeword, d.message, d.errors), (465, 1, 0));
     for bit in 0..15 {
-        let d = bch_decode(4, 19, 2, 465 ^ (1 << bit)).unwrap();
+        let d = bch_decode(4, 19, 2, 0x1d1 ^ (1 << bit)).unwrap();
         assert_eq!((d.codeword, d.message, d.errors), (465, 1, 1), "bit {bit}");
     }
 }
