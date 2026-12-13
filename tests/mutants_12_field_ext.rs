@@ -150,3 +150,17 @@ fn rs_erasures_with_errors_and_erasures() {
         }
     }
 }
+
+#[test]
+fn min_poly_needs_room_for_m_plus_one_coefficients() {
+    let f = gf9();
+    let mut short = [0_u32; 2];
+    assert!(matches!(
+        f.min_poly(&[0, 1], &mut short),
+        Err(Error::BufferTooSmall { .. })
+    ));
+    let mut one = [0_u32; 1];
+    assert!(f.min_poly(&[0, 1], &mut one).is_err());
+    let mut exact = [0_u32; 3];
+    assert_eq!(f.min_poly(&[0, 1], &mut exact), Ok(3));
+}
