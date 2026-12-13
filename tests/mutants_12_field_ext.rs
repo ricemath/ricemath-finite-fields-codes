@@ -2,8 +2,8 @@
 //! minimal polynomial, the Plotkin bound, the error text, the BCH decoder and the erasure decoder.
 
 use ricemath_finite_fields_codes::bch_decode::bch_decode;
-use ricemath_finite_fields_codes::rs_decode::rs_decode_erasures;
 use ricemath_finite_fields_codes::ext::ExtField;
+use ricemath_finite_fields_codes::rs_decode::rs_decode_erasures;
 use ricemath_finite_fields_codes::{Error, Fp, plotkin_bound, rs_encode};
 
 #[test]
