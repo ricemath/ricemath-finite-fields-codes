@@ -20,6 +20,12 @@ procedure Test_Runner is
    --  Run-time equality, so that the compiler does not fold the test.
    function Same (A, B : Long_Long_Integer) return Boolean;
    pragma No_Inline (Same);
+   function Cargo_Version return String;
+   procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Texts (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class);
+   function Suite return AUnit.Test_Suites.Access_Test_Suite;
+   Rust_Case : aliased Rust_Test;
    function Same (A, B : Long_Long_Integer) return Boolean
    is (A = B);
 
@@ -121,7 +127,7 @@ procedure Test_Runner is
         new AUnit.Test_Suites.Test_Suite;
    begin
       Result.Add_Test
-        (AUnit.Test_Cases.Test_Case_Access'(new Rust_Test));
+        (Rust_Case'Unchecked_Access);
       return Result;
    end Suite;
 
