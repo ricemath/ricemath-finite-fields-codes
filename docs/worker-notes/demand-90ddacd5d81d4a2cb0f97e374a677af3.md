@@ -25,3 +25,4 @@ All 6276 in-repository Perl assertions passed. The gate built the correctly name
 Standalone tarball make test passed all 6041 assertions; repository-only documentation and distribution checks skipped as required. C smoke checks also passed.
 Gate passed C, WebAssembly fixture replay and documentation checks, and Python ctypes tests; remaining binding checks continue.
 Python native tests and wheel installation checks passed. MATLAB lint and Octave replay passed with zero fixture differences; awaiting the final gate result.
+Gate passed standalone CPAN and subsequent binding checks, then Excel tests failed because /usr/bin/node lacks TypeScript support. Correct the PATH override to keep /usr/local/bin/node and system Git together.
