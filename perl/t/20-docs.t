@@ -17,6 +17,9 @@ sub read_text {
     return $text;
 }
 
+Test2::V0::plan( skip_all => 'repository checkout required' )
+    if !-f File::Spec->catfile( $Bin, '..', '..', 'docs', 'perl.md' );
+
 my $root     = File::Spec->catdir( $Bin, '..', '..' );
 my $doc      = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $example  = File::Spec->catfile( $Bin, '..', 'examples', 'example.pl' );

@@ -26,8 +26,8 @@ sub invoke {
     return "value=$v";
 }
 my %counts;
-for my $file (qw(fixtures/values.tsv data/ext_minpoly.tsv data/poly_counts.tsv)) {
-    for my $row ( @{ read_fixture( File::Spec->catfile( $Bin, "..", "..", "tests", $file ) ) } ) {
+for my $file (qw(values.tsv ext_minpoly.tsv poly_counts.tsv)) {
+    for my $row ( @{ read_fixture( File::Spec->catfile( $Bin, "fixtures", $file ) ) } ) {
         my ($name) = $row->{function} =~ m{\A (?:hamming|irreducible)::(\w+) \z}xms;
         next if !defined $name;
         my @args;

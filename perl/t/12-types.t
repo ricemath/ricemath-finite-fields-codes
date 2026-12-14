@@ -11,7 +11,7 @@ use Fixture qw(read_fixture parse_args);
 use Math::RiceMath::FiniteFieldsCodes;
 use Math::RiceMath::FiniteFieldsCodes::Field qw(is_prime);
 
-my $values = File::Spec->catfile( $Bin, '..', '..', 'tests', 'fixtures', 'values.tsv' );
+my $values = File::Spec->catfile( $Bin, 'fixtures', 'values.tsv' );
 my @rows   = grep { $_->{function} eq 'field::is_prime' } @{ read_fixture($values) };
 Test2::V0::is( scalar @rows, 14, 'is_prime fixture rows found' );
 

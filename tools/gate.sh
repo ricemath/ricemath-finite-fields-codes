@@ -387,6 +387,29 @@ done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -na
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball outside the repository"
+python3 -I - <<'PY_CPAN'
+import pathlib
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+with tempfile.TemporaryDirectory(prefix="ricemath-cpan-build-") as build_dir, \
+     tempfile.TemporaryDirectory(prefix="ricemath-cpan-test-") as test_dir:
+    source = pathlib.Path(build_dir) / "perl"
+    shutil.copytree("perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "distcheck"],
+                    ["make", "-j", "2", "dist"]):
+        subprocess.run(command, cwd=source, check=True)
+    name = "Math-RiceMath-FiniteFieldsCodes-v0.1.1"
+    with tarfile.open(source / (name + ".tar.gz")) as archive:
+        archive.extractall(test_dir, filter="data")
+    unpacked = pathlib.Path(test_dir) / name
+    for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "test"]):
+        subprocess.run(command, cwd=unpacked, check=True)
+PY_CPAN
+
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 

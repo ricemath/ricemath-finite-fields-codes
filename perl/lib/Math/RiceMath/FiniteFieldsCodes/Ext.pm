@@ -1,7 +1,7 @@
 package Math::RiceMath::FiniteFieldsCodes::Ext;
 use strict;
 use warnings;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 
 package Math::RiceMath::FiniteFieldsCodes::ExtField;    ## no critic (Modules::ProhibitMultiplePackages) -- public quotient-algebra class belongs to Ext
 use Math::BigInt;

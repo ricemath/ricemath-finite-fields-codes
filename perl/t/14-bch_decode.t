@@ -28,8 +28,8 @@ sub invoke {
     return "value=$v";
 }
 my %counts;
-for my $row ( map { @{ read_fixture( File::Spec->catfile( $Bin, '..', '..', 'tests', $_ ) ) } }
-    qw(fixtures/values.tsv data/ext_minpoly.tsv) )
+for my $row ( map { @{ read_fixture( File::Spec->catfile( $Bin, 'fixtures', $_ ) ) } }
+    qw(values.tsv ext_minpoly.tsv) )
 {
     my ( $part, $name ) = $row->{function} =~ m{\A (ext|bounds|bch_decode)::(\w+) \z}xms;
     next if !defined $part;
