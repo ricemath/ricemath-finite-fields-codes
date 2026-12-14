@@ -92,8 +92,11 @@ if ( -d File::Spec->catdir( $repository_tests, 'fixtures' ) ) {
     }
 }
 
-my $workflow_path = File::Spec->catfile( $dist, '..', '.github', 'workflows', 'cpan.yml' );
-if ( -f File::Spec->catfile( $dist, '..', 'Cargo.toml' ) ) {
+# The workflow checks run in a sub so that the main code stays within the complexity limit.
+sub check_cpan_workflow {
+    my ($dist_root) = @_;
+    my $workflow_path = File::Spec->catfile( $dist_root, '..', '.github', 'workflows', 'cpan.yml' );
+    if ( -f File::Spec->catfile( $dist_root, '..', 'Cargo.toml' ) ) {
     Test2::V0::ok( -f $workflow_path, 'CPAN workflow exists in the repository checkout' );
     open my $workflow_handle, '<', $workflow_path
         or croak "Cannot open $workflow_path: $!";
@@ -105,8 +108,10 @@ if ( -f File::Spec->catfile( $dist, '..', 'Cargo.toml' ) ) {
         'CPAN workflow supports manual test runs' );
     Test2::V0::like( $workflow, qr/^\s+environment:\s*cpan\s*$/xms,
         'CPAN upload uses the cpan environment' );
-    Test2::V0::like( $workflow,
-        qr/if:\s*github\.event_name\s*==\s*'push'.*?startsWith\(github\.ref,\s*'refs\/tags\/v'\).*?startsWith\(github\.ref,\s*'refs\/tags\/perl-v'\)/xs,
+    my $push_gate  = qr/if:\s*github\.event_name\s*==\s*'push'/xms;
+    my $v_tag_gate = qr/startsWith\(github\.ref,\s*'refs\/tags\/v'\)/xms;
+    my $perl_gate  = qr/startsWith\(github\.ref,\s*'refs\/tags\/perl-v'\)/xms;
+    Test2::V0::like( $workflow, qr/$push_gate .*? $v_tag_gate .*? $perl_gate/xms,
         'CPAN upload is limited to a pushed v or perl-v tag' );
     Test2::V0::like( $workflow, qr{fastapi\.metacpan\.org/v1/release/}xms,
         'CPAN upload checks MetaCPAN for an existing release' );
