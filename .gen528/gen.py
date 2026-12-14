@@ -29,11 +29,11 @@ for fn in sorted(os.listdir("go")):
 
 def signature(recv, name):
     if recv:
-        m = re.search(r"^func \((\w+) " + recv + r"\) " + name + r"\((.*)\)\s*(.*?)\s*\{", gosrc, re.M)
+        m = re.search(r"^func \((\w+) " + recv + r"\) " + name + r"\((.*?)\)\s*(.*?)\s*\{", gosrc, re.M)
         if not m:
             return None
         return ("func (%s %s) %s(%s) %s" % (m.group(1), recv, name, m.group(2), m.group(3))).strip(), m.group(2), m.group(3), m.group(1)
-    m = re.search(r"^func " + name + r"\((.*)\)\s*(.*?)\s*\{", gosrc, re.M)
+    m = re.search(r"^func " + name + r"\((.*?)\)\s*(.*?)\s*\{", gosrc, re.M)
     if not m:
         return None
     return ("func %s(%s) %s" % (name, m.group(1), m.group(2))).strip(), m.group(1), m.group(2), None
@@ -271,7 +271,7 @@ for key in final:
     for n, t in parse_params(params):
         d = items.get(n, "") or ("the field" if t == "Fp" else "")
         rows.append((n, t, unit_of(t, n), d))
-    lines = ["### `%s`" % gh, "", "- **In plain words:** " + plain, "- **Call:** `%s`" % sigline, ""]
+    lines = ["### `%s`" % gh, "", "- **In plain words:** " + plain, "", "- **Call:** `%s`" % sigline, ""]
     if rows:
         lines += ["- **Inputs:**", "", "| Name | Type | Unit | Meaning and limits |", "|---|---|---|---|"]
         for n, t, u, d in rows:
