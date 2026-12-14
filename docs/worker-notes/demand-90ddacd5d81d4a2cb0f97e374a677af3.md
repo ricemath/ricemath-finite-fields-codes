@@ -21,3 +21,4 @@ Final gate run is using complete system-Git archive output and a writable tempor
 Gate rerun continues; all source changes are complete, and validation is the only remaining work.
 System-Git gate rerun reached the standalone module check successfully; waiting for Perl lint, repository tests, and the standalone CPAN smoke test.
 Perl syntax, POD, perlcritic, and perltidy all passed in the gate. Full replay suite is running before the archive smoke test.
+All 6276 in-repository Perl assertions passed. The gate built the correctly named v0.1.1 archive and began fixture replay from its extracted contents outside the repository.
