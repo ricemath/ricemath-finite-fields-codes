@@ -15,3 +15,4 @@ The gate passed Rust and initial Go checks, then staticcheck failed on its read-
 The corrected manifest test passes all 45 assertions inside a fresh extracted archive. Gate rerun uses only a temporary cache override.
 Gate rerun continues through the repository checks with the temporary cache; no further source changes are needed.
 Full gate remains in progress; extracted-archive manifest, strict version, metadata resources, and fixture equality checks pass.
+Temporary-cache rerun passed Go staticcheck, golangci-lint (zero issues), and race-detector tests; continuing to Perl packaging and the remaining language checks.
