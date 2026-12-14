@@ -5,21 +5,30 @@ build-backend = "maturin"
 [project]
 name = "pyrmathfinitefieldscodes"
 version = "0.1.1"
-description = "Exact finite field arithmetic, polynomial factoring, error-correcting codes and code bounds for Python."
+description = "Exact arithmetic in finite fields, polynomial factoring and error-correcting codes for Python."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
+keywords = ["finite field", "Galois field", "polynomial", "factorization", "error-correcting code", "Reed-Solomon", "BCH", "Hamming", "Reed-Muller", "coding theory"]
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
+    "Topic :: Communications",
     "Topic :: Scientific/Engineering :: Mathematics",
     "Typing :: Typed",
 ]
@@ -31,7 +40,7 @@ Install = "https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/do
 Wheels = "https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python-wheels.md"
 "Python notes" = "https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python-notes.md"
 Changelog = "https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/CHANGELOG.md"
-Repository = "https://github.com/ricemath/ricemath-finite-fields-codes-rust"
+Repository = "https://github.com/ricemath/ricemath-finite-fields-codes"
 Issues = "https://github.com/ricemath/ricemath-finite-fields-codes/issues"
 
 [tool.maturin]

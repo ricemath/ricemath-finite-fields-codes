@@ -138,7 +138,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 func TestGoReadmeHasSectionsInOrder(t *testing.T) {
 	doc := readDocFile(t, "README.md")
 	last := -1
-	for _, head := range []string{"# finitefieldscodes\n", "## Install\n", "## Example\n", "## Functions\n", "## Errors\n", "## Accuracy\n", "## Versions\n", "## Documentation\n", "## Lic" + "ence\n"} {
+	for _, head := range []string{"# finitefieldscodes, for Go\n", "## Install\n", "## Quick start\n", "## Functions\n", "## Errors\n", "## Number types\n", "## Accuracy\n", "## Release notes\n", "## Help\n", "## Technical notes\n"} {
 		at := strings.Index(doc, "\n"+head)
 		if strings.HasPrefix(doc, head) {
 			at = 0
@@ -250,7 +250,7 @@ func TestGoDocLinks(t *testing.T) {
 		for _, part := range strings.Split(doc, "](")[1:] {
 			link, _, _ := strings.Cut(part, ")")
 			link, _, _ = strings.Cut(link, "#")
-			if strings.HasPrefix(link, "https://") {
+			if link == "" || strings.HasPrefix(link, "https://") {
 				continue
 			}
 			if strings.Contains(link, "://") || strings.HasPrefix(link, "/") || strings.HasPrefix(link, "..") {
