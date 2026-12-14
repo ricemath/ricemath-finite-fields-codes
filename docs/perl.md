@@ -8,7 +8,8 @@ The Perl module `Math::RiceMath::FiniteFieldsCodes` is a pure-Perl version of th
 
 ## Install
 
-The module is in this repository. It is in no package registry, so you build it from a checkout.
+Install the module from CPAN with `cpanm Math::RiceMath::FiniteFieldsCodes`. Read the
+[module page on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::FiniteFieldsCodes).
 
 - **Supported versions:** Perl 5.20 or newer.
 - **Platforms:** any platform that runs Perl 5.20. The code is pure Perl.
@@ -20,7 +21,7 @@ To run a program with no install, give Perl the library folder from the reposito
 perl -Iperl/lib perl/examples/example.pl
 ```
 
-To install the module, use the standard commands:
+To build the module from this repository, use these commands:
 
 ```sh
 cd perl

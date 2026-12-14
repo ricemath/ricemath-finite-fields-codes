@@ -93,7 +93,8 @@ if ( -d File::Spec->catdir( $repository_tests, 'fixtures' ) ) {
 }
 
 my $workflow_path = File::Spec->catfile( $dist, '..', '.github', 'workflows', 'cpan.yml' );
-if ( -f $workflow_path ) {
+if ( -f File::Spec->catfile( $dist, '..', 'Cargo.toml' ) ) {
+    Test2::V0::ok( -f $workflow_path, 'CPAN workflow exists in the repository checkout' );
     open my $workflow_handle, '<', $workflow_path
         or croak "Cannot open $workflow_path: $!";
     my $workflow = do { local $/ = undef; <$workflow_handle> };

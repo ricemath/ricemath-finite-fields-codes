@@ -1,0 +1,57 @@
+name: CPAN
+on:
+  push:
+    tags: ["perl-v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install test dependency
+        run: cpanm --notest Test2::V0
+      - name: Build and test standalone distribution
+        working-directory: perl
+        run: |
+          perl Makefile.PL
+          make distcheck
+          make dist
+          mkdir -p "$RUNNER_TEMP/cpan-source" "$RUNNER_TEMP/cpan-test"
+          cp Math-RiceMath-FiniteFieldsCodes-*.tar.gz "$RUNNER_TEMP/cpan-source/"
+          tar -xzf "$RUNNER_TEMP/cpan-source/"*.tar.gz -C "$RUNNER_TEMP/cpan-test"
+          cd "$RUNNER_TEMP/cpan-test/Math-RiceMath-FiniteFieldsCodes-"*
+          perl Makefile.PL
+          make test
+      - uses: actions/upload-artifact@0b7f8abb1508181956e8e162db84b466c27e18ce # v4.6.2
+        with:
+          name: cpan-dist
+          path: perl/Math-RiceMath-FiniteFieldsCodes-*.tar.gz
+          if-no-files-found: error
+  publish:
+    needs: test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/perl-v')
+    runs-on: ubuntu-latest
+    environment: cpan
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cpan-dist
+          path: dist
+      - name: Verify tag version and upload
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: |
+          set -eu
+          tarball="$(find dist -maxdepth 1 -type f -name 'Math-RiceMath-FiniteFieldsCodes-*.tar.gz' -print -quit)"
+          test -n "$tarball"
+          tarball_version="${tarball##*Math-RiceMath-FiniteFieldsCodes-}"
+          tarball_version="${tarball_version%.tar.gz}"
+          tag_version="${GITHUB_REF_NAME#perl-}"
+          tag_version="${tag_version#v}"
+          test "$tag_version" = "$tarball_version"
+          cpanm --notest CPAN::Uploader
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" "$tarball"
