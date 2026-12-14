@@ -22,8 +22,9 @@ chomp @manifest;
 
 sub generated {
     my ($path) = @_;
-    return $path =~ m{\A (?: META[.](?:json|yml) | MYMETA[.](?:json|yml)
-        | Makefile(?:[.]old)? | pm_to_blib ) \z}xms;
+    my %generated = map { $_ => 1 }
+        qw(META.json META.yml MYMETA.json MYMETA.yml Makefile Makefile.old pm_to_blib);
+    return exists $generated{$path};
 }
 @manifest = grep { !generated($_) } @manifest;
 
@@ -32,8 +33,9 @@ find(
     {   no_chdir => 1,
         wanted   => sub {
             if (-d $File::Find::name
-                && $File::Find::name =~ m{(?: \A | [/\\] )
-                    (?: blib | Math-RiceMath-FiniteFieldsCodes-v[0-9.]+ ) \z}xms
+                && (   $File::Find::name =~ m{[/\\] blib \z}xms
+                    || $File::Find::name
+                    =~ m{[/\\] Math-RiceMath-FiniteFieldsCodes-v[0-9.]+ \z}xms )
                 )
             {
                 $File::Find::prune = 1;

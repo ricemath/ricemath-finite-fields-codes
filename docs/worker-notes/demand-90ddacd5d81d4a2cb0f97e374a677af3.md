@@ -5,3 +5,4 @@ Run focused Perl checks and the project gate; record results here.
 - 2026-12-14T18:01:53Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-90ddacd5d81d4a2cb0f97e374a677af3.md, perl/t/00-dist.t.
 Confirmed the release-version regression fails; found five additional generated TSV inputs required by the existing replay tests.
 Implemented strict library versions, CPAN metadata and documents, local fixture paths, and a gate smoke test that builds and tests the extracted archive.
+Focused replay tests are running; perlcritic found two overly complex test regexes, now simplified without exceptions.
