@@ -71,8 +71,7 @@ is
    function Invalid (Name, Reason : String) return Error
    with Pre => Name'Length <= Max_Text and then Reason'Length <= Max_Text;
 
-   function Buffer_Too_Small_Error (Name : String; Needed : Count)
-     return Error
+   function Buffer_Too_Small_Error (Name : String; Needed : Count) return Error
    with Pre => Name'Length <= Max_Text;
 
    function No_Value_Error (Reason : String) return Error

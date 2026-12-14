@@ -12,45 +12,46 @@ is
       return Result;
    end To_Text;
 
-   function Invalid (Name, Reason : String) return Error is
-     (Kind   => Invalid_Input,
-      Name   => To_Text (Name),
-      Reason => To_Text (Reason));
+   function Invalid (Name, Reason : String) return Error
+   is (Kind   => Invalid_Input,
+       Name   => To_Text (Name),
+       Reason => To_Text (Reason));
 
-   function Buffer_Too_Small_Error (Name : String; Needed : Count)
-     return Error is
-     (Kind        => Buffer_Too_Small,
-      Buffer_Name => To_Text (Name),
-      Needed      => Needed);
+   function Buffer_Too_Small_Error (Name : String; Needed : Count) return Error
+   is (Kind        => Buffer_Too_Small,
+       Buffer_Name => To_Text (Name),
+       Needed      => Needed);
 
-   function No_Value_Error (Reason : String) return Error is
-     (Kind => No_Value, Why => To_Text (Reason));
+   function No_Value_Error (Reason : String) return Error
+   is (Kind => No_Value, Why => To_Text (Reason));
 
-   function Overflow_Error (Reason : String) return Error is
-     (Kind => Overflow, Why => To_Text (Reason));
+   function Overflow_Error (Reason : String) return Error
+   is (Kind => Overflow, Why => To_Text (Reason));
 
    function Message (E : Error) return String is
    begin
       case E.Kind is
-         when Ok =>
+         when Ok               =>
             return "";
 
-         when Invalid_Input =>
-            return "invalid input " & Image (E.Name) & ": "
-              & Image (E.Reason);
+         when Invalid_Input    =>
+            return "invalid input " & Image (E.Name) & ": " & Image (E.Reason);
 
          when Buffer_Too_Small =>
-            return "output " & Image (E.Buffer_Name) & " is too short: "
+            return
+              "output "
+              & Image (E.Buffer_Name)
+              & " is too short: "
               & Ada.Strings.Fixed.Trim (E.Needed'Image, Ada.Strings.Left)
               & " entries needed";
 
-         when No_Inverse =>
+         when No_Inverse       =>
             return "no inverse";
 
-         when No_Value =>
+         when No_Value         =>
             return "no value: " & Image (E.Why);
 
-         when Overflow =>
+         when Overflow         =>
             return "overflow: " & Image (E.Why);
 
          when Decoding_Failure =>
