@@ -10,6 +10,7 @@ require Test2::V0;
 use File::Find qw(find);
 use File::Spec;
 use FindBin qw($Bin);
+use version ();
 
 my $dist          = File::Spec->catdir( $Bin, '..' );
 my $manifest_path = File::Spec->catfile( $dist, 'MANIFEST' );
@@ -42,6 +43,9 @@ for my $entry (@manifest) {
 
 require Math::RiceMath::FiniteFieldsCodes;
 Test2::V0::pass('The module loads');
+Test2::V0::ok( version::is_strict($Math::RiceMath::FiniteFieldsCodes::VERSION),
+    'Distribution version is strict' );
+Test2::V0::is( $Math::RiceMath::FiniteFieldsCodes::VERSION, 'v0.1.1', 'Release version' );
 
 my $cargo_path = File::Spec->catfile( $dist, '..', 'Cargo.toml' );
 open my $cargo_handle, '<', $cargo_path or croak "Cannot open $cargo_path: $!";
