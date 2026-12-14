@@ -25,7 +25,7 @@ The wheels are for these platforms:
 - macOS x86_64 and arm64 (11.0 or later)
 - Windows x64
 
-A wheel has no runtime dependency. Read the [install guide](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python-install.md) and the [wheel notes](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python-wheels.md) for more. The [Python document](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python.md) gives the technical details of the package.
+A wheel has no runtime dependency. Read the [install guide](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python-install.md) and the [wheel notes](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python-notes.md) for more. The [Python document](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python.md) gives the technical details of the package.
 
 ## Quick start
 
@@ -98,7 +98,7 @@ Words to know:
 - **Weight:** the number of symbols in a word that are not zero.
 - **Weight distribution:** how many codewords have each weight.
 
-All functions are in the package. This index lists them by task. Each name links to its section.
+All functions are in the package. This index lists them by task. Each name links to its section. In each example, `ff` is the package imported as in Install.
 
 - Primes: [`is_prime`](#is_prime).
 - Polynomial arithmetic over GF(p): [`poly_degree`](#poly_degree), [`poly_add`](#poly_add), [`poly_sub`](#poly_sub), [`poly_scale`](#poly_scale), [`poly_mul`](#poly_mul), [`poly_div_rem`](#poly_div_rem), [`poly_rem`](#poly_rem), [`poly_monic`](#poly_monic), [`poly_gcd`](#poly_gcd), [`poly_eval`](#poly_eval), [`poly_derivative`](#poly_derivative).
