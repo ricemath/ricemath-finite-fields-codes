@@ -164,7 +164,13 @@ fn guide_links_and_task_coverage() -> Result<(), Box<dyn core::error::Error>> {
         let text = std::fs::read_to_string(&path)?;
         for tail in text.split("](").skip(1) {
             let target = tail.split(')').next().unwrap_or("");
+            let base = "https://github.com/ricemath/ricemath-finite-fields-codes/";
             let file = target.split('#').next().unwrap_or("");
+            // A README link is absolute: a file of this repository, an issues page or a home page.
+            let file = file.strip_prefix(&format!("{base}blob/main/")).unwrap_or(file);
+            if file.is_empty() || file.starts_with(base) || file.starts_with("https://justanyone.com") {
+                continue;
+            }
             assert!(!file.contains("://"), "external link in {}", path.display());
             let parent = path.parent().ok_or("page has no parent")?;
             assert!(parent.join(file).is_file(), "{path:?}: {target}");

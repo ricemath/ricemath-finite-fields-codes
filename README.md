@@ -165,6 +165,7 @@ Index of the functions:
 ### `Fp::new`
 
 - **In plain words:** Makes a number system that wraps around at a prime number. You need it first, before you do any other field work.
+
 - **Call:**
 
   ```rust
@@ -201,6 +202,7 @@ Index of the functions:
 ### `Fp::modulus`
 
 - **In plain words:** Tells you the prime that the field wraps around at. You need it when you must loop over all numbers of the field.
+
 - **Call:**
 
   ```rust
@@ -236,6 +238,7 @@ Index of the functions:
 ### `Fp::reduce`
 
 - **In plain words:** Brings any large whole number into the field. The answer is the remainder after you divide by the prime.
+
 - **Call:**
 
   ```rust
@@ -272,6 +275,7 @@ Index of the functions:
 ### `Fp::add`
 
 - **In plain words:** Adds two numbers of the field. The answer wraps around at the prime.
+
 - **Call:**
 
   ```rust
@@ -309,6 +313,7 @@ Index of the functions:
 ### `Fp::sub`
 
 - **In plain words:** Subtracts one number of the field from another. The answer wraps around at the prime, so it is never negative.
+
 - **Call:**
 
   ```rust
@@ -346,6 +351,7 @@ Index of the functions:
 ### `Fp::neg`
 
 - **In plain words:** Gives the number that you add to the input to get zero.
+
 - **Call:**
 
   ```rust
@@ -382,6 +388,7 @@ Index of the functions:
 ### `Fp::mul`
 
 - **In plain words:** Multiplies two numbers of the field. The answer wraps around at the prime.
+
 - **Call:**
 
   ```rust
@@ -419,6 +426,7 @@ Index of the functions:
 ### `Fp::pow`
 
 - **In plain words:** Multiplies a number by itself many times, and keeps the answer in the field. You need it for large powers that you cannot do by hand.
+
 - **Call:**
 
   ```rust
@@ -456,6 +464,7 @@ Index of the functions:
 ### `Fp::inv`
 
 - **In plain words:** Finds the number that you multiply by the input to get 1. You need it when you want to divide.
+
 - **Call:**
 
   ```rust
@@ -494,6 +503,7 @@ Index of the functions:
 ### `Fp::div`
 
 - **In plain words:** Divides one number of the field by another. The answer is exact and it stays in the field.
+
 - **Call:**
 
   ```rust
@@ -533,6 +543,7 @@ Index of the functions:
 ### `Fp::order`
 
 - **In plain words:** Tells you how many times you must multiply a number by itself to get 1. It helps you to find numbers that make good codes.
+
 - **Call:**
 
   ```rust
@@ -570,6 +581,7 @@ Index of the functions:
 ### `Fp::primitive_root`
 
 - **In plain words:** Finds a number whose powers make every non-zero number of the field. You need it to build codes that use all the field.
+
 - **Call:**
 
   ```rust
@@ -605,6 +617,7 @@ Index of the functions:
 ### `is_prime`
 
 - **In plain words:** Tells you if a number is a prime. You need it before you make a field.
+
 - **Call:**
 
   ```rust
@@ -638,6 +651,7 @@ Index of the functions:
 ### `poly::degree`
 
 - **In plain words:** Tells you the highest power of `x` in a polynomial. The zero polynomial has no degree.
+
 - **Call:**
 
   ```rust
@@ -672,6 +686,7 @@ Index of the functions:
 ### `poly::add`
 
 - **In plain words:** Adds two polynomials.
+
 - **Call:**
 
   ```rust
@@ -714,6 +729,7 @@ Index of the functions:
 ### `poly::sub`
 
 - **In plain words:** Subtracts one polynomial from another.
+
 - **Call:**
 
   ```rust
@@ -756,6 +772,7 @@ Index of the functions:
 ### `poly::scale`
 
 - **In plain words:** Multiplies each coefficient of a polynomial by one number.
+
 - **Call:**
 
   ```rust
@@ -798,6 +815,7 @@ Index of the functions:
 ### `poly::mul`
 
 - **In plain words:** Multiplies two polynomials.
+
 - **Call:**
 
   ```rust
@@ -840,6 +858,7 @@ Index of the functions:
 ### `poly::div_rem`
 
 - **In plain words:** Divides one polynomial by another and gives the quotient and the remainder. You need it for long division, as with whole numbers.
+
 - **Call:**
 
   ```rust
@@ -883,6 +902,7 @@ Index of the functions:
 ### `poly::rem`
 
 - **In plain words:** Gives the remainder when you divide one polynomial by another.
+
 - **Call:**
 
   ```rust
@@ -925,6 +945,7 @@ Index of the functions:
 ### `poly::monic`
 
 - **In plain words:** Scales a polynomial so that its highest coefficient is 1. You need it to compare polynomials in a standard form.
+
 - **Call:**
 
   ```rust
@@ -966,6 +987,7 @@ Index of the functions:
 ### `poly::gcd`
 
 - **In plain words:** Finds the largest polynomial that divides two polynomials. You need it to find out if two polynomials share a factor.
+
 - **Call:**
 
   ```rust
@@ -1009,6 +1031,7 @@ Index of the functions:
 ### `poly::eval`
 
 - **In plain words:** Puts a number into a polynomial and gives the result. You need it to check if a number is a root.
+
 - **Call:**
 
   ```rust
@@ -1047,6 +1070,7 @@ Index of the functions:
 ### `poly::derivative`
 
 - **In plain words:** Gives the slope polynomial of a polynomial, that is, its formal derivative. You need it to find repeated factors.
+
 - **Call:**
 
   ```rust
@@ -1088,6 +1112,7 @@ Index of the functions:
 ### `poly::mul_mod`
 
 - **In plain words:** Multiplies two polynomials and keeps only the remainder after division by a third one. The answer stays small.
+
 - **Call:**
 
   ```rust
@@ -1131,6 +1156,7 @@ Index of the functions:
 ### `poly::pow_mod`
 
 - **In plain words:** Raises a polynomial to a large power and keeps only the remainder after division by another polynomial.
+
 - **Call:**
 
   ```rust
@@ -1174,6 +1200,7 @@ Index of the functions:
 ### `ExtField::new`
 
 - **In plain words:** Makes a larger number system from a small field and a polynomial. You need it when a prime field is too small.
+
 - **Call:**
 
   ```rust
@@ -1213,6 +1240,7 @@ Index of the functions:
 ### `ExtField::add`
 
 - **In plain words:** Adds two elements of an extension field.
+
 - **Call:**
 
   ```rust
@@ -1256,6 +1284,7 @@ Index of the functions:
 ### `ExtField::sub`
 
 - **In plain words:** Subtracts one element of an extension field from another.
+
 - **Call:**
 
   ```rust
@@ -1299,6 +1328,7 @@ Index of the functions:
 ### `ExtField::mul`
 
 - **In plain words:** Multiplies two elements of an extension field.
+
 - **Call:**
 
   ```rust
@@ -1342,6 +1372,7 @@ Index of the functions:
 ### `ExtField::inv`
 
 - **In plain words:** Finds the element that you multiply by the input to get 1. You need it to divide.
+
 - **Call:**
 
   ```rust
@@ -1384,6 +1415,7 @@ Index of the functions:
 ### `ExtField::pow`
 
 - **In plain words:** Multiplies an element by itself many times.
+
 - **Call:**
 
   ```rust
@@ -1427,6 +1459,7 @@ Index of the functions:
 ### `ExtField::frobenius`
 
 - **In plain words:** Raises an element to the power `p`. This map keeps sums and products, and you need it to study roots of polynomials.
+
 - **Call:**
 
   ```rust
@@ -1469,6 +1502,7 @@ Index of the functions:
 ### `ExtField::trace`
 
 - **In plain words:** Gives one number of the small field that sums up an element of the large field.
+
 - **Call:**
 
   ```rust
@@ -1507,6 +1541,7 @@ Index of the functions:
 ### `ExtField::norm`
 
 - **In plain words:** Gives one number of the small field that is the product of an element and its conjugates.
+
 - **Call:**
 
   ```rust
@@ -1545,6 +1580,7 @@ Index of the functions:
 ### `ExtField::min_poly`
 
 - **In plain words:** Finds the smallest polynomial over the small field that has the element as a root. You need it to build BCH codes.
+
 - **Call:**
 
   ```rust
@@ -1587,6 +1623,7 @@ Index of the functions:
 ### `ExtField::order`
 
 - **In plain words:** Tells you how many times you must multiply an element by itself to get 1.
+
 - **Call:**
 
   ```rust
@@ -1625,6 +1662,7 @@ Index of the functions:
 ### `is_irreducible`
 
 - **In plain words:** Tells you if a polynomial can be split into smaller polynomials. You need it to check a modulus for an extension field.
+
 - **Call:**
 
   ```rust
@@ -1661,6 +1699,7 @@ Index of the functions:
 ### `order_of_x`
 
 - **In plain words:** Tells you how many times you must multiply `x` by itself, modulo a polynomial, to get 1.
+
 - **Call:**
 
   ```rust
@@ -1698,6 +1737,7 @@ Index of the functions:
 ### `is_primitive`
 
 - **In plain words:** Tells you if a polynomial is irreducible and if its root makes every non-zero element. You need it for the longest codes.
+
 - **Call:**
 
   ```rust
@@ -1734,6 +1774,7 @@ Index of the functions:
 ### `first_irreducible`
 
 - **In plain words:** Finds the first irreducible polynomial of a given degree. You need it when you want some modulus and you do not mind which.
+
 - **Call:**
 
   ```rust
@@ -1774,6 +1815,7 @@ Index of the functions:
 ### `first_primitive`
 
 - **In plain words:** Finds the first primitive polynomial of a given degree.
+
 - **Call:**
 
   ```rust
@@ -1814,6 +1856,7 @@ Index of the functions:
 ### `squarefree_factorization`
 
 - **In plain words:** Splits a polynomial into parts that have no repeated factor. You need it as the first step of factoring.
+
 - **Call:**
 
   ```rust
@@ -1862,6 +1905,7 @@ Index of the functions:
 ### `distinct_degree_factorization`
 
 - **In plain words:** Groups the factors of a polynomial by their degree. You need it as the second step of factoring.
+
 - **Call:**
 
   ```rust
@@ -1904,6 +1948,7 @@ Index of the functions:
 ### `equal_degree_factorization`
 
 - **In plain words:** Splits a polynomial whose factors all have the same degree into those factors. You need it as the last step of factoring.
+
 - **Call:**
 
   ```rust
@@ -1947,6 +1992,7 @@ Index of the functions:
 ### `factor`
 
 - **In plain words:** Splits a polynomial into its irreducible parts, with the number of times each part occurs. It answers the question: what is this polynomial made of?
+
 - **Call:**
 
   ```rust
@@ -1989,6 +2035,7 @@ Index of the functions:
 ### `hamming_encode`
 
 - **In plain words:** Turns a short message into a longer word with check bits. It lets the receiver find and repair one wrong bit.
+
 - **Call:**
 
   ```rust
@@ -2024,6 +2071,7 @@ Index of the functions:
 ### `hamming_syndrome`
 
 - **In plain words:** Computes a check number for a received word. A zero means no error was found. Any other number is the place of the wrong bit.
+
 - **Call:**
 
   ```rust
@@ -2059,6 +2107,7 @@ Index of the functions:
 ### `hamming_decode`
 
 - **In plain words:** Repairs a received word that has at most one wrong bit, and gives back the message.
+
 - **Call:**
 
   ```rust
@@ -2098,6 +2147,7 @@ Index of the functions:
 ### `extended_hamming_encode`
 
 - **In plain words:** Like the Hamming encoder, but it adds one more check bit. The receiver can then also see that two bits are wrong.
+
 - **Call:**
 
   ```rust
@@ -2133,6 +2183,7 @@ Index of the functions:
 ### `extended_hamming_decode`
 
 - **In plain words:** Repairs one wrong bit and reports when two bits are wrong, which it cannot repair.
+
 - **Call:**
 
   ```rust
@@ -2169,6 +2220,7 @@ Index of the functions:
 ### `bch_generator`
 
 - **In plain words:** Gives the polynomial that all words of a BCH code share. You need it to build the code.
+
 - **Call:**
 
   ```rust
@@ -2206,6 +2258,7 @@ Index of the functions:
 ### `bch_dimension`
 
 - **In plain words:** Tells you how many message bits one word of a BCH code holds.
+
 - **Call:**
 
   ```rust
@@ -2243,6 +2296,7 @@ Index of the functions:
 ### `bch_encode`
 
 - **In plain words:** Turns a message into a BCH codeword that can survive a few wrong bits.
+
 - **Call:**
 
   ```rust
@@ -2281,6 +2335,7 @@ Index of the functions:
 ### `bch_syndromes`
 
 - **In plain words:** Computes the check values of a received word. They are all zero when the word is a codeword.
+
 - **Call:**
 
   ```rust
@@ -2323,6 +2378,7 @@ Index of the functions:
 ### `bch_decode`
 
 - **In plain words:** Repairs a received word that has up to `t` wrong bits, and gives back the message.
+
 - **Call:**
 
   ```rust
@@ -2362,6 +2418,7 @@ Index of the functions:
 ### `rs_generator`
 
 - **In plain words:** Gives the polynomial that all words of a Reed-Solomon code share.
+
 - **Call:**
 
   ```rust
@@ -2404,6 +2461,7 @@ Index of the functions:
 ### `rs_encode`
 
 - **In plain words:** Turns a message into a Reed-Solomon codeword. The check symbols come first, then the message.
+
 - **Call:**
 
   ```rust
@@ -2447,6 +2505,7 @@ Index of the functions:
 ### `rs_syndromes`
 
 - **In plain words:** Computes the check values of a received word. They are all zero when the word has no damage.
+
 - **Call:**
 
   ```rust
@@ -2493,6 +2552,7 @@ Index of the functions:
 ### `rs_decode`
 
 - **In plain words:** Repairs a received word that has up to `(n - k) / 2` wrong symbols.
+
 - **Call:**
 
   ```rust
@@ -2541,6 +2601,7 @@ Index of the functions:
 ### `rm_dimension`
 
 - **In plain words:** Tells you how many message bits one word of a Reed-Muller code holds.
+
 - **Call:**
 
   ```rust
@@ -2576,6 +2637,7 @@ Index of the functions:
 ### `rm_generator`
 
 - **In plain words:** Gives the rows that make up the code. Any sum of rows is a codeword.
+
 - **Call:**
 
   ```rust
@@ -2615,6 +2677,7 @@ Index of the functions:
 ### `rm_encode`
 
 - **In plain words:** Turns a message into a Reed-Muller codeword.
+
 - **Call:**
 
   ```rust
@@ -2651,6 +2714,7 @@ Index of the functions:
 ### `rm_decode`
 
 - **In plain words:** Repairs a received word that has some wrong bits, and gives back the message.
+
 - **Call:**
 
   ```rust
@@ -2689,6 +2753,7 @@ Index of the functions:
 ### `sphere_volume`
 
 - **In plain words:** Counts the words that differ from a given word in at most `r` places.
+
 - **Call:**
 
   ```rust
@@ -2726,6 +2791,7 @@ Index of the functions:
 ### `singleton_bound`
 
 - **In plain words:** Tells you the most codewords that a code of a given length and distance can have, by a simple rule.
+
 - **Call:**
 
   ```rust
@@ -2763,6 +2829,7 @@ Index of the functions:
 ### `hamming_bound`
 
 - **In plain words:** Tells you the most codewords that a code can have if the spheres around the codewords must not overlap.
+
 - **Call:**
 
   ```rust
@@ -2800,6 +2867,7 @@ Index of the functions:
 ### `gilbert_varshamov_bound`
 
 - **In plain words:** Tells you how many codewords a code can surely have. A code of this size always exists.
+
 - **Call:**
 
   ```rust
@@ -2837,6 +2905,7 @@ Index of the functions:
 ### `plotkin_bound`
 
 - **In plain words:** Tells you the most codewords of a binary code when the distance is large.
+
 - **Call:**
 
   ```rust
@@ -2873,6 +2942,7 @@ Index of the functions:
 ### `griesmer_length`
 
 - **In plain words:** Tells you the shortest length that a code with `k` message symbols and distance `d` can have.
+
 - **Call:**
 
   ```rust
@@ -2910,6 +2980,7 @@ Index of the functions:
 ### `weight_distribution`
 
 - **In plain words:** Counts how many codewords have each number of non-zero symbols. It shows how good a code is.
+
 - **Call:**
 
   ```rust
@@ -2955,6 +3026,7 @@ Index of the functions:
 ### `krawtchouk`
 
 - **In plain words:** Computes a number that you need to move between a code and its dual code.
+
 - **Call:**
 
   ```rust
@@ -2993,6 +3065,7 @@ Index of the functions:
 ### `macwilliams`
 
 - **In plain words:** Gives the weight counts of the dual code when you know the weight counts of the code.
+
 - **Call:**
 
   ```rust
