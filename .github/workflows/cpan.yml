@@ -50,6 +50,7 @@ jobs:
           test -n "$tarball"
           tarball_version="${tarball##*Math-RiceMath-FiniteFieldsCodes-}"
           tarball_version="${tarball_version%.tar.gz}"
+          tarball_version="${tarball_version#v}"
           tag_version="${GITHUB_REF_NAME#perl-}"
           tag_version="${tag_version#v}"
           test "$tag_version" = "$tarball_version"
