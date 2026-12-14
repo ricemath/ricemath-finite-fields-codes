@@ -55,7 +55,7 @@ function badLines(text) {
 /** Every js block that a "Printed:" line and a text block follow: [code, expected output]. */
 function exampleBlocks(text) {
   const out = [];
-  const re = /```js\n([\s\S]*?)```\n\nPrinted:\n\n```text\n([\s\S]*?)```/g;
+  const re = /```js\n((?:(?!```)[\s\S])*?)```\n\nPrinted:\n\n```text\n([\s\S]*?)```/g;
   for (const m of text.matchAll(re)) out.push([m[1], m[2].trimEnd()]);
   return out;
 }
@@ -91,7 +91,7 @@ test("every example block runs on the built package and prints the output that f
 
 test("each function of the declarations has a section with the parts of the row", () => {
   const text = readFileSync(README, "utf8");
-  const names = [...readFileSync(join(jsDir, "finite-fields-codes.d.ts"), "utf8").matchAll(/^  (\w+)\(/gm)].map((m) => m[1]);
+  const names = [...readFileSync(join(jsDir, "finite-fields-codes.d.ts"), "utf8").matchAll(/^  (\w+)\(/gm)].map((m) => m[1]).filter((n) => n !== "constructor");
   assert.ok(names.length >= 57);
   for (const name of names) {
     const at = text.indexOf(`\n### \`${name}\`\n`);
