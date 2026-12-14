@@ -462,6 +462,7 @@ test('release workflow publishes from a v tag with trusted publishing only', () 
 // Given the gate inputs, setup must cover each non-image prerequisite.
 // Keep this check independent of the setup so removal names the missing item.
 function checkSetup(source) {
+  source = source.split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n');
   const required = [
     'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
     'octave-dev', 'libperl-critic-perl', 'libtest2-suite-perl', 'octave',
@@ -494,4 +495,42 @@ test('Given a removed setup tool, when checked, then its name is reported', () =
 
 test('Given Perl formatting, when the gate runs, then it names the pinned version', () => {
   assert.match(readFileSync(gate, 'utf8'), /step "Perl: perltidy 20260826 -st shows no change"/);
+});
+
+// Base shell utilities, Perl core and Python standard modules come with the image.
+// Other commands must have an install command in setup or a versioned workflow step.
+test('gate tool declarations have a setup provider', () => {
+  const source = readFileSync(gate, 'utf8');
+  const setup = readFileSync(setupPath, 'utf8');
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  const image = new Set(['bash', 'find', 'sort', 'git', 'diff', 'awk', 'grep', 'tr', 'sed',
+    'tail', 'dirname', 'basename', 'cmp', 'cp', 'mkdir', 'mktemp', 'rm', 'tar', 'nice',
+    'make', 'perl', 'prove', 'podchecker', 'python3', 'cc', 'c++', 'gcc', 'g++', 'cpan']);
+  const providers = new Map([
+    ['cargo', 'rustup toolchain install 1.100.1'], ['rustup', 'rustup toolchain install 1.100.1'],
+    ['node', 'node-version: 22.22.1'], ['go', "go-version: '1.26.11'"],
+    ['nm', 'binutils'], ['mkoctfile', 'octave-dev'], ['perlcritic', 'libperl-critic-perl'],
+    ['perltidy', 'Perl-Tidy-20260826.tar.gz'], ['mh_style', 'miss_hit==0.9.44'],
+    ['mh_lint', 'miss_hit==0.9.44'], ['mh_metric', 'miss_hit==0.9.44'],
+    ['tsc', 'typescript@5.9.3'], ['x86_64-w64-mingw32-gcc', 'gcc-mingw-w64-x86-64'],
+    ...['clang-tidy', 'cppcheck', 'octave', 'wine', 'ruff', 'maturin', 'eslint', 'prettier',
+      'gofumpt', 'goimports', 'staticcheck', 'golangci-lint'].map((name) => [name, name]),
+  ]);
+  const loop = source.match(/for tool in ([\s\S]*?); do\n  require_tool/);
+  assert.ok(loop, 'gate tool declaration is missing');
+  const declared = loop[1].replaceAll('\\', '').trim().split(/\s+/);
+  for (const match of source.matchAll(/require_tool (\w+)/g)) declared.push(match[1]);
+  declared.push('maturin', 'podchecker', 'make');
+  for (const name of declared) {
+    if (image.has(name)) continue;
+    assert.ok(providers.has(name), `setup has no provider for gate tool ${name}`);
+    const provider = providers.get(name);
+    assert.ok(`${setup}\n${workflow}`.includes(provider), `setup misses ${name}: ${provider}`);
+  }
+  assert.match(workflow, /--component clippy,rustfmt/);
+  assert.match(setup, /cargo fetch --locked --manifest-path python\/pyo3\/Cargo.toml/);
+  assert.match(source, /import pytest/);
+  assert.match(setup, /pytest==9\.2\.0/);
+  assert.match(source, /perl -MTest2::V0/);
+  assert.match(setup, /libtest2-suite-perl/);
 });
