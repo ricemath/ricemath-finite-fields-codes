@@ -3,3 +3,4 @@ Each function gets a section from the Excel table, with plain words copied from 
 Examples come from a test that runs excel/examples/example.ts and compares the printed output with the page.
 Read check_pages.py: a function header must match a name in functions.md (for example `poly::add`), so the Excel name goes on the Call line.
 Next: write a generator script in target/ (ignored), run it, then run tools/check_pages.py and the Excel doc test.
+- 2026-12-14T09:26:56Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-eba3ee14261c49ce8a90c7c5e0c869af.md, excel/examples/formulas.ts, excel/examples/formulas.txt.
