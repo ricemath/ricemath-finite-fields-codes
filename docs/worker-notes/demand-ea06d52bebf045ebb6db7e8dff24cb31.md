@@ -11,3 +11,4 @@ Other pins: gofumpt 0.8.0; goimports 0.31.0; staticcheck 0.8.2; golangci-lint 2.
 Apt installs binutils, build-essential, clang-tidy, cppcheck, gcc-mingw-w64-x86-64, octave-dev, libperl-critic-perl, libtest2-suite-perl, octave, python3-venv, wine and wine64; exact Noble package versions remain to be pinned from supplied metadata.
 The focused suite now has 62 passing tests, including formatter version failure handling; the gate has passed workflow checks and lint and is running Rust tests.
 - 2026-12-14T19:09:30Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release.yml, docs/worker-notes/demand-ea06d52bebf045ebb6db7e8dff24cb31.md, tools/gate.sh.
+The full workspace tests and validation report passed. The no_std suite is running; no gate failure has appeared.
