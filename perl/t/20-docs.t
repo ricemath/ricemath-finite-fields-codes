@@ -20,7 +20,7 @@ sub read_text {
 my $root     = File::Spec->catdir( $Bin, '..', '..' );
 my $doc      = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $example  = File::Spec->catfile( $Bin, '..', 'examples', 'example.pl' );
-my ($quick)  = $doc =~ /^\#\#[ ]Quick[ ]start\n(.*?)^\#\#[ ]Functions/xms;
+my ($quick)  = $doc              =~ /^\#\#[ ]Quick[ ]start\n(.*?)^\#\#[ ]Functions/xms;
 my ($source) = ( $quick // q{} ) =~ /```perl\n(.*?)```/xms;
 Test2::V0::is( $source, read_text($example), 'Document Perl block equals example script' );
 my $marker         = '<!-- expected output of perl/examples/example.pl -->';
@@ -47,11 +47,11 @@ Test2::V0::ok( @pairs >= 130, 'Page has an example block and an output block for
 my $number = 0;
 while ( my ( $code, $want ) = splice @pairs, 0, 2 ) {
     $number++;
-    my $dir = File::Temp::tempdir( CLEANUP => 1 );
+    my $dir  = File::Temp::tempdir( CLEANUP => 1 );
     my $file = File::Spec->catfile( $dir, 'page_example.pl' );
     open my $out, '>', $file or croak "Cannot write $file: $!";
     print {$out} $code or croak "Cannot write $file: $!";
-    close $out or croak "Cannot close $file: $!";
+    close $out         or croak "Cannot close $file: $!";
     open my $example_run, '-|', $^X, '-I' . File::Spec->catdir( $Bin, '..', 'lib' ), $file
         or croak "Cannot run page example $number: $!";
     my $got = do { local $/ = undef; <$example_run> };
