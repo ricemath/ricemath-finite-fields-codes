@@ -32,3 +32,5 @@ Final gate run passed Go lint and race tests; proceeding through standalone modu
 Final gate passed Perl lint and formatting again; repository tests and archive smoke test continue with the completed source.
 Final gate rebuilt the standalone v0.1.1 CPAN archive; extracted tests are running again, and manifest/version checks pass.
 Final standalone tarball run passed 6041 assertions in 59 seconds. Remaining gate checks cover the other bindings.
+Final run passed Python wheel/native checks and MATLAB lint/replay; awaiting Excel and XLL completion with the correct Node executable.
+All 47 Excel tests passed with the intended Node executable. Final XLL build and lint checks are running.
