@@ -7,7 +7,7 @@ set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/.."
 # Tool folders this gate adds, once, before any build.
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$HOME/perl5/bin:$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export CARGO_NET_OFFLINE=true
 

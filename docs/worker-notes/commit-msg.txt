@@ -1,0 +1,12 @@
+gate: put the pinned Perl::Tidy first on PATH
+
+The setup installs Perl::Tidy 20260826 into $HOME/perl5, but the gate put
+that folder last on PATH, so the apt perltidy ran first. Move it to the front.
+
+Setup tools and versions: Perl::Tidy 20260826, typescript 5.9.3, ruff 0.17.6,
+pytest 9.2.0, miss_hit 0.9.44, maturin 1.16.0, gofumpt v0.8.0,
+goimports v0.31.0, staticcheck v0.8.2, golangci-lint v2.15.0, eslint 9.39.5,
+typescript-eslint 8.74.0, prettier 3.10.1, @types/node 22.20.7.
+Apt packages come from the ubuntu-24.04 image.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
