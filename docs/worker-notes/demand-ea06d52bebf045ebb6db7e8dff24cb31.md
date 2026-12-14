@@ -33,3 +33,5 @@ The full gate rerun uses system Git and a writable cache. I am waiting for the r
 The full gate rerun uses system Git and a writable cache. I am waiting for the remaining checks without changing them.
 The full gate rerun uses system Git and a writable cache. I am waiting for the remaining checks without changing them.
 The full gate rerun uses system Git and a writable cache. I am waiting for the remaining checks without changing them.
+The gate passed the standalone Perl archive, C, WebAssembly, Python ctypes and pyo3 tests, the maturin wheel build and install, and MATLAB checks. It stopped at Excel TypeScript execution because the installed Node 22.22.1 lacks TypeScript support (ERR_NO_TYPESCRIPT).
+Final: 62 focused tests, bash syntax, Node syntax and diff checks pass. The full gate did not reach GATE GREEN. NEEDS_INPUT.json requests Noble package metadata so a continuation can pin apt tools without guessing. No library or fixture file was changed. The workflows use actions/setup-node for Node; a full supported-runner gate run remains necessary.
