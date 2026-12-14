@@ -99,7 +99,7 @@ if ( -f File::Spec->catfile( $dist, '..', 'Cargo.toml' ) ) {
         or croak "Cannot open $workflow_path: $!";
     my $workflow = do { local $/ = undef; <$workflow_handle> };
     close $workflow_handle or croak "Cannot close $workflow_path: $!";
-    Test2::V0::like( $workflow, qr/"v\*", "perl-v\*"/xms,
+    Test2::V0::like( $workflow, qr/"v\*",\s*"perl-v\*"/xms,
         'CPAN workflow accepts v and perl-v tags' );
     Test2::V0::like( $workflow, qr/\bworkflow_dispatch\b/xms,
         'CPAN workflow supports manual test runs' );
