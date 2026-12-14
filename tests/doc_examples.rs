@@ -297,14 +297,10 @@ fn example_1() -> Result<String, Error> {
     Ok(format!("{:?} {:?}", gf13.inv(0), Fp::new(12)))
 }
 
-fn example_2() -> Result<String, Error> {
+fn example_2() -> String {
     use ricemath_finite_fields_codes::Fp;
 
-    Ok(format!(
-        "{:?} {:?}",
-        Fp::new(7).map(Fp::modulus),
-        Fp::new(12)
-    ))
+    format!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12))
 }
 
 fn example_3() -> Result<String, Error> {
@@ -373,16 +369,16 @@ fn example_13() -> Result<String, Error> {
     Ok(format!("{:?}", gf7.primitive_root()))
 }
 
-fn example_14() -> Result<String, Error> {
+fn example_14() -> String {
     use ricemath_finite_fields_codes::is_prime;
 
-    Ok(format!("{:?}", is_prime(4_294_967_291)))
+    format!("{:?}", is_prime(4_294_967_291))
 }
 
-fn example_15() -> Result<String, Error> {
+fn example_15() -> String {
     use ricemath_finite_fields_codes::poly;
 
-    Ok(format!("{:?}", poly::degree(&[1, 2, 0, 3, 0])))
+    format!("{:?}", poly::degree(&[1, 2, 0, 3, 0]))
 }
 
 fn example_16() -> Result<String, Error> {
@@ -658,52 +654,52 @@ fn example_47() -> Result<String, Error> {
     Ok(format!("{parts:?}"))
 }
 
-fn example_48() -> Result<String, Error> {
+fn example_48() -> String {
     use ricemath_finite_fields_codes::hamming_encode;
 
-    Ok(format!("{:?}", hamming_encode(3, 0b1011)))
+    format!("{:?}", hamming_encode(3, 0b1011))
 }
 
-fn example_49() -> Result<String, Error> {
+fn example_49() -> String {
     use ricemath_finite_fields_codes::hamming_syndrome;
 
-    Ok(format!("{:?}", hamming_syndrome(3, 0b001_0011)))
+    format!("{:?}", hamming_syndrome(3, 0b001_0011))
 }
 
-fn example_50() -> Result<String, Error> {
+fn example_50() -> String {
     use ricemath_finite_fields_codes::hamming_decode;
 
-    Ok(format!("{:?}", hamming_decode(3, 0b001_0011)))
+    format!("{:?}", hamming_decode(3, 0b001_0011))
 }
 
-fn example_51() -> Result<String, Error> {
+fn example_51() -> String {
     use ricemath_finite_fields_codes::extended_hamming_encode;
 
-    Ok(format!("{:?}", extended_hamming_encode(3, 0b1011)))
+    format!("{:?}", extended_hamming_encode(3, 0b1011))
 }
 
-fn example_52() -> Result<String, Error> {
+fn example_52() -> String {
     use ricemath_finite_fields_codes::extended_hamming_decode;
 
-    Ok(format!("{:?}", extended_hamming_decode(3, 0b001_0011)))
+    format!("{:?}", extended_hamming_decode(3, 0b001_0011))
 }
 
-fn example_53() -> Result<String, Error> {
+fn example_53() -> String {
     use ricemath_finite_fields_codes::bch_generator;
     // m = 4, prim = x^4 + x + 1, t = 2
-    Ok(format!("{:?}", bch_generator(4, 0b10011, 2)))
+    format!("{:?}", bch_generator(4, 0b10011, 2))
 }
 
-fn example_54() -> Result<String, Error> {
+fn example_54() -> String {
     use ricemath_finite_fields_codes::bch_dimension;
     // m = 4, prim = x^4 + x + 1, t = 2
-    Ok(format!("{:?}", bch_dimension(4, 0b10011, 2)))
+    format!("{:?}", bch_dimension(4, 0b10011, 2))
 }
 
-fn example_55() -> Result<String, Error> {
+fn example_55() -> String {
     use ricemath_finite_fields_codes::bch_encode;
     // m = 4, prim = x^4 + x + 1, t = 2
-    Ok(format!("{:?}", bch_encode(4, 0b10011, 2, 0b10110)))
+    format!("{:?}", bch_encode(4, 0b10011, 2, 0b10110))
 }
 
 fn example_56() -> Result<String, Error> {
@@ -759,10 +755,10 @@ fn example_61() -> Result<String, Error> {
     Ok(format!("{count:?} {out:?}"))
 }
 
-fn example_62() -> Result<String, Error> {
+fn example_62() -> String {
     use ricemath_finite_fields_codes::rm_dimension;
 
-    Ok(format!("{:?}", rm_dimension(1, 3)))
+    format!("{:?}", rm_dimension(1, 3))
 }
 
 fn example_63() -> Result<String, Error> {
@@ -772,10 +768,10 @@ fn example_63() -> Result<String, Error> {
     Ok(format!("{:?}", &rows[..count]))
 }
 
-fn example_64() -> Result<String, Error> {
+fn example_64() -> String {
     use ricemath_finite_fields_codes::rm_encode;
 
-    Ok(format!("{:?}", rm_encode(1, 3, 0b1010)))
+    format!("{:?}", rm_encode(1, 3, 0b1010))
 }
 
 fn example_65() -> Result<String, Error> {
@@ -784,40 +780,40 @@ fn example_65() -> Result<String, Error> {
     Ok(format!("{:?}", rm_decode(1, 3, word)))
 }
 
-fn example_66() -> Result<String, Error> {
+fn example_66() -> String {
     use ricemath_finite_fields_codes::sphere_volume;
 
-    Ok(format!("{:?}", sphere_volume(2, 7, 1)))
+    format!("{:?}", sphere_volume(2, 7, 1))
 }
 
-fn example_67() -> Result<String, Error> {
+fn example_67() -> String {
     use ricemath_finite_fields_codes::singleton_bound;
 
-    Ok(format!("{:?}", singleton_bound(2, 7, 3)))
+    format!("{:?}", singleton_bound(2, 7, 3))
 }
 
-fn example_68() -> Result<String, Error> {
+fn example_68() -> String {
     use ricemath_finite_fields_codes::hamming_bound;
 
-    Ok(format!("{:?}", hamming_bound(2, 7, 3)))
+    format!("{:?}", hamming_bound(2, 7, 3))
 }
 
-fn example_69() -> Result<String, Error> {
+fn example_69() -> String {
     use ricemath_finite_fields_codes::gilbert_varshamov_bound;
 
-    Ok(format!("{:?}", gilbert_varshamov_bound(2, 7, 3)))
+    format!("{:?}", gilbert_varshamov_bound(2, 7, 3))
 }
 
-fn example_70() -> Result<String, Error> {
+fn example_70() -> String {
     use ricemath_finite_fields_codes::plotkin_bound;
 
-    Ok(format!("{:?}", plotkin_bound(8, 5)))
+    format!("{:?}", plotkin_bound(8, 5))
 }
 
-fn example_71() -> Result<String, Error> {
+fn example_71() -> String {
     use ricemath_finite_fields_codes::griesmer_length;
 
-    Ok(format!("{:?}", griesmer_length(2, 4, 3)))
+    format!("{:?}", griesmer_length(2, 4, 3))
 }
 
 fn example_72() -> Result<String, Error> {
@@ -832,10 +828,10 @@ fn example_72() -> Result<String, Error> {
     Ok(format!("{out:?}"))
 }
 
-fn example_73() -> Result<String, Error> {
+fn example_73() -> String {
     use ricemath_finite_fields_codes::krawtchouk;
 
-    Ok(format!("{:?}", krawtchouk(2, 7, 2, 3)))
+    format!("{:?}", krawtchouk(2, 7, 2, 3))
 }
 
 fn example_74() -> Result<String, Error> {
@@ -882,7 +878,7 @@ fn main() -> Result<(), Error> {
         r#"use ricemath_finite_fields_codes::Fp;
 
 println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));"#,
-        example_2,
+        || Ok(example_2()),
     ),
     (
         "Fp::modulus",
@@ -977,14 +973,14 @@ println!("{:?}", gf7.primitive_root());"#,
         r#"use ricemath_finite_fields_codes::is_prime;
 
 println!("{:?}", is_prime(4_294_967_291));"#,
-        example_14,
+        || Ok(example_14()),
     ),
     (
         "poly::degree",
         r#"use ricemath_finite_fields_codes::poly;
 
 println!("{:?}", poly::degree(&[1, 2, 0, 3, 0]));"#,
-        example_15,
+        || Ok(example_15()),
     ),
     (
         "poly::add",
@@ -1315,35 +1311,35 @@ println!("{parts:?}");"#,
         r#"use ricemath_finite_fields_codes::hamming_encode;
 
 println!("{:?}", hamming_encode(3, 0b1011));"#,
-        example_48,
+        || Ok(example_48()),
     ),
     (
         "hamming_syndrome",
         r#"use ricemath_finite_fields_codes::hamming_syndrome;
 
 println!("{:?}", hamming_syndrome(3, 0b001_0011));"#,
-        example_49,
+        || Ok(example_49()),
     ),
     (
         "hamming_decode",
         r#"use ricemath_finite_fields_codes::hamming_decode;
 
 println!("{:?}", hamming_decode(3, 0b001_0011));"#,
-        example_50,
+        || Ok(example_50()),
     ),
     (
         "extended_hamming_encode",
         r#"use ricemath_finite_fields_codes::extended_hamming_encode;
 
 println!("{:?}", extended_hamming_encode(3, 0b1011));"#,
-        example_51,
+        || Ok(example_51()),
     ),
     (
         "extended_hamming_decode",
         r#"use ricemath_finite_fields_codes::extended_hamming_decode;
 
 println!("{:?}", extended_hamming_decode(3, 0b001_0011));"#,
-        example_52,
+        || Ok(example_52()),
     ),
     (
         "bch_generator",
@@ -1351,7 +1347,7 @@ println!("{:?}", extended_hamming_decode(3, 0b001_0011));"#,
 
 // m = 4, prim = x^4 + x + 1, t = 2
 println!("{:?}", bch_generator(4, 0b10011, 2));"#,
-        example_53,
+        || Ok(example_53()),
     ),
     (
         "bch_dimension",
@@ -1359,7 +1355,7 @@ println!("{:?}", bch_generator(4, 0b10011, 2));"#,
 
 // m = 4, prim = x^4 + x + 1, t = 2
 println!("{:?}", bch_dimension(4, 0b10011, 2));"#,
-        example_54,
+        || Ok(example_54()),
     ),
     (
         "bch_encode",
@@ -1367,7 +1363,7 @@ println!("{:?}", bch_dimension(4, 0b10011, 2));"#,
 
 // m = 4, prim = x^4 + x + 1, t = 2
 println!("{:?}", bch_encode(4, 0b10011, 2, 0b10110));"#,
-        example_55,
+        || Ok(example_55()),
     ),
     (
         "bch_syndromes",
@@ -1439,7 +1435,7 @@ println!("{count:?} {out:?}");"#,
         r#"use ricemath_finite_fields_codes::rm_dimension;
 
 println!("{:?}", rm_dimension(1, 3));"#,
-        example_62,
+        || Ok(example_62()),
     ),
     (
         "rm_generator",
@@ -1455,7 +1451,7 @@ println!("{:?}", &rows[..count]);"#,
         r#"use ricemath_finite_fields_codes::rm_encode;
 
 println!("{:?}", rm_encode(1, 3, 0b1010));"#,
-        example_64,
+        || Ok(example_64()),
     ),
     (
         "rm_decode",
@@ -1470,42 +1466,42 @@ println!("{:?}", rm_decode(1, 3, word));"#,
         r#"use ricemath_finite_fields_codes::sphere_volume;
 
 println!("{:?}", sphere_volume(2, 7, 1));"#,
-        example_66,
+        || Ok(example_66()),
     ),
     (
         "singleton_bound",
         r#"use ricemath_finite_fields_codes::singleton_bound;
 
 println!("{:?}", singleton_bound(2, 7, 3));"#,
-        example_67,
+        || Ok(example_67()),
     ),
     (
         "hamming_bound",
         r#"use ricemath_finite_fields_codes::hamming_bound;
 
 println!("{:?}", hamming_bound(2, 7, 3));"#,
-        example_68,
+        || Ok(example_68()),
     ),
     (
         "gilbert_varshamov_bound",
         r#"use ricemath_finite_fields_codes::gilbert_varshamov_bound;
 
 println!("{:?}", gilbert_varshamov_bound(2, 7, 3));"#,
-        example_69,
+        || Ok(example_69()),
     ),
     (
         "plotkin_bound",
         r#"use ricemath_finite_fields_codes::plotkin_bound;
 
 println!("{:?}", plotkin_bound(8, 5));"#,
-        example_70,
+        || Ok(example_70()),
     ),
     (
         "griesmer_length",
         r#"use ricemath_finite_fields_codes::griesmer_length;
 
 println!("{:?}", griesmer_length(2, 4, 3));"#,
-        example_71,
+        || Ok(example_71()),
     ),
     (
         "weight_distribution",
@@ -1524,7 +1520,7 @@ println!("{out:?}");"#,
         r#"use ricemath_finite_fields_codes::krawtchouk;
 
 println!("{:?}", krawtchouk(2, 7, 2, 3));"#,
-        example_73,
+        || Ok(example_73()),
     ),
     (
         "macwilliams",
@@ -1590,13 +1586,14 @@ fn readme_each_example_runs_and_prints_the_block_after_it() -> Result<(), Error>
 
 #[test]
 fn dump_outputs() -> Result<(), Error> {
+    use core::fmt::Write;
     let mut text = String::from("{");
     for &(key, _, runner) in README_EXAMPLES {
         let value = match runner() {
             Ok(v) => v,
             Err(e) => format!("ERROR {e:?}"),
         };
-        text.push_str(&format!("{key:?}: {value:?},"));
+        let _ = write!(text, "{key:?}: {value:?},");
     }
     text.push_str("\"_\": \"\"}");
     std::fs::write("target/gen/out.json", text).map_err(|_| Error::DecodingFailure)?;
