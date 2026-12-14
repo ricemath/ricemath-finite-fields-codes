@@ -37,7 +37,7 @@ def run_example(code: str) -> str:
     """Run an example block and return what it prints."""
     buffer = io.StringIO()
     with contextlib.redirect_stdout(buffer):
-        exec(code if "import pyrmathfinitefieldscodes" in code else IMPORT + code, {})  # noqa: S102
+        exec(code if "import pyrmathfinitefieldscodes" in code else IMPORT + code, {})
     return buffer.getvalue()
 
 
