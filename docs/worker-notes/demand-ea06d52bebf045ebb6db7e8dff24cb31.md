@@ -19,3 +19,4 @@ The gate rerun uses a writable cache. I am waiting for the remaining checks; no 
 The gate rerun uses a writable cache. I am waiting for the remaining checks; no step is skipped.
 The gate rerun uses a writable cache. I am waiting for the remaining checks; no step is skipped.
 The gate rerun uses a writable cache. I am waiting for the remaining checks; no step is skipped.
+The rerun passed Go lint, race tests, benchmarks and cross builds. It stopped at the standalone Go archive because git archive did not provide tar data; I am checking this environment failure.
