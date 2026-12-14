@@ -57,7 +57,10 @@ fn readme_start_has_languages_line_and_plain_description_before_install() {
     let description = README.find("This library does exact arithmetic");
     assert!(languages.is_some() && languages < install);
     assert!(description.is_some() && description < install);
-    assert!(languages < description, "the Languages line is the first block");
+    assert!(
+        languages < description,
+        "the Languages line is the first block"
+    );
 }
 
 #[test]
@@ -93,10 +96,17 @@ fn readme_each_function_section_has_all_parts() {
             "**Method:**",
         ] {
             let found = section.get(at..).and_then(|tail| tail.find(part));
-            assert!(found.is_some(), "section `{} lacks {part}", section.lines().next().unwrap_or(""));
+            assert!(
+                found.is_some(),
+                "section `{} lacks {part}",
+                section.lines().next().unwrap_or("")
+            );
             at += found.unwrap_or(0);
         }
-        assert!(section.contains("| Name | Type | Unit | Meaning | Limits |") || section.contains("| `self` |"));
+        assert!(
+            section.contains("| Name | Type | Unit | Meaning | Limits |")
+                || section.contains("| `self` |")
+        );
     }
     assert!(sections >= 69, "only {sections} function sections");
 }
@@ -106,7 +116,10 @@ fn readme_links_are_absolute_or_inside_the_page() {
     // Given the README, when its links are read, then each is absolute or a # link.
     for tail in README.split("](").skip(1) {
         let target = tail.split(')').next().unwrap_or("");
-        assert!(target.starts_with("https://") || target.starts_with('#'), "link {target}");
+        assert!(
+            target.starts_with("https://") || target.starts_with('#'),
+            "link {target}"
+        );
     }
 }
 
