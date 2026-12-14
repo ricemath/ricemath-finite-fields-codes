@@ -623,7 +623,7 @@ ADA_AUNIT=""
 for gpr in ${GPR_PROJECT_PATH//:/ } $HOME/.local/share/alire/builds/aunit_*/*/lib/gnat; do
   if [ -f "$gpr/aunit.gpr" ]; then ADA_AUNIT="$gpr"; break; fi
 done
-ada_run() { # tool, then its arguments; one SKIPPED line when the tool is missing
+ada_run() { # tool, then its arguments; prints one skip line when the tool is missing
   if command -v "$1" >/dev/null 2>&1; then (cd ada && "$@"); else echo "SKIPPED: $1"; fi
 }
 GPR=ricemath_finite_fields_codes.gpr
