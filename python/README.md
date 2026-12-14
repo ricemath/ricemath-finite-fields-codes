@@ -1511,7 +1511,7 @@ print(ff.rm_dimension(1, 3))
 ```python
 rows = [0] * 8
 count = ff.rm_generator(1, 3, rows)
-print([format(row, '08b') for row in rows[:count]])
+print([format(row, "08b") for row in rows[:count]])
 ```
 
 ```text
@@ -1540,7 +1540,7 @@ print([format(row, '08b') for row in rows[:count]])
 - **Example:**
 
 ```python
-print(format(ff.rm_encode(1, 3, 5), '08b'))
+print(format(ff.rm_encode(1, 3, 5), "08b"))
 ```
 
 ```text
@@ -1662,10 +1662,7 @@ BinaryDecoded(codeword=90, message=10, errors=0)
 - **Example:**
 
 ```python
-generator = [1, 0, 0, 0, 1, 1, 0,
-             0, 1, 0, 0, 1, 0, 1,
-             0, 0, 1, 0, 0, 1, 1,
-             0, 0, 0, 1, 1, 1, 1]
+generator = [1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1]
 out = [0] * 8
 ff.weight_distribution(2, 7, 4, generator, out)
 print(out)

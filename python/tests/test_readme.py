@@ -8,6 +8,8 @@
 import contextlib
 import io
 import re
+import runpy
+import tempfile
 import tomllib
 import unittest
 from pathlib import Path
@@ -34,10 +36,14 @@ SECTIONS = [
 
 
 def run_example(code: str) -> str:
-    """Run an example block and return what it prints."""
-    buffer = io.StringIO()
-    with contextlib.redirect_stdout(buffer):
-        exec(code if "import pyrmathfinitefieldscodes" in code else IMPORT + code, {})
+    """Run an example block through runpy and return what it prints."""
+    source = code if "import pyrmathfinitefieldscodes" in code else IMPORT + code
+    with tempfile.TemporaryDirectory() as folder:
+        script = Path(folder) / "example.py"
+        script.write_text(source, encoding="utf-8")
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            runpy.run_path(str(script))
     return buffer.getvalue()
 
 
@@ -62,7 +68,11 @@ def test_each_function_has_a_full_section() -> None:
     """Given the public functions, then each has a section with every part, in order."""
     labels = ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]
     for name in ff.__all__:
-        found = re.search(rf"^### `{name}`\n(.*?)(?=^#{{1,3}} |\Z)", README, re.DOTALL | re.MULTILINE)
+        found = re.search(
+            rf"^### `{name}`\n(.*?)(?=^#{{1,3}} |\Z)",
+            README,
+            re.DOTALL | re.MULTILINE,
+        )
         true(found, name)
         text = found.group(1) if found else ""
         positions = [text.find(f"- **{label}:**") for label in labels]
@@ -77,7 +87,10 @@ def test_pyproject_names_the_readme_and_the_urls() -> None:
     project = tomllib.loads(text)["project"]
     same(project["readme"], "README.md")
     true(len(project["description"]) <= MAX_DESCRIPTION)
-    same({"Homepage", "Documentation", "Repository", "Issues", "Changelog"} - set(project["urls"]), set())
+    same(
+        {"Homepage", "Documentation", "Repository", "Issues", "Changelog"} - set(project["urls"]),
+        set(),
+    )
     true(project["keywords"])
     true(not any(c.startswith("License ::") for c in project["classifiers"]))
 
@@ -88,7 +101,10 @@ def test_every_link_is_absolute() -> None:
     links += re.findall(r"^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
     true(links)
     same([link for link in links if not link.startswith(("https://", "#"))], [])
-    anchors = {re.sub(r"[^a-z0-9_ -]", "", h.lower()).replace(" ", "-") for h in re.findall(r"^#+ (.+)$", README, re.MULTILINE)}
+    anchors = {
+        re.sub(r"[^a-z0-9_ -]", "", h.lower()).replace(" ", "-")
+        for h in re.findall(r"^#+ (.+)$", README, re.MULTILINE)
+    }
     same([link for link in links if link.startswith("#") and link[1:] not in anchors], [])
 
 
