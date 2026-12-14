@@ -9,3 +9,4 @@ The coverage check now reads gate tool declarations and requires a provider; 61 
 Pinned versions: Rust 1.100.1; Node 22.22.1; Go 1.26.11; Perl::Tidy 20260826; TypeScript 5.9.3; ruff 0.17.6; pytest 9.2.0; MISS_HIT 0.9.44; maturin 1.16.0.
 Other pins: gofumpt 0.8.0; goimports 0.31.0; staticcheck 0.8.2; golangci-lint 2.15.0; eslint 9.39.5; typescript-eslint 8.74.0; prettier 3.10.1; @types/node 22.20.7.
 Apt installs binutils, build-essential, clang-tidy, cppcheck, gcc-mingw-w64-x86-64, octave-dev, libperl-critic-perl, libtest2-suite-perl, octave, python3-venv, wine and wine64; exact Noble package versions remain to be pinned from supplied metadata.
+The focused suite now has 62 passing tests, including formatter version failure handling; the gate has passed workflow checks and lint and is running Rust tests.
