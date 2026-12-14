@@ -11,3 +11,5 @@ All replay and documentation tests passed; metadata is valid. MakeMaker appends 
 Standalone smoke exposed MakeMaker descriptions appended to META entries in MANIFEST; the manifest test now parses those descriptions before checking completeness.
 Corrected MANIFEST handling for MakeMaker annotations and confirmed the package includes all six generated TSV files. Awaiting focused metadata and full-gate results.
 Focused distribution tests pass (71 assertions), and both changed packaging tests pass perlcritic. Checking the corrected manifest test inside an extracted archive.
+The gate passed Rust and initial Go checks, then staticcheck failed on its read-only default cache. Rerun with XDG_CACHE_HOME in an authorized temporary directory.
+The corrected manifest test passes all 45 assertions inside a fresh extracted archive. Gate rerun uses only a temporary cache override.
