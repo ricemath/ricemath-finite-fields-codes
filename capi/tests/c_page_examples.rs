@@ -1,5 +1,6 @@
 //! Given each example of `docs/c-api.md`, when it is compiled and run, then its output equals the
 //! text block that follows it. The page text is never typed by hand: this test is the proof.
+#![cfg(test)]
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -118,7 +119,7 @@ fn page_lists_every_header_function_once() {
             continue;
         }
         count += 1;
-        let title = format!("\n### `{}`\n", name);
+        let title = format!("\n### `{name}`\n");
         assert_eq!(page.matches(&title).count(), 1, "section for {name}");
     }
     assert_eq!(count, 60, "the header has 60 functions");
