@@ -117,10 +117,29 @@ __END__
 
 Math::RiceMath::FiniteFieldsCodes::Factor - Complete factorization over GF(p)
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes::Factor qw(equal_degree_factorization factor);
+
+See L<Math::RiceMath::FiniteFieldsCodes> for the call forms, limits and examples.
+
 =head1 DESCRIPTION
 
 Port of C<src/factor.rs>: C<factor(field, f, out)> and
 C<equal_degree_factorization(field, f, d, out)> fill C<out> with C<{ poly, multiplicity }>
 hash refs and return the count. Errors: C<InvalidInput>, C<BufferTooSmall>.
+
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright (c) Kevin J. Rice.
 
 =cut

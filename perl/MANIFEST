@@ -30,6 +30,7 @@ t/17-sqfree.t
 examples/example.pl
 t/20-docs.t
 t/21-dist.t
+t/22-pod.t
 Changes
 LICENSE
 README.md

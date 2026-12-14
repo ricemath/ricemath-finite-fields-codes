@@ -87,10 +87,29 @@ __END__
 
 Math::RiceMath::FiniteFieldsCodes::Sqfree - Square-free and distinct-degree factorization over GF(p)
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes::Sqfree qw(squarefree_factorization distinct_degree_factorization);
+
+See L<Math::RiceMath::FiniteFieldsCodes> for the call forms, limits and examples.
+
 =head1 DESCRIPTION
 
 Port of C<src/sqfree.rs>: C<squarefree_factorization(field, f, out)> and
 C<distinct_degree_factorization(field, f, out)> fill C<out> with C<{ poly, multiplicity }>
 hash refs and return the count. Errors: C<InvalidInput>, C<BufferTooSmall>.
+
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright (c) Kevin J. Rice.
 
 =cut

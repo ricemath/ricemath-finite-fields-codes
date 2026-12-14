@@ -94,4 +94,15 @@ C<is_prime($n)> returns 1 when C<$n> is a prime, else 0.
 C<new($p)> throws C<InvalidInput> (name C<p>) when C<$p> is not a prime;
 C<modulus> returns the prime.
 
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright (c) Kevin J. Rice.
+
 =cut

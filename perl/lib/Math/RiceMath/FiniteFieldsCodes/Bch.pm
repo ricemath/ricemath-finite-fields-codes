@@ -133,6 +133,20 @@ __END__
 
 Math::RiceMath::FiniteFieldsCodes::Bch - Binary BCH and quadratic residue codes
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes::Bch qw(bch_generator bch_dimension bch_encode bch_syndromes qr_generators cyclic_encode);
+
+See L<Math::RiceMath::FiniteFieldsCodes> for the call forms, limits and examples.
+
+=head1 DESCRIPTION
+
+Binary BCH and quadratic residue codes.
+This module is part of L<Math::RiceMath::FiniteFieldsCodes>.
+It is pure Perl and needs no module outside the Perl core.
+
 =head1 FUNCTIONS
 
 C<bch_generator(m,prim,t)> returns bits; C<bch_dimension(m,prim,t)> returns k;
@@ -141,5 +155,16 @@ writes 2t syndromes, clears tails, returns undef. m=2..6; prim primitive of degr
 t>0, generator degree<n. C<qr_generators(n)> returns two ascending generators:
 n prime, 7..63, n mod 8=1 or 7. C<cyclic_encode(n,g,message)>: n=2..63, g nonconstant,
 g divides x^n+1. Messages fit k bits; words n bits. Errors: C<InvalidInput>, C<BufferTooSmall>, C<NoValue>.
+
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright (c) Kevin J. Rice.
 
 =cut

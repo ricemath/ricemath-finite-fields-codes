@@ -155,6 +155,20 @@ __END__
 
 Math::RiceMath::FiniteFieldsCodes::Irreducible - Irreducible and primitive polynomials
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes::Irreducible qw(is_irreducible order_of_x is_primitive first_irreducible first_primitive count_irreducible count_primitive);
+
+See L<Math::RiceMath::FiniteFieldsCodes> for the call forms, limits and examples.
+
+=head1 DESCRIPTION
+
+Irreducible and primitive polynomials.
+This module is part of L<Math::RiceMath::FiniteFieldsCodes>.
+It is pure Perl and needs no module outside the Perl core.
+
 =head1 FUNCTIONS
 
 C<is_irreducible(field,f)> uses Rabin; C<order_of_x(field,f)> returns the
@@ -168,5 +182,16 @@ C<count_irreducible(field,m)> uses the Mobius sum, checked at u128;
 C<count_primitive(field,m)> returns phi(p^m-1)/m. Group sizes must fit u64.
 Errors: C<InvalidInput>, C<BufferTooSmall>, C<Overflow>, C<NoValue>.
 Only core modules are required; large counts are exact decimal strings.
+
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright (c) Kevin J. Rice.
 
 =cut
