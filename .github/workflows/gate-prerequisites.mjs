@@ -534,3 +534,20 @@ test('gate tool declarations have a setup provider', () => {
   assert.match(source, /perl -MTest2::V0/);
   assert.match(setup, /libtest2-suite-perl/);
 });
+
+test('Given another Perl::Tidy version, when formatting starts, then the gate fails clearly', () => {
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('perl -MPerl::Tidy -e');
+  assert.ok(start >= 0, 'formatter version check is missing');
+  const end = source.indexOf('\n', start);
+  for (const status of [0, 7]) {
+    const result = spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', `
+fail() { printf '%s\\n' "$*" >&2; exit 1; }
+perl() { return ${status}; }
+${source.slice(start, end)}
+`], { encoding: 'utf8', timeout: 2000 });
+    assert.ifError(result.error);
+    assert.equal(result.status, status === 0 ? 0 : 1);
+    if (status !== 0) assert.match(result.stderr, /required Perl::Tidy version is 20260826/);
+  }
+});
