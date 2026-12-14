@@ -30,3 +30,4 @@ Final gate rerun keeps the TypeScript-capable /usr/local/bin/node, complete syst
 Corrected-environment gate passed Rust tests and doctests again; no repository changes were needed for the environment failures.
 Final gate run passed Go lint and race tests; proceeding through standalone module verification and Perl checks.
 Final gate passed Perl lint and formatting again; repository tests and archive smoke test continue with the completed source.
+Final gate rebuilt the standalone v0.1.1 CPAN archive; extracted tests are running again, and manifest/version checks pass.
