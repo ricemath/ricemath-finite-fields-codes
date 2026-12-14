@@ -1,0 +1,257 @@
+[
+{
+  "name": "Ricemath_Finite_Fields_Codes.Version",
+  "location": "ricemath_finite_fields_codes.ads:7:4",
+  "Size": 40,
+  "Alignment": 8
+}
+,
+{
+  "name": "Ricemath_Finite_Fields_Codes.U32",
+  "location": "ricemath_finite_fields_codes.ads:18:12",
+  "Size": 32,
+  "Alignment": 4
+}
+,
+{
+  "name": "Ricemath_Finite_Fields_Codes.U64",
+  "location": "ricemath_finite_fields_codes.ads:19:12",
+  "Size": 64,
+  "Alignment": 8
+}
+,
+{
+  "name": "Ricemath_Finite_Fields_Codes.Text_Length",
+  "location": "ricemath_finite_fields_codes.ads:23:12",
+  "Object_Size": 32,
+  "Value_Size": 7,
+  "Alignment": 4
+}
+,
+{
+  "name": "Ricemath_Finite_Fields_Codes.Text",
+  "location": "ricemath_finite_fields_codes.ads:25:9",
+  "Size": 672,
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Length",
+      "Position": 0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Data",
+      "Position": 4,
+      "First_Bit": 0,
+      "Size": 640
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Finite_Fields_Codes.Status_Kind",
+  "location": "ricemath_finite_fields_codes.ads:37:9",
+  "Object_Size": 8,
+  "Value_Size": 3,
+  "Alignment": 1
+}
+,
+{
+  "name": "Ricemath_Finite_Fields_Codes.Count",
+  "location": "ricemath_finite_fields_codes.ads:46:12",
+  "Object_Size": 64,
+  "Value_Size": 63,
+  "Alignment": 8
+}
+,
+{
+  "name": "Ricemath_Finite_Fields_Codes.Error",
+  "location": "ricemath_finite_fields_codes.ads:49:9",
+  "Object_Size": 1408,
+  "Value_Size": "??",
+  "Alignment": 8,
+  "record": [
+    {
+      "name": "Kind",
+      "discriminant": 1,
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 8
+    }
+  ],
+  "variant" : [
+    {
+      "present": "??",
+      "record": [
+      ]
+    },
+    {
+      "present": "??",
+      "record": [
+        {
+          "name": "Name",
+          "Position":  8,
+          "First_Bit": 0,
+          "Size": 672
+        },
+        {
+          "name": "Reason",
+          "Position": 92,
+          "First_Bit": 0,
+          "Size": 672
+        }
+      ]
+    },
+    {
+      "present": "??",
+      "record": [
+        {
+          "name": "Buffer_Name",
+          "Position":  8,
+          "First_Bit": 0,
+          "Size": 672
+        },
+        {
+          "name": "Needed",
+          "Position": 96,
+          "First_Bit": 0,
+          "Size": 64
+        }
+      ]
+    },
+    {
+      "present": 1,
+      "record": [
+        {
+          "name": "Why",
+          "Position":  8,
+          "First_Bit": 0,
+          "Size": 672
+        }
+      ]
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Finite_Fields_Codes.Fp",
+  "location": "ricemath_finite_fields_codes.ads:85:9",
+  "Size": 32,
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "P",
+      "Position": 0,
+      "First_Bit": 0,
+      "Size": 32
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Finite_Fields_Codes.Coeff_Index",
+  "location": "ricemath_finite_fields_codes.ads:89:12",
+  "Object_Size": 32,
+  "Value_Size": 7,
+  "Alignment": 4
+}
+,
+{
+  "name": "Ricemath_Finite_Fields_Codes.Coeff_Array",
+  "location": "ricemath_finite_fields_codes.ads:90:9",
+  "Size": 2080,
+  "Alignment": 4,
+  "Component_Size": 32
+}
+,
+{
+  "name": "Ricemath_Finite_Fields_Codes.Factor",
+  "location": "ricemath_finite_fields_codes.ads:93:9",
+  "Size": 2144,
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Multiplicity",
+      "Position": 0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Len",
+      "Position": 4,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Coeffs",
+      "Position": 8,
+      "First_Bit": 0,
+      "Size": 2080
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Finite_Fields_Codes.Binary_Decoded",
+  "location": "ricemath_finite_fields_codes.ads:100:9",
+  "Object_Size": 192,
+  "Value_Size": 160,
+  "Alignment": 8,
+  "record": [
+    {
+      "name": "Codeword",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Message",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Errors",
+      "Position": 16,
+      "First_Bit": 0,
+      "Size": 32
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Finite_Fields_Codes.Modulus_Array",
+  "location": "ricemath_finite_fields_codes.ads:106:9",
+  "Size": 1056,
+  "Alignment": 4,
+  "Component_Size": 32
+}
+,
+{
+  "name": "Ricemath_Finite_Fields_Codes.Ext_Field",
+  "location": "ricemath_finite_fields_codes.ads:109:9",
+  "Size": 1120,
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Field",
+      "Position": 0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "M",
+      "Position": 4,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Modulus",
+      "Position": 8,
+      "First_Bit": 0,
+      "Size": 1056
+    }
+  ]
+}
+]

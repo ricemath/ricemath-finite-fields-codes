@@ -77,9 +77,11 @@ package body Test_Errors is
       Assert (Same (Max_Len, 65), "MAX_LEN");
       Assert (Same (Max_Ext_Degree, 32), "MAX_EXT_DEGREE");
       Assert
-        (Same (Long_Long_Integer (Float_Reals.Max_Degree_Real), 64), "Float constant");
+        (Same (Long_Long_Integer (Float_Reals.Max_Degree_Real),
+         64), "Float constant");
       Assert
-        (Same (Long_Long_Integer (Long_Reals.Max_Degree_Real), 64), "Long_Float constant");
+        (Same (Long_Long_Integer (Long_Reals.Max_Degree_Real),
+         64), "Long_Float constant");
    end Test_Constants;
 
    overriding procedure Register_Tests (T : in out Error_Test) is
