@@ -1,32 +1,33 @@
-# Changelog
+# Release notes
 
 ## Unreleased
 
-- `capi/`: 60 C functions, caller-owned error details, replay and thread tests, and a documented example checked with static and shared libraries.
-- `wasm/`: WebAssembly module with 57 functions, a JavaScript wrapper, a fixture replay with equal bits, and a documented Node example checked by the gate.
-- `python/`: ctypes package over the C library, a fixture replay with equal bits, a thread test, and a documented example checked by pytest (`docs/python.md`); not published.
+Nothing yet.
 
-## 0.1.0
+## Python 0.1.1 (2026-12-11)
 
-- Exact finite-field and coding-theory functions with no allocation, no unsafe code, no float,
-  no dependencies, and `no_std` support. MIT OR Apache-2.0; publication remains an owner step.
-- Shared API: `Error`, `Factor`, `BinaryDecoded`, `MAX_DEGREE`, `MAX_LEN`, `MAX_EXT_DEGREE`,
-  and `VERSION`; field, factoring, and coding functions re-exported at the crate root.
-- Exact fixtures for all 69 fixture functions (routes O, S, X), property tests (P), and the
-  validation report. The gate checks fixture integrity, specs, lint standard v1, tests, and docs.
-- `bch`: `bch_generator`, `bch_dimension`, `bch_encode`, `bch_syndromes`.
-- `bch_decode`: `bch_decode`.
-- `bounds`: `sphere_volume`, `singleton_bound`, `hamming_bound`, `gilbert_varshamov_bound`, `plotkin_bound`, `griesmer_length`.
-- `ext`: `new`, `degree`, `add`, `sub`, `mul`, `inv`, `pow`, `frobenius`, `trace`, `norm`.
-- `factor`: `equal_degree_factorization`, `factor`.
-- `field`: `new`, `modulus`, `reduce`, `add`, `sub`, `neg`, `mul`, `pow`, `inv`, `div`, `order`, `primitive_root`, `is_prime`.
-- `hamming`: `hamming_encode`, `hamming_syndrome`, `hamming_decode`, `extended_hamming_encode`, `extended_hamming_decode`.
-- `irreducible`: `is_irreducible`, `order_of_x`, `is_primitive`, `first_irreducible`, `first_primitive`.
-- `poly`: `degree`, `add`, `sub`, `scale`, `mul`, `div_rem`, `rem`, `monic`, `gcd`, `eval`, `derivative`, `mul_mod`, `pow_mod`.
-- `reed_muller`: `rm_dimension`, `rm_generator`, `rm_encode`, `rm_decode`.
-- `reed_solomon`: `rs_generator`, `rs_encode`, `rs_syndromes`.
-- `rs_decode`: `rs_decode`.
-- `sqfree`: `squarefree_factorization`, `distinct_degree_factorization`.
-- `weights`: `weight_distribution`, `krawtchouk`, `macwilliams`.
-- README function table, release metadata, completed plan rows, and the release checklist.
-- Repository rules, licences, oracle provenance, and the gate are included from the seed.
+- The Python package `pyrmathfinitefieldscodes` is on PyPI.
+- It wraps the C library with `ctypes`. It has the same functions as the Rust crate.
+
+## JavaScript 0.1.1 (2026-12-10)
+
+- The npm package `@ricemath/finite-fields-codes` is out.
+- It holds a WebAssembly module and a JavaScript wrapper with 57 functions.
+
+## Rust 0.1.1 (2026-12-08)
+
+- A small fix release of the crate `ricemath-finite-fields-codes`.
+
+## Rust 0.1.0 (2026-12-08)
+
+- First release of the crate `ricemath-finite-fields-codes` on crates.io.
+- Exact finite-field and coding-theory functions. They use whole numbers only, no floating point.
+- The library has no dependency, no unsafe code and no heap allocation. It works with `no_std`.
+- Licence: MIT or Apache-2.0, at your option.
+- Field functions: prime fields and extension fields, with add, subtract, multiply, power and inverse.
+- Polynomial functions: add, multiply, divide with remainder, greatest common divisor, evaluate and derivative.
+- Factoring: square-free, distinct-degree, equal-degree and full factoring of polynomials.
+- Irreducible and primitive polynomials: tests and search.
+- Codes: Hamming, extended Hamming, BCH, Reed-Solomon and Reed-Muller. Each has encode and decode functions where it makes sense.
+- Bounds and weights: sphere volume, Singleton, Hamming, Gilbert-Varshamov, Plotkin and Griesmer bounds, weight distribution, Krawtchouk polynomials and the MacWilliams transform.
+- Shared items: `Error`, `Factor`, `BinaryDecoded`, `MAX_DEGREE`, `MAX_LEN`, `MAX_EXT_DEGREE` and `VERSION`.
