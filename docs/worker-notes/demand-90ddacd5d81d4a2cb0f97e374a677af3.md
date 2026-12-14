@@ -29,3 +29,4 @@ Gate passed standalone CPAN and subsequent binding checks, then Excel tests fail
 Final gate rerun keeps the TypeScript-capable /usr/local/bin/node, complete system Git archives, and the writable temporary cache. Packaging source remains unchanged.
 Corrected-environment gate passed Rust tests and doctests again; no repository changes were needed for the environment failures.
 Final gate run passed Go lint and race tests; proceeding through standalone module verification and Perl checks.
+Final gate passed Perl lint and formatting again; repository tests and archive smoke test continue with the completed source.
