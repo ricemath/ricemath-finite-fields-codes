@@ -97,24 +97,33 @@ sub check_cpan_workflow {
     my ($dist_root) = @_;
     my $workflow_path = File::Spec->catfile( $dist_root, '..', '.github', 'workflows', 'cpan.yml' );
     if ( -f File::Spec->catfile( $dist_root, '..', 'Cargo.toml' ) ) {
-    Test2::V0::ok( -f $workflow_path, 'CPAN workflow exists in the repository checkout' );
-    open my $workflow_handle, '<', $workflow_path
-        or croak "Cannot open $workflow_path: $!";
-    my $workflow = do { local $/ = undef; <$workflow_handle> };
-    close $workflow_handle or croak "Cannot close $workflow_path: $!";
-    Test2::V0::like( $workflow, qr/"v\*",\s*"perl-v\*"/xms,
-        'CPAN workflow accepts v and perl-v tags' );
-    Test2::V0::like( $workflow, qr/\bworkflow_dispatch\b/xms,
-        'CPAN workflow supports manual test runs' );
-    Test2::V0::like( $workflow, qr/^\s+environment:\s*cpan\s*$/xms,
-        'CPAN upload uses the cpan environment' );
-    my $push_gate  = qr/if:\s*github\.event_name\s*==\s*'push'/xms;
-    my $v_tag_gate = qr/startsWith\(github\.ref,\s*'refs\/tags\/v'\)/xms;
-    my $perl_gate  = qr/startsWith\(github\.ref,\s*'refs\/tags\/perl-v'\)/xms;
-    Test2::V0::like( $workflow, qr/$push_gate .*? $v_tag_gate .*? $perl_gate/xms,
-        'CPAN upload is limited to a pushed v or perl-v tag' );
-    Test2::V0::like( $workflow, qr{fastapi\.metacpan\.org/v1/release/}xms,
-        'CPAN upload checks MetaCPAN for an existing release' );
+        Test2::V0::ok( -f $workflow_path, 'CPAN workflow exists in the repository checkout' );
+        open my $workflow_handle, '<', $workflow_path
+            or croak "Cannot open $workflow_path: $!";
+        my $workflow = do { local $/ = undef; <$workflow_handle> };
+        close $workflow_handle or croak "Cannot close $workflow_path: $!";
+        Test2::V0::like( $workflow, qr/"v\*",\s*"perl-v\*"/xms,
+            'CPAN workflow accepts v and perl-v tags' );
+        Test2::V0::like( $workflow, qr/\bworkflow_dispatch\b/xms,
+            'CPAN workflow supports manual test runs' );
+        Test2::V0::like(
+            $workflow,
+            qr/^\s+environment:\s*cpan\s*$/xms,
+            'CPAN upload uses the cpan environment'
+        );
+        my $push_gate  = qr/if:\s*github\.event_name\s*==\s*'push'/xms;
+        my $v_tag_gate = qr/startsWith\(github\.ref,\s*'refs\/tags\/v'\)/xms;
+        my $perl_gate  = qr/startsWith\(github\.ref,\s*'refs\/tags\/perl-v'\)/xms;
+        Test2::V0::like(
+            $workflow,
+            qr/$push_gate .*? $v_tag_gate .*? $perl_gate/xms,
+            'CPAN upload is limited to a pushed v or perl-v tag'
+        );
+        Test2::V0::like(
+            $workflow,
+            qr{fastapi\.metacpan\.org/v1/release/}xms,
+            'CPAN upload checks MetaCPAN for an existing release'
+        );
     }
     return;
 }
