@@ -33,7 +33,10 @@ fn run(
     let mut out = [Factor::EMPTY; 16];
     let n = func(f, poly, &mut out).expect("factoring succeeds");
     assert!(out[n..].iter().all(|g| g.len == 0 && g.multiplicity == 0));
-    out[..n].iter().map(|g| (g.multiplicity, g.poly().to_vec())).collect()
+    out[..n]
+        .iter()
+        .map(|g| (g.multiplicity, g.poly().to_vec()))
+        .collect()
 }
 
 #[test]
@@ -43,7 +46,10 @@ fn hamming_syndrome_of_single_and_double_errors() {
         for p in 1..=n {
             assert_eq!(hamming_syndrome(r, 1_u64 << (p - 1)), Ok(p));
             for q in 1..p {
-                assert_eq!(hamming_syndrome(r, (1_u64 << (p - 1)) | (1_u64 << (q - 1))), Ok(p ^ q));
+                assert_eq!(
+                    hamming_syndrome(r, (1_u64 << (p - 1)) | (1_u64 << (q - 1))),
+                    Ok(p ^ q)
+                );
             }
         }
         assert!(hamming_syndrome(r, 1_u64 << n).is_err());
@@ -117,13 +123,19 @@ fn bch_15_codes_have_the_known_generators() {
 fn cyclic_encode_boundaries() {
     assert_eq!(cyclic_encode(7, 0b1011, 1), Ok(0b1011));
     assert_eq!(cyclic_encode(7, 0b1011, 2), Ok(0b10110));
-    assert_eq!(cyclic_encode(7, 0b1011, 15).map(|w| w.count_ones() % 2), Ok(1));
+    assert_eq!(
+        cyclic_encode(7, 0b1011, 15).map(|w| w.count_ones() % 2),
+        Ok(1)
+    );
     assert!(cyclic_encode(7, 0b1011, 16).is_err());
     assert!(cyclic_encode(7, 1, 0).is_err());
     assert!(cyclic_encode(7, 0, 0).is_err());
     assert!(cyclic_encode(7, 0b10, 0).is_err());
     assert!(cyclic_encode(7, (1 << 7) | 1, 0).is_err());
-    assert_eq!(cyclic_encode(7, 0b11, 63), Ok(63 << 1 | (63_u64.count_ones() as u64 % 2)));
+    assert_eq!(
+        cyclic_encode(7, 0b11, 63),
+        Ok(63 << 1 | (63_u64.count_ones() as u64 % 2))
+    );
     assert_eq!(cyclic_encode(2, 0b11, 1), Ok(0b11));
     assert!(cyclic_encode(2, 0b11, 2).is_err());
     assert!(cyclic_encode(1, 0b11, 0).is_err());
@@ -165,7 +177,10 @@ fn equal_degree_factorization_orders_and_checks() {
     }
     assert!(out[3..].iter().all(|g| g.len == 0));
     assert!(equal_degree_factorization(f3, &prod, 2, &mut out[..2]).is_err());
-    assert_eq!(equal_degree_factorization(f3, &prod, 2, &mut out[..3]), Ok(3));
+    assert_eq!(
+        equal_degree_factorization(f3, &prod, 2, &mut out[..3]),
+        Ok(3)
+    );
     assert!(equal_degree_factorization(f3, &prod, 4, &mut out).is_err());
     let mixed = product(f3, &[&[1, 1], &[2, 1], &[1, 0, 1]]);
     assert!(equal_degree_factorization(f3, &mixed, 2, &mut out).is_err());
@@ -181,7 +196,10 @@ fn equal_degree_factorization_orders_and_checks() {
     let f7 = Fp::new(7).unwrap();
     let lin: Vec<Vec<u32>> = (0..5).map(|a| vec![a, 1]).collect();
     let refs: Vec<&[u32]> = lin.iter().map(Vec::as_slice).collect();
-    assert_eq!(equal_degree_factorization(f7, &product(f7, &refs), 1, &mut out), Ok(5));
+    assert_eq!(
+        equal_degree_factorization(f7, &product(f7, &refs), 1, &mut out),
+        Ok(5)
+    );
     for (a, g) in out.iter().take(5).enumerate() {
         assert_eq!(g.poly(), [a as u32, 1]);
     }
@@ -200,7 +218,10 @@ fn squarefree_parts_sorted_by_multiplicity() {
         vec![(1, b.to_vec()), (2, c.to_vec()), (3, a.to_vec())]
     );
     let nine = product(f3, &[a, a, a, a, a, a, a, a, a]);
-    assert_eq!(run(f3, &nine, squarefree_factorization), vec![(9, a.to_vec())]);
+    assert_eq!(
+        run(f3, &nine, squarefree_factorization),
+        vec![(9, a.to_vec())]
+    );
     let mixed = product(f3, &[a, a, a, a, b, b, b, b, b, b, b]);
     assert_eq!(
         run(f3, &mixed, squarefree_factorization),
@@ -249,11 +270,16 @@ fn distinct_degree_groups() {
         vec![(1, l[1].to_vec()), (3, c.to_vec()), (5, quint.to_vec())]
     );
     assert!(run(f2, &[1], distinct_degree_factorization).is_empty());
-    assert!(distinct_degree_factorization(f2, &product(f2, &[q, q]), &mut [Factor::EMPTY; 4]).is_err());
+    assert!(
+        distinct_degree_factorization(f2, &product(f2, &[q, q]), &mut [Factor::EMPTY; 4]).is_err()
+    );
     assert!(distinct_degree_factorization(f2, &f, &mut [Factor::EMPTY; 2]).is_err());
     let f5 = Fp::new(5).unwrap();
     let h = product(f5, &[&[0, 1], &[1, 1], &[2, 1], &[3, 1], &[4, 1]]);
-    assert_eq!(run(f5, &h, distinct_degree_factorization), vec![(1, h.clone())]);
+    assert_eq!(
+        run(f5, &h, distinct_degree_factorization),
+        vec![(1, h.clone())]
+    );
 }
 
 fn weight_ones(word: u64, n: u32) -> u32 {
@@ -284,7 +310,10 @@ fn rm_decode_corrects_up_to_half_the_distance() {
     // RM(1,3) has distance 4: every two-error word is a tie and fails.
     for i in 0..8 {
         for j in 0..i {
-            assert_eq!(rm_decode(1, 3, (1 << i) | (1 << j)), Err(Error::DecodingFailure));
+            assert_eq!(
+                rm_decode(1, 3, (1 << i) | (1 << j)),
+                Err(Error::DecodingFailure)
+            );
         }
     }
     assert!(rm_decode(1, 3, 256).is_err());
@@ -296,7 +325,9 @@ fn rm1_ml_matches_brute_force_with_least_word_on_ties() {
     let mut s = 0x1234_5678_9ABC_DEF1_u64;
     for m in 1..=6_u32 {
         let n = 1_u32 << m;
-        let words: Vec<u64> = (0..1_u64 << (m + 1)).map(|x| rm_encode(1, m, x).unwrap()).collect();
+        let words: Vec<u64> = (0..1_u64 << (m + 1))
+            .map(|x| rm_encode(1, m, x).unwrap())
+            .collect();
         let mut tests: Vec<u64> = Vec::new();
         for _ in 0..60 {
             s ^= s << 13;
@@ -335,7 +366,10 @@ fn poly_mul_accumulates_exactly_for_unequal_lengths_and_large_modulus() {
     let p = 4_294_967_291_u32;
     let big = Fp::new(p).unwrap();
     // (-1 - x)(-1 - x) = 1 + 2x + x^2; (-1)(-1) sums stay exact near 2^64.
-    assert_eq!(poly::mul(big, &[p - 1, p - 1], &[p - 1, p - 1], &mut out), Ok(3));
+    assert_eq!(
+        poly::mul(big, &[p - 1, p - 1], &[p - 1, p - 1], &mut out),
+        Ok(3)
+    );
     assert_eq!(out[..3], [1, 2, 1]);
     let a = [p - 1, p - 1, p - 1];
     assert_eq!(poly::mul(big, &a, &a, &mut out), Ok(5));
