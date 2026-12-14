@@ -9,10 +9,8 @@ is
    --  The largest degree of an input polynomial over GF (p).
    Max_Degree : constant := 64;
 
-   --  The largest length of an input polynomial.
    Max_Len : constant := Max_Degree + 1;
 
-   --  The largest degree of an extension field.
    Max_Ext_Degree : constant := 32;
 
    subtype U32 is Interfaces.Unsigned_32;
@@ -80,7 +78,6 @@ is
    function Overflow_Error (Reason : String) return Error
    with Pre => Reason'Length <= Max_Text;
 
-   --  The prime field GF (p).
    type Fp is record
       P : U32 := 2;
    end record;
@@ -88,14 +85,12 @@ is
    subtype Coeff_Index is Natural range 0 .. Max_Len - 1;
    type Coeff_Array is array (Coeff_Index) of U32;
 
-   --  One entry of a factor list.
    type Factor is record
       Multiplicity : U32 := 0;
       Len          : Natural range 0 .. Max_Len := 0;
       Coeffs       : Coeff_Array := [others => 0];
    end record;
 
-   --  The result of a decoder of a binary code.
    type Binary_Decoded is record
       Codeword : U64 := 0;
       Message  : U64 := 0;
@@ -104,7 +99,6 @@ is
 
    type Modulus_Array is array (0 .. Max_Ext_Degree) of U32;
 
-   --  The quotient algebra GF (p)[x] / (modulus).
    type Ext_Field is record
       Field   : Fp;
       M       : Natural range 0 .. Max_Ext_Degree := 0;
