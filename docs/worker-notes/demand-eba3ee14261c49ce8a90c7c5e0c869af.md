@@ -1,0 +1,5 @@
+Plan: rebuild docs/excel.md in the required section order (Install, Quick start, Functions, Errors, Number types, Accuracy, Release notes, Help, footer, Technical notes).
+Each function gets a section from the Excel table, with plain words copied from docs/pages/functions.md.
+Examples come from a test that runs excel/examples/example.ts and compares the printed output with the page.
+Read check_pages.py: a function header must match a name in functions.md (for example `poly::add`), so the Excel name goes on the Call line.
+Next: write a generator script in target/ (ignored), run it, then run tools/check_pages.py and the Excel doc test.
