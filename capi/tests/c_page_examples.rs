@@ -64,7 +64,11 @@ fn examples(page: &str) -> Vec<(String, String)> {
 fn page_examples_print_what_the_page_shows() {
     let page = fs::read_to_string(root().join("docs/c-api.md")).expect("docs/c-api.md");
     let found = examples(&page);
-    assert!(found.len() >= 62, "expected at least 62 examples, found {}", found.len());
+    assert!(
+        found.len() >= 62,
+        "expected at least 62 examples, found {}",
+        found.len()
+    );
     let lib = static_library();
     let dir = std::env::temp_dir().join(format!("c_page_examples_{}", std::process::id()));
     fs::create_dir_all(&dir).expect("temporary folder");
@@ -89,7 +93,11 @@ fn page_examples_print_what_the_page_shows() {
         );
         let run = Command::new(&exe).output().expect("run example");
         assert!(run.status.success(), "example {n} failed:\n{code}");
-        assert_eq!(String::from_utf8_lossy(&run.stdout), *expected, "example {n}:\n{code}");
+        assert_eq!(
+            String::from_utf8_lossy(&run.stdout),
+            *expected,
+            "example {n}:\n{code}"
+        );
     }
     let _ = fs::remove_dir_all(&dir);
 }
@@ -102,7 +110,10 @@ fn page_lists_every_header_function_once() {
     let page = fs::read_to_string(root().join("docs/c-api.md")).expect("docs/c-api.md");
     let mut count = 0;
     for part in header.split("rm_finitefieldscodes_").skip(1) {
-        let name: String = part.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+        let name: String = part
+            .chars()
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+            .collect();
         if !part[name.len()..].starts_with('(') {
             continue;
         }
