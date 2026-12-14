@@ -11,7 +11,8 @@ SKIP = {'print', 'join', 'map', 'defined', 'ref', 'q', 'sub', 'eval', 'new', 'my
 
 def program(body):
     imp = sorted(set(re.findall(r'(?<![:\w>$@%])([a-z_][a-z0-9_]*)\s*\(', body)) - SKIP)
-    return "use strict;\nuse warnings;\nuse Math::RiceMath::FiniteFieldsCodes qw(%s);\n\n%s\n" % (' '.join(imp), body)
+    use_line = "use Math::RiceMath::FiniteFieldsCodes qw(%s);" % ' '.join(imp) if imp else "use Math::RiceMath::FiniteFieldsCodes ();"
+    return "use strict;\nuse warnings;\n%s\n\n%s\n" % (use_line, body)
 
 
 def run(prog):

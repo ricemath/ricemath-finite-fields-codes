@@ -54,7 +54,7 @@ ext('ExtField::order', '`$ext->order(\\@a)`', 'print $x->order( [ 1, 2 ] ), "\\n
 
 e('is_irreducible', '`is_irreducible($field, \\@f)`', F7 + 'print is_irreducible( $f, [ 1, 0, 1 ] ), q{ }, is_irreducible( $f, [ 6, 0, 1 ] ), "\\n";')
 e('order_of_x', '`order_of_x($field, \\@f)`', F7 + 'print order_of_x( $f, [ 1, 0, 1 ] ), "\\n";')
-e('is_primitive', '`is_primitive($field, \\@f)`', F7 + 'print is_primitive( $f, [ 1, 0, 1 ] ), q{ }, is_primitive( $f, [ 5, 1, 1 ] ), "\\n";')
+e('is_primitive', '`is_primitive($field, \\@f)`', F7 + 'print is_primitive( $f, [ 1, 0, 1 ] ), q{ }, is_primitive( $f, [ 3, 1, 1 ] ), "\\n";')
 for n in ('irreducible', 'primitive'):
     e('first_' + n, '`first_%s($field, $m, \\@out)`' % n, F2 + 'my @out = (0) x 4;\nmy $len = first_%s( $f, 3, \\@out );\nprint "length $len: ", join( q{,}, @out[ 0 .. $len - 1 ] ), "\\n";' % n)
 
