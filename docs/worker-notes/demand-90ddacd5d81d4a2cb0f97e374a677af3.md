@@ -18,3 +18,4 @@ Full gate remains in progress; extracted-archive manifest, strict version, metad
 Temporary-cache rerun passed Go staticcheck, golangci-lint (zero issues), and race-detector tests; continuing to Perl packaging and the remaining language checks.
 Gate reached standalone Go check, where the launcher Git wrapper truncated an archive to 12288 bytes; system Git returns the complete 808960-byte archive. Rerun with /usr/bin first on PATH and the writable cache.
 Final gate run is using complete system-Git archive output and a writable temporary cache; source remains unchanged while validation runs.
+Gate rerun continues; all source changes are complete, and validation is the only remaining work.
