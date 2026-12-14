@@ -20,7 +20,7 @@ MAX_DESCRIPTION = 120
 PACKAGE = Path(__file__).resolve().parents[1]
 README = (PACKAGE / "README.md").read_text(encoding="utf-8")
 IMPORT = "import pyrmathfinitefieldscodes as ff\n"
-PAIR = re.compile(r"```python\n(.*?)```\s*```text\n(.*?)```", re.DOTALL)
+PAIR = re.compile(r"```python\n((?:(?!```).)*)```\s*```text\n((?:(?!```).)*)```", re.DOTALL)
 SECTIONS = [
     "Install",
     "Quick start",
