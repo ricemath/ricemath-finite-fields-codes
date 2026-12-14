@@ -84,7 +84,33 @@ sub rs_syndromes { my @v = @_; return _run( 'syndromes', @v ) }
 
 Math::RiceMath::FiniteFieldsCodes::ReedSolomon - Prime-field Reed-Solomon codes
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes::ReedSolomon qw(rs_generator rs_encode rs_syndromes);
+
+See L<Math::RiceMath::FiniteFieldsCodes> for the call forms, limits and examples.
+
+=head1 DESCRIPTION
+
+Prime-field Reed-Solomon codes.
+This module is part of L<Math::RiceMath::FiniteFieldsCodes>.
+It is pure Perl and needs no module outside the Perl core.
+
 C<rs_generator(field,n,k,alpha,out)> returns n-k+1 generator coefficients;
 C<rs_encode(field,n,k,alpha,message,out)> writes n symbols, parity first;
 C<rs_syndromes(field,n,k,alpha,word,out)> writes n-k syndromes. Array buffers have zero tails.
 Fp field, n=2..64, k=1..n-1, alpha of order n, symbols<p. Exact; throws C<InvalidInput>, C<BufferTooSmall>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright (c) Kevin J. Rice.
+
+=cut

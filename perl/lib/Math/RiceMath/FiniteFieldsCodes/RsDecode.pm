@@ -94,7 +94,33 @@ sub rs_decode_erasures {    ## no critic (Subroutines::ProhibitManyArgs) -- pres
 
 Math::RiceMath::FiniteFieldsCodes::RsDecode - Reed-Solomon error and erasure decoding
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes::RsDecode qw(rs_decode rs_decode_erasures);
+
+See L<Math::RiceMath::FiniteFieldsCodes> for the call forms, limits and examples.
+
+=head1 DESCRIPTION
+
+Reed-Solomon error and erasure decoding.
+This module is part of L<Math::RiceMath::FiniteFieldsCodes>.
+It is pure Perl and needs no module outside the Perl core.
+
 C<rs_decode(field,n,k,alpha,word,out)> corrects up to floor((n-k)/2) errors.
 C<rs_decode_erasures(field,n,k,alpha,word,erasures,out)> allows distinct erasures, 2e+f<=n-k.
 Returns changed count; writes n symbols, clears tails. ReedSolomon validation, then erasures.
 Throws C<InvalidInput>, C<BufferTooSmall>, C<DecodingFailure>; BM/Chien/Forney over GF(p).
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright (c) Kevin J. Rice.
+
+=cut

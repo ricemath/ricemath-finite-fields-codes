@@ -129,25 +129,13 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
-
-=item C<< p >>
-
-Type: integer. Unit: none (a field number). Meaning: A prime number from 2 to 4294967295 (it must fit in 32 bits). Limits: a prime; from 2 to 4294967295.
-
-=back
+C<< p >>: Type: integer. Unit: none (a field number). Meaning: A prime number from 2 to 4294967295 (it must fit in 32 bits). Limits: a prime; from 2 to 4294967295.
 
 Result: C<< Fp >> object, the field for arithmetic modulo C<< p >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< p >> is not a prime.
-
-=back
 
 Example:
 
@@ -174,25 +162,13 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
-
-=item C<< field >>
-
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=back
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
 Result: Integer. The prime C<< p >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 None. This function does not throw an error for valid values.
-
-=back
 
 Example:
 
@@ -219,25 +195,13 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
-
-=item C<< n >>
-
-Type: integer. Unit: none (a count). Meaning: A whole number from 0 to 4294967295. Limits: from 0 to 4294967295.
-
-=back
+C<< n >>: Type: integer. Unit: none (a count). Meaning: A whole number from 0 to 4294967295. Limits: from 0 to 4294967295.
 
 Result: Integer, 1 for true and 0 for false.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 None. This function does not throw an error for valid values.
-
-=back
 
 Example:
 
@@ -263,25 +227,13 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
-
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A list of coefficients. Limits: see the meaning.
-
-=back
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A list of coefficients. Limits: see the meaning.
 
 Result: Integer, the highest power with a non-zero coefficient, or C<< undef >> for the zero polynomial.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 None. This function does not throw an error for valid values.
-
-=back
 
 Example:
 
@@ -309,41 +261,21 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< b >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
 
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
-
-=item C<< b >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
 
 Result: Integer. The length of the answer, written to C<< out >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -372,41 +304,21 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< b >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
 
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
-
-=item C<< b >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
 
 Result: Integer. The length of the answer, written to C<< out >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -435,41 +347,21 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A list of coefficients below C<< p >>. Limits: below C<< p >>.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< c >>: Type: integer. Unit: none (a field number). Meaning: A number below C<< p >>. Limits: below C<< p >>.
 
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A list of coefficients below C<< p >>. Limits: below C<< p >>.
-
-=item C<< c >>
-
-Type: integer. Unit: none (a field number). Meaning: A number below C<< p >>. Limits: below C<< p >>.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
 
 Result: Integer. The length of the answer, written to C<< out >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -498,41 +390,21 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< b >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
 
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
-
-=item C<< b >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
 
 Result: Integer. The length of the answer, written to C<< out >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid, the answer has a degree above 64, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -561,45 +433,23 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: The polynomial to divide. Limits: see the meaning.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< b >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: The divisor, not zero. Limits: not zero.
 
-=item C<< a >>
+C<< quotient >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: Lists to hold the answers. Limits: see the meaning.
 
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: The polynomial to divide. Limits: see the meaning.
-
-=item C<< b >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: The divisor, not zero. Limits: not zero.
-
-=item C<< quotient >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: Lists to hold the answers. Limits: see the meaning.
-
-=item C<< remainder >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: Lists to hold the answers. Limits: see the meaning.
-
-=back
+C<< remainder >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: Lists to hold the answers. Limits: see the meaning.
 
 Result: A list of two integers: the length of the quotient and the length of the remainder. Each length counts coefficients; the zero polynomial has length 0.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< b >> is the zero polynomial, an input is not valid, or an output list is too short.
-
-=back
 
 Example:
 
@@ -631,41 +481,21 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: The polynomial to divide. Limits: see the meaning.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< b >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: The divisor, not zero. Limits: not zero.
 
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: The polynomial to divide. Limits: see the meaning.
-
-=item C<< b >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: The divisor, not zero. Limits: not zero.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
 
 Result: Integer. The length of the remainder, written to C<< out >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< b >> is the zero polynomial, an input is not valid, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -694,37 +524,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A list of coefficients below C<< p >>. Limits: below C<< p >>.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A list of coefficients below C<< p >>. Limits: below C<< p >>.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
 
 Result: Integer. The length of the answer, written to C<< out >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -753,41 +565,21 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< b >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
 
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
-
-=item C<< b >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
 
 Result: Integer. The length of the answer (a monic polynomial), written to C<< out >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -816,33 +608,17 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A list of coefficients below C<< p >>. Limits: below C<< p >>.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A list of coefficients below C<< p >>. Limits: below C<< p >>.
-
-=item C<< x >>
-
-Type: integer. Unit: none (a field number). Meaning: A number below C<< p >>. Limits: below C<< p >>.
-
-=back
+C<< x >>: Type: integer. Unit: none (a field number). Meaning: A number below C<< p >>. Limits: below C<< p >>.
 
 Result: Integer. A number from 0 to C<< p >> - 1.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid.
-
-=back
 
 Example:
 
@@ -869,37 +645,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A list of coefficients below C<< p >>. Limits: below C<< p >>.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A list of coefficients below C<< p >>. Limits: below C<< p >>.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
 
 Result: Integer. The length of the answer, written to C<< out >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -928,45 +686,23 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< b >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
 
-=item C<< a >>
+C<< m >>: Type: array reference of integers. Unit: none (a count). Meaning: The modulus polynomial, not zero. Limits: not zero.
 
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
-
-=item C<< b >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Lists of coefficients below C<< p >>. Limits: below C<< p >>.
-
-=item C<< m >>
-
-Type: array reference of integers. Unit: none (a count). Meaning: The modulus polynomial, not zero. Limits: not zero.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
 
 Result: Integer. The length of the answer, written to C<< out >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< m >> is the zero polynomial, an input is not valid, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -995,45 +731,23 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A list of coefficients below C<< p >>. Limits: below C<< p >>.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< e >>: Type: integer. Unit: none (a count). Meaning: The power, from 0 to 2^64 - 1. Limits: from 0 to 2^64 - 1.
 
-=item C<< a >>
+C<< m >>: Type: array reference of integers. Unit: none (a count). Meaning: The modulus polynomial, not zero. Limits: not zero.
 
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A list of coefficients below C<< p >>. Limits: below C<< p >>.
-
-=item C<< e >>
-
-Type: integer. Unit: none (a count). Meaning: The power, from 0 to 2^64 - 1. Limits: from 0 to 2^64 - 1.
-
-=item C<< m >>
-
-Type: array reference of integers. Unit: none (a count). Meaning: The modulus polynomial, not zero. Limits: not zero.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list to hold the answer. Limits: see the meaning.
 
 Result: Integer. The length of the answer, written to C<< out >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< m >> is the zero polynomial, an input is not valid, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -1062,29 +776,15 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
-
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< modulus >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A monic polynomial (highest coefficient 1) of degree 1 to 32 with coefficients below C<< p >>. Limits: below C<< p >>.
-
-=back
+C<< modulus >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A monic polynomial (highest coefficient 1) of degree 1 to 32 with coefficients below C<< p >>. Limits: below C<< p >>.
 
 Result: C<< ExtField >> object, the extension field.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: The modulus is not monic, its degree is outside 1 to 32, a coefficient is not below C<< p >>, or the polynomial is not irreducible.
-
-=back
 
 Example:
 
@@ -1112,41 +812,21 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< ext >>: Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< ext >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Elements of the field. Limits: see the meaning.
 
-Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< b >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Elements of the field. Limits: see the meaning.
 
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Elements of the field. Limits: see the meaning.
-
-=item C<< b >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Elements of the field. Limits: see the meaning.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< m >> places. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< m >> places. Limits: see the meaning.
 
 Result: The sum, written to C<< out >>. The call returns C<< undef >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input has a wrong length or a coefficient that is not below C<< p >>, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -1176,41 +856,21 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< ext >>: Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< ext >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Elements of the field. Limits: see the meaning.
 
-Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< b >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Elements of the field. Limits: see the meaning.
 
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Elements of the field. Limits: see the meaning.
-
-=item C<< b >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Elements of the field. Limits: see the meaning.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< m >> places. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< m >> places. Limits: see the meaning.
 
 Result: The difference, written to C<< out >>. The call returns C<< undef >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input has a wrong length or a coefficient that is not below C<< p >>, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -1240,41 +900,21 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< ext >>: Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< ext >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Elements of the field. Limits: see the meaning.
 
-Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< b >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Elements of the field. Limits: see the meaning.
 
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Elements of the field. Limits: see the meaning.
-
-=item C<< b >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: Elements of the field. Limits: see the meaning.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< m >> places. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< m >> places. Limits: see the meaning.
 
 Result: The product, written to C<< out >>. The call returns C<< undef >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input has a wrong length or a coefficient that is not below C<< p >>, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -1304,37 +944,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< ext >>: Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< ext >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: An element of the field. Limits: see the meaning.
 
-Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: An element of the field. Limits: see the meaning.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< m >> places. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< m >> places. Limits: see the meaning.
 
 Result: The inverse, written to C<< out >>. The call returns C<< undef >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< NoInverse >>: The value has no inverse. Do not use zero.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< a >> is zero, or an input is not valid.
-
-=back
 
 Example:
 
@@ -1364,41 +986,21 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< ext >>: Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< ext >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: An element of the field. Limits: see the meaning.
 
-Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< e >>: Type: integer. Unit: none (a count). Meaning: The power, from 0 to 2^64 - 1. Limits: from 0 to 2^64 - 1.
 
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: An element of the field. Limits: see the meaning.
-
-=item C<< e >>
-
-Type: integer. Unit: none (a count). Meaning: The power, from 0 to 2^64 - 1. Limits: from 0 to 2^64 - 1.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< m >> places. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< m >> places. Limits: see the meaning.
 
 Result: The power, written to C<< out >>. The call returns C<< undef >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -1428,37 +1030,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< ext >>: Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< ext >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: An element of the field. Limits: see the meaning.
 
-Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: An element of the field. Limits: see the meaning.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< m >> places. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< m >> places. Limits: see the meaning.
 
 Result: The element to the power C<< p >>, written to C<< out >>. The call returns C<< undef >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -1488,29 +1072,15 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< ext >>: Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< ext >>
-
-Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: An element of the field. Limits: see the meaning.
-
-=back
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: An element of the field. Limits: see the meaning.
 
 Result: Integer. A number from 0 to C<< p >> - 1.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid.
-
-=back
 
 Example:
 
@@ -1538,29 +1108,15 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< ext >>: Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< ext >>
-
-Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: An element of the field. Limits: see the meaning.
-
-=back
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: An element of the field. Limits: see the meaning.
 
 Result: Integer. A number from 0 to C<< p >> - 1.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid.
-
-=back
 
 Example:
 
@@ -1588,37 +1144,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< ext >>: Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< ext >>
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: An element of the field. Limits: see the meaning.
 
-Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: An element of the field. Limits: see the meaning.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list that holds the polynomial. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list that holds the polynomial. Limits: see the meaning.
 
 Result: Integer. The length of the polynomial, written to C<< out >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -1648,33 +1186,17 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< ext >>: Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< ext >>
-
-Type: C<< ExtField >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< a >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A non-zero element of the field. Limits: non-zero.
-
-=back
+C<< a >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A non-zero element of the field. Limits: non-zero.
 
 Result: C<< Math::BigInt >> object. A whole number.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< NoInverse >>: The value has no inverse. Do not use zero.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< a >> is zero, or an input is not valid.
-
-=back
 
 Example:
 
@@ -1702,29 +1224,15 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
-
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< f >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A list of coefficients below C<< p >>, with degree from 1 to 64. Limits: below C<< p >>; from 1 to 64.
-
-=back
+C<< f >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A list of coefficients below C<< p >>, with degree from 1 to 64. Limits: below C<< p >>; from 1 to 64.
 
 Result: Integer, 1 for true and 0 for false.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: The degree of C<< f >> is below 1, or a coefficient is not below C<< p >>.
-
-=back
 
 Example:
 
@@ -1751,33 +1259,17 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
-
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< f >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A polynomial with a non-zero constant coefficient. Limits: non-zero.
-
-=back
+C<< f >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A polynomial with a non-zero constant coefficient. Limits: non-zero.
 
 Result: Integer. A whole number.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< NoValue >>: No answer exists for these values. Change the inputs.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid, or C<< x >> has no order modulo C<< f >>.
-
-=back
 
 Example:
 
@@ -1804,29 +1296,15 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
-
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< f >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A list of coefficients below C<< p >>, with degree C<< m >> from 1 to 64. Limits: below C<< p >>; from 1 to 64.
-
-=back
+C<< f >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A list of coefficients below C<< p >>, with degree C<< m >> from 1 to 64. Limits: below C<< p >>; from 1 to 64.
 
 Result: Integer, 1 for true and 0 for false.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid.
-
-=back
 
 Example:
 
@@ -1853,37 +1331,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< m >>: Type: integer. Unit: none (a count). Meaning: The degree, from 1 to 64. Limits: from 1 to 64.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< m >>
-
-Type: integer. Unit: none (a count). Meaning: The degree, from 1 to 64. Limits: from 1 to 64.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of at least C<< m >> + 1 places. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of at least C<< m >> + 1 places. Limits: see the meaning.
 
 Result: Integer. The length of the polynomial, written to C<< out >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< m >> is outside 1 to 64, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -1912,37 +1372,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< m >>: Type: integer. Unit: none (a count). Meaning: The degree, from 1 to 64. Limits: from 1 to 64.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< m >>
-
-Type: integer. Unit: none (a count). Meaning: The degree, from 1 to 64. Limits: from 1 to 64.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of at least C<< m >> + 1 places. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of at least C<< m >> + 1 places. Limits: see the meaning.
 
 Result: Integer. The length of the polynomial, written to C<< out >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< m >> is outside 1 to 64, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -1971,29 +1413,15 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
-
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< m >>
-
-Type: integer. Unit: none (a count). Meaning: The degree, from 1 to 64. Limits: from 1 to 64.
-
-=back
+C<< m >>: Type: integer. Unit: none (a count). Meaning: The degree, from 1 to 64. Limits: from 1 to 64.
 
 Result: C<< Math::BigInt >> object. The exact count. It is a decimal number.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< m >> is outside 1 to 64 (InvalidInput), or the count does not fit 128 bits (Overflow).
-
-=back
 
 Example:
 
@@ -2020,29 +1448,15 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
-
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< m >>
-
-Type: integer. Unit: none (a count). Meaning: The degree, from 1 to 64, with C<< p^m - 1 >> below 2^64. Limits: from 1 to 64,; below 2.
-
-=back
+C<< m >>: Type: integer. Unit: none (a count). Meaning: The degree, from 1 to 64, with C<< p^m - 1 >> below 2^64. Limits: from 1 to 64,; below 2.
 
 Result: C<< Math::BigInt >> object. The exact count. It is a decimal number.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< m >> is outside its range (InvalidInput), or C<< p^m - 1 >> does not fit 64 bits (Overflow).
-
-=back
 
 Example:
 
@@ -2069,37 +1483,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< f >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A non-zero polynomial. Limits: non-zero.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< f >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A non-zero polynomial. Limits: non-zero.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of factor entries. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of factor entries. Limits: see the meaning.
 
 Result: Integer: the number of entries written to C<< @out >>. Each entry is a hash reference with two fields: C<< poly >> (array reference of coefficients, lowest power first) and C<< multiplicity >> (integer). Give C<< @out >> 64 hash references.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -2131,37 +1527,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< f >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A non-zero polynomial without a repeated factor. Limits: non-zero.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< f >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A non-zero polynomial without a repeated factor. Limits: non-zero.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of factor entries. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of factor entries. Limits: see the meaning.
 
 Result: Integer: the number of entries written to C<< @out >>. Each entry is a hash reference with two fields: C<< poly >> (array reference of coefficients, lowest power first) and C<< multiplicity >> (integer). For this call, C<< multiplicity >> is the degree of the factors in the group. Give C<< @out >> 64 hash references.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< f >> has a repeated factor, an input is not valid, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -2192,41 +1570,21 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< f >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A non-constant polynomial without a repeated factor. Limits: see the meaning.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< d >>: Type: integer. Unit: none (a count). Meaning: The degree of each factor, which divides the degree of C<< f >>. Limits: see the meaning.
 
-=item C<< f >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A non-constant polynomial without a repeated factor. Limits: see the meaning.
-
-=item C<< d >>
-
-Type: integer. Unit: none (a count). Meaning: The degree of each factor, which divides the degree of C<< f >>. Limits: see the meaning.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of factor entries. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of factor entries. Limits: see the meaning.
 
 Result: Integer: the number of entries written to C<< @out >>. Each entry is a hash reference with two fields: C<< poly >> (array reference of coefficients, lowest power first) and C<< multiplicity >> (integer). Give C<< @out >> 64 hash references.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< f >> is constant, C<< d >> does not divide the degree of C<< f >>, the factors do not all have degree C<< d >>, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -2259,37 +1617,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< f >>: Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A non-zero polynomial of degree at most 64. Limits: non-zero; at most 64.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
-
-=item C<< f >>
-
-Type: array reference of integers. Unit: coefficients, lowest power first. Meaning: A non-zero polynomial of degree at most 64. Limits: non-zero; at most 64.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of factor entries. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of factor entries. Limits: see the meaning.
 
 Result: Integer: the number of entries written to C<< @out >>. Each entry is a hash reference with two fields: C<< poly >> (array reference of coefficients, lowest power first) and C<< multiplicity >> (integer). Give C<< @out >> 64 hash references.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is not valid, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -2322,29 +1662,15 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< r >>: Type: integer. Unit: none (a count). Meaning: The number of check bits, from 2 to 6. Limits: from 2 to 6.
 
-=item C<< r >>
-
-Type: integer. Unit: none (a count). Meaning: The number of check bits, from 2 to 6. Limits: from 2 to 6.
-
-=item C<< message >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number with C<< 2^r - r - 1 >> bits. Limits: see the meaning.
-
-=back
+C<< message >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number with C<< 2^r - r - 1 >> bits. Limits: see the meaning.
 
 Result: Integer. A codeword of C<< 2^r - 1 >> bits.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< r >> is outside 2 to 6, or C<< message >> has too many bits.
-
-=back
 
 Example:
 
@@ -2370,29 +1696,15 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< r >>: Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
 
-=item C<< r >>
-
-Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
-
-=item C<< word >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number with C<< 2^r - 1 >> bits. Limits: see the meaning.
-
-=back
+C<< word >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number with C<< 2^r - 1 >> bits. Limits: see the meaning.
 
 Result: Integer. A number from 0 to C<< 2^r - 1 >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< r >> is outside 2 to 6, or C<< word >> has too many bits.
-
-=back
 
 Example:
 
@@ -2418,29 +1730,15 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< r >>: Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
 
-=item C<< r >>
-
-Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
-
-=item C<< word >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number with C<< 2^r - 1 >> bits. Limits: see the meaning.
-
-=back
+C<< word >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number with C<< 2^r - 1 >> bits. Limits: see the meaning.
 
 Result: C<< BinaryDecoded >> object. Its fields are:
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< r >> is outside 2 to 6, or C<< word >> has too many bits.
-
-=back
 
 Example:
 
@@ -2467,29 +1765,15 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< r >>: Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
 
-=item C<< r >>
-
-Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
-
-=item C<< message >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number with C<< 2^r - r - 1 >> bits. Limits: see the meaning.
-
-=back
+C<< message >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number with C<< 2^r - r - 1 >> bits. Limits: see the meaning.
 
 Result: Integer. A codeword of C<< 2^r >> bits.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< r >> is outside 2 to 6, or C<< message >> has too many bits.
-
-=back
 
 Example:
 
@@ -2515,33 +1799,17 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< r >>: Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
 
-=item C<< r >>
-
-Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
-
-=item C<< word >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number with C<< 2^r >> bits. Limits: see the meaning.
-
-=back
+C<< word >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number with C<< 2^r >> bits. Limits: see the meaning.
 
 Result: C<< BinaryDecoded >> object. Its fields are:
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< DecodingFailure >>: The word has more damage than the code can repair. Ask for the word again.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< r >> is outside 2 to 6, C<< word >> has too many bits, or two bits are wrong (a decoding failure).
-
-=back
 
 Example:
 
@@ -2568,33 +1836,17 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< m >>: Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
 
-=item C<< m >>
+C<< prim >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A primitive polynomial of degree C<< m >>, written as bits. Limits: see the meaning.
 
-Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
-
-=item C<< prim >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A primitive polynomial of degree C<< m >>, written as bits. Limits: see the meaning.
-
-=item C<< t >>
-
-Type: integer. Unit: none (a count). Meaning: The number of bit errors to repair. Limits: see the meaning.
-
-=back
+C<< t >>: Type: integer. Unit: none (a count). Meaning: The number of bit errors to repair. Limits: see the meaning.
 
 Result: Integer. The generator polynomial, written as bits.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< m >> is outside 2 to 6, C<< prim >> is not a primitive polynomial of degree C<< m >>, or the generator degree is not below C<< n >>.
-
-=back
 
 Example:
 
@@ -2620,33 +1872,17 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< m >>: Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
 
-=item C<< m >>
+C<< prim >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A primitive polynomial of degree C<< m >>. Limits: see the meaning.
 
-Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
-
-=item C<< prim >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A primitive polynomial of degree C<< m >>. Limits: see the meaning.
-
-=item C<< t >>
-
-Type: integer. Unit: none (a count). Meaning: The number of errors to repair. Limits: see the meaning.
-
-=back
+C<< t >>: Type: integer. Unit: none (a count). Meaning: The number of errors to repair. Limits: see the meaning.
 
 Result: Integer. The number of message bits, C<< n >> minus the degree of the generator.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: The code is not valid, as for the generator.
-
-=back
 
 Example:
 
@@ -2672,37 +1908,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< m >>: Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
 
-=item C<< m >>
+C<< prim >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: The prim argument.. Limits: see the meaning.
 
-Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
+C<< t >>: Type: integer. Unit: none (a count). Meaning: The t argument.. Limits: see the meaning.
 
-=item C<< prim >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: The prim argument.. Limits: see the meaning.
-
-=item C<< t >>
-
-Type: integer. Unit: none (a count). Meaning: The t argument.. Limits: see the meaning.
-
-=item C<< message >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number below C<< 2^k >>, where C<< k >> is the dimension. Limits: below `2.
-
-=back
+C<< message >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number below C<< 2^k >>, where C<< k >> is the dimension. Limits: below `2.
 
 Result: Integer. A codeword of C<< n >> bits.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: The code is not valid, or the message is too large.
-
-=back
 
 Example:
 
@@ -2728,45 +1946,23 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< m >>: Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
 
-=item C<< m >>
+C<< prim >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: The prim argument.. Limits: see the meaning.
 
-Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
+C<< t >>: Type: integer. Unit: none (a count). Meaning: The t argument.. Limits: see the meaning.
 
-=item C<< prim >>
+C<< word >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number below C<< 2^n >>. Limits: below `2.
 
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: The prim argument.. Limits: see the meaning.
-
-=item C<< t >>
-
-Type: integer. Unit: none (a count). Meaning: The t argument.. Limits: see the meaning.
-
-=item C<< word >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number below C<< 2^n >>. Limits: below `2.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: integers. Meaning: A list for C<< 2t >> values. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: integers. Meaning: A list for C<< 2t >> values. Limits: see the meaning.
 
 Result: The values, written to C<< out >>. The call returns C<< undef >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: The code is not valid, the word is too large, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -2794,41 +1990,21 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< m >>: Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
 
-=item C<< m >>
+C<< prim >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: The prim argument.. Limits: see the meaning.
 
-Type: integer. Unit: none (a count). Meaning: From 2 to 6. Limits: from 2 to 6.
+C<< t >>: Type: integer. Unit: none (a count). Meaning: The t argument.. Limits: see the meaning.
 
-=item C<< prim >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: The prim argument.. Limits: see the meaning.
-
-=item C<< t >>
-
-Type: integer. Unit: none (a count). Meaning: The t argument.. Limits: see the meaning.
-
-=item C<< word >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number below C<< 2^n >>. Limits: below `2.
-
-=back
+C<< word >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number below C<< 2^n >>. Limits: below `2.
 
 Result: C<< BinaryDecoded >> object. Its fields are:
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< DecodingFailure >>: The word has more damage than the code can repair. Ask for the word again.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: The code is not valid, the word is too large, or there are more than C<< t >> wrong bits.
-
-=back
 
 Example:
 
@@ -2855,25 +2031,13 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
-
-=item C<< n >>
-
-Type: integer. Unit: none (a count). Meaning: A prime from 7 to 63 with C<< n >> mod 8 equal to 1 or 7. Limits: a prime; from 7 to 63.
-
-=back
+C<< n >>: Type: integer. Unit: none (a count). Meaning: A prime from 7 to 63 with C<< n >> mod 8 equal to 1 or 7. Limits: a prime; from 7 to 63.
 
 Result: A list of two integers (packed generators), the smaller first.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< n >> is not valid (InvalidInput), or the generators are not found (NoValue).
-
-=back
 
 Example:
 
@@ -2899,33 +2063,17 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< n >>: Type: integer. Unit: none (a count). Meaning: From 2 to 63. Limits: from 2 to 63.
 
-=item C<< n >>
+C<< g >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A packed generator that is not constant, has a degree below C<< n >> and divides C<< x^n + 1 >>. Limits: below C<< n >>.
 
-Type: integer. Unit: none (a count). Meaning: From 2 to 63. Limits: from 2 to 63.
-
-=item C<< g >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A packed generator that is not constant, has a degree below C<< n >> and divides C<< x^n + 1 >>. Limits: below C<< n >>.
-
-=item C<< message >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number below C<< 2^(n - degree of g) >>. Limits: below `2.
-
-=back
+C<< message >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number below C<< 2^(n - degree of g) >>. Limits: below `2.
 
 Result: Integer. A codeword of C<< n >> bits.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< n >> or C<< g >> is not valid, or the message is too large.
-
-=back
 
 Example:
 
@@ -2951,45 +2099,23 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< n >>: Type: integer. Unit: none (a count). Meaning: The length, from 2 to 64. Limits: from 2 to 64.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< k >>: Type: integer. Unit: none (a count). Meaning: The number of message symbols, from 1 to C<< n >> - 1. Limits: from 1 to C<< n >> - 1.
 
-=item C<< n >>
+C<< alpha >>: Type: integer. Unit: none (a field number). Meaning: A number of order C<< n >>. Limits: see the meaning.
 
-Type: integer. Unit: none (a count). Meaning: The length, from 2 to 64. Limits: from 2 to 64.
-
-=item C<< k >>
-
-Type: integer. Unit: none (a count). Meaning: The number of message symbols, from 1 to C<< n >> - 1. Limits: from 1 to C<< n >> - 1.
-
-=item C<< alpha >>
-
-Type: integer. Unit: none (a field number). Meaning: A number of order C<< n >>. Limits: see the meaning.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< n - k + 1 >> places. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< n - k + 1 >> places. Limits: see the meaning.
 
 Result: Integer, the length of the generator, written to C<< @out >> as coefficients. The generator has C<< n - k + 1 >> coefficients.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< n >> or C<< k >> is outside its range, C<< alpha >> is 0 or does not have order C<< n >>, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -3018,49 +2144,25 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< n >>: Type: integer. Unit: none (a count). Meaning: The n argument.. Limits: see the meaning.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< k >>: Type: integer. Unit: none (a count). Meaning: The k argument.. Limits: see the meaning.
 
-=item C<< n >>
+C<< alpha >>: Type: integer. Unit: none (a field number). Meaning: The alpha argument.. Limits: see the meaning.
 
-Type: integer. Unit: none (a count). Meaning: The n argument.. Limits: see the meaning.
+C<< message >>: Type: array reference of integers. Unit: field symbols. Meaning: C<< k >> symbols below C<< p >>. Limits: below C<< p >>.
 
-=item C<< k >>
-
-Type: integer. Unit: none (a count). Meaning: The k argument.. Limits: see the meaning.
-
-=item C<< alpha >>
-
-Type: integer. Unit: none (a field number). Meaning: The alpha argument.. Limits: see the meaning.
-
-=item C<< message >>
-
-Type: array reference of integers. Unit: field symbols. Meaning: C<< k >> symbols below C<< p >>. Limits: below C<< p >>.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< n >> places. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< n >> places. Limits: see the meaning.
 
 Result: The codeword, written to C<< out >>. The call returns C<< undef >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: The code is not valid, a symbol is not below C<< p >>, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -3089,49 +2191,25 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< n >>: Type: integer. Unit: none (a count). Meaning: The n argument.. Limits: see the meaning.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< k >>: Type: integer. Unit: none (a count). Meaning: The k argument.. Limits: see the meaning.
 
-=item C<< n >>
+C<< alpha >>: Type: integer. Unit: none (a field number). Meaning: The alpha argument.. Limits: see the meaning.
 
-Type: integer. Unit: none (a count). Meaning: The n argument.. Limits: see the meaning.
+C<< word >>: Type: array reference of integers. Unit: field symbols. Meaning: C<< n >> symbols below C<< p >>. Limits: below C<< p >>.
 
-=item C<< k >>
-
-Type: integer. Unit: none (a count). Meaning: The k argument.. Limits: see the meaning.
-
-=item C<< alpha >>
-
-Type: integer. Unit: none (a field number). Meaning: The alpha argument.. Limits: see the meaning.
-
-=item C<< word >>
-
-Type: array reference of integers. Unit: field symbols. Meaning: C<< n >> symbols below C<< p >>. Limits: below C<< p >>.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< n - k >> places. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< n - k >> places. Limits: see the meaning.
 
 Result: The values, written to C<< out >>. The call returns C<< undef >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: The code is not valid, the word has a wrong length or symbol, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -3166,53 +2244,27 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< n >>: Type: integer. Unit: none (a count). Meaning: The n argument.. Limits: see the meaning.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< k >>: Type: integer. Unit: none (a count). Meaning: The k argument.. Limits: see the meaning.
 
-=item C<< n >>
+C<< alpha >>: Type: integer. Unit: none (a field number). Meaning: The alpha argument.. Limits: see the meaning.
 
-Type: integer. Unit: none (a count). Meaning: The n argument.. Limits: see the meaning.
+C<< word >>: Type: array reference of integers. Unit: field symbols. Meaning: C<< n >> symbols below C<< p >>. Limits: below C<< p >>.
 
-=item C<< k >>
-
-Type: integer. Unit: none (a count). Meaning: The k argument.. Limits: see the meaning.
-
-=item C<< alpha >>
-
-Type: integer. Unit: none (a field number). Meaning: The alpha argument.. Limits: see the meaning.
-
-=item C<< word >>
-
-Type: array reference of integers. Unit: field symbols. Meaning: C<< n >> symbols below C<< p >>. Limits: below C<< p >>.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< n >> places. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< n >> places. Limits: see the meaning.
 
 Result: Integer. The number of repaired symbols. The repaired word is in C<< out >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
-
-=item *
 
 C<< DecodingFailure >>: The word has more damage than the code can repair. Ask for the word again.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: The code is not valid, the word is not valid, C<< out >> is too short, or there are too many wrong symbols (a decoding failure).
-
-=back
 
 Example:
 
@@ -3244,53 +2296,27 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< n >>: Type: integer. Unit: none (a count). Meaning: The n argument.. Limits: see the meaning.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< k >>: Type: integer. Unit: none (a count). Meaning: The k argument.. Limits: see the meaning.
 
-=item C<< n >>
+C<< alpha >>: Type: integer. Unit: none (a field number). Meaning: The alpha argument.. Limits: see the meaning.
 
-Type: integer. Unit: none (a count). Meaning: The n argument.. Limits: see the meaning.
+C<< word >>: Type: array reference of integers. Unit: field symbols. Meaning: C<< n >> symbols below C<< p >>. Limits: below C<< p >>.
 
-=item C<< k >>
+C<< erasures >>: Type: array reference of integers. Unit: none. Meaning: A list of distinct damaged places counted from 0. Limits: see the meaning.
 
-Type: integer. Unit: none (a count). Meaning: The k argument.. Limits: see the meaning.
-
-=item C<< alpha >>
-
-Type: integer. Unit: none (a field number). Meaning: The alpha argument.. Limits: see the meaning.
-
-=item C<< word >>
-
-Type: array reference of integers. Unit: field symbols. Meaning: C<< n >> symbols below C<< p >>. Limits: below C<< p >>.
-
-=item C<< erasures >>
-
-Type: array reference of integers. Unit: none. Meaning: A list of distinct damaged places counted from 0. Limits: see the meaning.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< n >> places. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< n >> places. Limits: see the meaning.
 
 Result: Integer. The number of repaired symbols. The repaired word is in C<< out >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: The code is not valid, an erasure place is repeated or out of range, 2 times the unknown errors plus the erasures is above C<< n - k >>, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -3322,29 +2348,15 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< r >>: Type: integer. Unit: none (a count). Meaning: From 0 to C<< m >>. Limits: from 0 to C<< m >>.
 
-=item C<< r >>
-
-Type: integer. Unit: none (a count). Meaning: From 0 to C<< m >>. Limits: from 0 to C<< m >>.
-
-=item C<< m >>
-
-Type: integer. Unit: none (a count). Meaning: From 0 to C<< m >>. Limits: from 0 to C<< m >>.
-
-=back
+C<< m >>: Type: integer. Unit: none (a count). Meaning: From 0 to C<< m >>. Limits: from 0 to C<< m >>.
 
 Result: Integer. The number of message bits.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< m >> is outside 1 to 6, or C<< r >> is above C<< m >>.
-
-=back
 
 Example:
 
@@ -3370,37 +2382,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< r >>: Type: integer. Unit: none (a count). Meaning: The r argument.. Limits: see the meaning.
 
-=item C<< r >>
+C<< m >>: Type: integer. Unit: none (a count). Meaning: The m argument.. Limits: see the meaning.
 
-Type: integer. Unit: none (a count). Meaning: The r argument.. Limits: see the meaning.
-
-=item C<< m >>
-
-Type: integer. Unit: none (a count). Meaning: The m argument.. Limits: see the meaning.
-
-=item C<< rows >>
-
-Type: array reference of integers. Unit: none. Meaning: A list of places for the rows. Limits: see the meaning.
-
-=back
+C<< rows >>: Type: array reference of integers. Unit: none. Meaning: A list of places for the rows. Limits: see the meaning.
 
 Result: Integer, the number of rows C<< k >>. The rows are written to C<< @rows >> as integers of C<< 2^m >> bits.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< r >> or C<< m >> is outside its range, or C<< rows >> is too short.
-
-=back
 
 Example:
 
@@ -3428,33 +2422,17 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< r >>: Type: integer. Unit: none (a count). Meaning: The r argument.. Limits: see the meaning.
 
-=item C<< r >>
+C<< m >>: Type: integer. Unit: none (a count). Meaning: The m argument.. Limits: see the meaning.
 
-Type: integer. Unit: none (a count). Meaning: The r argument.. Limits: see the meaning.
-
-=item C<< m >>
-
-Type: integer. Unit: none (a count). Meaning: The m argument.. Limits: see the meaning.
-
-=item C<< message >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number below C<< 2^k >>. Limits: below `2.
-
-=back
+C<< message >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number below C<< 2^k >>. Limits: below `2.
 
 Result: Integer. A codeword of C<< 2^m >> bits.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< r >> or C<< m >> is outside its range, or the message is too large.
-
-=back
 
 Example:
 
@@ -3480,37 +2458,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< r >>: Type: integer. Unit: none (a count). Meaning: The r argument.. Limits: see the meaning.
 
-=item C<< r >>
+C<< m >>: Type: integer. Unit: none (a count). Meaning: The m argument.. Limits: see the meaning.
 
-Type: integer. Unit: none (a count). Meaning: The r argument.. Limits: see the meaning.
-
-=item C<< m >>
-
-Type: integer. Unit: none (a count). Meaning: The m argument.. Limits: see the meaning.
-
-=item C<< word >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number below C<< 2^(2^m) >>. Limits: below `2.
-
-=back
+C<< word >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number below C<< 2^(2^m) >>. Limits: below `2.
 
 Result: C<< BinaryDecoded >> object. Its fields are:
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< DecodingFailure >>: The word has more damage than the code can repair. Ask for the word again.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< r >> or C<< m >> is outside its range, the word is too large, or there are too many wrong bits (a decoding failure).
-
-=back
 
 Example:
 
@@ -3537,29 +2497,15 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< m >>: Type: integer. Unit: none (a count). Meaning: From 1 to 6. Limits: from 1 to 6.
 
-=item C<< m >>
-
-Type: integer. Unit: none (a count). Meaning: From 1 to 6. Limits: from 1 to 6.
-
-=item C<< word >>
-
-Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number below C<< 2^(2^m) >>. Limits: below `2.
-
-=back
+C<< word >>: Type: integer (packed bits). Unit: bits (bit i is coordinate i). Meaning: A number below C<< 2^(2^m) >>. Limits: below `2.
 
 Result: C<< BinaryDecoded >> object. Its fields are:
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< m >> is outside 1 to 6 or the word is too large.
-
-=back
 
 Example:
 
@@ -3586,29 +2532,15 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< m >>: Type: integer. Unit: none (a count). Meaning: From 1 to 6. Limits: from 1 to 6.
 
-=item C<< m >>
-
-Type: integer. Unit: none (a count). Meaning: From 1 to 6. Limits: from 1 to 6.
-
-=item C<< soft >>
-
-Type: array reference of integers. Unit: none. Meaning: A list of C<< 2^m >> whole numbers whose absolute value is at most C<< 2^20 >>. Limits: at most C<< 2^20 >>.
-
-=back
+C<< soft >>: Type: array reference of integers. Unit: none. Meaning: A list of C<< 2^m >> whole numbers whose absolute value is at most C<< 2^20 >>. Limits: at most C<< 2^20 >>.
 
 Result: C<< BinaryDecoded >> object. Its fields are:
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< m >> is outside 1 to 6, the list has a wrong length or a value is too large.
-
-=back
 
 Example:
 
@@ -3635,37 +2567,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< q >>: Type: integer. Unit: none (a count). Meaning: At least 2. Limits: at least 2.
 
-=item C<< q >>
+C<< n >>: Type: integer. Unit: none (a count). Meaning: A length from 0. Limits: see the meaning.
 
-Type: integer. Unit: none (a count). Meaning: At least 2. Limits: at least 2.
-
-=item C<< n >>
-
-Type: integer. Unit: none (a count). Meaning: A length from 0. Limits: see the meaning.
-
-=item C<< r >>
-
-Type: integer. Unit: none (a count). Meaning: From 0 to C<< n >>. Limits: from 0 to C<< n >>.
-
-=back
+C<< r >>: Type: integer. Unit: none (a count). Meaning: From 0 to C<< n >>. Limits: from 0 to C<< n >>.
 
 Result: C<< Math::BigInt >> object. A whole number.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Overflow >>: The exact result does not fit the checked size. Use smaller inputs.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: C<< q >> is below 2, C<< r >> is above C<< n >>, or the result is too large for a 128-bit number.
-
-=back
 
 Example:
 
@@ -3691,37 +2605,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< q >>: Type: integer. Unit: none (a count). Meaning: At least 2. Limits: at least 2.
 
-=item C<< q >>
+C<< n >>: Type: integer. Unit: none (a count). Meaning: At least 1. Limits: at least 1.
 
-Type: integer. Unit: none (a count). Meaning: At least 2. Limits: at least 2.
-
-=item C<< n >>
-
-Type: integer. Unit: none (a count). Meaning: At least 1. Limits: at least 1.
-
-=item C<< d >>
-
-Type: integer. Unit: none (a count). Meaning: From 1 to C<< n >>. Limits: from 1 to C<< n >>.
-
-=back
+C<< d >>: Type: integer. Unit: none (a count). Meaning: From 1 to C<< n >>. Limits: from 1 to C<< n >>.
 
 Result: C<< Math::BigInt >> object. The largest number of codewords, C<< q^(n - d + 1) >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Overflow >>: The exact result does not fit the checked size. Use smaller inputs.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is outside its range, or the result is too large.
-
-=back
 
 Example:
 
@@ -3747,37 +2643,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< q >>: Type: integer. Unit: none (a count). Meaning: At least 2. Limits: at least 2.
 
-=item C<< q >>
+C<< n >>: Type: integer. Unit: none (a count). Meaning: At least 1. Limits: at least 1.
 
-Type: integer. Unit: none (a count). Meaning: At least 2. Limits: at least 2.
-
-=item C<< n >>
-
-Type: integer. Unit: none (a count). Meaning: At least 1. Limits: at least 1.
-
-=item C<< d >>
-
-Type: integer. Unit: none (a count). Meaning: From 1 to C<< n >>. Limits: from 1 to C<< n >>.
-
-=back
+C<< d >>: Type: integer. Unit: none (a count). Meaning: From 1 to C<< n >>. Limits: from 1 to C<< n >>.
 
 Result: C<< Math::BigInt >> object. The largest number of codewords.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Overflow >>: The exact result does not fit the checked size. Use smaller inputs.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is outside its range, or the result is too large.
-
-=back
 
 Example:
 
@@ -3803,37 +2681,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< q >>: Type: integer. Unit: none (a count). Meaning: At least 2. Limits: at least 2.
 
-=item C<< q >>
+C<< n >>: Type: integer. Unit: none (a count). Meaning: At least 1. Limits: at least 1.
 
-Type: integer. Unit: none (a count). Meaning: At least 2. Limits: at least 2.
-
-=item C<< n >>
-
-Type: integer. Unit: none (a count). Meaning: At least 1. Limits: at least 1.
-
-=item C<< d >>
-
-Type: integer. Unit: none (a count). Meaning: From 1 to C<< n >>. Limits: from 1 to C<< n >>.
-
-=back
+C<< d >>: Type: integer. Unit: none (a count). Meaning: From 1 to C<< n >>. Limits: from 1 to C<< n >>.
 
 Result: C<< Math::BigInt >> object. A whole number.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Overflow >>: The exact result does not fit the checked size. Use smaller inputs.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is outside its range, or the result is too large.
-
-=back
 
 Example:
 
@@ -3859,33 +2719,17 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< n >>: Type: integer. Unit: none (a count). Meaning: At least 1. Limits: at least 1.
 
-=item C<< n >>
-
-Type: integer. Unit: none (a count). Meaning: At least 1. Limits: at least 1.
-
-=item C<< d >>
-
-Type: integer. Unit: none (a count). Meaning: From 1 to C<< n >>. Limits: from 1 to C<< n >>.
-
-=back
+C<< d >>: Type: integer. Unit: none (a count). Meaning: From 1 to C<< n >>. Limits: from 1 to C<< n >>.
 
 Result: C<< Math::BigInt >> object. The largest number of codewords.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< NoValue >>: No answer exists for these values. Change the inputs.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is outside its range, or the bound does not hold for these values.
-
-=back
 
 Example:
 
@@ -3911,37 +2755,19 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< q >>: Type: integer. Unit: none (a count). Meaning: At least 2. Limits: at least 2.
 
-=item C<< q >>
+C<< k >>: Type: integer. Unit: none (a count). Meaning: At least 1. Limits: at least 1.
 
-Type: integer. Unit: none (a count). Meaning: At least 2. Limits: at least 2.
-
-=item C<< k >>
-
-Type: integer. Unit: none (a count). Meaning: At least 1. Limits: at least 1.
-
-=item C<< d >>
-
-Type: integer. Unit: none (a count). Meaning: At least 1. Limits: at least 1.
-
-=back
+C<< d >>: Type: integer. Unit: none (a count). Meaning: At least 1. Limits: at least 1.
 
 Result: C<< Math::BigInt >> object. The least length.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Overflow >>: The exact result does not fit the checked size. Use smaller inputs.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is outside its range, or the result is too large.
-
-=back
 
 Example:
 
@@ -3967,49 +2793,25 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< field >>: Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
 
-=item C<< field >>
+C<< n >>: Type: integer. Unit: none (a count). Meaning: From 1 to 64. Limits: from 1 to 64.
 
-Type: C<< Fp >> object. Unit: none. Meaning: A field. Limits: see the meaning.
+C<< k >>: Type: integer. Unit: none (a count). Meaning: From 1 to C<< n >>. Limits: from 1 to C<< n >>.
 
-=item C<< n >>
+C<< generator >>: Type: array reference of integers. Unit: field symbols, row by row. Meaning: C<< k >> times C<< n >> symbols below C<< p >>. Limits: below C<< p >>.
 
-Type: integer. Unit: none (a count). Meaning: From 1 to 64. Limits: from 1 to 64.
-
-=item C<< k >>
-
-Type: integer. Unit: none (a count). Meaning: From 1 to C<< n >>. Limits: from 1 to C<< n >>.
-
-=item C<< generator >>
-
-Type: array reference of integers. Unit: field symbols, row by row. Meaning: C<< k >> times C<< n >> symbols below C<< p >>. Limits: below C<< p >>.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< n + 1 >> places. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< n + 1 >> places. Limits: see the meaning.
 
 Result: The counts, written to C<< out >>. Place C<< i >> holds the number of codewords of weight C<< i >>. The call returns C<< undef >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
-
-=item *
 
 C<< Overflow >>: The exact result does not fit the checked size. Use smaller inputs.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is outside its range, there are too many codewords, or C<< out >> is too short.
-
-=back
 
 Example:
 
@@ -4038,41 +2840,21 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< q >>: Type: integer. Unit: none (a count). Meaning: At least 2. Limits: at least 2.
 
-=item C<< q >>
+C<< n >>: Type: integer. Unit: none (a count). Meaning: From 0 to 64. Limits: from 0 to 64.
 
-Type: integer. Unit: none (a count). Meaning: At least 2. Limits: at least 2.
+C<< j >>: Type: integer. Unit: none (a count). Meaning: From 0 to C<< n >>. Limits: from 0 to C<< n >>.
 
-=item C<< n >>
-
-Type: integer. Unit: none (a count). Meaning: From 0 to 64. Limits: from 0 to 64.
-
-=item C<< j >>
-
-Type: integer. Unit: none (a count). Meaning: From 0 to C<< n >>. Limits: from 0 to C<< n >>.
-
-=item C<< x >>
-
-Type: integer. Unit: none (a field number). Meaning: From 0 to C<< n >>. Limits: from 0 to C<< n >>.
-
-=back
+C<< x >>: Type: integer. Unit: none (a field number). Meaning: From 0 to C<< n >>. Limits: from 0 to C<< n >>.
 
 Result: C<< Math::BigInt >> object. A whole number, which can be negative.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Overflow >>: The exact result does not fit the checked size. Use smaller inputs.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is outside its range, or the result is too large.
-
-=back
 
 Example:
 
@@ -4098,45 +2880,23 @@ Call form:
 
 Inputs, domains and limits:
 
-=over 4
+C<< q >>: Type: integer. Unit: none (a count). Meaning: At least 2. Limits: at least 2.
 
-=item C<< q >>
+C<< n >>: Type: integer. Unit: none (a count). Meaning: From 0 to 64. Limits: from 0 to 64.
 
-Type: integer. Unit: none (a count). Meaning: At least 2. Limits: at least 2.
+C<< k >>: Type: integer. Unit: none (a count). Meaning: The dimension. Limits: see the meaning.
 
-=item C<< n >>
+C<< a >>: Type: array reference of integers. Unit: none. Meaning: The counts of the code, C<< n + 1 >> places. Limits: see the meaning.
 
-Type: integer. Unit: none (a count). Meaning: From 0 to 64. Limits: from 0 to 64.
-
-=item C<< k >>
-
-Type: integer. Unit: none (a count). Meaning: The dimension. Limits: see the meaning.
-
-=item C<< a >>
-
-Type: array reference of integers. Unit: none. Meaning: The counts of the code, C<< n + 1 >> places. Limits: see the meaning.
-
-=item C<< out >>
-
-Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< n + 1 >> places. Limits: see the meaning.
-
-=back
+C<< out >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: A list of C<< n + 1 >> places. Limits: see the meaning.
 
 Result: The counts of the dual code, written to C<< out >>. The call returns C<< undef >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< BufferTooSmall >>: An output list is too short. Make it longer.
 
-=item *
-
 C<< InvalidInput >>: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: An input is outside its range, C<< a >> is not a valid count list, or C<< out >> is too short.
-
-=back
 
 Example:
 

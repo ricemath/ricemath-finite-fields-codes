@@ -94,4 +94,15 @@ C<new> builds an object from named fields, C<throw> builds it and dies with it,
 C<kind> gives the variant name and C<message> the text. C<name>, C<reason> and
 C<needed> read the field of the same name.
 
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright (c) Kevin J. Rice.
+
 =cut
