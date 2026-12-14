@@ -177,19 +177,20 @@ Not in this language: Fp::new, ExtField::new
 ### `Fp.New`
 
 - **In plain words:** Makes a number system that wraps around at a prime number. You need it first, before you do any other field work.
+
 - **Call:** `func NewFp(p uint32) (Fp, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `p` | `uint32) (Fp` | none (a plain number) | A prime number from 2 to 4294967295 (it must fit in 32 bits) |
+| `p` | `uint32` | none (a plain number) | A prime number from 2 to 4294967295 (it must fit in 32 bits) |
 
-- **Result:** No value. A field value for arithmetic modulo `p`.
+- **Result:** Go type `(Fp, error)`. A field value for arithmetic modulo `p`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: `p` is not a prime. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -207,6 +208,7 @@ fmt.Println(f.Modulus(), err)
 ### `Fp.Modulus`
 
 - **In plain words:** Tells you the prime that the field wraps around at. You need it when you must loop over all numbers of the field.
+
 - **Call:** `func (f Fp) Modulus() uint32`
 
 - **Inputs:**
@@ -237,6 +239,7 @@ fmt.Println(f.Modulus())
 ### `Fp.Reduce`
 
 - **In plain words:** Brings any large whole number into the field. The answer is the remainder after you divide by the prime.
+
 - **Call:** `func (f Fp) Reduce(a uint64) uint32`
 
 - **Inputs:**
@@ -268,6 +271,7 @@ fmt.Println(f.Reduce(100))
 ### `Fp.Add`
 
 - **In plain words:** Adds two numbers of the field. The answer wraps around at the prime.
+
 - **Call:** `func (f Fp) Add(a, b uint32) uint32`
 
 - **Inputs:**
@@ -300,6 +304,7 @@ fmt.Println(f.Add(5, 4))
 ### `Fp.Sub`
 
 - **In plain words:** Subtracts one number of the field from another. The answer wraps around at the prime, so it is never negative.
+
 - **Call:** `func (f Fp) Sub(a, b uint32) uint32`
 
 - **Inputs:**
@@ -332,6 +337,7 @@ fmt.Println(f.Sub(2, 5))
 ### `Fp.Neg`
 
 - **In plain words:** Gives the number that you add to the input to get zero.
+
 - **Call:** `func (f Fp) Neg(a uint32) uint32`
 
 - **Inputs:**
@@ -363,6 +369,7 @@ fmt.Println(f.Neg(3))
 ### `Fp.Mul`
 
 - **In plain words:** Multiplies two numbers of the field. The answer wraps around at the prime.
+
 - **Call:** `func (f Fp) Mul(a, b uint32) uint32`
 
 - **Inputs:**
@@ -395,6 +402,7 @@ fmt.Println(f.Mul(4, 5))
 ### `Fp.Pow`
 
 - **In plain words:** Multiplies a number by itself many times, and keeps the answer in the field. You need it for large powers that you cannot do by hand.
+
 - **Call:** `func (f Fp) Pow(a uint32, e uint64) uint32`
 
 - **Inputs:**
@@ -427,6 +435,7 @@ fmt.Println(f.Pow(3, 5))
 ### `Fp.Inv`
 
 - **In plain words:** Finds the number that you multiply by the input to get 1. You need it when you want to divide.
+
 - **Call:** `func (f Fp) Inv(a uint32) (uint32, error)`
 
 - **Inputs:**
@@ -434,13 +443,13 @@ fmt.Println(f.Pow(3, 5))
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `f` | `Fp` | none | The prime field value that you call the method on |
-| `a` | `uint32) (uint32` | none (a plain number) | From 0 to `p` - 1 |
+| `a` | `uint32` | none (a plain number) | From 0 to `p` - 1 |
 
-- **Result:** No value. A number from 1 to `p` - 1.
+- **Result:** Go type `(uint32, error)`. A number from 1 to `p` - 1.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrNoInverse` (type `*NoInverseError`): Cause: `a` is 0, because zero has no inverse. Test with `errors.Is(err, fc.ErrNoInverse)`. To correct it: Use a value that is not zero.
 
 - **Example:**
 
@@ -459,6 +468,7 @@ fmt.Println(v, err)
 ### `Fp.Div`
 
 - **In plain words:** Divides one number of the field by another. The answer is exact and it stays in the field.
+
 - **Call:** `func (f Fp) Div(a, b uint32) (uint32, error)`
 
 - **Inputs:**
@@ -466,14 +476,14 @@ fmt.Println(v, err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `f` | `Fp` | none | The prime field value that you call the method on |
-| `a` | `uint32) (uint32` | none (a plain number) | Each from 0 to `p` - 1 |
-| `b` | `uint32) (uint32` | none (a plain number) | Each from 0 to `p` - 1 |
+| `a` | `uint32` | none (a plain number) | Each from 0 to `p` - 1 |
+| `b` | `uint32` | none (a plain number) | Each from 0 to `p` - 1 |
 
-- **Result:** No value. A number from 0 to `p` - 1.
+- **Result:** Go type `(uint32, error)`. A number from 0 to `p` - 1.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrNoInverse` (type `*NoInverseError`): Cause: `b` is 0. Test with `errors.Is(err, fc.ErrNoInverse)`. To correct it: Use a value that is not zero.
 
 - **Example:**
 
@@ -492,6 +502,7 @@ fmt.Println(v, err)
 ### `Fp.Order`
 
 - **In plain words:** Tells you how many times you must multiply a number by itself to get 1. It helps you to find numbers that make good codes.
+
 - **Call:** `func (f Fp) Order(a uint32) (uint64, error)`
 
 - **Inputs:**
@@ -499,13 +510,13 @@ fmt.Println(v, err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `f` | `Fp` | none | The prime field value that you call the method on |
-| `a` | `uint32) (uint64` | none (a plain number) | From 1 to `p` - 1 |
+| `a` | `uint32` | none (a plain number) | From 1 to `p` - 1 |
 
-- **Result:** No value. A whole number from 1 to `p` - 1 that divides `p` - 1.
+- **Result:** Go type `(uint64, error)`. A whole number from 1 to `p` - 1 that divides `p` - 1.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrNoInverse` (type `*NoInverseError`): Cause: `a` is 0. Test with `errors.Is(err, fc.ErrNoInverse)`. To correct it: Use a value that is not zero.
 
 - **Example:**
 
@@ -524,6 +535,7 @@ fmt.Println(v, err)
 ### `Fp.PrimitiveRoot`
 
 - **In plain words:** Finds a number whose powers make every non-zero number of the field. You need it to build codes that use all the field.
+
 - **Call:** `func (f Fp) PrimitiveRoot() uint32`
 
 - **Inputs:**
@@ -554,6 +566,7 @@ fmt.Println(f.PrimitiveRoot())
 ### `is_prime`
 
 - **In plain words:** Tells you if a number is a prime. You need it before you make a field.
+
 - **Call:** `func IsPrime(n uint32) bool`
 
 - **Inputs:**
@@ -583,6 +596,7 @@ true false
 ### `poly.Degree`
 
 - **In plain words:** Tells you the highest power of `x` in a polynomial. The zero polynomial has no degree.
+
 - **Call:** `func Degree(a []uint32) int`
 
 - **Inputs:**
@@ -612,6 +626,7 @@ fmt.Println(fc.Degree([]uint32{1, 2, 3}), fc.Degree([]uint32{0, 0}))
 ### `poly.Add`
 
 - **In plain words:** Adds two polynomials.
+
 - **Call:** `func Add(f Fp, a, b, out []uint32) (int, error)`
 
 - **Inputs:**
@@ -619,15 +634,16 @@ fmt.Println(fc.Degree([]uint32{1, 2, 3}), fc.Degree([]uint32{0, 0}))
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `f` | `Fp` | none | The field |
-| `a` | `[]uint32) (int` | field elements | Lists of coefficients below `p` |
-| `b` | `[]uint32) (int` | field elements | Lists of coefficients below `p` |
-| `out` | `[]uint32) (int` | list for the result | A list to hold the answer |
+| `a` | `[]uint32` | field elements | Lists of coefficients below `p` |
+| `b` | `[]uint32` | field elements | Lists of coefficients below `p` |
+| `out` | `[]uint32` | list for the result | A list to hold the answer |
 
-- **Result:** No value. The length of the answer, written to `out`.
+- **Result:** Go type `(int, error)`. The length of the answer, written to `out`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: An input is not valid, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -647,6 +663,7 @@ fmt.Println(out[:n], err)
 ### `poly.Sub`
 
 - **In plain words:** Subtracts one polynomial from another.
+
 - **Call:** `func Sub(f Fp, a, b, out []uint32) (int, error)`
 
 - **Inputs:**
@@ -654,15 +671,16 @@ fmt.Println(out[:n], err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `f` | `Fp` | none | The field |
-| `a` | `[]uint32) (int` | field elements | Lists of coefficients below `p` |
-| `b` | `[]uint32) (int` | field elements | Lists of coefficients below `p` |
-| `out` | `[]uint32) (int` | list for the result | A list to hold the answer |
+| `a` | `[]uint32` | field elements | Lists of coefficients below `p` |
+| `b` | `[]uint32` | field elements | Lists of coefficients below `p` |
+| `out` | `[]uint32` | list for the result | A list to hold the answer |
 
-- **Result:** No value. The length of the answer, written to `out`.
+- **Result:** Go type `(int, error)`. The length of the answer, written to `out`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: An input is not valid, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -682,6 +700,7 @@ fmt.Println(out[:n], err)
 ### `poly.Scale`
 
 - **In plain words:** Multiplies each coefficient of a polynomial by one number.
+
 - **Call:** `func Scale(f Fp, a []uint32, c uint32, out []uint32) (int, error)`
 
 - **Inputs:**
@@ -691,13 +710,14 @@ fmt.Println(out[:n], err)
 | `f` | `Fp` | none | The field |
 | `a` | `[]uint32` | field elements | A list of coefficients below `p` |
 | `c` | `uint32` | none (a plain number) | A number below `p` |
-| `out` | `[]uint32) (int` | list for the result | A list to hold the answer |
+| `out` | `[]uint32` | list for the result | A list to hold the answer |
 
-- **Result:** No value. The length of the answer, written to `out`.
+- **Result:** Go type `(int, error)`. The length of the answer, written to `out`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: An input is not valid, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -717,6 +737,7 @@ fmt.Println(out[:n], err)
 ### `poly.Mul`
 
 - **In plain words:** Multiplies two polynomials.
+
 - **Call:** `func Mul(f Fp, a, b, out []uint32) (int, error)`
 
 - **Inputs:**
@@ -724,15 +745,17 @@ fmt.Println(out[:n], err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `f` | `Fp` | none | The field |
-| `a` | `[]uint32) (int` | field elements | Lists of coefficients below `p` |
-| `b` | `[]uint32) (int` | field elements | Lists of coefficients below `p` |
-| `out` | `[]uint32) (int` | list for the result | A list to hold the answer |
+| `a` | `[]uint32` | field elements | Lists of coefficients below `p` |
+| `b` | `[]uint32` | field elements | Lists of coefficients below `p` |
+| `out` | `[]uint32` | list for the result | A list to hold the answer |
 
-- **Result:** No value. The length of the answer, written to `out`.
+- **Result:** Go type `(int, error)`. The length of the answer, written to `out`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: An input is not valid, the answer has a degree above 64, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrOverflow` (type `*OverflowError`): Cause: see above. Test with `errors.Is(err, fc.ErrOverflow)`. To correct it: Use smaller inputs, so that the exact result fits in the result type.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -752,6 +775,7 @@ fmt.Println(out[:n], err)
 ### `poly.DivRem`
 
 - **In plain words:** Divides one polynomial by another and gives the quotient and the remainder. You need it for long division, as with whole numbers.
+
 - **Call:** `func DivRem(f Fp, a, b, q, r []uint32) (quotientLen, remainderLen int, err error)`
 
 - **Inputs:**
@@ -759,18 +783,17 @@ fmt.Println(out[:n], err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `f` | `Fp` | none | The field |
-| `a` | `[]uint32) (quotientLen` | field elements | The polynomial to divide |
-| `b` | `[]uint32) (quotientLen` | field elements | The divisor, not zero |
-| `q` | `[]uint32) (quotientLen` | list for the result | See the plain words. |
-| `r` | `[]uint32) (quotientLen` | list for the result | See the plain words. |
-| `remainderLen` | `int` | none (a plain number) | See the plain words. |
-| `err` | `error` | none (a plain number) | See the plain words. |
+| `a` | `[]uint32` | field elements | The polynomial to divide |
+| `b` | `[]uint32` | field elements | The divisor, not zero |
+| `q` | `[]uint32` | list for the result | See the plain words. |
+| `r` | `[]uint32` | list for the result | See the plain words. |
 
-- **Result:** No value. The lengths of the quotient and of the remainder.
+- **Result:** Go type `(quotientLen, remainderLen int, err error)`. The lengths of the quotient and of the remainder.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: `b` is the zero polynomial, an input is not valid, or an output list is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -791,6 +814,7 @@ fmt.Println(q[:qn], r[:rn], err)
 ### `poly.Rem`
 
 - **In plain words:** Gives the remainder when you divide one polynomial by another.
+
 - **Call:** `func Rem(f Fp, a, b, out []uint32) (int, error)`
 
 - **Inputs:**
@@ -798,15 +822,16 @@ fmt.Println(q[:qn], r[:rn], err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `f` | `Fp` | none | The field |
-| `a` | `[]uint32) (int` | field elements | The polynomial to divide |
-| `b` | `[]uint32) (int` | field elements | The divisor, not zero |
-| `out` | `[]uint32) (int` | list for the result | A list to hold the answer |
+| `a` | `[]uint32` | field elements | The polynomial to divide |
+| `b` | `[]uint32` | field elements | The divisor, not zero |
+| `out` | `[]uint32` | list for the result | A list to hold the answer |
 
-- **Result:** No value. The length of the remainder, written to `out`.
+- **Result:** Go type `(int, error)`. The length of the remainder, written to `out`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: `b` is the zero polynomial, an input is not valid, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -826,6 +851,7 @@ fmt.Println(out[:n], err)
 ### `poly.Monic`
 
 - **In plain words:** Scales a polynomial so that its highest coefficient is 1. You need it to compare polynomials in a standard form.
+
 - **Call:** `func Monic(f Fp, a, out []uint32) (int, error)`
 
 - **Inputs:**
@@ -833,14 +859,15 @@ fmt.Println(out[:n], err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `f` | `Fp` | none | The field |
-| `a` | `[]uint32) (int` | field elements | A list of coefficients below `p` |
-| `out` | `[]uint32) (int` | list for the result | A list to hold the answer |
+| `a` | `[]uint32` | field elements | A list of coefficients below `p` |
+| `out` | `[]uint32` | list for the result | A list to hold the answer |
 
-- **Result:** No value. The length of the answer, written to `out`.
+- **Result:** Go type `(int, error)`. The length of the answer, written to `out`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: An input is not valid, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -860,6 +887,7 @@ fmt.Println(out[:n], err)
 ### `poly.Gcd`
 
 - **In plain words:** Finds the largest polynomial that divides two polynomials. You need it to find out if two polynomials share a factor.
+
 - **Call:** `func Gcd(f Fp, a, b, out []uint32) (int, error)`
 
 - **Inputs:**
@@ -867,15 +895,16 @@ fmt.Println(out[:n], err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `f` | `Fp` | none | The field |
-| `a` | `[]uint32) (int` | field elements | Lists of coefficients below `p` |
-| `b` | `[]uint32) (int` | field elements | Lists of coefficients below `p` |
-| `out` | `[]uint32) (int` | list for the result | A list to hold the answer |
+| `a` | `[]uint32` | field elements | Lists of coefficients below `p` |
+| `b` | `[]uint32` | field elements | Lists of coefficients below `p` |
+| `out` | `[]uint32` | list for the result | A list to hold the answer |
 
-- **Result:** No value. The length of the answer (a monic polynomial), written to `out`.
+- **Result:** Go type `(int, error)`. The length of the answer (a monic polynomial), written to `out`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: An input is not valid, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -895,6 +924,7 @@ fmt.Println(out[:n], err)
 ### `poly.Eval`
 
 - **In plain words:** Puts a number into a polynomial and gives the result. You need it to check if a number is a root.
+
 - **Call:** `func Eval(f Fp, a []uint32, x uint32) (uint32, error)`
 
 - **Inputs:**
@@ -903,13 +933,13 @@ fmt.Println(out[:n], err)
 |---|---|---|---|
 | `f` | `Fp` | none | The field |
 | `a` | `[]uint32` | field elements | A list of coefficients below `p` |
-| `x` | `uint32) (uint32` | none (a plain number) | A number below `p` |
+| `x` | `uint32` | none (a plain number) | A number below `p` |
 
-- **Result:** No value. A number from 0 to `p` - 1.
+- **Result:** Go type `(uint32, error)`. A number from 0 to `p` - 1.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: An input is not valid. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -928,6 +958,7 @@ fmt.Println(v, err)
 ### `poly.Derivative`
 
 - **In plain words:** Gives the slope polynomial of a polynomial, that is, its formal derivative. You need it to find repeated factors.
+
 - **Call:** `func Derivative(f Fp, a, out []uint32) (int, error)`
 
 - **Inputs:**
@@ -935,14 +966,15 @@ fmt.Println(v, err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `f` | `Fp` | none | The field |
-| `a` | `[]uint32) (int` | field elements | A list of coefficients below `p` |
-| `out` | `[]uint32) (int` | list for the result | A list to hold the answer |
+| `a` | `[]uint32` | field elements | A list of coefficients below `p` |
+| `out` | `[]uint32` | list for the result | A list to hold the answer |
 
-- **Result:** No value. The length of the answer, written to `out`.
+- **Result:** Go type `(int, error)`. The length of the answer, written to `out`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: An input is not valid, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -962,6 +994,7 @@ fmt.Println(out[:n], err)
 ### `poly.MulMod`
 
 - **In plain words:** Multiplies two polynomials and keeps only the remainder after division by a third one. The answer stays small.
+
 - **Call:** `func MulMod(f Fp, a, b, m, out []uint32) (int, error)`
 
 - **Inputs:**
@@ -969,16 +1002,17 @@ fmt.Println(out[:n], err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `f` | `Fp` | none | The field |
-| `a` | `[]uint32) (int` | field elements | Lists of coefficients below `p` |
-| `b` | `[]uint32) (int` | field elements | Lists of coefficients below `p` |
-| `m` | `[]uint32) (int` | field elements | The modulus polynomial, not zero |
-| `out` | `[]uint32) (int` | list for the result | A list to hold the answer |
+| `a` | `[]uint32` | field elements | Lists of coefficients below `p` |
+| `b` | `[]uint32` | field elements | Lists of coefficients below `p` |
+| `m` | `[]uint32` | field elements | The modulus polynomial, not zero |
+| `out` | `[]uint32` | list for the result | A list to hold the answer |
 
-- **Result:** No value. The length of the answer, written to `out`.
+- **Result:** Go type `(int, error)`. The length of the answer, written to `out`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: `m` is the zero polynomial, an input is not valid, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -998,6 +1032,7 @@ fmt.Println(out[:n], err)
 ### `poly.PowMod`
 
 - **In plain words:** Raises a polynomial to a large power and keeps only the remainder after division by another polynomial.
+
 - **Call:** `func PowMod(f Fp, a []uint32, e uint64, m, out []uint32) (int, error)`
 
 - **Inputs:**
@@ -1007,14 +1042,15 @@ fmt.Println(out[:n], err)
 | `f` | `Fp` | none | The field |
 | `a` | `[]uint32` | field elements | A list of coefficients below `p` |
 | `e` | `uint64` | none (a plain number) | The power, from 0 to 2^64 - 1 |
-| `m` | `[]uint32) (int` | field elements | The modulus polynomial, not zero |
-| `out` | `[]uint32) (int` | list for the result | A list to hold the answer |
+| `m` | `[]uint32` | field elements | The modulus polynomial, not zero |
+| `out` | `[]uint32` | list for the result | A list to hold the answer |
 
-- **Result:** No value. The length of the answer, written to `out`.
+- **Result:** Go type `(int, error)`. The length of the answer, written to `out`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: `m` is the zero polynomial, an input is not valid, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1034,6 +1070,7 @@ fmt.Println(out[:n], err)
 ### `ExtField.New`
 
 - **In plain words:** Makes a larger number system from a small field and a polynomial. You need it when a prime field is too small.
+
 - **Call:** `func NewExtField(field Fp, modulus []uint32) (ExtField, error)`
 
 - **Inputs:**
@@ -1041,13 +1078,13 @@ fmt.Println(out[:n], err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `field` | `Fp` | none | The field |
-| `modulus` | `[]uint32) (ExtField` | field elements | A monic polynomial (highest coefficient 1) of degree 1 to 32 with coefficients below `p` |
+| `modulus` | `[]uint32` | field elements | A monic polynomial (highest coefficient 1) of degree 1 to 32 with coefficients below `p` |
 
-- **Result:** No value. An extension field value.
+- **Result:** Go type `(ExtField, error)`. An extension field value.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: The modulus is not monic, its degree is outside 1 to 32, a coefficient is not below `p`, or the polynomial is not irreducible. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1066,6 +1103,7 @@ fmt.Println(e.Degree(), err)
 ### `ExtField.Add`
 
 - **In plain words:** Adds two elements of an extension field.
+
 - **Call:** `func (f ExtField) Add(a, b, out []uint32) error`
 
 - **Inputs:**
@@ -1103,6 +1141,7 @@ fmt.Println(out, err)
 ### `ExtField.Sub`
 
 - **In plain words:** Subtracts one element of an extension field from another.
+
 - **Call:** `func (f ExtField) Sub(a, b, out []uint32) error`
 
 - **Inputs:**
@@ -1140,6 +1179,7 @@ fmt.Println(out, err)
 ### `ExtField.Mul`
 
 - **In plain words:** Multiplies two elements of an extension field.
+
 - **Call:** `func (f ExtField) Mul(a, b, out []uint32) error`
 
 - **Inputs:**
@@ -1177,6 +1217,7 @@ fmt.Println(out, err)
 ### `ExtField.Inv`
 
 - **In plain words:** Finds the element that you multiply by the input to get 1. You need it to divide.
+
 - **Call:** `func (f ExtField) Inv(a, out []uint32) error`
 
 - **Inputs:**
@@ -1213,6 +1254,7 @@ fmt.Println(out, err)
 ### `ExtField.Pow`
 
 - **In plain words:** Multiplies an element by itself many times.
+
 - **Call:** `func (f ExtField) Pow(a []uint32, e uint64, out []uint32) error`
 
 - **Inputs:**
@@ -1250,6 +1292,7 @@ fmt.Println(out, err)
 ### `ExtField.Frobenius`
 
 - **In plain words:** Raises an element to the power `p`. This map keeps sums and products, and you need it to study roots of polynomials.
+
 - **Call:** `func (f ExtField) Frobenius(a, out []uint32) error`
 
 - **Inputs:**
@@ -1286,6 +1329,7 @@ fmt.Println(out, err)
 ### `ExtField.Trace`
 
 - **In plain words:** Gives one number of the small field that sums up an element of the large field.
+
 - **Call:** `func (f ExtField) Trace(a []uint32) (uint32, error)`
 
 - **Inputs:**
@@ -1293,13 +1337,13 @@ fmt.Println(out, err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `f` | `ExtField` | none | The extension field value that you call the method on |
-| `a` | `[]uint32) (uint32` | field elements | An element of the field |
+| `a` | `[]uint32` | field elements | An element of the field |
 
-- **Result:** No value. A number from 0 to `p` - 1.
+- **Result:** Go type `(uint32, error)`. A number from 0 to `p` - 1.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: An input is not valid. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1319,6 +1363,7 @@ fmt.Println(v, err)
 ### `ExtField.Norm`
 
 - **In plain words:** Gives one number of the small field that is the product of an element and its conjugates.
+
 - **Call:** `func (f ExtField) Norm(a []uint32) (uint32, error)`
 
 - **Inputs:**
@@ -1326,13 +1371,13 @@ fmt.Println(v, err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `f` | `ExtField` | none | The extension field value that you call the method on |
-| `a` | `[]uint32) (uint32` | field elements | An element of the field |
+| `a` | `[]uint32` | field elements | An element of the field |
 
-- **Result:** No value. A number from 0 to `p` - 1.
+- **Result:** Go type `(uint32, error)`. A number from 0 to `p` - 1.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: An input is not valid. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1352,6 +1397,7 @@ fmt.Println(v, err)
 ### `ExtField.MinPoly`
 
 - **In plain words:** Finds the smallest polynomial over the small field that has the element as a root. You need it to build BCH codes.
+
 - **Call:** `func (f ExtField) MinPoly(a, out []uint32) (int, error)`
 
 - **Inputs:**
@@ -1359,14 +1405,15 @@ fmt.Println(v, err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `f` | `ExtField` | none | The extension field value that you call the method on |
-| `a` | `[]uint32) (int` | field elements | An element of the field |
-| `out` | `[]uint32) (int` | list for the result | A list that holds the polynomial |
+| `a` | `[]uint32` | field elements | An element of the field |
+| `out` | `[]uint32` | list for the result | A list that holds the polynomial |
 
-- **Result:** No value. The length of the polynomial, written to `out`.
+- **Result:** Go type `(int, error)`. The length of the polynomial, written to `out`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: An input is not valid, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1387,6 +1434,7 @@ fmt.Println(mp[:n], err)
 ### `ExtField.Order`
 
 - **In plain words:** Tells you how many times you must multiply an element by itself to get 1.
+
 - **Call:** `func (f ExtField) Order(a []uint32) (uint64, error)`
 
 - **Inputs:**
@@ -1394,13 +1442,14 @@ fmt.Println(mp[:n], err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `f` | `ExtField` | none | The extension field value that you call the method on |
-| `a` | `[]uint32) (uint64` | field elements | A non-zero element of the field |
+| `a` | `[]uint32` | field elements | A non-zero element of the field |
 
-- **Result:** No value. A whole number.
+- **Result:** Go type `(uint64, error)`. A whole number.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrNoInverse` (type `*NoInverseError`): Cause: `a` is zero, or an input is not valid. Test with `errors.Is(err, fc.ErrNoInverse)`. To correct it: Use a value that is not zero.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1420,6 +1469,7 @@ fmt.Println(v, err)
 ### `is_irreducible`
 
 - **In plain words:** Tells you if a polynomial can be split into smaller polynomials. You need it to check a modulus for an extension field.
+
 - **Call:** `func IsIrreducible(field Fp, f []uint32) (bool, error)`
 
 - **Inputs:**
@@ -1427,13 +1477,13 @@ fmt.Println(v, err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `field` | `Fp` | none | The field |
-| `f` | `[]uint32) (bool` | field elements | A list of coefficients below `p`, with degree from 1 to 64 |
+| `f` | `[]uint32` | field elements | A list of coefficients below `p`, with degree from 1 to 64 |
 
-- **Result:** No value. True or false.
+- **Result:** Go type `(bool, error)`. True or false.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: The degree of `f` is below 1, or a coefficient is not below `p`. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1452,6 +1502,7 @@ true <nil>
 ### `order_of_x`
 
 - **In plain words:** Tells you how many times you must multiply `x` by itself, modulo a polynomial, to get 1.
+
 - **Call:** `func OrderOfX(field Fp, f []uint32) (uint64, error)`
 
 - **Inputs:**
@@ -1459,13 +1510,14 @@ true <nil>
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `field` | `Fp` | none | The field |
-| `f` | `[]uint32) (uint64` | field elements | A polynomial with a non-zero constant coefficient |
+| `f` | `[]uint32` | field elements | A polynomial with a non-zero constant coefficient |
 
-- **Result:** No value. A whole number.
+- **Result:** Go type `(uint64, error)`. A whole number.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrNoValue` (type `*NoValueError`): Cause: An input is not valid, or `x` has no order modulo `f`. Test with `errors.Is(err, fc.ErrNoValue)`. To correct it: Use inputs for which the result exists.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1484,6 +1536,7 @@ fmt.Println(v, err)
 ### `is_primitive`
 
 - **In plain words:** Tells you if a polynomial is irreducible and if its root makes every non-zero element. You need it for the longest codes.
+
 - **Call:** `func IsPrimitive(field Fp, f []uint32) (bool, error)`
 
 - **Inputs:**
@@ -1491,13 +1544,13 @@ fmt.Println(v, err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `field` | `Fp` | none | The field |
-| `f` | `[]uint32) (bool` | field elements | A list of coefficients below `p`, with degree `m` from 1 to 64 |
+| `f` | `[]uint32` | field elements | A list of coefficients below `p`, with degree `m` from 1 to 64 |
 
-- **Result:** No value. True or false.
+- **Result:** Go type `(bool, error)`. True or false.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: An input is not valid. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1516,6 +1569,7 @@ true <nil>
 ### `first_irreducible`
 
 - **In plain words:** Finds the first irreducible polynomial of a given degree. You need it when you want some modulus and you do not mind which.
+
 - **Call:** `func FirstIrreducible(field Fp, m int, out []uint32) (int, error)`
 
 - **Inputs:**
@@ -1524,13 +1578,14 @@ true <nil>
 |---|---|---|---|
 | `field` | `Fp` | none | The field |
 | `m` | `int` | none (a plain number) | The degree, from 1 to 64 |
-| `out` | `[]uint32) (int` | list for the result | A list of at least `m` + 1 places |
+| `out` | `[]uint32` | list for the result | A list of at least `m` + 1 places |
 
-- **Result:** No value. The length of the polynomial, written to `out`.
+- **Result:** Go type `(int, error)`. The length of the polynomial, written to `out`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: `m` is outside 1 to 64, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1550,6 +1605,7 @@ fmt.Println(out[:n], err)
 ### `first_primitive`
 
 - **In plain words:** Finds the first primitive polynomial of a given degree.
+
 - **Call:** `func FirstPrimitive(field Fp, m int, out []uint32) (int, error)`
 
 - **Inputs:**
@@ -1558,13 +1614,14 @@ fmt.Println(out[:n], err)
 |---|---|---|---|
 | `field` | `Fp` | none | The field |
 | `m` | `int` | none (a plain number) | The degree, from 1 to 64 |
-| `out` | `[]uint32) (int` | list for the result | A list of at least `m` + 1 places |
+| `out` | `[]uint32` | list for the result | A list of at least `m` + 1 places |
 
-- **Result:** No value. The length of the polynomial, written to `out`.
+- **Result:** Go type `(int, error)`. The length of the polynomial, written to `out`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: `m` is outside 1 to 64, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1584,6 +1641,7 @@ fmt.Println(out[:n], err)
 ### `count_irreducible`
 
 - **In plain words:** Counts the irreducible monic polynomials of a given degree over a prime field.
+
 - **Call:** `func CountIrreducible(field Fp, m int) (*big.Int, error)`
 
 - **Inputs:**
@@ -1591,13 +1649,13 @@ fmt.Println(out[:n], err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `field` | `Fp` | none | The field |
-| `m` | `int) (*big.Int` | none (a plain number) | The degree, from 1 to 64 |
+| `m` | `int` | none (a plain number) | The degree, from 1 to 64 |
 
-- **Result:** No value. The count, as a `*big.Int`.
+- **Result:** Go type `(*big.Int, error)`. The count, as a `*big.Int`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: `m` is outside 1 to 64, or an input is not valid. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1616,6 +1674,7 @@ fmt.Println(v, err)
 ### `count_primitive`
 
 - **In plain words:** Counts the primitive polynomials of a given degree over a prime field.
+
 - **Call:** `func CountPrimitive(field Fp, m int) (uint64, error)`
 
 - **Inputs:**
@@ -1623,13 +1682,13 @@ fmt.Println(v, err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `field` | `Fp` | none | The field |
-| `m` | `int) (uint64` | none (a plain number) | The degree, from 1 to 64 |
+| `m` | `int` | none (a plain number) | The degree, from 1 to 64 |
 
-- **Result:** No value. The count, as a `uint64`.
+- **Result:** Go type `(uint64, error)`. The count, as a `uint64`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: `m` is outside 1 to 64, or the count is too large for 64 bits. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1648,6 +1707,7 @@ fmt.Println(v, err)
 ### `squarefree_factorization`
 
 - **In plain words:** Splits a polynomial into parts that have no repeated factor. You need it as the first step of factoring.
+
 - **Call:** `func SquarefreeFactorization(field Fp, f []uint32, out []Factor) (int, error)`
 
 - **Inputs:**
@@ -1656,15 +1716,16 @@ fmt.Println(v, err)
 |---|---|---|---|
 | `field` | `Fp` | none | The field |
 | `f` | `[]uint32` | field elements | A non-zero polynomial |
-| `out` | `[]Factor) (int` | list for the result | A list of factor entries |
+| `out` | `[]Factor` | list for the result | A list of factor entries |
 
-- **Result:** No value. The number of entries written to `out`. Each entry holds a polynomial and a multiplicity.
+- **Result:** Go type `(int, error)`. The number of entries written to `out`. Each entry holds a polynomial and a multiplicity.
 
   - Each `Factor` has `Poly()` (the coefficients, lowest power first), `Len` (how many) and `Multiplicity` (the power, or the common degree of the factors).
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: An input is not valid, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1688,6 +1749,7 @@ fmt.Println(err)
 ### `distinct_degree_factorization`
 
 - **In plain words:** Groups the factors of a polynomial by their degree. You need it as the second step of factoring.
+
 - **Call:** `func DistinctDegreeFactorization(field Fp, f []uint32, out []Factor) (int, error)`
 
 - **Inputs:**
@@ -1696,15 +1758,16 @@ fmt.Println(err)
 |---|---|---|---|
 | `field` | `Fp` | none | The field |
 | `f` | `[]uint32` | field elements | A non-zero polynomial without a repeated factor |
-| `out` | `[]Factor) (int` | list for the result | A list of factor entries |
+| `out` | `[]Factor` | list for the result | A list of factor entries |
 
-- **Result:** No value. The number of entries written to `out`.
+- **Result:** Go type `(int, error)`. The number of entries written to `out`.
 
   - Each `Factor` has `Poly()` (the coefficients, lowest power first), `Len` (how many) and `Multiplicity` (the power, or the common degree of the factors).
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: `f` has a repeated factor, an input is not valid, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1729,6 +1792,7 @@ fmt.Println(err)
 ### `equal_degree_factorization`
 
 - **In plain words:** Splits a polynomial whose factors all have the same degree into those factors. You need it as the last step of factoring.
+
 - **Call:** `func EqualDegreeFactorization(field Fp, f []uint32, d int, out []Factor) (int, error)`
 
 - **Inputs:**
@@ -1738,15 +1802,16 @@ fmt.Println(err)
 | `field` | `Fp` | none | The field |
 | `f` | `[]uint32` | field elements | A non-constant polynomial without a repeated factor |
 | `d` | `int` | none (a plain number) | The degree of each factor, which divides the degree of `f` |
-| `out` | `[]Factor) (int` | list for the result | A list of factor entries |
+| `out` | `[]Factor` | list for the result | A list of factor entries |
 
-- **Result:** No value. The number of factors written to `out`.
+- **Result:** Go type `(int, error)`. The number of factors written to `out`.
 
   - Each `Factor` has `Poly()` (the coefficients, lowest power first), `Len` (how many) and `Multiplicity` (the power, or the common degree of the factors).
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: `f` is constant, `d` does not divide the degree of `f`, the factors do not all have degree `d`, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1771,6 +1836,7 @@ fmt.Println(err)
 ### `factor`
 
 - **In plain words:** Splits a polynomial into its irreducible parts, with the number of times each part occurs. It answers the question: what is this polynomial made of?
+
 - **Call:** `func NewFactor(field Fp, f []uint32, out []Factor) (int, error)`
 
 - **Inputs:**
@@ -1779,15 +1845,16 @@ fmt.Println(err)
 |---|---|---|---|
 | `field` | `Fp` | none | The field |
 | `f` | `[]uint32` | field elements | A non-zero polynomial of degree at most 64 |
-| `out` | `[]Factor) (int` | list for the result | A list of factor entries |
+| `out` | `[]Factor` | list for the result | A list of factor entries |
 
-- **Result:** No value. The number of entries written to `out`.
+- **Result:** Go type `(int, error)`. The number of entries written to `out`.
 
   - Each `Factor` has `Poly()` (the coefficients, lowest power first), `Len` (how many) and `Multiplicity` (the power, or the common degree of the factors).
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: An input is not valid, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1812,6 +1879,7 @@ fmt.Println(err)
 ### `hamming_encode`
 
 - **In plain words:** Turns a short message into a longer word with check bits. It lets the receiver find and repair one wrong bit.
+
 - **Call:** `func HammingEncode(r uint32, message uint64) (uint64, error)`
 
 - **Inputs:**
@@ -1819,13 +1887,13 @@ fmt.Println(err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `r` | `uint32` | none (a plain number) | The number of check bits, from 2 to 6 |
-| `message` | `uint64) (uint64` | none (a plain number) | A number with `2^r - r - 1` bits |
+| `message` | `uint64` | none (a plain number) | A number with `2^r - r - 1` bits |
 
-- **Result:** No value. A codeword of `2^r - 1` bits.
+- **Result:** Go type `(uint64, error)`. A codeword of `2^r - 1` bits.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: `r` is outside 2 to 6, or `message` has too many bits. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1843,6 +1911,7 @@ fmt.Println(w, err)
 ### `hamming_syndrome`
 
 - **In plain words:** Computes a check number for a received word. A zero means no error was found. Any other number is the place of the wrong bit.
+
 - **Call:** `func HammingSyndrome(r uint32, word uint64) (uint32, error)`
 
 - **Inputs:**
@@ -1850,13 +1919,13 @@ fmt.Println(w, err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `r` | `uint32` | none (a plain number) | From 2 to 6 |
-| `word` | `uint64) (uint32` | none (a plain number) | A number with `2^r - 1` bits |
+| `word` | `uint64` | none (a plain number) | A number with `2^r - 1` bits |
 
-- **Result:** No value. A number from 0 to `2^r - 1`.
+- **Result:** Go type `(uint32, error)`. A number from 0 to `2^r - 1`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: `r` is outside 2 to 6, or `word` has too many bits. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1875,6 +1944,7 @@ fmt.Println(s, err)
 ### `hamming_decode`
 
 - **In plain words:** Repairs a received word that has at most one wrong bit, and gives back the message.
+
 - **Call:** `func HammingDecode(r uint32, word uint64) (BinaryDecoded, error)`
 
 - **Inputs:**
@@ -1882,13 +1952,17 @@ fmt.Println(s, err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `r` | `uint32` | none (a plain number) | From 2 to 6 |
-| `word` | `uint64) (BinaryDecoded` | none (a plain number) | A number with `2^r - 1` bits |
+| `word` | `uint64` | none (a plain number) | A number with `2^r - 1` bits |
 
-- **Result:** No value. The message, the repaired codeword and the number of repaired bits.
+- **Result:** Go type `(BinaryDecoded, error)`. The message, the repaired codeword and the number of repaired bits.
+
+  - `Codeword`: the corrected codeword, as bits in a `uint64`.
+  - `Message`: the message in that codeword, as bits in a `uint64`.
+  - `Errors`: the number of bits that were wrong, a `uint32`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: `r` is outside 2 to 6, or `word` has too many bits. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1907,6 +1981,7 @@ fmt.Printf("%+v %v\n", d, err)
 ### `extended_hamming_encode`
 
 - **In plain words:** Like the Hamming encoder, but it adds one more check bit. The receiver can then also see that two bits are wrong.
+
 - **Call:** `func ExtendedHammingEncode(r uint32, message uint64) (uint64, error)`
 
 - **Inputs:**
@@ -1914,13 +1989,13 @@ fmt.Printf("%+v %v\n", d, err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `r` | `uint32` | none (a plain number) | From 2 to 6 |
-| `message` | `uint64) (uint64` | none (a plain number) | A number with `2^r - r - 1` bits |
+| `message` | `uint64` | none (a plain number) | A number with `2^r - r - 1` bits |
 
-- **Result:** No value. A codeword of `2^r` bits.
+- **Result:** Go type `(uint64, error)`. A codeword of `2^r` bits.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: `r` is outside 2 to 6, or `message` has too many bits. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1938,6 +2013,7 @@ fmt.Println(w, err)
 ### `extended_hamming_decode`
 
 - **In plain words:** Repairs one wrong bit and reports when two bits are wrong, which it cannot repair.
+
 - **Call:** `func ExtendedHammingDecode(r uint32, word uint64) (BinaryDecoded, error)`
 
 - **Inputs:**
@@ -1945,13 +2021,18 @@ fmt.Println(w, err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `r` | `uint32` | none (a plain number) | From 2 to 6 |
-| `word` | `uint64) (BinaryDecoded` | none (a plain number) | A number with `2^r` bits |
+| `word` | `uint64` | none (a plain number) | A number with `2^r` bits |
 
-- **Result:** No value. The message, the repaired codeword and the number of repaired bits.
+- **Result:** Go type `(BinaryDecoded, error)`. The message, the repaired codeword and the number of repaired bits.
+
+  - `Codeword`: the corrected codeword, as bits in a `uint64`.
+  - `Message`: the message in that codeword, as bits in a `uint64`.
+  - `Errors`: the number of bits that were wrong, a `uint32`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrDecodingFailure` (type `*DecodingFailureError`): Cause: `r` is outside 2 to 6, `word` has too many bits, or two bits are wrong (a decoding failure). Test with `errors.Is(err, fc.ErrDecodingFailure)`. To correct it: The word has more damage than the code can repair. Read or send the word again.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -1970,21 +2051,22 @@ fmt.Printf("%+v %v\n", d, err)
 ### `bch_generator`
 
 - **In plain words:** Gives the polynomial that all words of a BCH code share. You need it to build the code.
+
 - **Call:** `func BchGenerator(m, prim, t uint32) (uint64, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `m` | `uint32) (uint64` | none (a plain number) | From 2 to 6 |
-| `prim` | `uint32) (uint64` | none (a plain number) | A primitive polynomial of degree `m`, written as bits |
-| `t` | `uint32) (uint64` | none (a plain number) | The number of bit errors to repair |
+| `m` | `uint32` | none (a plain number) | From 2 to 6 |
+| `prim` | `uint32` | none (a plain number) | A primitive polynomial of degree `m`, written as bits |
+| `t` | `uint32` | none (a plain number) | The number of bit errors to repair |
 
-- **Result:** No value. The generator polynomial, written as bits.
+- **Result:** Go type `(uint64, error)`. The generator polynomial, written as bits.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: `m` is outside 2 to 6, `prim` is not a primitive polynomial of degree `m`, or the generator degree is not below `n`. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2002,21 +2084,22 @@ fmt.Println(g, err)
 ### `bch_dimension`
 
 - **In plain words:** Tells you how many message bits one word of a BCH code holds.
+
 - **Call:** `func BchDimension(m, prim, t uint32) (uint32, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `m` | `uint32) (uint32` | none (a plain number) | From 2 to 6 |
-| `prim` | `uint32) (uint32` | none (a plain number) | A primitive polynomial of degree `m` |
-| `t` | `uint32) (uint32` | none (a plain number) | The number of errors to repair |
+| `m` | `uint32` | none (a plain number) | From 2 to 6 |
+| `prim` | `uint32` | none (a plain number) | A primitive polynomial of degree `m` |
+| `t` | `uint32` | none (a plain number) | The number of errors to repair |
 
-- **Result:** No value. The number of message bits, `n` minus the degree of the generator.
+- **Result:** Go type `(uint32, error)`. The number of message bits, `n` minus the degree of the generator.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: The code is not valid, as for the generator. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2034,6 +2117,7 @@ fmt.Println(k, err)
 ### `bch_encode`
 
 - **In plain words:** Turns a message into a BCH codeword that can survive a few wrong bits.
+
 - **Call:** `func BchEncode(m, prim, t uint32, message uint64) (uint64, error)`
 
 - **Inputs:**
@@ -2043,13 +2127,13 @@ fmt.Println(k, err)
 | `m` | `uint32` | none (a plain number) | From 2 to 6 |
 | `prim` | `uint32` | none (a plain number) | See the plain words. |
 | `t` | `uint32` | none (a plain number) | See the plain words. |
-| `message` | `uint64) (uint64` | none (a plain number) | A number below `2^k`, where `k` is the dimension |
+| `message` | `uint64` | none (a plain number) | A number below `2^k`, where `k` is the dimension |
 
-- **Result:** No value. A codeword of `n` bits.
+- **Result:** Go type `(uint64, error)`. A codeword of `n` bits.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: The code is not valid, or the message is too large. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2067,6 +2151,7 @@ fmt.Println(w, err)
 ### `bch_syndromes`
 
 - **In plain words:** Computes the check values of a received word. They are all zero when the word is a codeword.
+
 - **Call:** `func BchSyndromes(m, prim, t uint32, word uint64, out []uint32) error`
 
 - **Inputs:**
@@ -2104,6 +2189,7 @@ fmt.Println(out, err)
 ### `bch_decode`
 
 - **In plain words:** Repairs a received word that has up to `t` wrong bits, and gives back the message.
+
 - **Call:** `func BchDecode(m, prim, t uint32, word uint64) (BinaryDecoded, error)`
 
 - **Inputs:**
@@ -2113,13 +2199,18 @@ fmt.Println(out, err)
 | `m` | `uint32` | none (a plain number) | From 2 to 6 |
 | `prim` | `uint32` | none (a plain number) | See the plain words. |
 | `t` | `uint32` | none (a plain number) | See the plain words. |
-| `word` | `uint64) (BinaryDecoded` | none (a plain number) | A number below `2^n` |
+| `word` | `uint64` | none (a plain number) | A number below `2^n` |
 
-- **Result:** No value. The message, the repaired codeword and the number of repaired bits.
+- **Result:** Go type `(BinaryDecoded, error)`. The message, the repaired codeword and the number of repaired bits.
+
+  - `Codeword`: the corrected codeword, as bits in a `uint64`.
+  - `Message`: the message in that codeword, as bits in a `uint64`.
+  - `Errors`: the number of bits that were wrong, a `uint32`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrDecodingFailure` (type `*DecodingFailureError`): Cause: The code is not valid, the word is too large, or there are more than `t` wrong bits. Test with `errors.Is(err, fc.ErrDecodingFailure)`. To correct it: The word has more damage than the code can repair. Read or send the word again.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2138,21 +2229,20 @@ fmt.Printf("%+v %v\n", d, err)
 ### `qr_generators`
 
 - **In plain words:** Gives the two generator polynomials of the binary quadratic-residue code for a prime length.
+
 - **Call:** `func QrGenerators(n uint32) (first, second uint64, err error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `n` | `uint32) (first` | none (a plain number) | A prime from 7 to 63 that leaves 1 or 7 when you divide it by 8 |
-| `second` | `uint64` | none (a plain number) | See the plain words. |
-| `err` | `error` | none (a plain number) | See the plain words. |
+| `n` | `uint32` | none (a plain number) | A prime from 7 to 63 that leaves 1 or 7 when you divide it by 8 |
 
-- **Result:** No value. Two `uint64` numbers: the two generator polynomials of degree `(n-1)/2`, written as bits, the smaller first.
+- **Result:** Go type `(first, second uint64, err error)`. Two `uint64` numbers: the two generator polynomials of degree `(n-1)/2`, written as bits, the smaller first.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: `n` is not valid, or the two generators do not exist. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2170,6 +2260,7 @@ fmt.Println(a, b, err)
 ### `cyclic_encode`
 
 - **In plain words:** Encodes a message with a binary cyclic code that you give by its generator polynomial.
+
 - **Call:** `func CyclicEncode(n uint32, g, message uint64) (uint64, error)`
 
 - **Inputs:**
@@ -2177,14 +2268,14 @@ fmt.Println(a, b, err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `n` | `uint32` | none (a plain number) | The length, from 2 to 63 |
-| `g` | `uint64) (uint64` | none (a plain number) | The generator polynomial, written as bits |
-| `message` | `uint64) (uint64` | none (a plain number) | A number below `2^k`, where `k` is `n` minus the degree of `g` |
+| `g` | `uint64` | none (a plain number) | The generator polynomial, written as bits |
+| `message` | `uint64` | none (a plain number) | A number below `2^k`, where `k` is `n` minus the degree of `g` |
 
-- **Result:** No value. The codeword as a `uint64`.
+- **Result:** Go type `(uint64, error)`. The codeword as a `uint64`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: `n` is outside its range, `g` is not valid, or the message is too large. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2203,6 +2294,7 @@ fmt.Println(w, err)
 ### `rs_generator`
 
 - **In plain words:** Gives the polynomial that all words of a Reed-Solomon code share.
+
 - **Call:** `func RsGenerator(field Fp, n, k int, alpha uint32, out []uint32) (int, error)`
 
 - **Inputs:**
@@ -2213,13 +2305,14 @@ fmt.Println(w, err)
 | `n` | `int` | none (a plain number) | The length, from 2 to 64 |
 | `k` | `int` | none (a plain number) | The number of message symbols, from 1 to `n` - 1 |
 | `alpha` | `uint32` | none (a plain number) | A number of order `n` |
-| `out` | `[]uint32) (int` | list for the result | A list of `n - k + 1` places |
+| `out` | `[]uint32` | list for the result | A list of `n - k + 1` places |
 
-- **Result:** No value. The generator polynomial, written to `out`.
+- **Result:** Go type `(int, error)`. The generator polynomial, written to `out`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: `n` or `k` is outside its range, `alpha` is 0 or does not have order `n`, or `out` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2239,6 +2332,7 @@ fmt.Println(out[:n], err)
 ### `rs_encode`
 
 - **In plain words:** Turns a message into a Reed-Solomon codeword. The check symbols come first, then the message.
+
 - **Call:** `func RsEncode(field Fp, n, k int, alpha uint32, message, out []uint32) error`
 
 - **Inputs:**
@@ -2277,6 +2371,7 @@ fmt.Println(out, err)
 ### `rs_syndromes`
 
 - **In plain words:** Computes the check values of a received word. They are all zero when the word has no damage.
+
 - **Call:** `func RsSyndromes(field Fp, n, k int, alpha uint32, word, out []uint32) error`
 
 - **Inputs:**
@@ -2318,6 +2413,7 @@ fmt.Println(out, err)
 ### `rs_decode`
 
 - **In plain words:** Repairs a received word that has up to `(n - k) / 2` wrong symbols.
+
 - **Call:** `func RsDecode(field Fp, n, k int, alpha uint32, word, out []uint32) (int, error)`
 
 - **Inputs:**
@@ -2328,14 +2424,16 @@ fmt.Println(out, err)
 | `n` | `int` | none (a plain number) | Symbols below `p` |
 | `k` | `int` | none (a plain number) | See the plain words. |
 | `alpha` | `uint32` | none (a plain number) | See the plain words. |
-| `word` | `[]uint32) (int` | field elements | Symbols below `p` |
-| `out` | `[]uint32) (int` | list for the result | A list of `n` places |
+| `word` | `[]uint32` | field elements | Symbols below `p` |
+| `out` | `[]uint32` | list for the result | A list of `n` places |
 
-- **Result:** No value. The number of repaired symbols. The repaired word is in `out`.
+- **Result:** Go type `(int, error)`. The number of repaired symbols. The repaired word is in `out`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: The code is not valid, the word is not valid, `out` is too short, or there are too many wrong symbols (a decoding failure). Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrDecodingFailure` (type `*DecodingFailureError`): Cause: see above. Test with `errors.Is(err, fc.ErrDecodingFailure)`. To correct it: The word has more damage than the code can repair. Read or send the word again.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2358,6 +2456,7 @@ fmt.Println(out, n, err)
 ### `rs_decode_erasures`
 
 - **In plain words:** Repairs a Reed-Solomon word when you also know which places are lost. A lost place is easier to repair than an unknown error, so the code repairs more damage.
+
 - **Call:** `func RsDecodeErasures(field Fp, n, k int, alpha uint32, word []uint32, erasures []int, out []uint32) (int, error)`
 
 - **Inputs:**
@@ -2370,13 +2469,15 @@ fmt.Println(out, n, err)
 | `alpha` | `uint32` | none (a plain number) | See the plain words. |
 | `word` | `[]uint32` | field elements | Symbols below `p` |
 | `erasures` | `[]int` | positions | The places that are lost |
-| `out` | `[]uint32) (int` | list for the result | A list of `n` places |
+| `out` | `[]uint32` | list for the result | A list of `n` places |
 
-- **Result:** No value. The number of symbols that the decoder changed. The corrected codeword is in `out`.
+- **Result:** Go type `(int, error)`. The number of symbols that the decoder changed. The corrected codeword is in `out`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: An input is not valid, a place in `erasures` is repeated or out of range, there are too many erasures, `out` is too short, or there is too much damage (a decoding failure). Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrDecodingFailure` (type `*DecodingFailureError`): Cause: see above. Test with `errors.Is(err, fc.ErrDecodingFailure)`. To correct it: The word has more damage than the code can repair. Read or send the word again.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2399,20 +2500,21 @@ fmt.Println(out, n, err)
 ### `rm_dimension`
 
 - **In plain words:** Tells you how many message bits one word of a Reed-Muller code holds.
+
 - **Call:** `func RmDimension(r, m uint32) (uint32, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `r` | `uint32) (uint32` | none (a plain number) | From 0 to `m` |
-| `m` | `uint32) (uint32` | none (a plain number) | From 1 to 6 |
+| `r` | `uint32` | none (a plain number) | From 0 to `m` |
+| `m` | `uint32` | none (a plain number) | From 1 to 6 |
 
-- **Result:** No value. The number of message bits.
+- **Result:** Go type `(uint32, error)`. The number of message bits.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: `m` is outside 1 to 6, or `r` is above `m`. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2430,6 +2532,7 @@ fmt.Println(k, err)
 ### `rm_generator`
 
 - **In plain words:** Gives the rows that make up the code. Any sum of rows is a codeword.
+
 - **Call:** `func RmGenerator(r, m uint32, rows []uint64) (int, error)`
 
 - **Inputs:**
@@ -2438,13 +2541,14 @@ fmt.Println(k, err)
 |---|---|---|---|
 | `r` | `uint32` | none (a plain number) | See the plain words. |
 | `m` | `uint32` | none (a plain number) | See the plain words. |
-| `rows` | `[]uint64) (int` | list for the result | A list of places for the rows |
+| `rows` | `[]uint64` | list for the result | A list of places for the rows |
 
-- **Result:** No value. The number of rows, written to `rows`. Each row is a number of `2^m` bits.
+- **Result:** Go type `(int, error)`. The number of rows, written to `rows`. Each row is a number of `2^m` bits.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrBufferTooSmall` (type `*BufferTooSmallError`): Cause: `r` or `m` is outside its range, or `rows` is too short. Test with `errors.Is(err, fc.ErrBufferTooSmall)`. To correct it: Give a longer output list. The error names the list and the size that it needs.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2463,6 +2567,7 @@ fmt.Println(rows[:n], err)
 ### `rm_encode`
 
 - **In plain words:** Turns a message into a Reed-Muller codeword.
+
 - **Call:** `func RmEncode(r, m uint32, message uint64) (uint64, error)`
 
 - **Inputs:**
@@ -2471,13 +2576,13 @@ fmt.Println(rows[:n], err)
 |---|---|---|---|
 | `r` | `uint32` | none (a plain number) | See the plain words. |
 | `m` | `uint32` | none (a plain number) | See the plain words. |
-| `message` | `uint64) (uint64` | none (a plain number) | A number below `2^k` |
+| `message` | `uint64` | none (a plain number) | A number below `2^k` |
 
-- **Result:** No value. A codeword of `2^m` bits.
+- **Result:** Go type `(uint64, error)`. A codeword of `2^m` bits.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: `r` or `m` is outside its range, or the message is too large. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2495,6 +2600,7 @@ fmt.Println(w, err)
 ### `rm_decode`
 
 - **In plain words:** Repairs a received word that has some wrong bits, and gives back the message.
+
 - **Call:** `func RmDecode(r, m uint32, word uint64) (BinaryDecoded, error)`
 
 - **Inputs:**
@@ -2503,13 +2609,18 @@ fmt.Println(w, err)
 |---|---|---|---|
 | `r` | `uint32` | none (a plain number) | See the plain words. |
 | `m` | `uint32` | none (a plain number) | See the plain words. |
-| `word` | `uint64) (BinaryDecoded` | none (a plain number) | A number below `2^(2^m)` |
+| `word` | `uint64` | none (a plain number) | A number below `2^(2^m)` |
 
-- **Result:** No value. The message, the repaired codeword and the number of repaired bits.
+- **Result:** Go type `(BinaryDecoded, error)`. The message, the repaired codeword and the number of repaired bits.
+
+  - `Codeword`: the corrected codeword, as bits in a `uint64`.
+  - `Message`: the message in that codeword, as bits in a `uint64`.
+  - `Errors`: the number of bits that were wrong, a `uint32`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrDecodingFailure` (type `*DecodingFailureError`): Cause: `r` or `m` is outside its range, the word is too large, or there are too many wrong bits (a decoding failure). Test with `errors.Is(err, fc.ErrDecodingFailure)`. To correct it: The word has more damage than the code can repair. Read or send the word again.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2528,6 +2639,7 @@ fmt.Printf("%+v %v\n", d, err)
 ### `rm1_decode_ml`
 
 - **In plain words:** Repairs a damaged first-order Reed-Muller word by finding the nearest codeword. It is the best decoder for this code.
+
 - **Call:** `func Rm1DecodeMl(m uint32, word uint64) (BinaryDecoded, error)`
 
 - **Inputs:**
@@ -2535,13 +2647,17 @@ fmt.Printf("%+v %v\n", d, err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `m` | `uint32` | none (a plain number) | From 1 to 6 |
-| `word` | `uint64) (BinaryDecoded` | none (a plain number) | A number with `2^m` bits |
+| `word` | `uint64` | none (a plain number) | A number with `2^m` bits |
 
-- **Result:** No value. A `BinaryDecoded` value: the nearest codeword, its message and the number of wrong bits.
+- **Result:** Go type `(BinaryDecoded, error)`. A `BinaryDecoded` value: the nearest codeword, its message and the number of wrong bits.
+
+  - `Codeword`: the corrected codeword, as bits in a `uint64`.
+  - `Message`: the message in that codeword, as bits in a `uint64`.
+  - `Errors`: the number of bits that were wrong, a `uint32`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: `m` is outside its range, or `word` has too many bits. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2560,6 +2676,7 @@ fmt.Printf("%+v %v\n", d, err)
 ### `rm1_decode_soft`
 
 - **In plain words:** Repairs a first-order Reed-Muller word from soft values. A soft value is a signed number for each bit: its sign is the guess for the bit, and its size tells how sure the guess is.
+
 - **Call:** `func Rm1DecodeSoft(m uint32, soft []int32) (BinaryDecoded, error)`
 
 - **Inputs:**
@@ -2567,13 +2684,17 @@ fmt.Printf("%+v %v\n", d, err)
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
 | `m` | `uint32` | none (a plain number) | From 1 to 6 |
-| `soft` | `[]int32) (BinaryDecoded` | reliability | A list of `2^m` signed numbers, each from -1048576 to 1048576 |
+| `soft` | `[]int32` | reliability | A list of `2^m` signed numbers, each from -1048576 to 1048576 |
 
-- **Result:** No value. A `BinaryDecoded` value: the best codeword, its message and the number of bits that differ from the signs of `soft`.
+- **Result:** Go type `(BinaryDecoded, error)`. A `BinaryDecoded` value: the best codeword, its message and the number of bits that differ from the signs of `soft`.
+
+  - `Codeword`: the corrected codeword, as bits in a `uint64`.
+  - `Message`: the message in that codeword, as bits in a `uint64`.
+  - `Errors`: the number of bits that were wrong, a `uint32`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: `m` is outside its range, `soft` has the wrong length, or a value is too large. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2591,21 +2712,23 @@ fmt.Printf("%+v %v\n", d, err)
 ### `sphere_volume`
 
 - **In plain words:** Counts the words that differ from a given word in at most `r` places.
+
 - **Call:** `func SphereVolume(q, n, r uint32) (*big.Int, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `q` | `uint32) (*big.Int` | none (a plain number) | At least 2 |
-| `n` | `uint32) (*big.Int` | none (a plain number) | A length from 0 |
-| `r` | `uint32) (*big.Int` | none (a plain number) | From 0 to `n` |
+| `q` | `uint32` | none (a plain number) | At least 2 |
+| `n` | `uint32` | none (a plain number) | A length from 0 |
+| `r` | `uint32` | none (a plain number) | From 0 to `n` |
 
-- **Result:** No value. A whole number.
+- **Result:** Go type `(*big.Int, error)`. A whole number.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrOverflow` (type `*OverflowError`): Cause: `q` is below 2, `r` is above `n`, or the result is too large for a 128-bit number. Test with `errors.Is(err, fc.ErrOverflow)`. To correct it: Use smaller inputs, so that the exact result fits in the result type.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2623,21 +2746,23 @@ fmt.Println(v, err)
 ### `singleton_bound`
 
 - **In plain words:** Tells you the most codewords that a code of a given length and distance can have, by a simple rule.
+
 - **Call:** `func SingletonBound(q, n, d uint32) (*big.Int, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `q` | `uint32) (*big.Int` | none (a plain number) | At least 2 |
-| `n` | `uint32) (*big.Int` | none (a plain number) | At least 1 |
-| `d` | `uint32) (*big.Int` | none (a plain number) | From 1 to `n` |
+| `q` | `uint32` | none (a plain number) | At least 2 |
+| `n` | `uint32` | none (a plain number) | At least 1 |
+| `d` | `uint32` | none (a plain number) | From 1 to `n` |
 
-- **Result:** No value. The largest number of codewords, `q^(n - d + 1)`.
+- **Result:** Go type `(*big.Int, error)`. The largest number of codewords, `q^(n - d + 1)`.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrOverflow` (type `*OverflowError`): Cause: An input is outside its range, or the result is too large. Test with `errors.Is(err, fc.ErrOverflow)`. To correct it: Use smaller inputs, so that the exact result fits in the result type.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2655,21 +2780,23 @@ fmt.Println(v, err)
 ### `hamming_bound`
 
 - **In plain words:** Tells you the most codewords that a code can have if the spheres around the codewords must not overlap.
+
 - **Call:** `func HammingBound(q, n, d uint32) (*big.Int, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `q` | `uint32) (*big.Int` | none (a plain number) | At least 2 |
-| `n` | `uint32) (*big.Int` | none (a plain number) | At least 1 |
-| `d` | `uint32) (*big.Int` | none (a plain number) | From 1 to `n` |
+| `q` | `uint32` | none (a plain number) | At least 2 |
+| `n` | `uint32` | none (a plain number) | At least 1 |
+| `d` | `uint32` | none (a plain number) | From 1 to `n` |
 
-- **Result:** No value. The largest number of codewords.
+- **Result:** Go type `(*big.Int, error)`. The largest number of codewords.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrOverflow` (type `*OverflowError`): Cause: An input is outside its range, or the result is too large. Test with `errors.Is(err, fc.ErrOverflow)`. To correct it: Use smaller inputs, so that the exact result fits in the result type.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2687,21 +2814,23 @@ fmt.Println(v, err)
 ### `gilbert_varshamov_bound`
 
 - **In plain words:** Tells you how many codewords a code can surely have. A code of this size always exists.
+
 - **Call:** `func GilbertVarshamovBound(q, n, d uint32) (*big.Int, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `q` | `uint32) (*big.Int` | none (a plain number) | At least 2 |
-| `n` | `uint32) (*big.Int` | none (a plain number) | At least 1 |
-| `d` | `uint32) (*big.Int` | none (a plain number) | From 1 to `n` |
+| `q` | `uint32` | none (a plain number) | At least 2 |
+| `n` | `uint32` | none (a plain number) | At least 1 |
+| `d` | `uint32` | none (a plain number) | From 1 to `n` |
 
-- **Result:** No value. A whole number.
+- **Result:** Go type `(*big.Int, error)`. A whole number.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrOverflow` (type `*OverflowError`): Cause: An input is outside its range, or the result is too large. Test with `errors.Is(err, fc.ErrOverflow)`. To correct it: Use smaller inputs, so that the exact result fits in the result type.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2719,20 +2848,22 @@ fmt.Println(v, err)
 ### `plotkin_bound`
 
 - **In plain words:** Tells you the most codewords of a binary code when the distance is large.
+
 - **Call:** `func PlotkinBound(n, d uint32) (*big.Int, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `n` | `uint32) (*big.Int` | none (a plain number) | At least 1 |
-| `d` | `uint32) (*big.Int` | none (a plain number) | From 1 to `n` |
+| `n` | `uint32` | none (a plain number) | At least 1 |
+| `d` | `uint32` | none (a plain number) | From 1 to `n` |
 
-- **Result:** No value. The largest number of codewords.
+- **Result:** Go type `(*big.Int, error)`. The largest number of codewords.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrNoValue` (type `*NoValueError`): Cause: An input is outside its range, or the bound does not hold for these values. Test with `errors.Is(err, fc.ErrNoValue)`. To correct it: Use inputs for which the result exists.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2750,6 +2881,7 @@ fmt.Println(v, err)
 ### `griesmer_length`
 
 - **In plain words:** Tells you the shortest length that a code with `k` message symbols and distance `d` can have.
+
 - **Call:** `func GriesmerLength(q, k uint32, d uint64) (uint64, error)`
 
 - **Inputs:**
@@ -2758,13 +2890,14 @@ fmt.Println(v, err)
 |---|---|---|---|
 | `q` | `uint32` | none (a plain number) | At least 2 |
 | `k` | `uint32` | none (a plain number) | At least 1 |
-| `d` | `uint64) (uint64` | none (a plain number) | At least 1 |
+| `d` | `uint64` | none (a plain number) | At least 1 |
 
-- **Result:** No value. The least length.
+- **Result:** Go type `(uint64, error)`. The least length.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrOverflow` (type `*OverflowError`): Cause: An input is outside its range, or the result is too large. Test with `errors.Is(err, fc.ErrOverflow)`. To correct it: Use smaller inputs, so that the exact result fits in the result type.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2782,6 +2915,7 @@ fmt.Println(v, err)
 ### `weight_distribution`
 
 - **In plain words:** Counts how many codewords have each number of non-zero symbols. It shows how good a code is.
+
 - **Call:** `func WeightDistribution(field Fp, n, k int, generator []uint32, out []uint64) error`
 
 - **Inputs:**
@@ -2821,22 +2955,24 @@ fmt.Println(out, err)
 ### `krawtchouk`
 
 - **In plain words:** Computes a number that you need to move between a code and its dual code.
+
 - **Call:** `func Krawtchouk(q, n, j, x uint32) (*big.Int, error)`
 
 - **Inputs:**
 
 | Name | Type | Unit | Meaning and limits |
 |---|---|---|---|
-| `q` | `uint32) (*big.Int` | none (a plain number) | At least 2 |
-| `n` | `uint32) (*big.Int` | none (a plain number) | From 0 to 64 |
-| `j` | `uint32) (*big.Int` | none (a plain number) | From 0 to `n` |
-| `x` | `uint32) (*big.Int` | none (a plain number) | From 0 to `n` |
+| `q` | `uint32` | none (a plain number) | At least 2 |
+| `n` | `uint32` | none (a plain number) | From 0 to 64 |
+| `j` | `uint32` | none (a plain number) | From 0 to `n` |
+| `x` | `uint32` | none (a plain number) | From 0 to `n` |
 
-- **Result:** No value. A whole number, which can be negative.
+- **Result:** Go type `(*big.Int, error)`. A whole number, which can be negative.
 
 - **Errors:**
 
-  - This function gives no error.
+  - `ErrOverflow` (type `*OverflowError`): Cause: An input is outside its range, or the result is too large. Test with `errors.Is(err, fc.ErrOverflow)`. To correct it: Use smaller inputs, so that the exact result fits in the result type.
+  - `ErrInvalidInput` (type `*InvalidInputError`): Cause: see above. Test with `errors.Is(err, fc.ErrInvalidInput)`. To correct it: Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table.
 
 - **Example:**
 
@@ -2854,6 +2990,7 @@ fmt.Println(v, err)
 ### `macwilliams`
 
 - **In plain words:** Gives the weight counts of the dual code when you know the weight counts of the code.
+
 - **Call:** `func Macwilliams(q uint32, n int, k uint32, a, out []uint64) error`
 
 - **Inputs:**
