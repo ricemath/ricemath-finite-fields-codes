@@ -6,3 +6,4 @@ Run focused Perl checks and the project gate; record results here.
 Confirmed the release-version regression fails; found five additional generated TSV inputs required by the existing replay tests.
 Implemented strict library versions, CPAN metadata and documents, local fixture paths, and a gate smoke test that builds and tests the extracted archive.
 Focused replay tests are running; perlcritic found two overly complex test regexes, now simplified without exceptions.
+Fixture replay passes through Hamming; fixed metadata test ordering because make dist removes its staging tree. The full gate is running.

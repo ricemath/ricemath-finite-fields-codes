@@ -11,7 +11,8 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
 require Test2::V0;
-use CPAN::Meta ();
+use CPAN::Meta            ();
+use CPAN::Meta::Validator ();
 
 Test2::V0::plan( skip_all => 'repository checkout required' )
     if !-f File::Spec->catfile( 'perl', 'Makefile.PL' );
@@ -43,29 +44,18 @@ for my $entry (@entries) {
 }
 my $original = getcwd();
 chdir $temporary or croak "Cannot enter temporary distribution: $!";
-for my $command (
-    [ $^X,   'Makefile.PL' ],
-    [ $make, 'distcheck' ],
-    [ $make, 'distmeta' ],
-    [ $make, 'dist' ]
-    )
-{
+for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'distmeta' ], ) {
     open my $run, '-|', @{$command} or croak "Cannot run @{$command}: $!";
     my $output  = do { local $/ = undef; <$run> };
     my $success = close $run;
     Test2::V0::ok( $success, "@{$command} succeeds in temporary copy" );
     Test2::V0::diag($output) if !$success;
 }
-my @archives = glob '*.tar.gz';
-Test2::V0::is(
-    \@archives,
-    ['Math-RiceMath-FiniteFieldsCodes-v0.1.1.tar.gz'],
-    'Strict version names the distribution tarball'
-);
 my $metadata = CPAN::Meta->load_file(
     File::Spec->catfile( 'Math-RiceMath-FiniteFieldsCodes-v0.1.1', 'META.json' ) );
-Test2::V0::ok( $metadata->is_valid, 'META.json validates against its declared spec' );
-my $meta = $metadata->as_struct;
+my $meta      = $metadata->as_struct;
+my $validator = CPAN::Meta::Validator->new($meta);
+Test2::V0::ok( $validator->is_valid, 'META.json validates against its declared spec' );
 Test2::V0::is( $meta->{'meta-spec'}{version}, 2,                        'Metadata uses spec 2' );
 Test2::V0::is( $meta->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'Metadata author' );
 Test2::V0::is( $meta->{license}, [qw(mit apache_2_0)],                  'Metadata licenses' );
@@ -77,6 +67,13 @@ Test2::V0::is(
         bugtracker => { web  => "$project/issues" },
     },
     'Metadata resources'
+);
+Test2::V0::is( system( $make, 'dist' ), 0, 'make dist succeeds in temporary copy' );
+my @archives = glob '*.tar.gz';
+Test2::V0::is(
+    \@archives,
+    ['Math-RiceMath-FiniteFieldsCodes-v0.1.1.tar.gz'],
+    'Strict version names the distribution tarball'
 );
 Test2::V0::is( scalar @archives, 1, 'One distribution tarball was built' );
 Test2::V0::ok( -s $archives[0], 'Distribution tarball is nonempty' ) if @archives;
