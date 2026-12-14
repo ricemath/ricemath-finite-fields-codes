@@ -27,3 +27,4 @@ Gate passed C, WebAssembly fixture replay and documentation checks, and Python c
 Python native tests and wheel installation checks passed. MATLAB lint and Octave replay passed with zero fixture differences; awaiting the final gate result.
 Gate passed standalone CPAN and subsequent binding checks, then Excel tests failed because /usr/bin/node lacks TypeScript support. Correct the PATH override to keep /usr/local/bin/node and system Git together.
 Final gate rerun keeps the TypeScript-capable /usr/local/bin/node, complete system Git archives, and the writable temporary cache. Packaging source remains unchanged.
+Corrected-environment gate passed Rust tests and doctests again; no repository changes were needed for the environment failures.
