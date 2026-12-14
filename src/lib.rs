@@ -111,7 +111,7 @@ mod tests {
         assert!(include_str!("../CITATION.cff").contains("version: 0.1.1"));
 
         // Given the report, when reading the table, then all counts match.
-        let readme = include_str!("../README.md");
+        let readme = include_str!("../docs/readme-reference-tables.md");
         let report = include_str!("../docs/validation-report.json");
         let rows = || {
             readme
