@@ -43,7 +43,8 @@ await test("Given one changed output line, when compared, then the failure names
   const expected = block(document, "text");
   const line = expected.split("\n")[1];
   assert.ok(line);
-  const changed = document.replace(line, `${line} changed`);
+  const at = document.indexOf(marker);
+  const changed = document.slice(0, at) + document.slice(at).replace(line, `${line} changed`);
   assert.throws((): void => {
     equalLines(expected, block(changed, "text"));
   }, /example output line 2/);

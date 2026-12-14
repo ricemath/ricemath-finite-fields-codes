@@ -1,4 +1,5 @@
 //! Evaluate Excel formulas, one per line on standard input, through the add-in wrappers.
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { load } from "../../wasm/js/finite-fields-codes.js";
 import { setEngine } from "../src/engine.ts";
@@ -57,7 +58,7 @@ function evaluate(formula: string): string {
     return error.message;
   }
 }
-const input = await readFile("/dev/stdin", "utf8");
+const input = readFileSync(0, "utf8");
 for (const line of input.split("\n")) {
   if (line.startsWith("=FFCODES.")) console.log(`${line} | ${evaluate(line)}`);
 }
