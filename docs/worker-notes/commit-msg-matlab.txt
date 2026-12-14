@@ -1,7 +1,0 @@
-FFCODES-PAGES-8-MATLAB: rewrite docs/matlab.md for users
-
-Install, quick start, one section per function, errors, number types,
-accuracy, release notes and help come first. Maintainer text moves to
-Technical notes. test_docs.m runs each octave example block.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
