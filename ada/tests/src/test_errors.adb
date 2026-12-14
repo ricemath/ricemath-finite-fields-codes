@@ -1,7 +1,5 @@
-with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
-with AUnit.Test_Cases;
 with Ricemath_Finite_Fields_Codes;
 with Ricemath_Finite_Fields_Codes.Generic_Reals;
 
@@ -12,6 +10,16 @@ package body Test_Errors is
 
    package Float_Reals is new Generic_Reals (Float);
    package Long_Reals is new Generic_Reals (Long_Float);
+
+   function Same (A, B : Long_Long_Integer) return Boolean;
+   pragma No_Inline (Same);
+   function Cargo_Version return String;
+   procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Texts (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class);
+
+   --  Run-time equality, so that the compiler does not fold the test.
+   function Same (A, B : Long_Long_Integer) return Boolean is (A = B);
 
    --  The text of the version line of Cargo.toml.
    function Cargo_Version return String is
@@ -65,11 +73,13 @@ package body Test_Errors is
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Max_Degree = 64, "MAX_DEGREE");
-      Assert (Max_Len = 65, "MAX_LEN");
-      Assert (Max_Ext_Degree = 32, "MAX_EXT_DEGREE");
-      Assert (Float_Reals.Max_Degree_Real = 64.0, "Float constant");
-      Assert (Long_Reals.Max_Degree_Real = 64.0, "Long_Float constant");
+      Assert (Same (Max_Degree, 64), "MAX_DEGREE");
+      Assert (Same (Max_Len, 65), "MAX_LEN");
+      Assert (Same (Max_Ext_Degree, 32), "MAX_EXT_DEGREE");
+      Assert
+        (Same (Long_Long_Integer (Float_Reals.Max_Degree_Real), 64), "Float constant");
+      Assert
+        (Same (Long_Long_Integer (Long_Reals.Max_Degree_Real), 64), "Long_Float constant");
    end Test_Constants;
 
    overriding procedure Register_Tests (T : in out Error_Test) is
