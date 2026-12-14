@@ -31,3 +31,4 @@ Corrected-environment gate passed Rust tests and doctests again; no repository c
 Final gate run passed Go lint and race tests; proceeding through standalone module verification and Perl checks.
 Final gate passed Perl lint and formatting again; repository tests and archive smoke test continue with the completed source.
 Final gate rebuilt the standalone v0.1.1 CPAN archive; extracted tests are running again, and manifest/version checks pass.
+Final standalone tarball run passed 6041 assertions in 59 seconds. Remaining gate checks cover the other bindings.
