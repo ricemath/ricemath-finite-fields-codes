@@ -32,7 +32,8 @@ The library has versions for other languages:
 
 - Python: `pip install pyrmathfinitefieldscodes` (PyPI, release 0.1.1).
 - JavaScript and TypeScript: `npm install @ricemath/finite-fields-codes` (npm, release 0.1.1).
-- Go, C, Perl, MATLAB and Octave, and Excel: build from a checkout of the repository. Use the page of the language in the **Languages** line above.
+- Perl: `cpanm Math::RiceMath::FiniteFieldsCodes`. See the [Perl install and usage guide](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/perl.md).
+- Go, C, MATLAB and Octave, and Excel: build from a checkout of the repository. Use the page of the language in the **Languages** line above.
 
 ## Quick start
 
