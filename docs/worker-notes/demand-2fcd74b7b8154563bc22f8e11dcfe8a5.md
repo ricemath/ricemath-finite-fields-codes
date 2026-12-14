@@ -11,3 +11,5 @@ The full gate has passed its workflow, fixture, Rust lint, C lint, JavaScript, a
 Rust tests are still running; after the gate I will record the final status and review the changed files.
 The first gate run exposed a Rust README-link test: it requires external absolute links, so I changed the Perl guide link to the repository URL.
 I will rerun the gate and then review the final diff and distribution workflow.
+The second gate run passes the README link check and has reached the Rust integration tests without the earlier failure.
+I will wait for the Perl lint, distribution test, and final GATE GREEN line.
