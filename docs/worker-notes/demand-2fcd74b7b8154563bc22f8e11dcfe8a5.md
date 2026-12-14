@@ -9,3 +9,5 @@ I will run the full configured gate now and inspect the final diff for scope and
 - 2026-12-14T18:46:55Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-2fcd74b7b8154563bc22f8e11dcfe8a5.md, perl/t/00-dist.t.
 The full gate has passed its workflow, fixture, Rust lint, C lint, JavaScript, and Python checks so far.
 Rust tests are still running; after the gate I will record the final status and review the changed files.
+The first gate run exposed a Rust README-link test: it requires external absolute links, so I changed the Perl guide link to the repository URL.
+I will rerun the gate and then review the final diff and distribution workflow.
