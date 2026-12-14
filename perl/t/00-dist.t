@@ -115,7 +115,10 @@ sub check_cpan_workflow {
         'CPAN upload is limited to a pushed v or perl-v tag' );
     Test2::V0::like( $workflow, qr{fastapi\.metacpan\.org/v1/release/}xms,
         'CPAN upload checks MetaCPAN for an existing release' );
+    }
+    return;
 }
+check_cpan_workflow($dist);
 
 Test2::V0::done_testing();
 
