@@ -1,3 +1,4 @@
 Plan: rewrite docs/matlab.md by a scratch generator: user sections, one section per function (plain words copied from functions.md), examples run in Octave, old build text moved to Technical notes.
 Extend matlab/tests/test_docs.m to run each per-function example and compare with the block after it.
 Step 1: build the C library and MEX with the gate commands.
+- 2026-12-14T09:23:29Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-1fbaa00c923745be85faef4be337f3c5.md.
