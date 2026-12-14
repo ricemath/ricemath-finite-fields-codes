@@ -7,7 +7,8 @@ use Carp qw(croak);
 
 # Runtime loading keeps syntax checks available without the optional test dependency.
 require Test2::V0;
-use File::Find qw(find);
+use File::Find    qw(find);
+use File::Compare qw(compare);
 use File::Spec;
 use FindBin qw($Bin);
 use version ();
@@ -19,14 +20,29 @@ my @manifest = <$manifest_handle>;
 close $manifest_handle or croak "Cannot close $manifest_path: $!";
 chomp @manifest;
 
+sub generated {
+    my ($path) = @_;
+    return $path =~ m{\A (?: META[.](?:json|yml) | MYMETA[.](?:json|yml)
+        | Makefile(?:[.]old)? | pm_to_blib ) \z}xms;
+}
+@manifest = grep { !generated($_) } @manifest;
+
 my @files;
 find(
     {   no_chdir => 1,
         wanted   => sub {
+            if (-d $File::Find::name
+                && $File::Find::name =~ m{(?: \A | [/\\] )
+                    (?: blib | Math-RiceMath-FiniteFieldsCodes-v[0-9.]+ ) \z}xms
+                )
+            {
+                $File::Find::prune = 1;
+                return;
+            }
             return if !-f $File::Find::name;
             my $relative = File::Spec->abs2rel( $File::Find::name, $dist );
             $relative =~ s{\\}{/}gxms;
-            push @files, $relative;
+            push @files, $relative if !generated($relative);
             return;
         },
     },
@@ -48,11 +64,30 @@ Test2::V0::ok( version::is_strict($Math::RiceMath::FiniteFieldsCodes::VERSION),
 Test2::V0::is( $Math::RiceMath::FiniteFieldsCodes::VERSION, 'v0.1.1', 'Release version' );
 
 my $cargo_path = File::Spec->catfile( $dist, '..', 'Cargo.toml' );
-open my $cargo_handle, '<', $cargo_path or croak "Cannot open $cargo_path: $!";
-my ($cargo_version) = map { /\A version \s* = \s* " ([^"]+) " /xms ? $1 : () } <$cargo_handle>;
-close $cargo_handle or croak "Cannot close $cargo_path: $!";
-Test2::V0::is( $Math::RiceMath::FiniteFieldsCodes::VERSION,
-    $cargo_version, 'Version matches Cargo.toml' );
+if ( -f $cargo_path ) {
+    open my $cargo_handle, '<', $cargo_path or croak "Cannot open $cargo_path: $!";
+    my ($cargo_version) = map { /\A version \s* = \s* " ([^"]+) " /xms ? $1 : () } <$cargo_handle>;
+    close $cargo_handle or croak "Cannot close $cargo_path: $!";
+    Test2::V0::is(
+        version->parse($Math::RiceMath::FiniteFieldsCodes::VERSION),
+        version->parse( 'v' . $cargo_version ),
+        'Version matches Cargo.toml'
+    );
+}
+
+my $repository_tests = File::Spec->catdir( $dist, '..', 'tests' );
+if ( -d File::Spec->catdir( $repository_tests, 'fixtures' ) ) {
+    my $fixtures = File::Spec->catdir( $Bin, 'fixtures' );
+    opendir my $directory, $fixtures or croak "Cannot open $fixtures: $!";
+    my @bundled = grep { !/\A [.] /xms } readdir $directory;
+    closedir $directory or croak "Cannot close $fixtures: $!";
+    for my $file (@bundled) {
+        my $source = File::Spec->catfile( $repository_tests,
+            $file eq 'values.tsv' ? 'fixtures' : 'data', $file );
+        Test2::V0::is( compare( File::Spec->catfile( $fixtures, $file ), $source ),
+            0, "Bundled fixture equals its generated source: $file" );
+    }
+}
 
 Test2::V0::done_testing();
 

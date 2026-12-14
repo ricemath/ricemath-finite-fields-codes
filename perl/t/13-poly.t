@@ -32,10 +32,10 @@ sub invoke {
 my %counts;
 my ( $invalid, $small )
     = map {"Math::RiceMath::FiniteFieldsCodes::Error::$_"} qw(InvalidInput BufferTooSmall);
-for my $file ( "fixtures/values.tsv",
-    map {"data/$_.tsv"} qw(ext_minpoly poly_counts qr_codes rm1_ml rs_erasures) )
+for my $file ( "values.tsv",
+    map {"$_.tsv"} qw(ext_minpoly poly_counts qr_codes rm1_ml rs_erasures) )
 {
-    for my $row ( @{ read_fixture( File::Spec->catfile( $Bin, "..", "..", "tests", $file ) ) } ) {
+    for my $row ( @{ read_fixture( File::Spec->catfile( $Bin, "fixtures", $file ) ) } ) {
         my ( $part, $name ) = $row->{function} =~ m{\A (poly|bch)::(\w+) \z}xms;
         next if !defined $part;
         my @args;
