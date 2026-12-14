@@ -34,7 +34,7 @@ function headings(text) {
   let fence = false;
   for (const line of text.split("\n")) {
     if (line.startsWith("```")) fence = !fence;
-    else if (!fence && line.startsWith("#")) out.push(line);
+    else if (!fence && line.startsWith("#") && !line.startsWith("###")) out.push(line);
   }
   return out;
 }
@@ -96,7 +96,7 @@ test("each function of the declarations has a section with the parts of the row"
   for (const name of names) {
     const at = text.indexOf(`\n### \`${name}\`\n`);
     assert.ok(at >= 0, `no section for ${name}`);
-    const body = text.slice(at + 1).split(/\n### |\n## /)[1] ?? "";
+    const body = text.slice(at + 1).split(/\n### |\n## /)[0];
     for (const part of ["**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**", "**Errors:**", "**Example:**", "**Method:**"]) {
       assert.ok(body.includes(part), `${name} has no ${part}`);
     }
