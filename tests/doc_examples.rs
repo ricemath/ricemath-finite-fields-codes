@@ -7,7 +7,7 @@ use ricemath_finite_fields_codes::Error;
 
 #[test]
 fn readme_reed_solomon_quick_start() -> Result<(), Error> {
-    use ricemath_finite_fields_codes::{rs_decode, rs_encode, Fp};
+    use ricemath_finite_fields_codes::{Fp, rs_decode, rs_encode};
 
     let gf7 = Fp::new(7)?;
     let (mut sent, mut fixed) = ([0; 6], [0; 6]);
@@ -23,7 +23,7 @@ fn readme_reed_solomon_quick_start() -> Result<(), Error> {
 
 #[test]
 fn readme_errors_and_input_rules() -> Result<(), Error> {
-    use ricemath_finite_fields_codes::{plotkin_bound, Error, Fp};
+    use ricemath_finite_fields_codes::{Error, Fp, plotkin_bound};
 
     assert_eq!(Fp::new(13)?.inv(0), Err(Error::NoInverse));
     assert!(matches!(Fp::new(12), Err(Error::InvalidInput { .. })));
@@ -46,7 +46,7 @@ fn guide_prime_field_inverse_and_order() -> Result<(), Error> {
 
 #[test]
 fn guide_prime_field_prime_test_and_errors() -> Result<(), Error> {
-    use ricemath_finite_fields_codes::{is_prime, Error, Fp};
+    use ricemath_finite_fields_codes::{Error, Fp, is_prime};
 
     assert!(is_prime(4_294_967_291)); // the largest prime below 2^32
     assert!(!is_prime(4_294_967_295));
@@ -77,7 +77,7 @@ fn guide_extension_field_multiply_and_invert() -> Result<(), Error> {
 #[test]
 fn guide_irreducible_test_and_first_polynomial() -> Result<(), Error> {
     use ricemath_finite_fields_codes::{
-        first_irreducible, first_primitive, is_irreducible, is_primitive, order_of_x, Fp,
+        Fp, first_irreducible, first_primitive, is_irreducible, is_primitive, order_of_x,
     };
 
     let gf2 = Fp::new(2)?;
@@ -96,7 +96,7 @@ fn guide_irreducible_test_and_first_polynomial() -> Result<(), Error> {
 
 #[test]
 fn guide_irreducible_errors() -> Result<(), Error> {
-    use ricemath_finite_fields_codes::{first_irreducible, order_of_x, Error, Fp};
+    use ricemath_finite_fields_codes::{Error, Fp, first_irreducible, order_of_x};
 
     let gf2 = Fp::new(2)?;
     assert!(matches!(
@@ -113,7 +113,7 @@ fn guide_irreducible_errors() -> Result<(), Error> {
 
 #[test]
 fn guide_factor_polynomial_over_gf_p() -> Result<(), Error> {
-    use ricemath_finite_fields_codes::{factor, Factor, Fp};
+    use ricemath_finite_fields_codes::{Factor, Fp, factor};
 
     let gf7 = Fp::new(7)?;
     let mut out = [Factor::EMPTY; 4];
@@ -131,7 +131,7 @@ fn guide_factor_polynomial_over_gf_p() -> Result<(), Error> {
 
 #[test]
 fn guide_factor_equal_degree_and_errors() -> Result<(), Error> {
-    use ricemath_finite_fields_codes::{equal_degree_factorization, factor, Error, Factor, Fp};
+    use ricemath_finite_fields_codes::{Error, Factor, Fp, equal_degree_factorization, factor};
 
     let gf7 = Fp::new(7)?;
     let mut out = [Factor::EMPTY; 4];
@@ -187,8 +187,8 @@ fn guide_links_and_task_coverage() -> Result<(), Box<dyn core::error::Error>> {
 #[test]
 fn guide_hamming_and_reed_muller_correct_errors() -> Result<(), Error> {
     use ricemath_finite_fields_codes::{
-        extended_hamming_decode, extended_hamming_encode, hamming_decode, hamming_encode,
-        rm_decode, rm_encode, Error,
+        Error, extended_hamming_decode, extended_hamming_encode, hamming_decode, hamming_encode,
+        rm_decode, rm_encode,
     };
     let word = hamming_encode(3, 5)?;
     assert_eq!(hamming_decode(3, word ^ 1)?.message, 5);
@@ -205,7 +205,7 @@ fn guide_hamming_and_reed_muller_correct_errors() -> Result<(), Error> {
 
 #[test]
 fn guide_reed_solomon_encode_and_decode() -> Result<(), Error> {
-    use ricemath_finite_fields_codes::{rs_decode, rs_encode, rs_syndromes, Error, Fp};
+    use ricemath_finite_fields_codes::{Error, Fp, rs_decode, rs_encode, rs_syndromes};
     let field = Fp::new(7)?;
     let (mut sent, mut fixed, mut syndromes) = ([0; 6], [0; 6], [0; 4]);
     rs_encode(field, 6, 2, 3, &[4, 5], &mut sent)?;
@@ -223,7 +223,7 @@ fn guide_reed_solomon_encode_and_decode() -> Result<(), Error> {
 #[test]
 fn guide_bch_encode_and_decode() -> Result<(), Error> {
     use ricemath_finite_fields_codes::{
-        bch_decode, bch_dimension, bch_encode, bch_syndromes, Error,
+        Error, bch_decode, bch_dimension, bch_encode, bch_syndromes,
     };
     let (m, prim, t) = (3, 0b1011, 1); // x^3 + x + 1
     let k = bch_dimension(m, prim, t)?;
@@ -239,7 +239,7 @@ fn guide_bch_encode_and_decode() -> Result<(), Error> {
 
 #[test]
 fn guide_weight_distribution_and_macwilliams_identity() -> Result<(), Error> {
-    use ricemath_finite_fields_codes::{krawtchouk, macwilliams, weight_distribution, Error, Fp};
+    use ricemath_finite_fields_codes::{Error, Fp, krawtchouk, macwilliams, weight_distribution};
     let (mut weights, mut dual, mut recovered) = ([0; 4], [0; 4], [0; 4]);
     weight_distribution(Fp::new(2)?, 3, 2, &[1, 1, 0, 0, 1, 1], &mut weights)?;
     assert_eq!(weights, [1, 0, 3, 0]);
@@ -254,8 +254,8 @@ fn guide_weight_distribution_and_macwilliams_identity() -> Result<(), Error> {
 #[test]
 fn guide_code_size_bounds() -> Result<(), Error> {
     use ricemath_finite_fields_codes::{
-        gilbert_varshamov_bound, griesmer_length, hamming_bound, plotkin_bound, singleton_bound,
-        sphere_volume, Error,
+        Error, gilbert_varshamov_bound, griesmer_length, hamming_bound, plotkin_bound,
+        singleton_bound, sphere_volume,
     };
     assert_eq!(sphere_volume(2, 7, 1)?, 8);
     assert_eq!(hamming_bound(2, 7, 3)?, 16);
@@ -277,7 +277,7 @@ fn squeeze(text: &str) -> String {
 }
 
 fn example_0() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{rs_decode, rs_encode, Fp};
+    use ricemath_finite_fields_codes::{Fp, rs_decode, rs_encode};
     let gf7 = Fp::new(7)?;
     let (mut sent, mut fixed) = ([0; 6], [0; 6]);
     rs_encode(gf7, 6, 2, 3, &[4, 5], &mut sent)?; // n = 6, k = 2, alpha = 3
@@ -386,7 +386,7 @@ fn example_15() -> Result<String, Error> {
 }
 
 fn example_16() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{poly, Fp};
+    use ricemath_finite_fields_codes::{Fp, poly};
     let gf7 = Fp::new(7)?;
     let mut out = [0; 8];
     let len = poly::add(gf7, &[1, 2, 3], &[6, 6], &mut out)?;
@@ -394,7 +394,7 @@ fn example_16() -> Result<String, Error> {
 }
 
 fn example_17() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{poly, Fp};
+    use ricemath_finite_fields_codes::{Fp, poly};
     let gf7 = Fp::new(7)?;
     let mut out = [0; 8];
     let len = poly::sub(gf7, &[1, 2, 3], &[6, 6], &mut out)?;
@@ -402,7 +402,7 @@ fn example_17() -> Result<String, Error> {
 }
 
 fn example_18() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{poly, Fp};
+    use ricemath_finite_fields_codes::{Fp, poly};
     let gf7 = Fp::new(7)?;
     let mut out = [0; 8];
     let len = poly::scale(gf7, &[1, 2, 3], 3, &mut out)?;
@@ -410,7 +410,7 @@ fn example_18() -> Result<String, Error> {
 }
 
 fn example_19() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{poly, Fp};
+    use ricemath_finite_fields_codes::{Fp, poly};
     let gf7 = Fp::new(7)?;
     let mut out = [0; 8];
     let len = poly::mul(gf7, &[1, 1], &[1, 1], &mut out)?;
@@ -418,7 +418,7 @@ fn example_19() -> Result<String, Error> {
 }
 
 fn example_20() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{poly, Fp};
+    use ricemath_finite_fields_codes::{Fp, poly};
     let gf7 = Fp::new(7)?;
     let (mut q, mut r) = ([0; 8], [0; 8]);
     let (nq, nr) = poly::div_rem(gf7, &[2, 0, 0, 1], &[1, 1], &mut q, &mut r)?;
@@ -426,7 +426,7 @@ fn example_20() -> Result<String, Error> {
 }
 
 fn example_21() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{poly, Fp};
+    use ricemath_finite_fields_codes::{Fp, poly};
     let gf7 = Fp::new(7)?;
     let mut out = [0; 8];
     let len = poly::rem(gf7, &[2, 0, 0, 1], &[1, 1], &mut out)?;
@@ -434,7 +434,7 @@ fn example_21() -> Result<String, Error> {
 }
 
 fn example_22() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{poly, Fp};
+    use ricemath_finite_fields_codes::{Fp, poly};
     let gf7 = Fp::new(7)?;
     let mut out = [0; 8];
     let len = poly::monic(gf7, &[1, 2, 3], &mut out)?;
@@ -442,7 +442,7 @@ fn example_22() -> Result<String, Error> {
 }
 
 fn example_23() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{poly, Fp};
+    use ricemath_finite_fields_codes::{Fp, poly};
     let gf7 = Fp::new(7)?;
     let mut out = [0; 8];
     // (x + 1)(x + 2) and (x + 1)(x + 3)
@@ -451,13 +451,13 @@ fn example_23() -> Result<String, Error> {
 }
 
 fn example_24() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{poly, Fp};
+    use ricemath_finite_fields_codes::{Fp, poly};
     let gf7 = Fp::new(7)?;
     Ok(format!("{:?}", poly::eval(gf7, &[1, 2, 3], 4)))
 }
 
 fn example_25() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{poly, Fp};
+    use ricemath_finite_fields_codes::{Fp, poly};
     let gf7 = Fp::new(7)?;
     let mut out = [0; 8];
     let len = poly::derivative(gf7, &[1, 2, 3], &mut out)?;
@@ -465,7 +465,7 @@ fn example_25() -> Result<String, Error> {
 }
 
 fn example_26() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{poly, Fp};
+    use ricemath_finite_fields_codes::{Fp, poly};
     let gf7 = Fp::new(7)?;
     let mut out = [0; 8];
     let len = poly::mul_mod(gf7, &[1, 1], &[1, 1], &[1, 0, 1], &mut out)?;
@@ -473,7 +473,7 @@ fn example_26() -> Result<String, Error> {
 }
 
 fn example_27() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{poly, Fp};
+    use ricemath_finite_fields_codes::{Fp, poly};
     let gf7 = Fp::new(7)?;
     let mut out = [0; 8];
     let len = poly::pow_mod(gf7, &[0, 1], 5, &[1, 0, 1], &mut out)?;
@@ -576,25 +576,25 @@ fn example_38() -> Result<String, Error> {
 }
 
 fn example_39() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{is_irreducible, Fp};
+    use ricemath_finite_fields_codes::{Fp, is_irreducible};
     let gf2 = Fp::new(2)?;
     Ok(format!("{:?}", is_irreducible(gf2, &[1, 1, 0, 1])))
 }
 
 fn example_40() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{order_of_x, Fp};
+    use ricemath_finite_fields_codes::{Fp, order_of_x};
     let gf2 = Fp::new(2)?;
     Ok(format!("{:?}", order_of_x(gf2, &[1, 1, 0, 1])))
 }
 
 fn example_41() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{is_primitive, Fp};
+    use ricemath_finite_fields_codes::{Fp, is_primitive};
     let gf2 = Fp::new(2)?;
     Ok(format!("{:?}", is_primitive(gf2, &[1, 1, 0, 1])))
 }
 
 fn example_42() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{first_irreducible, Fp};
+    use ricemath_finite_fields_codes::{Fp, first_irreducible};
     let gf2 = Fp::new(2)?;
     let mut out = [0; 8];
     let len = first_irreducible(gf2, 3, &mut out)?;
@@ -602,7 +602,7 @@ fn example_42() -> Result<String, Error> {
 }
 
 fn example_43() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{first_primitive, Fp};
+    use ricemath_finite_fields_codes::{Fp, first_primitive};
     let gf2 = Fp::new(2)?;
     let mut out = [0; 8];
     let len = first_primitive(gf2, 4, &mut out)?;
@@ -610,7 +610,7 @@ fn example_43() -> Result<String, Error> {
 }
 
 fn example_44() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{squarefree_factorization, Factor, Fp};
+    use ricemath_finite_fields_codes::{Factor, Fp, squarefree_factorization};
     let gf7 = Fp::new(7)?;
     let mut out = [Factor::EMPTY; 4];
     // (x + 1)^2 (x + 2)
@@ -623,7 +623,7 @@ fn example_44() -> Result<String, Error> {
 }
 
 fn example_45() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{distinct_degree_factorization, Factor, Fp};
+    use ricemath_finite_fields_codes::{Factor, Fp, distinct_degree_factorization};
     let gf7 = Fp::new(7)?;
     let mut out = [Factor::EMPTY; 4];
     // (x + 1)(x^2 + 1)
@@ -636,7 +636,7 @@ fn example_45() -> Result<String, Error> {
 }
 
 fn example_46() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{equal_degree_factorization, Factor, Fp};
+    use ricemath_finite_fields_codes::{Factor, Fp, equal_degree_factorization};
     let gf7 = Fp::new(7)?;
     let mut out = [Factor::EMPTY; 4];
     // (x + 1)(x + 2): two factors of degree 1
@@ -646,7 +646,7 @@ fn example_46() -> Result<String, Error> {
 }
 
 fn example_47() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{factor, Factor, Fp};
+    use ricemath_finite_fields_codes::{Factor, Fp, factor};
     let gf7 = Fp::new(7)?;
     let mut out = [Factor::EMPTY; 4];
     // (x + 1)^2 (x + 2)
@@ -721,7 +721,7 @@ fn example_57() -> Result<String, Error> {
 }
 
 fn example_58() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{rs_generator, Fp};
+    use ricemath_finite_fields_codes::{Fp, rs_generator};
     let gf7 = Fp::new(7)?;
     let mut out = [0; 5];
     let len = rs_generator(gf7, 6, 2, 3, &mut out)?; // n = 6, k = 2, alpha = 3
@@ -729,7 +729,7 @@ fn example_58() -> Result<String, Error> {
 }
 
 fn example_59() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{rs_encode, Fp};
+    use ricemath_finite_fields_codes::{Fp, rs_encode};
     let gf7 = Fp::new(7)?;
     let mut out = [0; 6];
     rs_encode(gf7, 6, 2, 3, &[4, 5], &mut out)?;
@@ -737,7 +737,7 @@ fn example_59() -> Result<String, Error> {
 }
 
 fn example_60() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{rs_encode, rs_syndromes, Fp};
+    use ricemath_finite_fields_codes::{Fp, rs_encode, rs_syndromes};
     let gf7 = Fp::new(7)?;
     let mut word = [0; 6];
     rs_encode(gf7, 6, 2, 3, &[4, 5], &mut word)?;
@@ -748,7 +748,7 @@ fn example_60() -> Result<String, Error> {
 }
 
 fn example_61() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{rs_decode, rs_encode, Fp};
+    use ricemath_finite_fields_codes::{Fp, rs_decode, rs_encode};
     let gf7 = Fp::new(7)?;
     let mut word = [0; 6];
     rs_encode(gf7, 6, 2, 3, &[4, 5], &mut word)?;
@@ -821,7 +821,7 @@ fn example_71() -> Result<String, Error> {
 }
 
 fn example_72() -> Result<String, Error> {
-    use ricemath_finite_fields_codes::{weight_distribution, Fp};
+    use ricemath_finite_fields_codes::{Fp, weight_distribution};
     let gf2 = Fp::new(2)?;
     // the generator matrix of a [7, 4] Hamming code, one row after the other
     let generator = [
