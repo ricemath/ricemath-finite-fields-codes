@@ -3720,6 +3720,26 @@ The helper `rm_finitefieldscodes_error_kind_name(code)` gives the kind name. Its
 
 All results are exact whole numbers. There is no rounding, so the largest error is 0. The [validation report](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/validation-report.json) covers 69 functions with 3755 test rows (3359 value rows and 396 error rows) and has 0 failed rows. Each row was compared by equality with a definition or textbook method in Python integers. Most rows were also compared with a second method, such as a brute-force search, and 1663 rows with sympy 1.14.0. These tests show agreement on these cases. They are not a proof for all inputs. Speed is not measured. The C library returns the same bits as the Rust library.
 
+## Prebuilt archives
+
+Prebuilt archives are on the [releases page](https://github.com/ricemath/ricemath-finite-fields-codes/releases).
+Each archive holds the C99 header, the shared library, the static library and the licence files.
+
+The archive name is `ricemath-finite-fields-codes-capi-<version>-<target>.tar.gz`.
+On Windows, the name ends in `.zip`.
+
+The supported targets are:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each release has a file `SHA256SUMS.txt`.
+Download it into the same folder as the archives.
+Then run `sha256sum -c SHA256SUMS.txt`.
+
 ## Release notes
 
 Newest first. This is what a C user can see. The [full change log](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/CHANGELOG.md) has all notes.
