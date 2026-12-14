@@ -615,4 +615,41 @@ step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_finitefieldscodes.xll target/xll/fixture_results.tsv tests/fixtures
 
+step "Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit tests (ada/)"
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/obj"
+# Find AUnit: the project path first, then the Alire build folder.
+ADA_AUNIT=""
+for gpr in ${GPR_PROJECT_PATH//:/ } $HOME/.local/share/alire/builds/aunit_*/*/lib/gnat; do
+  if [ -f "$gpr/aunit.gpr" ]; then ADA_AUNIT="$gpr"; break; fi
+done
+if command -v gprbuild >/dev/null 2>&1; then
+  (cd ada && gprbuild -p -q -P ricemath_finite_fields_codes.gpr)
+else
+  echo "SKIPPED: gprbuild"
+fi
+if command -v gnatformat >/dev/null 2>&1; then
+  (cd ada && gnatformat --check -P ricemath_finite_fields_codes.gpr)
+else
+  echo "SKIPPED: gnatformat"
+fi
+if command -v gnatcheck >/dev/null 2>&1; then
+  (cd ada && gnatcheck -q -P ricemath_finite_fields_codes.gpr -rules -from=gnatcheck.rules)
+else
+  echo "SKIPPED: gnatcheck"
+fi
+if command -v gnatprove >/dev/null 2>&1; then
+  (cd ada && gnatprove -P ricemath_finite_fields_codes.gpr --level=2 --mode=silver -q)
+else
+  echo "SKIPPED: gnatprove"
+fi
+if command -v gprbuild >/dev/null 2>&1 && [ -n "$ADA_AUNIT" ]; then
+  GPR_PROJECT_PATH="$ADA_AUNIT${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" gprbuild -p -q -P ada/tests/ricemath_tests.gpr
+  "$RICEMATH_ADA_OBJ/tests_bin/test_runner" | tee target/ada/test.log
+  grep -q 'Failed Assertions: 0' target/ada/test.log
+  grep -q 'Unexpected Errors: 0' target/ada/test.log
+else
+  echo "SKIPPED: aunit"
+fi
+
 printf '\nGATE GREEN\n'

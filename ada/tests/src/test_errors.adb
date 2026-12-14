@@ -19,7 +19,8 @@ package body Test_Errors is
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    --  Run-time equality, so that the compiler does not fold the test.
-   function Same (A, B : Long_Long_Integer) return Boolean is (A = B);
+   function Same (A, B : Long_Long_Integer) return Boolean
+   is (A = B);
 
    --  The text of the version line of Cargo.toml.
    function Cargo_Version return String is
@@ -56,7 +57,7 @@ package body Test_Errors is
          "InvalidInput");
       Assert
         (Message (Buffer_Too_Small_Error ("out", 7))
-           = "output out is too short: 7 entries needed",
+         = "output out is too short: 7 entries needed",
          "BufferTooSmall");
       Assert (Message ((Kind => No_Inverse)) = "no inverse", "NoInverse");
       Assert
@@ -65,7 +66,7 @@ package body Test_Errors is
         (Message (Overflow_Error ("size")) = "overflow: size", "Overflow");
       Assert
         (Message ((Kind => Decoding_Failure))
-           = "no codeword within the correction radius",
+         = "no codeword within the correction radius",
          "DecodingFailure");
       Assert (Message ((Kind => Ok)) = "", "Ok has no text");
    end Test_Texts;
@@ -77,14 +78,15 @@ package body Test_Errors is
       Assert (Same (Max_Len, 65), "MAX_LEN");
       Assert (Same (Max_Ext_Degree, 32), "MAX_EXT_DEGREE");
       Assert
-        (Same (Long_Long_Integer (Float_Reals.Max_Degree_Real),
-         64), "Float constant");
+        (Same (Long_Long_Integer (Float_Reals.Max_Degree_Real), 64),
+         "Float constant");
       Assert
-        (Same (Long_Long_Integer (Long_Reals.Max_Degree_Real),
-         64), "Long_Float constant");
+        (Same (Long_Long_Integer (Long_Reals.Max_Degree_Real), 64),
+         "Long_Float constant");
    end Test_Constants;
 
-   overriding procedure Register_Tests (T : in out Error_Test) is
+   overriding
+   procedure Register_Tests (T : in out Error_Test) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Version'Access, "Version equals Cargo.toml");
@@ -92,21 +94,22 @@ package body Test_Errors is
         (T, Test_Texts'Access, "Error texts equal the Rust Display text");
    end Register_Tests;
 
-   overriding function Name (T : Error_Test) return AUnit.Message_String is
+   overriding
+   function Name (T : Error_Test) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("Errors");
    end Name;
 
-   overriding procedure Register_Tests (T : in out Constants_Test) is
+   overriding
+   procedure Register_Tests (T : in out Constants_Test) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Constants'Access, "Constants equal the Rust values");
    end Register_Tests;
 
-   overriding function Name (T : Constants_Test)
-     return AUnit.Message_String
-   is
+   overriding
+   function Name (T : Constants_Test) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("Constants");

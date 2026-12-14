@@ -1,2 +1,3 @@
 - Plan: make ada/ crate (gpr, alire.toml, gnatcheck.rules, root package with Version, Error record, Message, constants, types), AUnit tests, gate steps, AGENTS item.
 - Why: row FFCODES-ADA-1; Rust src/error.rs is the text definition.
+- Built crate, tests pass (3 OK), gnatprove clean, gate step and AGENTS item written. Next: verify build and commit.
