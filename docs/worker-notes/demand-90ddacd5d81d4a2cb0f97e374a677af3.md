@@ -35,3 +35,7 @@ Final standalone tarball run passed 6041 assertions in 59 seconds. Remaining gat
 Final run passed Python wheel/native checks and MATLAB lint/replay; awaiting Excel and XLL completion with the correct Node executable.
 All 47 Excel tests passed with the intended Node executable. Final XLL build and lint checks are running.
 Gate reached its final Wine harness; Wine could not create its server directory under read-only /run/user/1000. Use a private mode-700 temporary XDG_RUNTIME_DIR, then rerun the gate.
+Final validation: 6276 repository Perl assertions and 6041 standalone archive assertions pass; strict version, metadata spec 2/resources, byte-equal fixtures, syntax, POD, perlcritic, and perltidy checks pass.
+Full gate command: PATH=/usr/local/bin:/usr/bin:$PATH XDG_CACHE_HOME=/tmp/ffcodes-cpan-cache nice -n 10 tools/gate.sh. It passed every step through XLL compilation/lint, then its final Wine harness failed to start because /run/user/1000/wine is read-only.
+A private mode-700 XDG_RUNTIME_DIR did not change Wine server placement. No gate check was skipped or weakened; GATE GREEN was not reached.
+Complete: all requested source, packaging, regression tests, and tarball gate checks are written. Only the final existing XLL Wine harness needs a worker with a writable Wine runtime directory.
