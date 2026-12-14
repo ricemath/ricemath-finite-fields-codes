@@ -623,26 +623,14 @@ ADA_AUNIT=""
 for gpr in ${GPR_PROJECT_PATH//:/ } $HOME/.local/share/alire/builds/aunit_*/*/lib/gnat; do
   if [ -f "$gpr/aunit.gpr" ]; then ADA_AUNIT="$gpr"; break; fi
 done
-if command -v gprbuild >/dev/null 2>&1; then
-  (cd ada && gprbuild -p -q -P ricemath_finite_fields_codes.gpr)
-else
-  echo "SKIPPED: gprbuild"
-fi
-if command -v gnatformat >/dev/null 2>&1; then
-  (cd ada && gnatformat --check -P ricemath_finite_fields_codes.gpr)
-else
-  echo "SKIPPED: gnatformat"
-fi
-if command -v gnatcheck >/dev/null 2>&1; then
-  (cd ada && gnatcheck -q -P ricemath_finite_fields_codes.gpr -rules -from=gnatcheck.rules)
-else
-  echo "SKIPPED: gnatcheck"
-fi
-if command -v gnatprove >/dev/null 2>&1; then
-  (cd ada && gnatprove -P ricemath_finite_fields_codes.gpr --level=2 --mode=silver -q)
-else
-  echo "SKIPPED: gnatprove"
-fi
+ada_run() { # tool, then its arguments; one SKIPPED line when the tool is missing
+  if command -v "$1" >/dev/null 2>&1; then (cd ada && "$@"); else echo "SKIPPED: $1"; fi
+}
+GPR=ricemath_finite_fields_codes.gpr
+ada_run gprbuild -p -q -P $GPR
+ada_run gnatformat --check -P $GPR
+ada_run gnatcheck -q -P $GPR -rules -from=gnatcheck.rules
+ada_run gnatprove -P $GPR --level=2 --mode=silver -q
 if command -v gprbuild >/dev/null 2>&1 && [ -n "$ADA_AUNIT" ]; then
   GPR_PROJECT_PATH="$ADA_AUNIT${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" gprbuild -p -q -P ada/tests/ricemath_tests.gpr
   "$RICEMATH_ADA_OBJ/tests_bin/test_runner" | tee target/ada/test.log
