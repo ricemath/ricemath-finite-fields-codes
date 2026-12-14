@@ -24,6 +24,17 @@ function test_docs(document)
                sprintf('Example output line %d: expected <%s>, got <%s>', ...
                        index, want{index}, got{index}));
     end
+    % Each function example block is run; its output must equal the text block after it.
+    pairs = regexp(document, ...
+                   '```octave\n([\s\S]*?)```\n\nPrinted result:\n\n```text\n([\s\S]*?)```', ...
+                   'tokens');
+    assert(~isempty(pairs), 'Missing function example blocks');
+    for index = 1:numel(pairs)
+        shown = evalc(pairs{index}{1});
+        assert(strcmp(shown, pairs{index}{2}), ...
+               sprintf('Function example %d: expected <%s>, got <%s>', ...
+                       index, pairs{index}{2}, shown));
+    end
     names = ricemath_finitefieldscodes_mex('functions');
     [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
     assert(status, 0);
