@@ -61,52 +61,47 @@ PAGES = [
 PLAIN = "**In plain words:**"
 
 
-def norm(name):
+def norm(name: str) -> str:
+    """Return the name in lower case with only letters and digits."""
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
-def root_functions(lib):
-    names = []
+def root_functions(lib: str) -> list[str]:
+    """Return the function names that the crate root re-exports."""
+    names: list[str] = []
     for block in re.findall(r"pub use [^;]*;", lib, re.DOTALL):
         inner = block[block.index("{") :] if "{" in block else block.split("::")[-1]
         names += re.findall(r"\b([a-z][a-z0-9_]*)\b", inner)
     return sorted(set(names))
 
 
-def sections(text):
+def sections(text: str) -> dict[str, str | None]:
     """Map each ### header to its plain-words paragraph (None when absent)."""
-    out = {}
-    for m in re.finditer(
-        r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", text, re.DOTALL | re.MULTILINE
-    ):
-        p = re.search(
-            re.escape(PLAIN) + r"\s*(.+?)(?:\n\s*\n|\Z)", m.group(2), re.DOTALL
-        )
+    out: dict[str, str | None] = {}
+    pattern = r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)"
+    for m in re.finditer(pattern, text, re.DOTALL | re.MULTILINE):
+        p = re.search(re.escape(PLAIN) + r"\s*(.+?)(?:\n\s*\n|\Z)", m.group(2), re.DOTALL)
         out[m.group(1).strip().strip("`")] = " ".join(p.group(1).split()) if p else None
     return out
 
 
-def check_functions(text, roots):
-    errs = []
+def check_functions(text: str, roots: list[str]) -> list[str]:
+    """Check that each root function has a header and a plain-words paragraph."""
     secs = sections(text)
     keys = {norm(k) for k in secs}
-    for r in roots:
-        if norm(r) not in keys:
-            errs.append("no ### header for function " + r)
-    for k, v in secs.items():
-        if not v:
-            errs.append("no In plain words paragraph for " + k)
+    errs = ["no ### header for function " + r for r in roots if norm(r) not in keys]
+    errs += ["no In plain words paragraph for " + k for k, v in secs.items() if not v]
     return errs
 
 
-def strip_new(k):
+def strip_new(k: str) -> str:
+    """Remove a New prefix (Go constructors)."""
     return k[3:] if k.startswith("new") and len(k) > 3 else k
 
 
-def check_page(name, text, ref, special=False):
+def fixed_parts(text: str, *, special: bool) -> list[str]:
+    """Check the Languages line, footer, release notes and banned text."""
     errs = []
-    if MARK not in text:
-        return errs
     if LANGUAGES_LINE not in text:
         errs.append("Languages line missing")
     if FOOTER not in text:
@@ -114,13 +109,14 @@ def check_page(name, text, ref, special=False):
     if not special and "## Release notes" not in text:
         errs.append("## Release notes missing")
     body = text.split("\n## Technical notes", 1)[0]
-    for b in BANNED:
-        if b in body:
-            errs.append("banned text: " + b)
-    if special:
-        return [name + ": " + e for e in errs]
+    errs += ["banned text: " + b for b in BANNED if b in body]
+    return errs
+
+
+def function_parts(body: str, ref: dict[str, str | None]) -> list[str]:
+    """Check the plain words and the omitted functions of a language page."""
+    errs = []
     refn = {norm(k): v for k, v in ref.items()}
-    refs_all = set(refn)
     seen = set()
     for k, v in sections(body).items():
         n = norm(k)
@@ -133,42 +129,46 @@ def check_page(name, text, ref, special=False):
     omit = set()
     for line in re.findall(r"^Not in this language:\s*(.+)$", body, re.MULTILINE):
         omit |= {norm(x) for x in re.split(r"[,;]| and ", line.replace("`", ""))}
-    omit = {o if o in refs_all else strip_new(o) for o in omit}
-    for k in sorted(refs_all - seen - omit):
-        errs.append("function missing and not listed in Not in this language: " + k)
-    return [name + ": " + e for e in errs]
-
-
-def run(root):
-    root = Path(root)
-    ref_text = (root / "docs/pages/functions.md").read_text()
-    roots = root_functions((root / "src/lib.rs").read_text())
-    errs = ["functions.md: " + e for e in check_functions(ref_text, roots)]
-    ref = sections(ref_text)
-    files = []
-    for pat in PAGES:
-        files += sorted(root.glob(pat))
-    for f in files:
-        rel = str(f.relative_to(root))
-        special = rel in ("docs/pages/functions.md", "docs/pages/under-construction.md")
-        text = f.read_text()
-        errs += check_page(rel, text, ref, special)
+    omit = {o if o in refn else strip_new(o) for o in omit}
+    errs += [
+        "function missing and not listed in Not in this language: " + k
+        for k in sorted(set(refn) - seen - omit)
+    ]
     return errs
 
 
-def self_test():
+def check_page(
+    name: str, text: str, ref: dict[str, str | None], *, special: bool = False
+) -> list[str]:
+    """Return the faults of one page; a page without the user-page line has none."""
+    if MARK not in text:
+        return []
+    errs = fixed_parts(text, special=special)
+    if not special:
+        errs += function_parts(text.split("\n## Technical notes", 1)[0], ref)
+    return [name + ": " + e for e in errs]
+
+
+def run(root: Path) -> list[str]:
+    """Check every page of the repository under root."""
+    ref_text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
+    roots = root_functions((root / "src/lib.rs").read_text(encoding="utf-8"))
+    errs = ["functions.md: " + e for e in check_functions(ref_text, roots)]
+    ref = sections(ref_text)
+    for pat in PAGES:
+        for f in sorted(root.glob(pat)):
+            rel = str(f.relative_to(root))
+            special = rel in ("docs/pages/functions.md", "docs/pages/under-construction.md")
+            errs += check_page(rel, f.read_text(encoding="utf-8"), ref, special=special)
+    return errs
+
+
+def self_test() -> None:
+    """Test the checker on small pages; raise AssertionError on a fault."""
     para = "Adds two numbers."
-    ref = {"add": para, "mul": para}
-    good = "\n".join(
-        [
-            LANGUAGES_LINE,
-            "## Release notes",
-            "### Add",
-            PLAIN + " " + para + "\n",
-            "Not in this language: mul\n",
-            FOOTER,
-        ]
-    )
+    ref: dict[str, str | None] = {"add": para, "mul": para}
+    lines = [LANGUAGES_LINE, "## Release notes", "### Add", PLAIN + " " + para + "\n"]
+    good = "\n".join([*lines, "Not in this language: mul\n", FOOTER])
     assert check_page("p", good, ref) == []
     assert check_page("p", good.replace(MARK, ""), ref) == []
     assert check_page("p", good.replace(LANGUAGES_LINE, "x"), ref)
@@ -178,13 +178,11 @@ def self_test():
     assert check_page("p", good.replace(para, "Other."), ref)
     assert check_page("p", good + "\nthe fixture", ref)
     assert check_page("p", good + "\n## Technical notes\nthe fixture", ref) == []
-    go = good.replace("### Add", "### NewAdd")
-    assert check_page("p", go, ref) == []
+    assert check_page("p", good.replace("### Add", "### NewAdd"), ref) == []
     assert check_functions("### add\n" + PLAIN + " x\n", ["add", "mul"])
     assert check_functions("### add\nno words\n", ["add"])
     assert check_functions("### a_dd\n" + PLAIN + " x\n", ["aDd"]) == []
-    lib = "pub use a::{b_c, D};\npub use e::f;\n"
-    assert root_functions(lib) == ["b_c", "f"]
+    assert root_functions("pub use a::{b_c, D};\npub use e::f;\n") == ["b_c", "f"]
     print("check_pages self-test ok")
 
 
