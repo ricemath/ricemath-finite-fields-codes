@@ -25,11 +25,9 @@ fn product(f: Fp, parts: &[&[u32]]) -> Vec<u32> {
     parts.iter().fold(vec![1], |acc, p| mulp(f, &acc, p))
 }
 
-fn run(
-    f: Fp,
-    poly: &[u32],
-    func: fn(Fp, &[u32], &mut [Factor]) -> Result<usize, Error>,
-) -> Vec<(u32, Vec<u32>)> {
+type Func = fn(Fp, &[u32], &mut [Factor]) -> Result<usize, Error>;
+
+fn run(f: Fp, poly: &[u32], func: Func) -> Vec<(u32, Vec<u32>)> {
     let mut out = [Factor::EMPTY; 16];
     let n = func(f, poly, &mut out).expect("factoring succeeds");
     assert!(out[n..].iter().all(|g| g.len == 0 && g.multiplicity == 0));
@@ -134,7 +132,7 @@ fn cyclic_encode_boundaries() {
     assert!(cyclic_encode(7, (1 << 7) | 1, 0).is_err());
     assert_eq!(
         cyclic_encode(7, 0b11, 63),
-        Ok(63 << 1 | (63_u64.count_ones() as u64 % 2))
+        Ok(63 << 1 | (u64::from(63_u64.count_ones()) % 2))
     );
     assert_eq!(cyclic_encode(2, 0b11, 1), Ok(0b11));
     assert!(cyclic_encode(2, 0b11, 2).is_err());
@@ -201,7 +199,7 @@ fn equal_degree_factorization_orders_and_checks() {
         Ok(5)
     );
     for (a, g) in out.iter().take(5).enumerate() {
-        assert_eq!(g.poly(), [a as u32, 1]);
+        assert_eq!(g.poly(), [u32::try_from(a).unwrap(), 1]);
     }
 }
 
@@ -227,7 +225,7 @@ fn squarefree_parts_sorted_by_multiplicity() {
         run(f3, &mixed, squarefree_factorization),
         vec![(4, a.to_vec()), (7, b.to_vec())]
     );
-    assert!(run(f3, &[2], squarefree_factorization).is_empty());
+    assert_eq!(run(f3, &[2], squarefree_factorization).len(), 0);
     let mut tiny = [Factor::EMPTY; 1];
     assert!(squarefree_factorization(f3, &f, &mut tiny).is_err());
     let f2 = Fp::new(2).unwrap();
@@ -269,7 +267,7 @@ fn distinct_degree_groups() {
         run(f2, &six, distinct_degree_factorization),
         vec![(1, l[1].to_vec()), (3, c.to_vec()), (5, quint.to_vec())]
     );
-    assert!(run(f2, &[1], distinct_degree_factorization).is_empty());
+    assert_eq!(run(f2, &[1], distinct_degree_factorization).len(), 0);
     assert!(
         distinct_degree_factorization(f2, &product(f2, &[q, q]), &mut [Factor::EMPTY; 4]).is_err()
     );
