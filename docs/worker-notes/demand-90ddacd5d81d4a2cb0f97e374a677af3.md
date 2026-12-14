@@ -7,3 +7,4 @@ Confirmed the release-version regression fails; found five additional generated 
 Implemented strict library versions, CPAN metadata and documents, local fixture paths, and a gate smoke test that builds and tests the extracted archive.
 Focused replay tests are running; perlcritic found two overly complex test regexes, now simplified without exceptions.
 Fixture replay passes through Hamming; fixed metadata test ordering because make dist removes its staging tree. The full gate is running.
+All replay and documentation tests passed; metadata is valid. MakeMaker appends its primary license, so the metadata assertion now compares the license set.
