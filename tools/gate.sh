@@ -379,7 +379,8 @@ perl -MFile::Find -e '
 '
 perlcritic --profile perl/.perlcriticrc perl
 
-step "Perl: perltidy -st shows no change"
+step "Perl: perltidy 20260826 -st shows no change"
+perl -MPerl::Tidy -e 'exit($Perl::Tidy::VERSION eq "20260826" ? 0 : 1)' || fail "required Perl::Tidy version is 20260826"
 while IFS= read -r -d '' f; do
   perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
 done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0)

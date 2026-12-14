@@ -333,7 +333,7 @@ test('CI setup installs gate prerequisites and stops when installation fails', (
   const root = mkdtempSync(join(tmpdir(), 'gate-setup-'));
   try {
     for (const status of [0, 7]) {
-      for (const command of ['sudo', 'rustup', 'python3', 'go', 'npm', 'cargo']) {
+      for (const command of ['sudo', 'rustup', 'python3', 'go', 'npm', 'cargo', 'cpan']) {
         const path = join(root, command);
         writeFileSync(path, `#!/bin/bash\nprintf '%s\\n' "${command} $*"\n` +
           `exit ${command === 'go' ? status : 0}\n`);
@@ -351,10 +351,10 @@ test('CI setup installs gate prerequisites and stops when installation fails', (
       for (const target of targets) assert.ok(result.stdout.includes(target), target);
       for (const packageName of [
         'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
-        'octave-dev', 'libperl-critic-perl', 'libtest2-suite-perl', 'octave', 'perltidy',
+        'octave-dev', 'libperl-critic-perl', 'libtest2-suite-perl', 'octave', 'Perl-Tidy-20260826.tar.gz',
         'wine', 'wine64', 'typescript@5.9.3', 'ruff==0.17.6', 'pytest==9.2.0',
-        'miss_hit==0.9.44', 'gofumpt@v0.8.0', 'goimports@v0.31.0', 'staticcheck@v0.8.2',
-        'golangci-lint@v2.15.0', 'eslint@9', 'typescript-eslint@8', 'prettier@3', '@types/node@22',
+        'miss_hit==0.9.44', 'maturin==1.16.0', 'python3-venv', 'gofumpt@v0.8.0', 'goimports@v0.31.0', 'staticcheck@v0.8.2',
+        'golangci-lint@v2.15.0', 'eslint@9.39.5', 'typescript-eslint@8.74.0', 'prettier@3.10.1', '@types/node@22.20.7',
       ]) assert.ok(result.stdout.includes(packageName), packageName);
       assert.match(result.stdout, /^cargo fetch --locked$/m);
       assert.match(result.stdout, /^cargo fetch --locked --manifest-path capi\/Cargo.toml$/m);
@@ -466,8 +466,8 @@ function checkSetup(source) {
     'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
     'octave-dev', 'libperl-critic-perl', 'libtest2-suite-perl', 'octave',
     'wine', 'wine64', 'python3-venv',
-    'Perl::Tidy@20260826', 'maturin==1.16.0', 'ruff==0.17.6', 'pytest==9.2.0',
-    'miss_hit==0.9.44', 'gofumpt@v0.8.0', 'goimports@v0.31.0',
+    'S/SH/SHANCOCK/Perl-Tidy-20260826.tar.gz', 'maturin==1.16.0', 'ruff==0.17.6', 'pytest==9.2.0',
+    'miss_hit==0.9.44', 'maturin==1.16.0', 'python3-venv', 'gofumpt@v0.8.0', 'goimports@v0.31.0',
     'staticcheck@v0.8.2', 'golangci-lint@v2.15.0', 'typescript@5.9.3',
     'eslint@9.39.5', 'typescript-eslint@8.74.0', 'prettier@3.10.1', '@types/node@22.20.7',
     ...targets,
@@ -485,7 +485,7 @@ test('Given gate prerequisites, when setup is checked, then each is installed or
 test('Given a removed setup tool, when checked, then its name is reported', () => {
   const source = readFileSync(setupPath, 'utf8');
   checkSetup(source);
-  for (const item of ['Perl::Tidy@20260826', 'maturin==1.16.0', 'clang-tidy',
+  for (const item of ['S/SH/SHANCOCK/Perl-Tidy-20260826.tar.gz', 'maturin==1.16.0', 'clang-tidy',
     ...targets, 'cargo fetch --locked --manifest-path python/pyo3/Cargo.toml']) {
     assert.throws(() => checkSetup(source.replaceAll(item, 'REMOVED')), (error) =>
       error.message.includes(`setup misses ${item}`));
