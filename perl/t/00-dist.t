@@ -99,14 +99,17 @@ if ( -f File::Spec->catfile( $dist, '..', 'Cargo.toml' ) ) {
         or croak "Cannot open $workflow_path: $!";
     my $workflow = do { local $/ = undef; <$workflow_handle> };
     close $workflow_handle or croak "Cannot close $workflow_path: $!";
-    Test2::V0::like( $workflow, qr/\bperl-v\*/xms, 'CPAN workflow accepts perl-v tags' );
+    Test2::V0::like( $workflow, qr/"v\*", "perl-v\*"/xms,
+        'CPAN workflow accepts v and perl-v tags' );
     Test2::V0::like( $workflow, qr/\bworkflow_dispatch\b/xms,
         'CPAN workflow supports manual test runs' );
     Test2::V0::like( $workflow, qr/^\s+environment:\s*cpan\s*$/xms,
         'CPAN upload uses the cpan environment' );
     Test2::V0::like( $workflow,
-        qr/if:\s*github\.event_name\s*==\s*'push'.*?startsWith\(github\.ref,\s*'refs\/tags\/perl-v'\)/xs,
-        'CPAN upload is limited to a pushed perl-v tag' );
+        qr/if:\s*github\.event_name\s*==\s*'push'.*?startsWith\(github\.ref,\s*'refs\/tags\/v'\).*?startsWith\(github\.ref,\s*'refs\/tags\/perl-v'\)/xs,
+        'CPAN upload is limited to a pushed v or perl-v tag' );
+    Test2::V0::like( $workflow, qr{fastapi\.metacpan\.org/v1/release/}xms,
+        'CPAN upload checks MetaCPAN for an existing release' );
 }
 
 Test2::V0::done_testing();
