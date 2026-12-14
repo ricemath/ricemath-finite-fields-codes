@@ -49,7 +49,7 @@ fn main() -> Result<(), Error> {
     received[0] = gf7.add(received[0], 1); // damage two symbols
     received[3] = gf7.add(received[3], 2);
     let errors = rs_decode(gf7, 6, 2, 3, &received, &mut fixed)?;
-    println!("{} symbols repaired, message {:?}", errors, &fixed[4..]);
+    println!("{errors} symbols repaired, message {:?}", &fixed[4..]);
     Ok(())
 }
 ```
@@ -186,10 +186,10 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::Fp;
+use ricemath_finite_fields_codes::Fp;
 
-  println!("{:?} {:?}", Fp::new(7).map(|f| f.modulus()), Fp::new(12));
-  ```
+println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
+```
 
   Printed result:
 
@@ -1264,14 +1264,14 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::{ExtField, Fp};
+use ricemath_finite_fields_codes::{ExtField, Fp};
 
-  let gf2 = Fp::new(2)?;
-  let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
-  let mut out = [0; 3];
-  gf8.add(&[1, 0, 1], &[1, 1, 0], &mut out)?;
-  println!("{:?}", out);
-  ```
+let gf2 = Fp::new(2)?;
+let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
+let mut out = [0; 3];
+gf8.add(&[1, 0, 1], &[1, 1, 0], &mut out)?;
+println!("{out:?}");
+```
 
   Printed result:
 
@@ -1308,14 +1308,14 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::{ExtField, Fp};
+use ricemath_finite_fields_codes::{ExtField, Fp};
 
-  let gf2 = Fp::new(2)?;
-  let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
-  let mut out = [0; 3];
-  gf8.sub(&[1, 0, 1], &[1, 1, 0], &mut out)?;
-  println!("{:?}", out);
-  ```
+let gf2 = Fp::new(2)?;
+let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
+let mut out = [0; 3];
+gf8.sub(&[1, 0, 1], &[1, 1, 0], &mut out)?;
+println!("{out:?}");
+```
 
   Printed result:
 
@@ -1352,14 +1352,14 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::{ExtField, Fp};
+use ricemath_finite_fields_codes::{ExtField, Fp};
 
-  let gf2 = Fp::new(2)?;
-  let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
-  let mut out = [0; 3];
-  gf8.mul(&[1, 0, 1], &[1, 1, 0], &mut out)?;
-  println!("{:?}", out);
-  ```
+let gf2 = Fp::new(2)?;
+let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
+let mut out = [0; 3];
+gf8.mul(&[1, 0, 1], &[1, 1, 0], &mut out)?;
+println!("{out:?}");
+```
 
   Printed result:
 
@@ -1395,14 +1395,14 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::{ExtField, Fp};
+use ricemath_finite_fields_codes::{ExtField, Fp};
 
-  let gf2 = Fp::new(2)?;
-  let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
-  let mut out = [0; 3];
-  gf8.inv(&[0, 1, 0], &mut out)?;
-  println!("{:?}", out);
-  ```
+let gf2 = Fp::new(2)?;
+let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
+let mut out = [0; 3];
+gf8.inv(&[0, 1, 0], &mut out)?;
+println!("{out:?}");
+```
 
   Printed result:
 
@@ -1439,14 +1439,14 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::{ExtField, Fp};
+use ricemath_finite_fields_codes::{ExtField, Fp};
 
-  let gf2 = Fp::new(2)?;
-  let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
-  let mut out = [0; 3];
-  gf8.pow(&[0, 1, 0], 5, &mut out)?;
-  println!("{:?}", out);
-  ```
+let gf2 = Fp::new(2)?;
+let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
+let mut out = [0; 3];
+gf8.pow(&[0, 1, 0], 5, &mut out)?;
+println!("{out:?}");
+```
 
   Printed result:
 
@@ -1482,14 +1482,14 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::{ExtField, Fp};
+use ricemath_finite_fields_codes::{ExtField, Fp};
 
-  let gf2 = Fp::new(2)?;
-  let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
-  let mut out = [0; 3];
-  gf8.frobenius(&[0, 1, 0], &mut out)?;
-  println!("{:?}", out);
-  ```
+let gf2 = Fp::new(2)?;
+let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
+let mut out = [0; 3];
+gf8.frobenius(&[0, 1, 0], &mut out)?;
+println!("{out:?}");
+```
 
   Printed result:
 
@@ -1884,15 +1884,15 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::{Factor, Fp, squarefree_factorization};
+use ricemath_finite_fields_codes::{Factor, Fp, squarefree_factorization};
 
-  let gf7 = Fp::new(7)?;
-  let mut out = [Factor::EMPTY; 4];
-  // (x + 1)^2 (x + 2)
-  let count = squarefree_factorization(gf7, &[2, 5, 4, 1], &mut out)?;
-  let parts: Vec<_> = out[..count].iter().map(|g| (g.multiplicity, g.poly())).collect();
-  println!("{:?}", parts);
-  ```
+let gf7 = Fp::new(7)?;
+let mut out = [Factor::EMPTY; 4];
+// (x + 1)^2 (x + 2)
+let count = squarefree_factorization(gf7, &[2, 5, 4, 1], &mut out)?;
+let parts: Vec<_> = out[..count].iter().map(|g| (g.multiplicity, g.poly())).collect();
+println!("{parts:?}");
+```
 
   Printed result:
 
@@ -1927,15 +1927,15 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::{distinct_degree_factorization, Factor, Fp};
+use ricemath_finite_fields_codes::{distinct_degree_factorization, Factor, Fp};
 
-  let gf7 = Fp::new(7)?;
-  let mut out = [Factor::EMPTY; 4];
-  // (x + 1)(x^2 + 1)
-  let count = distinct_degree_factorization(gf7, &[1, 1, 1, 1], &mut out)?;
-  let parts: Vec<_> = out[..count].iter().map(|g| (g.multiplicity, g.poly())).collect();
-  println!("{:?}", parts);
-  ```
+let gf7 = Fp::new(7)?;
+let mut out = [Factor::EMPTY; 4];
+// (x + 1)(x^2 + 1)
+let count = distinct_degree_factorization(gf7, &[1, 1, 1, 1], &mut out)?;
+let parts: Vec<_> = out[..count].iter().map(|g| (g.multiplicity, g.poly())).collect();
+println!("{parts:?}");
+```
 
   Printed result:
 
@@ -1971,15 +1971,15 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::{equal_degree_factorization, Factor, Fp};
+use ricemath_finite_fields_codes::{equal_degree_factorization, Factor, Fp};
 
-  let gf7 = Fp::new(7)?;
-  let mut out = [Factor::EMPTY; 4];
-  // (x + 1)(x + 2): two factors of degree 1
-  let count = equal_degree_factorization(gf7, &[2, 3, 1], 1, &mut out)?;
-  let parts: Vec<_> = out[..count].iter().map(|g| g.poly()).collect();
-  println!("{:?}", parts);
-  ```
+let gf7 = Fp::new(7)?;
+let mut out = [Factor::EMPTY; 4];
+// (x + 1)(x + 2): two factors of degree 1
+let count = equal_degree_factorization(gf7, &[2, 3, 1], 1, &mut out)?;
+let parts: Vec<_> = out[..count].iter().map(Factor::poly).collect();
+println!("{parts:?}");
+```
 
   Printed result:
 
@@ -2014,15 +2014,15 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::{factor, Factor, Fp};
+use ricemath_finite_fields_codes::{factor, Factor, Fp};
 
-  let gf7 = Fp::new(7)?;
-  let mut out = [Factor::EMPTY; 4];
-  // (x + 1)^2 (x + 2)
-  let count = factor(gf7, &[2, 5, 4, 1], &mut out)?;
-  let parts: Vec<_> = out[..count].iter().map(|g| (g.multiplicity, g.poly())).collect();
-  println!("{:?}", parts);
-  ```
+let gf7 = Fp::new(7)?;
+let mut out = [Factor::EMPTY; 4];
+// (x + 1)^2 (x + 2)
+let count = factor(gf7, &[2, 5, 4, 1], &mut out)?;
+let parts: Vec<_> = out[..count].iter().map(|g| (g.multiplicity, g.poly())).collect();
+println!("{parts:?}");
+```
 
   Printed result:
 
@@ -2091,10 +2091,10 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::hamming_syndrome;
+use ricemath_finite_fields_codes::hamming_syndrome;
 
-  println!("{:?}", hamming_syndrome(3, 0b0010011));
-  ```
+println!("{:?}", hamming_syndrome(3, 0b001_0011));
+```
 
   Printed result:
 
@@ -2131,10 +2131,10 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::hamming_decode;
+use ricemath_finite_fields_codes::hamming_decode;
 
-  println!("{:?}", hamming_decode(3, 0b0010011));
-  ```
+println!("{:?}", hamming_decode(3, 0b001_0011));
+```
 
   Printed result:
 
@@ -2204,10 +2204,10 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::extended_hamming_decode;
+use ricemath_finite_fields_codes::extended_hamming_decode;
 
-  println!("{:?}", extended_hamming_decode(3, 0b0010011));
-  ```
+println!("{:?}", extended_hamming_decode(3, 0b001_0011));
+```
 
   Printed result:
 
@@ -2359,13 +2359,13 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::{bch_encode, bch_syndromes};
+use ricemath_finite_fields_codes::{bch_encode, bch_syndromes};
 
-  let word = bch_encode(4, 0b10011, 2, 0b10110)? ^ 0b100; // one bit is wrong
-  let mut out = [0; 4];
-  bch_syndromes(4, 0b10011, 2, word, &mut out)?;
-  println!("{:?}", out);
-  ```
+let word = bch_encode(4, 0b10011, 2, 0b10110)? ^ 0b100; // one bit is wrong
+let mut out = [0; 4];
+bch_syndromes(4, 0b10011, 2, word, &mut out)?;
+println!("{out:?}");
+```
 
   Printed result:
 
@@ -2486,13 +2486,13 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::{Fp, rs_encode};
+use ricemath_finite_fields_codes::{Fp, rs_encode};
 
-  let gf7 = Fp::new(7)?;
-  let mut out = [0; 6];
-  rs_encode(gf7, 6, 2, 3, &[4, 5], &mut out)?;
-  println!("{:?}", out);
-  ```
+let gf7 = Fp::new(7)?;
+let mut out = [0; 6];
+rs_encode(gf7, 6, 2, 3, &[4, 5], &mut out)?;
+println!("{out:?}");
+```
 
   Printed result:
 
@@ -2530,16 +2530,16 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::{Fp, rs_encode, rs_syndromes};
+use ricemath_finite_fields_codes::{Fp, rs_encode, rs_syndromes};
 
-  let gf7 = Fp::new(7)?;
-  let mut word = [0; 6];
-  rs_encode(gf7, 6, 2, 3, &[4, 5], &mut word)?;
-  word[1] = gf7.add(word[1], 1); // one symbol is wrong
-  let mut out = [0; 4];
-  rs_syndromes(gf7, 6, 2, 3, &word, &mut out)?;
-  println!("{:?}", out);
-  ```
+let gf7 = Fp::new(7)?;
+let mut word = [0; 6];
+rs_encode(gf7, 6, 2, 3, &[4, 5], &mut word)?;
+word[1] = gf7.add(word[1], 1); // one symbol is wrong
+let mut out = [0; 4];
+rs_syndromes(gf7, 6, 2, 3, &word, &mut out)?;
+println!("{out:?}");
+```
 
   Printed result:
 
@@ -2578,17 +2578,17 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::{Fp, rs_decode, rs_encode};
+use ricemath_finite_fields_codes::{Fp, rs_decode, rs_encode};
 
-  let gf7 = Fp::new(7)?;
-  let mut word = [0; 6];
-  rs_encode(gf7, 6, 2, 3, &[4, 5], &mut word)?;
-  word[1] = gf7.add(word[1], 1); // two symbols are wrong
-  word[4] = gf7.add(word[4], 2);
-  let mut out = [0; 6];
-  let count = rs_decode(gf7, 6, 2, 3, &word, &mut out)?;
-  println!("{:?} {:?}", count, out);
-  ```
+let gf7 = Fp::new(7)?;
+let mut word = [0; 6];
+rs_encode(gf7, 6, 2, 3, &[4, 5], &mut word)?;
+word[1] = gf7.add(word[1], 1); // two symbols are wrong
+word[4] = gf7.add(word[4], 2);
+let mut out = [0; 6];
+let count = rs_decode(gf7, 6, 2, 3, &word, &mut out)?;
+println!("{count:?} {out:?}");
+```
 
   Printed result:
 
@@ -3005,15 +3005,15 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::{Fp, weight_distribution};
+use ricemath_finite_fields_codes::{Fp, weight_distribution};
 
-  let gf2 = Fp::new(2)?;
-  // the generator matrix of a [7, 4] Hamming code, one row after the other
-  let generator = [1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1];
-  let mut out = [0; 8];
-  weight_distribution(gf2, 7, 4, &generator, &mut out)?;
-  println!("{:?}", out);
-  ```
+let gf2 = Fp::new(2)?;
+// the generator matrix of a [7, 4] Hamming code, one row after the other
+let generator = [1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1];
+let mut out = [0; 8];
+weight_distribution(gf2, 7, 4, &generator, &mut out)?;
+println!("{out:?}");
+```
 
   Printed result:
 
@@ -3089,13 +3089,13 @@ Index of the functions:
 - **Example:**
 
   ```rust
-  use ricemath_finite_fields_codes::macwilliams;
+use ricemath_finite_fields_codes::macwilliams;
 
-  // the weight counts of the [7, 4] Hamming code: 1, 0, 0, 7, 7, 0, 0, 1
-  let mut out = [0; 8];
-  macwilliams(2, 7, 4, &[1, 0, 0, 7, 7, 0, 0, 1], &mut out)?;
-  println!("{:?}", out);
-  ```
+// the weight counts of the [7, 4] Hamming code: 1, 0, 0, 7, 7, 0, 0, 1
+let mut out = [0; 8];
+macwilliams(2, 7, 4, &[1, 0, 0, 7, 7, 0, 0, 1], &mut out)?;
+println!("{out:?}");
+```
 
   Printed result:
 

@@ -1562,9 +1562,8 @@ fn readme_each_example_runs_and_prints_the_block_after_it() -> Result<(), Error>
         let at = blocks
             .iter()
             .position(|(lang, text)| lang == "rust" && squeeze(text) == squeeze(code));
-        let at = at.ok_or(Error::NoValue {
-            reason: "example missing in README.md",
-        })?;
+        assert!(at.is_some(), "example {key} missing in README.md");
+        let at = at.unwrap_or(0);
         let printed = blocks.get(at + 1).filter(|(lang, _)| lang == "text");
         let printed = printed.ok_or(Error::NoValue {
             reason: "no printed result after example",
@@ -1581,22 +1580,6 @@ fn readme_each_example_runs_and_prints_the_block_after_it() -> Result<(), Error>
         printing, found,
         "every printing Rust block of README.md is tested"
     );
-    Ok(())
-}
-
-#[test]
-fn dump_outputs() -> Result<(), Error> {
-    use core::fmt::Write;
-    let mut text = String::from("{");
-    for &(key, _, runner) in README_EXAMPLES {
-        let value = match runner() {
-            Ok(v) => v,
-            Err(e) => format!("ERROR {e:?}"),
-        };
-        let _ = write!(text, "{key:?}: {value:?},");
-    }
-    text.push_str("\"_\": \"\"}");
-    std::fs::write("target/gen/out.json", text).map_err(|_| Error::DecodingFailure)?;
     Ok(())
 }
 
