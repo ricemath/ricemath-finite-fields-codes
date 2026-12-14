@@ -23,3 +23,4 @@ System-Git gate rerun reached the standalone module check successfully; waiting 
 Perl syntax, POD, perlcritic, and perltidy all passed in the gate. Full replay suite is running before the archive smoke test.
 All 6276 in-repository Perl assertions passed. The gate built the correctly named v0.1.1 archive and began fixture replay from its extracted contents outside the repository.
 Standalone tarball make test passed all 6041 assertions; repository-only documentation and distribution checks skipped as required. C smoke checks also passed.
+Gate passed C, WebAssembly fixture replay and documentation checks, and Python ctypes tests; remaining binding checks continue.
