@@ -192,7 +192,7 @@ Not in this language: `Fp->reduce`, `Fp->add`, `Fp->sub`, `Fp->neg`, `Fp->mul`, 
   |---|---|---|---|---|
   | `p` | integer | none (a field number) | A prime number from 2 to 4294967295 (it must fit in 32 bits) | a prime; from 2 to 4294967295 |
 
-- **Result:** Integer. A field value for arithmetic modulo `p`.
+- **Result:** `Fp` object, the field for arithmetic modulo `p`.
 
 - **Errors:**
   - `InvalidInput`: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: `p` is not a prime.
@@ -202,7 +202,7 @@ Not in this language: `Fp->reduce`, `Fp->add`, `Fp->sub`, `Fp->neg`, `Fp->mul`, 
 ```perl
 use strict;
 use warnings;
-use Math::RiceMath::FiniteFieldsCodes qw();
+use Math::RiceMath::FiniteFieldsCodes ();
 
 my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(7);
 print ref($f), q{ }, $f->modulus, "\n";
@@ -236,7 +236,7 @@ Math::RiceMath::FiniteFieldsCodes::Fp 7
 ```perl
 use strict;
 use warnings;
-use Math::RiceMath::FiniteFieldsCodes qw();
+use Math::RiceMath::FiniteFieldsCodes ();
 
 my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(7);
 print $f->modulus, "\n";
@@ -383,7 +383,7 @@ length 3: 6,3,3
 ```perl
 use strict;
 use warnings;
-use Math::RiceMath::FiniteFieldsCodes qw();
+use Math::RiceMath::FiniteFieldsCodes ();
 
 my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(7);
 my @out = (0) x 8;
@@ -664,7 +664,7 @@ length 2: 5,1
 ```perl
 use strict;
 use warnings;
-use Math::RiceMath::FiniteFieldsCodes qw();
+use Math::RiceMath::FiniteFieldsCodes ();
 
 my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(7);
 print Math::RiceMath::FiniteFieldsCodes::Poly::eval( $f, [ 1, 2, 3 ], 2 ), "\n";
@@ -811,7 +811,7 @@ length 2: 3,3
   | `field` | `Fp` object | none | A field | see the meaning |
   | `modulus` | array reference of integers | coefficients, lowest power first | A monic polynomial (highest coefficient 1) of degree 1 to 32 with coefficients below `p` | below `p` |
 
-- **Result:** Integer. An extension field value.
+- **Result:** `ExtField` object, the extension field.
 
 - **Errors:**
   - `InvalidInput`: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: The modulus is not monic, its degree is outside 1 to 32, a coefficient is not below `p`, or the polynomial is not irreducible.
@@ -821,7 +821,7 @@ length 2: 3,3
 ```perl
 use strict;
 use warnings;
-use Math::RiceMath::FiniteFieldsCodes qw();
+use Math::RiceMath::FiniteFieldsCodes ();
 
 my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(3);
 my $x = Math::RiceMath::FiniteFieldsCodes::ExtField->new( $f, [ 1, 0, 1 ] );
@@ -860,7 +860,7 @@ Math::RiceMath::FiniteFieldsCodes::ExtField degree 2
 ```perl
 use strict;
 use warnings;
-use Math::RiceMath::FiniteFieldsCodes qw();
+use Math::RiceMath::FiniteFieldsCodes ();
 
 my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(3);
 my $x = Math::RiceMath::FiniteFieldsCodes::ExtField->new( $f, [ 1, 0, 1 ] );
@@ -901,7 +901,7 @@ print join( q{,}, @out ), "\n";
 ```perl
 use strict;
 use warnings;
-use Math::RiceMath::FiniteFieldsCodes qw();
+use Math::RiceMath::FiniteFieldsCodes ();
 
 my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(3);
 my $x = Math::RiceMath::FiniteFieldsCodes::ExtField->new( $f, [ 1, 0, 1 ] );
@@ -942,7 +942,7 @@ print join( q{,}, @out ), "\n";
 ```perl
 use strict;
 use warnings;
-use Math::RiceMath::FiniteFieldsCodes qw();
+use Math::RiceMath::FiniteFieldsCodes ();
 
 my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(3);
 my $x = Math::RiceMath::FiniteFieldsCodes::ExtField->new( $f, [ 1, 0, 1 ] );
@@ -982,7 +982,7 @@ print join( q{,}, @out ), "\n";
 ```perl
 use strict;
 use warnings;
-use Math::RiceMath::FiniteFieldsCodes qw();
+use Math::RiceMath::FiniteFieldsCodes ();
 
 my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(3);
 my $x = Math::RiceMath::FiniteFieldsCodes::ExtField->new( $f, [ 1, 0, 1 ] );
@@ -1023,7 +1023,7 @@ print join( q{,}, @out ), "\n";
 ```perl
 use strict;
 use warnings;
-use Math::RiceMath::FiniteFieldsCodes qw();
+use Math::RiceMath::FiniteFieldsCodes ();
 
 my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(3);
 my $x = Math::RiceMath::FiniteFieldsCodes::ExtField->new( $f, [ 1, 0, 1 ] );
@@ -1063,7 +1063,7 @@ print join( q{,}, @out ), "\n";
 ```perl
 use strict;
 use warnings;
-use Math::RiceMath::FiniteFieldsCodes qw();
+use Math::RiceMath::FiniteFieldsCodes ();
 
 my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(3);
 my $x = Math::RiceMath::FiniteFieldsCodes::ExtField->new( $f, [ 1, 0, 1 ] );
@@ -1101,7 +1101,7 @@ print join( q{,}, @out ), "\n";
 ```perl
 use strict;
 use warnings;
-use Math::RiceMath::FiniteFieldsCodes qw();
+use Math::RiceMath::FiniteFieldsCodes ();
 
 my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(3);
 my $x = Math::RiceMath::FiniteFieldsCodes::ExtField->new( $f, [ 1, 0, 1 ] );
@@ -1137,7 +1137,7 @@ print $x->trace( [ 1, 2 ] ), "\n";
 ```perl
 use strict;
 use warnings;
-use Math::RiceMath::FiniteFieldsCodes qw();
+use Math::RiceMath::FiniteFieldsCodes ();
 
 my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(3);
 my $x = Math::RiceMath::FiniteFieldsCodes::ExtField->new( $f, [ 1, 0, 1 ] );
@@ -1175,7 +1175,7 @@ print $x->norm( [ 1, 2 ] ), "\n";
 ```perl
 use strict;
 use warnings;
-use Math::RiceMath::FiniteFieldsCodes qw();
+use Math::RiceMath::FiniteFieldsCodes ();
 
 my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(3);
 my $x = Math::RiceMath::FiniteFieldsCodes::ExtField->new( $f, [ 1, 0, 1 ] );
@@ -1214,7 +1214,7 @@ length 3: 2,1,1
 ```perl
 use strict;
 use warnings;
-use Math::RiceMath::FiniteFieldsCodes qw();
+use Math::RiceMath::FiniteFieldsCodes ();
 
 my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(3);
 my $x = Math::RiceMath::FiniteFieldsCodes::ExtField->new( $f, [ 1, 0, 1 ] );
