@@ -458,3 +458,40 @@ test('release workflow publishes from a v tag with trusted publishing only', () 
   const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
   for (const line of ci.match(/uses: .*/g) ?? []) assert.ok(check.includes(line), `check misses ${line}`);
 });
+
+// Given the gate inputs, setup must cover each non-image prerequisite.
+// Keep this check independent of the setup so removal names the missing item.
+function checkSetup(source) {
+  const required = [
+    'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
+    'octave-dev', 'libperl-critic-perl', 'libtest2-suite-perl', 'octave',
+    'wine', 'wine64', 'python3-venv',
+    'Perl::Tidy@20260826', 'maturin==1.16.0', 'ruff==0.17.6', 'pytest==9.2.0',
+    'miss_hit==0.9.44', 'gofumpt@v0.8.0', 'goimports@v0.31.0',
+    'staticcheck@v0.8.2', 'golangci-lint@v2.15.0', 'typescript@5.9.3',
+    'eslint@9.39.5', 'typescript-eslint@8.74.0', 'prettier@3.10.1', '@types/node@22.20.7',
+    ...targets,
+    'cargo fetch --locked',
+    'cargo fetch --locked --manifest-path python/pyo3/Cargo.toml',
+  ];
+  for (const item of required) assert.ok(source.includes(item), `setup misses ${item}`);
+}
+
+const setupPath = new URL('./gate-setup.sh', import.meta.url);
+test('Given gate prerequisites, when setup is checked, then each is installed or fetched', () => {
+  checkSetup(readFileSync(setupPath, 'utf8'));
+});
+
+test('Given a removed setup tool, when checked, then its name is reported', () => {
+  const source = readFileSync(setupPath, 'utf8');
+  checkSetup(source);
+  for (const item of ['Perl::Tidy@20260826', 'maturin==1.16.0', 'clang-tidy',
+    ...targets, 'cargo fetch --locked --manifest-path python/pyo3/Cargo.toml']) {
+    assert.throws(() => checkSetup(source.replaceAll(item, 'REMOVED')), (error) =>
+      error.message.includes(`setup misses ${item}`));
+  }
+});
+
+test('Given Perl formatting, when the gate runs, then it names the pinned version', () => {
+  assert.match(readFileSync(gate, 'utf8'), /step "Perl: perltidy 20260826 -st shows no change"/);
+});
