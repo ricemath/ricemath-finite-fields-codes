@@ -1,6 +1,10 @@
-# @ricemath/finite-fields-codes
+# @ricemath/finite-fields-codes, for JavaScript and TypeScript
 
-This package calculates in finite fields and in coding theory. It has prime fields, polynomials over GF(p), factorization, Reed-Solomon, BCH, Hamming and Reed-Muller codes, and code bounds. Every number comes from the packaged .wasm file. The JavaScript wrapper computes nothing.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#vb)
+
+This package does exact arithmetic with small number systems that wrap around, and it builds codes that repair damaged data. Data on a disc, a QR code or a radio link can lose a few symbols. A code adds extra symbols to the data, so that the receiver can find the damage and put the data right again. For example, you can encode 4 data bits as 7 bits. If the receiver gets one of the 7 bits wrong, the library finds which bit is wrong and gives back the right 4 bits. Engineers, students and teachers of coding theory use it. So do people who need exact results and not rounded ones.
+
+The package has prime fields, polynomials over GF(p), factoring, Reed-Solomon, BCH, Hamming and Reed-Muller codes, and code bounds. Every number comes from a WebAssembly file in the package. The JavaScript code computes nothing. The package has TypeScript types.
 
 ## Install
 
@@ -8,71 +12,2135 @@ This package calculates in finite fields and in coding theory. It has prime fiel
 npm install @ricemath/finite-fields-codes
 ```
 
-Use Node 22 or later. The package is an ES module only. It has no `require` entry.
+- Use Node 22 or later, or a browser that runs WebAssembly.
+- The package is an ES module only. It has no `require` entry.
+- The release on npm is 0.1.1 (2026-12-10).
+- Import it like this:
 
-## Example (Node)
+```js
+import { load } from "@ricemath/finite-fields-codes";
+```
+
+In the examples below, `m` is the loaded module: `const m = await load();`. All functions are members of `m.f64`.
+
+## Quick start
+
+**Node.** This program gets a result:
 
 ```js
 import { load } from "@ricemath/finite-fields-codes";
 
 const m = await load();
-console.log(m.f64.isPrime(97));
-console.log(m.f64.polyAdd(5, [1, 0, 1], [1, 1]));
-console.log(m.f64.sphereVolume(2, 7, 3));
-// Expected output:
-// true
-// [ 2, 1, 1 ]
-// 64n
+const word = m.f64.hammingEncode(3, 0b1011);
+const wrong = word ^ 0b100n; // one bit is damaged
+console.log(m.f64.hammingDecode(3, wrong));
 ```
 
-## Example (browser)
+Printed:
 
-Call `load()` with no argument. It fetches `finite-fields-codes.wasm` from the folder of `finite-fields-codes.js`. The server must send that file.
+```text
+{ codeword: 85n, message: 11n, errors: 1 }
+```
 
-A bundler can move the .wasm file. In that case, pass the bytes or a compiled `WebAssembly.Module` to `load()`.
+**Node.** This program shows an error:
+
+```js
+import { load, FiniteFieldsCodesError } from "@ricemath/finite-fields-codes";
+
+const m = await load();
+try {
+  m.f64.hammingEncode(9, 1);
+} catch (e) {
+  console.log(e instanceof FiniteFieldsCodesError);
+  console.log(e.status, e.code, e.input);
+  console.log(e.reason);
+}
+```
+
+Printed:
+
+```text
+true
+257 invalid_input r
+must be in 2..=6
+```
+
+**Browser.** Call `load()` with no argument. It fetches `finite-fields-codes.wasm` from the folder of `finite-fields-codes.js`. The server must send that file. A bundler can move the .wasm file. In that case, pass the bytes or a compiled `WebAssembly.Module` to `load()`.
 
 ```js
 import { load } from "@ricemath/finite-fields-codes";
 
 const bytes = await (await fetch("/assets/finite-fields-codes.wasm")).arrayBuffer();
 const m = await load(bytes);
+console.log(m.f64.isPrime(97)); // true
 ```
 
 ## Functions
 
-All functions are members of `m.f64`. The file `finite-fields-codes.d.ts` has the types.
+All functions are members of `m.f64`. Each name below links to its section.
 
-| Function or group | Use |
+| Function | Use |
 | --- | --- |
-| `call(name, args)` | Call a function by its C name. |
-| `isPrime` | Test if a number is prime. |
-| `poly*` (`polyDegree`, `polyAdd`, `polySub`, `polyMul`, `polyRem`, `polyGcd`, `polyMonic`, `polyDerivative`, `polyScale`, `polyDivRem`, `polyEval`, `polyMulMod`, `polyPowMod`) | Polynomial arithmetic over GF(p). |
-| `squarefreeFactorization`, `distinctDegreeFactorization`, `equalDegreeFactorization`, `factor` | Factor a polynomial over GF(p). |
-| `isIrreducible`, `isPrimitive`, `orderOfX`, `firstIrreducible`, `firstPrimitive`, `countIrreducible`, `countPrimitive` | Irreducible and primitive polynomials. |
-| `rsGenerator`, `rsEncode`, `rsSyndromes`, `rsDecode`, `rsDecodeErasures` | Reed-Solomon codes. |
-| `bchGenerator`, `bchDimension`, `bchEncode`, `bchSyndromes`, `bchDecode` | Binary BCH codes. |
-| `qrGenerators`, `cyclicEncode` | Quadratic-residue and cyclic codes. |
-| `hammingEncode`, `hammingSyndrome`, `hammingDecode`, `extendedHammingEncode`, `extendedHammingDecode` | Hamming codes. |
-| `rmDimension`, `rmGenerator`, `rmEncode`, `rmDecode`, `rm1DecodeMl`, `rm1DecodeSoft` | Reed-Muller codes. |
-| `weightDistribution`, `krawtchouk`, `macwilliams` | Weight distribution and MacWilliams transform. |
-| `sphereVolume`, `singletonBound`, `hammingBound`, `gilbertVarshamovBound`, `plotkinBound`, `griesmerLength` | Code bounds. |
+| [`call`](#call) | Call a function by its C name. |
+| [`isPrime`](#isprime) | Tells you if a number is a prime. |
+| [`polyDegree`](#polydegree) | Tells you the highest power of `x` in a polynomial. |
+| [`polyAdd`](#polyadd) | Adds two polynomials. |
+| [`polySub`](#polysub) | Subtracts one polynomial from another. |
+| [`polyScale`](#polyscale) | Multiplies each coefficient of a polynomial by one number. |
+| [`polyMul`](#polymul) | Multiplies two polynomials. |
+| [`polyDivRem`](#polydivrem) | Divides one polynomial by another and gives the quotient and the remainder. |
+| [`polyRem`](#polyrem) | Gives the remainder when you divide one polynomial by another. |
+| [`polyMonic`](#polymonic) | Scales a polynomial so that its highest coefficient is 1. |
+| [`polyGcd`](#polygcd) | Finds the largest polynomial that divides two polynomials. |
+| [`polyEval`](#polyeval) | Puts a number into a polynomial and gives the result. |
+| [`polyDerivative`](#polyderivative) | Gives the slope polynomial of a polynomial, that is, its formal derivative. |
+| [`polyMulMod`](#polymulmod) | Multiplies two polynomials and keeps only the remainder after division by a third one. |
+| [`polyPowMod`](#polypowmod) | Raises a polynomial to a large power and keeps only the remainder after division by another polynomial. |
+| [`isIrreducible`](#isirreducible) | Tells you if a polynomial can be split into smaller polynomials. |
+| [`orderOfX`](#orderofx) | Tells you how many times you must multiply `x` by itself, modulo a polynomial, to get 1. |
+| [`isPrimitive`](#isprimitive) | Tells you if a polynomial is irreducible and if its root makes every non-zero element. |
+| [`firstIrreducible`](#firstirreducible) | Finds the first irreducible polynomial of a given degree. |
+| [`firstPrimitive`](#firstprimitive) | Finds the first primitive polynomial of a given degree. |
+| [`countIrreducible`](#countirreducible) | Counts the monic irreducible polynomials of one degree over GF(p). |
+| [`countPrimitive`](#countprimitive) | Counts the monic primitive polynomials of one degree over GF(p). |
+| [`squarefreeFactorization`](#squarefreefactorization) | Splits a polynomial into parts that have no repeated factor. |
+| [`distinctDegreeFactorization`](#distinctdegreefactorization) | Groups the factors of a polynomial by their degree. |
+| [`equalDegreeFactorization`](#equaldegreefactorization) | Splits a polynomial whose factors all have the same degree into those factors. |
+| [`factor`](#factor) | Splits a polynomial into its irreducible parts, with the number of times each part occurs. |
+| [`hammingEncode`](#hammingencode) | Turns a short message into a longer word with check bits. |
+| [`hammingSyndrome`](#hammingsyndrome) | Computes a check number for a received word. |
+| [`hammingDecode`](#hammingdecode) | Repairs a received word that has at most one wrong bit, and gives back the message. |
+| [`extendedHammingEncode`](#extendedhammingencode) | Like the Hamming encoder, but it adds one more check bit. |
+| [`extendedHammingDecode`](#extendedhammingdecode) | Repairs one wrong bit and reports when two bits are wrong, which it cannot repair. |
+| [`bchGenerator`](#bchgenerator) | Gives the polynomial that all words of a BCH code share. |
+| [`bchDimension`](#bchdimension) | Tells you how many message bits one word of a BCH code holds. |
+| [`bchEncode`](#bchencode) | Turns a message into a BCH codeword that can survive a few wrong bits. |
+| [`bchSyndromes`](#bchsyndromes) | Computes the check values of a received word. |
+| [`bchDecode`](#bchdecode) | Repairs a received word that has up to `t` wrong bits, and gives back the message. |
+| [`qrGenerators`](#qrgenerators) | Gives the two generator polynomials of the binary quadratic-residue code of a prime length. |
+| [`cyclicEncode`](#cyclicencode) | Encodes a message with the generator polynomial of any binary cyclic code. |
+| [`rsGenerator`](#rsgenerator) | Gives the polynomial that all words of a Reed-Solomon code share. |
+| [`rsEncode`](#rsencode) | Turns a message into a Reed-Solomon codeword. |
+| [`rsSyndromes`](#rssyndromes) | Computes the check values of a received word. |
+| [`rsDecode`](#rsdecode) | Repairs a received word that has up to `(n - k) / 2` wrong symbols. |
+| [`rsDecodeErasures`](#rsdecodeerasures) | Repairs a received word when you know the places of the lost symbols. |
+| [`rmDimension`](#rmdimension) | Tells you how many message bits one word of a Reed-Muller code holds. |
+| [`rmGenerator`](#rmgenerator) | Gives the rows that make up the code. |
+| [`rmEncode`](#rmencode) | Turns a message into a Reed-Muller codeword. |
+| [`rmDecode`](#rmdecode) | Repairs a received word that has some wrong bits, and gives back the message. |
+| [`rm1DecodeMl`](#rm1decodeml) | Repairs a received word of a first-order Reed-Muller code with the best possible guess. |
+| [`rm1DecodeSoft`](#rm1decodesoft) | Repairs a first-order Reed-Muller word from soft values, that is, from signed numbers that show how sure each bit is. |
+| [`sphereVolume`](#spherevolume) | Counts the words that differ from a given word in at most `r` places. |
+| [`singletonBound`](#singletonbound) | Tells you the most codewords that a code of a given length and distance can have, by a simple rule. |
+| [`hammingBound`](#hammingbound) | Tells you the most codewords that a code can have if the spheres around the codewords must not overlap. |
+| [`gilbertVarshamovBound`](#gilbertvarshamovbound) | Tells you how many codewords a code can surely have. |
+| [`plotkinBound`](#plotkinbound) | Tells you the most codewords of a binary code when the distance is large. |
+| [`griesmerLength`](#griesmerlength) | Tells you the shortest length that a code with `k` message symbols and distance `d` can have. |
+| [`weightDistribution`](#weightdistribution) | Counts how many codewords have each number of non-zero symbols. |
+| [`krawtchouk`](#krawtchouk) | Computes a number that you need to move between a code and its dual code. |
+| [`macwilliams`](#macwilliams) | Gives the weight counts of the dual code when you know the weight counts of the code. |
+
+Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order
+
+Words to know: a polynomial is a list of numbers, lowest power first, so `[1, 0, 1]` means `1 + x^2`. A codeword is a valid word of a code. A syndrome is a check value that is 0 when a word is a codeword. A binary word is a whole number, and bit 0 is the lowest bit.
+
+### `call`
+
+**In plain words:** Calls any function of the module by its C name. Use it when no wrapper function exists.
+
+**Call:** `m.f64.call(name, args)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `name` | `string` | none | The C name of the function. | Must be a known name. |
+| `args` | `unknown[]` | none | The arguments, in the order of the C function. | Optional. |
+
+**Result:** `unknown`. The result of the C function, in the shape that the wrapper uses.
+
+**Errors:** An unknown name throws `FiniteFieldsCodesError` with status 100 and code `bad_call`. It makes no call. Correct the name.
+
+**Example:**
+
+```js
+try {
+  m.f64.call("no_such_function", []);
+} catch (e) {
+  console.log(e.status, e.code);
+}
+```
+
+Printed:
+
+```text
+100 bad_call
+```
+
+**Method:** It looks up the name in the table of the module and calls the function.
+
+### `isPrime`
+
+**In plain words:** Tells you if a number is a prime. You need it before you make a field.
+
+**Call:** `m.f64.isPrime(n)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `n` | `number` | none | The number to test. | A whole number from 0 to 4294967295. |
+
+**Result:** `boolean`. `true` when `n` is prime.
+
+**Errors:** None for a number that fits in 32 bits.
+
+**Example:**
+
+```js
+console.log(m.f64.isPrime(97));
+console.log(m.f64.isPrime(91));
+```
+
+Printed:
+
+```text
+true
+false
+```
+
+**Method:** It uses a fixed set of bases in the Miller-Rabin test, which is exact for all 32-bit numbers.
+
+### `polyDegree`
+
+**In plain words:** Tells you the highest power of `x` in a polynomial. The zero polynomial has no degree.
+
+**Call:** `m.f64.polyDegree(a)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | `number[]` | coefficients | A polynomial, lowest power first. | Whole numbers. |
+
+**Result:** `{ degree, found }`. The degree.
+
+- `degree` (`number`): the highest power with a non-zero coefficient.
+- `found` (`boolean`): `false` when the polynomial is zero.
+
+**Errors:** None.
+
+**Example:**
+
+```js
+console.log(m.f64.polyDegree([1, 0, 1]));
+```
+
+Printed:
+
+```text
+{ degree: 2, found: true }
+```
+
+**Method:** It finds the last coefficient that is not zero.
+
+### `polyAdd`
+
+**In plain words:** Adds two polynomials.
+
+**Call:** `m.f64.polyAdd(field, a, b)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `a` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+| `b` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `number[]`. The sum.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `field` is not a prime or a coefficient is not below `field`. Correct the input.
+
+**Example:**
+
+```js
+console.log(m.f64.polyAdd(5, [1, 0, 1], [1, 1]));
+```
+
+Printed:
+
+```text
+[ 2, 1, 1 ]
+```
+
+**Method:** It adds the coefficients one by one.
+
+### `polySub`
+
+**In plain words:** Subtracts one polynomial from another.
+
+**Call:** `m.f64.polySub(field, a, b)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `a` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+| `b` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `number[]`. The difference `a - b`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `polyAdd`.
+
+**Example:**
+
+```js
+console.log(m.f64.polySub(5, [1, 0, 1], [1, 1]));
+```
+
+Printed:
+
+```text
+[ 0, 4, 1 ]
+```
+
+**Method:** It subtracts the coefficients one by one.
+
+### `polyScale`
+
+**In plain words:** Multiplies each coefficient of a polynomial by one number.
+
+**Call:** `m.f64.polyScale(field, c, a)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `c` | `number` | field element | The factor. | Below `p`. |
+| `a` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `number[]`. The product of `c` and `a`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `polyAdd`.
+
+**Example:**
+
+```js
+console.log(m.f64.polyScale(5, 3, [1, 0, 1]));
+```
+
+Printed:
+
+```text
+[ 3, 0, 3 ]
+```
+
+**Method:** It multiplies each coefficient by `c`.
+
+### `polyMul`
+
+**In plain words:** Multiplies two polynomials.
+
+**Call:** `m.f64.polyMul(field, a, b)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `a` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+| `b` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `number[]`. The product.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `polyAdd`, or when the product is too long.
+
+**Example:**
+
+```js
+console.log(m.f64.polyMul(5, [1, 0, 1], [1, 1]));
+```
+
+Printed:
+
+```text
+[ 1, 1, 1, 1 ]
+```
+
+**Method:** It uses the school method, with a sum for each power.
+
+### `polyDivRem`
+
+**In plain words:** Divides one polynomial by another and gives the quotient and the remainder. You need it for long division, as with whole numbers.
+
+**Call:** `m.f64.polyDivRem(field, a, b)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `a` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+| `b` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `{ quotient, remainder }`. The quotient and the remainder.
+
+- `quotient` (`number[]`): the quotient, lowest power first.
+- `remainder` (`number[]`): the remainder, lowest power first.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `polyAdd`, or when `b` is zero.
+
+**Example:**
+
+```js
+console.log(m.f64.polyDivRem(5, [1, 0, 1], [1, 1]));
+```
+
+Printed:
+
+```text
+{ quotient: [ 4, 1 ], remainder: [ 2 ] }
+```
+
+**Method:** It uses polynomial long division.
+
+### `polyRem`
+
+**In plain words:** Gives the remainder when you divide one polynomial by another.
+
+**Call:** `m.f64.polyRem(field, a, b)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `a` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+| `b` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `number[]`. The remainder.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `polyDivRem`.
+
+**Example:**
+
+```js
+console.log(m.f64.polyRem(5, [1, 0, 1], [1, 1]));
+```
+
+Printed:
+
+```text
+[ 2 ]
+```
+
+**Method:** It does long division and keeps the remainder.
+
+### `polyMonic`
+
+**In plain words:** Scales a polynomial so that its highest coefficient is 1. You need it to compare polynomials in a standard form.
+
+**Call:** `m.f64.polyMonic(field, a)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `a` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `number[]`. The monic polynomial.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `polyAdd`, or when `a` is zero.
+
+**Example:**
+
+```js
+console.log(m.f64.polyMonic(5, [2, 4]));
+```
+
+Printed:
+
+```text
+[ 3, 1 ]
+```
+
+**Method:** It multiplies by the inverse of the highest coefficient.
+
+### `polyGcd`
+
+**In plain words:** Finds the largest polynomial that divides two polynomials. You need it to find out if two polynomials share a factor.
+
+**Call:** `m.f64.polyGcd(field, a, b)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `a` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+| `b` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `number[]`. The monic greatest common divisor.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `polyAdd`.
+
+**Example:**
+
+```js
+console.log(m.f64.polyGcd(5, [4, 0, 1], [1, 1]));
+```
+
+Printed:
+
+```text
+[ 1, 1 ]
+```
+
+**Method:** It uses the Euclidean algorithm.
+
+### `polyEval`
+
+**In plain words:** Puts a number into a polynomial and gives the result. You need it to check if a number is a root.
+
+**Call:** `m.f64.polyEval(field, x, a)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `x` | `number` | field element | The point where the function is computed. | Below `p`. |
+| `a` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `number`. The value, a number below `field`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `polyAdd`, or when `x` is not below `field`.
+
+**Example:**
+
+```js
+console.log(m.f64.polyEval(5, 2, [1, 0, 1]));
+```
+
+Printed:
+
+```text
+0
+```
+
+**Method:** It uses Horner's rule.
+
+### `polyDerivative`
+
+**In plain words:** Gives the slope polynomial of a polynomial, that is, its formal derivative. You need it to find repeated factors.
+
+**Call:** `m.f64.polyDerivative(field, a)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `a` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `number[]`. The derivative.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `polyAdd`.
+
+**Example:**
+
+```js
+console.log(m.f64.polyDerivative(5, [1, 0, 1]));
+```
+
+Printed:
+
+```text
+[ 0, 2 ]
+```
+
+**Method:** It multiplies each coefficient by its power and lowers the power by 1.
+
+### `polyMulMod`
+
+**In plain words:** Multiplies two polynomials and keeps only the remainder after division by a third one. The answer stays small.
+
+**Call:** `m.f64.polyMulMod(field, a, b, m)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `a` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+| `b` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+| `m` | `number[]` | coefficients | The modulus polynomial. | Not zero. Coefficients below `p`. |
+
+**Result:** `number[]`. The product `a * b` reduced by `m`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `polyAdd`, or when `m` is zero.
+
+**Example:**
+
+```js
+console.log(m.f64.polyMulMod(5, [1, 1], [1, 1], [1, 0, 1]));
+```
+
+Printed:
+
+```text
+[ 0, 2 ]
+```
+
+**Method:** It multiplies and then takes the remainder.
+
+### `polyPowMod`
+
+**In plain words:** Raises a polynomial to a large power and keeps only the remainder after division by another polynomial.
+
+**Call:** `m.f64.polyPowMod(field, e, a, m)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `e` | `U64` | none | The exponent. | A `bigint` or a number, 0 or more. |
+| `a` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+| `m` | `number[]` | coefficients | The modulus polynomial. | Not zero. Coefficients below `p`. |
+
+**Result:** `number[]`. The power `a^e` reduced by `m`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `polyMulMod`.
+
+**Example:**
+
+```js
+console.log(m.f64.polyPowMod(5, 3, [1, 1], [1, 0, 1]));
+```
+
+Printed:
+
+```text
+[ 3, 2 ]
+```
+
+**Method:** It uses repeated squaring with a remainder at each step.
+
+### `isIrreducible`
+
+**In plain words:** Tells you if a polynomial can be split into smaller polynomials. You need it to check a modulus for an extension field.
+
+**Call:** `m.f64.isIrreducible(field, f)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `f` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `boolean`. `true` when `f` is irreducible.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `field` is not a prime or `f` is not valid.
+
+**Example:**
+
+```js
+console.log(m.f64.isIrreducible(2, [1, 1, 1]));
+console.log(m.f64.isIrreducible(2, [1, 0, 1]));
+```
+
+Printed:
+
+```text
+true
+false
+```
+
+**Method:** It uses the test of Rabin with powers of `x`.
+
+### `orderOfX`
+
+**In plain words:** Tells you how many times you must multiply `x` by itself, modulo a polynomial, to get 1.
+
+**Call:** `m.f64.orderOfX(field, f)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `f` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `bigint`. The order of `x`, a `bigint`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `f` is not valid or not irreducible.
+
+**Example:**
+
+```js
+console.log(m.f64.orderOfX(2, [1, 1, 1]));
+```
+
+Printed:
+
+```text
+3n
+```
+
+**Method:** It finds the order from the prime factors of the size of the group.
+
+### `isPrimitive`
+
+**In plain words:** Tells you if a polynomial is irreducible and if its root makes every non-zero element. You need it for the longest codes.
+
+**Call:** `m.f64.isPrimitive(field, f)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `f` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `boolean`. `true` when `f` is primitive.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `f` is not valid.
+
+**Example:**
+
+```js
+console.log(m.f64.isPrimitive(2, [1, 1, 1]));
+```
+
+Printed:
+
+```text
+true
+```
+
+**Method:** It tests if `f` is irreducible and if `x` has the largest possible order.
+
+### `firstIrreducible`
+
+**In plain words:** Finds the first irreducible polynomial of a given degree. You need it when you want some modulus and you do not mind which.
+
+**Call:** `m.f64.firstIrreducible(field, m)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `m` | `number` | none | The degree. | At least 1. |
+
+**Result:** `number[]`. The first monic irreducible polynomial of degree `m`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `field` is not a prime or `m` is out of range.
+
+**Example:**
+
+```js
+console.log(m.f64.firstIrreducible(2, 3));
+```
+
+Printed:
+
+```text
+[ 1, 1, 0, 1 ]
+```
+
+**Method:** It tries monic polynomials in order and tests each one.
+
+### `firstPrimitive`
+
+**In plain words:** Finds the first primitive polynomial of a given degree.
+
+**Call:** `m.f64.firstPrimitive(field, m)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `m` | `number` | none | The degree. | At least 1. |
+
+**Result:** `number[]`. The first monic primitive polynomial of degree `m`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `field` is not a prime or `m` is out of range.
+
+**Example:**
+
+```js
+console.log(m.f64.firstPrimitive(2, 3));
+```
+
+Printed:
+
+```text
+[ 1, 1, 0, 1 ]
+```
+
+**Method:** It tries monic polynomials in order and tests each one.
+
+### `countIrreducible`
+
+**In plain words:** Counts the monic irreducible polynomials of one degree over GF(p).
+
+**Call:** `m.f64.countIrreducible(field, m)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `m` | `number` | none | The degree. | At least 1. |
+
+**Result:** `bigint`. How many monic irreducible polynomials of degree `m` there are.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `field` is not a prime or `m` is out of range.
+
+**Example:**
+
+```js
+console.log(m.f64.countIrreducible(2, 4));
+```
+
+Printed:
+
+```text
+3n
+```
+
+**Method:** It counts with the necklace formula.
+
+### `countPrimitive`
+
+**In plain words:** Counts the monic primitive polynomials of one degree over GF(p).
+
+**Call:** `m.f64.countPrimitive(field, m)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `m` | `number` | none | The degree. | At least 1. |
+
+**Result:** `bigint`. How many monic primitive polynomials of degree `m` there are.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `field` is not a prime or `m` is out of range.
+
+**Example:**
+
+```js
+console.log(m.f64.countPrimitive(2, 4));
+```
+
+Printed:
+
+```text
+2n
+```
+
+**Method:** It counts the elements of full order and divides by `m`.
+
+### `squarefreeFactorization`
+
+**In plain words:** Splits a polynomial into parts that have no repeated factor. You need it as the first step of factoring.
+
+**Call:** `m.f64.squarefreeFactorization(field, f)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `f` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `{ multiplicity, len, coeffs }[]`. The square-free parts of `f`, each with its multiplicity.
+
+- `multiplicity` (`number`): how many times the factor divides the polynomial.
+- `len` (`number`): the number of coefficients of the factor.
+- `coeffs` (`number[]`): the coefficients of the factor, lowest power first.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `field` is not a prime or `f` is zero or not valid.
+
+**Example:**
+
+```js
+console.log(m.f64.squarefreeFactorization(5, [1, 2, 1]));
+```
+
+Printed:
+
+```text
+[ { multiplicity: 2, len: 2, coeffs: [ 1, 1 ] } ]
+```
+
+**Method:** It uses the derivative and the gcd, and takes the p-th root when needed.
+
+### `distinctDegreeFactorization`
+
+**In plain words:** Groups the factors of a polynomial by their degree. You need it as the second step of factoring.
+
+**Call:** `m.f64.distinctDegreeFactorization(field, f)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `f` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `{ multiplicity, len, coeffs }[]`. The parts of `f` that have factors of one degree each.
+
+- `multiplicity` (`number`): how many times the factor divides the polynomial.
+- `len` (`number`): the number of coefficients of the factor.
+- `coeffs` (`number[]`): the coefficients of the factor, lowest power first.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `field` is not a prime or `f` is zero or not valid.
+
+**Example:**
+
+```js
+console.log(m.f64.distinctDegreeFactorization(5, [4, 0, 1]));
+```
+
+Printed:
+
+```text
+[ { multiplicity: 1, len: 3, coeffs: [ 4, 0, 1 ] } ]
+```
+
+**Method:** It takes the gcd of `f` with `x` to the power `p^d` minus `x`, for each degree `d`.
+
+### `equalDegreeFactorization`
+
+**In plain words:** Splits a polynomial whose factors all have the same degree into those factors. You need it as the last step of factoring.
+
+**Call:** `m.f64.equalDegreeFactorization(field, d, f)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `d` | `number` | none | The degree of every factor. | At least 1. It divides the degree of `f`. |
+| `f` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `{ multiplicity, len, coeffs }[]`. The factors of `f`, which all have degree `d`.
+
+- `multiplicity` (`number`): how many times the factor divides the polynomial.
+- `len` (`number`): the number of coefficients of the factor.
+- `coeffs` (`number[]`): the coefficients of the factor, lowest power first.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `field` is not a prime, `d` is not valid or `f` is not valid.
+
+**Example:**
+
+```js
+console.log(m.f64.equalDegreeFactorization(5, 1, [4, 0, 1]));
+```
+
+Printed:
+
+```text
+[
+  { multiplicity: 1, len: 2, coeffs: [ 1, 1 ] },
+  { multiplicity: 1, len: 2, coeffs: [ 4, 1 ] }
+]
+```
+
+**Method:** It uses the Cantor-Zassenhaus method with powers and gcds.
+
+### `factor`
+
+**In plain words:** Splits a polynomial into its irreducible parts, with the number of times each part occurs. It answers the question: what is this polynomial made of?
+
+**Call:** `m.f64.factor(field, f)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `f` | `number[]` | coefficients | A polynomial, lowest power first. | Each coefficient is below `p`. |
+
+**Result:** `{ multiplicity, len, coeffs }[]`. All irreducible factors of `f`, with multiplicities.
+
+- `multiplicity` (`number`): how many times the factor divides the polynomial.
+- `len` (`number`): the number of coefficients of the factor.
+- `coeffs` (`number[]`): the coefficients of the factor, lowest power first.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `field` is not a prime or `f` is zero or not valid.
+
+**Example:**
+
+```js
+console.log(m.f64.factor(5, [4, 0, 1]));
+```
+
+Printed:
+
+```text
+[
+  { multiplicity: 1, len: 2, coeffs: [ 1, 1 ] },
+  { multiplicity: 1, len: 2, coeffs: [ 4, 1 ] }
+]
+```
+
+**Method:** It runs the three steps in order: square-free, distinct-degree and equal-degree.
+
+### `hammingEncode`
+
+**In plain words:** Turns a short message into a longer word with check bits. It lets the receiver find and repair one wrong bit.
+
+**Call:** `m.f64.hammingEncode(r, message)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `number` | bits | The number of check bits. | 2 to 6. |
+| `message` | `U64` | bits | The data bits. | A `bigint` or a number below `2^(2^r - r - 1)`. |
+
+**Result:** `bigint`. The codeword, a `bigint` of `2^r - 1` bits.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `r` is outside 2 to 6 or `message` has too many bits.
+
+**Example:**
+
+```js
+console.log(m.f64.hammingEncode(3, 0b1011));
+```
+
+Printed:
+
+```text
+85n
+```
+
+**Method:** It places the data bits and sets each check bit to the parity of its group.
+
+### `hammingSyndrome`
+
+**In plain words:** Computes a check number for a received word. A zero means no error was found. Any other number is the place of the wrong bit.
+
+**Call:** `m.f64.hammingSyndrome(r, word)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `number` | bits | The number of check bits. | 2 to 6. |
+| `word` | `U64` | bits | The received word. | A `bigint` or a number of at most `2^r - 1` bits. |
+
+**Result:** `number`. The syndrome, a number from 0 to `2^r - 1`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `r` is outside 2 to 6 or `word` has too many bits.
+
+**Example:**
+
+```js
+const word = m.f64.hammingEncode(3, 0b1011);
+console.log(m.f64.hammingSyndrome(3, word));
+console.log(m.f64.hammingSyndrome(3, word ^ 0b100n));
+```
+
+Printed:
+
+```text
+0
+3
+```
+
+**Method:** It adds, with exclusive or, the positions of all bits that are set.
+
+### `hammingDecode`
+
+**In plain words:** Repairs a received word that has at most one wrong bit, and gives back the message.
+
+**Call:** `m.f64.hammingDecode(r, word)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `number` | bits | The number of check bits. | 2 to 6. |
+| `word` | `U64` | bits | The received word. | A `bigint` or a number of at most `2^r - 1` bits. |
+
+**Result:** `{ codeword, message, errors }`. The repaired codeword, the message and the number of repaired bits.
+
+- `codeword` (`bigint`): the repaired codeword, as bits.
+- `message` (`bigint`): the message, as bits.
+- `errors` (`number`): the number of repaired bits.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `r` is outside 2 to 6 or `word` has too many bits.
+
+**Example:**
+
+```js
+const word = m.f64.hammingEncode(3, 0b1011);
+console.log(m.f64.hammingDecode(3, word ^ 0b100n));
+```
+
+Printed:
+
+```text
+{ codeword: 85n, message: 11n, errors: 1 }
+```
+
+**Method:** It computes the syndrome and flips the bit that it points to.
+
+### `extendedHammingEncode`
+
+**In plain words:** Like the Hamming encoder, but it adds one more check bit. The receiver can then also see that two bits are wrong.
+
+**Call:** `m.f64.extendedHammingEncode(r, message)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `number` | bits | The number of check bits. | 2 to 6. |
+| `message` | `U64` | bits | The data bits. | A `bigint` or a number below `2^(2^r - r - 1)`. |
+
+**Result:** `bigint`. The codeword, a `bigint` of `2^r` bits.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `r` is outside 2 to 6 or `message` has too many bits.
+
+**Example:**
+
+```js
+console.log(m.f64.extendedHammingEncode(3, 0b1011));
+```
+
+Printed:
+
+```text
+85n
+```
+
+**Method:** It encodes with Hamming and adds an overall parity bit.
+
+### `extendedHammingDecode`
+
+**In plain words:** Repairs one wrong bit and reports when two bits are wrong, which it cannot repair.
+
+**Call:** `m.f64.extendedHammingDecode(r, word)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `number` | bits | The number of check bits. | 2 to 6. |
+| `word` | `U64` | bits | The received word. | A `bigint` or a number of at most `2^r` bits. |
+
+**Result:** `{ codeword, message, errors }`. The repaired codeword, the message and the number of repaired bits.
+
+- `codeword` (`bigint`): the repaired codeword, as bits.
+- `message` (`bigint`): the message, as bits.
+- `errors` (`number`): the number of repaired bits.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `r` is outside 2 to 6 or `word` has too many bits. It throws it with code `decoding_failure` when two bits are wrong. Ask for the word again.
+
+**Example:**
+
+```js
+const word = m.f64.extendedHammingEncode(3, 0b1011);
+console.log(m.f64.extendedHammingDecode(3, word ^ 0b100n));
+try {
+  m.f64.extendedHammingDecode(3, word ^ 0b101n);
+} catch (e) {
+  console.log(e.code);
+}
+```
+
+Printed:
+
+```text
+{ codeword: 85n, message: 11n, errors: 1 }
+decoding_failure
+```
+
+**Method:** It compares the syndrome with the overall parity.
+
+### `bchGenerator`
+
+**In plain words:** Gives the polynomial that all words of a BCH code share. You need it to build the code.
+
+**Call:** `m.f64.bchGenerator(m, prim, t)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | none | The size parameter. The length is `2^m - 1`. | 2 to 6. |
+| `prim` | `number` | bits | A primitive polynomial of degree `m`, written as bits. | Whole number. |
+| `t` | `number` | bits | The number of bit errors to repair. | At least 1. |
+
+**Result:** `bigint`. The generator polynomial, a `bigint` of bits.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `m` is outside 2 to 6, `prim` is not primitive of degree `m`, or the generator degree is not below `n`.
+
+**Example:**
+
+```js
+console.log(m.f64.bchGenerator(4, 0b10011, 2));
+```
+
+Printed:
+
+```text
+465n
+```
+
+**Method:** It multiplies the minimal polynomials of the first `2t` powers of the root.
+
+### `bchDimension`
+
+**In plain words:** Tells you how many message bits one word of a BCH code holds.
+
+**Call:** `m.f64.bchDimension(m, prim, t)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | none | The size parameter. The length is `2^m - 1`. | 2 to 6. |
+| `prim` | `number` | bits | A primitive polynomial of degree `m`, written as bits. | Whole number. |
+| `t` | `number` | bits | The number of bit errors to repair. | At least 1. |
+
+**Result:** `number`. The number of message bits.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `bchGenerator`.
+
+**Example:**
+
+```js
+console.log(m.f64.bchDimension(4, 0b10011, 2));
+```
+
+Printed:
+
+```text
+7
+```
+
+**Method:** It subtracts the generator degree from `n`.
+
+### `bchEncode`
+
+**In plain words:** Turns a message into a BCH codeword that can survive a few wrong bits.
+
+**Call:** `m.f64.bchEncode(m, prim, t, message)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | none | The size parameter. The length is `2^m - 1`. | 2 to 6. |
+| `prim` | `number` | bits | A primitive polynomial of degree `m`, written as bits. | Whole number. |
+| `t` | `number` | bits | The number of bit errors to repair. | At least 1. |
+| `message` | `U64` | bits | The data bits. | A `bigint` or a number below `2^k`. |
+
+**Result:** `bigint`. The codeword, a `bigint` of `n` bits.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `bchGenerator`, or when `message` is too large.
+
+**Example:**
+
+```js
+console.log(m.f64.bchEncode(4, 0b10011, 2, 93));
+```
+
+Printed:
+
+```text
+24056n
+```
+
+**Method:** It shifts the message, divides by the generator and appends the remainder.
+
+### `bchSyndromes`
+
+**In plain words:** Computes the check values of a received word. They are all zero when the word is a codeword.
+
+**Call:** `m.f64.bchSyndromes(m, prim, t, word)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | none | The size parameter. The length is `2^m - 1`. | 2 to 6. |
+| `prim` | `number` | bits | A primitive polynomial of degree `m`, written as bits. | Whole number. |
+| `t` | `number` | bits | The number of bit errors to repair. | At least 1. |
+| `word` | `U64` | bits | The received word. | A `bigint` or a number below `2^n`. |
+
+**Result:** `number[]`. The `2t` check values. All are 0 for a codeword.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `bchGenerator`, or when `word` is too large.
+
+**Example:**
+
+```js
+const word = m.f64.bchEncode(4, 0b10011, 2, 93);
+console.log(m.f64.bchSyndromes(4, 0b10011, 2, word));
+console.log(m.f64.bchSyndromes(4, 0b10011, 2, word ^ 1n));
+```
+
+Printed:
+
+```text
+[ 0, 0, 0, 0 ]
+[ 1, 1, 1, 1 ]
+```
+
+**Method:** It puts the powers of the root into the word polynomial.
+
+### `bchDecode`
+
+**In plain words:** Repairs a received word that has up to `t` wrong bits, and gives back the message.
+
+**Call:** `m.f64.bchDecode(m, prim, t, word)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | none | The size parameter. The length is `2^m - 1`. | 2 to 6. |
+| `prim` | `number` | bits | A primitive polynomial of degree `m`, written as bits. | Whole number. |
+| `t` | `number` | bits | The number of bit errors to repair. | At least 1. |
+| `word` | `U64` | bits | The received word. | A `bigint` or a number below `2^n`. |
+
+**Result:** `{ codeword, message, errors }`. The repaired codeword, the message and the number of repaired bits.
+
+- `codeword` (`bigint`): the repaired codeword, as bits.
+- `message` (`bigint`): the message, as bits.
+- `errors` (`number`): the number of repaired bits.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `bchSyndromes`. It throws it with code `decoding_failure` when more than `t` bits are wrong.
+
+**Example:**
+
+```js
+const word = m.f64.bchEncode(4, 0b10011, 2, 93);
+console.log(m.f64.bchDecode(4, 0b10011, 2, word ^ 0b100001n));
+```
+
+Printed:
+
+```text
+{ codeword: 24056n, message: 93n, errors: 2 }
+```
+
+**Method:** It finds the error positions from the syndromes and flips those bits.
+
+### `qrGenerators`
+
+**In plain words:** Gives the two generator polynomials of the binary quadratic-residue code of a prime length.
+
+**Call:** `m.f64.qrGenerators(n)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `n` | `number` | bits | The code length. | A prime for which a quadratic-residue code exists. |
+
+**Result:** `{ g1, g2 }`. The two generator polynomials, as bits.
+
+- `g1` (`bigint`): the first generator polynomial, as bits.
+- `g2` (`bigint`): the second generator polynomial, as bits.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when no quadratic-residue code exists for `n`.
+
+**Example:**
+
+```js
+console.log(m.f64.qrGenerators(7));
+```
+
+Printed:
+
+```text
+{ g1: 11n, g2: 13n }
+```
+
+**Method:** It builds the polynomials from the quadratic residues and the non-residues modulo `n`.
+
+### `cyclicEncode`
+
+**In plain words:** Encodes a message with the generator polynomial of any binary cyclic code.
+
+**Call:** `m.f64.cyclicEncode(n, g, message)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `n` | `number` | bits | The code length. | 1 to 64. |
+| `g` | `U64` | bits | The generator polynomial of the cyclic code, as bits. | A `bigint` or a number. |
+| `message` | `U64` | bits | The data bits. | A `bigint` or a number below `2^k`. |
+
+**Result:** `bigint`. The codeword, a `bigint`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `n` is out of range, `g` is not valid, or `message` is too large.
+
+**Example:**
+
+```js
+const { g1 } = m.f64.qrGenerators(7);
+console.log(m.f64.cyclicEncode(7, g1, 5));
+```
+
+Printed:
+
+```text
+44n
+```
+
+**Method:** It shifts the message, divides by `g` and appends the remainder.
+
+### `rsGenerator`
+
+**In plain words:** Gives the polynomial that all words of a Reed-Solomon code share.
+
+**Call:** `m.f64.rsGenerator(field, n, k, alpha)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `n` | `number` | symbols | The length of a word. | Whole number. |
+| `k` | `number` | symbols | The number of message symbols. | Whole number. |
+| `alpha` | `number` | field element | An element of the field of order exactly `n`. | 0 is not allowed. |
+
+**Result:** `number[]`. The generator polynomial, `n - k + 1` coefficients.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `n` or `k` is out of range, or `alpha` is 0 or does not have order `n`.
+
+**Example:**
+
+```js
+console.log(m.f64.rsGenerator(7, 6, 4, 3));
+```
+
+Printed:
+
+```text
+[ 6, 2, 1 ]
+```
+
+**Method:** It multiplies the factors `x` minus a power of `alpha`.
+
+### `rsEncode`
+
+**In plain words:** Turns a message into a Reed-Solomon codeword. The check symbols come first, then the message.
+
+**Call:** `m.f64.rsEncode(field, n, k, alpha, message)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `n` | `number` | symbols | The length of a word. | Whole number. |
+| `k` | `number` | symbols | The number of message symbols. | Whole number. |
+| `alpha` | `number` | field element | An element of the field of order exactly `n`. | 0 is not allowed. |
+| `message` | `number[]` | symbols | The data symbols. | `k` symbols, each below `p`. |
+
+**Result:** `number[]`. The codeword, `n` symbols. The check symbols come first.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `rsGenerator`, or when `message` has a wrong length or a symbol that is not below `field`.
+
+**Example:**
+
+```js
+console.log(m.f64.rsEncode(7, 6, 4, 3, [1, 2, 3, 4]));
+```
+
+Printed:
+
+```text
+[ 1, 3, 1, 2, 3, 4 ]
+```
+
+**Method:** It divides the shifted message by the generator and subtracts the remainder.
+
+### `rsSyndromes`
+
+**In plain words:** Computes the check values of a received word. They are all zero when the word has no damage.
+
+**Call:** `m.f64.rsSyndromes(field, n, k, alpha, word)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `n` | `number` | symbols | The length of a word. | Whole number. |
+| `k` | `number` | symbols | The number of message symbols. | Whole number. |
+| `alpha` | `number` | field element | An element of the field of order exactly `n`. | 0 is not allowed. |
+| `word` | `number[]` | symbols | The received word. | `n` symbols, each below `p`. |
+
+**Result:** `number[]`. The `n - k` check values. All are 0 for a codeword.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `rsGenerator`, or when `word` has a wrong length or symbol.
+
+**Example:**
+
+```js
+const word = [...m.f64.rsEncode(7, 6, 4, 3, [1, 2, 3, 4])];
+console.log(m.f64.rsSyndromes(7, 6, 4, 3, word));
+word[5] = 0;
+console.log(m.f64.rsSyndromes(7, 6, 4, 3, word));
+```
+
+Printed:
+
+```text
+[ 0, 0 ]
+[ 1, 5 ]
+```
+
+**Method:** It puts the powers of `alpha` into the word polynomial.
+
+### `rsDecode`
+
+**In plain words:** Repairs a received word that has up to `(n - k) / 2` wrong symbols.
+
+**Call:** `m.f64.rsDecode(field, n, k, alpha, word)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `n` | `number` | symbols | The length of a word. | Whole number. |
+| `k` | `number` | symbols | The number of message symbols. | Whole number. |
+| `alpha` | `number` | field element | An element of the field of order exactly `n`. | 0 is not allowed. |
+| `word` | `number[]` | symbols | The received word. | `n` symbols, each below `p`. |
+
+**Result:** `{ errors, codeword }`. The number of repaired symbols and the repaired word.
+
+- `errors` (`number`): the number of repaired symbols.
+- `codeword` (`number[]`): the repaired word.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `rsSyndromes`. It throws it with code `decoding_failure` when more than `(n - k) / 2` symbols are wrong.
+
+**Example:**
+
+```js
+const word = [...m.f64.rsEncode(7, 6, 4, 3, [1, 2, 3, 4])];
+word[5] = 0;
+console.log(m.f64.rsDecode(7, 6, 4, 3, word));
+```
+
+Printed:
+
+```text
+{ errors: 1, codeword: [ 1, 3, 1, 2, 3, 4 ] }
+```
+
+**Method:** It finds the error locator with the Berlekamp-Massey method, and finds the error values with the Forney method.
+
+### `rsDecodeErasures`
+
+**In plain words:** Repairs a received word when you know the places of the lost symbols.
+
+**Call:** `m.f64.rsDecodeErasures(field, n, k, alpha, word, erasures)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `n` | `number` | symbols | The length of a word. | Whole number. |
+| `k` | `number` | symbols | The number of message symbols. | Whole number. |
+| `alpha` | `number` | field element | An element of the field of order exactly `n`. | 0 is not allowed. |
+| `word` | `number[]` | symbols | The received word. | `n` symbols, each below `p`. |
+| `erasures` | `number[]` | positions | The places of the symbols that are known to be lost. | Each place is below `n`. |
+
+**Result:** `{ errors, codeword }`. The number of repaired symbols and the repaired word.
+
+- `errors` (`number`): the number of repaired symbols.
+- `codeword` (`number[]`): the repaired word.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input`, as for `rsSyndromes`, or when a place in `erasures` is not below `n`. It throws it with code `decoding_failure` when the damage is too large.
+
+**Example:**
+
+```js
+const word = [...m.f64.rsEncode(7, 6, 4, 3, [1, 2, 3, 4])];
+word[0] = 0;
+word[5] = 0;
+console.log(m.f64.rsDecodeErasures(7, 6, 4, 3, word, [0, 5]));
+```
+
+Printed:
+
+```text
+{ errors: 2, codeword: [ 1, 3, 1, 2, 3, 4 ] }
+```
+
+**Method:** It finds the error values at the known places with the Forney method.
+
+### `rmDimension`
+
+**In plain words:** Tells you how many message bits one word of a Reed-Muller code holds.
+
+**Call:** `m.f64.rmDimension(r, m)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `number` | none | The order of the code. | 0 to `m`. |
+| `m` | `number` | none | The size parameter. The length is `2^m`. | 1 to 6. |
+
+**Result:** `number`. The number of message bits.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `m` is outside 1 to 6 or `r` is above `m`.
+
+**Example:**
+
+```js
+console.log(m.f64.rmDimension(1, 3));
+```
+
+Printed:
+
+```text
+4
+```
+
+**Method:** It adds the binomial numbers of `m` choose `i`, for `i` from 0 to `r`.
+
+### `rmGenerator`
+
+**In plain words:** Gives the rows that make up the code. Any sum of rows is a codeword.
+
+**Call:** `m.f64.rmGenerator(r, m)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `number` | none | The order of the code. | 0 to `m`. |
+| `m` | `number` | none | The size parameter. The length is `2^m`. | 1 to 6. |
+
+**Result:** `bigint[]`. The rows, each a `bigint` of `2^m` bits.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `r` or `m` is out of range.
+
+**Example:**
+
+```js
+console.log(m.f64.rmGenerator(1, 3));
+```
+
+Printed:
+
+```text
+[ 255n, 170n, 204n, 240n ]
+```
+
+**Method:** It makes one row for each product of at most `r` variables.
+
+### `rmEncode`
+
+**In plain words:** Turns a message into a Reed-Muller codeword.
+
+**Call:** `m.f64.rmEncode(r, m, message)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `number` | none | The order of the code. | 0 to `m`. |
+| `m` | `number` | none | The size parameter. The length is `2^m`. | 1 to 6. |
+| `message` | `U64` | bits | The data bits. | A `bigint` or a number below `2^k`. |
+
+**Result:** `bigint`. The codeword, a `bigint` of `2^m` bits.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `r` or `m` is out of range, or `message` is too large.
+
+**Example:**
+
+```js
+console.log(m.f64.rmEncode(1, 3, 5));
+```
+
+Printed:
+
+```text
+51n
+```
+
+**Method:** It adds the rows of the generator that the message bits select.
+
+### `rmDecode`
+
+**In plain words:** Repairs a received word that has some wrong bits, and gives back the message.
+
+**Call:** `m.f64.rmDecode(r, m, word)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `number` | none | The order of the code. | 0 to `m`. |
+| `m` | `number` | none | The size parameter. The length is `2^m`. | 1 to 6. |
+| `word` | `U64` | bits | The received word. | A `bigint` or a number of at most `2^m` bits. |
+
+**Result:** `{ codeword, message, errors }`. The repaired codeword, the message and the number of repaired bits.
+
+- `codeword` (`bigint`): the repaired codeword, as bits.
+- `message` (`bigint`): the message, as bits.
+- `errors` (`number`): the number of repaired bits.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `r` or `m` is out of range or `word` is too large. It throws it with code `decoding_failure` when too many bits are wrong.
+
+**Example:**
+
+```js
+const word = m.f64.rmEncode(1, 3, 5);
+console.log(m.f64.rmDecode(1, 3, word ^ 0b100n));
+```
+
+Printed:
+
+```text
+{ codeword: 51n, message: 5n, errors: 1 }
+```
+
+**Method:** It uses majority votes, one level after the other.
+
+### `rm1DecodeMl`
+
+**In plain words:** Repairs a received word of a first-order Reed-Muller code with the best possible guess.
+
+**Call:** `m.f64.rm1DecodeMl(m, word)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | none | The size parameter. The length is `2^m`. | 1 to 6. |
+| `word` | `U64` | bits | The received word. | A `bigint` or a number of at most `2^m` bits. |
+
+**Result:** `{ codeword, message, errors }`. The repaired codeword, the message and the number of repaired bits.
+
+- `codeword` (`bigint`): the repaired codeword, as bits.
+- `message` (`bigint`): the message, as bits.
+- `errors` (`number`): the number of repaired bits.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `m` is outside 1 to 6 or `word` is too large.
+
+**Example:**
+
+```js
+const word = m.f64.rmEncode(1, 3, 5);
+console.log(m.f64.rm1DecodeMl(3, word ^ 0b100n));
+```
+
+Printed:
+
+```text
+{ codeword: 51n, message: 5n, errors: 1 }
+```
+
+**Method:** It picks the codeword that is nearest to the received word.
+
+### `rm1DecodeSoft`
+
+**In plain words:** Repairs a first-order Reed-Muller word from soft values, that is, from signed numbers that show how sure each bit is.
+
+**Call:** `m.f64.rm1DecodeSoft(m, soft)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | none | The size parameter. The length is `2^m`. | 1 to 6. |
+| `soft` | `number[]` | sample | One signed whole number for each bit of the word. | `2^m` values. |
+
+**Result:** `{ codeword, message, errors }`. The best codeword, the message and the number of bits that differ from the sign pattern of `soft`.
+
+- `codeword` (`bigint`): the repaired codeword, as bits.
+- `message` (`bigint`): the message, as bits.
+- `errors` (`number`): the number of repaired bits.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `m` is outside 1 to 6 or `soft` does not have `2^m` values.
+
+**Example:**
+
+```js
+console.log(m.f64.rm1DecodeSoft(3, [1, -1, 1, 1, -1, 1, 1, 1]));
+```
+
+Printed:
+
+```text
+{ codeword: 0n, message: 0n, errors: 2 }
+```
+
+**Method:** It picks the codeword with the best match to the soft values.
+
+### `sphereVolume`
+
+**In plain words:** Counts the words that differ from a given word in at most `r` places.
+
+**Call:** `m.f64.sphereVolume(q, n, r)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `q` | `number` | symbols | The number of symbols. | At least 2. |
+| `n` | `number` | symbols | The length. | 0 or more. |
+| `r` | `number` | symbols | The radius. | 0 to `n`. |
+
+**Result:** `bigint`. The number of words, a `bigint`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `q` is below 2, `r` is above `n`, or the result is too large.
+
+**Example:**
+
+```js
+console.log(m.f64.sphereVolume(2, 7, 3));
+```
+
+Printed:
+
+```text
+64n
+```
+
+**Method:** It sums `n` choose `i` times `(q - 1)^i`, for `i` from 0 to `r`.
+
+### `singletonBound`
+
+**In plain words:** Tells you the most codewords that a code of a given length and distance can have, by a simple rule.
+
+**Call:** `m.f64.singletonBound(q, n, d)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `q` | `number` | symbols | The number of symbols. | At least 2. |
+| `n` | `number` | symbols | The length. | At least 1. |
+| `d` | `number` | symbols | The least distance. | 1 to `n`. |
+
+**Result:** `bigint`. The most codewords, a `bigint`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when an input is out of range or the result is too large.
+
+**Example:**
+
+```js
+console.log(m.f64.singletonBound(2, 7, 3));
+```
+
+Printed:
+
+```text
+32n
+```
+
+**Method:** It computes the power.
+
+### `hammingBound`
+
+**In plain words:** Tells you the most codewords that a code can have if the spheres around the codewords must not overlap.
+
+**Call:** `m.f64.hammingBound(q, n, d)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `q` | `number` | symbols | The number of symbols. | At least 2. |
+| `n` | `number` | symbols | The length. | At least 1. |
+| `d` | `number` | symbols | The least distance. | 1 to `n`. |
+
+**Result:** `bigint`. The most codewords, a `bigint`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when an input is out of range or the result is too large.
+
+**Example:**
+
+```js
+console.log(m.f64.hammingBound(2, 7, 3));
+```
+
+Printed:
+
+```text
+16n
+```
+
+**Method:** It divides `q^n` by the sphere volume of radius `(d - 1) / 2`, rounded down.
+
+### `gilbertVarshamovBound`
+
+**In plain words:** Tells you how many codewords a code can surely have. A code of this size always exists.
+
+**Call:** `m.f64.gilbertVarshamovBound(q, n, d)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `q` | `number` | symbols | The number of symbols. | At least 2. |
+| `n` | `number` | symbols | The length. | At least 1. |
+| `d` | `number` | symbols | The least distance. | 1 to `n`. |
+
+**Result:** `bigint`. The number of codewords that a code surely can have, a `bigint`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when an input is out of range or the result is too large.
+
+**Example:**
+
+```js
+console.log(m.f64.gilbertVarshamovBound(2, 7, 3));
+```
+
+Printed:
+
+```text
+5n
+```
+
+**Method:** It divides `q^n` by the sphere volume of radius `d - 1`, rounded up.
+
+### `plotkinBound`
+
+**In plain words:** Tells you the most codewords of a binary code when the distance is large.
+
+**Call:** `m.f64.plotkinBound(n, d)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `n` | `number` | symbols | The length. | At least 1. |
+| `d` | `number` | symbols | The least distance. | 1 to `n`. |
+
+**Result:** `bigint`. The most codewords, a `bigint`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when an input is out of range or the bound does not hold (it needs `2d > n`).
+
+**Example:**
+
+```js
+console.log(m.f64.plotkinBound(10, 6));
+```
+
+Printed:
+
+```text
+6n
+```
+
+**Method:** It uses the Plotkin formula for `2d > n`.
+
+### `griesmerLength`
+
+**In plain words:** Tells you the shortest length that a code with `k` message symbols and distance `d` can have.
+
+**Call:** `m.f64.griesmerLength(q, k, d)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `q` | `number` | symbols | The number of symbols. | At least 2. |
+| `k` | `number` | symbols | The number of message symbols. | At least 1. |
+| `d` | `U64` | symbols | The least distance. | A `bigint` or a number, at least 1. |
+
+**Result:** `bigint`. The least length, a `bigint`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when an input is out of range or the result is too large.
+
+**Example:**
+
+```js
+console.log(m.f64.griesmerLength(2, 4, 3));
+```
+
+Printed:
+
+```text
+7n
+```
+
+**Method:** It sums `d` divided by `q^i`, rounded up, for `i` from 0 to `k` - 1.
+
+### `weightDistribution`
+
+**In plain words:** Counts how many codewords have each number of non-zero symbols. It shows how good a code is.
+
+**Call:** `m.f64.weightDistribution(field, n, k, generator)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `n` | `number` | symbols | The length. | 1 to 64. |
+| `k` | `number` | rows | The number of rows. | 1 to `n`. |
+| `generator` | `number[]` | symbols | The generator rows, `k` times `n` symbols, row by row. | Each symbol is below `p`. |
+
+**Result:** `bigint[]`. The counts. Place `i` holds the number of codewords of weight `i`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when an input is out of range, `generator` has a wrong length, or there are too many codewords.
+
+**Example:**
+
+```js
+console.log(m.f64.weightDistribution(2, 7, 4, [1,0,0,0,1,1,0, 0,1,0,0,0,1,1, 0,0,1,0,1,1,1, 0,0,0,1,1,0,1]));
+```
+
+Printed:
+
+```text
+[
+  1n, 0n, 0n, 7n,
+  7n, 0n, 0n, 1n
+]
+```
+
+**Method:** It makes every codeword from the generator rows and counts its weight.
+
+### `krawtchouk`
+
+**In plain words:** Computes a number that you need to move between a code and its dual code.
+
+**Call:** `m.f64.krawtchouk(q, n, j, x)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `q` | `number` | symbols | The number of symbols. | At least 2. |
+| `n` | `number` | symbols | The length. | 0 to 64. |
+| `j` | `number` | none | The index of the Krawtchouk number. | 0 to `n`. |
+| `x` | `number` | symbols | The weight. | 0 to `n`. |
+
+**Result:** `bigint`. The Krawtchouk number, a `bigint`. It can be negative.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when an input is out of range or the result is too large.
+
+**Example:**
+
+```js
+console.log(m.f64.krawtchouk(2, 7, 2, 3));
+```
+
+Printed:
+
+```text
+-3n
+```
+
+**Method:** It sums products of binomial numbers with signs.
+
+### `macwilliams`
+
+**In plain words:** Gives the weight counts of the dual code when you know the weight counts of the code.
+
+**Call:** `m.f64.macwilliams(q, n, k, a)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `q` | `number` | symbols | The number of symbols. | At least 2. |
+| `n` | `number` | symbols | The length. | 0 to 64. |
+| `k` | `number` | symbols | The dimension of the code. | Whole number. |
+| `a` | `U64[]` | counts | The weight counts of the code. | `n + 1` values, `bigint` or number. |
+
+**Result:** `bigint[]`. The weight counts of the dual code, `n + 1` values.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when an input is out of range or `a` is not a valid count list.
+
+**Example:**
+
+```js
+const a = m.f64.weightDistribution(2, 7, 4, [1,0,0,0,1,1,0, 0,1,0,0,0,1,1, 0,0,1,0,1,1,1, 0,0,0,1,1,0,1]);
+console.log(m.f64.macwilliams(2, 7, 4, a));
+```
+
+Printed:
+
+```text
+[
+  1n, 0n, 0n, 0n,
+  7n, 0n, 0n, 0n
+]
+```
+
+**Method:** It applies the MacWilliams transform with Krawtchouk numbers.
 
 ## Errors
 
-A core error throws `FiniteFieldsCodesError`. It has four members: `status`, `code`, `input` and `reason`. `status` is the full number. `code` is the name of the error kind. `input` names the bad input. `reason` tells why.
+A core error throws `FiniteFieldsCodesError`. It extends `Error`. It has four members:
+
+- `status`: the full number of the error.
+- `code`: the name of the error kind, in lower case, for example `invalid_input` or `decoding_failure`.
+- `input`: the name of the bad input.
+- `reason`: why the call failed.
 
 `STATUS` has these values: `OK` 0, `INVALID_INPUT` 1, `BUFFER_TOO_SMALL` 2, `NO_INVERSE` 3, `NO_VALUE` 4, `OVERFLOW` 5, `DECODING_FAILURE` 6, `NULL_POINTER` 7, `PANIC` 8, `UNKNOWN_ERROR` 9 and `BAD_CALL` 100. An unknown function name gives status 100 and makes no call.
 
-## Numbers and accuracy
+- `invalid_input`: an input is out of range or not valid. Correct the input.
+- `decoding_failure`: a decoder found more damage than the code can repair. Get the word again.
+- `overflow`: the result is too large. Use smaller inputs.
+- `bad_call`: the function name is not known. Check the name.
 
-Polynomial coefficients, field sizes and other `u32` values are JavaScript numbers. `u64` arguments take a `BigInt` or a number. `u64` results are `BigInt` values. Every value is an exact integer. There is no float type.
+## Number types
 
-The module gives the same bits as the native Rust build. The repository replays its fixture rows through the module and compares the bits. The fixtures show agreement on these cases. They are not a proof for all inputs.
+- Polynomial coefficients, field sizes and other 32-bit values are JavaScript numbers.
+- 64-bit arguments take a `BigInt` or a number. The type `U64` in the `.d.ts` file means `bigint | number`.
+- 64-bit results are `BigInt` values. Bit patterns of codewords are `BigInt` values.
+- Polynomials are arrays of numbers, lowest power first. Any array-like value is accepted as input.
+- Every value is an exact integer. There is no float type.
 
-## Documentation
+## Accuracy
 
-Read the full description at https://github.com/ricemath/ricemath-finite-fields-codes/blob/HEAD/docs/wasm.md
+The module gives the same bits as the native Rust build. The repository replays its test rows through the module and compares each result bit by bit. The rows agree on every case that was compared. They are not a proof for all inputs. The largest error is 0, because all values are exact whole numbers.
 
-## Licence
+## Release notes
 
-MIT OR Apache-2.0, at your option. See LICENSE-MIT, LICENSE-APACHE and NOTICE in the package.
+- **0.1.1 (2026-12-10):** The npm package `@ricemath/finite-fields-codes` is out. It holds a WebAssembly module and a JavaScript wrapper with 57 functions.
+
+Read the full list in the [CHANGELOG](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-finite-fields-codes/issues).
+
+## Technical notes
+
+- The wrapper is `finite-fields-codes.js`. It loads `finite-fields-codes.wasm`, calls its exports and turns the results into JavaScript values. It does no arithmetic.
+- The module has no float type. Arguments and results travel as 64-bit float slots that hold exact values. A 64-bit value travels as its bit pattern.
+- Build the package files with `bash wasm/build-npm.sh --offline`. The build puts the .wasm file and the licence files in `wasm/js/`.
+- Test with `node --test wasm/tests/`. The tests replay the checked rows through the module, check the type declarations, check the package files, and run each example of this page.
+- The full description is in [docs/wasm.md](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/wasm.md).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
