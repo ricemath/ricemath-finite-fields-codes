@@ -1,5 +1,5 @@
-// README test: runs the first "Example (Node)" block of wasm/js/README.md on the built package and
-// compares its output with the expected output in its comments; checks the section order and the links.
+// README test: runs each example block of wasm/js/README.md on the built package and
+// compares its output with the text block after it; checks the function sections; checks the section order and the links.
 // Usage: node --test wasm/tests/readme.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -16,15 +16,16 @@ const root = join(wasmDir, "..");
 const README = join(jsDir, "README.md");
 const OLD_NAME = "ricemath-finite-fields-codes-rust";
 const SECTIONS = [
-  "# @ricemath/finite-fields-codes",
+  "# @ricemath/finite-fields-codes, for JavaScript and TypeScript",
   "## Install",
-  "## Example (Node)",
-  "## Example (browser)",
+  "## Quick start",
   "## Functions",
   "## Errors",
-  "## Numbers and accuracy",
-  "## Documentation",
-  "## Licence",
+  "## Number types",
+  "## Accuracy",
+  "## Release notes",
+  "## Help",
+  "## Technical notes",
 ];
 
 /** Headings of the text outside code blocks. */
@@ -33,7 +34,7 @@ function headings(text) {
   let fence = false;
   for (const line of text.split("\n")) {
     if (line.startsWith("```")) fence = !fence;
-    else if (!fence && line.startsWith("#")) out.push(line);
+    else if (!fence && line.startsWith("#") && !line.startsWith("###")) out.push(line);
   }
   return out;
 }
@@ -45,31 +46,18 @@ function badLines(text) {
     if (line.includes(OLD_NAME)) bad.push(`line ${i + 1} names ${OLD_NAME}: ${line}`);
     for (const m of line.matchAll(/\]\(([^)]*)\)|(\b[a-z]+:\/\/[^\s)>`]+)/g)) {
       const url = m[1] ?? m[2];
-      if (!url.startsWith("https://")) bad.push(`line ${i + 1} has a link that does not start with https://: ${url}`);
+      if (!url.startsWith("https://") && !url.startsWith("#")) bad.push(`line ${i + 1} has a link that does not start with https://: ${url}`);
     }
   });
   return bad;
 }
 
-/** The first js block under "## Example (Node)". */
-function nodeExample(text) {
-  const after = text.split("\n## Example (Node)\n")[1];
-  assert.ok(after, "README has no Example (Node) section");
-  const m = /```js\n([\s\S]*?)```/.exec(after);
-  assert.ok(m, "no js block in Example (Node)");
-  return m[1];
-}
-
-/** Expected output: the comment lines after the "// Expected output:" line. */
-function expectedOutput(code) {
-  const lines = code.split("\n");
-  const at = lines.findIndex((l) => l.trim() === "// Expected output:");
-  assert.ok(at >= 0, "the example has no '// Expected output:' comment");
-  return lines
-    .slice(at + 1)
-    .filter((l) => l.startsWith("// "))
-    .map((l) => l.slice(3))
-    .join("\n");
+/** Every js block that a "Printed:" line and a text block follow: [code, expected output]. */
+function exampleBlocks(text) {
+  const out = [];
+  const re = /```js\n((?:(?!```)[\s\S])*?)```\n\nPrinted:\n\n```text\n([\s\S]*?)```/g;
+  for (const m of text.matchAll(re)) out.push([m[1], m[2].trimEnd()]);
+  return out;
 }
 
 function ensureWasm() {
@@ -80,20 +68,38 @@ function ensureWasm() {
   else execFileSync("bash", [join(wasmDir, "build-npm.sh"), "--offline"], { cwd: root, stdio: "inherit" });
 }
 
-test("the first Node example runs on the built package and prints its expected output", { timeout: 60_000 }, () => {
+test("every example block runs on the built package and prints the output that follows it", { timeout: 55_000 }, () => {
   ensureWasm();
-  const code = nodeExample(readFileSync(README, "utf8"));
+  const blocks = exampleBlocks(readFileSync(README, "utf8"));
+  assert.ok(blocks.length >= 56, "each function has an example, and the Quick start has two");
   const entry = pathToFileURL(join(jsDir, "finite-fields-codes.js")).href;
-  const patched = code.replace('"@ricemath/finite-fields-codes"', JSON.stringify(entry));
-  assert.notEqual(patched, code, "the example imports @ricemath/finite-fields-codes");
   const tmp = mkdtempSync(join(tmpdir(), "ffcodes-readme-"));
   try {
-    const file = join(tmp, "example.mjs");
-    writeFileSync(file, patched);
-    const actual = execFileSync("node", [file], { encoding: "utf8" }).trimEnd();
-    assert.equal(actual, expectedOutput(code));
+    blocks.forEach(([code, expected], i) => {
+      const prog = code.includes("import ")
+        ? code.replace('"@ricemath/finite-fields-codes"', JSON.stringify(entry))
+        : `import { load } from ${JSON.stringify(entry)};\nconst m = await load();\n${code}`;
+      const file = join(tmp, `example${i}.mjs`);
+      writeFileSync(file, prog);
+      const actual = execFileSync("node", [file], { encoding: "utf8" }).trimEnd();
+      assert.equal(actual, expected, `example ${i + 1}:\n${code}`);
+    });
   } finally {
     rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("each function of the declarations has a section with the parts of the row", () => {
+  const text = readFileSync(README, "utf8");
+  const names = [...readFileSync(join(jsDir, "finite-fields-codes.d.ts"), "utf8").matchAll(/^  (\w+)\(/gm)].map((m) => m[1]).filter((n) => n !== "constructor");
+  assert.ok(names.length >= 57);
+  for (const name of names) {
+    const at = text.indexOf(`\n### \`${name}\`\n`);
+    assert.ok(at >= 0, `no section for ${name}`);
+    const body = text.slice(at + 1).split(/\n### |\n## /)[0];
+    for (const part of ["**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**", "**Errors:**", "**Example:**", "**Method:**"]) {
+      assert.ok(body.includes(part), `${name} has no ${part}`);
+    }
   }
 });
 
