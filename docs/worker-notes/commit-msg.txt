@@ -1,3 +1,0 @@
-Fix fmt and clippy findings in mutants_11 tests; gate green
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
