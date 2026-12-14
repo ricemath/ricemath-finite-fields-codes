@@ -1,1 +1,2 @@
 Plan: the C page already has the required sections after the merge. Run tools/gate.sh to check it is green, and fix what fails.
+- 2026-12-14T10:15:08Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: README.md, capi/tests/c_page_examples.rs, docs/matlab.md, docs/readme-reference-tables.md, docs/worker-notes/demand-031f309dfc9a4a4aac156c1a64d06be3.md, matlab/tests/test_docs.m, src/lib.rs, tests/doc_examples.rs, tests/readme_for_users.rs, wasm/js/README.md, wasm/tests/readme.mjs.
