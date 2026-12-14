@@ -92,6 +92,22 @@ if ( -d File::Spec->catdir( $repository_tests, 'fixtures' ) ) {
     }
 }
 
+my $workflow_path = File::Spec->catfile( $dist, '..', '.github', 'workflows', 'cpan.yml' );
+if ( -f $workflow_path ) {
+    open my $workflow_handle, '<', $workflow_path
+        or croak "Cannot open $workflow_path: $!";
+    my $workflow = do { local $/ = undef; <$workflow_handle> };
+    close $workflow_handle or croak "Cannot close $workflow_path: $!";
+    Test2::V0::like( $workflow, qr/\bperl-v\*/xms, 'CPAN workflow accepts perl-v tags' );
+    Test2::V0::like( $workflow, qr/\bworkflow_dispatch\b/xms,
+        'CPAN workflow supports manual test runs' );
+    Test2::V0::like( $workflow, qr/^\s+environment:\s*cpan\s*$/xms,
+        'CPAN upload uses the cpan environment' );
+    Test2::V0::like( $workflow,
+        qr/if:\s*\$\{\{\s*github\.event_name\s*==\s*'push'.*?startsWith\(github\.ref,\s*'refs\/tags\/perl-v'\)/xs,
+        'CPAN upload is limited to a pushed perl-v tag' );
+}
+
 Test2::V0::done_testing();
 
 1;
