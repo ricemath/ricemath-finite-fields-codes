@@ -73,7 +73,8 @@ XD = {
 F7 = "f, _ := fc.NewFp(7)\n"
 F2 = "f, _ := fc.NewFp(2)\n"
 F3 = "f, _ := fc.NewFp(3)\n"
-EXT = F2 + "e, _ := fc.NewExtField(f, []uint32{1, 1, 0, 1})\nout := make([]uint32, 3)\n"
+EXT = F2 + "e, _ := fc.NewExtField(f, []uint32{1, 1, 0, 1})\n"
+EO = EXT + "out := make([]uint32, 3)\n"
 PO = "out := make([]uint32, fc.MaxLen)\n"
 
 
@@ -117,15 +118,15 @@ EX = {
     "poly::mul_mod": pl("MulMod", "[]uint32{1, 1}, []uint32{1, 1}, []uint32{1, 0, 1}"),
     "poly::pow_mod": pl("PowMod", "[]uint32{1, 1}, 5, []uint32{1, 0, 1}"),
     "ExtField::new": F2 + "e, err := fc.NewExtField(f, []uint32{1, 1, 0, 1})\nfmt.Println(e.Degree(), err)",
-    "ExtField::add": EXT + "err := e.Add([]uint32{1, 1, 0}, []uint32{1, 0, 1}, out)\nfmt.Println(out, err)",
-    "ExtField::sub": EXT + "err := e.Sub([]uint32{1, 1, 0}, []uint32{1, 0, 1}, out)\nfmt.Println(out, err)",
-    "ExtField::mul": EXT + "err := e.Mul([]uint32{0, 1, 0}, []uint32{0, 0, 1}, out)\nfmt.Println(out, err)",
-    "ExtField::inv": EXT + "err := e.Inv([]uint32{0, 1, 0}, out)\nfmt.Println(out, err)",
-    "ExtField::pow": EXT + "err := e.Pow([]uint32{0, 1, 0}, 5, out)\nfmt.Println(out, err)",
-    "ExtField::frobenius": EXT + "err := e.Frobenius([]uint32{0, 1, 0}, out)\nfmt.Println(out, err)",
+    "ExtField::add": EO + "err := e.Add([]uint32{1, 1, 0}, []uint32{1, 0, 1}, out)\nfmt.Println(out, err)",
+    "ExtField::sub": EO + "err := e.Sub([]uint32{1, 1, 0}, []uint32{1, 0, 1}, out)\nfmt.Println(out, err)",
+    "ExtField::mul": EO + "err := e.Mul([]uint32{0, 1, 0}, []uint32{0, 0, 1}, out)\nfmt.Println(out, err)",
+    "ExtField::inv": EO + "err := e.Inv([]uint32{0, 1, 0}, out)\nfmt.Println(out, err)",
+    "ExtField::pow": EO + "err := e.Pow([]uint32{0, 1, 0}, 5, out)\nfmt.Println(out, err)",
+    "ExtField::frobenius": EO + "err := e.Frobenius([]uint32{0, 1, 0}, out)\nfmt.Println(out, err)",
     "ExtField::trace": EXT + "v, err := e.Trace([]uint32{0, 1, 0})\nfmt.Println(v, err)",
     "ExtField::norm": EXT + "v, err := e.Norm([]uint32{0, 1, 0})\nfmt.Println(v, err)",
-    "ExtField::min_poly": EXT + "mp := make([]uint32, 4)\nn, err := e.MinPoly([]uint32{0, 1, 0}, mp)\nfmt.Println(mp[:n+1], err)",
+    "ExtField::min_poly": EXT + "mp := make([]uint32, 4)\nn, err := e.MinPoly([]uint32{0, 1, 0}, mp)\nfmt.Println(mp[:n], err)",
     "ExtField::order": EXT + "v, err := e.Order([]uint32{0, 1, 0})\nfmt.Println(v, err)",
     "is_irreducible": F2 + "v, err := fc.IsIrreducible(f, []uint32{1, 1, 0, 1})\nfmt.Println(v, err)",
     "order_of_x": F2 + "v, err := fc.OrderOfX(f, []uint32{1, 1, 0, 1})\nfmt.Println(v, err)",
@@ -322,7 +323,12 @@ if r.returncode:
     sys.exit(1)
 outs = {int(m.group(1)): m.group(2).rstrip("\n") for m in re.finditer(r"@@(\d+)@@\n(.*?)(?=@@\d+@@\n|\Z)", r.stdout, re.S)}
 
+sys.path.insert(0, ROOT + "/tools")
+import check_pages as cp
+
 text = open(G + "/head.md", encoding="utf-8").read()
+text = text.replace("@@LANGS@@", cp.LANGUAGES_LINE)
+text = text.replace("@@PLAIN@@", re.search(r"## In plain words\n\n(.*?)\n\n## ", ref_text, re.S).group(1))
 idx = ["| Function | What it does |", "|---|---|"]
 for gh, plain in index_rows:
     anchor = re.sub(r"[^a-z0-9 _-]", "", gh.lower()).replace(" ", "-")
@@ -343,5 +349,5 @@ body = "\n".join(sec)
 for i in range(len(snips)):
     body = body.replace("@@OUT%d@@" % i, "```text\n" + outs[i] + "\n```")
 text = text.replace("@@SECTIONS@@", body)
-open("go/README.md", "w", encoding="utf-8").write(text + "\n" + open(G + "/tail.md", encoding="utf-8").read())
+open("go/README.md", "w", encoding="utf-8").write(text + "\n" + open(G + "/tail.md", encoding="utf-8").read().replace("@@FOOTER@@", cp.FOOTER))
 print("ok", len(snips))
