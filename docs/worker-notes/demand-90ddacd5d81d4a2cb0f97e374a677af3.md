@@ -34,3 +34,4 @@ Final gate rebuilt the standalone v0.1.1 CPAN archive; extracted tests are runni
 Final standalone tarball run passed 6041 assertions in 59 seconds. Remaining gate checks cover the other bindings.
 Final run passed Python wheel/native checks and MATLAB lint/replay; awaiting Excel and XLL completion with the correct Node executable.
 All 47 Excel tests passed with the intended Node executable. Final XLL build and lint checks are running.
+Gate reached its final Wine harness; Wine could not create its server directory under read-only /run/user/1000. Use a private mode-700 temporary XDG_RUNTIME_DIR, then rerun the gate.
