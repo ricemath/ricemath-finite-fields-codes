@@ -54,15 +54,20 @@ await test("Given one changed output line, when compared, then the failure names
 await test("Given the document, when read, then sections and every function id exist", (): void => {
   const document = readFileSync(new URL("docs/excel.md", root), "utf8");
   for (const title of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${title}\n`), `missing section ${title}`);
+  }
+  for (const title of ["How it works", "Build and sideload", "Lint and tests", "Example program"]) {
+    assert.ok(document.includes(`### ${title}\n`), `missing technical section ${title}`);
   }
   assert.match(document, /owner steps/i);
   assert.doesNotMatch(document, /TODO/);
@@ -72,6 +77,32 @@ await test("Given the document, when read, then sections and every function id e
     functions: { id: string }[];
   };
   for (const { id } of metadata.functions) {
-    assert.ok(document.includes(`\`FFCODES.${id}\``), `missing function ${id}`);
+    assert.ok(document.includes(`\`=FFCODES.${id}(`), `missing function ${id}`);
+    assert.ok(document.includes(`\`=FFCODES.${id}\``), `missing index row ${id}`);
+  }
+});
+await test("Given each formula example on the page, when replayed, then the cell value matches", (): void => {
+  const document = readFileSync(new URL("docs/excel.md", root), "utf8");
+  const wasm = process.env.RICEMATH_FINITE_FIELDS_CODES_WASM;
+  assert.ok(wasm, "RICEMATH_FINITE_FIELDS_CODES_WASM must name the module");
+  const shown = document
+    .split("\n")
+    .filter((line: string): boolean => line.startsWith("=FFCODES.") && line.includes(" | "));
+  assert.ok(shown.length >= 60, "the page must show an example for each function");
+  const formulas = shown.map((line: string): string => line.slice(0, line.indexOf(" | ")));
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", new URL("excel/examples/formulas.ts", root).pathname, wasm],
+    { encoding: "utf8", timeout: 20000, input: formulas.join("\n") + "\n" },
+  );
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  equalLines(result.stdout, shown.join("\n") + "\n");
+  const seen = new Set(formulas.map((f: string): string => f.slice(0, f.indexOf("("))));
+  const metadata = JSON.parse(
+    readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
+  ) as { functions: { id: string }[] };
+  for (const { id } of metadata.functions) {
+    assert.ok(seen.has(`=FFCODES.${id}`), `no example for ${id}`);
   }
 });
