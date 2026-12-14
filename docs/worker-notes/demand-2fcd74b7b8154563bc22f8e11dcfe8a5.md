@@ -13,3 +13,4 @@ The first gate run exposed a Rust README-link test: it requires external absolut
 I will rerun the gate and then review the final diff and distribution workflow.
 The second gate run passes the README link check and has reached the Rust integration tests without the earlier failure.
 I will wait for the Perl lint, distribution test, and final GATE GREEN line.
+The Rust suite and doctests passed in the second gate run. The gate is in its no_std test pass now; Perl lint and the CPAN tarball check follow it.
