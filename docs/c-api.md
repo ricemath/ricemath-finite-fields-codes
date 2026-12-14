@@ -101,6 +101,10 @@ error: code=257 kind=1 name=invalid_input position=0 field=r reason=must be in 2
 
 The index lists each function. Each name links to its section. Names start with `rm_finitefieldscodes_`; the index and the section titles leave this prefix out.
 
+The C library has no handle for a prime field or an extension field. A prime field is the argument `field`, a prime number. So the methods of the field and extension-field types have no C function.
+
+Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order
+
 | Function | C name | Inputs |
 |---|---|---|
 | [`is_prime`](#is_prime) | `rm_finitefieldscodes_is_prime` | n |
