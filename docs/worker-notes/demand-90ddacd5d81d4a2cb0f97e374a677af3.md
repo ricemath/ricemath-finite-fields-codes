@@ -9,3 +9,4 @@ Focused replay tests are running; perlcritic found two overly complex test regex
 Fixture replay passes through Hamming; fixed metadata test ordering because make dist removes its staging tree. The full gate is running.
 All replay and documentation tests passed; metadata is valid. MakeMaker appends its primary license, so the metadata assertion now compares the license set.
 Standalone smoke exposed MakeMaker descriptions appended to META entries in MANIFEST; the manifest test now parses those descriptions before checking completeness.
+Corrected MANIFEST handling for MakeMaker annotations and confirmed the package includes all six generated TSV files. Awaiting focused metadata and full-gate results.

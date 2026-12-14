@@ -56,9 +56,12 @@ my $metadata = CPAN::Meta->load_file(
 my $meta      = $metadata->as_struct;
 my $validator = CPAN::Meta::Validator->new($meta);
 Test2::V0::ok( $validator->is_valid, 'META.json validates against its declared spec' );
-Test2::V0::is( $meta->{'meta-spec'}{version}, 2,                        'Metadata uses spec 2' );
-Test2::V0::is( $meta->{author},  ['Kevin J. Rice <info@ricemath.com>'], 'Metadata author' );
-Test2::V0::is( $meta->{license}, [qw(mit apache_2_0)],                  'Metadata licenses' );
+Test2::V0::is( $meta->{'meta-spec'}{version}, 2,                       'Metadata uses spec 2' );
+Test2::V0::is( $meta->{author}, ['Kevin J. Rice <info@ricemath.com>'], 'Metadata author' );
+
+# MakeMaker merges the primary LICENSE with the META_MERGE license list.
+my %licenses = map { $_ => 1 } @{ $meta->{license} };
+Test2::V0::is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'Metadata licenses' );
 my $project = 'https://github.com/ricemath/ricemath-finite-fields-codes';
 Test2::V0::is(
     $meta->{resources},
