@@ -13,3 +13,4 @@ Corrected MANIFEST handling for MakeMaker annotations and confirmed the package 
 Focused distribution tests pass (71 assertions), and both changed packaging tests pass perlcritic. Checking the corrected manifest test inside an extracted archive.
 The gate passed Rust and initial Go checks, then staticcheck failed on its read-only default cache. Rerun with XDG_CACHE_HOME in an authorized temporary directory.
 The corrected manifest test passes all 45 assertions inside a fresh extracted archive. Gate rerun uses only a temporary cache override.
+Gate rerun continues through the repository checks with the temporary cache; no further source changes are needed.
