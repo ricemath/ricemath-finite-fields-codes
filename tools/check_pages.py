@@ -169,19 +169,19 @@ def self_test() -> None:
     ref: dict[str, str | None] = {"add": para, "mul": para}
     lines = [LANGUAGES_LINE, "## Release notes", "### Add", PLAIN + " " + para + "\n"]
     good = "\n".join([*lines, "Not in this language: mul\n", FOOTER])
-    assert check_page("p", good, ref) == []
-    assert check_page("p", good.replace(MARK, ""), ref) == []
+    assert not check_page("p", good, ref)
+    assert not check_page("p", good.replace(MARK, ""), ref)
     assert check_page("p", good.replace(LANGUAGES_LINE, "x"), ref)
     assert check_page("p", good.replace("justanyone.com", "x"), ref)
     assert check_page("p", good.replace("## Release notes", ""), ref)
     assert check_page("p", good.replace("Not in this language: mul", ""), ref)
     assert check_page("p", good.replace(para, "Other."), ref)
     assert check_page("p", good + "\nthe fixture", ref)
-    assert check_page("p", good + "\n## Technical notes\nthe fixture", ref) == []
-    assert check_page("p", good.replace("### Add", "### NewAdd"), ref) == []
+    assert not check_page("p", good + "\n## Technical notes\nthe fixture", ref)
+    assert not check_page("p", good.replace("### Add", "### NewAdd"), ref)
     assert check_functions("### add\n" + PLAIN + " x\n", ["add", "mul"])
     assert check_functions("### add\nno words\n", ["add"])
-    assert check_functions("### a_dd\n" + PLAIN + " x\n", ["aDd"]) == []
+    assert not check_functions("### a_dd\n" + PLAIN + " x\n", ["aDd"])
     assert root_functions("pub use a::{b_c, D};\npub use e::f;\n") == ["b_c", "f"]
     print("check_pages self-test ok")
 
