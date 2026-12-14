@@ -105,7 +105,7 @@ if ( -f File::Spec->catfile( $dist, '..', 'Cargo.toml' ) ) {
     Test2::V0::like( $workflow, qr/^\s+environment:\s*cpan\s*$/xms,
         'CPAN upload uses the cpan environment' );
     Test2::V0::like( $workflow,
-        qr/if:\s*\$\{\{\s*github\.event_name\s*==\s*'push'.*?startsWith\(github\.ref,\s*'refs\/tags\/perl-v'\)/xs,
+        qr/if:\s*github\.event_name\s*==\s*'push'.*?startsWith\(github\.ref,\s*'refs\/tags\/perl-v'\)/xs,
         'CPAN upload is limited to a pushed perl-v tag' );
 }
 
