@@ -27,7 +27,7 @@ pol('poly::mul', '`mul($field, \\@a, \\@b, \\@out)`', 'mul( $f, [ 1, 2, 3 ], [ 5
 e('poly::div_rem', '`div_rem($field, \\@a, \\@b, \\@quotient, \\@remainder)`', F7 + 'my @q = (0) x 4;\nmy @r = (0) x 4;\nmy ( $ql, $rl ) = div_rem( $f, [ 1, 2, 3 ], [ 5, 1 ], \\@q, \\@r );\nprint "q: ", join( q{,}, @q[ 0 .. $ql - 1 ] ), "\\n";\nprint "r: ", join( q{,}, @r[ 0 .. $rl - 1 ] ), "\\n";')
 pol('poly::rem', '`rem($field, \\@a, \\@b, \\@out)`', 'rem( $f, [ 1, 2, 3 ], [ 5, 1 ], \\@out )')
 pol('poly::monic', '`monic($field, \\@a, \\@out)`', 'monic( $f, [ 1, 2, 3 ], \\@out )')
-pol('poly::gcd', '`gcd($field, \\@a, \\@b, \\@out)`', 'gcd( $f, [ 6, 5, 1 ], [ 5, 1 ], \\@out )')
+pol('poly::gcd', '`gcd($field, \\@a, \\@b, \\@out)`', 'gcd( $f, [ 5, 6, 1 ], [ 5, 1 ], \\@out )')
 e('poly::eval', '`Math::RiceMath::FiniteFieldsCodes::Poly::eval($field, \\@a, $x)`', F7 + 'print ' + PQ + 'Poly::eval( $f, [ 1, 2, 3 ], 2 ), "\\n";')
 pol('poly::derivative', '`derivative($field, \\@a, \\@out)`', 'derivative( $f, [ 1, 2, 3 ], \\@out )')
 pol('poly::mul_mod', '`mul_mod($field, \\@a, \\@b, \\@m, \\@out)`', 'mul_mod( $f, [ 1, 2, 3 ], [ 5, 1 ], [ 1, 0, 1 ], \\@out )')
@@ -96,7 +96,7 @@ e('rm_generator', '`rm_generator($r, $m, \\@rows)`', 'my @rows = (0) x 4;\nmy $k
 e('rm_encode', '`rm_encode($r, $m, $message)`', 'print rm_encode( 1, 3, 5 ), "\\n";')
 e('rm_decode', '`rm_decode($r, $m, $word)`', dec('rm_decode( 1, 3, rm_encode( 1, 3, 5 ) ^ 4 )'))
 e('rm1_decode_ml', '`rm1_decode_ml($m, $word)`', dec('rm1_decode_ml( 3, rm_encode( 1, 3, 5 ) ^ 4 )'))
-e('rm1_decode_soft', '`rm1_decode_soft($m, \\@soft)`', dec('rm1_decode_soft( 3, [ 5, 4, -3, 5, 4, 5, 5, 4 ] )'))
+e('rm1_decode_soft', '`rm1_decode_soft($m, \\@soft)`', dec('rm1_decode_soft( 3, [ -5, -4, -1, 5, -4, -5, 5, 4 ] )'))
 e('sphere_volume', '`sphere_volume($q, $n, $r)`', 'print sphere_volume( 2, 7, 1 ), "\\n";')
 for n, a, s in (('singleton_bound', '2, 7, 3', 'q, $n, $d'), ('hamming_bound', '2, 7, 3', 'q, $n, $d'), ('gilbert_varshamov_bound', '2, 7, 3', 'q, $n, $d'), ('plotkin_bound', '8, 5', 'n, $d'), ('griesmer_length', '2, 4, 3', 'q, $k, $d')):
     e(n, '`%s($%s)`' % (n, s), 'print %s( %s ), "\\n";' % (n, a))

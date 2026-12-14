@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from ex import EX
 
-SKIP = {'print', 'join', 'map', 'defined', 'ref', 'q', 'sub', 'eval', 'new'}
+SKIP = {'print', 'join', 'map', 'defined', 'ref', 'q', 'sub', 'eval', 'new', 'my'}
 
 
 def program(body):
