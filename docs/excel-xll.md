@@ -1,5 +1,7 @@
 # Excel XLL
 
+The main page for Excel, with a section for every function, is [Excel](excel.md). This page keeps the install and technical text of the XLL.
+
 ## Status
 
 64-bit Excel for Windows only. The XLL is not signed and not published.
