@@ -19,6 +19,7 @@ open my $manifest_handle, '<', $manifest_path or croak "Cannot open $manifest_pa
 my @manifest = <$manifest_handle>;
 close $manifest_handle or croak "Cannot close $manifest_path: $!";
 chomp @manifest;
+s{ \s .* \z }{}xms for @manifest;
 
 sub generated {
     my ($path) = @_;

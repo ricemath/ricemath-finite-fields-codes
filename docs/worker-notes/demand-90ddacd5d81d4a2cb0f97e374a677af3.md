@@ -8,3 +8,4 @@ Implemented strict library versions, CPAN metadata and documents, local fixture 
 Focused replay tests are running; perlcritic found two overly complex test regexes, now simplified without exceptions.
 Fixture replay passes through Hamming; fixed metadata test ordering because make dist removes its staging tree. The full gate is running.
 All replay and documentation tests passed; metadata is valid. MakeMaker appends its primary license, so the metadata assertion now compares the license set.
+Standalone smoke exposed MakeMaker descriptions appended to META entries in MANIFEST; the manifest test now parses those descriptions before checking completeness.
