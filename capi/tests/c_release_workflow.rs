@@ -102,7 +102,8 @@ fn removed_pin_is_found() {
     let text = read(".github/workflows/c-release.yml");
     let pin = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1";
     let broken = text.replacen(pin, "actions/checkout@v7", 1);
-    assert!(!problems(&broken, &read("docs/c-api.md")).is_empty());
+    let bad = problems(&broken, &read("docs/c-api.md"));
+    assert!(bad.iter().any(|b| b.contains("unpinned")), "{bad:?}");
 }
 
 #[test]
@@ -110,5 +111,6 @@ fn dispatch_reaching_release_is_found() {
     let text = read(".github/workflows/c-release.yml");
     let gate = "if: github.event_name == 'push' &&";
     let broken = text.replace(gate, "if: github.event_name == 'workflow_dispatch' ||");
-    assert!(!problems(&broken, &read("docs/c-api.md")).is_empty());
+    let bad = problems(&broken, &read("docs/c-api.md"));
+    assert!(bad.iter().any(|b| b.contains("not gated")), "{bad:?}");
 }
