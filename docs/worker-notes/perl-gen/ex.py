@@ -105,3 +105,5 @@ e('krawtchouk', '`krawtchouk($q, $n, $j, $x)`', 'print krawtchouk( 2, 3, 1, 1 ),
 e('macwilliams', '`macwilliams($q, $n, $k, \\@a, \\@out)`', 'my @out = (0) x 4;\nmacwilliams( 2, 3, 2, [ 1, 0, 3, 0 ], \\@out );\nprint join( q{,}, @out ), "\\n";')
 e('qr_generators', '`qr_generators($n)`', 'print join( q{,}, qr_generators(7) ), "\\n";')
 e('cyclic_encode', '`cyclic_encode($n, $g, $message)`', 'print cyclic_encode( 7, 11, 5 ), "\\n";')
+for n in ('irreducible', 'primitive'):
+    e('count_' + n, '`count_%s($field, $m)`' % n, F7 + 'print count_%s( $f, 2 ), "\\n";' % n)

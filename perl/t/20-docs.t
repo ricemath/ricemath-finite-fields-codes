@@ -42,8 +42,8 @@ for my $i ( 0 .. $#expected_lines ) {
 for my $name (@Math::RiceMath::FiniteFieldsCodes::EXPORT_OK) {
     Test2::V0::like( $doc, qr/\b\Q$name\E\b/xms, "API documents $name" );
 }
-my @pairs = $doc =~ /```perl\n(.*?)```\n\n```text\n(.*?)```/xmsg;
-Test2::V0::ok( @pairs >= 120, 'Page has an example block and an output block for each function' );
+my @pairs = $doc =~ /```perl\n((?:(?!```).)*)```\n\n```text\n((?:(?!```).)*)```/xmsg;
+Test2::V0::ok( @pairs >= 130, 'Page has an example block and an output block for each function' );
 my $number = 0;
 while ( my ( $code, $want ) = splice @pairs, 0, 2 ) {
     $number++;

@@ -138,6 +138,8 @@ Each function has its own section below. The table is an index: click a name to 
 | Irreducible and primitive polynomials | [`is_primitive`](#is_primitive) | is_primitive |
 | Irreducible and primitive polynomials | [`first_irreducible`](#first_irreducible) | first_irreducible |
 | Irreducible and primitive polynomials | [`first_primitive`](#first_primitive) | first_primitive |
+| Irreducible and primitive polynomials | [`count_irreducible`](#count_irreducible) | count_irreducible |
+| Irreducible and primitive polynomials | [`count_primitive`](#count_primitive) | count_primitive |
 | Factoring | [`squarefree_factorization`](#squarefree_factorization) | squarefree_factorization |
 | Factoring | [`distinct_degree_factorization`](#distinct_degree_factorization) | distinct_degree_factorization |
 | Factoring | [`equal_degree_factorization`](#equal_degree_factorization) | equal_degree_factorization |
@@ -1411,6 +1413,76 @@ length 4: 1,1,0,1
 ```
 
 - **Method:** It tries monic polynomials in order and tests each one.
+
+### `count_irreducible`
+
+- **In plain words:** Counts the monic irreducible polynomials of a given degree over the field.
+
+- **Call:** `count_irreducible($field, $m)`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `field` | `Fp` object | none | A field | see the meaning |
+  | `m` | integer | none (a count) | The degree, from 1 to 64 | from 1 to 64 |
+
+- **Result:** `Math::BigInt` object. The exact count. It is a decimal number.
+
+- **Errors:**
+  - `InvalidInput`: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: `m` is outside 1 to 64 (InvalidInput), or the count does not fit 128 bits (Overflow).
+
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FiniteFieldsCodes qw(count_irreducible);
+
+my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(7);
+print count_irreducible( $f, 2 ), "\n";
+```
+
+```text
+21
+```
+
+- **Method:** It sums the Moebius function over the divisors of `m` with the powers of `p`.
+
+### `count_primitive`
+
+- **In plain words:** Counts the primitive polynomials of a given degree over the field.
+
+- **Call:** `count_primitive($field, $m)`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `field` | `Fp` object | none | A field | see the meaning |
+  | `m` | integer | none (a count) | The degree, from 1 to 64, with `p^m - 1` below 2^64 | from 1 to 64,; below 2 |
+
+- **Result:** `Math::BigInt` object. The exact count. It is a decimal number.
+
+- **Errors:**
+  - `InvalidInput`: An input is outside its range. Read the name and the reason in the error, and correct that input. Cause: `m` is outside its range (InvalidInput), or `p^m - 1` does not fit 64 bits (Overflow).
+
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FiniteFieldsCodes qw(count_primitive);
+
+my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(7);
+print count_primitive( $f, 2 ), "\n";
+```
+
+```text
+8
+```
+
+- **Method:** It uses the Euler totient of `p^m - 1`, divided by `m`.
 
 
 ### `squarefree_factorization`

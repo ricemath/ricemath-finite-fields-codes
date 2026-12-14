@@ -30,7 +30,17 @@ def perl_name(r):
         return r.replace('::', '->')
     return r
 
-PERL_ONLY = {  # names that exist only in Perl: plain words, inputs, result, fails, method
+PERL_ONLY = {
+    'count_irreducible': ('Counts the monic irreducible polynomials of a given degree over the field.',
+        'A field; `m`, the degree, from 1 to 64.',
+        'The exact count. It is a decimal number.',
+        '`m` is outside 1 to 64 (InvalidInput), or the count does not fit 128 bits (Overflow).',
+        'It sums the Moebius function over the divisors of `m` with the powers of `p`.'),
+    'count_primitive': ('Counts the primitive polynomials of a given degree over the field.',
+        'A field; `m`, the degree, from 1 to 64, with `p^m - 1` below 2^64.',
+        'The exact count. It is a decimal number.',
+        '`m` is outside its range (InvalidInput), or `p^m - 1` does not fit 64 bits (Overflow).',
+        'It uses the Euler totient of `p^m - 1`, divided by `m`.'),  # names that exist only in Perl: plain words, inputs, result, fails, method
     'rs_decode_erasures': ('Repairs a Reed-Solomon word when you know which places are damaged. A known damaged place costs less than an unknown one.',
         'A field; `n`; `k`; `alpha`; `word`, `n` symbols below `p`; `erasures`, a list of distinct damaged places counted from 0; `out`, a list of `n` places.',
         'The number of repaired symbols. The repaired word is in `out`.',
@@ -70,7 +80,7 @@ for r in REF:
         print('MISSING EXAMPLE', r, file=sys.stderr)
 
 BIG = {'sphere_volume', 'singleton_bound', 'hamming_bound', 'gilbert_varshamov_bound', 'plotkin_bound',
-       'griesmer_length', 'krawtchouk', 'ExtField::order'}
+       'griesmer_length', 'krawtchouk', 'ExtField::order', 'count_irreducible', 'count_primitive'}
 TYPES = {
     'field': ('`Fp` object', 'none', 'The prime field.'),
     'ext': ('`ExtField` object', 'none', 'The extension field.'),
@@ -216,7 +226,7 @@ GROUPS = [
     ('Prime fields', ['Fp::new', 'Fp::modulus', 'is_prime']),
     ('Polynomials over a prime field', [f for f in ORDER if f.startswith('poly::')]),
     ('Extension fields', [f for f in ORDER if f.startswith('ExtField::')]),
-    ('Irreducible and primitive polynomials', ['is_irreducible', 'order_of_x', 'is_primitive', 'first_irreducible', 'first_primitive']),
+    ('Irreducible and primitive polynomials', ['is_irreducible', 'order_of_x', 'is_primitive', 'first_irreducible', 'first_primitive', 'count_irreducible', 'count_primitive']),
     ('Factoring', ['squarefree_factorization', 'distinct_degree_factorization', 'equal_degree_factorization', 'factor']),
     ('Hamming codes', [f for f in ORDER if 'hamming' in f and 'bound' not in f]),
     ('BCH codes', [f for f in ORDER if f.startswith('bch') or f in ('qr_generators', 'cyclic_encode')]),
