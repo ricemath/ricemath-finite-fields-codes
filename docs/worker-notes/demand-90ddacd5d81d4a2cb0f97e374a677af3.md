@@ -20,3 +20,4 @@ Gate reached standalone Go check, where the launcher Git wrapper truncated an ar
 Final gate run is using complete system-Git archive output and a writable temporary cache; source remains unchanged while validation runs.
 Gate rerun continues; all source changes are complete, and validation is the only remaining work.
 System-Git gate rerun reached the standalone module check successfully; waiting for Perl lint, repository tests, and the standalone CPAN smoke test.
+Perl syntax, POD, perlcritic, and perltidy all passed in the gate. Full replay suite is running before the archive smoke test.
