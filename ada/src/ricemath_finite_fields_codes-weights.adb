@@ -13,50 +13,50 @@ is
    Overflowed : constant Error := Overflow_Error ("weight arithmetic");
    Max_Messages : constant := 2**24;
 
-   --  The checked operations of i128: Ok is False when the result does not
+   --  The checked operations of i128: Fits is False when the result does not
    --  fit.
-   procedure Mul_Checked (A, B : Int128; R : out Int128; Ok : out Boolean);
-   procedure Mul_Checked (A, B : Int128; R : out Int128; Ok : out Boolean) is
+   procedure Mul_Checked (A, B : Int128; R : out Int128; Fits : out Boolean);
+   procedure Mul_Checked (A, B : Int128; R : out Int128; Fits : out Boolean) is
    begin
       R := 0;
-      Ok := True;
+      Fits := True;
       if A = 0 or else B = 0 then
          return;
       elsif A > 0 and then B > 0 then
-         Ok := B <= Int128'Last / A;
+         Fits := B <= Int128'Last / A;
       elsif A < 0 and then B < 0 then
-         Ok :=
+         Fits :=
            A > Int128'First
            and then B > Int128'First
            and then -B <= Int128'Last / (-A);
       elsif A > 0 then
-         Ok := B >= Int128'First / A;
+         Fits := B >= Int128'First / A;
       else
-         Ok := A >= Int128'First / B;
+         Fits := A >= Int128'First / B;
       end if;
-      if Ok then
+      if Fits then
          R := A * B;
       end if;
    end Mul_Checked;
 
-   procedure Add_Checked (A, B : Int128; R : out Int128; Ok : out Boolean);
-   procedure Add_Checked (A, B : Int128; R : out Int128; Ok : out Boolean) is
+   procedure Add_Checked (A, B : Int128; R : out Int128; Fits : out Boolean);
+   procedure Add_Checked (A, B : Int128; R : out Int128; Fits : out Boolean) is
    begin
-      Ok :=
+      Fits :=
         (if B > 0 then A <= Int128'Last - B else A >= Int128'First - B);
-      R := (if Ok then A + B else 0);
+      R := (if Fits then A + B else 0);
    end Add_Checked;
 
-   --  C (N, K) with the checked products of Rust. Ok is False on overflow.
-   procedure Choose (N, K : U32; R : out Int128; Ok : out Boolean);
-   procedure Choose (N, K : U32; R : out Int128; Ok : out Boolean) is
+   --  C (N, K) with the checked products of Rust. Fits is False on overflow.
+   procedure Choose (N, K : U32; R : out Int128; Fits : out Boolean);
+   procedure Choose (N, K : U32; R : out Int128; Fits : out Boolean) is
       Steps : constant U32 := U32'Min (K, N - K);
    begin
       R := 1;
-      Ok := True;
+      Fits := True;
       for I in 0 .. Steps - 1 loop
-         Mul_Checked (R, Int128 (N - I), R, Ok);
-         if not Ok then
+         Mul_Checked (R, Int128 (N - I), R, Fits);
+         if not Fits then
             return;
          end if;
          R := R / Int128 (I + 1);
@@ -64,28 +64,28 @@ is
    end Choose;
 
    --  One term (q-1)**(j-s) C (x, s) C (n-x, j-s).
-   procedure Term (Q, N, J, X, S : U32; R : out Int128; Ok : out Boolean);
-   procedure Term (Q, N, J, X, S : U32; R : out Int128; Ok : out Boolean) is
+   procedure Term (Q, N, J, X, S : U32; R : out Int128; Fits : out Boolean);
+   procedure Term (Q, N, J, X, S : U32; R : out Int128; Fits : out Boolean) is
       Value : Int128 := 1;
       Part  : Int128;
    begin
       R := 0;
-      Ok := True;
+      Fits := True;
       for I in 1 .. J - S loop
-         Mul_Checked (Value, Int128 (Q - 1), Value, Ok);
-         if not Ok then
+         Mul_Checked (Value, Int128 (Q - 1), Value, Fits);
+         if not Fits then
             return;
          end if;
       end loop;
-      Choose (X, S, Part, Ok);
-      if Ok then
-         Mul_Checked (Value, Part, Value, Ok);
+      Choose (X, S, Part, Fits);
+      if Fits then
+         Mul_Checked (Value, Part, Value, Fits);
       end if;
-      if Ok then
-         Choose (N - X, J - S, Part, Ok);
+      if Fits then
+         Choose (N - X, J - S, Part, Fits);
       end if;
-      if Ok then
-         Mul_Checked (Value, Part, R, Ok);
+      if Fits then
+         Mul_Checked (Value, Part, R, Fits);
       end if;
    end Term;
 
@@ -95,7 +95,7 @@ is
         Integer'Max (0, Integer (J) - (Integer (N) - Integer (X)));
       Last   : constant Integer := Integer (U32'Min (J, X));
       Value  : Int128;
-      Ok     : Boolean;
+      Fits     : Boolean;
    begin
       if Q < 2 then
          Result.Status := Invalid ("q", "must be at least 2");
@@ -110,15 +110,15 @@ is
          return Result;
       end if;
       for S in First .. Last loop
-         Term (Q, N, J, X, U32 (S), Value, Ok);
-         if Ok then
+         Term (Q, N, J, X, U32 (S), Value, Fits);
+         if Fits then
             Add_Checked
               (Result.Value,
                (if S mod 2 = 0 then Value else -Value),
                Result.Value,
-               Ok);
+               Fits);
          end if;
-         if not Ok then
+         if not Fits then
             return (Value => 0, Status => Overflowed);
          end if;
       end loop;
@@ -196,7 +196,7 @@ is
       Size_Ok     : Boolean := True;
       Divisor     : Int128;
       Sum, Term   : Int128;
-      Ok          : Boolean;
+      Fits          : Boolean;
       K_Value     : Int128_Result;
       Quotient    : Int128;
       Bad_A       : constant Error :=
@@ -243,11 +243,11 @@ is
                return;
             end if;
             Mul_Checked
-              (Int128 (A (A'First + I)), K_Value.Value, Term, Ok);
-            if Ok then
-               Add_Checked (Sum, Term, Sum, Ok);
+              (Int128 (A (A'First + I)), K_Value.Value, Term, Fits);
+            if Fits then
+               Add_Checked (Sum, Term, Sum, Fits);
             end if;
-            if not Ok then
+            if not Fits then
                Status := Overflowed;
                return;
             end if;
