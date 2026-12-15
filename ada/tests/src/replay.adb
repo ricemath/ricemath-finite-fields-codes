@@ -1,4 +1,3 @@
-with Ada.Text_IO;
 package body Replay
   with SPARK_Mode => Off
 is
@@ -29,11 +28,7 @@ is
          if Field (T, R, "function") = Function_Name then
             Rows := Rows + 1;
             if not Same_Value (Expected (T, R), Item (T, R)) then
-               Failed := Failed + 1;
-               Ada.Text_IO.Put_Line
-                 ("DBG " & Field (T, R, "case") & " exp="
-                  & Expected (T, R) & " got=" & Item (T, R));
-            end if;
+               Failed := Failed + 1;            end if;
          end if;
       end loop;
    end Run;

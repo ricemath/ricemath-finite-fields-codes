@@ -30,7 +30,7 @@ is
    end Eval;
 
    --  A*B with the Rust capacity rule: Overflow when the product needs more
-   --  than Max_Len coefficients.
+   --  than 2 * Max_Len coefficients.
    procedure Mul_Buf (F : Fp; A, B : Buf; R : out Buf; Status : out Error);
    procedure Mul_Buf (F : Fp; A, B : Buf; R : out Buf; Status : out Error) is
       LA  : constant Natural := Len (A);
@@ -41,13 +41,15 @@ is
       Status := Ok_Status;
       if LA = 0 or else LB = 0 then
          return;
-      elsif LA + LB - 1 > Max_Len then
+      elsif LA + LB - 1 > 2 * Max_Len then
          Status :=
            Overflow_Error
              ("product degree above the stack polynomial capacity");
          return;
       end if;
-      for K in 0 .. LA + LB - 2 loop
+      --  Rust keeps 2 * Max_Len coefficients. Only the first Max_Len
+      --  are read later, so the others are not stored.
+      for K in 0 .. Integer'Min (LA + LB - 2, Max_Len - 1) loop
          Acc := 0;
          for I in Integer'Max (0, K - (LB - 1)) .. Integer'Min (K, LA - 1) loop
             Acc := (Acc + U64 (A (I)) * U64 (B (K - I))) mod U64 (F.P);
