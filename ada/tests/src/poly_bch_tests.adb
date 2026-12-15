@@ -257,6 +257,7 @@ package body Poly_Bch_Tests is
       Div_Rem ((P => 5), [1, 2, 3], [1, 1], Q (0 .. 0), R, NQ, NR, E);
       Assert (E = Buffer_Too_Small_Error ("q", 2), "short quotient");
    end Properties;
+   function Binary_Rem (A, B : U64) return U64;
    procedure Code_Properties;
    procedure Code_Properties is
       R         : Vector (0 .. 132);
@@ -272,6 +273,9 @@ package body Poly_Bch_Tests is
          M := J;
          Gen := Bch_Generator (M, Prim (M), M - 2);
          K := Bch_Dimension (M, Prim (M), M - 2);
+         Assert
+           (Binary_Rem (2**(2**Natural (M) - 1) or 1, Gen.Value) = 0,
+            "BCH generator divides x^n+1");
          Assert
            (Bch_Generator (M, Prim (M), 1).Value = U64 (Prim (M)),
             "Hamming generator");
@@ -315,7 +319,6 @@ package body Poly_Bch_Tests is
          and then (for all C of R => C = 99),
          "unchanged short output");
    end Code_Properties;
-   function Binary_Rem (A, B : U64) return U64;
    function Binary_Rem (A, B : U64) return U64 is
       R       : U64 := A;
       X, Lead : U64;
