@@ -14,6 +14,7 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    use type U64;
    use Poly;
    use Bch;
+   function Arg (Args, Key : String) return String;
    function Arg (Args, Key : String) return String is
       First : constant Natural := Ada.Strings.Fixed.Index (Args, Key & "=");
       Last : Natural := First + Key'Length + 1;
@@ -26,6 +27,7 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end loop;
       return Args (First + Key'Length + 1 .. Last - 1);
    end Arg;
+   function List (S : String) return Vector;
    function List (S : String) return Vector is
       A : Vector (0 .. S'Length) := [others => 0];
       N : Natural := 0;
@@ -42,8 +44,10 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end loop;
       return A (0 .. Integer (N) - 1);
    end List;
+   function Num (V : U64) return String;
    function Num (V : U64) return String is
      (Ada.Strings.Fixed.Trim (V'Image, Ada.Strings.Left));
+   function Text (A : Vector; N : Natural) return String;
    function Text (A : Vector; N : Natural) return String is
       S : Unbounded_String := To_Unbounded_String ("[");
    begin
@@ -56,11 +60,14 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Assert ((for all I in A'First + N .. A'Last => A (I) = 0), "tail");
       return To_String (S) & "]";
    end Text;
+   function Err (E : Error) return String;
    function Err (E : Error) return String is
      (if E.Kind = Invalid_Input then "InvalidInput:" & Image (E.Name)
       elsif E.Kind = Buffer_Too_Small then
         "BufferTooSmall:" & Image (E.Buffer_Name)
       elsif E.Kind = No_Value then "NoValue" else Message (E));
+   function Evaluate (Data : Fixture_Reader.Table; Row : Positive)
+      return String;
    function Evaluate (Data : Fixture_Reader.Table; Row : Positive)
       return String
    is
@@ -92,7 +99,7 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          elsif Name = "div_rem" then
             Div_Rem (F, A, B, Outp, R, N, NR, E);
          else
-            Compute (F, Operation'Value (Name), A, B, M,
+            Compute (F, (if Name = "rem" then Remainder else Operation'Value (Name)), A, B, M,
                      (if Name = "scale" then V ("c") else V ("e")),
                      Outp, N, E);
          end if;
@@ -124,6 +131,7 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       return (if W.Status.Kind /= Ok then Err (W.Status)
               else "value=" & Num (W.Value));
    end Evaluate;
+   procedure Check_File (Path : String);
    procedure Check_File (Path : String) is
       Data : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
       Rows : Natural := 0;

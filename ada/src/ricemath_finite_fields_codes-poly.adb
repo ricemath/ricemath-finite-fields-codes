@@ -16,6 +16,8 @@ is
       return -1;
    end Degree;
    function Check (F : Fp; A : Vector; Name : String;
+                   Nonzero : Boolean := False) return Error;
+   function Check (F : Fp; A : Vector; Name : String;
                    Nonzero : Boolean := False) return Error is
    begin
       for C of A loop
@@ -30,6 +32,7 @@ is
       end if;
       return (Kind => Ok);
    end Check;
+   function Copy (A : Vector) return Scratch;
    function Copy (A : Vector) return Scratch is
       R : Scratch := [others => 0];
    begin
@@ -38,6 +41,8 @@ is
       end loop;
       return R;
    end Copy;
+   procedure Write (A : Scratch; Name : String; Output : in out Vector;
+                    Len : out Natural; Status : out Error);
    procedure Write (A : Scratch; Name : String; Output : in out Vector;
                     Len : out Natural; Status : out Error) is
    begin
@@ -52,6 +57,7 @@ is
                         then A (I - Output'First) else 0);
       end loop;
    end Write;
+   procedure Divide (F : Fp; A, B : Scratch; Q, R : out Scratch);
    procedure Divide (F : Fp; A, B : Scratch; Q, R : out Scratch) is
       DB : constant Integer := Degree (B);
       Inverse : constant U32 := FF.Inv (F, B (DB)).Value;
@@ -69,6 +75,7 @@ is
          end loop;
       end loop;
    end Divide;
+   function Product (F : Fp; A, B : Scratch) return Scratch;
    function Product (F : Fp; A, B : Scratch) return Scratch is
       R : Scratch := [others => 0];
    begin
@@ -79,12 +86,15 @@ is
       end loop;
       return R;
    end Product;
+   function Residue (F : Fp; A, M : Scratch) return Scratch;
    function Residue (F : Fp; A, M : Scratch) return Scratch is
       Q, R : Scratch;
    begin
       Divide (F, A, M, Q, R);
       return R;
    end Residue;
+   function Calculate (F : Fp; Mode : Operation; A, B, M : Scratch;
+                       C : U64) return Scratch;
    function Calculate (F : Fp; Mode : Operation; A, B, M : Scratch;
                        C : U64) return Scratch is
       R : Scratch := [others => 0];
