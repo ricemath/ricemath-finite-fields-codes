@@ -5,7 +5,8 @@ is
 
    --  N is at most U32'Last. Reduced products fit in U64 exactly.
    function Pow_Mod (A, E, N : U64) return U64
-   with Pre => N >= 2 and then N <= U64 (U32'Last);
+   with Pre => N >= 2 and then N <= U64 (U32'Last),
+        Post => Pow_Mod'Result < N;
    function Strong_Prime (N, D : U64; S : Natural; Base : U64) return Boolean
    with Pre => N >= 2 and then N <= U64 (U32'Last);
 
@@ -16,6 +17,7 @@ is
    begin
       while Exponent > 0 loop
          pragma Loop_Invariant (Base < N and then Acc < N);
+         pragma Loop_Variant (Decreases => Exponent);
          if Exponent mod 2 = 1 then
             Acc := Acc * Base mod N;
          end if;
@@ -67,9 +69,10 @@ is
          return True;
       end if;
       D := Wide - 1;
-      while D mod 2 = 0 loop
+      for I in 1 .. 31 loop
+         exit when D mod 2 /= 0;
          D := D / 2;
-         S := S + 1;
+         S := I;
       end loop;
       for B of Bases loop
          if not Strong_Prime (Wide, D, S, B) then
@@ -145,14 +148,23 @@ is
       --  Factor P - 1 in ascending order and remove each prime power from E
       --  while the field power remains 1. P - 1 fits in U32.
       while Rest > 1 loop
+         pragma Loop_Invariant
+           (Rest >= 1 and then Rest < U64 (F.P)
+            and then Q >= 2 and then Q <= U64 (U32'Last) + 2
+            and then E >= 1);
+         pragma Loop_Variant (Decreases => Rest, Increases => Q);
          if Q > Rest / Q then
             Q := Rest;
          end if;
          if Rest mod Q = 0 then
             while Rest mod Q = 0 loop
+               pragma Loop_Invariant (Rest >= 1);
+               pragma Loop_Variant (Decreases => Rest);
                Rest := Rest / Q;
             end loop;
             while E mod Q = 0 and then Pow (F, Reduced, E / Q) = 1 loop
+               pragma Loop_Invariant (E >= 1);
+               pragma Loop_Variant (Decreases => E);
                E := E / Q;
             end loop;
          end if;
@@ -169,6 +181,8 @@ is
       G : U32 := 1;
    begin
       while G < F.P loop
+         pragma Loop_Invariant (G >= 1 and then G <= F.P);
+         pragma Loop_Variant (Increases => G);
          if Order (F, G).Value = U64 (F.P) - 1 then
             return G;
          end if;
