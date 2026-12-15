@@ -233,14 +233,20 @@ is
       return R;
    end Eval;
    procedure Binary
-     (F : Fp; A, B : Vector; Output : in out Vector;
-      Len : out Natural; Status : out Error) is
+     (F      : Fp;
+      A, B   : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
    begin
       Compute (F, Mode, A, B, Empty, 0, Output, Len, Status);
    end Binary;
    procedure Unary
-     (F : Fp; A : Vector; Output : in out Vector;
-      Len : out Natural; Status : out Error) is
+     (F      : Fp;
+      A      : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
    begin
       Compute (F, Mode, A, Empty, Empty, 0, Output, Len, Status);
    end Unary;

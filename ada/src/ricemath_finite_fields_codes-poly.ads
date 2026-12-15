@@ -45,13 +45,19 @@ is
    generic
       Mode : Operation;
    procedure Binary
-     (F : Fp; A, B : Vector; Output : in out Vector;
-      Len : out Natural; Status : out Error);
+     (F      : Fp;
+      A, B   : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error);
    generic
       Mode : Operation;
    procedure Unary
-     (F : Fp; A : Vector; Output : in out Vector;
-      Len : out Natural; Status : out Error);
+     (F      : Fp;
+      A      : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error);
    --  A+B, A-B, A*B, A mod B, and monic gcd(A,B), respectively.
    --  Unitless coefficients; Invalid_Input a/b, Buffer_Too_Small out.
    procedure Add is new Binary (Add);
