@@ -31,6 +31,8 @@ procedure Test_Runner is
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Row_Count (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Reader_Edges
+     (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
@@ -171,6 +173,26 @@ procedure Test_Runner is
       Expect_Line ("a" & HT & "b" & LF & "1" & HT & "2" & LF & "3" & LF, "3");
    end Test_Bad_Row;
 
+   procedure Test_Reader_Edges
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      CR : constant Character := ASCII.CR;
+      LF : constant Character := ASCII.LF;
+      HT : constant Character := ASCII.HT;
+      Data : constant Fixture_Reader.Table := Fixture_Reader.Parse
+        ("# comment" & CR & LF & "left" & HT & "right" & CR & LF
+         & "x" & HT & CR & LF & "# skip" & CR & LF & HT & "y");
+   begin
+      Assert (Natural (Data.Rows.Length) = 2, "CRLF and final line");
+      Assert (Fixture_Reader.Field (Data, 1, "right") = "", "empty last");
+      Assert (Fixture_Reader.Field (Data, 2, "left") = "", "empty first");
+      Assert (Fixture_Reader.Field (Data, 2, "right") = "y", "last field");
+      Assert (Fixture_Reader.Col (Data, "missing") = 0, "missing column");
+      Expect_Line (LF, "1");
+      Expect_Line ("a" & LF & "x" & HT & "y", "2");
+   end Test_Reader_Edges;
+
    procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       V : Long_Float;
@@ -209,6 +231,8 @@ procedure Test_Runner is
         (T, Test_Row_Count'Unrestricted_Access, "Fixture row count");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Bad_Row'Unrestricted_Access, "Bad row names the line");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Reader_Edges'Unrestricted_Access, "Fixture reader edges");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Floats'Unrestricted_Access, "Float fields and bits");
       AUnit.Test_Cases.Registration.Register_Routine
