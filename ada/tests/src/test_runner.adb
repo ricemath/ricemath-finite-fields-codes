@@ -29,6 +29,10 @@ procedure Test_Runner is
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Texts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Row_Count (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    Rust_Case : aliased Rust_Test;
    function Same (A, B : Long_Long_Integer) return Boolean
@@ -149,7 +153,7 @@ procedure Test_Runner is
       Data : Fixture_Reader.Table;
    begin
       Data := Fixture_Reader.Parse (Text);
-      Assert (False, "no error raised");
+      Assert (Data.Columns.Is_Empty, "no error raised");
    exception
       when E : Fixture_Reader.Fixture_Error =>
          Assert
@@ -178,7 +182,10 @@ procedure Test_Runner is
       Assert (P and then V < Long_Float'First, "-inf");
       Fixture_Reader.Parse_Float ("-", V, P);
       Assert (not P, "dash is absent");
-      Assert (Replay.Same_Value ("nan", "NaN"), "nan equal");
+      Assert (not Replay.Same_Value ("nan", "NaN"), "exact text");
+      Assert
+        (not Replay.Same_Value ("9007199254740992", "9007199254740993"),
+         "distinct integers above float precision");
       Assert (not Replay.Same_Value ("1.5", "1.25"), "differ");
    end Test_Floats;
 

@@ -1,17 +1,22 @@
 with Ada.Characters.Handling;
 with Ada.Direct_IO;
 with Interfaces;
-with Unchecked_Conversion;
+with Ada.Unchecked_Conversion;
 
 package body Fixture_Reader
   with SPARK_Mode => Off
 is
    use Field_Vectors;
+   use type Ada.Containers.Count_Type;
+   use type Interfaces.Unsigned_64;
 
-   function Bits is new Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
+   function Bits is new
+     Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
 
    function From_Bits is new
-     Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
+     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
+
+   function Split (Line : String) return Field_Vectors.Vector;
 
    function Split (Line : String) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
@@ -33,6 +38,8 @@ is
       Start    : Positive := Data'First;
       Number   : Natural := 0;
       Last     : Integer := Data'Last;
+
+      procedure Line (First, Last : Integer);
 
       procedure Line (First, Last : Integer) is
          Last_Kept : Integer := Last;
