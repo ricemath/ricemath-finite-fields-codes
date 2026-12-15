@@ -1,0 +1,353 @@
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = os.getcwd()
+G = ROOT + "/.gen528"
+ref_text = open("docs/pages/functions.md", encoding="utf-8").read()
+secs = {}
+for m in re.finditer(r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", ref_text, re.S | re.M):
+    secs[m.group(1).strip().strip("`")] = m.group(2)
+
+
+def field(body, label):
+    m = re.search(r"\*\*" + re.escape(label) + r"\*\*\s*(.+?)(?:\n\s*\n|\Z)", body, re.S)
+    return " ".join(m.group(1).split()) if m else ""
+
+
+def camel(s):
+    return "".join(x.capitalize() for x in s.split("_"))
+
+
+gosrc = ""
+for fn in sorted(os.listdir("go")):
+    if fn.endswith(".go") and not fn.endswith("_test.go"):
+        gosrc += open("go/" + fn, encoding="utf-8").read() + "\n"
+
+
+def signature(recv, name):
+    if recv:
+        m = re.search(r"^func \((\w+) " + recv + r"\) " + name + r"\((.*?)\)\s*(.*?)\s*\{", gosrc, re.M)
+        if not m:
+            return None
+        return ("func (%s %s) %s(%s) %s" % (m.group(1), recv, name, m.group(2), m.group(3))).strip(), m.group(2), m.group(3), m.group(1)
+    m = re.search(r"^func " + name + r"\((.*?)\)\s*(.*?)\s*\{", gosrc, re.M)
+    if not m:
+        return None
+    return ("func %s(%s) %s" % (name, m.group(1), m.group(2))).strip(), m.group(1), m.group(2), None
+
+
+def gomap(key):
+    if "::" in key:
+        g, n = key.split("::")
+        if g == "poly":
+            return "poly." + camel(n), None, camel(n)
+        if n == "new":
+            return g + ".New", None, "New" + g
+        return g + "." + camel(n), g, camel(n)
+    if key == "factor":
+        return "factor", None, "NewFactor"
+    return key, None, camel(key)
+
+
+EXTRA = {
+    "rs_decode_erasures": "Repairs a Reed-Solomon word when you also know which places are lost. A lost place is easier to repair than an unknown error, so the code repairs more damage.",
+    "rm1_decode_ml": "Repairs a damaged first-order Reed-Muller word by finding the nearest codeword. It is the best decoder for this code.",
+    "rm1_decode_soft": "Repairs a first-order Reed-Muller word from soft values. A soft value is a signed number for each bit: its sign is the guess for the bit, and its size tells how sure the guess is.",
+    "count_irreducible": "Counts the irreducible monic polynomials of a given degree over a prime field.",
+    "count_primitive": "Counts the primitive polynomials of a given degree over a prime field.",
+    "qr_generators": "Gives the two generator polynomials of the binary quadratic-residue code for a prime length.",
+    "cyclic_encode": "Encodes a message with a binary cyclic code that you give by its generator polynomial.",
+}
+XD = {
+    "rs_decode_erasures": ("A field; `n`; `k`; `alpha`; `word`, `n` symbols below `p`; `erasures`, the places that are lost; `out`, a list of `n` places.", "The number of symbols that the decoder changed. The corrected codeword is in `out`.", "An input is not valid, a place in `erasures` is repeated or out of range, there are too many erasures, `out` is too short, or there is too much damage (a decoding failure).", "Berlekamp-Massey with a locator that starts from the erasures, then a Chien search and the Forney formula."),
+    "rm1_decode_ml": ("`m`, from 1 to 6; `word`, a number with `2^m` bits.", "A `BinaryDecoded` value: the nearest codeword, its message and the number of wrong bits.", "`m` is outside its range, or `word` has too many bits.", "It turns the bits into soft values and calls the soft decoder."),
+    "rm1_decode_soft": ("`m`, from 1 to 6; `soft`, a list of `2^m` signed numbers, each from -1048576 to 1048576.", "A `BinaryDecoded` value: the best codeword, its message and the number of bits that differ from the signs of `soft`.", "`m` is outside its range, `soft` has the wrong length, or a value is too large.", "It finds the codeword with the largest sum of `soft[j]` times (-1) to the power of the codeword bit."),
+    "count_irreducible": ("A field; `m`, the degree, from 1 to 64.", "The count, as a `*big.Int`.", "`m` is outside 1 to 64, or an input is not valid.", "It sums the Moebius function times a power of `p` over the divisors of `m`, and divides by `m`."),
+    "count_primitive": ("A field; `m`, the degree, from 1 to 64.", "The count, as a `uint64`.", "`m` is outside 1 to 64, or the count is too large for 64 bits.", "It divides Euler's totient of `p^m - 1` by `m`."),
+    "qr_generators": ("`n`, a prime from 7 to 63 that leaves 1 or 7 when you divide it by 8.", "Two `uint64` numbers: the two generator polynomials of degree `(n-1)/2`, written as bits, the smaller first.", "`n` is not valid, or the two generators do not exist.", "It takes the greatest common divisor of `x^n + 1` and the polynomials of the residues and of the non-residues."),
+    "cyclic_encode": ("`n`, the length, from 2 to 63; `g`, the generator polynomial, written as bits; `message`, a number below `2^k`, where `k` is `n` minus the degree of `g`.", "The codeword as a `uint64`.", "`n` is outside its range, `g` is not valid, or the message is too large.", "It shifts the message up by the degree of `g` and adds the remainder after division by `g`."),
+}
+F7 = "f, _ := fc.NewFp(7)\n"
+F2 = "f, _ := fc.NewFp(2)\n"
+F3 = "f, _ := fc.NewFp(3)\n"
+EXT = F2 + "e, _ := fc.NewExtField(f, []uint32{1, 1, 0, 1})\n"
+EO = EXT + "out := make([]uint32, 3)\n"
+PO = "out := make([]uint32, fc.MaxLen)\n"
+
+
+def pl(call, args):
+    return F7 + PO + "n, err := fc.%s(f, %s, out)\nfmt.Println(out[:n], err)" % (call, args)
+
+
+def facs(setup, call):
+    return setup + "out := make([]fc.Factor, 8)\nn, err := %s\nfor _, x := range out[:n] {\n\tfmt.Println(x.Poly(), x.Multiplicity)\n}\nfmt.Println(err)" % call
+
+
+def dec(call):
+    return call + "\nfmt.Printf(\"%+v %v\\n\", d, err)"
+
+
+EX = {
+    "Fp::new": "f, err := fc.NewFp(7)\nfmt.Println(f.Modulus(), err)",
+    "Fp::modulus": F7 + "fmt.Println(f.Modulus())",
+    "Fp::reduce": F7 + "fmt.Println(f.Reduce(100))",
+    "Fp::add": F7 + "fmt.Println(f.Add(5, 4))",
+    "Fp::sub": F7 + "fmt.Println(f.Sub(2, 5))",
+    "Fp::neg": F7 + "fmt.Println(f.Neg(3))",
+    "Fp::mul": F7 + "fmt.Println(f.Mul(4, 5))",
+    "Fp::pow": F7 + "fmt.Println(f.Pow(3, 5))",
+    "Fp::inv": F7 + "v, err := f.Inv(3)\nfmt.Println(v, err)",
+    "Fp::div": F7 + "v, err := f.Div(1, 3)\nfmt.Println(v, err)",
+    "Fp::order": F7 + "v, err := f.Order(2)\nfmt.Println(v, err)",
+    "Fp::primitive_root": F7 + "fmt.Println(f.PrimitiveRoot())",
+    "is_prime": "fmt.Println(fc.IsPrime(97), fc.IsPrime(91))",
+    "poly::degree": "fmt.Println(fc.Degree([]uint32{1, 2, 3}), fc.Degree([]uint32{0, 0}))",
+    "poly::add": pl("Add", "[]uint32{1, 2, 3}, []uint32{6, 5}"),
+    "poly::sub": pl("Sub", "[]uint32{1, 2, 3}, []uint32{6, 5}"),
+    "poly::scale": pl("Scale", "[]uint32{1, 2, 3}, 4"),
+    "poly::mul": pl("Mul", "[]uint32{1, 1}, []uint32{1, 1}"),
+    "poly::div_rem": F7 + "q := make([]uint32, fc.MaxLen)\nr := make([]uint32, fc.MaxLen)\nqn, rn, err := fc.DivRem(f, []uint32{1, 0, 1}, []uint32{1, 1}, q, r)\nfmt.Println(q[:qn], r[:rn], err)",
+    "poly::rem": pl("Rem", "[]uint32{1, 0, 1}, []uint32{1, 1}"),
+    "poly::monic": pl("Monic", "[]uint32{2, 4}"),
+    "poly::gcd": pl("Gcd", "[]uint32{6, 0, 1}, []uint32{1, 1}"),
+    "poly::eval": F7 + "v, err := fc.Eval(f, []uint32{1, 2, 3}, 2)\nfmt.Println(v, err)",
+    "poly::derivative": pl("Derivative", "[]uint32{1, 2, 3}"),
+    "poly::mul_mod": pl("MulMod", "[]uint32{1, 1}, []uint32{1, 1}, []uint32{1, 0, 1}"),
+    "poly::pow_mod": pl("PowMod", "[]uint32{1, 1}, 5, []uint32{1, 0, 1}"),
+    "ExtField::new": F2 + "e, err := fc.NewExtField(f, []uint32{1, 1, 0, 1})\nfmt.Println(e.Degree(), err)",
+    "ExtField::add": EO + "err := e.Add([]uint32{1, 1, 0}, []uint32{1, 0, 1}, out)\nfmt.Println(out, err)",
+    "ExtField::sub": EO + "err := e.Sub([]uint32{1, 1, 0}, []uint32{1, 0, 1}, out)\nfmt.Println(out, err)",
+    "ExtField::mul": EO + "err := e.Mul([]uint32{0, 1, 0}, []uint32{0, 0, 1}, out)\nfmt.Println(out, err)",
+    "ExtField::inv": EO + "err := e.Inv([]uint32{0, 1, 0}, out)\nfmt.Println(out, err)",
+    "ExtField::pow": EO + "err := e.Pow([]uint32{0, 1, 0}, 5, out)\nfmt.Println(out, err)",
+    "ExtField::frobenius": EO + "err := e.Frobenius([]uint32{0, 1, 0}, out)\nfmt.Println(out, err)",
+    "ExtField::trace": EXT + "v, err := e.Trace([]uint32{0, 1, 0})\nfmt.Println(v, err)",
+    "ExtField::norm": EXT + "v, err := e.Norm([]uint32{0, 1, 0})\nfmt.Println(v, err)",
+    "ExtField::min_poly": EXT + "mp := make([]uint32, 4)\nn, err := e.MinPoly([]uint32{0, 1, 0}, mp)\nfmt.Println(mp[:n], err)",
+    "ExtField::order": EXT + "v, err := e.Order([]uint32{0, 1, 0})\nfmt.Println(v, err)",
+    "is_irreducible": F2 + "v, err := fc.IsIrreducible(f, []uint32{1, 1, 0, 1})\nfmt.Println(v, err)",
+    "order_of_x": F2 + "v, err := fc.OrderOfX(f, []uint32{1, 1, 0, 1})\nfmt.Println(v, err)",
+    "is_primitive": F2 + "v, err := fc.IsPrimitive(f, []uint32{1, 1, 0, 1})\nfmt.Println(v, err)",
+    "first_irreducible": F2 + "out := make([]uint32, 4)\nn, err := fc.FirstIrreducible(f, 3, out)\nfmt.Println(out[:n], err)",
+    "first_primitive": F2 + "out := make([]uint32, 4)\nn, err := fc.FirstPrimitive(f, 3, out)\nfmt.Println(out[:n], err)",
+    "count_irreducible": F2 + "v, err := fc.CountIrreducible(f, 4)\nfmt.Println(v, err)",
+    "count_primitive": F2 + "v, err := fc.CountPrimitive(f, 4)\nfmt.Println(v, err)",
+    "squarefree_factorization": facs(F2, "fc.SquarefreeFactorization(f, []uint32{1, 0, 1}, out)"),
+    "distinct_degree_factorization": facs(F2, "fc.DistinctDegreeFactorization(f, []uint32{1, 0, 0, 1}, out)"),
+    "equal_degree_factorization": facs(F3, "fc.EqualDegreeFactorization(f, []uint32{2, 0, 1}, 1, out)"),
+    "factor": facs(F2, "fc.NewFactor(f, []uint32{1, 0, 0, 1}, out)"),
+    "hamming_encode": "w, err := fc.HammingEncode(3, 5)\nfmt.Println(w, err)",
+    "hamming_syndrome": "w, _ := fc.HammingEncode(3, 5)\ns, err := fc.HammingSyndrome(3, w^4)\nfmt.Println(s, err)",
+    "hamming_decode": dec("w, _ := fc.HammingEncode(3, 5)\nd, err := fc.HammingDecode(3, w^4)"),
+    "extended_hamming_encode": "w, err := fc.ExtendedHammingEncode(3, 5)\nfmt.Println(w, err)",
+    "extended_hamming_decode": dec("w, _ := fc.ExtendedHammingEncode(3, 5)\nd, err := fc.ExtendedHammingDecode(3, w^4)"),
+    "bch_generator": "g, err := fc.BchGenerator(3, 11, 1)\nfmt.Println(g, err)",
+    "bch_dimension": "k, err := fc.BchDimension(3, 11, 1)\nfmt.Println(k, err)",
+    "bch_encode": "w, err := fc.BchEncode(3, 11, 1, 5)\nfmt.Println(w, err)",
+    "bch_syndromes": "w, _ := fc.BchEncode(3, 11, 1, 5)\nout := make([]uint32, 2)\nerr := fc.BchSyndromes(3, 11, 1, w^2, out)\nfmt.Println(out, err)",
+    "bch_decode": dec("w, _ := fc.BchEncode(3, 11, 1, 5)\nd, err := fc.BchDecode(3, 11, 1, w^2)"),
+    "qr_generators": "a, b, err := fc.QrGenerators(7)\nfmt.Println(a, b, err)",
+    "cyclic_encode": "a, _, _ := fc.QrGenerators(7)\nw, err := fc.CyclicEncode(7, a, 5)\nfmt.Println(w, err)",
+    "rs_generator": F7 + "out := make([]uint32, 3)\nn, err := fc.RsGenerator(f, 6, 4, 3, out)\nfmt.Println(out[:n], err)",
+    "rs_encode": F7 + "out := make([]uint32, 6)\nerr := fc.RsEncode(f, 6, 4, 3, []uint32{1, 2, 3, 4}, out)\nfmt.Println(out, err)",
+    "rs_syndromes": F7 + "word := make([]uint32, 6)\n_ = fc.RsEncode(f, 6, 4, 3, []uint32{1, 2, 3, 4}, word)\nword[2] = f.Add(word[2], 1)\nout := make([]uint32, 2)\nerr := fc.RsSyndromes(f, 6, 4, 3, word, out)\nfmt.Println(out, err)",
+    "rs_decode": F7 + "word := make([]uint32, 6)\n_ = fc.RsEncode(f, 6, 4, 3, []uint32{1, 2, 3, 4}, word)\nword[2] = f.Add(word[2], 1)\nout := make([]uint32, 6)\nn, err := fc.RsDecode(f, 6, 4, 3, word, out)\nfmt.Println(out, n, err)",
+    "rs_decode_erasures": F7 + "word := make([]uint32, 6)\n_ = fc.RsEncode(f, 6, 4, 3, []uint32{1, 2, 3, 4}, word)\nword[1], word[2] = 0, f.Add(word[2], 1)\nout := make([]uint32, 6)\nn, err := fc.RsDecodeErasures(f, 6, 4, 3, word, []int{1}, out)\nfmt.Println(out, n, err)",
+    "rm_dimension": "k, err := fc.RmDimension(1, 3)\nfmt.Println(k, err)",
+    "rm_generator": "rows := make([]uint64, 4)\nn, err := fc.RmGenerator(1, 3, rows)\nfmt.Println(rows[:n], err)",
+    "rm_encode": "w, err := fc.RmEncode(1, 3, 5)\nfmt.Println(w, err)",
+    "rm_decode": dec("w, _ := fc.RmEncode(1, 3, 5)\nd, err := fc.RmDecode(1, 3, w^1)"),
+    "rm1_decode_ml": dec("w, _ := fc.RmEncode(1, 3, 5)\nd, err := fc.Rm1DecodeMl(3, w^1)"),
+    "rm1_decode_soft": dec("d, err := fc.Rm1DecodeSoft(3, []int32{7, -5, 6, -4, 5, 6, -3, 4})"),
+    "sphere_volume": "v, err := fc.SphereVolume(2, 7, 1)\nfmt.Println(v, err)",
+    "singleton_bound": "v, err := fc.SingletonBound(2, 7, 3)\nfmt.Println(v, err)",
+    "hamming_bound": "v, err := fc.HammingBound(2, 7, 3)\nfmt.Println(v, err)",
+    "gilbert_varshamov_bound": "v, err := fc.GilbertVarshamovBound(2, 7, 3)\nfmt.Println(v, err)",
+    "plotkin_bound": "v, err := fc.PlotkinBound(7, 4)\nfmt.Println(v, err)",
+    "griesmer_length": "v, err := fc.GriesmerLength(2, 4, 3)\nfmt.Println(v, err)",
+    "weight_distribution": F2 + "out := make([]uint64, 8)\ngen := []uint32{1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1}\nerr := fc.WeightDistribution(f, 7, 4, gen, out)\nfmt.Println(out, err)",
+    "krawtchouk": "v, err := fc.Krawtchouk(2, 7, 2, 3)\nfmt.Println(v, err)",
+    "macwilliams": "out := make([]uint64, 8)\nerr := fc.Macwilliams(2, 7, 4, []uint64{1, 0, 0, 7, 7, 0, 0, 1}, out)\nfmt.Println(out, err)",
+}
+
+KIND = [
+    ("ErrBufferTooSmall", "BufferTooSmallError", r"too short", "Give a longer output list. The error names the list and the size that it needs."),
+    ("ErrDecodingFailure", "DecodingFailureError", r"decoding failure|more than `t`", "The word has more damage than the code can repair. Read or send the word again."),
+    ("ErrOverflow", "OverflowError", r"too large for a 128|result is too large|too many codewords|degree above 64", "Use smaller inputs, so that the exact result fits in the result type."),
+    ("ErrNoInverse", "NoInverseError", r"no inverse|is zero|`[ab]` is 0", "Use a value that is not zero."),
+    ("ErrNoValue", "NoValueError", r"no order|does not hold", "Use inputs for which the result exists."),
+    ("ErrInvalidInput", "InvalidInputError", r"not valid|outside|not a prime|below 2|not monic|below 1|constant|repeated|not irreducible|zero polynomial|wrong length|not below|too large|too many|does not divide|not primitive|not the|`m`", "Change the input that the error names (its `Name` field) to a value inside the limits of the Inputs table."),
+]
+
+
+def unit_of(typ, name):
+    if name in ("out", "rows", "q", "r") and "[]" in typ:
+        return "list for the result"
+    if typ == "Fp":
+        return "none"
+    if "[]uint32" in typ:
+        return "field elements"
+    if "[]uint64" in typ:
+        return "word counts"
+    if "[]int32" in typ:
+        return "reliability"
+    if "[]int" == typ:
+        return "positions"
+    return "none (a plain number)"
+
+
+def parse_params(ps):
+    out, pending = [], []
+    for part in [x.strip() for x in ps.split(",") if x.strip()]:
+        bits = part.split(None, 1)
+        if len(bits) == 1:
+            pending.append(bits[0])
+        else:
+            for n in pending:
+                out.append((n, bits[1]))
+            pending = []
+            out.append((bits[0], bits[1]))
+    return out
+
+
+def input_items(text):
+    items = {}
+    for item in re.split(r";\s*", text.rstrip(".")):
+        m = re.match(r"((?:`[^`]+`(?:,| and)? ?)+)(.*)", item)
+        if not m:
+            continue
+        desc = m.group(2).strip().lstrip(",").strip()
+        for n in re.findall(r"`([^`]+)`", m.group(1)):
+            items[n] = desc
+    return items
+
+
+def cap(s):
+    return s[:1].upper() + s[1:]
+
+
+group_of, cur = {}, ""
+for m in re.finditer(r"^(## [^\n]+|### [^\n]+)", ref_text, re.M):
+    t = m.group(1)
+    if t.startswith("## "):
+        cur = t[3:]
+    else:
+        group_of[t[4:].strip("`")] = cur
+group_of.update({"rs_decode_erasures": "Reed-Solomon codes", "rm1_decode_ml": "Reed-Muller codes", "rm1_decode_soft": "Reed-Muller codes", "count_irreducible": "Factoring and irreducible polynomials", "count_primitive": "Factoring and irreducible polynomials", "qr_generators": "BCH codes", "cyclic_encode": "BCH codes"})
+after = {"rs_decode": "rs_decode_erasures", "rm_decode": "rm1_decode_ml", "rm1_decode_ml": "rm1_decode_soft", "first_primitive": "count_irreducible", "count_irreducible": "count_primitive", "bch_decode": "qr_generators", "qr_generators": "cyclic_encode"}
+final = []
+
+
+def add(k):
+    final.append(k)
+    if k in after:
+        add(after[k])
+
+
+for k in secs:
+    if k not in final and k not in EXTRA:
+        add(k)
+
+parts, index_rows, snips = [], [], []
+for key in final:
+    gh, recv, gname = gomap(key)
+    sig = signature(recv, gname)
+    if sig is None:
+        sys.exit("no go function for %s -> %s" % (key, gname))
+    sigline, params, results, rname = sig
+    if key in secs:
+        b = secs[key]
+        plain, inputs, result, fails, method = (field(b, x) for x in ("In plain words:", "Inputs:", "Result:", "It fails when:", "Method:"))
+    else:
+        plain = EXTRA[key]
+        inputs, result, fails, method = XD[key]
+    items = input_items(inputs)
+    rows = []
+    if recv:
+        rows.append((rname, recv, "none", "the " + ("prime field" if recv == "Fp" else "extension field") + " value that you call the method on"))
+    for n, t in parse_params(params):
+        d = items.get(n, "") or ("the field" if t == "Fp" else "")
+        rows.append((n, t, unit_of(t, n), d))
+    lines = ["### `%s`" % gh, "", "- **In plain words:** " + plain, "", "- **Call:** `%s`" % sigline, ""]
+    if rows:
+        lines += ["- **Inputs:**", "", "| Name | Type | Unit | Meaning and limits |", "|---|---|---|---|"]
+        for n, t, u, d in rows:
+            lines.append("| `%s` | `%s` | %s | %s |" % (n, t, u, cap(d).replace("|", "/") or "See the plain words."))
+        lines.append("")
+    else:
+        lines += ["- **Inputs:** none.", ""]
+    rtype = results.strip()
+    lines += ["- **Result:** %s. %s" % ("Go type `%s`" % rtype if rtype else "No value", result), ""]
+    if "BinaryDecoded" in rtype:
+        lines += ["  - `Codeword`: the corrected codeword, as bits in a `uint64`.", "  - `Message`: the message in that codeword, as bits in a `uint64`.", "  - `Errors`: the number of bits that were wrong, a `uint32`.", ""]
+    if "[]Factor" in params:
+        lines += ["  - Each `Factor` has `Poly()` (the coefficients, lowest power first), `Len` (how many) and `Multiplicity` (the power, or the common degree of the factors).", ""]
+    if "error" in results:
+        if re.search(r"does not fail", fails):
+            el = ["  - This function gives no error for valid inputs."]
+        else:
+            el, used = [], set()
+            for sent, typ, pat, fix in KIND:
+                if re.search(pat, fails) and sent not in used:
+                    used.add(sent)
+                    el.append("  - `%s` (type `*%s`): %s Test with `errors.Is(err, fc.%s)`. To correct it: %s" % (sent, typ, "Cause: " + fails.rstrip(".") + "." if len(el) == 0 else "Cause: see above.", sent, fix))
+            if not el:
+                el = ["  - `ErrInvalidInput` (type `*InvalidInputError`): " + fails]
+    else:
+        el = ["  - This function gives no error."]
+    lines += ["- **Errors:**", ""] + el + [""]
+    lines += ["- **Example:**", "", "```go", EX[key], "```", "", "@@OUT%d@@" % len(snips), ""]
+    snips.append(EX[key])
+    lines += ["- **Method:** " + method, ""]
+    parts.append((group_of[key], "\n".join(lines)))
+    index_rows.append((gh, plain))
+
+prog = ["package main", "", "import (", '\t"fmt"', "", '\tfc "ricemath.com/finite-fields-codes"', ")", ""]
+for i, code in enumerate(snips):
+    prog.append("func ex%d() {\n%s\n}\n" % (i, "\n".join("\t" + x for x in code.split("\n"))))
+prog.append("func main() {")
+for i in range(len(snips)):
+    prog.append('\tfmt.Println("@@%d@@")\n\tex%d()' % (i, i))
+prog.append("}")
+d = G + "/run"
+shutil.rmtree(d, ignore_errors=True)
+os.makedirs(d)
+open(d + "/main.go", "w").write("\n".join(prog))
+open(d + "/go.mod", "w").write("module run\n\ngo 1.24\n\nrequire ricemath.com/finite-fields-codes v0.0.0\n\nreplace ricemath.com/finite-fields-codes => " + ROOT + "/go\n")
+r = subprocess.run(["go", "run", "."], cwd=d, capture_output=True, text=True)
+if r.returncode:
+    print(r.stderr)
+    sys.exit(1)
+outs = {int(m.group(1)): m.group(2).rstrip("\n") for m in re.finditer(r"@@(\d+)@@\n(.*?)(?=@@\d+@@\n|\Z)", r.stdout, re.S)}
+
+sys.path.insert(0, ROOT + "/tools")
+import check_pages as cp
+
+text = open(G + "/head.md", encoding="utf-8").read()
+text = text.replace("@@LANGS@@", cp.LANGUAGES_LINE)
+text = text.replace("@@PLAIN@@", re.search(r"## In plain words\n\n(.*?)\n\n## ", ref_text, re.S).group(1))
+idx = ["| Function | What it does |", "|---|---|"]
+for gh, plain in index_rows:
+    anchor = re.sub(r"[^a-z0-9 _-]", "", gh.lower()).replace(" ", "-")
+    idx.append("| [`%s`](#%s) | %s |" % (gh, anchor, plain.split(". ")[0].rstrip(".") + "."))
+qd = G + "/qs2"
+shutil.rmtree(qd, ignore_errors=True)
+os.makedirs(qd)
+code2 = open(G + "/qs2.go", encoding="utf-8").read()
+open(qd + "/main.go", "w").write(code2)
+open(qd + "/go.mod", "w").write(open(d + "/go.mod").read().replace("module run", "module qs"))
+r2 = subprocess.run(["go", "run", "."], cwd=qd, capture_output=True, text=True)
+text = text.replace("@@QS2CODE@@", code2.rstrip("\n")).replace("@@QS2OUT@@", (r2.stdout + r2.stderr).rstrip("\n"))
+text = text.replace("@@INDEX@@", "\n".join(idx))
+sec, last = [], None
+for g, p in parts:
+    sec.append(p)
+body = "\n".join(sec)
+for i in range(len(snips)):
+    body = body.replace("@@OUT%d@@" % i, "```text\n" + outs[i] + "\n```")
+text = text.replace("@@SECTIONS@@", body)
+open("go/README.md", "w", encoding="utf-8").write(text + "\n" + open(G + "/tail.md", encoding="utf-8").read().replace("@@FOOTER@@", cp.FOOTER))
+print("ok", len(snips))

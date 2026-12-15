@@ -1,0 +1,77 @@
+// Exercise the Ada gate with isolated tools and optional project paths.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+const source = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+const start = source.indexOf('export RICEMATH_ADA_OBJ=');
+const end = source.indexOf("printf '\\nGATE GREEN", start);
+assert.ok(start >= 0 && end > start);
+const fragment = source.slice(start, end);
+
+function run({ projectPath, missingTools = false, failedTests = false }) {
+  const root = mkdtempSync(join(tmpdir(), 'ada-gate-'));
+  const bin = join(root, 'bin');
+  mkdirSync(bin);
+  mkdirSync(join(root, 'ada'));
+  // The isolated PATH provides only the commands used by the gate fragment.
+  for (const tool of ['mkdir', 'tee', 'grep']) {
+    writeFileSync(join(bin, tool), `#!/bin/bash\nexec /usr/bin/${tool} "$@"\n`);
+    chmodSync(join(bin, tool), 0o755);
+  }
+  if (!missingTools) {
+    for (const tool of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove']) {
+      writeFileSync(join(bin, tool), '#!/bin/bash\nexit 0\n');
+      chmodSync(join(bin, tool), 0o755);
+    }
+  }
+  const env = { HOME: root, PATH: bin };
+  if (projectPath !== undefined) {
+    const aunit = join(root, 'aunit');
+    mkdirSync(aunit);
+    writeFileSync(join(aunit, 'aunit.gpr'), '');
+    env.GPR_PROJECT_PATH = `${root}/absent:${aunit}`;
+    const tests = join(root, 'target/ada/tests_bin');
+    mkdirSync(tests, { recursive: true });
+    const runner = join(tests, 'test_runner');
+    writeFileSync(runner, `#!/bin/bash\nprintf 'Failed Assertions: ${failedTests ? 1 : 0}\\nUnexpected Errors: 0\\n'\n`);
+    chmodSync(runner, 0o755);
+  }
+  return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', fragment], {
+    cwd: root, env, encoding: 'utf8', timeout: 2000,
+  });
+}
+
+test('Ada gate accepts an unset GPR_PROJECT_PATH', () => {
+  const result = run({});
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, 'SKIPPED: aunit\n');
+});
+
+test('Ada gate skips every unavailable Ada tool', () => {
+  const result = run({ missingTools: true });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.stdout.trim().split('\n'), [
+    'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck',
+    'SKIPPED: gnatprove', 'SKIPPED: aunit',
+  ]);
+});
+
+test('Ada gate finds AUnit in a colon-separated project path', () => {
+  const result = run({ projectPath: true });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Failed Assertions: 0/);
+  assert.doesNotMatch(result.stdout, /SKIPPED/);
+});
+
+test('Ada gate rejects AUnit assertion failures', () => {
+  const result = run({ projectPath: true, failedTests: true });
+  assert.ifError(result.error);
+  assert.notEqual(result.status, 0);
+});

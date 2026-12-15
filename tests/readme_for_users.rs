@@ -25,22 +25,99 @@ fn readme_starts_with_the_crate_name() {
 
 #[test]
 fn readme_main_headings_are_in_order() {
-    // Given the README, when the headings are found, then Install, Example and Citations follow in order.
-    let install = heading_position("## Install");
-    let example = heading_position("## Example");
-    let citations = heading_position("## Citations and licence");
-    assert!(install.is_some(), "missing ## Install");
-    assert!(example.is_some(), "missing ## Example");
-    assert!(citations.is_some(), "missing ## Citations and licence");
-    assert!(install < example, "## Install must come before ## Example");
+    // Given the README, when the headings are found, then they follow the order of the page plan.
+    let mut last = None;
+    for heading in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let position = heading_position(heading);
+        assert!(position.is_some(), "missing {heading}");
+        assert!(last < position, "{heading} is out of order");
+        last = position;
+    }
     assert!(
-        example < citations,
-        "## Example must come before ## Citations and licence"
+        heading_position("## Other languages").is_none(),
+        "the Languages line replaces ## Other languages"
     );
-    if let Some(other) = heading_position("## Other languages") {
+}
+
+#[test]
+fn readme_start_has_languages_line_and_plain_description_before_install() {
+    // Given the README, when its start is read, then the Languages line and a description come before Install.
+    let install = heading_position("## Install");
+    let languages = README.find("**Languages:**");
+    let description = README.find("This library does exact arithmetic");
+    assert!(languages.is_some() && languages < install);
+    assert!(description.is_some() && description < install);
+    assert!(
+        languages < description,
+        "the Languages line is the first block"
+    );
+}
+
+#[test]
+fn readme_ends_with_the_footer_and_has_release_notes_with_dates() {
+    // Given the README, when it is searched, then the footer and dated release notes are there.
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
+    assert!(README.contains("LICENSE-MIT") && README.contains("LICENSE-APACHE"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+    assert!(README.contains("### Rust 0.1.2 (2026-12-14)"));
+    assert!(README.contains("### Rust 0.1.1 (2026-12-08)"));
+    assert!(README.contains("### Rust 0.1.0 (2026-12-08)"));
+    assert!(README.contains("/blob/main/CHANGELOG.md"));
+    assert!(!README.contains("| Status"), "no progress table");
+}
+
+#[test]
+fn readme_each_function_section_has_all_parts() {
+    // Given the README, when each function section is read, then it has the seven parts in order.
+    let functions = heading_position("## Functions").unwrap_or(0);
+    let errors = heading_position("## Errors").unwrap_or(0);
+    let body = README.get(functions..errors).unwrap_or("");
+    let mut sections = 0;
+    for section in body.split("\n### `").skip(1) {
+        sections += 1;
+        let mut at = 0;
+        for part in [
+            "**In plain words:**",
+            "**Call:**",
+            "**Inputs:**",
+            "**Result:**",
+            "**Errors:**",
+            "**Example:**",
+            "**Method:**",
+        ] {
+            let found = section.get(at..).and_then(|tail| tail.find(part));
+            assert!(
+                found.is_some(),
+                "section `{} lacks {part}",
+                section.lines().next().unwrap_or("")
+            );
+            at += found.unwrap_or(0);
+        }
+        // Each input is a list item `name` (`Type`, unit ...): meaning, which wraps in the narrow crates.io column.
+        assert!(section.contains("**Inputs:**\n\n  - `"));
+    }
+    assert!(sections >= 69, "only {sections} function sections");
+}
+
+#[test]
+fn readme_links_are_absolute_or_inside_the_page() {
+    // Given the README, when its links are read, then each is absolute or a # link.
+    for tail in README.split("](").skip(1) {
+        let target = tail.split(')').next().unwrap_or("");
         assert!(
-            example < Some(other),
-            "## Other languages must come after ## Example"
+            target.starts_with("https://") || target.starts_with('#'),
+            "link {target}"
         );
     }
 }
@@ -67,41 +144,5 @@ fn readme_has_no_repository_work_text() {
         "ready for the",
     ] {
         assert!(!README.contains(banned), "README.md contains {banned:?}");
-    }
-}
-
-#[test]
-fn readme_other_languages_have_status_and_link() {
-    // Given the README, when each language header is read, then it has a status and a document link.
-    let other = heading_position("## Other languages");
-    assert!(other.is_some(), "missing ## Other languages");
-    let mut last = other;
-    for (heading, document) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let position = heading_position(heading);
-        assert!(position.is_some(), "missing {heading}");
-        assert!(last < position, "{heading} is out of order");
-        last = position;
-        let section = README
-            .get(position.unwrap_or(0)..)
-            .and_then(|tail| tail.split("\n#").next())
-            .unwrap_or("");
-        assert!(
-            section.contains("Status: complete, not yet published.")
-                || section.contains("Status: partial."),
-            "{heading} has no status"
-        );
-        assert!(
-            section.contains(&format!("[{document}]({document})")),
-            "{heading} has no link to {document}"
-        );
     }
 }

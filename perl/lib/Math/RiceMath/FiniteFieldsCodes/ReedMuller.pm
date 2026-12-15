@@ -9,7 +9,7 @@ my $write   = Math::RiceMath::FiniteFieldsCodes::Poly->can('_write');
 my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $INVALID = $ERROR . 'InvalidInput';
 my $DECODED = 'Math::RiceMath::FiniteFieldsCodes::BinaryDecoded';
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(rm_dimension rm_generator rm_encode rm_decode rm1_decode_ml rm1_decode_soft);
 
 sub _bad    { my ($n) = @_; return $INVALID->throw( name => $n, reason => 'out of range' ) }
@@ -114,8 +114,34 @@ sub rm1_decode_soft {
 
 Math::RiceMath::FiniteFieldsCodes::ReedMuller - Binary Reed-Muller codes
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes::ReedMuller qw(rm_dimension rm_generator rm_encode rm_decode rm1_decode_ml rm1_decode_soft);
+
+See L<Math::RiceMath::FiniteFieldsCodes> for the call forms, limits and examples.
+
+=head1 DESCRIPTION
+
+Binary Reed-Muller codes.
+This module is part of L<Math::RiceMath::FiniteFieldsCodes>.
+It is pure Perl and needs no module outside the Perl core.
+
 C<rm_dimension(r,m)> returns k; C<rm_generator(r,m,rows)> writes k rows, then zeros the tail.
 C<rm_encode(r,m,message)> encodes; C<rm_decode(r,m,word)> uses majority votes (ties fail).
 C<rm1_decode_ml(m,word)> and C<rm1_decode_soft(m,soft)> use Hadamard ML; ties choose least codeword.
 m=1..6,r=0..m; inputs fit code size; |soft|<=2^20, positive favors 0. Returns BinaryDecoded
 (codeword,message,errors). Throws C<InvalidInput>, C<BufferTooSmall>, C<DecodingFailure>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright (c) Kevin J. Rice.
+
+=cut

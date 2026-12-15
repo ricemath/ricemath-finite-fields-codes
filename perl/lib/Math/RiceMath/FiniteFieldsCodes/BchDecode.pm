@@ -5,7 +5,7 @@ use List::Util                             qw(first);
 use Exporter                               qw(import);
 use Math::RiceMath::FiniteFieldsCodes::Bch qw(bch_syndromes);
 use Math::RiceMath::FiniteFieldsCodes::Types;
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(bch_decode);
 sub _mul  { my @v = @_; return Math::RiceMath::FiniteFieldsCodes::Bch::_gf_mul(@v) }    ## no critic (Subroutines::ProtectPrivateSubs) -- shared binary field arithmetic from the preceding port
 sub _fail { return Math::RiceMath::FiniteFieldsCodes::Error::DecodingFailure->throw }
@@ -71,9 +71,35 @@ sub bch_decode {
 
 Math::RiceMath::FiniteFieldsCodes::BchDecode - Bounded-distance binary BCH decoding
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes::BchDecode qw(bch_decode);
+
+See L<Math::RiceMath::FiniteFieldsCodes> for the call forms, limits and examples.
+
+=head1 DESCRIPTION
+
+Bounded-distance binary BCH decoding.
+This module is part of L<Math::RiceMath::FiniteFieldsCodes>.
+It is pure Perl and needs no module outside the Perl core.
+
 =head1 FUNCTIONS
 
 C<bch_decode(m,prim,t,word)> returns C<BinaryDecoded> (codeword, message, errors).
 m=2..6, prim primitive of degree m, t>0, generator degree<n=2^m-1, word<2^n.
 Throws C<InvalidInput> or C<DecodingFailure>.
 Beyond radius t it may return another nearby codeword.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright (c) Kevin J. Rice.
+
+=cut

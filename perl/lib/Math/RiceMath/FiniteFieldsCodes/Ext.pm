@@ -1,7 +1,7 @@
 package Math::RiceMath::FiniteFieldsCodes::Ext;
 use strict;
 use warnings;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 package Math::RiceMath::FiniteFieldsCodes::ExtField;    ## no critic (Modules::ProhibitMultiplePackages) -- public quotient-algebra class belongs to Ext
 use Math::BigInt;
@@ -147,6 +147,20 @@ sub order {
 
 Math::RiceMath::FiniteFieldsCodes::Ext - Quotient algebras over prime fields
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes::Ext ();
+
+See L<Math::RiceMath::FiniteFieldsCodes> for the call forms, limits and examples.
+
+=head1 DESCRIPTION
+
+Quotient algebras over prime fields.
+This module is part of L<Math::RiceMath::FiniteFieldsCodes>.
+It is pure Perl and needs no module outside the Perl core.
+
 =head1 CLASS
 
 C<Math::RiceMath::FiniteFieldsCodes::ExtField->new(field,modulus)> stores field, m, modulus:
@@ -156,3 +170,15 @@ C<frobenius(a,out)> take/write m coefficients, clearing tails. C<trace(a)>, C<no
 C<min_poly(a,out)> writes the least monic annihilator into m+1 entries, returns its length.
 C<order(a)> divides p^m-1 (u64). Errors: C<InvalidInput>, C<BufferTooSmall>, C<NoInverse>
 (zero divisors), C<Overflow>, C<NoValue> (undefined order).
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright (c) Kevin J. Rice.
+
+=cut

@@ -4,7 +4,7 @@ use warnings;
 use Exporter qw(import);
 use Math::BigInt;
 use Math::RiceMath::FiniteFieldsCodes::Error;
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(weight_distribution krawtchouk macwilliams);
 my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $I_MAX = Math::BigInt->new(2)->bpow(127)->bdec;
@@ -118,10 +118,29 @@ __END__
 
 Math::RiceMath::FiniteFieldsCodes::Weights - Weight distribution, Krawtchouk values, MacWilliams transform
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes::Weights qw(weight_distribution krawtchouk macwilliams);
+
+See L<Math::RiceMath::FiniteFieldsCodes> for the call forms, limits and examples.
+
 =head1 DESCRIPTION
 
 Port of C<src/weights.rs>: C<weight_distribution(field, n, k, generator, out)>,
 C<krawtchouk(q, n, j, x)> (a C<Math::BigInt>) and C<macwilliams(q, n, k, a, out)>.
 Errors: C<InvalidInput>, C<BufferTooSmall>, C<Overflow>.
+
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright (c) Kevin J. Rice.
 
 =cut

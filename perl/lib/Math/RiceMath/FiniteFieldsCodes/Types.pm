@@ -3,7 +3,7 @@ package Math::RiceMath::FiniteFieldsCodes::Types;
 use strict;
 use warnings;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 sub MAX_DEGREE { return 64 }
 sub MAX_LEN    { return MAX_DEGREE() + 1 }
@@ -91,5 +91,16 @@ defined here.
 C<new> builds an object from named fields (unnamed fields are zero); each
 field has a reader of the same name. C<poly> gives the first C<len>
 coefficients as an array ref, empty when C<len> is above C<MAX_LEN>.
+
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright (c) Kevin J. Rice.
 
 =cut

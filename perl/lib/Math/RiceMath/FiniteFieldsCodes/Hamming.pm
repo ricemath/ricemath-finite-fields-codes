@@ -4,7 +4,7 @@ use warnings;
 use Exporter                                 qw(import);
 use Math::RiceMath::FiniteFieldsCodes::Error ();
 use Math::RiceMath::FiniteFieldsCodes::Types ();
-our $VERSION = "0.1.1";
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK
     = qw(hamming_encode hamming_syndrome hamming_decode extended_hamming_encode extended_hamming_decode);
 my $ERROR = "Math::RiceMath::FiniteFieldsCodes::Error::";
@@ -92,6 +92,20 @@ __END__
 
 Math::RiceMath::FiniteFieldsCodes::Hamming - Binary Hamming codes
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes::Hamming qw(hamming_encode hamming_syndrome hamming_decode extended_hamming_encode extended_hamming_decode);
+
+See L<Math::RiceMath::FiniteFieldsCodes> for the call forms, limits and examples.
+
+=head1 DESCRIPTION
+
+Binary Hamming codes.
+This module is part of L<Math::RiceMath::FiniteFieldsCodes>.
+It is pure Perl and needs no module outside the Perl core.
+
 =head1 FUNCTIONS
 
 C<hamming_encode(r,message)> returns a word; C<hamming_syndrome(r,word)>
@@ -102,5 +116,16 @@ C<extended_hamming_decode(r,word)> corrects one bit and detects two.
 Parity positions are powers of two; message positions ascend. r=2..6,
 n=2^r-1, messages fit n-r bits. Plain words fit n bits; extended words n+1.
 Errors: C<InvalidInput> (r, message, word), C<DecodingFailure> (two errors).
+
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright (c) Kevin J. Rice.
 
 =cut

@@ -1,11 +1,3762 @@
-# C library
+# ricemath-finite-fields-codes, for C
 
-`capi/` is a thin C boundary over `ricemath-finite-fields-codes`, with 60 exported
-functions: 57 computation functions and three diagnostic/version helpers. It has no
-formula of its own. Results preserve the bits of the Rust core's exact integers;
-there is no floating-point approximation. The library is not published.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#vb)
 
-## Build and link
+This library does exact arithmetic with small number systems that wrap around, and it builds codes that repair damaged data. Data on a disc, a QR code or a radio link can lose a few symbols. A code adds extra symbols to the data, so that the receiver can find the damage and put the data right again. For example, you can encode 4 data bits as 7 bits. If the receiver gets one of the 7 bits wrong, the library finds which bit is wrong and gives back the right 4 bits. Engineers, students and teachers of coding theory use it. So do people who need exact results and not rounded ones. All results are whole numbers, so they are always exact.
+
+This page is for the C library in `capi/`. It has 60 functions: 57 computation functions and three helper functions. The header also works in C++ (C++11 and later). It has `extern "C"` guards.
+
+## Install
+
+The C library is in this repository. It is not in a package registry. Build it from a checkout. You need Rust 1.85 or later and a C99 compiler.
+
+```sh
+git clone https://github.com/ricemath/ricemath-finite-fields-codes
+cd ricemath-finite-fields-codes
+cargo build --release -p ricemath-finite-fields-codes-capi
+```
+
+- Platform: Linux is built and tested. Other platforms may work. The names and suffixes of the libraries depend on the platform.
+- Output: `target/release/libricemath_finite_fields_codes_capi.a` (static) and, on Linux, `target/release/libricemath_finite_fields_codes_capi.so` (shared).
+- Header: `capi/include/ricemath_finitefieldscodes.h`. Add the include line below to your code.
+
+```c
+#include "ricemath_finitefieldscodes.h"
+```
+
+Link a program with the static library:
+
+```sh
+cc -std=c99 -I capi/include my_program.c target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm -o my_program
+```
+
+Or link with the shared library. The loader must find the release folder:
+
+```sh
+cc -std=c99 -I capi/include my_program.c -L target/release -lricemath_finite_fields_codes_capi -Wl,-rpath,"$PWD/target/release" -o my_program
+```
+
+## Quick start
+
+This program gets a result. The call returns 0 when it works, and it writes the result into `out`. The last argument is the error detail. Pass `NULL` when you do not need it.
+
+<!-- quick start 1 -->
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t out = 0;
+    int32_t code = rm_finitefieldscodes_hamming_encode(3, 5, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("hamming_encode(3, 5) = %llu\n", (unsigned long long)out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+hamming_encode(3, 5) = 45
+```
+
+This program shows an error. The call returns a code that is not 0. `code & 255` is the kind. `code / 256` is the one-based position of the argument at fault. The detail object tells which argument and why.
+
+<!-- quick start 2 -->
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t word = 0;
+    RmFinitefieldscodesErrorDetail detail = {0};
+    int32_t code = rm_finitefieldscodes_hamming_encode(1, 0, &word, &detail);
+    if (code == 0) { return 1; }
+    printf("code=%d kind=%d name=%s position=%d field=%s reason=%s\n", code,
+           rm_finitefieldscodes_error_kind(code), rm_finitefieldscodes_error_kind_name(code),
+           code / 256 - 1, detail.field, detail.reason);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+code=257 kind=1 name=invalid_input position=0 field=r reason=must be in 2..=6
+```
+
+The gate also builds [capi/examples/example.c](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/capi/examples/example.c) and compares its output with this block:
+
+<!-- expected output of capi/examples/example.c -->
+```text
+is_prime(17) = 1
+poly_eval([1,2,3], 2, GF(5)) = 2
+hamming_encode(3, 5) = 45
+rm_dimension(1, 3) = 4
+griesmer_length(2, 3, 4) = 7
+error: code=257 kind=1 name=invalid_input position=0 field=r reason=must be in 2..=6
+```
+
+## Functions
+
+The index lists each function. Each name links to its section. Names start with `rm_finitefieldscodes_`; the index and the section titles leave this prefix out.
+
+The C library has no handle for a prime field or an extension field. A prime field is the argument `field`, a prime number. So the methods of the field and extension-field types have no C function.
+
+Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order
+
+| Function | C name | Inputs |
+|---|---|---|
+| [`is_prime`](#is_prime) | `rm_finitefieldscodes_is_prime` | n |
+| [`rs_generator`](#rs_generator) | `rm_finitefieldscodes_rs_generator` | field, n, k, alpha |
+| [`rs_encode`](#rs_encode) | `rm_finitefieldscodes_rs_encode` | field, n, k, alpha, message, message_len |
+| [`rs_syndromes`](#rs_syndromes) | `rm_finitefieldscodes_rs_syndromes` | field, n, k, alpha, word, word_len |
+| [`rs_decode`](#rs_decode) | `rm_finitefieldscodes_rs_decode` | field, n, k, alpha, word, word_len |
+| [`rs_decode_erasures`](#rs_decode_erasures) | `rm_finitefieldscodes_rs_decode_erasures` | field, n, k, alpha, word, word_len, erasures, erasures_len |
+| [`squarefree_factorization`](#squarefree_factorization) | `rm_finitefieldscodes_squarefree_factorization` | field, f, f_len |
+| [`distinct_degree_factorization`](#distinct_degree_factorization) | `rm_finitefieldscodes_distinct_degree_factorization` | field, f, f_len |
+| [`equal_degree_factorization`](#equal_degree_factorization) | `rm_finitefieldscodes_equal_degree_factorization` | field, f, f_len, d |
+| [`factor`](#factor) | `rm_finitefieldscodes_factor` | field, f, f_len |
+| [`weight_distribution`](#weight_distribution) | `rm_finitefieldscodes_weight_distribution` | field, n, k, generator, generator_len |
+| [`krawtchouk`](#krawtchouk) | `rm_finitefieldscodes_krawtchouk` | n, j, x |
+| [`macwilliams`](#macwilliams) | `rm_finitefieldscodes_macwilliams` | n, k, a, a_len |
+| [`poly_degree`](#poly_degree) | `rm_finitefieldscodes_poly_degree` | a, a_len |
+| [`poly_scale`](#poly_scale) | `rm_finitefieldscodes_poly_scale` | field, a, a_len, c |
+| [`poly_div_rem`](#poly_div_rem) | `rm_finitefieldscodes_poly_div_rem` | field, a, a_len, b, b_len |
+| [`poly_eval`](#poly_eval) | `rm_finitefieldscodes_poly_eval` | field, a, a_len, x |
+| [`poly_mul_mod`](#poly_mul_mod) | `rm_finitefieldscodes_poly_mul_mod` | field, a, a_len, b, b_len, m, m_len |
+| [`poly_pow_mod`](#poly_pow_mod) | `rm_finitefieldscodes_poly_pow_mod` | field, a, a_len, e, m, m_len |
+| [`bch_generator`](#bch_generator) | `rm_finitefieldscodes_bch_generator` | m, prim, t |
+| [`bch_dimension`](#bch_dimension) | `rm_finitefieldscodes_bch_dimension` | m, prim, t |
+| [`bch_encode`](#bch_encode) | `rm_finitefieldscodes_bch_encode` | m, prim, t, message |
+| [`bch_syndromes`](#bch_syndromes) | `rm_finitefieldscodes_bch_syndromes` | m, prim, t, word |
+| [`qr_generators`](#qr_generators) | `rm_finitefieldscodes_qr_generators` | n |
+| [`cyclic_encode`](#cyclic_encode) | `rm_finitefieldscodes_cyclic_encode` | n, g, message |
+| [`bch_decode`](#bch_decode) | `rm_finitefieldscodes_bch_decode` | m, prim, t, word |
+| [`sphere_volume`](#sphere_volume) | `rm_finitefieldscodes_sphere_volume` | n |
+| [`plotkin_bound`](#plotkin_bound) | `rm_finitefieldscodes_plotkin_bound` | n, d |
+| [`griesmer_length`](#griesmer_length) | `rm_finitefieldscodes_griesmer_length` | k, d |
+| [`hamming_encode`](#hamming_encode) | `rm_finitefieldscodes_hamming_encode` | message |
+| [`hamming_syndrome`](#hamming_syndrome) | `rm_finitefieldscodes_hamming_syndrome` | word |
+| [`hamming_decode`](#hamming_decode) | `rm_finitefieldscodes_hamming_decode` | word |
+| [`extended_hamming_encode`](#extended_hamming_encode) | `rm_finitefieldscodes_extended_hamming_encode` | message |
+| [`extended_hamming_decode`](#extended_hamming_decode) | `rm_finitefieldscodes_extended_hamming_decode` | word |
+| [`is_irreducible`](#is_irreducible) | `rm_finitefieldscodes_is_irreducible` | field, f, f_len |
+| [`order_of_x`](#order_of_x) | `rm_finitefieldscodes_order_of_x` | field, f, f_len |
+| [`is_primitive`](#is_primitive) | `rm_finitefieldscodes_is_primitive` | field, f, f_len |
+| [`first_irreducible`](#first_irreducible) | `rm_finitefieldscodes_first_irreducible` | field, m |
+| [`first_primitive`](#first_primitive) | `rm_finitefieldscodes_first_primitive` | field, m |
+| [`count_irreducible`](#count_irreducible) | `rm_finitefieldscodes_count_irreducible` | field, m |
+| [`count_primitive`](#count_primitive) | `rm_finitefieldscodes_count_primitive` | field, m |
+| [`rm_dimension`](#rm_dimension) | `rm_finitefieldscodes_rm_dimension` | m |
+| [`rm_generator`](#rm_generator) | `rm_finitefieldscodes_rm_generator` | m |
+| [`rm_encode`](#rm_encode) | `rm_finitefieldscodes_rm_encode` | m, message |
+| [`rm_decode`](#rm_decode) | `rm_finitefieldscodes_rm_decode` | m, word |
+| [`rm1_decode_ml`](#rm1_decode_ml) | `rm_finitefieldscodes_rm1_decode_ml` | m, word |
+| [`rm1_decode_soft`](#rm1_decode_soft) | `rm_finitefieldscodes_rm1_decode_soft` | m, soft, soft_len |
+| [`poly_add`](#poly_add) | `rm_finitefieldscodes_poly_add` | field, a, a_len, b, b_len |
+| [`poly_sub`](#poly_sub) | `rm_finitefieldscodes_poly_sub` | field, a, a_len, b, b_len |
+| [`poly_mul`](#poly_mul) | `rm_finitefieldscodes_poly_mul` | field, a, a_len, b, b_len |
+| [`poly_rem`](#poly_rem) | `rm_finitefieldscodes_poly_rem` | field, a, a_len, b, b_len |
+| [`poly_gcd`](#poly_gcd) | `rm_finitefieldscodes_poly_gcd` | field, a, a_len, b, b_len |
+| [`poly_monic`](#poly_monic) | `rm_finitefieldscodes_poly_monic` | field, a, a_len |
+| [`poly_derivative`](#poly_derivative) | `rm_finitefieldscodes_poly_derivative` | field, a, a_len |
+| [`singleton_bound`](#singleton_bound) | `rm_finitefieldscodes_singleton_bound` | n, d |
+| [`hamming_bound`](#hamming_bound) | `rm_finitefieldscodes_hamming_bound` | n, d |
+| [`gilbert_varshamov_bound`](#gilbert_varshamov_bound) | `rm_finitefieldscodes_gilbert_varshamov_bound` | n, d |
+| [`error_kind`](#error_kind) | `rm_finitefieldscodes_error_kind` | code |
+| [`error_kind_name`](#error_kind_name) | `rm_finitefieldscodes_error_kind_name` | code |
+| [`version`](#version) | `rm_finitefieldscodes_version` | none |
+
+### `is_prime`
+
+- **In plain words:** Tells you if a number is a prime. You need it before you make a field.
+
+- **Call:** `rm_finitefieldscodes_is_prime`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_is_prime(
+    uint32_t n,
+    uint32_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `n`, a whole number from 0 to 4294967295.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | none | The number to test. | 0 to 4294967295. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** True when `n` is a prime, and false if not. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: It does not fail. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint32_t out = 0;
+    int32_t code = rm_finitefieldscodes_is_prime(17, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("is_prime(17) = %u\n", out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+is_prime(17) = 1
+```
+
+- **Method:** It uses a fixed set of bases in the Miller-Rabin test, which is exact for all 32-bit numbers.
+
+### `rs_generator`
+
+- **In plain words:** Gives the polynomial that all words of a Reed-Solomon code share.
+
+- **Call:** `rm_finitefieldscodes_rs_generator`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rs_generator(
+    uint32_t field,
+    size_t n,
+    size_t k,
+    uint32_t alpha,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `n`, the length, from 2 to 64; `k`, the number of message symbols, from 1 to `n` - 1; `alpha`, a number of order `n`; `out`, a list of `n - k + 1` places.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `n` | `size_t` | symbols | The code length. | See the limits in the core text above. |
+| `k` | `size_t` | symbols | The message length (the dimension of the code). | At most `n`. |
+| `alpha` | `uint32_t` | none | A primitive root of the field. | An element of order `field - 1`. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The generator polynomial, written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `n` or `k` is outside its range, `alpha` is 0 or does not have order `n`, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint32_t out[8] = {0};
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_rs_generator(7, 6, 4, 3, out, 8, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("len=%zu coefficients =", len);
+    for (size_t i = 0; i < len; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+len=3 coefficients = 6 2 1
+```
+
+- **Method:** It multiplies the factors `x` minus a power of `alpha`.
+
+### `rs_encode`
+
+- **In plain words:** Turns a message into a Reed-Solomon codeword. The check symbols come first, then the message.
+
+- **Call:** `rm_finitefieldscodes_rs_encode`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rs_encode(
+    uint32_t field,
+    size_t n,
+    size_t k,
+    uint32_t alpha,
+    const uint32_t *message,
+    size_t message_len,
+    uint32_t *out,
+    size_t out_cap,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `n`; `k`; `alpha`; `message`, `k` symbols below `p`; `out`, a list of `n` places.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `n` | `size_t` | symbols | The code length. | See the limits in the core text above. |
+| `k` | `size_t` | symbols | The message length (the dimension of the code). | At most `n`. |
+| `alpha` | `uint32_t` | none | A primitive root of the field. | An element of order `field - 1`. |
+| `message` | `const uint32_t *` | none | Message symbols. | Not NULL, even if empty. The caller owns it. The call only reads it. |
+| `message_len` | `size_t` | elements | Number of elements in the array `message`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The codeword, written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: The code is not valid, a symbol is not below `p`, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t message[] = {1, 2, 3, 4};
+    uint32_t out[6] = {0};
+    int32_t code = rm_finitefieldscodes_rs_encode(7, 6, 4, 3, message, 4, out, 6, NULL);
+    if (code != 0) { return 1; }
+    printf("codeword =");
+    for (size_t i = 0; i < 6; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+codeword = 1 3 1 2 3 4
+```
+
+- **Method:** It divides the shifted message by the generator and subtracts the remainder.
+
+### `rs_syndromes`
+
+- **In plain words:** Computes the check values of a received word. They are all zero when the word has no damage.
+
+- **Call:** `rm_finitefieldscodes_rs_syndromes`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rs_syndromes(
+    uint32_t field,
+    size_t n,
+    size_t k,
+    uint32_t alpha,
+    const uint32_t *word,
+    size_t word_len,
+    uint32_t *out,
+    size_t out_cap,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `n`; `k`; `alpha`; `word`, `n` symbols below `p`; `out`, a list of `n - k` places.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `n` | `size_t` | symbols | The code length. | See the limits in the core text above. |
+| `k` | `size_t` | symbols | The message length (the dimension of the code). | At most `n`. |
+| `alpha` | `uint32_t` | none | A primitive root of the field. | An element of order `field - 1`. |
+| `word` | `const uint32_t *` | none | Received word, one symbol per element. | Not NULL, even if empty. The caller owns it. The call only reads it. |
+| `word_len` | `size_t` | elements | Number of elements in the array `word`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The values, written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: The code is not valid, the word has a wrong length or symbol, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t word[] = {1, 2, 3, 4, 5, 6};
+    uint32_t out[2] = {0};
+    int32_t code = rm_finitefieldscodes_rs_syndromes(7, 6, 4, 3, word, 6, out, 2, NULL);
+    if (code != 0) { return 1; }
+    printf("syndromes =");
+    for (size_t i = 0; i < 2; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+syndromes = 3 6
+```
+
+- **Method:** It puts the powers of `alpha` into the word polynomial.
+
+### `rs_decode`
+
+- **In plain words:** Repairs a received word that has up to `(n - k) / 2` wrong symbols.
+
+- **Call:** `rm_finitefieldscodes_rs_decode`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rs_decode(
+    uint32_t field,
+    size_t n,
+    size_t k,
+    uint32_t alpha,
+    const uint32_t *word,
+    size_t word_len,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_errors,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `n`; `k`; `alpha`; `word`, `n` symbols below `p`; `out`, a list of `n` places.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `n` | `size_t` | symbols | The code length. | See the limits in the core text above. |
+| `k` | `size_t` | symbols | The message length (the dimension of the code). | At most `n`. |
+| `alpha` | `uint32_t` | none | A primitive root of the field. | An element of order `field - 1`. |
+| `word` | `const uint32_t *` | none | Received word, one symbol per element. | Not NULL, even if empty. The caller owns it. The call only reads it. |
+| `word_len` | `size_t` | elements | Number of elements in the array `word`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The number of repaired symbols. The repaired word is in `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`), `out_errors` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: The code is not valid, the word is not valid, `out` is too short, or there are too many wrong symbols (a decoding failure). Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_DECODING_FAILURE` (kind 6): the word has more damage than the code can repair, or it cannot be decoded. Ask for the word again.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t message[] = {1, 2, 3, 4};
+    uint32_t word[6] = {0};
+    uint32_t out[6] = {0};
+    size_t errors = 0;
+    int32_t code = rm_finitefieldscodes_rs_encode(7, 6, 4, 3, message, 4, word, 6, NULL);
+    if (code != 0) { return 1; }
+    word[1] = (word[1] + 1) % 7; /* damage one symbol */
+    code = rm_finitefieldscodes_rs_decode(7, 6, 4, 3, word, 6, out, 6, &errors, NULL);
+    if (code != 0) { return 1; }
+    printf("errors=%zu codeword =", errors);
+    for (size_t i = 0; i < 6; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+errors=1 codeword = 1 3 1 2 3 4
+```
+
+- **Method:** It finds the error locator with the Berlekamp-Massey method, and finds the error values with the Forney method.
+
+### `rs_decode_erasures`
+
+- **In plain words:** Repairs a Reed-Solomon word when you know which positions are lost, and it also repairs unknown wrong symbols. Known lost positions cost less than unknown ones.
+
+- **Call:** `rm_finitefieldscodes_rs_decode_erasures`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rs_decode_erasures(
+    uint32_t field,
+    size_t n,
+    size_t k,
+    uint32_t alpha,
+    const uint32_t *word,
+    size_t word_len,
+    const size_t *erasures,
+    size_t erasures_len,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_errors,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `field`, a prime; `n` and `k`, the code length and the message length; `alpha`, a primitive root of the field; `word`, `n` symbols; `erasures`, the zero-based positions known to be lost.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `n` | `size_t` | symbols | The code length. | See the limits in the core text above. |
+| `k` | `size_t` | symbols | The message length (the dimension of the code). | At most `n`. |
+| `alpha` | `uint32_t` | none | A primitive root of the field. | An element of order `field - 1`. |
+| `word` | `const uint32_t *` | none | Received word, one symbol per element. | Not NULL, even if empty. The caller owns it. The call only reads it. |
+| `word_len` | `size_t` | elements | Number of elements in the array `word`. | Must match the real array. For polynomials, at most 65. |
+| `erasures` | `const size_t *` | none | Zero-based positions known to be lost. | Not NULL, even if empty. The caller owns it. The call only reads it. |
+| `erasures_len` | `size_t` | elements | Number of elements in the array `erasures`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The corrected codeword of `n` symbols and the number of symbols that were repaired. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`), `out_errors` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: the code values are not valid, `word` has the wrong length, a position in `erasures` is outside the word, or there is more damage than the code can repair. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_DECODING_FAILURE` (kind 6): the word has more damage than the code can repair, or it cannot be decoded. Ask for the word again.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t message[] = {1, 2, 3, 4};
+    uint32_t word[6] = {0};
+    uint32_t out[6] = {0};
+    const size_t erasures[] = {1};
+    size_t errors = 0;
+    int32_t code = rm_finitefieldscodes_rs_encode(7, 6, 4, 3, message, 4, word, 6, NULL);
+    if (code != 0) { return 1; }
+    word[1] = 0; /* symbol 1 is lost; its position is known */
+    code = rm_finitefieldscodes_rs_decode_erasures(7, 6, 4, 3, word, 6, erasures, 1, out, 6, &errors, NULL);
+    if (code != 0) { return 1; }
+    printf("errors=%zu codeword =", errors);
+    for (size_t i = 0; i < 6; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+errors=1 codeword = 1 3 1 2 3 4
+```
+
+- **Method:** It finds the error locator with the known positions included, then it computes the symbol values.
+
+### `squarefree_factorization`
+
+- **In plain words:** Splits a polynomial into parts that have no repeated factor. You need it as the first step of factoring.
+
+- **Call:** `rm_finitefieldscodes_squarefree_factorization`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_squarefree_factorization(
+    uint32_t field,
+    const uint32_t *f,
+    size_t f_len,
+    RmFinitefieldscodesFactor *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `f`, a non-zero polynomial; `out`, a list of factor entries.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `f` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`f`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `f_len` | `size_t` | elements | Number of elements in the array `f`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The number of entries written to `out`. Each entry holds a polynomial and a multiplicity. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`RmFinitefieldscodesFactor *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0. Each `RmFinitefieldscodesFactor` has `multiplicity` (`uint32_t`), `len` (`size_t`, the number of coefficients) and `coeffs` (`uint32_t[65]`, lowest power first, padded with zeros).
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is not valid, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t f[] = {2, 0, 4, 1};
+    RmFinitefieldscodesFactor out[4];
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_squarefree_factorization(5, f, 4, out, 4, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("count=%zu\n", len);
+    for (size_t i = 0; i < len; i++) {
+        printf("multiplicity %u, coefficients:", out[i].multiplicity);
+        for (size_t j = 0; j < out[i].len; j++) { printf(" %u", out[i].coeffs[j]); }
+        printf("\n");
+    }
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+count=2
+multiplicity 1, coefficients: 2 1
+multiplicity 2, coefficients: 1 1
+```
+
+- **Method:** It uses the derivative and the gcd, and takes the p-th root when needed.
+
+### `distinct_degree_factorization`
+
+- **In plain words:** Groups the factors of a polynomial by their degree. You need it as the second step of factoring.
+
+- **Call:** `rm_finitefieldscodes_distinct_degree_factorization`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_distinct_degree_factorization(
+    uint32_t field,
+    const uint32_t *f,
+    size_t f_len,
+    RmFinitefieldscodesFactor *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `f`, a non-zero polynomial without a repeated factor; `out`, a list of factor entries.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `f` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`f`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `f_len` | `size_t` | elements | Number of elements in the array `f`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The number of entries written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`RmFinitefieldscodesFactor *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0. Each `RmFinitefieldscodesFactor` has `multiplicity` (`uint32_t`), `len` (`size_t`, the number of coefficients) and `coeffs` (`uint32_t[65]`, lowest power first, padded with zeros).
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `f` has a repeated factor, an input is not valid, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t f[] = {1, 0, 0, 1};
+    RmFinitefieldscodesFactor out[4];
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_distinct_degree_factorization(2, f, 4, out, 4, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("count=%zu\n", len);
+    for (size_t i = 0; i < len; i++) {
+        printf("multiplicity %u, coefficients:", out[i].multiplicity);
+        for (size_t j = 0; j < out[i].len; j++) { printf(" %u", out[i].coeffs[j]); }
+        printf("\n");
+    }
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+count=2
+multiplicity 1, coefficients: 1 1
+multiplicity 2, coefficients: 1 1 1
+```
+
+- **Method:** It takes the gcd of `f` with `x` to the power `p^d` minus `x`, for each degree `d`.
+
+### `equal_degree_factorization`
+
+- **In plain words:** Splits a polynomial whose factors all have the same degree into those factors. You need it as the last step of factoring.
+
+- **Call:** `rm_finitefieldscodes_equal_degree_factorization`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_equal_degree_factorization(
+    uint32_t field,
+    const uint32_t *f,
+    size_t f_len,
+    size_t d,
+    RmFinitefieldscodesFactor *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `f`, a non-constant polynomial without a repeated factor; `d`, the degree of each factor, which divides the degree of `f`; `out`, a list of factor entries.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `f` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`f`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `f_len` | `size_t` | elements | Number of elements in the array `f`. | Must match the real array. For polynomials, at most 65. |
+| `d` | `size_t` | symbols | The degree of each factor. | At least 1. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The number of factors written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`RmFinitefieldscodesFactor *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0. Each `RmFinitefieldscodesFactor` has `multiplicity` (`uint32_t`), `len` (`size_t`, the number of coefficients) and `coeffs` (`uint32_t[65]`, lowest power first, padded with zeros).
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `f` is constant, `d` does not divide the degree of `f`, the factors do not all have degree `d`, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t f[] = {2, 3, 1};
+    RmFinitefieldscodesFactor out[4];
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_equal_degree_factorization(5, f, 3, 1, out, 4, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("count=%zu\n", len);
+    for (size_t i = 0; i < len; i++) {
+        printf("multiplicity %u, coefficients:", out[i].multiplicity);
+        for (size_t j = 0; j < out[i].len; j++) { printf(" %u", out[i].coeffs[j]); }
+        printf("\n");
+    }
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+count=2
+multiplicity 1, coefficients: 1 1
+multiplicity 1, coefficients: 2 1
+```
+
+- **Method:** It uses the Cantor-Zassenhaus method with powers and gcds.
+
+### `factor`
+
+- **In plain words:** Splits a polynomial into its irreducible parts, with the number of times each part occurs. It answers the question: what is this polynomial made of?
+
+- **Call:** `rm_finitefieldscodes_factor`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_factor(
+    uint32_t field,
+    const uint32_t *f,
+    size_t f_len,
+    RmFinitefieldscodesFactor *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `f`, a non-zero polynomial of degree at most 64; `out`, a list of factor entries.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `f` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`f`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `f_len` | `size_t` | elements | Number of elements in the array `f`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The number of entries written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`RmFinitefieldscodesFactor *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0. Each `RmFinitefieldscodesFactor` has `multiplicity` (`uint32_t`), `len` (`size_t`, the number of coefficients) and `coeffs` (`uint32_t[65]`, lowest power first, padded with zeros).
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is not valid, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t f[] = {2, 0, 4, 1};
+    RmFinitefieldscodesFactor out[4];
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_factor(5, f, 4, out, 4, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("count=%zu\n", len);
+    for (size_t i = 0; i < len; i++) {
+        printf("multiplicity %u, coefficients:", out[i].multiplicity);
+        for (size_t j = 0; j < out[i].len; j++) { printf(" %u", out[i].coeffs[j]); }
+        printf("\n");
+    }
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+count=2
+multiplicity 2, coefficients: 1 1
+multiplicity 1, coefficients: 2 1
+```
+
+- **Method:** It runs the three steps in order: square-free, distinct-degree and equal-degree.
+
+### `weight_distribution`
+
+- **In plain words:** Counts how many codewords have each number of non-zero symbols. It shows how good a code is.
+
+- **Call:** `rm_finitefieldscodes_weight_distribution`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_weight_distribution(
+    uint32_t field,
+    size_t n,
+    size_t k,
+    const uint32_t *generator,
+    size_t generator_len,
+    uint64_t *out,
+    size_t out_cap,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `n`, from 1 to 64; `k`, from 1 to `n`; `generator`, `k` times `n` symbols below `p`; `out`, a list of `n + 1` places.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `n` | `size_t` | symbols | The code length. | See the limits in the core text above. |
+| `k` | `size_t` | symbols | The message length (the dimension of the code). | At most `n`. |
+| `generator` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`generator`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `generator_len` | `size_t` | elements | Number of elements in the array `generator`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The counts, written to `out`. Place `i` holds the number of codewords of weight `i`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint64_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is outside its range, there are too many codewords, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    /* The 4 by 7 generator matrix of a Hamming code, row by row. */
+    const uint32_t generator[] = {1, 1, 0, 1, 0, 0, 0,  0, 1, 1, 0, 1, 0, 0,
+                                  0, 0, 1, 1, 0, 1, 0,  0, 0, 0, 1, 1, 0, 1};
+    uint64_t out[8] = {0};
+    int32_t code = rm_finitefieldscodes_weight_distribution(2, 7, 4, generator, 28, out, 8, NULL);
+    if (code != 0) { return 1; }
+    printf("counts by weight =");
+    for (size_t i = 0; i < 8; i++) { printf(" %llu", (unsigned long long)out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+counts by weight = 1 0 0 7 7 0 0 1
+```
+
+- **Method:** It makes every codeword from the generator rows and counts its weight.
+
+### `krawtchouk`
+
+- **In plain words:** Computes a number that you need to move between a code and its dual code.
+
+- **Call:** `rm_finitefieldscodes_krawtchouk`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_krawtchouk(
+    uint32_t q,
+    uint32_t n,
+    uint32_t j,
+    uint32_t x,
+    RmFinitefieldscodesI128 *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `q`, at least 2; `n`, from 0 to 64; `j`, from 0 to `n`; `x`, from 0 to `n`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | symbols | The code length. | See the limits in the core text above. |
+| `j` | `uint32_t` | none | The degree of the Krawtchouk polynomial. | 0 up to `n`. |
+| `x` | `uint32_t` | none | The number of wrong positions (the weight `x`). | 0 up to `n`. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** A whole number, which can be negative. The call returns an `int32_t` status code: 0 means success. The result goes into `q` (`uint32_t`), `out` (`RmFinitefieldscodesI128 *`). Write to these only after you check that the code is 0. The struct `RmFinitefieldscodesI128` has `lo` (`uint64_t`) and `hi` (`int64_t`): the value is `hi * 2^64 + lo`.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is outside its range, or the result is too large. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    RmFinitefieldscodesI128 out = {0, 0};
+    int32_t code = rm_finitefieldscodes_krawtchouk(2, 4, 2, 1, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("hi=%lld lo=%llu\n", (long long)out.hi, (unsigned long long)out.lo);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+hi=0 lo=0
+```
+
+- **Method:** It sums products of binomial numbers with signs.
+
+### `macwilliams`
+
+- **In plain words:** Gives the weight counts of the dual code when you know the weight counts of the code.
+
+- **Call:** `rm_finitefieldscodes_macwilliams`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_macwilliams(
+    uint32_t q,
+    size_t n,
+    uint32_t k,
+    const uint64_t *a,
+    size_t a_len,
+    uint64_t *out,
+    size_t out_cap,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `q`, at least 2; `n`, from 0 to 64; `k`, the dimension; `a`, the counts of the code, `n + 1` places; `out`, a list of `n + 1` places.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | symbols | The code length. | See the limits in the core text above. |
+| `k` | `uint32_t` | symbols | The message length (the dimension of the code). | At most `n`. |
+| `a` | `const uint64_t *` | none | Weight distribution: `a[i]` is the number of codewords of weight `i`. | Not NULL, even if empty. The caller owns it. The call only reads it. |
+| `a_len` | `size_t` | elements | Number of elements in the array `a`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The counts of the dual code, written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `q` (`uint32_t`), `out` (`uint64_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is outside its range, `a` is not a valid count list, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint64_t a[] = {1, 0, 0, 7, 7, 0, 0, 1};
+    uint64_t out[8] = {0};
+    int32_t code = rm_finitefieldscodes_macwilliams(2, 7, 4, a, 8, out, 8, NULL);
+    if (code != 0) { return 1; }
+    printf("dual counts by weight =");
+    for (size_t i = 0; i < 8; i++) { printf(" %llu", (unsigned long long)out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+dual counts by weight = 1 0 0 0 7 0 0 0
+```
+
+- **Method:** It applies the MacWilliams transform with Krawtchouk numbers.
+
+### `poly_degree`
+
+- **In plain words:** Tells you the highest power of `x` in a polynomial. The zero polynomial has no degree.
+
+- **Call:** `rm_finitefieldscodes_poly_degree`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_poly_degree(
+    const uint32_t *a,
+    size_t a_len,
+    size_t *out,
+    int32_t *found,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `a`, a list of coefficients.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`a`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `a_len` | `size_t` | elements | Number of elements in the array `a`. | Must match the real array. For polynomials, at most 65. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The degree, or nothing for the zero polynomial. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`size_t *`), `found` (`int32_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: It does not fail. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t a[] = {1, 2, 3};
+    size_t out = 0;
+    int32_t found = 0;
+    int32_t code = rm_finitefieldscodes_poly_degree(a, 3, &out, &found, NULL);
+    if (code != 0) { return 1; }
+    printf("degree=%zu found=%d\n", out, found);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+degree=2 found=1
+```
+
+- **Method:** It finds the last coefficient that is not zero.
+
+### `poly_scale`
+
+- **In plain words:** Multiplies each coefficient of a polynomial by one number.
+
+- **Call:** `rm_finitefieldscodes_poly_scale`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_poly_scale(
+    uint32_t field,
+    const uint32_t *a,
+    size_t a_len,
+    uint32_t c,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `a`, a list of coefficients below `p`; `c`, a number below `p`; `out`, a list to hold the answer.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `a` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`a`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `a_len` | `size_t` | elements | Number of elements in the array `a`. | Must match the real array. For polynomials, at most 65. |
+| `c` | `uint32_t` | none | The constant factor. | 0 up to `field - 1`. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The length of the answer, written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is not valid, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t a[] = {1, 2, 3};
+    uint32_t out[8] = {0};
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_poly_scale(5, a, 3, 2, out, 8, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("len=%zu out =", len);
+    for (size_t i = 0; i < len; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+len=3 out = 2 4 1
+```
+
+- **Method:** It multiplies each coefficient by `c`.
+
+### `poly_div_rem`
+
+- **In plain words:** Divides one polynomial by another and gives the quotient and the remainder. You need it for long division, as with whole numbers.
+
+- **Call:** `rm_finitefieldscodes_poly_div_rem`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_poly_div_rem(
+    uint32_t field,
+    const uint32_t *a,
+    size_t a_len,
+    const uint32_t *b,
+    size_t b_len,
+    uint32_t *q,
+    size_t q_cap,
+    size_t *q_len,
+    uint32_t *r,
+    size_t r_cap,
+    size_t *r_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `a`, the polynomial to divide; `b`, the divisor, not zero; `quotient` and `remainder`, lists to hold the answers.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `a` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`a`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `a_len` | `size_t` | elements | Number of elements in the array `a`. | Must match the real array. For polynomials, at most 65. |
+| `b` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`b`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `b_len` | `size_t` | elements | Number of elements in the array `b`. | Must match the real array. For polynomials, at most 65. |
+| `q_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `q`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `r_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `r`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The lengths of the quotient and of the remainder. The call returns an `int32_t` status code: 0 means success. The result goes into `q` (`uint32_t *`), `q_len` (`size_t *`), `r` (`uint32_t *`), `r_len` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `b` is the zero polynomial, an input is not valid, or an output list is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t a[] = {1, 2, 3, 4};
+    const uint32_t b[] = {1, 1};
+    uint32_t q[8] = {0};
+    uint32_t r[8] = {0};
+    size_t q_len = 0;
+    size_t r_len = 0;
+    int32_t code = rm_finitefieldscodes_poly_div_rem(5, a, 4, b, 2, q, 8, &q_len, r, 8, &r_len, NULL);
+    if (code != 0) { return 1; }
+    printf("quotient =");
+    for (size_t i = 0; i < q_len; i++) { printf(" %u", q[i]); }
+    printf("\n");
+    printf("remainder =");
+    for (size_t i = 0; i < r_len; i++) { printf(" %u", r[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+quotient = 3 4 4
+remainder = 3
+```
+
+- **Method:** It uses polynomial long division.
+
+### `poly_eval`
+
+- **In plain words:** Puts a number into a polynomial and gives the result. You need it to check if a number is a root.
+
+- **Call:** `rm_finitefieldscodes_poly_eval`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_poly_eval(
+    uint32_t field,
+    const uint32_t *a,
+    size_t a_len,
+    uint32_t x,
+    uint32_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `a`, a list of coefficients below `p`; `x`, a number below `p`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `a` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`a`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `a_len` | `size_t` | elements | Number of elements in the array `a`. | Must match the real array. For polynomials, at most 65. |
+| `x` | `uint32_t` | none | The point to evaluate at. | 0 up to `field - 1`. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** A number from 0 to `p` - 1. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is not valid. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t a[] = {1, 2, 3};
+    uint32_t out = 0;
+    int32_t code = rm_finitefieldscodes_poly_eval(5, a, 3, 2, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("poly_eval([1,2,3], 2, GF(5)) = %u\n", out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+poly_eval([1,2,3], 2, GF(5)) = 2
+```
+
+- **Method:** It uses Horner's rule.
+
+### `poly_mul_mod`
+
+- **In plain words:** Multiplies two polynomials and keeps only the remainder after division by a third one. The answer stays small.
+
+- **Call:** `rm_finitefieldscodes_poly_mul_mod`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_poly_mul_mod(
+    uint32_t field,
+    const uint32_t *a,
+    size_t a_len,
+    const uint32_t *b,
+    size_t b_len,
+    const uint32_t *m,
+    size_t m_len,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `a` and `b`, lists of coefficients below `p`; `m`, the modulus polynomial, not zero; `out`, a list to hold the answer.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `a` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`a`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `a_len` | `size_t` | elements | Number of elements in the array `a`. | Must match the real array. For polynomials, at most 65. |
+| `b` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`b`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `b_len` | `size_t` | elements | Number of elements in the array `b`. | Must match the real array. For polynomials, at most 65. |
+| `m` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`m`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `m_len` | `size_t` | elements | Number of elements in the array `m`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The length of the answer, written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `m` is the zero polynomial, an input is not valid, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t a[] = {1, 2};
+    const uint32_t b[] = {3, 4};
+    const uint32_t m[] = {2, 0, 1};
+    uint32_t out[8] = {0};
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_poly_mul_mod(5, a, 2, b, 2, m, 3, out, 8, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("len=%zu out =", len);
+    for (size_t i = 0; i < len; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+len=1 out = 2
+```
+
+- **Method:** It multiplies and then takes the remainder.
+
+### `poly_pow_mod`
+
+- **In plain words:** Raises a polynomial to a large power and keeps only the remainder after division by another polynomial.
+
+- **Call:** `rm_finitefieldscodes_poly_pow_mod`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_poly_pow_mod(
+    uint32_t field,
+    const uint32_t *a,
+    size_t a_len,
+    uint64_t e,
+    const uint32_t *m,
+    size_t m_len,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `a`, a list of coefficients below `p`; `e`, the power, from 0 to 2^64 - 1; `m`, the modulus polynomial, not zero; `out`, a list to hold the answer.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `a` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`a`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `a_len` | `size_t` | elements | Number of elements in the array `a`. | Must match the real array. For polynomials, at most 65. |
+| `e` | `uint64_t` | none | The exponent. | 0 to 2^64 - 1. |
+| `m` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`m`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `m_len` | `size_t` | elements | Number of elements in the array `m`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The length of the answer, written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `m` is the zero polynomial, an input is not valid, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t a[] = {1, 1};
+    const uint32_t m[] = {2, 0, 1};
+    uint32_t out[8] = {0};
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_poly_pow_mod(5, a, 2, 10, m, 3, out, 8, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("len=%zu out =", len);
+    for (size_t i = 0; i < len; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+len=2 out = 4 3
+```
+
+- **Method:** It uses repeated squaring with a remainder at each step.
+
+### `bch_generator`
+
+- **In plain words:** Gives the polynomial that all words of a BCH code share. You need it to build the code.
+
+- **Call:** `rm_finitefieldscodes_bch_generator`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_bch_generator(
+    uint32_t m,
+    uint32_t prim,
+    uint32_t t,
+    uint64_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `m`, from 2 to 6; `prim`, a primitive polynomial of degree `m`, written as bits; `t`, the number of bit errors to repair.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `uint32_t` | none | The extension degree (GF(2^m)). | See the core text above. |
+| `prim` | `uint32_t` | bits | The primitive polynomial of GF(2^m), as a bit mask. | Degree `m`. |
+| `t` | `uint32_t` | symbols | The number of errors to correct. | At least 1. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The generator polynomial, written as bits. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint64_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `m` is outside 2 to 6, `prim` is not a primitive polynomial of degree `m`, or the generator degree is not below `n`. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t out = 0;
+    int32_t code = rm_finitefieldscodes_bch_generator(4, 19, 2, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("generator bits = 0x%llx\n", (unsigned long long)out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+generator bits = 0x1d1
+```
+
+- **Method:** It multiplies the minimal polynomials of the first `2t` powers of the root.
+
+### `bch_dimension`
+
+- **In plain words:** Tells you how many message bits one word of a BCH code holds.
+
+- **Call:** `rm_finitefieldscodes_bch_dimension`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_bch_dimension(
+    uint32_t m,
+    uint32_t prim,
+    uint32_t t,
+    uint32_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `m`, from 2 to 6; `prim`, a primitive polynomial of degree `m`; `t`, the number of errors to repair.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `uint32_t` | none | The extension degree (GF(2^m)). | See the core text above. |
+| `prim` | `uint32_t` | bits | The primitive polynomial of GF(2^m), as a bit mask. | Degree `m`. |
+| `t` | `uint32_t` | symbols | The number of errors to correct. | At least 1. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The number of message bits, `n` minus the degree of the generator. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: The code is not valid, as for the generator. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint32_t out = 0;
+    int32_t code = rm_finitefieldscodes_bch_dimension(4, 19, 2, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("message bits = %u\n", out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+message bits = 7
+```
+
+- **Method:** It subtracts the generator degree from `n`.
+
+### `bch_encode`
+
+- **In plain words:** Turns a message into a BCH codeword that can survive a few wrong bits.
+
+- **Call:** `rm_finitefieldscodes_bch_encode`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_bch_encode(
+    uint32_t m,
+    uint32_t prim,
+    uint32_t t,
+    uint64_t message,
+    uint64_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `m`, from 2 to 6; `prim`; `t`; `message`, a number below `2^k`, where `k` is the dimension.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `uint32_t` | none | The extension degree (GF(2^m)). | See the core text above. |
+| `prim` | `uint32_t` | bits | The primitive polynomial of GF(2^m), as a bit mask. | Degree `m`. |
+| `t` | `uint32_t` | symbols | The number of errors to correct. | At least 1. |
+| `message` | `uint64_t` | bits | Message bits. Bit `i` is message bit `i`. | Fewer bits than the code dimension. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** A codeword of `n` bits. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint64_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: The code is not valid, or the message is too large. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t out = 0;
+    int32_t code = rm_finitefieldscodes_bch_encode(4, 19, 2, 5, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("codeword bits = 0x%llx\n", (unsigned long long)out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+codeword bits = 0x537
+```
+
+- **Method:** It shifts the message, divides by the generator and appends the remainder.
+
+### `bch_syndromes`
+
+- **In plain words:** Computes the check values of a received word. They are all zero when the word is a codeword.
+
+- **Call:** `rm_finitefieldscodes_bch_syndromes`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_bch_syndromes(
+    uint32_t m,
+    uint32_t prim,
+    uint32_t t,
+    uint64_t word,
+    uint32_t *out,
+    size_t out_cap,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `m`, from 2 to 6; `prim`; `t`; `word`, a number below `2^n`; `out`, a list for `2t` values.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `uint32_t` | none | The extension degree (GF(2^m)). | See the core text above. |
+| `prim` | `uint32_t` | bits | The primitive polynomial of GF(2^m), as a bit mask. | Degree `m`. |
+| `t` | `uint32_t` | symbols | The number of errors to correct. | At least 1. |
+| `word` | `uint64_t` | bits | Received word bits. Bit `i` is position `i`. | Fewer bits than the code length. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The values, written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: The code is not valid, the word is too large, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t word = 0;
+    uint32_t out[4] = {0};
+    int32_t code = rm_finitefieldscodes_bch_encode(4, 19, 2, 5, &word, NULL);
+    if (code != 0) { return 1; }
+    word ^= 1; /* flip bit 0 */
+    code = rm_finitefieldscodes_bch_syndromes(4, 19, 2, word, out, 4, NULL);
+    if (code != 0) { return 1; }
+    printf("syndromes =");
+    for (size_t i = 0; i < 4; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+syndromes = 1 1 1 1
+```
+
+- **Method:** It puts the powers of the root into the word polynomial.
+
+### `qr_generators`
+
+- **In plain words:** Gives the two generator polynomials of the binary quadratic-residue code of a given length.
+
+- **Call:** `rm_finitefieldscodes_qr_generators`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_qr_generators(
+    uint32_t n,
+    RmFinitefieldscodesQrGenerators *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `n`, the code length: a prime from 7 to 63 that is 1 or 7 modulo 8.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | symbols | The code length. | See the limits in the core text above. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** Two bit masks, `g1` and `g2`. Each is a generator polynomial of the code. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`RmFinitefieldscodesQrGenerators *`). Write to these only after you check that the code is 0. The struct `RmFinitefieldscodesQrGenerators` has `g1` and `g2` (`uint64_t`, bit masks).
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `n` is not a prime in 7 to 63 that is 1 or 7 modulo 8, or the code has no two generators. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    RmFinitefieldscodesQrGenerators out = {0, 0};
+    int32_t code = rm_finitefieldscodes_qr_generators(7, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("g1=0x%llx g2=0x%llx\n", (unsigned long long)out.g1, (unsigned long long)out.g2);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+g1=0xb g2=0xd
+```
+
+- **Method:** It builds the two generators from the idempotents of the quadratic-residue code.
+
+### `cyclic_encode`
+
+- **In plain words:** Turns a message into a codeword of a binary cyclic code. The message bits stay in the codeword.
+
+- **Call:** `rm_finitefieldscodes_cyclic_encode`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_cyclic_encode(
+    uint32_t n,
+    uint64_t g,
+    uint64_t message,
+    uint64_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `n`, the code length, from 2 to 63; `g`, a generator polynomial as a bit mask, with a degree from 1 to `n - 1` that divides `x^n + 1`; `message`, a bit mask with fewer than `n - deg(g)` bits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | symbols | The code length. | See the limits in the core text above. |
+| `g` | `uint64_t` | bits | The generator polynomial as a bit mask. | Fewer bits than `n + 1`. |
+| `message` | `uint64_t` | bits | Message bits. Bit `i` is message bit `i`. | Fewer bits than the code dimension. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The codeword, as a bit mask of `n` bits. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint64_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `n` is outside 2 to 63, `g` has a wrong degree or does not divide `x^n + 1`, or `message` has too many bits. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t out = 0;
+    int32_t code = rm_finitefieldscodes_cyclic_encode(7, 11, 5, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("codeword bits = 0x%llx\n", (unsigned long long)out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+codeword bits = 0x2c
+```
+
+- **Method:** It shifts the message up by the degree of `g` and adds the remainder of the division by `g`.
+
+### `bch_decode`
+
+- **In plain words:** Repairs a received word that has up to `t` wrong bits, and gives back the message.
+
+- **Call:** `rm_finitefieldscodes_bch_decode`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_bch_decode(
+    uint32_t m,
+    uint32_t prim,
+    uint32_t t,
+    uint64_t word,
+    RmFinitefieldscodesBinaryDecoded *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `m`, from 2 to 6; `prim`; `t`; `word`, a number below `2^n`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `uint32_t` | none | The extension degree (GF(2^m)). | See the core text above. |
+| `prim` | `uint32_t` | bits | The primitive polynomial of GF(2^m), as a bit mask. | Degree `m`. |
+| `t` | `uint32_t` | symbols | The number of errors to correct. | At least 1. |
+| `word` | `uint64_t` | bits | Received word bits. Bit `i` is position `i`. | Fewer bits than the code length. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The message, the repaired codeword and the number of repaired bits. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`RmFinitefieldscodesBinaryDecoded *`). Write to these only after you check that the code is 0. The struct `RmFinitefieldscodesBinaryDecoded` has `codeword` (`uint64_t`, bits), `message` (`uint64_t`, bits) and `errors` (`uint32_t`, the number of bits that differ).
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: The code is not valid, the word is too large, or there are more than `t` wrong bits. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_DECODING_FAILURE` (kind 6): the word has more damage than the code can repair, or it cannot be decoded. Ask for the word again.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t word = 0;
+    int32_t code = rm_finitefieldscodes_bch_encode(4, 19, 2, 5, &word, NULL);
+    if (code != 0) { return 1; }
+    word ^= 0x6; /* flip bits 1 and 2 */
+    RmFinitefieldscodesBinaryDecoded out = {0, 0, 0};
+    code = rm_finitefieldscodes_bch_decode(4, 19, 2, word, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("codeword=%llu message=%llu errors=%u\n", (unsigned long long)out.codeword,
+           (unsigned long long)out.message, out.errors);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+codeword=1335 message=5 errors=2
+```
+
+- **Method:** It finds the error positions from the syndromes and flips those bits.
+
+### `sphere_volume`
+
+- **In plain words:** Counts the words that differ from a given word in at most `r` places.
+
+- **Call:** `rm_finitefieldscodes_sphere_volume`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_sphere_volume(
+    uint32_t q,
+    uint32_t n,
+    uint32_t r,
+    RmFinitefieldscodesU128 *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `q`, at least 2; `n`, a length from 0; `r`, from 0 to `n`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | symbols | The code length. | See the limits in the core text above. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** A whole number. The call returns an `int32_t` status code: 0 means success. The result goes into `q` (`uint32_t`), `r` (`uint32_t`), `out` (`RmFinitefieldscodesU128 *`). Write to these only after you check that the code is 0. The struct `RmFinitefieldscodesU128` has `lo` and `hi` (`uint64_t`): the value is `hi * 2^64 + lo`.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `q` is below 2, `r` is above `n`, or the result is too large for a 128-bit number. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    RmFinitefieldscodesU128 out = {0, 0};
+    int32_t code = rm_finitefieldscodes_sphere_volume(2, 7, 1, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("hi=%llu lo=%llu\n", (unsigned long long)out.hi, (unsigned long long)out.lo);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+hi=0 lo=8
+```
+
+- **Method:** It sums `n` choose `i` times `(q - 1)^i`, for `i` from 0 to `r`.
+
+### `plotkin_bound`
+
+- **In plain words:** Tells you the most codewords of a binary code when the distance is large.
+
+- **Call:** `rm_finitefieldscodes_plotkin_bound`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_plotkin_bound(
+    uint32_t n,
+    uint32_t d,
+    RmFinitefieldscodesU128 *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `n`, at least 1; `d`, from 1 to `n`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | symbols | The code length. | See the limits in the core text above. |
+| `d` | `uint32_t` | symbols | The minimum distance. | At least 1. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The largest number of codewords. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`RmFinitefieldscodesU128 *`). Write to these only after you check that the code is 0. The struct `RmFinitefieldscodesU128` has `lo` and `hi` (`uint64_t`): the value is `hi * 2^64 + lo`.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is outside its range, or the bound does not hold for these values. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    RmFinitefieldscodesU128 out = {0, 0};
+    int32_t code = rm_finitefieldscodes_plotkin_bound(8, 5, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("hi=%llu lo=%llu\n", (unsigned long long)out.hi, (unsigned long long)out.lo);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+hi=0 lo=4
+```
+
+- **Method:** It uses the Plotkin formula for `2d > n`.
+
+### `griesmer_length`
+
+- **In plain words:** Tells you the shortest length that a code with `k` message symbols and distance `d` can have.
+
+- **Call:** `rm_finitefieldscodes_griesmer_length`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_griesmer_length(
+    uint32_t q,
+    uint32_t k,
+    uint64_t d,
+    uint64_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `q`, at least 2; `k`, at least 1; `d`, at least 1.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `uint32_t` | symbols | The message length (the dimension of the code). | At most `n`. |
+| `d` | `uint64_t` | symbols | The minimum distance. | At least 1. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The least length. The call returns an `int32_t` status code: 0 means success. The result goes into `q` (`uint32_t`), `out` (`uint64_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is outside its range, or the result is too large. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t out = 0;
+    int32_t code = rm_finitefieldscodes_griesmer_length(2, 3, 4, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("griesmer_length(2, 3, 4) = %llu\n", (unsigned long long)out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+griesmer_length(2, 3, 4) = 7
+```
+
+- **Method:** It sums `d` divided by `q^i`, rounded up, for `i` from 0 to `k` - 1.
+
+### `hamming_encode`
+
+- **In plain words:** Turns a short message into a longer word with check bits. It lets the receiver find and repair one wrong bit.
+
+- **Call:** `rm_finitefieldscodes_hamming_encode`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_hamming_encode(
+    uint32_t r,
+    uint64_t message,
+    uint64_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `r`, the number of check bits, from 2 to 6; `message`, a number with `2^r - r - 1` bits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `message` | `uint64_t` | bits | Message bits. Bit `i` is message bit `i`. | Fewer bits than the code dimension. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** A codeword of `2^r - 1` bits. The call returns an `int32_t` status code: 0 means success. The result goes into `r` (`uint32_t`), `out` (`uint64_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `r` is outside 2 to 6, or `message` has too many bits. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t out = 0;
+    int32_t code = rm_finitefieldscodes_hamming_encode(3, 5, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("hamming_encode(3, 5) = %llu\n", (unsigned long long)out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+hamming_encode(3, 5) = 45
+```
+
+- **Method:** It places the data bits and sets each check bit to the parity of its group.
+
+### `hamming_syndrome`
+
+- **In plain words:** Computes a check number for a received word. A zero means no error was found. Any other number is the place of the wrong bit.
+
+- **Call:** `rm_finitefieldscodes_hamming_syndrome`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_hamming_syndrome(
+    uint32_t r,
+    uint64_t word,
+    uint32_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `r`, from 2 to 6; `word`, a number with `2^r - 1` bits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `word` | `uint64_t` | bits | Received word bits. Bit `i` is position `i`. | Fewer bits than the code length. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** A number from 0 to `2^r - 1`. The call returns an `int32_t` status code: 0 means success. The result goes into `r` (`uint32_t`), `out` (`uint32_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `r` is outside 2 to 6, or `word` has too many bits. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t word = 0;
+    uint32_t out = 0;
+    int32_t code = rm_finitefieldscodes_hamming_encode(3, 5, &word, NULL);
+    if (code != 0) { return 1; }
+    word ^= 4; /* flip bit 2 */
+    code = rm_finitefieldscodes_hamming_syndrome(3, word, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("syndrome = %u\n", out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+syndrome = 3
+```
+
+- **Method:** It adds, with exclusive or, the positions of all bits that are set.
+
+### `hamming_decode`
+
+- **In plain words:** Repairs a received word that has at most one wrong bit, and gives back the message.
+
+- **Call:** `rm_finitefieldscodes_hamming_decode`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_hamming_decode(
+    uint32_t r,
+    uint64_t word,
+    RmFinitefieldscodesBinaryDecoded *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `r`, from 2 to 6; `word`, a number with `2^r - 1` bits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `word` | `uint64_t` | bits | Received word bits. Bit `i` is position `i`. | Fewer bits than the code length. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The message, the repaired codeword and the number of repaired bits. The call returns an `int32_t` status code: 0 means success. The result goes into `r` (`uint32_t`), `out` (`RmFinitefieldscodesBinaryDecoded *`). Write to these only after you check that the code is 0. The struct `RmFinitefieldscodesBinaryDecoded` has `codeword` (`uint64_t`, bits), `message` (`uint64_t`, bits) and `errors` (`uint32_t`, the number of bits that differ).
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `r` is outside 2 to 6, or `word` has too many bits. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_DECODING_FAILURE` (kind 6): the word has more damage than the code can repair, or it cannot be decoded. Ask for the word again.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t word = 0;
+    int32_t code = rm_finitefieldscodes_hamming_encode(3, 5, &word, NULL);
+    if (code != 0) { return 1; }
+    word ^= 4; /* flip bit 2 */
+    RmFinitefieldscodesBinaryDecoded out = {0, 0, 0};
+    code = rm_finitefieldscodes_hamming_decode(3, word, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("codeword=%llu message=%llu errors=%u\n", (unsigned long long)out.codeword,
+           (unsigned long long)out.message, out.errors);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+codeword=45 message=5 errors=1
+```
+
+- **Method:** It computes the syndrome and flips the bit that it points to.
+
+### `extended_hamming_encode`
+
+- **In plain words:** Like the Hamming encoder, but it adds one more check bit. The receiver can then also see that two bits are wrong.
+
+- **Call:** `rm_finitefieldscodes_extended_hamming_encode`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_extended_hamming_encode(
+    uint32_t r,
+    uint64_t message,
+    uint64_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `r`, from 2 to 6; `message`, a number with `2^r - r - 1` bits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `message` | `uint64_t` | bits | Message bits. Bit `i` is message bit `i`. | Fewer bits than the code dimension. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** A codeword of `2^r` bits. The call returns an `int32_t` status code: 0 means success. The result goes into `r` (`uint32_t`), `out` (`uint64_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `r` is outside 2 to 6, or `message` has too many bits. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t out = 0;
+    int32_t code = rm_finitefieldscodes_extended_hamming_encode(3, 5, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("codeword bits = %llu\n", (unsigned long long)out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+codeword bits = 45
+```
+
+- **Method:** It encodes with Hamming and adds an overall parity bit.
+
+### `extended_hamming_decode`
+
+- **In plain words:** Repairs one wrong bit and reports when two bits are wrong, which it cannot repair.
+
+- **Call:** `rm_finitefieldscodes_extended_hamming_decode`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_extended_hamming_decode(
+    uint32_t r,
+    uint64_t word,
+    RmFinitefieldscodesBinaryDecoded *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `r`, from 2 to 6; `word`, a number with `2^r` bits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `word` | `uint64_t` | bits | Received word bits. Bit `i` is position `i`. | Fewer bits than the code length. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The message, the repaired codeword and the number of repaired bits. The call returns an `int32_t` status code: 0 means success. The result goes into `r` (`uint32_t`), `out` (`RmFinitefieldscodesBinaryDecoded *`). Write to these only after you check that the code is 0. The struct `RmFinitefieldscodesBinaryDecoded` has `codeword` (`uint64_t`, bits), `message` (`uint64_t`, bits) and `errors` (`uint32_t`, the number of bits that differ).
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `r` is outside 2 to 6, `word` has too many bits, or two bits are wrong (a decoding failure). Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_DECODING_FAILURE` (kind 6): the word has more damage than the code can repair, or it cannot be decoded. Ask for the word again.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t word = 0;
+    int32_t code = rm_finitefieldscodes_extended_hamming_encode(3, 5, &word, NULL);
+    if (code != 0) { return 1; }
+    word ^= 4; /* flip bit 2 */
+    RmFinitefieldscodesBinaryDecoded out = {0, 0, 0};
+    code = rm_finitefieldscodes_extended_hamming_decode(3, word, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("codeword=%llu message=%llu errors=%u\n", (unsigned long long)out.codeword,
+           (unsigned long long)out.message, out.errors);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+codeword=45 message=5 errors=1
+```
+
+- **Method:** It compares the syndrome with the overall parity.
+
+### `is_irreducible`
+
+- **In plain words:** Tells you if a polynomial can be split into smaller polynomials. You need it to check a modulus for an extension field.
+
+- **Call:** `rm_finitefieldscodes_is_irreducible`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_is_irreducible(
+    uint32_t field,
+    const uint32_t *f,
+    size_t f_len,
+    int32_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `f`, a list of coefficients below `p`, with degree from 1 to 64.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `f` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`f`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `f_len` | `size_t` | elements | Number of elements in the array `f`. | Must match the real array. For polynomials, at most 65. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** True or false. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`int32_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: The degree of `f` is below 1, or a coefficient is not below `p`. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t f[] = {1, 1, 1};
+    int32_t out = 0;
+    int32_t code = rm_finitefieldscodes_is_irreducible(2, f, 3, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("is_irreducible = %d\n", out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+is_irreducible = 1
+```
+
+- **Method:** It uses the test of Rabin with powers of `x`.
+
+### `order_of_x`
+
+- **In plain words:** Tells you how many times you must multiply `x` by itself, modulo a polynomial, to get 1.
+
+- **Call:** `rm_finitefieldscodes_order_of_x`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_order_of_x(
+    uint32_t field,
+    const uint32_t *f,
+    size_t f_len,
+    uint64_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `f`, a polynomial with a non-zero constant coefficient.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `f` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`f`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `f_len` | `size_t` | elements | Number of elements in the array `f`. | Must match the real array. For polynomials, at most 65. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** A whole number. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint64_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is not valid, or `x` has no order modulo `f`. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t f[] = {1, 1, 0, 1};
+    uint64_t out = 0;
+    int32_t code = rm_finitefieldscodes_order_of_x(2, f, 4, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("order of x = %llu\n", (unsigned long long)out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+order of x = 7
+```
+
+- **Method:** It finds the order from the prime factors of the size of the group.
+
+### `is_primitive`
+
+- **In plain words:** Tells you if a polynomial is irreducible and if its root makes every non-zero element. You need it for the longest codes.
+
+- **Call:** `rm_finitefieldscodes_is_primitive`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_is_primitive(
+    uint32_t field,
+    const uint32_t *f,
+    size_t f_len,
+    int32_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `f`, a list of coefficients below `p`, with degree `m` from 1 to 64.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `f` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`f`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `f_len` | `size_t` | elements | Number of elements in the array `f`. | Must match the real array. For polynomials, at most 65. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** True or false. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`int32_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is not valid. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t f[] = {1, 1, 0, 1};
+    int32_t out = 0;
+    int32_t code = rm_finitefieldscodes_is_primitive(2, f, 4, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("is_primitive = %d\n", out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+is_primitive = 1
+```
+
+- **Method:** It tests if `f` is irreducible and if `x` has the largest possible order.
+
+### `first_irreducible`
+
+- **In plain words:** Finds the first irreducible polynomial of a given degree. You need it when you want some modulus and you do not mind which.
+
+- **Call:** `rm_finitefieldscodes_first_irreducible`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_first_irreducible(
+    uint32_t field,
+    size_t m,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `m`, the degree, from 1 to 64; `out`, a list of at least `m` + 1 places.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `m` | `size_t` | none | The degree. | See the core text above. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The length of the polynomial, written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `m` is outside 1 to 64, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint32_t out[8] = {0};
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_first_irreducible(2, 3, out, 8, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("len=%zu coefficients =", len);
+    for (size_t i = 0; i < len; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+len=4 coefficients = 1 1 0 1
+```
+
+- **Method:** It tries monic polynomials in order and tests each one.
+
+### `first_primitive`
+
+- **In plain words:** Finds the first primitive polynomial of a given degree.
+
+- **Call:** `rm_finitefieldscodes_first_primitive`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_first_primitive(
+    uint32_t field,
+    size_t m,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `m`, the degree, from 1 to 64; `out`, a list of at least `m` + 1 places.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `m` | `size_t` | none | The degree. | See the core text above. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The length of the polynomial, written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `m` is outside 1 to 64, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint32_t out[8] = {0};
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_first_primitive(2, 4, out, 8, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("len=%zu coefficients =", len);
+    for (size_t i = 0; i < len; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+len=5 coefficients = 1 1 0 0 1
+```
+
+- **Method:** It tries monic polynomials in order and tests each one.
+
+### `count_irreducible`
+
+- **In plain words:** Counts the monic irreducible polynomials of a given degree over a prime field.
+
+- **Call:** `rm_finitefieldscodes_count_irreducible`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_count_irreducible(
+    uint32_t field,
+    size_t m,
+    RmFinitefieldscodesU128 *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `field`, a prime; `m`, the degree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `m` | `size_t` | none | The degree. | See the core text above. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The number of monic irreducible polynomials of degree `m`, as a 128-bit whole number. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`RmFinitefieldscodesU128 *`). Write to these only after you check that the code is 0. The struct `RmFinitefieldscodesU128` has `lo` and `hi` (`uint64_t`): the value is `hi * 2^64 + lo`.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `field` is not a prime, or `m` is 0 or too large. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    RmFinitefieldscodesU128 out = {0, 0};
+    int32_t code = rm_finitefieldscodes_count_irreducible(2, 4, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("hi=%llu lo=%llu\n", (unsigned long long)out.hi, (unsigned long long)out.lo);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+hi=0 lo=3
+```
+
+- **Method:** It sums the Moebius formula over the divisors of `m`.
+
+### `count_primitive`
+
+- **In plain words:** Counts the monic primitive polynomials of a given degree over a prime field.
+
+- **Call:** `rm_finitefieldscodes_count_primitive`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_count_primitive(
+    uint32_t field,
+    size_t m,
+    uint64_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `field`, a prime; `m`, the degree.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `m` | `size_t` | none | The degree. | See the core text above. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The number of monic primitive polynomials of degree `m`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint64_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `field` is not a prime, or `m` is 0 or too large. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t out = 0;
+    int32_t code = rm_finitefieldscodes_count_primitive(2, 4, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("count = %llu\n", (unsigned long long)out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+count = 2
+```
+
+- **Method:** It divides Euler's totient of `field^m - 1` by `m`.
+
+### `rm_dimension`
+
+- **In plain words:** Tells you how many message bits one word of a Reed-Muller code holds.
+
+- **Call:** `rm_finitefieldscodes_rm_dimension`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rm_dimension(
+    uint32_t r,
+    uint32_t m,
+    uint32_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `r`, from 0 to `m`; `m`, from 1 to 6.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `uint32_t` | none | The number of variables. | See the core text above. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The number of message bits. The call returns an `int32_t` status code: 0 means success. The result goes into `r` (`uint32_t`), `out` (`uint32_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `m` is outside 1 to 6, or `r` is above `m`. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint32_t out = 0;
+    int32_t code = rm_finitefieldscodes_rm_dimension(1, 3, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("rm_dimension(1, 3) = %u\n", out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+rm_dimension(1, 3) = 4
+```
+
+- **Method:** It adds the binomial numbers of `m` choose `i`, for `i` from 0 to `r`.
+
+### `rm_generator`
+
+- **In plain words:** Gives the rows that make up the code. Any sum of rows is a codeword.
+
+- **Call:** `rm_finitefieldscodes_rm_generator`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rm_generator(
+    uint32_t r,
+    uint32_t m,
+    uint64_t *rows,
+    size_t rows_cap,
+    size_t *rows_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `r`; `m`; `rows`, a list of places for the rows.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `uint32_t` | none | The number of variables. | See the core text above. |
+| `rows_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `rows`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The number of rows, written to `rows`. Each row is a number of `2^m` bits. The call returns an `int32_t` status code: 0 means success. The result goes into `r` (`uint32_t`), `rows` (`uint64_t *`), `rows_len` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `r` or `m` is outside its range, or `rows` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t rows[8] = {0};
+    size_t rows_len = 0;
+    int32_t code = rm_finitefieldscodes_rm_generator(1, 3, rows, 8, &rows_len, NULL);
+    if (code != 0) { return 1; }
+    printf("rows=%zu bits =", rows_len);
+    for (size_t i = 0; i < rows_len; i++) { printf(" 0x%llx", (unsigned long long)rows[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+rows=4 bits = 0xff 0xaa 0xcc 0xf0
+```
+
+- **Method:** It makes one row for each product of at most `r` variables.
+
+### `rm_encode`
+
+- **In plain words:** Turns a message into a Reed-Muller codeword.
+
+- **Call:** `rm_finitefieldscodes_rm_encode`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rm_encode(
+    uint32_t r,
+    uint32_t m,
+    uint64_t message,
+    uint64_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `r`; `m`; `message`, a number below `2^k`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `uint32_t` | none | The number of variables. | See the core text above. |
+| `message` | `uint64_t` | bits | Message bits. Bit `i` is message bit `i`. | Fewer bits than the code dimension. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** A codeword of `2^m` bits. The call returns an `int32_t` status code: 0 means success. The result goes into `r` (`uint32_t`), `out` (`uint64_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `r` or `m` is outside its range, or the message is too large. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t out = 0;
+    int32_t code = rm_finitefieldscodes_rm_encode(1, 3, 5, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("codeword bits = 0x%llx\n", (unsigned long long)out);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+codeword bits = 0x33
+```
+
+- **Method:** It adds the rows of the generator that the message bits select.
+
+### `rm_decode`
+
+- **In plain words:** Repairs a received word that has some wrong bits, and gives back the message.
+
+- **Call:** `rm_finitefieldscodes_rm_decode`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rm_decode(
+    uint32_t r,
+    uint32_t m,
+    uint64_t word,
+    RmFinitefieldscodesBinaryDecoded *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `r`; `m`; `word`, a number below `2^(2^m)`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `uint32_t` | none | The number of variables. | See the core text above. |
+| `word` | `uint64_t` | bits | Received word bits. Bit `i` is position `i`. | Fewer bits than the code length. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The message, the repaired codeword and the number of repaired bits. The call returns an `int32_t` status code: 0 means success. The result goes into `r` (`uint32_t`), `out` (`RmFinitefieldscodesBinaryDecoded *`). Write to these only after you check that the code is 0. The struct `RmFinitefieldscodesBinaryDecoded` has `codeword` (`uint64_t`, bits), `message` (`uint64_t`, bits) and `errors` (`uint32_t`, the number of bits that differ).
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `r` or `m` is outside its range, the word is too large, or there are too many wrong bits (a decoding failure). Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_DECODING_FAILURE` (kind 6): the word has more damage than the code can repair, or it cannot be decoded. Ask for the word again.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t word = 0;
+    int32_t code = rm_finitefieldscodes_rm_encode(1, 3, 5, &word, NULL);
+    if (code != 0) { return 1; }
+    word ^= 8; /* flip bit 3 */
+    RmFinitefieldscodesBinaryDecoded out = {0, 0, 0};
+    code = rm_finitefieldscodes_rm_decode(1, 3, word, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("codeword=%llu message=%llu errors=%u\n", (unsigned long long)out.codeword,
+           (unsigned long long)out.message, out.errors);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+codeword=51 message=5 errors=1
+```
+
+- **Method:** It uses majority votes, one level after the other.
+
+### `rm1_decode_ml`
+
+- **In plain words:** Repairs a damaged word of a first-order Reed-Muller code. It picks the codeword that is closest to the word.
+
+- **Call:** `rm_finitefieldscodes_rm1_decode_ml`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rm1_decode_ml(
+    uint32_t m,
+    uint64_t word,
+    RmFinitefieldscodesBinaryDecoded *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `m`, the number of variables; `word`, a number with `2^m` bits.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `uint32_t` | none | The number of variables. | See the core text above. |
+| `word` | `uint64_t` | bits | Received word bits. Bit `i` is position `i`. | Fewer bits than the code length. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The chosen codeword, its message and the number of bits that differ. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`RmFinitefieldscodesBinaryDecoded *`). Write to these only after you check that the code is 0. The struct `RmFinitefieldscodesBinaryDecoded` has `codeword` (`uint64_t`, bits), `message` (`uint64_t`, bits) and `errors` (`uint32_t`, the number of bits that differ).
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `m` is outside the allowed range, or `word` has too many bits. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_DECODING_FAILURE` (kind 6): the word has more damage than the code can repair, or it cannot be decoded. Ask for the word again.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint64_t word = 0;
+    int32_t code = rm_finitefieldscodes_rm_encode(1, 3, 5, &word, NULL);
+    if (code != 0) { return 1; }
+    word ^= 8; /* flip bit 3 */
+    RmFinitefieldscodesBinaryDecoded out = {0, 0, 0};
+    code = rm_finitefieldscodes_rm1_decode_ml(3, word, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("codeword=%llu message=%llu errors=%u\n", (unsigned long long)out.codeword,
+           (unsigned long long)out.message, out.errors);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+codeword=51 message=5 errors=1
+```
+
+- **Method:** It uses a fast Walsh-Hadamard transform and picks the largest correlation.
+
+### `rm1_decode_soft`
+
+- **In plain words:** Repairs a first-order Reed-Muller word from soft samples. A soft sample is a signed number: its sign gives the bit and its size gives the confidence.
+
+- **Call:** `rm_finitefieldscodes_rm1_decode_soft`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rm1_decode_soft(
+    uint32_t m,
+    const int32_t *soft,
+    size_t soft_len,
+    RmFinitefieldscodesBinaryDecoded *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `m`, the number of variables; `soft`, `2^m` signed whole numbers, positive for bit 0.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `uint32_t` | none | The number of variables. | See the core text above. |
+| `soft` | `const int32_t *` | none | Soft samples, one per word position; positive means bit 0. | Not NULL, even if empty. The caller owns it. The call only reads it. |
+| `soft_len` | `size_t` | elements | Number of elements in the array `soft`. | Must match the real array. For polynomials, at most 65. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The chosen codeword, its message and the number of bits that differ. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`RmFinitefieldscodesBinaryDecoded *`). Write to these only after you check that the code is 0. The struct `RmFinitefieldscodesBinaryDecoded` has `codeword` (`uint64_t`, bits), `message` (`uint64_t`, bits) and `errors` (`uint32_t`, the number of bits that differ).
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `m` is outside the allowed range, or `soft` does not hold `2^m` samples. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_DECODING_FAILURE` (kind 6): the word has more damage than the code can repair, or it cannot be decoded. Ask for the word again.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const int32_t soft[8] = {7, 6, -5, 8, -7, 6, 5, -9};
+    RmFinitefieldscodesBinaryDecoded out = {0, 0, 0};
+    int32_t code = rm_finitefieldscodes_rm1_decode_soft(3, soft, 8, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("codeword=%llu message=%llu errors=%u\n", (unsigned long long)out.codeword,
+           (unsigned long long)out.message, out.errors);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+codeword=150 message=14 errors=1
+```
+
+- **Method:** It uses a fast Walsh-Hadamard transform on the samples and picks the largest correlation.
+
+### `poly_add`
+
+- **In plain words:** Adds two polynomials.
+
+- **Call:** `rm_finitefieldscodes_poly_add`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_poly_add(
+    uint32_t field,
+    const uint32_t *a,
+    size_t a_len,
+    const uint32_t *b,
+    size_t b_len,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `a` and `b`, lists of coefficients below `p`; `out`, a list to hold the answer.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `a` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`a`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `a_len` | `size_t` | elements | Number of elements in the array `a`. | Must match the real array. For polynomials, at most 65. |
+| `b` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`b`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `b_len` | `size_t` | elements | Number of elements in the array `b`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The length of the answer, written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is not valid, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t a[] = {1, 2, 3};
+    const uint32_t b[] = {4, 4};
+    uint32_t out[8] = {0};
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_poly_add(5, a, 3, b, 2, out, 8, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("len=%zu out =", len);
+    for (size_t i = 0; i < len; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+len=3 out = 0 1 3
+```
+
+- **Method:** It adds the coefficients one by one.
+
+### `poly_sub`
+
+- **In plain words:** Subtracts one polynomial from another.
+
+- **Call:** `rm_finitefieldscodes_poly_sub`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_poly_sub(
+    uint32_t field,
+    const uint32_t *a,
+    size_t a_len,
+    const uint32_t *b,
+    size_t b_len,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `a` and `b`, lists of coefficients below `p`; `out`, a list to hold the answer.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `a` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`a`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `a_len` | `size_t` | elements | Number of elements in the array `a`. | Must match the real array. For polynomials, at most 65. |
+| `b` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`b`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `b_len` | `size_t` | elements | Number of elements in the array `b`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The length of the answer, written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is not valid, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t a[] = {1, 2, 3};
+    const uint32_t b[] = {4, 4};
+    uint32_t out[8] = {0};
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_poly_sub(5, a, 3, b, 2, out, 8, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("len=%zu out =", len);
+    for (size_t i = 0; i < len; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+len=3 out = 2 3 3
+```
+
+- **Method:** It subtracts the coefficients one by one.
+
+### `poly_mul`
+
+- **In plain words:** Multiplies two polynomials.
+
+- **Call:** `rm_finitefieldscodes_poly_mul`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_poly_mul(
+    uint32_t field,
+    const uint32_t *a,
+    size_t a_len,
+    const uint32_t *b,
+    size_t b_len,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `a` and `b`, lists of coefficients below `p`; `out`, a list to hold the answer.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `a` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`a`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `a_len` | `size_t` | elements | Number of elements in the array `a`. | Must match the real array. For polynomials, at most 65. |
+| `b` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`b`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `b_len` | `size_t` | elements | Number of elements in the array `b`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The length of the answer, written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is not valid, the answer has a degree above 64, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t a[] = {1, 2, 3};
+    const uint32_t b[] = {1, 1};
+    uint32_t out[8] = {0};
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_poly_mul(5, a, 3, b, 2, out, 8, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("len=%zu out =", len);
+    for (size_t i = 0; i < len; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+len=4 out = 1 3 0 3
+```
+
+- **Method:** It uses the school method, with a sum for each power.
+
+### `poly_rem`
+
+- **In plain words:** Gives the remainder when you divide one polynomial by another.
+
+- **Call:** `rm_finitefieldscodes_poly_rem`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_poly_rem(
+    uint32_t field,
+    const uint32_t *a,
+    size_t a_len,
+    const uint32_t *b,
+    size_t b_len,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `a`, the polynomial to divide; `b`, the divisor, not zero; `out`, a list to hold the answer.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `a` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`a`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `a_len` | `size_t` | elements | Number of elements in the array `a`. | Must match the real array. For polynomials, at most 65. |
+| `b` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`b`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `b_len` | `size_t` | elements | Number of elements in the array `b`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The length of the remainder, written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: `b` is the zero polynomial, an input is not valid, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t a[] = {1, 2, 3, 4};
+    const uint32_t b[] = {1, 1};
+    uint32_t out[8] = {0};
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_poly_rem(5, a, 4, b, 2, out, 8, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("len=%zu out =", len);
+    for (size_t i = 0; i < len; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+len=1 out = 3
+```
+
+- **Method:** It does long division and keeps the remainder.
+
+### `poly_gcd`
+
+- **In plain words:** Finds the largest polynomial that divides two polynomials. You need it to find out if two polynomials share a factor.
+
+- **Call:** `rm_finitefieldscodes_poly_gcd`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_poly_gcd(
+    uint32_t field,
+    const uint32_t *a,
+    size_t a_len,
+    const uint32_t *b,
+    size_t b_len,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `a` and `b`, lists of coefficients below `p`; `out`, a list to hold the answer.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `a` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`a`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `a_len` | `size_t` | elements | Number of elements in the array `a`. | Must match the real array. For polynomials, at most 65. |
+| `b` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`b`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `b_len` | `size_t` | elements | Number of elements in the array `b`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The length of the answer (a monic polynomial), written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is not valid, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t a[] = {2, 3, 1};
+    const uint32_t b[] = {1, 1};
+    uint32_t out[8] = {0};
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_poly_gcd(5, a, 3, b, 2, out, 8, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("len=%zu out =", len);
+    for (size_t i = 0; i < len; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+len=2 out = 1 1
+```
+
+- **Method:** It uses the Euclidean algorithm.
+
+### `poly_monic`
+
+- **In plain words:** Scales a polynomial so that its highest coefficient is 1. You need it to compare polynomials in a standard form.
+
+- **Call:** `rm_finitefieldscodes_poly_monic`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_poly_monic(
+    uint32_t field,
+    const uint32_t *a,
+    size_t a_len,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `a`, a list of coefficients below `p`; `out`, a list to hold the answer.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `a` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`a`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `a_len` | `size_t` | elements | Number of elements in the array `a`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The length of the answer, written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is not valid, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t a[] = {1, 2, 3};
+    uint32_t out[8] = {0};
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_poly_monic(5, a, 3, out, 8, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("len=%zu out =", len);
+    for (size_t i = 0; i < len; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+len=3 out = 2 4 1
+```
+
+- **Method:** It multiplies by the inverse of the highest coefficient.
+
+### `poly_derivative`
+
+- **In plain words:** Gives the slope polynomial of a polynomial, that is, its formal derivative. You need it to find repeated factors.
+
+- **Call:** `rm_finitefieldscodes_poly_derivative`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_poly_derivative(
+    uint32_t field,
+    const uint32_t *a,
+    size_t a_len,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `a`, a list of coefficients below `p`; `out`, a list to hold the answer.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `a` | `const uint32_t *` | none | Polynomial coefficients, lowest power first (`a`). | Not NULL, even if empty. Each value below `field`. Up to 65 values. |
+| `a_len` | `size_t` | elements | Number of elements in the array `a`. | Must match the real array. For polynomials, at most 65. |
+| `out_cap` | `size_t` | elements | Room, in elements (not bytes), in the output array `out`. | Must be large enough, else the call gives BUFFER_TOO_SMALL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The length of the answer, written to `out`. The call returns an `int32_t` status code: 0 means success. The result goes into `out` (`uint32_t *`), `out_len` (`size_t *`). Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is not valid, or `out` is too short. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): an output array is too small. `detail->expected` holds the number of elements that you need. Give a larger array and a larger `_cap`.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t a[] = {1, 2, 3};
+    uint32_t out[8] = {0};
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_poly_derivative(5, a, 3, out, 8, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("len=%zu out =", len);
+    for (size_t i = 0; i < len; i++) { printf(" %u", out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+len=2 out = 2 1
+```
+
+- **Method:** It multiplies each coefficient by its power and lowers the power by 1.
+
+### `singleton_bound`
+
+- **In plain words:** Tells you the most codewords that a code of a given length and distance can have, by a simple rule.
+
+- **Call:** `rm_finitefieldscodes_singleton_bound`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_singleton_bound(
+    uint32_t q,
+    uint32_t n,
+    uint32_t d,
+    RmFinitefieldscodesU128 *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `q`, at least 2; `n`, at least 1; `d`, from 1 to `n`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | symbols | The code length. | See the limits in the core text above. |
+| `d` | `uint32_t` | symbols | The minimum distance. | At least 1. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The largest number of codewords, `q^(n - d + 1)`. The call returns an `int32_t` status code: 0 means success. The result goes into `q` (`uint32_t`), `out` (`RmFinitefieldscodesU128 *`). Write to these only after you check that the code is 0. The struct `RmFinitefieldscodesU128` has `lo` and `hi` (`uint64_t`): the value is `hi * 2^64 + lo`.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is outside its range, or the result is too large. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    RmFinitefieldscodesU128 out = {0, 0};
+    int32_t code = rm_finitefieldscodes_singleton_bound(2, 7, 3, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("hi=%llu lo=%llu\n", (unsigned long long)out.hi, (unsigned long long)out.lo);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+hi=0 lo=32
+```
+
+- **Method:** It computes the power.
+
+### `hamming_bound`
+
+- **In plain words:** Tells you the most codewords that a code can have if the spheres around the codewords must not overlap.
+
+- **Call:** `rm_finitefieldscodes_hamming_bound`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_hamming_bound(
+    uint32_t q,
+    uint32_t n,
+    uint32_t d,
+    RmFinitefieldscodesU128 *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `q`, at least 2; `n`, at least 1; `d`, from 1 to `n`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | symbols | The code length. | See the limits in the core text above. |
+| `d` | `uint32_t` | symbols | The minimum distance. | At least 1. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The largest number of codewords. The call returns an `int32_t` status code: 0 means success. The result goes into `q` (`uint32_t`), `out` (`RmFinitefieldscodesU128 *`). Write to these only after you check that the code is 0. The struct `RmFinitefieldscodesU128` has `lo` and `hi` (`uint64_t`): the value is `hi * 2^64 + lo`.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is outside its range, or the result is too large. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    RmFinitefieldscodesU128 out = {0, 0};
+    int32_t code = rm_finitefieldscodes_hamming_bound(2, 7, 3, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("hi=%llu lo=%llu\n", (unsigned long long)out.hi, (unsigned long long)out.lo);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+hi=0 lo=16
+```
+
+- **Method:** It divides `q^n` by the sphere volume of radius `(d - 1) / 2`, rounded down.
+
+### `gilbert_varshamov_bound`
+
+- **In plain words:** Tells you how many codewords a code can surely have. A code of this size always exists.
+
+- **Call:** `rm_finitefieldscodes_gilbert_varshamov_bound`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_gilbert_varshamov_bound(
+    uint32_t q,
+    uint32_t n,
+    uint32_t d,
+    RmFinitefieldscodesU128 *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** `q`, at least 2; `n`, at least 1; `d`, from 1 to `n`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | symbols | The code length. | See the limits in the core text above. |
+| `d` | `uint32_t` | symbols | The minimum distance. | At least 1. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** A whole number. The call returns an `int32_t` status code: 0 means success. The result goes into `q` (`uint32_t`), `out` (`RmFinitefieldscodesU128 *`). Write to these only after you check that the code is 0. The struct `RmFinitefieldscodesU128` has `lo` and `hi` (`uint64_t`): the value is `hi * 2^64 + lo`.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`. 
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the core rule fails: An input is outside its range, or the result is too large. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+  - `RM_FINITEFIELDSCODES_OVERFLOW` (kind 5): an exact result or a step does not fit its integer type. Use smaller values.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    RmFinitefieldscodesU128 out = {0, 0};
+    int32_t code = rm_finitefieldscodes_gilbert_varshamov_bound(2, 7, 3, &out, NULL);
+    if (code != 0) { return 1; }
+    printf("hi=%llu lo=%llu\n", (unsigned long long)out.hi, (unsigned long long)out.lo);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+hi=0 lo=5
+```
+
+- **Method:** It divides `q^n` by the sphere volume of radius `d - 1`, rounded up.
+
+### `error_kind`
+
+- **In plain words:** Gets the error kind from a status code.
+
+- **Call:** `rm_finitefieldscodes_error_kind`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_error_kind(
+    int32_t code);
+```
+
+- **Inputs:** `code`, a status code from any function.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `code` | `int32_t` | none | A status code. | Any `int32_t`. |
+
+- **Result:** The kind, from 0 to 9, as an `int32_t`.
+
+- **Errors:** None. This function does not return a status code.
+
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    int32_t code = 257; /* kind 1, parameter 1 */
+    printf("kind = %d\n", rm_finitefieldscodes_error_kind(code));
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+kind = 1
+```
+
+- **Method:** It returns the low byte of the code.
+
+### `error_kind_name`
+
+- **In plain words:** Gets the name of an error kind from a status code.
+
+- **Call:** `rm_finitefieldscodes_error_kind_name`, from `ricemath_finitefieldscodes.h`:
+
+```c
+const char * rm_finitefieldscodes_error_kind_name(
+    int32_t code);
+```
+
+- **Inputs:** `code`, a status code from any function.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `code` | `int32_t` | none | A status code. | Any `int32_t`. |
+
+- **Result:** A fixed text such as `invalid_input`, or `unknown`. Do not free it or change it.
+
+- **Errors:** None. This function does not return a status code.
+
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    printf("name = %s\n", rm_finitefieldscodes_error_kind_name(257));
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+name = invalid_input
+```
+
+- **Method:** It looks up the kind in a fixed list.
+
+### `version`
+
+- **In plain words:** Gets the version of the library as text.
+
+- **Call:** `rm_finitefieldscodes_version`, from `ricemath_finitefieldscodes.h`:
+
+```c
+const char * rm_finitefieldscodes_version(void);
+```
+
+- **Inputs:** None.
+
+None.
+
+- **Result:** A fixed text, for example `0.1.2`. Do not free it or change it.
+
+- **Errors:** None. This function does not return a status code.
+
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    printf("version = %s\n", rm_finitefieldscodes_version());
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+version = 0.1.2
+```
+
+- **Method:** It returns the package version that was built into the library.
+
+## Errors
+
+Every computation function returns an `int32_t`. Zero means success. A value that is not zero is an error: `code & 255` is the kind, and `code / 256` is the one-based position of the argument at fault (0 means none). So `code / 256 - 1` is the zero-based position, or -1.
+
+| Kind | Constant (`RM_FINITEFIELDSCODES_` and the suffix) | Name | Meaning |
+|---:|---|---|---|
+| 0 | `OK` | `ok` | Success. |
+| 1 | `INVALID_INPUT` | `invalid_input` | An argument breaks a rule of the function. |
+| 2 | `BUFFER_TOO_SMALL` | `buffer_too_small` | An output array is too small. |
+| 3 | `NO_INVERSE` | `no_inverse` | A number has no inverse. |
+| 4 | `NO_VALUE` | `no_value` | The function has no value for these inputs. |
+| 5 | `OVERFLOW` | `overflow` | An exact result does not fit its type. |
+| 6 | `DECODING_FAILURE` | `decoding_failure` | The word has more damage than the code can repair. |
+| 7 | `NULL_POINTER` | `null_pointer` | A required pointer is NULL. |
+| 8 | `PANIC` | `panic` | An internal panic. The boundary catches it. |
+| 9 | `UNKNOWN_ERROR` | `unknown_error` | A core error that this header does not know. |
+
+Required pointers are checked first, in the order of the C arguments. Check the code before you use an output. Output buffers are not kept on failure.
+
+The last argument of each computation function is `RmFinitefieldscodesErrorDetail *detail`. Pass `NULL` to leave it out. Or pass an object that you own and that is not one of the outputs. The function writes it once, last. A success clears all fields.
+
+| Member | Meaning |
+|---|---|
+| `int32_t code` | The full return code, with the position. |
+| `uint32_t set` | Bits that tell which numbers are present. Test them before you use a number. |
+| `uint64_t expected` | The needed integer or buffer length. |
+| `uint64_t found` | The integer that was found. |
+| `uint64_t index` | The position at fault. |
+| `double expected_value`, `double found_value` | Not used by this library. They stay unset. |
+| `char field[32]` | The name of the argument at fault. Empty when none. |
+| `char reason[128]` | The cause, in words. |
+
+The presence macros are `RM_FINITEFIELDSCODES_DETAIL_EXPECTED` (1), `_FOUND` (2), `_INDEX` (4), `_EXPECTED_VALUE` (8) and `_FOUND_VALUE` (16). Only BUFFER_TOO_SMALL sets a number: `expected`, with the bit `DETAIL_EXPECTED` in `set`. Text arrays end with a zero byte.
+
+The helper `rm_finitefieldscodes_error_kind_name(code)` gives the kind name. Its text is fixed: do not free it. The default build catches an unwinding panic and gives kind 8. An abort cannot be caught.
+
+## Number types
+
+- `uint32_t`, `uint64_t`, `int32_t` and `size_t` are the same widths as the Rust types `u32`, `u64`, `i32` and `usize`.
+- A boolean result is 0 or 1.
+- An array is a pointer and an element count. A capacity counts elements, not bytes. Even an empty array needs a non-NULL pointer that is aligned.
+- You own all memory. Input pointers must be valid for their lengths. Output pointers must point to aligned memory that you can write. Do not let input, output and detail memory overlap. A return code does not report bad memory.
+- Polynomials are arrays of coefficients, lowest power first. Each value is below the prime modulus. Trailing zeros are allowed. The highest degree is 64 (65 coefficients).
+- A binary word uses bit `i` for position `i`.
+- `RmFinitefieldscodesU128` is `hi * 2^64 + lo`. `RmFinitefieldscodesI128` is the same, with a signed `hi`. Use the two halves. A conversion to `double` can lose bits.
+- `RmFinitefieldscodesBinaryDecoded` has `codeword`, `message` and `errors`. `RmFinitefieldscodesQrGenerators` has `g1` and `g2`. `RmFinitefieldscodesFactor` has `multiplicity`, `len` and `coeffs[65]`.
+- There is no single-precision type. All results are exact whole numbers.
+- Calls are thread safe when each thread uses its own output buffers and detail object. The library has no global error state.
+
+## Accuracy
+
+All results are exact whole numbers. There is no rounding, so the largest error is 0. The [validation report](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/validation-report.json) covers 69 functions with 3755 test rows (3359 value rows and 396 error rows) and has 0 failed rows. Each row was compared by equality with a definition or textbook method in Python integers. Most rows were also compared with a second method, such as a brute-force search, and 1663 rows with sympy 1.14.0. These tests show agreement on these cases. They are not a proof for all inputs. Speed is not measured. The C library returns the same bits as the Rust library.
+
+## Prebuilt archives
+
+Prebuilt archives are on the [releases page](https://github.com/ricemath/ricemath-finite-fields-codes/releases).
+Each archive holds the C99 header, the shared library, the static library and the licence files.
+
+The archive name is `ricemath-finite-fields-codes-capi-<version>-<target>.tar.gz`.
+On Windows, the name ends in `.zip`.
+
+The supported targets are:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each release has a file `SHA256SUMS.txt`.
+Download it into the same folder as the archives.
+Then run `sha256sum -c SHA256SUMS.txt`.
+
+## Release notes
+
+Newest first. This is what a C user can see. The [full change log](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/CHANGELOG.md) has all notes.
+
+- Unreleased: the C library is in this repository only. It has no release number of its own. Its version text is the package version, `0.1.2`.
+- Rust 0.1.1 (2026-12-08): a small fix release of the crate `ricemath-finite-fields-codes`.
+- Rust 0.1.0 (2026-12-08): first release of the crate on crates.io. The C library wraps its functions. They use whole numbers only, with no floating point. Licence: MIT or Apache-2.0, at your option.
+
+## Help
+
+Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-finite-fields-codes/issues).
+
+## Technical notes
+
+Notes for maintainers.
+
+### Build and link
 
 Run from the repository root with Rust and a C99 compiler installed:
 
@@ -39,7 +3790,7 @@ through `extern "C"`. Generate it with `python3 -I tools/gen_capi.py`, or check 
 without rewriting it with `python3 -I tools/gen_capi.py --check`. The generator
 reads the C boundary declarations; do not edit the header by hand.
 
-## Names and arguments
+### Names and arguments
 
 Exported names start with `rm_finitefieldscodes_`, followed by the Rust function
 name; polynomial operations add `poly_`. The table below gives the exact mapping.
@@ -57,7 +3808,7 @@ invalid memory or overlapping buffers are not diagnosed by return codes.
 
 Polynomial coefficients are lowest degree first, below the prime modulus, with
 trailing zeros allowed. The core limit is degree 64 (65 coefficients). Binary
-words use bit `i` for coordinate `i`. Follow the [core specs](../spec/) for each
+words use bit `i` for coordinate `i`. Follow the [core specs](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/spec/) for each
 operation's checks and limits; the boundary calls those same functions.
 
 Result structs are declared in the header:
@@ -74,7 +3825,7 @@ Use the halves directly for exact 128-bit results. A conversion to `double` can
 lose integer bits; the example's `%.15g` conversions are only for small integers
 that are represented exactly. Computation results themselves contain no floats.
 
-## Codes and error details
+### Codes and error details
 
 The 57 computation functions return `int32_t`: zero means success. On failure,
 `code & 255` is the kind and `code / 256` is the one-based C parameter position,
@@ -128,99 +3879,17 @@ character boundaries. Unset numeric fields are zero. Presence macros are
 Currently only buffer-too-small errors set a numeric field: `expected` is the
 required element count and `set` includes `DETAIL_EXPECTED`.
 
-## Threads
+### Threads
 
 The boundary stores no error state and has no mutable global state. Calls can run
 concurrently when each uses its own writable buffers and detail object; immutable
 inputs can be shared. There is no last-error function or thread-local diagnostic.
 The helper strings have static lifetime.
 
-## Function table
 
-Each C function name below includes the export prefix. Arguments and outputs
-retain their C types. For the 57 computation rows, append the common final
-`RmFinitefieldscodesErrorDetail *detail` argument; it is omitted from the table
-for space. Outputs are passed after inputs, in the order shown. `const` pointer
-arguments are inputs; `*_cap` is the capacity of its corresponding output buffer.
-The special `poly_div_rem` order is `q, q_cap, q_len, r, r_cap, r_len`.
-The return code is described above; helper return values appear explicitly.
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-| C function | Arguments | Outputs | Rust function |
-|---|---|---|---|
-| `rm_finitefieldscodes_is_prime` | `uint32_t n` | `uint32_t *out` | `field::is_prime` |
-| `rm_finitefieldscodes_rs_generator` | `uint32_t field`, `size_t n`, `size_t k`, `uint32_t alpha` | `uint32_t *out`, `size_t out_cap`, `size_t *out_len` | `reed_solomon::rs_generator` |
-| `rm_finitefieldscodes_rs_encode` | `uint32_t field`, `size_t n`, `size_t k`, `uint32_t alpha`, `const uint32_t *message`, `size_t message_len` | `uint32_t *out`, `size_t out_cap` | `reed_solomon::rs_encode` |
-| `rm_finitefieldscodes_rs_syndromes` | `uint32_t field`, `size_t n`, `size_t k`, `uint32_t alpha`, `const uint32_t *word`, `size_t word_len` | `uint32_t *out`, `size_t out_cap` | `reed_solomon::rs_syndromes` |
-| `rm_finitefieldscodes_rs_decode` | `uint32_t field`, `size_t n`, `size_t k`, `uint32_t alpha`, `const uint32_t *word`, `size_t word_len` | `uint32_t *out`, `size_t out_cap`, `size_t *out_errors` | `rs_decode::rs_decode` |
-| `rm_finitefieldscodes_rs_decode_erasures` | `uint32_t field`, `size_t n`, `size_t k`, `uint32_t alpha`, `const uint32_t *word`, `size_t word_len`, `const size_t *erasures`, `size_t erasures_len` | `uint32_t *out`, `size_t out_cap`, `size_t *out_errors` | `rs_decode::rs_decode_erasures` |
-| `rm_finitefieldscodes_squarefree_factorization` | `uint32_t field`, `const uint32_t *f`, `size_t f_len` | `RmFinitefieldscodesFactor *out`, `size_t out_cap`, `size_t *out_len` | `sqfree::squarefree_factorization` |
-| `rm_finitefieldscodes_distinct_degree_factorization` | `uint32_t field`, `const uint32_t *f`, `size_t f_len` | `RmFinitefieldscodesFactor *out`, `size_t out_cap`, `size_t *out_len` | `sqfree::distinct_degree_factorization` |
-| `rm_finitefieldscodes_equal_degree_factorization` | `uint32_t field`, `const uint32_t *f`, `size_t f_len`, `size_t d` | `RmFinitefieldscodesFactor *out`, `size_t out_cap`, `size_t *out_len` | `factor::equal_degree_factorization` |
-| `rm_finitefieldscodes_factor` | `uint32_t field`, `const uint32_t *f`, `size_t f_len` | `RmFinitefieldscodesFactor *out`, `size_t out_cap`, `size_t *out_len` | `factor::factor` |
-| `rm_finitefieldscodes_weight_distribution` | `uint32_t field`, `size_t n`, `size_t k`, `const uint32_t *generator`, `size_t generator_len` | `uint64_t *out`, `size_t out_cap` | `weights::weight_distribution` |
-| `rm_finitefieldscodes_krawtchouk` | `uint32_t q`, `uint32_t n`, `uint32_t j`, `uint32_t x` | `RmFinitefieldscodesI128 *out` | `weights::krawtchouk` |
-| `rm_finitefieldscodes_macwilliams` | `uint32_t q`, `size_t n`, `uint32_t k`, `const uint64_t *a`, `size_t a_len` | `uint64_t *out`, `size_t out_cap` | `weights::macwilliams` |
-| `rm_finitefieldscodes_poly_degree` | `const uint32_t *a`, `size_t a_len` | `size_t *out`, `int32_t *found` | `poly::degree` |
-| `rm_finitefieldscodes_poly_scale` | `uint32_t field`, `const uint32_t *a`, `size_t a_len`, `uint32_t c` | `uint32_t *out`, `size_t out_cap`, `size_t *out_len` | `poly::scale` |
-| `rm_finitefieldscodes_poly_div_rem` | `uint32_t field`, `const uint32_t *a`, `size_t a_len`, `const uint32_t *b`, `size_t b_len` | `uint32_t *q`, `size_t q_cap`, `size_t *q_len`, `uint32_t *r`, `size_t r_cap`, `size_t *r_len` | `poly::div_rem` |
-| `rm_finitefieldscodes_poly_eval` | `uint32_t field`, `const uint32_t *a`, `size_t a_len`, `uint32_t x` | `uint32_t *out` | `poly::eval` |
-| `rm_finitefieldscodes_poly_mul_mod` | `uint32_t field`, `const uint32_t *a`, `size_t a_len`, `const uint32_t *b`, `size_t b_len`, `const uint32_t *m`, `size_t m_len` | `uint32_t *out`, `size_t out_cap`, `size_t *out_len` | `poly::mul_mod` |
-| `rm_finitefieldscodes_poly_pow_mod` | `uint32_t field`, `const uint32_t *a`, `size_t a_len`, `uint64_t e`, `const uint32_t *m`, `size_t m_len` | `uint32_t *out`, `size_t out_cap`, `size_t *out_len` | `poly::pow_mod` |
-| `rm_finitefieldscodes_bch_generator` | `uint32_t m`, `uint32_t prim`, `uint32_t t` | `uint64_t *out` | `bch::bch_generator` |
-| `rm_finitefieldscodes_bch_dimension` | `uint32_t m`, `uint32_t prim`, `uint32_t t` | `uint32_t *out` | `bch::bch_dimension` |
-| `rm_finitefieldscodes_bch_encode` | `uint32_t m`, `uint32_t prim`, `uint32_t t`, `uint64_t message` | `uint64_t *out` | `bch::bch_encode` |
-| `rm_finitefieldscodes_bch_syndromes` | `uint32_t m`, `uint32_t prim`, `uint32_t t`, `uint64_t word` | `uint32_t *out`, `size_t out_cap` | `bch::bch_syndromes` |
-| `rm_finitefieldscodes_qr_generators` | `uint32_t n` | `RmFinitefieldscodesQrGenerators *out` | `bch::qr_generators` |
-| `rm_finitefieldscodes_cyclic_encode` | `uint32_t n`, `uint64_t g`, `uint64_t message` | `uint64_t *out` | `bch::cyclic_encode` |
-| `rm_finitefieldscodes_bch_decode` | `uint32_t m`, `uint32_t prim`, `uint32_t t`, `uint64_t word` | `RmFinitefieldscodesBinaryDecoded *out` | `bch_decode::bch_decode` |
-| `rm_finitefieldscodes_sphere_volume` | `uint32_t q`, `uint32_t n`, `uint32_t r` | `RmFinitefieldscodesU128 *out` | `bounds::sphere_volume` |
-| `rm_finitefieldscodes_plotkin_bound` | `uint32_t n`, `uint32_t d` | `RmFinitefieldscodesU128 *out` | `bounds::plotkin_bound` |
-| `rm_finitefieldscodes_griesmer_length` | `uint32_t q`, `uint32_t k`, `uint64_t d` | `uint64_t *out` | `bounds::griesmer_length` |
-| `rm_finitefieldscodes_hamming_encode` | `uint32_t r`, `uint64_t message` | `uint64_t *out` | `hamming::hamming_encode` |
-| `rm_finitefieldscodes_hamming_syndrome` | `uint32_t r`, `uint64_t word` | `uint32_t *out` | `hamming::hamming_syndrome` |
-| `rm_finitefieldscodes_hamming_decode` | `uint32_t r`, `uint64_t word` | `RmFinitefieldscodesBinaryDecoded *out` | `hamming::hamming_decode` |
-| `rm_finitefieldscodes_extended_hamming_encode` | `uint32_t r`, `uint64_t message` | `uint64_t *out` | `hamming::extended_hamming_encode` |
-| `rm_finitefieldscodes_extended_hamming_decode` | `uint32_t r`, `uint64_t word` | `RmFinitefieldscodesBinaryDecoded *out` | `hamming::extended_hamming_decode` |
-| `rm_finitefieldscodes_is_irreducible` | `uint32_t field`, `const uint32_t *f`, `size_t f_len` | `int32_t *out` | `irreducible::is_irreducible` |
-| `rm_finitefieldscodes_order_of_x` | `uint32_t field`, `const uint32_t *f`, `size_t f_len` | `uint64_t *out` | `irreducible::order_of_x` |
-| `rm_finitefieldscodes_is_primitive` | `uint32_t field`, `const uint32_t *f`, `size_t f_len` | `int32_t *out` | `irreducible::is_primitive` |
-| `rm_finitefieldscodes_first_irreducible` | `uint32_t field`, `size_t m` | `uint32_t *out`, `size_t out_cap`, `size_t *out_len` | `irreducible::first_irreducible` |
-| `rm_finitefieldscodes_first_primitive` | `uint32_t field`, `size_t m` | `uint32_t *out`, `size_t out_cap`, `size_t *out_len` | `irreducible::first_primitive` |
-| `rm_finitefieldscodes_count_irreducible` | `uint32_t field`, `size_t m` | `RmFinitefieldscodesU128 *out` | `irreducible::count_irreducible` |
-| `rm_finitefieldscodes_count_primitive` | `uint32_t field`, `size_t m` | `uint64_t *out` | `irreducible::count_primitive` |
-| `rm_finitefieldscodes_rm_dimension` | `uint32_t r`, `uint32_t m` | `uint32_t *out` | `reed_muller::rm_dimension` |
-| `rm_finitefieldscodes_rm_generator` | `uint32_t r`, `uint32_t m` | `uint64_t *rows`, `size_t rows_cap`, `size_t *rows_len` | `reed_muller::rm_generator` |
-| `rm_finitefieldscodes_rm_encode` | `uint32_t r`, `uint32_t m`, `uint64_t message` | `uint64_t *out` | `reed_muller::rm_encode` |
-| `rm_finitefieldscodes_rm_decode` | `uint32_t r`, `uint32_t m`, `uint64_t word` | `RmFinitefieldscodesBinaryDecoded *out` | `reed_muller::rm_decode` |
-| `rm_finitefieldscodes_rm1_decode_ml` | `uint32_t m`, `uint64_t word` | `RmFinitefieldscodesBinaryDecoded *out` | `reed_muller::rm1_decode_ml` |
-| `rm_finitefieldscodes_rm1_decode_soft` | `uint32_t m`, `const int32_t *soft`, `size_t soft_len` | `RmFinitefieldscodesBinaryDecoded *out` | `reed_muller::rm1_decode_soft` |
-| `rm_finitefieldscodes_poly_add` | `uint32_t field`, `const uint32_t *a`, `size_t a_len`, `const uint32_t *b`, `size_t b_len` | `uint32_t *out`, `size_t out_cap`, `size_t *out_len` | `poly::add` |
-| `rm_finitefieldscodes_poly_sub` | `uint32_t field`, `const uint32_t *a`, `size_t a_len`, `const uint32_t *b`, `size_t b_len` | `uint32_t *out`, `size_t out_cap`, `size_t *out_len` | `poly::sub` |
-| `rm_finitefieldscodes_poly_mul` | `uint32_t field`, `const uint32_t *a`, `size_t a_len`, `const uint32_t *b`, `size_t b_len` | `uint32_t *out`, `size_t out_cap`, `size_t *out_len` | `poly::mul` |
-| `rm_finitefieldscodes_poly_rem` | `uint32_t field`, `const uint32_t *a`, `size_t a_len`, `const uint32_t *b`, `size_t b_len` | `uint32_t *out`, `size_t out_cap`, `size_t *out_len` | `poly::rem` |
-| `rm_finitefieldscodes_poly_gcd` | `uint32_t field`, `const uint32_t *a`, `size_t a_len`, `const uint32_t *b`, `size_t b_len` | `uint32_t *out`, `size_t out_cap`, `size_t *out_len` | `poly::gcd` |
-| `rm_finitefieldscodes_poly_monic` | `uint32_t field`, `const uint32_t *a`, `size_t a_len` | `uint32_t *out`, `size_t out_cap`, `size_t *out_len` | `poly::monic` |
-| `rm_finitefieldscodes_poly_derivative` | `uint32_t field`, `const uint32_t *a`, `size_t a_len` | `uint32_t *out`, `size_t out_cap`, `size_t *out_len` | `poly::derivative` |
-| `rm_finitefieldscodes_singleton_bound` | `uint32_t q`, `uint32_t n`, `uint32_t d` | `RmFinitefieldscodesU128 *out` | `bounds::singleton_bound` |
-| `rm_finitefieldscodes_hamming_bound` | `uint32_t q`, `uint32_t n`, `uint32_t d` | `RmFinitefieldscodesU128 *out` | `bounds::hamming_bound` |
-| `rm_finitefieldscodes_gilbert_varshamov_bound` | `uint32_t q`, `uint32_t n`, `uint32_t d` | `RmFinitefieldscodesU128 *out` | `bounds::gilbert_varshamov_bound` |
-| `rm_finitefieldscodes_error_kind` | `int32_t code` | `returns int32_t` | `C boundary helper` |
-| `rm_finitefieldscodes_error_kind_name` | `int32_t code` | `returns const char *` | `C boundary helper` |
-| `rm_finitefieldscodes_version` | `void` | `returns const char *` | `C boundary helper` |
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/LICENSE-APACHE), at your option.
 
-## Example
-
-Source: [capi/examples/example.c](../capi/examples/example.c) (C99, standard library only).
-It calls five modules, then reports an invalid Hamming parameter with its full
-code, kind, name, zero-based position, field and reason. The gate builds static
-and shared executables and compares both outputs exactly with this block.
-
-<!-- expected output of capi/examples/example.c -->
-```text
-is_prime(17) = 1
-poly_eval([1,2,3], 2, GF(5)) = 2
-hamming_encode(3, 5) = 45
-rm_dimension(1, 3) = 4
-griesmer_length(2, 3, 4) = 7
-error: code=257 kind=1 name=invalid_input position=0 field=r reason=must be in 2..=6
-```
+<!-- user-page -->

@@ -1,0 +1,23 @@
+library project Ricemath_Finite_Fields_Codes is
+
+   --  The gate sets OBJ_DIR to a folder under target/ada, so the tree
+   --  stays clean after a build.
+   Obj_Dir := external ("RICEMATH_ADA_OBJ", "obj");
+
+   for Library_Name use "ricemath_finite_fields_codes";
+   for Library_Dir use Obj_Dir & "/lib";
+   for Source_Dirs use ("src");
+   for Object_Dir use Obj_Dir & "/obj";
+   for Languages use ("Ada");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-gnaty", "-ffp-contract=off", "-O1");
+   end Compiler;
+
+   package Prove is
+      for Proof_Switches ("Ada") use ("--level=2", "--mode=silver");
+   end Prove;
+
+end Ricemath_Finite_Fields_Codes;

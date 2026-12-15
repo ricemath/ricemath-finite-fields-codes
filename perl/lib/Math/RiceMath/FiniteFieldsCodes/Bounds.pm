@@ -5,7 +5,7 @@ use Exporter qw(import);
 use Math::BigInt;
 use List::Util qw(min);
 use Math::RiceMath::FiniteFieldsCodes::Error;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK
     = qw(sphere_volume singleton_bound hamming_bound gilbert_varshamov_bound plotkin_bound griesmer_length);
 my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
@@ -86,6 +86,20 @@ sub griesmer_length {
 
 Math::RiceMath::FiniteFieldsCodes::Bounds - Exact code bounds
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes::Bounds qw(sphere_volume singleton_bound hamming_bound gilbert_varshamov_bound plotkin_bound griesmer_length);
+
+See L<Math::RiceMath::FiniteFieldsCodes> for the call forms, limits and examples.
+
+=head1 DESCRIPTION
+
+Exact code bounds.
+This module is part of L<Math::RiceMath::FiniteFieldsCodes>.
+It is pure Perl and needs no module outside the Perl core.
+
 =head1 FUNCTIONS
 
 C<sphere_volume(q,n,r)> sums the Hamming ball (q>=2, 0<=r<=n). C<singleton_bound(q,n,d)>,
@@ -94,3 +108,15 @@ bounds and the Gilbert-Varshamov lower bound. Require q>=2, n>=1, 1<=d<=n. C<plo
 binary, requiring n<=2d for even d, n<=2d+1 for odd d; otherwise throws C<NoValue>. Results are core
 C<Math::BigInt> objects fitting u128. C<griesmer_length(q,k,d)> sums ceil(d/q^i), q>=2, k,d>=1;
 result fits u64. Invalid inputs throw C<InvalidInput>; checked arithmetic throws C<Overflow>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright (c) Kevin J. Rice.
+
+=cut

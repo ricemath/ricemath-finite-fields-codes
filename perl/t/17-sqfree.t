@@ -4,6 +4,7 @@ use warnings;
 use Test2::V0;
 use List::Util qw(sum);
 use FindBin    qw($Bin);
+use File::Spec;
 use lib "$Bin/lib";
 use Fixture qw(read_fixture);
 use Math::RiceMath::FiniteFieldsCodes;
@@ -38,7 +39,7 @@ sub invoke {
     return render( $name, $v, \@out, \%params );
 }
 my %counts;
-for my $row ( @{ read_fixture("$Bin/../../tests/fixtures/values.tsv") } ) {
+for my $row ( @{ read_fixture( File::Spec->catfile( $Bin, 'fixtures', 'values.tsv' ) ) } ) {
     my ($name) = $row->{function} =~ m{\A (?:sqfree|factor|weights)::(\w+) \z}xms;
     next if !defined $name;
     my $got;

@@ -30,3 +30,13 @@ t/17-sqfree.t
 examples/example.pl
 t/20-docs.t
 t/21-dist.t
+t/22-pod.t
+Changes
+LICENSE
+README.md
+t/fixtures/ext_minpoly.tsv
+t/fixtures/poly_counts.tsv
+t/fixtures/qr_codes.tsv
+t/fixtures/rm1_ml.tsv
+t/fixtures/rs_erasures.tsv
+t/fixtures/values.tsv

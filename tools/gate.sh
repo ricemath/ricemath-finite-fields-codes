@@ -7,7 +7,7 @@ set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/.."
 # Tool folders this gate adds, once, before any build.
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$HOME/perl5/bin:$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export CARGO_NET_OFFLINE=true
 
@@ -42,6 +42,10 @@ step() { printf '\n== %s\n' "$*"; }
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
+
+step "user pages: plain words, footer and banned text"
+python3 tools/check_pages.py --self-test
+python3 tools/check_pages.py
 
 step "workflow actions are pinned by full commit hash"
 pin_re='^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]*[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+@[0-9a-fA-F]{40}[[:space:]]+#[[:space:]]*[^[:space:]]+[[:space:]]*$'
@@ -375,13 +379,37 @@ perl -MFile::Find -e '
 '
 perlcritic --profile perl/.perlcriticrc perl
 
-step "Perl: perltidy -st shows no change"
+step "Perl: perltidy 20260826 -st shows no change"
+perl -MPerl::Tidy -e 'exit($Perl::Tidy::VERSION eq "20260826" ? 0 : 1)' || fail "required Perl::Tidy version is 20260826"
 while IFS= read -r -d '' f; do
   perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
 done < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0)
 
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball outside the repository"
+python3 -I - <<'PY_CPAN'
+import pathlib
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+with tempfile.TemporaryDirectory(prefix="ricemath-cpan-build-") as build_dir, \
+     tempfile.TemporaryDirectory(prefix="ricemath-cpan-test-") as test_dir:
+    source = pathlib.Path(build_dir) / "perl"
+    shutil.copytree("perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "distcheck"],
+                    ["make", "-j", "2", "dist"]):
+        subprocess.run(command, cwd=source, check=True)
+    name = "Math-RiceMath-FiniteFieldsCodes-v0.1.2"
+    with tarfile.open(source / (name + ".tar.gz")) as archive:
+        archive.extractall(test_dir, filter="data")
+    unpacked = pathlib.Path(test_dir) / name
+    for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "test"]):
+        subprocess.run(command, cwd=unpacked, check=True)
+PY_CPAN
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
@@ -463,7 +491,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (th
 mkdir -p target/wheels target/wheel-run
 find target/wheels -maxdepth 1 -name 'pyrmathfinitefieldscodes-*.whl' -delete
 (cd python && maturin build --release --locked --offline --quiet --out ../target/wheels)
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfinitefieldscodes-0.1.1-cp311-abi3-*.whl')
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfinitefieldscodes-0.1.2-cp311-abi3-*.whl')
 test "${#WHEELS[@]}" -eq 1 || { echo "expected one pyrmathfinitefieldscodes abi3 wheel, found ${#WHEELS[@]}"; exit 1; }
 python3 -I - "${WHEELS[0]}" <<'PY'
 import re
@@ -586,5 +614,33 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_finitefieldscodes.xll target/xll/fixture_results.tsv tests/fixtures
+
+step "Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit tests (ada/)"
+node --test ada/tests/gate.test.mjs
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/obj"
+# Find AUnit: the project path first, then the Alire build folder.
+ADA_AUNIT=""
+ADA_PROJECT_PATH=${GPR_PROJECT_PATH:-}
+for gpr in ${ADA_PROJECT_PATH//:/ } $HOME/.local/share/alire/builds/aunit_*/*/lib/gnat; do
+  if [ -f "$gpr/aunit.gpr" ]; then ADA_AUNIT="$gpr"; break; fi
+done
+ada_run() { # tool, then its arguments; prints one skip line when the tool is missing
+  if command -v "$1" >/dev/null 2>&1; then (cd ada && "$@"); else echo "SKIPPED: $1"; fi
+}
+GPR=ricemath_finite_fields_codes.gpr
+ada_run gprbuild -p -q -P $GPR
+ada_run gnatformat --check -P $GPR
+ada_run gnatcheck -q -P $GPR -rules -from=gnatcheck.rules
+ada_run gnatprove -P $GPR --level=2 --mode=silver -q
+if command -v gprbuild >/dev/null 2>&1 && [ -n "$ADA_AUNIT" ]; then
+  GPR_PROJECT_PATH="$ADA_AUNIT${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" gprbuild -p -q -P ada/tests/ricemath_tests.gpr
+  ADA_TEST_OUTPUT=$("$RICEMATH_ADA_OBJ/tests_bin/test_runner")
+  printf '%s\n' "$ADA_TEST_OUTPUT"
+  grep -q 'Failed Assertions: 0' <<< "$ADA_TEST_OUTPUT"
+  grep -q 'Unexpected Errors: 0' <<< "$ADA_TEST_OUTPUT"
+else
+  echo "SKIPPED: aunit"
+fi
 
 printf '\nGATE GREEN\n'

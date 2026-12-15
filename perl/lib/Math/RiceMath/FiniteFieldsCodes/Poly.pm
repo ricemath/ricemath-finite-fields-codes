@@ -7,7 +7,7 @@ use List::Util qw(first max);
 use Math::RiceMath::FiniteFieldsCodes::Error;
 my $ERROR   = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 my $INVALID = $ERROR . 'InvalidInput';
-our $VERSION   = "0.1.1";
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(degree add sub scale mul div_rem rem monic gcd eval derivative mul_mod pow_mod);
 sub _invalid { my ( $n, $r ) = @_; return $INVALID->throw( name => $n, reason => $r ) }
 
@@ -145,6 +145,20 @@ __END__
 
 Math::RiceMath::FiniteFieldsCodes::Poly - Exact dense polynomials over GF(p)
 
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes::Poly qw(degree add sub scale mul div_rem rem monic gcd eval derivative mul_mod pow_mod);
+
+See L<Math::RiceMath::FiniteFieldsCodes> for the call forms, limits and examples.
+
+=head1 DESCRIPTION
+
+Exact dense polynomials over GF(p).
+This module is part of L<Math::RiceMath::FiniteFieldsCodes>.
+It is pure Perl and needs no module outside the Perl core.
+
 =head1 FUNCTIONS
 
 C<Fp> fields; arrays in increasing coefficient order, degree <= 64, coefficients < p.
@@ -153,5 +167,16 @@ C<add>, C<sub>, C<mul>, C<rem>, C<gcd> take (field,a,b,out); C<scale(field,a,c,o
 C<monic(field,a,out)>, C<derivative(field,a,out)>, C<mul_mod(field,a,b,m,out)> and
 C<pow_mod(field,a,e,m,out)> return lengths and clear fixed-size output tails.
 C<div_rem(field,a,b,q,r)> returns both lengths. Divisors, moduli, C<monic> inputs are nonzero; e spans u64.
+
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright (c) Kevin J. Rice.
 
 =cut
