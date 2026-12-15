@@ -1,0 +1,5 @@
+I will inspect the existing Ada implementation and retained review findings.
+I will fix the Ada product and test code within the authorized task scope.
+I will preserve fixture provenance and the existing task plan.
+I will run focused Ada checks and the declared project gate.
+Inspection confirms this crate is exact integer only: Cargo.lock has no libm and the fixtures use text equality. Existing Ada tests already moved replay callbacks to library level, but four test declarations are still missing.
