@@ -32,6 +32,7 @@ is
       Have_Hdr : Boolean := False;
       Start    : Positive := Data'First;
       Number   : Natural := 0;
+      Last     : Integer := Data'Last;
 
       procedure Line (First, Last : Integer) is
          Last_Kept : Integer := Last;
@@ -66,22 +67,18 @@ is
       end Line;
    begin
       --  A final line feed ends the last line; it does not start a new one.
-      declare
-         Last : Integer := Data'Last;
-      begin
-         if Last >= Data'First and then Data (Last) = ASCII.LF then
-            Last := Last - 1;
+      if Last >= Data'First and then Data (Last) = ASCII.LF then
+         Last := Last - 1;
+      end if;
+      for I in Data'First .. Last loop
+         if Data (I) = ASCII.LF then
+            Line (Start, I - 1);
+            Start := I + 1;
          end if;
-         for I in Data'First .. Last loop
-            if Data (I) = ASCII.LF then
-               Line (Start, I - 1);
-               Start := I + 1;
-            end if;
-         end loop;
-         if Data'Length > 0 then
-            Line (Start, Last);
-         end if;
-      end;
+      end loop;
+      if Data'Length > 0 then
+         Line (Start, Last);
+      end if;
       if not Have_Hdr then
          raise Fixture_Error with "fixture header missing";
       end if;

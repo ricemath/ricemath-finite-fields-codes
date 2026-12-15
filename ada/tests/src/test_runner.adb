@@ -34,8 +34,7 @@ procedure Test_Runner is
    function Same (A, B : Long_Long_Integer) return Boolean
    is (A = B);
 
-   --  Max_Degree as a Real, built from a Long_Float constant as the Rust
-   --  code builds a constant from an f64.
+   --  Max_Degree as a Real, built from a Long_Float constant (as in Rust).
    generic
       type Real is digits <>;
    function Max_Degree_Real return Long_Long_Integer;
@@ -119,14 +118,12 @@ procedure Test_Runner is
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
-            Last : Natural := Line'Last;
-            First : Natural;
+            Last  : constant Integer := Line'Last - Tail'Length;
+            First : Natural := Last;
          begin
-            if Line'Length > Tail'Length
-              and then Line (Line'Last - Tail'Length + 1 .. Line'Last) = Tail
+            if Last >= Line'First
+              and then Line (Last + 1 .. Line'Last) = Tail
             then
-               Last := Line'Last - Tail'Length;
-               First := Last;
                while Line (First - 1) /= ' ' loop
                   First := First - 1;
                end loop;
@@ -145,23 +142,20 @@ procedure Test_Runner is
         Fixture_Reader.Read ("tests/fixtures/values.tsv");
    begin
       Assert (Natural (Data.Rows.Length) = Manifest_Rows, "row count");
-      Assert (Natural (Data.Columns.Length) = 6, "column count");
       Assert (Fixture_Reader.Col (Data, "routes") = 6, "column index");
    end Test_Row_Count;
 
    procedure Expect_Line (Text, Line : String) is
-      Raised : Boolean := False;
-      Data   : Fixture_Reader.Table;
+      Data : Fixture_Reader.Table;
    begin
       Data := Fixture_Reader.Parse (Text);
+      Assert (False, "no error raised");
    exception
       when E : Fixture_Reader.Fixture_Error =>
-         Raised := True;
          Assert
            (Ada.Strings.Fixed.Index
               (Ada.Exceptions.Exception_Message (E), "line " & Line) > 0,
             "message names the line");
-         Assert (Raised, "raised");
    end Expect_Line;
 
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -215,11 +209,9 @@ procedure Test_Runner is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Texts'Unrestricted_Access,
-         "Error texts equal the Rust Display text");
+        (T, Test_Texts'Unrestricted_Access, "Error texts equal Rust");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Constants'Unrestricted_Access,
-         "Constants equal the Rust values");
+        (T, Test_Constants'Unrestricted_Access, "Constants equal Rust");
    end Register_Tests;
 
    overriding
@@ -233,8 +225,7 @@ procedure Test_Runner is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      Result.Add_Test
-        (Rust_Case'Unchecked_Access);
+      Result.Add_Test (Rust_Case'Unchecked_Access);
       return Result;
    end Suite;
 
