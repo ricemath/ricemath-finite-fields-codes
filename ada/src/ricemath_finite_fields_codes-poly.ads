@@ -5,32 +5,12 @@ package Ricemath_Finite_Fields_Codes.Poly
 is
    type Vector is array (Natural range <>) of U32;
    subtype Element_Result is Field.Element_Result;
-   type Operation is
-     (Add,
-      Sub,
-      Scale,
-      Mul,
-      Remainder,
-      Monic,
-      Gcd,
-      Derivative,
-      Mul_Mod,
-      Pow_Mod);
    --  Unitless coefficients, low degree first. Degree -1 means zero.
    --  Degree has no input checks or errors and ignores trailing zeros.
    function Degree (A : Vector) return Integer;
    --  All operations check coefficients and degree <= 64 in argument order.
    --  Invalid_Input names the first bad input. Zero divisors are invalid.
    --  Buffer_Too_Small names the output; success clears its unused tail.
-   --  Compute selects the formula named by Mode; C is a scalar or exponent.
-   procedure Compute
-     (F       : Fp;
-      Mode    : Operation;
-      A, B, M : Vector;
-      C       : U64;
-      Output  : in out Vector;
-      Len     : out Natural;
-      Status  : out Error);
    --  A = Q*B + R, degree R < degree B. Checks A, B, Q, then R.
    --  Q is written before checking R's capacity, as in Rust.
    procedure Div_Rem
@@ -117,4 +97,25 @@ is
       Output : in out Vector;
       Len    : out Natural;
       Status : out Error);
+private
+   type Operation is
+     (Add,
+      Sub,
+      Scale,
+      Mul,
+      Remainder,
+      Monic,
+      Gcd,
+      Derivative,
+      Mul_Mod,
+      Pow_Mod);
+   --  Compute selects the formula named by Mode; C is a scalar or exponent.
+   procedure Compute
+     (F       : Fp;
+      Mode    : Operation;
+      A, B, M : Vector;
+      C       : U64;
+      Output  : in out Vector;
+      Len     : out Natural;
+      Status  : out Error);
 end Ricemath_Finite_Fields_Codes.Poly;

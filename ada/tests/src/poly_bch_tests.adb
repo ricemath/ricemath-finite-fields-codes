@@ -67,6 +67,47 @@ package body Poly_Bch_Tests is
        elsif E.Kind = No_Value
        then "NoValue"
        else Message (E));
+   procedure Apply
+     (F       : Fp;
+      Name    : String;
+      A, B, M : Vector;
+      C       : U64;
+      O       : in out Vector;
+      N       : out Natural;
+      E       : out Error);
+   procedure Apply
+     (F       : Fp;
+      Name    : String;
+      A, B, M : Vector;
+      C       : U64;
+      O       : in out Vector;
+      N       : out Natural;
+      E       : out Error) is
+   begin
+      if Name = "add" then
+         Add (F, A, B, O, N, E);
+      elsif Name = "sub" then
+         Sub (F, A, B, O, N, E);
+      elsif Name = "mul" then
+         Mul (F, A, B, O, N, E);
+      elsif Name = "rem" then
+         Remainder (F, A, B, O, N, E);
+      elsif Name = "gcd" then
+         Gcd (F, A, B, O, N, E);
+      elsif Name = "scale" then
+         Scale (F, A, U32 (C), O, N, E);
+      elsif Name = "monic" then
+         Monic (F, A, O, N, E);
+      elsif Name = "derivative" then
+         Derivative (F, A, O, N, E);
+      elsif Name = "mul_mod" then
+         Mul_Mod (F, A, B, M, O, N, E);
+      elsif Name = "pow_mod" then
+         Pow_Mod (F, A, C, M, O, N, E);
+      else
+         raise Program_Error with "unknown polynomial operation";
+      end if;
+   end Apply;
    function Evaluate_Poly
      (Data : Fixture_Reader.Table; Row : Positive) return String;
    function Evaluate_Poly
@@ -102,9 +143,9 @@ package body Poly_Bch_Tests is
       elsif Name = "div_rem" then
          Div_Rem (F, A, B, Outp, R, N, NR, E);
       else
-         Compute
+         Apply
            (F,
-            (if Name = "rem" then Remainder else Operation'Value (Name)),
+            Name,
             A,
             B,
             M,
