@@ -16,6 +16,7 @@ package body Reed_Tests is
    package RD renames Ricemath_Finite_Fields_Codes.Rs_Decode;
    use type U32;
    use type U64;
+   use type Poly.Vector;
 
    function Trim (S : String) return String
    is (Ada.Strings.Fixed.Trim (S, Ada.Strings.Left));
@@ -24,7 +25,8 @@ package body Reed_Tests is
    function Arg (Args, Key : String) return String;
    function Arg (Args, Key : String) return String is
       Text  : constant String := ";" & Args;
-      First : constant Natural := Ada.Strings.Fixed.Index (Text, ";" & Key & "=");
+      First : constant Natural :=
+        Ada.Strings.Fixed.Index (Text, ";" & Key & "=");
       Last  : Natural;
    begin
       if First = 0 then
@@ -74,7 +76,8 @@ package body Reed_Tests is
    is ([for I in 0 .. Items (S) - 1 => U32'Value (Item (S, I))]);
 
    function Soft_Of (S : String) return RM.Soft_Vector
-   is ([for I in 0 .. Items (S) - 1 => Interfaces.Integer_32'Value (Item (S, I))]);
+   is ([for I in 0 .. Items (S) - 1
+        => Interfaces.Integer_32'Value (Item (S, I))]);
 
    function Positions_Of (S : String) return RD.Position_Vector
    is ([for I in 0 .. Items (S) - 1 => Natural'Value (Item (S, I))]);
@@ -158,7 +161,8 @@ package body Reed_Tests is
             Text : String := "rows=[";
          begin
             for I in 0 .. Count - 1 loop
-               Text := Text & (if I = 0 then "" else ",") & Trim (Rows (I)'Image);
+               Text :=
+                 Text & (if I = 0 then "" else ",") & Trim (Rows (I)'Image);
             end loop;
             return Text & "]";
          end;
@@ -177,7 +181,8 @@ package body Reed_Tests is
       elsif Name = "reed_muller::rm1_decode_ml" then
          return Decoded_Text (RM.Rm1_Decode_Ml (M, Number (Args, "word")));
       end if;
-      return Decoded_Text (RM.Rm1_Decode_Soft (M, Soft_Of (Arg (Args, "soft"))));
+      return
+        Decoded_Text (RM.Rm1_Decode_Soft (M, Soft_Of (Arg (Args, "soft"))));
    end Evaluate_Rm;
 
    function Evaluate_Rs
@@ -193,7 +198,9 @@ package body Reed_Tests is
       K      : constant Natural := Natural (Number (Args, "k"));
       Alpha  : constant U32 := U32 (Number (Args, "alpha"));
       Room   : constant Natural :=
-        (if Arg (Args, "room") = "" then 64 else Natural (Number (Args, "room")));
+        (if Arg (Args, "room") = ""
+         then 64
+         else Natural (Number (Args, "room")));
       Output : Poly.Vector (0 .. Room - 1) := [others => 7];
       Len    : Natural;
       Status : Error;
@@ -207,14 +214,16 @@ package body Reed_Tests is
             else "out=" & List (Output, Len));
       elsif Name = "reed_solomon::rs_encode" then
          RS.Rs_Encode
-           (Made.Value, N, K, Alpha, Vector_Of (Arg (Args, "message")), Output, Status);
+           (Made.Value, N, K, Alpha, Vector_Of (Arg (Args, "message")),
+            Output, Status);
          return
            (if Status.Kind /= Ok
             then Error_Text (Status)
             else "out=" & List (Output, N));
       elsif Name = "reed_solomon::rs_syndromes" then
          RS.Rs_Syndromes
-           (Made.Value, N, K, Alpha, Vector_Of (Arg (Args, "word")), Output, Status);
+           (Made.Value, N, K, Alpha, Vector_Of (Arg (Args, "word")),
+            Output, Status);
          return
            (if Status.Kind /= Ok
             then Error_Text (Status)
@@ -264,8 +273,11 @@ package body Reed_Tests is
       E    : Error;
    begin
       --  Given r > m or m = 0, then m is checked first, then r.
-      Assert (Error_Text (RM.Rm_Dimension (7, 0).Status) = "InvalidInput:m", "m first");
-      Assert (Error_Text (RM.Rm_Dimension (3, 2).Status) = "InvalidInput:r", "r");
+      Assert
+        (Error_Text (RM.Rm_Dimension (7, 0).Status) = "InvalidInput:m",
+         "m first");
+      Assert
+        (Error_Text (RM.Rm_Dimension (3, 2).Status) = "InvalidInput:r", "r");
       declare
          Small : RM.U64_Vector (0 .. 1) := [others => 0];
       begin
