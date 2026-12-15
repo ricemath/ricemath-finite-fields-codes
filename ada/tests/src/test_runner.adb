@@ -387,7 +387,7 @@ procedure Test_Runner is
    procedure Register_Tests (T : in out Rust_Test) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Poly_Bch_Tests'Access, "Polynomial and BCH fixtures/properties");
+        (T, Poly_Bch_Tests.Run'Access, "Polynomial and BCH fixtures/properties");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Field'Unrestricted_Access, "Field fixtures and properties");
       AUnit.Test_Cases.Registration.Register_Routine

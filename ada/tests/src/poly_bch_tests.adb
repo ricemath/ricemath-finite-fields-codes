@@ -8,8 +8,7 @@ with Ricemath_Finite_Fields_Codes; use Ricemath_Finite_Fields_Codes;
 with Ricemath_Finite_Fields_Codes.Poly;
 with Ricemath_Finite_Fields_Codes.Bch;
 
-procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
-   pragma Unreferenced (T);
+package body Poly_Bch_Tests is
    use type U32;
    use type U64;
    use Poly;
@@ -294,9 +293,12 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end loop;
       Assert (Rows > 0, "replay must execute rows");
    end Check_File;
-begin
-   Properties;
-   Code_Properties;
-   Check_File ("tests/fixtures/values.tsv");
-   Check_File ("tests/data/qr_codes.tsv");
+   procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Properties;
+      Code_Properties;
+      Check_File ("tests/fixtures/values.tsv");
+      Check_File ("tests/data/qr_codes.tsv");
+   end Run;
 end Poly_Bch_Tests;
