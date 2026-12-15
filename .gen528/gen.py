@@ -17,12 +17,6 @@ for m in re.finditer(r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", ref_text, re.DOTALL
     secs[m.group(1).strip().strip("`")] = m.group(2)
 
 
-def field(body: str, label: str) -> str:
-    """Extract a labeled paragraph as one line."""
-    m = re.search(r"\*\*" + re.escape(label) + r"\*\*\s*(.+?)(?:\n\s*\n|\Z)", body, re.DOTALL)
-    return " ".join(m.group(1).split()) if m else ""
-
-
 def camel(s: str) -> str:
     """Convert an underscore-separated name to a Go name."""
     return "".join(x.capitalize() for x in s.split("_"))
@@ -416,21 +410,6 @@ KIND = [
 ]
 
 
-def unit_of(typ: str, name: str) -> str:
-    """Describe the unit of a Go parameter."""
-    if name in ("out", "rows", "q", "r") and "[]" in typ:
-        return "list for the result"
-    if "[]uint32" in typ:
-        return "field elements"
-    if "[]uint64" in typ:
-        return "word counts"
-    if "[]int32" in typ:
-        return "reliability"
-    if typ == "[]int":
-        return "positions"
-    return "none" if typ == "Fp" else "none (a plain number)"
-
-
 def parse_params(ps: str) -> list[tuple[str, str]]:
     """Expand grouped Go parameter names into name/type pairs."""
     out, pending = [], []
@@ -456,11 +435,6 @@ def input_items(text: str) -> dict[str, str]:
         for n in re.findall(r"`([^`]+)`", m.group(1)):
             items[n] = desc
     return items
-
-
-def cap(s: str) -> str:
-    """Capitalize the first character without changing the rest."""
-    return s[:1].upper() + s[1:]
 
 
 group_of, cur = {}, ""
@@ -493,16 +467,14 @@ after = {
 final = []
 
 
-def add(k: str) -> None:
-    """Append a reference key and its ordered additions."""
-    final.append(k)
-    if k in after:
-        add(after[k])
-
-
 for k in secs:
     if k not in final and k not in EXTRA:
-        add(k)
+        final.append(k)
+        following = k
+        while following in after:
+            following = after[following]
+            final.append(following)
+
 
 parts, index_rows, snips = [], [], []
 for key in final:
@@ -513,10 +485,11 @@ for key in final:
     sigline, params, results, rname = sig
     if key in secs:
         b = secs[key]
-        plain, inputs, result, fails, method = (
-            field(b, x)
-            for x in ("In plain words:", "Inputs:", "Result:", "It fails when:", "Method:")
-        )
+        fields = []
+        for label in ("In plain words:", "Inputs:", "Result:", "It fails when:", "Method:"):
+            m = re.search(r"\*\*" + re.escape(label) + r"\*\*\s*(.+?)(?:\n\s*\n|\Z)", b, re.DOTALL)
+            fields.append(" ".join(m.group(1).split()) if m else "")
+        plain, inputs, result, fails, method = fields
     else:
         plain = EXTRA[key]
         inputs, result, fails, method = XD[key]
@@ -535,7 +508,22 @@ for key in final:
         )
     for n, t in parse_params(params):
         d = items.get(n, "") or ("the field" if t == "Fp" else "")
-        rows.append((n, t, unit_of(t, n), d))
+        if n in ("out", "rows", "q", "r") and "[]" in t:
+            unit = "list for the result"
+        else:
+            unit = next(
+                (
+                    label
+                    for typ, label in (
+                        ("[]uint32", "field elements"),
+                        ("[]uint64", "word counts"),
+                        ("[]int32", "reliability"),
+                    )
+                    if typ in t
+                ),
+                {"[]int": "positions", "Fp": "none"}.get(t, "none (a plain number)"),
+            )
+        rows.append((n, t, unit, d))
     lines = [
         f"### `{gh}`",
         "",
@@ -554,7 +542,7 @@ for key in final:
         for n, t, u, d in rows:
             lines.append(
                 "| `{}` | `{}` | {} | {} |".format(
-                    n, t, u, cap(d).replace("|", "/") or "See the plain words."
+                    n, t, u, (d[:1].upper() + d[1:]).replace("|", "/") or "See the plain words."
                 )
             )
         lines.append("")
@@ -659,16 +647,13 @@ async def _run_go(directory: Path) -> subprocess.CompletedProcess[str]:
     stdout, stderr = await process.communicate()
 
     # Match subprocess text mode's default encoding and universal newlines.
-    def text_output(data: bytes) -> str:
-        with io.TextIOWrapper(io.BytesIO(data)) as stream:
-            return stream.read()
-
-    return subprocess.CompletedProcess(
-        [go, "run", "."],
-        process.returncode,
-        text_output(stdout),
-        text_output(stderr),
-    )
+    with (
+        io.TextIOWrapper(io.BytesIO(stdout)) as output,
+        io.TextIOWrapper(io.BytesIO(stderr)) as errors,
+    ):
+        return subprocess.CompletedProcess(
+            [go, "run", "."], process.returncode, output.read(), errors.read()
+        )
 
 
 r = asyncio.run(_run_go(d))

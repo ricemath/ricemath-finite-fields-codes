@@ -6,25 +6,22 @@ mod common;
 use std::process::Command;
 
 #[test]
-fn given_generator_when_linted_then_no_exceptions_are_needed() {
-    let output = Command::new("ruff")
+fn given_generator_when_linted_and_rendered_then_behavior_stays_exact() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let lint = Command::new("ruff")
         .args([
             "check",
             "--config",
             "tools/lint/ruff.toml",
             ".gen528/gen.py",
         ])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .current_dir(root)
         .output()
         .unwrap_or_else(|error| panic!("Ruff failed: {error}"));
-    assert!(output.status.success(), "{output:?}");
-}
-
-#[test]
-fn given_generator_when_rendered_then_text_and_examples_stay_exact() {
+    assert!(lint.status.success(), "{lint:?}");
     let output = Command::new("python3")
         .args(["-I", "-c", RENDER_CHECK])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .current_dir(root)
         .output()
         .unwrap_or_else(|error| panic!("Python failed: {error}"));
     assert!(output.status.success(), "{output:?}");
@@ -32,68 +29,38 @@ fn given_generator_when_rendered_then_text_and_examples_stay_exact() {
 
 const RENDER_CHECK: &str = r"
 import asyncio
-import builtins
 import hashlib
-import io
 import json
 import runpy
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 writes = {}
-original_open = builtins.open
+original_read = Path.read_text
 
-class Output(io.StringIO):
-    def __init__(self, path):
-        super().__init__()
-        self.path = str(Path(path).absolute().relative_to(Path.cwd()))
-
-    def close(self):
-        writes[self.path] = self.getvalue()
-        super().close()
-
-def capture(path, mode='r', *args, **kwargs):
-    if 'w' in mode:
-        return Output(path)
-    relative = str(Path(path).absolute().relative_to(Path.cwd()))
-    if relative in writes:
-        return io.StringIO(writes[relative])
-    return original_open(path, mode, *args, **kwargs)
+def read_text(path, *args, **kwargs):
+    relative = str(path.absolute().relative_to(Path.cwd()))
+    return writes[relative] if relative in writes else original_read(path, *args, **kwargs)
 
 def write_text(path, data, **kwargs):
     writes[str(path.absolute().relative_to(Path.cwd()))] = data
     return len(data)
 
-async def launch(*args, **kwargs):
-    if Path(kwargs['cwd']).name == 'run':
-        stdout = ''.join(f'@@{i}@@\nexample {i}\n' for i in range(200))
-        return Process(stdout, '')
-    return Process('quick start\n', '')
-
-class Process:
-    returncode = 0
-
-    def __init__(self, stdout, stderr):
-        self.stdout, self.stderr = stdout, stderr
-
-    async def communicate(self):
-        return self.stdout.encode(), self.stderr.encode()
-
-with patch('builtins.open', side_effect=capture), \
-     patch('pathlib.Path.open', autospec=True, side_effect=capture), \
+examples = ''.join(f'@@{i}@@\nexample {i}\n' for i in range(200)).encode()
+processes = [SimpleNamespace(returncode=0, communicate=AsyncMock(return_value=(out, b'')))
+             for out in (examples, b'quick start\n')]
+with patch('pathlib.Path.read_text', autospec=True, side_effect=read_text), \
      patch('pathlib.Path.write_text', autospec=True, side_effect=write_text), \
-     patch('pathlib.Path.mkdir'), patch('os.makedirs'), patch('shutil.rmtree'), \
+     patch('pathlib.Path.mkdir'), patch('shutil.rmtree'), \
      patch('shutil.which', return_value='/usr/bin/go'), \
-     patch('asyncio.create_subprocess_exec', side_effect=launch):
+     patch('asyncio.create_subprocess_exec', new=AsyncMock(side_effect=processes)):
     namespace = runpy.run_path('.gen528/gen.py')
 # Exercise subprocess edge cases without launching Go or touching outputs.
-async def failed_launch(*args, **kwargs):
-    process = Process('line\r\nnext\r', 'failure\r\n')
-    process.returncode = 7
-    return process
-
+failed = SimpleNamespace(returncode=7, communicate=AsyncMock(
+    return_value=(b'line\r\nnext\r', b'failure\r\n')))
 with patch('shutil.which', return_value='/usr/bin/go'), \
-     patch('asyncio.create_subprocess_exec', side_effect=failed_launch):
+     patch('asyncio.create_subprocess_exec', new=AsyncMock(return_value=failed)):
     result = asyncio.run(namespace['_run_go'](Path.cwd()))
     assert result.returncode == 7
     assert result.stdout == 'line\nnext\n' and result.stderr == 'failure\n'
@@ -110,8 +77,6 @@ assert namespace['parse_params']('a, b []uint32, n int') == [
 assert namespace['signature'](None, 'AbsentFunction') is None
 assert namespace['signature']('Fp', 'AbsentMethod') is None
 assert namespace['gomap']('factor') == ('factor', None, 'NewFactor')
-assert namespace['unit_of']('[]int', 'erasures') == 'positions'
-assert namespace['field']('nothing here', 'Inputs:') == ''
 assert namespace['input_items']('plain text; `x`, a value.') == {'x': 'a value'}
 writes = {key: value.replace(str(Path.cwd()), '<ROOT>') for key, value in writes.items()}
 digest = hashlib.sha256(json.dumps(writes, sort_keys=True).encode()).hexdigest()
