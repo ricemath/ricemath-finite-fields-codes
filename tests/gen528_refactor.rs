@@ -39,7 +39,7 @@ original_open = builtins.open
 class Output(io.StringIO):
     def __init__(self, path):
         super().__init__()
-        self.path = str(Path(path).relative_to(Path.cwd()))
+        self.path = str(Path(path).absolute().relative_to(Path.cwd()))
 
     def close(self):
         writes[self.path] = self.getvalue()

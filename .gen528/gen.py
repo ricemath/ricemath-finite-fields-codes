@@ -8,12 +8,12 @@ ROOT = os.getcwd()
 G = ROOT + "/.gen528"
 ref_text = open("docs/pages/functions.md", encoding="utf-8").read()
 secs = {}
-for m in re.finditer(r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", ref_text, re.S | re.M):
+for m in re.finditer(r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", ref_text, re.DOTALL | re.MULTILINE):
     secs[m.group(1).strip().strip("`")] = m.group(2)
 
 
 def field(body, label):
-    m = re.search(r"\*\*" + re.escape(label) + r"\*\*\s*(.+?)(?:\n\s*\n|\Z)", body, re.S)
+    m = re.search(r"\*\*" + re.escape(label) + r"\*\*\s*(.+?)(?:\n\s*\n|\Z)", body, re.DOTALL)
     return " ".join(m.group(1).split()) if m else ""
 
 
@@ -29,14 +29,14 @@ for fn in sorted(os.listdir("go")):
 
 def signature(recv, name):
     if recv:
-        m = re.search(r"^func \((\w+) " + recv + r"\) " + name + r"\((.*?)\)\s*(.*?)\s*\{", gosrc, re.M)
+        m = re.search(r"^func \((\w+) " + recv + r"\) " + name + r"\((.*?)\)\s*(.*?)\s*\{", gosrc, re.MULTILINE)
         if not m:
             return None
-        return ("func (%s %s) %s(%s) %s" % (m.group(1), recv, name, m.group(2), m.group(3))).strip(), m.group(2), m.group(3), m.group(1)
-    m = re.search(r"^func " + name + r"\((.*?)\)\s*(.*?)\s*\{", gosrc, re.M)
+        return ("func ({} {}) {}({}) {}".format(m.group(1), recv, name, m.group(2), m.group(3))).strip(), m.group(2), m.group(3), m.group(1)
+    m = re.search(r"^func " + name + r"\((.*?)\)\s*(.*?)\s*\{", gosrc, re.MULTILINE)
     if not m:
         return None
-    return ("func %s(%s) %s" % (name, m.group(1), m.group(2))).strip(), m.group(1), m.group(2), None
+    return ("func {}({}) {}".format(name, m.group(1), m.group(2))).strip(), m.group(1), m.group(2), None
 
 
 def gomap(key):
@@ -79,15 +79,15 @@ PO = "out := make([]uint32, fc.MaxLen)\n"
 
 
 def pl(call, args):
-    return F7 + PO + "n, err := fc.%s(f, %s, out)\nfmt.Println(out[:n], err)" % (call, args)
+    return F7 + PO + "n, err := fc.{}(f, {}, out)\nfmt.Println(out[:n], err)".format(call, args)
 
 
 def facs(setup, call):
-    return setup + "out := make([]fc.Factor, 8)\nn, err := %s\nfor _, x := range out[:n] {\n\tfmt.Println(x.Poly(), x.Multiplicity)\n}\nfmt.Println(err)" % call
+    return setup + "out := make([]fc.Factor, 8)\nn, err := {}\nfor _, x := range out[:n] {{\n\tfmt.Println(x.Poly(), x.Multiplicity)\n}}\nfmt.Println(err)".format(call)
 
 
 def dec(call):
-    return call + "\nfmt.Printf(\"%+v %v\\n\", d, err)"
+    return call + '\nfmt.Printf("%+v %v\\n", d, err)'
 
 
 EX = {
@@ -194,7 +194,7 @@ def unit_of(typ, name):
         return "word counts"
     if "[]int32" in typ:
         return "reliability"
-    if "[]int" == typ:
+    if typ == "[]int":
         return "positions"
     return "none (a plain number)"
 
@@ -230,7 +230,7 @@ def cap(s):
 
 
 group_of, cur = {}, ""
-for m in re.finditer(r"^(## [^\n]+|### [^\n]+)", ref_text, re.M):
+for m in re.finditer(r"^(## [^\n]+|### [^\n]+)", ref_text, re.MULTILINE):
     t = m.group(1)
     if t.startswith("## "):
         cur = t[3:]
@@ -256,7 +256,7 @@ for key in final:
     gh, recv, gname = gomap(key)
     sig = signature(recv, gname)
     if sig is None:
-        sys.exit("no go function for %s -> %s" % (key, gname))
+        sys.exit("no go function for {} -> {}".format(key, gname))
     sigline, params, results, rname = sig
     if key in secs:
         b = secs[key]
@@ -271,16 +271,16 @@ for key in final:
     for n, t in parse_params(params):
         d = items.get(n, "") or ("the field" if t == "Fp" else "")
         rows.append((n, t, unit_of(t, n), d))
-    lines = ["### `%s`" % gh, "", "- **In plain words:** " + plain, "", "- **Call:** `%s`" % sigline, ""]
+    lines = ["### `{}`".format(gh), "", "- **In plain words:** " + plain, "", "- **Call:** `{}`".format(sigline), ""]
     if rows:
         lines += ["- **Inputs:**", "", "| Name | Type | Unit | Meaning and limits |", "|---|---|---|---|"]
         for n, t, u, d in rows:
-            lines.append("| `%s` | `%s` | %s | %s |" % (n, t, u, cap(d).replace("|", "/") or "See the plain words."))
+            lines.append("| `{}` | `{}` | {} | {} |".format(n, t, u, cap(d).replace("|", "/") or "See the plain words."))
         lines.append("")
     else:
         lines += ["- **Inputs:** none.", ""]
     rtype = results.strip()
-    lines += ["- **Result:** %s. %s" % ("Go type `%s`" % rtype if rtype else "No value", result), ""]
+    lines += ["- **Result:** {}. {}".format("Go type `{}`".format(rtype) if rtype else "No value", result), ""]
     if "BinaryDecoded" in rtype:
         lines += ["  - `Codeword`: the corrected codeword, as bits in a `uint64`.", "  - `Message`: the message in that codeword, as bits in a `uint64`.", "  - `Errors`: the number of bits that were wrong, a `uint32`.", ""]
     if "[]Factor" in params:
@@ -293,12 +293,12 @@ for key in final:
             for sent, typ, pat, fix in KIND:
                 if re.search(pat, fails) and sent not in used:
                     used.add(sent)
-                    el.append("  - `%s` (type `*%s`): %s Test with `errors.Is(err, fc.%s)`. To correct it: %s" % (sent, typ, "Cause: " + fails.rstrip(".") + "." if len(el) == 0 else "Cause: see above.", sent, fix))
+                    el.append("  - `{}` (type `*{}`): {} Test with `errors.Is(err, fc.{})`. To correct it: {}".format(sent, typ, "Cause: " + fails.rstrip(".") + "." if len(el) == 0 else "Cause: see above.", sent, fix))
             if not el:
                 el = ["  - `ErrInvalidInput` (type `*InvalidInputError`): " + fails]
     else:
         el = ["  - This function gives no error."]
-    lines += ["- **Errors:**", ""] + el + [""]
+    lines += ["- **Errors:**", "", *el, ""]
     lines += ["- **Example:**", "", "```go", EX[key], "```", "", "@@OUT%d@@" % len(snips), ""]
     snips.append(EX[key])
     lines += ["- **Method:** " + method, ""]
@@ -321,18 +321,18 @@ r = subprocess.run(["go", "run", "."], cwd=d, capture_output=True, text=True)
 if r.returncode:
     print(r.stderr)
     sys.exit(1)
-outs = {int(m.group(1)): m.group(2).rstrip("\n") for m in re.finditer(r"@@(\d+)@@\n(.*?)(?=@@\d+@@\n|\Z)", r.stdout, re.S)}
+outs = {int(m.group(1)): m.group(2).rstrip("\n") for m in re.finditer(r"@@(\d+)@@\n(.*?)(?=@@\d+@@\n|\Z)", r.stdout, re.DOTALL)}
 
 sys.path.insert(0, ROOT + "/tools")
 import check_pages as cp
 
 text = open(G + "/head.md", encoding="utf-8").read()
 text = text.replace("@@LANGS@@", cp.LANGUAGES_LINE)
-text = text.replace("@@PLAIN@@", re.search(r"## In plain words\n\n(.*?)\n\n## ", ref_text, re.S).group(1))
+text = text.replace("@@PLAIN@@", re.search(r"## In plain words\n\n(.*?)\n\n## ", ref_text, re.DOTALL).group(1))
 idx = ["| Function | What it does |", "|---|---|"]
 for gh, plain in index_rows:
     anchor = re.sub(r"[^a-z0-9 _-]", "", gh.lower()).replace(" ", "-")
-    idx.append("| [`%s`](#%s) | %s |" % (gh, anchor, plain.split(". ")[0].rstrip(".") + "."))
+    idx.append("| [`{}`](#{}) | {} |".format(gh, anchor, plain.split(". ")[0].rstrip(".") + "."))
 qd = G + "/qs2"
 shutil.rmtree(qd, ignore_errors=True)
 os.makedirs(qd)
@@ -343,7 +343,7 @@ r2 = subprocess.run(["go", "run", "."], cwd=qd, capture_output=True, text=True)
 text = text.replace("@@QS2CODE@@", code2.rstrip("\n")).replace("@@QS2OUT@@", (r2.stdout + r2.stderr).rstrip("\n"))
 text = text.replace("@@INDEX@@", "\n".join(idx))
 sec, last = [], None
-for g, p in parts:
+for _g, p in parts:
     sec.append(p)
 body = "\n".join(sec)
 for i in range(len(snips)):
