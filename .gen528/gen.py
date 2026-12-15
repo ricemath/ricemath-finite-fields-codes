@@ -70,64 +70,55 @@ def gomap(key: str) -> tuple[str, str | None, str]:
 
 
 EXTRA = {
-    "rs_decode_erasures": (
-        "Repairs a Reed-Solomon word when you also know which places are "
-        "lost. A lost place is easier to repair than an unknown error, so "
-        "the code repairs more damage."
-    ),
-    "rm1_decode_ml": (
-        "Repairs a damaged first-order Reed-Muller word by finding the "
-        "nearest codeword. It is the best decoder for this code."
-    ),
-    "rm1_decode_soft": (
-        "Repairs a first-order Reed-Muller word from soft values. A soft "
-        "value is a signed number for each bit: its sign is the guess for "
-        "the bit, and its size tells how sure the guess is."
-    ),
-    "count_irreducible": (
-        "Counts the irreducible monic polynomials of a given degree over a prime field."
-    ),
+    "rs_decode_erasures": ("Repairs a Reed-Solomon word when you also know which places are "
+                           "lost. A lost place is easier to repair than an unknown error, so the "
+                           "code repairs more damage."),
+    "rm1_decode_ml": ("Repairs a damaged first-order Reed-Muller word by finding the nearest "
+                      "codeword. It is the best decoder for this code."),
+    "rm1_decode_soft": ("Repairs a first-order Reed-Muller word from soft values. A soft value "
+                        "is a signed number for each bit: its sign is the guess for the bit, and "
+                        "its size tells how sure the guess is."),
+    "count_irreducible": ("Counts the irreducible monic polynomials of a given degree over a "
+                          "prime field."),
     "count_primitive": "Counts the primitive polynomials of a given degree over a prime field.",
-    "qr_generators": (
-        "Gives the two generator polynomials of the binary "
-        "quadratic-residue code for a prime length."
-    ),
-    "cyclic_encode": (
-        "Encodes a message with a binary cyclic code that you give by its generator polynomial."
-    ),
+    "qr_generators": ("Gives the two generator polynomials of the binary quadratic-residue code "
+                      "for a prime length."),
+    "cyclic_encode": ("Encodes a message with a binary cyclic code that you give by its "
+                      "generator polynomial."),
 }
 XD = {
     "rs_decode_erasures": (
-        "A field; `n`; `k`; `alpha`; `word`, `n` symbols below `p`; `erasures`, the places that "
-        "are lost; `out`, a list of `n` places.",
+        ("A field; `n`; `k`; `alpha`; `word`, `n` symbols below `p`; `erasures`, the places "
+         "that are lost; `out`, a list of `n` places."),
         "The number of symbols that the decoder changed. The corrected codeword is in `out`.",
-        "An input is not valid, a place in `erasures` is repeated or out of range, there are too "
-        "many erasures, `out` is too short, or there is too much damage (a decoding failure).",
-        "Berlekamp-Massey with a locator that starts from the erasures, then a Chien search and "
-        "the Forney formula.",
+        ("An input is not valid, a place in `erasures` is repeated or out of range, there are "
+         "too many erasures, `out` is too short, or there is too much damage (a decoding "
+         "failure)."),
+        ("Berlekamp-Massey with a locator that starts from the erasures, then a Chien search "
+         "and the Forney formula."),
     ),
     "rm1_decode_ml": (
         "`m`, from 1 to 6; `word`, a number with `2^m` bits.",
-        "A `BinaryDecoded` value: the nearest codeword, its message and the number of wrong "
-        "bits.",
+        ("A `BinaryDecoded` value: the nearest codeword, its message and the number of wrong "
+         "bits."),
         "`m` is outside its range, or `word` has too many bits.",
         "It turns the bits into soft values and calls the soft decoder.",
     ),
     "rm1_decode_soft": (
-        "`m`, from 1 to 6; `soft`, a list of `2^m` signed numbers, each from -1048576 to "
-        "1048576.",
-        "A `BinaryDecoded` value: the best codeword, its message and the number of bits that "
-        "differ from the signs of `soft`.",
+        ("`m`, from 1 to 6; `soft`, a list of `2^m` signed numbers, each from -1048576 to "
+         "1048576."),
+        ("A `BinaryDecoded` value: the best codeword, its message and the number of bits that "
+         "differ from the signs of `soft`."),
         "`m` is outside its range, `soft` has the wrong length, or a value is too large.",
-        "It finds the codeword with the largest sum of `soft[j]` times (-1) to the power of the "
-        "codeword bit.",
+        ("It finds the codeword with the largest sum of `soft[j]` times (-1) to the power of "
+         "the codeword bit."),
     ),
     "count_irreducible": (
         "A field; `m`, the degree, from 1 to 64.",
         "The count, as a `*big.Int`.",
         "`m` is outside 1 to 64, or an input is not valid.",
-        "It sums the Moebius function times a power of `p` over the divisors of `m`, and divides "
-        "by `m`.",
+        ("It sums the Moebius function times a power of `p` over the divisors of `m`, and "
+         "divides by `m`."),
     ),
     "count_primitive": (
         "A field; `m`, the degree, from 1 to 64.",
@@ -137,19 +128,19 @@ XD = {
     ),
     "qr_generators": (
         "`n`, a prime from 7 to 63 that leaves 1 or 7 when you divide it by 8.",
-        "Two `uint64` numbers: the two generator polynomials of degree `(n-1)/2`, written as "
-        "bits, the smaller first.",
+        ("Two `uint64` numbers: the two generator polynomials of degree `(n-1)/2`, written as "
+         "bits, the smaller first."),
         "`n` is not valid, or the two generators do not exist.",
-        "It takes the greatest common divisor of `x^n + 1` and the polynomials of the residues "
-        "and of the non-residues.",
+        ("It takes the greatest common divisor of `x^n + 1` and the polynomials of the "
+         "residues and of the non-residues."),
     ),
     "cyclic_encode": (
-        "`n`, the length, from 2 to 63; `g`, the generator polynomial, written as bits; "
-        "`message`, a number below `2^k`, where `k` is `n` minus the degree of `g`.",
+        ("`n`, the length, from 2 to 63; `g`, the generator polynomial, written as bits; "
+         "`message`, a number below `2^k`, where `k` is `n` minus the degree of `g`."),
         "The codeword as a `uint64`.",
         "`n` is outside its range, `g` is not valid, or the message is too large.",
-        "It shifts the message up by the degree of `g` and adds the remainder after division by "
-        "`g`.",
+        ("It shifts the message up by the degree of `g` and adds the remainder after division "
+         "by `g`."),
     ),
 }
 F7 = "f, _ := fc.NewFp(7)\n"
