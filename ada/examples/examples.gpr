@@ -1,0 +1,19 @@
+with "../ricemath_finite_fields_codes.gpr";
+
+project Examples is
+
+   Obj_Dir := external
+     ("RICEMATH_ADA_OBJ", Project'Project_Dir & "../../target/ada");
+
+   for Source_Dirs use (".");
+   for Object_Dir use Obj_Dir & "/examples_obj";
+   for Exec_Dir use Obj_Dir & "/examples_bin";
+   for Main use ("example.adb");
+   for Languages use ("Ada");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnaty");
+   end Compiler;
+
+end Examples;
