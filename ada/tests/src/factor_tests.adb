@@ -12,11 +12,10 @@ with Ricemath_Finite_Fields_Codes.Weights;
 
 package body Factor_Tests is
    package SF renames Ricemath_Finite_Fields_Codes.Sqfree;
-   package FP renames Ricemath_Finite_Fields_Codes.Factor_Poly;
+   package FC renames Ricemath_Finite_Fields_Codes.Factor_Poly;
    package W renames Ricemath_Finite_Fields_Codes.Weights;
    use type U32;
    use type U64;
-   use type Poly.Vector;
    use type SF.Factor_Vector;
    use type W.Count_Vector;
 
@@ -115,8 +114,10 @@ package body Factor_Tests is
       return Ada.Strings.Unbounded.To_String (Text);
    end List;
 
-   function Factors_Text (Output : SF.Factor_Vector; N : Natural) return String;
-   function Factors_Text (Output : SF.Factor_Vector; N : Natural) return String
+   function Factors_Text
+     (Output : SF.Factor_Vector; N : Natural) return String;
+   function Factors_Text
+     (Output : SF.Factor_Vector; N : Natural) return String
    is
       Text : Ada.Strings.Unbounded.Unbounded_String :=
         Ada.Strings.Unbounded.To_Unbounded_String ("factors=");
@@ -160,11 +161,11 @@ package body Factor_Tests is
          SF.Distinct_Degree_Factorization
            (Made.Value, F, Output, Count, Status);
       elsif Name = "factor::equal_degree_factorization" then
-         FP.Equal_Degree_Factorization
+         FC.Equal_Degree_Factorization
            (Made.Value, F, Natural (Number (Args, "d")), Output, Count,
             Status);
       else
-         FP.Factor (Made.Value, F, Output, Count, Status);
+         FC.Factor (Made.Value, F, Output, Count, Status);
       end if;
       if Status.Kind /= Ok then
          return Error_Text (Status);
@@ -287,20 +288,20 @@ package body Factor_Tests is
          and then Two = [Empty_Factor, Empty_Factor],
          "constant");
       --  Given the Rust factor input cases over GF (2).
-      FP.Factor (F2, Long, None, Count, E);
+      FC.Factor (F2, Long, None, Count, E);
       Assert (Is_Error (E, "InvalidInput:f"), "too long");
-      FP.Equal_Degree_Factorization (F2, [1, 1, 1], 0, None, Count, E);
+      FC.Equal_Degree_Factorization (F2, [1, 1, 1], 0, None, Count, E);
       Assert (Is_Error (E, "InvalidInput:d"), "d zero");
-      FP.Equal_Degree_Factorization (F2, [1, 0, 0, 1], 2, None, Count, E);
+      FC.Equal_Degree_Factorization (F2, [1, 0, 0, 1], 2, None, Count, E);
       Assert (Is_Error (E, "InvalidInput:d"), "d not dividing");
-      FP.Equal_Degree_Factorization (F2, [1, 0, 1], 1, None, Count, E);
+      FC.Equal_Degree_Factorization (F2, [1, 0, 1], 1, None, Count, E);
       Assert (Is_Error (E, "InvalidInput:f"), "not square-free");
-      FP.Factor (F2, [0, 1, 1], None, Count, E);
+      FC.Factor (F2, [0, 1, 1], None, Count, E);
       Assert
         (Is_Error (E, "BufferTooSmall:out") and then E.Needed = 2,
          "factor needed");
       Two := [others => (Multiplicity => 99, others => <>)];
-      FP.Factor (F2, [1, 0], Two, Count, E);
+      FC.Factor (F2, [1, 0], Two, Count, E);
       Assert
         (E.Kind = Ok
          and then Count = 0
@@ -315,10 +316,8 @@ package body Factor_Tests is
       Output : SF.Factor_Vector (0 .. 69) := [others => Empty_Factor];
       Count  : Natural;
       E      : Error;
-      Poly64 : Poly.Vector (0 .. 64) := [others => 0];
+      Poly64 : constant Poly.Vector (0 .. 64) := [0 | 64 => 1, others => 0];
    begin
-      Poly64 (0) := 1;
-      Poly64 (64) := 1;
       SF.Squarefree_Factorization (F2, Poly64, Output, Count, E);
       Assert
         (E.Kind = Ok
