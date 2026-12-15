@@ -224,6 +224,7 @@ package body Poly_Bch_Tests is
       M         : U32;
       Prim      : constant array (U32 range 3 .. 6) of U32 := [11, 19, 37, 67];
       Seed      : U64 := 17;
+      High      : Vector (Natural'Last - 3 .. Natural'Last);
    begin
       --  Given codewords, syndromes vanish and bits recover messages.
       for J in Prim'Range loop
@@ -260,6 +261,10 @@ package body Poly_Bch_Tests is
             end;
          end loop;
       end loop;
+      Bch_Syndromes (4, 19, 2, 1, High, E);
+      Assert
+        (E.Kind = Ok and then (for all C of High => C = 1),
+         "high output bounds");
       R := [others => 99];
       Bch_Syndromes (4, 19, 2, 2**15, R (1 .. 0), E);
       Assert (E = Invalid ("word", "must be below 2^n"), "word before room");
