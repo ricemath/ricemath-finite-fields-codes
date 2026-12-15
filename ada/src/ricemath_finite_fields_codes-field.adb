@@ -27,12 +27,8 @@ is
    function Strong_Prime (N, D : U64; S : Natural; Base : U64) return Boolean
    is
       B : constant U64 := Base mod N;
-      X : U64;
+      X : U64 := (if B = 0 then 1 else Pow_Mod (B, D, N));
    begin
-      if B = 0 then
-         return True;
-      end if;
-      X := Pow_Mod (B, D, N);
       if X = 1 or else X = N - 1 then
          return True;
       end if;
@@ -79,41 +75,31 @@ is
       return True;
    end Is_Prime;
 
-   function New_Fp (P : U32) return Field_Result is
-   begin
-      if not Is_Prime (P) then
-         return
-           (Value => (P => 2), Status => Invalid ("p", "must be a prime"));
-      end if;
-      return (Value => (P => P), Status => (Kind => Ok));
-   end New_Fp;
+   function New_Fp (P : U32) return Field_Result
+   is (if Is_Prime (P)
+       then (Value => (P => P), Status => (Kind => Ok))
+       else (Value => (P => 2), Status => Invalid ("p", "must be a prime")));
 
-   function Sub (F : Fp; A, B : U32) return U32 is
-      P : constant U64 := U64 (F.P);
-   begin
-      return Reduce (F, U64 (A) mod P + P - U64 (B) mod P);
-   end Sub;
+   function Sub (F : Fp; A, B : U32) return U32
+   is (Reduce (F, U64 (A) mod U64 (F.P) + U64 (F.P) - U64 (B) mod U64 (F.P)));
 
    function Pow (F : Fp; A : U32; E : U64) return U32
    is (U32 (Pow_Mod (U64 (A), E, U64 (F.P))));
 
-   function Inv (F : Fp; A : U32) return Element_Result is
-      Reduced : constant U32 := Reduce (F, U64 (A));
-   begin
-      if Reduced = 0 then
-         return (Value => 0, Status => (Kind => No_Inverse));
-      end if;
-      return
-        (Value => Pow (F, Reduced, U64 (F.P) - 2), Status => (Kind => Ok));
-   end Inv;
+   function Inv (F : Fp; A : U32) return Element_Result
+   is (if Reduce (F, U64 (A)) = 0
+       then (Value => 0, Status => (Kind => No_Inverse))
+       else
+         (Value  => Pow (F, Reduce (F, U64 (A)), U64 (F.P) - 2),
+          Status => (Kind => Ok)));
 
    function Divide (F : Fp; A, B : U32) return Element_Result is
       Inverse : constant Element_Result := Inv (F, B);
    begin
-      if Inverse.Status.Kind /= Ok then
-         return Inverse;
-      end if;
-      return (Value => Mul (F, A, Inverse.Value), Status => (Kind => Ok));
+      return
+        (if Inverse.Status.Kind /= Ok
+         then Inverse
+         else (Value => Mul (F, A, Inverse.Value), Status => (Kind => Ok)));
    end Divide;
 
    function Order (F : Fp; A : U32) return Order_Result is
@@ -152,25 +138,17 @@ is
                E := E / Q;
             end loop;
          end if;
-         if Q = 2 then
-            Q := 3;
-         else
-            Q := Q + 2;
-         end if;
+         Q := (if Q = 2 then 3 else Q + 2);
       end loop;
       return (Value => E, Status => (Kind => Ok));
    end Order;
 
    function Primitive_Root (F : Fp) return U32 is
-      G : U32 := 1;
    begin
-      while G < F.P loop
-         pragma Loop_Invariant (G >= 1 and then G <= F.P);
-         pragma Loop_Variant (Increases => G);
+      for G in U32 range 1 .. F.P - 1 loop
          if Order (F, G).Value = U64 (F.P) - 1 then
             return G;
          end if;
-         G := G + 1;
       end loop;
       return 1;
    end Primitive_Root;

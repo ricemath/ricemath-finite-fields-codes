@@ -350,9 +350,8 @@ procedure Test_Runner is
                   Assert (U64 (P - 1) mod Order (F, A).Value = 0, "order");
                end if;
                for B of Xs loop
-                  Assert
-                    (Mul (F, A, B) = Mul (F, B, A),
-                     "commutative");
+                  Assert (Mul (F, A, B) = Mul (F => F, A => B, B => A),
+                          "commutative");
                   Assert
                     (Add (F, Mul (F, A, B), A) = Mul (F, A, Add (F, B, 1)),
                      "distributive");
@@ -368,8 +367,7 @@ procedure Test_Runner is
         (Order (New_Fp (7).Value, 14).Status
          = Invalid ("a", "zero has no multiplicative order"),
          "order reduces first and names a");
-      Assert
-        (Inv (New_Fp (7).Value, 0).Status.Kind = No_Inverse, "zero inverse");
+      Assert (Inv (New_Fp (7).Value, 0).Status.Kind = No_Inverse, "inverse 0");
    end Check_Laws;
 
    procedure Check_Primes;
