@@ -1,3 +1,4 @@
+with Ada.Text_IO;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;        use Ada.Strings.Unbounded;
 with AUnit.Assertions;             use AUnit.Assertions;
@@ -355,6 +356,7 @@ package body Poly_Bch_Tests is
    begin
       --  Given QR generators, encoding preserves messages and divisibility.
       for N of Lengths loop
+         Ada.Text_IO.Put_Line ("QR" & N'Image);
          Pair := Qr_Generators (N);
          Assert
            (Pair.Status.Kind = Ok and then Pair.First < Pair.Second,
@@ -480,7 +482,9 @@ package body Poly_Bch_Tests is
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
+      Ada.Text_IO.Put_Line ("properties");
       Properties;
+      Ada.Text_IO.Put_Line ("codes");
       Code_Properties;
       Qr_Properties;
       Validation;
