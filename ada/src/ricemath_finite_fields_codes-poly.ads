@@ -3,7 +3,7 @@ with Ricemath_Finite_Fields_Codes.Field;
 package Ricemath_Finite_Fields_Codes.Poly
   with SPARK_Mode => On
 is
-   type Vector is array (Integer range <>) of U32;
+   type Vector is array (Natural range <>) of U32;
    subtype Element_Result is Field.Element_Result;
    type Operation is
      (Add,
