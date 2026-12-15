@@ -176,9 +176,7 @@ Index of the functions:
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `p` | `u32` | integer | a prime number from 2 to 4294967295 (it must fit in 32 bits) | from 2 to 4294967295 (it must fit in 32 bits) |
+  - `p` (`u32`, unit integer): a prime number from 2 to 4294967295 (it must fit in 32 bits). Limits: from 2 to 4294967295 (it must fit in 32 bits).
 
 - **Result:** type `Result<Self, Error>`. A field value for arithmetic modulo `p`.
   - `Fp` is a value that stores the prime `p`. It is `Copy`. Use `Fp::new` to make it, so that `p` is always a prime.
@@ -213,9 +211,7 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Fp` | none | the field that the method works in | made with `Fp::new` |
+  - `self` (`Fp`, no unit): the field that the method works in. Limits: made with `Fp::new`.
 
 - **Result:** type `u32`. The prime `p`.
 - **Errors:** none. This function does not give an error.
@@ -249,10 +245,8 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Fp` | none | the field that the method works in | made with `Fp::new` |
-  | `a` | `u64` | integer | a whole number from 0 to 2^64 - 1 | from 0 to 2^64 - 1 |
+  - `self` (`Fp`, no unit): the field that the method works in. Limits: made with `Fp::new`.
+  - `a` (`u64`, unit integer): a whole number from 0 to 2^64 - 1. Limits: from 0 to 2^64 - 1.
 
 - **Result:** type `u32`. A number from 0 to `p` - 1.
 - **Errors:** none. This function does not give an error.
@@ -286,11 +280,9 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Fp` | none | the field that the method works in | made with `Fp::new` |
-  | `a` | `u32` | element | each from 0 to `p` - 1 | from 0 to `p` - 1 |
-  | `b` | `u32` | element | each from 0 to `p` - 1 | from 0 to `p` - 1 |
+  - `self` (`Fp`, no unit): the field that the method works in. Limits: made with `Fp::new`.
+  - `a` (`u32`, unit element): each from 0 to `p` - 1. Limits: from 0 to `p` - 1.
+  - `b` (`u32`, unit element): each from 0 to `p` - 1. Limits: from 0 to `p` - 1.
 
 - **Result:** type `u32`. A number from 0 to `p` - 1.
 - **Errors:** none. This function does not give an error.
@@ -324,11 +316,9 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Fp` | none | the field that the method works in | made with `Fp::new` |
-  | `a` | `u32` | element | each from 0 to `p` - 1 | from 0 to `p` - 1 |
-  | `b` | `u32` | element | each from 0 to `p` - 1 | from 0 to `p` - 1 |
+  - `self` (`Fp`, no unit): the field that the method works in. Limits: made with `Fp::new`.
+  - `a` (`u32`, unit element): each from 0 to `p` - 1. Limits: from 0 to `p` - 1.
+  - `b` (`u32`, unit element): each from 0 to `p` - 1. Limits: from 0 to `p` - 1.
 
 - **Result:** type `u32`. A number from 0 to `p` - 1.
 - **Errors:** none. This function does not give an error.
@@ -362,10 +352,8 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Fp` | none | the field that the method works in | made with `Fp::new` |
-  | `a` | `u32` | element | from 0 to `p` - 1 | from 0 to `p` - 1 |
+  - `self` (`Fp`, no unit): the field that the method works in. Limits: made with `Fp::new`.
+  - `a` (`u32`, unit element): from 0 to `p` - 1. Limits: from 0 to `p` - 1.
 
 - **Result:** type `u32`. A number from 0 to `p` - 1.
 - **Errors:** none. This function does not give an error.
@@ -399,11 +387,9 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Fp` | none | the field that the method works in | made with `Fp::new` |
-  | `a` | `u32` | element | each from 0 to `p` - 1 | from 0 to `p` - 1 |
-  | `b` | `u32` | element | each from 0 to `p` - 1 | from 0 to `p` - 1 |
+  - `self` (`Fp`, no unit): the field that the method works in. Limits: made with `Fp::new`.
+  - `a` (`u32`, unit element): each from 0 to `p` - 1. Limits: from 0 to `p` - 1.
+  - `b` (`u32`, unit element): each from 0 to `p` - 1. Limits: from 0 to `p` - 1.
 
 - **Result:** type `u32`. A number from 0 to `p` - 1.
 - **Errors:** none. This function does not give an error.
@@ -437,11 +423,9 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Fp` | none | the field that the method works in | made with `Fp::new` |
-  | `a` | `u32` | element | from 0 to `p` - 1 | from 0 to `p` - 1 |
-  | `e` | `u64` | count (exponent) | the power, a whole number from 0 to 2^64 - 1 | from 0 to 2^64 - 1 |
+  - `self` (`Fp`, no unit): the field that the method works in. Limits: made with `Fp::new`.
+  - `a` (`u32`, unit element): from 0 to `p` - 1. Limits: from 0 to `p` - 1.
+  - `e` (`u64`, unit count (exponent)): the power, a whole number from 0 to 2^64 - 1. Limits: from 0 to 2^64 - 1.
 
 - **Result:** type `u32`. A number from 0 to `p` - 1. Any number to the power 0 gives 1.
 - **Errors:** none. This function does not give an error.
@@ -475,10 +459,8 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Fp` | none | the field that the method works in | made with `Fp::new` |
-  | `a` | `u32` | element | from 0 to `p` - 1 | from 0 to `p` - 1 |
+  - `self` (`Fp`, no unit): the field that the method works in. Limits: made with `Fp::new`.
+  - `a` (`u32`, unit element): from 0 to `p` - 1. Limits: from 0 to `p` - 1.
 
 - **Result:** type `Result<u32, Error>`. A number from 1 to `p` - 1.
 - **Errors:** the function fails when `a` is 0, because zero has no inverse.
@@ -514,11 +496,9 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Fp` | none | the field that the method works in | made with `Fp::new` |
-  | `a` | `u32` | element | each from 0 to `p` - 1 | from 0 to `p` - 1 |
-  | `b` | `u32` | element | each from 0 to `p` - 1 | from 0 to `p` - 1 |
+  - `self` (`Fp`, no unit): the field that the method works in. Limits: made with `Fp::new`.
+  - `a` (`u32`, unit element): each from 0 to `p` - 1. Limits: from 0 to `p` - 1.
+  - `b` (`u32`, unit element): each from 0 to `p` - 1. Limits: from 0 to `p` - 1.
 
 - **Result:** type `Result<u32, Error>`. A number from 0 to `p` - 1.
 - **Errors:** the function fails when `b` is 0.
@@ -554,10 +534,8 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Fp` | none | the field that the method works in | made with `Fp::new` |
-  | `a` | `u32` | element | from 1 to `p` - 1 | from 1 to `p` - 1 |
+  - `self` (`Fp`, no unit): the field that the method works in. Limits: made with `Fp::new`.
+  - `a` (`u32`, unit element): from 1 to `p` - 1. Limits: from 1 to `p` - 1.
 
 - **Result:** type `Result<u64, Error>`. A whole number from 1 to `p` - 1 that divides `p` - 1.
 - **Errors:** the function fails when `a` is 0.
@@ -592,9 +570,7 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Fp` | none | the field that the method works in | made with `Fp::new` |
+  - `self` (`Fp`, no unit): the field that the method works in. Limits: made with `Fp::new`.
 
 - **Result:** type `u32`. The smallest primitive root, a number from 1 to `p` - 1.
 - **Errors:** none. This function does not give an error.
@@ -627,9 +603,7 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `u32` | symbols | a whole number from 0 to 4294967295 | from 0 to 4294967295 |
+  - `n` (`u32`, unit symbols): a whole number from 0 to 4294967295. Limits: from 0 to 4294967295.
 
 - **Result:** type `bool`. True when `n` is a prime, and false if not.
 - **Errors:** none. This function does not give an error.
@@ -662,9 +636,7 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `&[u32]` | coefficients | a list of coefficients | see the meaning |
+  - `a` (`&[u32]`, unit coefficients): a list of coefficients. Limits: see the meaning.
 
 - **Result:** type `Option<usize>`. The degree, or nothing for the zero polynomial.
 - **Errors:** none. This function does not give an error.
@@ -692,17 +664,20 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
   ```rust
   // in the module `poly`
-  pub fn add(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn add(
+      field: Fp,
+      a: &[u32],
+      b: &[u32],
+      out: &mut [u32],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `a` | `&[u32]` | coefficients | lists of coefficients below `p` | below `p` |
-  | `b` | `&[u32]` | coefficients | lists of coefficients below `p` | below `p` |
-  | `out` | `&mut [u32]` | coefficients or elements | a list to hold the answer | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `a` (`&[u32]`, unit coefficients): lists of coefficients below `p`. Limits: below `p`.
+  - `b` (`&[u32]`, unit coefficients): lists of coefficients below `p`. Limits: below `p`.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list to hold the answer. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The length of the answer, written to `out`.
 - **Errors:** the function fails when an input is not valid, or `out` is too short.
@@ -735,17 +710,20 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
   ```rust
   // in the module `poly`
-  pub fn sub(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn sub(
+      field: Fp,
+      a: &[u32],
+      b: &[u32],
+      out: &mut [u32],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `a` | `&[u32]` | coefficients | lists of coefficients below `p` | below `p` |
-  | `b` | `&[u32]` | coefficients | lists of coefficients below `p` | below `p` |
-  | `out` | `&mut [u32]` | coefficients or elements | a list to hold the answer | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `a` (`&[u32]`, unit coefficients): lists of coefficients below `p`. Limits: below `p`.
+  - `b` (`&[u32]`, unit coefficients): lists of coefficients below `p`. Limits: below `p`.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list to hold the answer. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The length of the answer, written to `out`.
 - **Errors:** the function fails when an input is not valid, or `out` is too short.
@@ -778,17 +756,20 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
   ```rust
   // in the module `poly`
-  pub fn scale(field: Fp, a: &[u32], c: u32, out: &mut [u32]) -> Result<usize, Error>
+  pub fn scale(
+      field: Fp,
+      a: &[u32],
+      c: u32,
+      out: &mut [u32],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `a` | `&[u32]` | coefficients | a list of coefficients below `p` | below `p` |
-  | `c` | `u32` | element | a number below `p` | below `p` |
-  | `out` | `&mut [u32]` | coefficients or elements | a list to hold the answer | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `a` (`&[u32]`, unit coefficients): a list of coefficients below `p`. Limits: below `p`.
+  - `c` (`u32`, unit element): a number below `p`. Limits: below `p`.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list to hold the answer. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The length of the answer, written to `out`.
 - **Errors:** the function fails when an input is not valid, or `out` is too short.
@@ -821,17 +802,20 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
   ```rust
   // in the module `poly`
-  pub fn mul(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn mul(
+      field: Fp,
+      a: &[u32],
+      b: &[u32],
+      out: &mut [u32],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `a` | `&[u32]` | coefficients | lists of coefficients below `p` | below `p` |
-  | `b` | `&[u32]` | coefficients | lists of coefficients below `p` | below `p` |
-  | `out` | `&mut [u32]` | coefficients or elements | a list to hold the answer | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `a` (`&[u32]`, unit coefficients): lists of coefficients below `p`. Limits: below `p`.
+  - `b` (`&[u32]`, unit coefficients): lists of coefficients below `p`. Limits: below `p`.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list to hold the answer. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The length of the answer, written to `out`.
 - **Errors:** the function fails when an input is not valid, the answer has a degree above 64, or `out` is too short.
@@ -864,18 +848,22 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
   ```rust
   // in the module `poly`
-  pub fn div_rem(field: Fp, a: &[u32], b: &[u32], q: &mut [u32], r: &mut [u32]) -> Result<(usize, usize), Error>
+  pub fn div_rem(
+      field: Fp,
+      a: &[u32],
+      b: &[u32],
+      q: &mut [u32],
+      r: &mut [u32],
+  ) -> Result<(usize, usize), Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `a` | `&[u32]` | coefficients | the polynomial to divide | see the meaning |
-  | `b` | `&[u32]` | coefficients | the divisor, not zero | not zero |
-  | `q` | `&mut [u32]` | coefficients or elements | see the function text | see the meaning |
-  | `r` | `&mut [u32]` | coefficients or elements | the order or number of check bits | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `a` (`&[u32]`, unit coefficients): the polynomial to divide. Limits: see the meaning.
+  - `b` (`&[u32]`, unit coefficients): the divisor, not zero. Limits: not zero.
+  - `q` (`&mut [u32]`, unit coefficients or elements): see the function text. Limits: see the meaning.
+  - `r` (`&mut [u32]`, unit coefficients or elements): the order or number of check bits. Limits: see the meaning.
 
 - **Result:** type `Result<(usize, usize), Error>`. The lengths of the quotient and of the remainder.
 - **Errors:** the function fails when `b` is the zero polynomial, an input is not valid, or an output list is too short.
@@ -908,17 +896,20 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
   ```rust
   // in the module `poly`
-  pub fn rem(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn rem(
+      field: Fp,
+      a: &[u32],
+      b: &[u32],
+      out: &mut [u32],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `a` | `&[u32]` | coefficients | the polynomial to divide | see the meaning |
-  | `b` | `&[u32]` | coefficients | the divisor, not zero | not zero |
-  | `out` | `&mut [u32]` | coefficients or elements | a list to hold the answer | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `a` (`&[u32]`, unit coefficients): the polynomial to divide. Limits: see the meaning.
+  - `b` (`&[u32]`, unit coefficients): the divisor, not zero. Limits: not zero.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list to hold the answer. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The length of the remainder, written to `out`.
 - **Errors:** the function fails when `b` is the zero polynomial, an input is not valid, or `out` is too short.
@@ -951,16 +942,18 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
   ```rust
   // in the module `poly`
-  pub fn monic(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn monic(
+      field: Fp,
+      a: &[u32],
+      out: &mut [u32],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `a` | `&[u32]` | coefficients | a list of coefficients below `p` | below `p` |
-  | `out` | `&mut [u32]` | coefficients or elements | a list to hold the answer | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `a` (`&[u32]`, unit coefficients): a list of coefficients below `p`. Limits: below `p`.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list to hold the answer. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The length of the answer, written to `out`.
 - **Errors:** the function fails when an input is not valid, or `out` is too short.
@@ -993,17 +986,20 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
   ```rust
   // in the module `poly`
-  pub fn gcd(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn gcd(
+      field: Fp,
+      a: &[u32],
+      b: &[u32],
+      out: &mut [u32],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `a` | `&[u32]` | coefficients | lists of coefficients below `p` | below `p` |
-  | `b` | `&[u32]` | coefficients | lists of coefficients below `p` | below `p` |
-  | `out` | `&mut [u32]` | coefficients or elements | a list to hold the answer | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `a` (`&[u32]`, unit coefficients): lists of coefficients below `p`. Limits: below `p`.
+  - `b` (`&[u32]`, unit coefficients): lists of coefficients below `p`. Limits: below `p`.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list to hold the answer. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The length of the answer (a monic polynomial), written to `out`.
 - **Errors:** the function fails when an input is not valid, or `out` is too short.
@@ -1042,11 +1038,9 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `a` | `&[u32]` | coefficients | a list of coefficients below `p` | below `p` |
-  | `x` | `u32` | element | a number below `p` | below `p` |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `a` (`&[u32]`, unit coefficients): a list of coefficients below `p`. Limits: below `p`.
+  - `x` (`u32`, unit element): a number below `p`. Limits: below `p`.
 
 - **Result:** type `Result<u32, Error>`. A number from 0 to `p` - 1.
 - **Errors:** the function fails when an input is not valid.
@@ -1076,16 +1070,18 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
   ```rust
   // in the module `poly`
-  pub fn derivative(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn derivative(
+      field: Fp,
+      a: &[u32],
+      out: &mut [u32],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `a` | `&[u32]` | coefficients | a list of coefficients below `p` | below `p` |
-  | `out` | `&mut [u32]` | coefficients or elements | a list to hold the answer | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `a` (`&[u32]`, unit coefficients): a list of coefficients below `p`. Limits: below `p`.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list to hold the answer. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The length of the answer, written to `out`.
 - **Errors:** the function fails when an input is not valid, or `out` is too short.
@@ -1118,18 +1114,22 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
   ```rust
   // in the module `poly`
-  pub fn mul_mod(field: Fp, a: &[u32], b: &[u32], m: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn mul_mod(
+      field: Fp,
+      a: &[u32],
+      b: &[u32],
+      m: &[u32],
+      out: &mut [u32],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `a` | `&[u32]` | coefficients | lists of coefficients below `p` | below `p` |
-  | `b` | `&[u32]` | coefficients | lists of coefficients below `p` | below `p` |
-  | `m` | `&[u32]` | coefficients | the modulus polynomial, not zero | not zero |
-  | `out` | `&mut [u32]` | coefficients or elements | a list to hold the answer | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `a` (`&[u32]`, unit coefficients): lists of coefficients below `p`. Limits: below `p`.
+  - `b` (`&[u32]`, unit coefficients): lists of coefficients below `p`. Limits: below `p`.
+  - `m` (`&[u32]`, unit coefficients): the modulus polynomial, not zero. Limits: not zero.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list to hold the answer. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The length of the answer, written to `out`.
 - **Errors:** the function fails when `m` is the zero polynomial, an input is not valid, or `out` is too short.
@@ -1162,18 +1162,22 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
   ```rust
   // in the module `poly`
-  pub fn pow_mod(field: Fp, a: &[u32], e: u64, m: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn pow_mod(
+      field: Fp,
+      a: &[u32],
+      e: u64,
+      m: &[u32],
+      out: &mut [u32],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `a` | `&[u32]` | coefficients | a list of coefficients below `p` | below `p` |
-  | `e` | `u64` | count (exponent) | the power, from 0 to 2^64 - 1 | from 0 to 2^64 - 1 |
-  | `m` | `&[u32]` | coefficients | the modulus polynomial, not zero | not zero |
-  | `out` | `&mut [u32]` | coefficients or elements | a list to hold the answer | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `a` (`&[u32]`, unit coefficients): a list of coefficients below `p`. Limits: below `p`.
+  - `e` (`u64`, unit count (exponent)): the power, from 0 to 2^64 - 1. Limits: from 0 to 2^64 - 1.
+  - `m` (`&[u32]`, unit coefficients): the modulus polynomial, not zero. Limits: not zero.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list to hold the answer. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The length of the answer, written to `out`.
 - **Errors:** the function fails when `m` is the zero polynomial, an input is not valid, or `out` is too short.
@@ -1211,10 +1215,8 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `modulus` | `&[u32]` | coefficients | a monic polynomial (highest coefficient 1) of degree 1 to 32 with coefficients below `p` | below `p`; monic |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `modulus` (`&[u32]`, unit coefficients): a monic polynomial (highest coefficient 1) of degree 1 to 32 with coefficients below `p`. Limits: below `p`; monic.
 
 - **Result:** type `Result<Self, Error>`. An extension field value.
   - `ExtField` stores the field `Fp` and the monic modulus. `ExtField::degree()` gives the degree `m`. `MAX_EXT_DEGREE` (32) is the largest degree. An element is a slice of exactly `m` coefficients. The modulus does not need to be irreducible when you make the field, but then the ring is not a field: use `is_irreducible` to test it.
@@ -1246,17 +1248,20 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
   ```rust
   // a method of `ExtField`
-  pub fn add(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error>
+  pub fn add(
+      &self,
+      a: &[u32],
+      b: &[u32],
+      out: &mut [u32],
+  ) -> Result<(), Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `ExtField` | none | the field that the method works in | made with `ExtField::new` |
-  | `a` | `&[u32]` | coefficients | elements of the field | see the meaning |
-  | `b` | `&[u32]` | coefficients | elements of the field | see the meaning |
-  | `out` | `&mut [u32]` | coefficients or elements | a list of `m` places | see the meaning |
+  - `self` (`ExtField`, no unit): the field that the method works in. Limits: made with `ExtField::new`.
+  - `a` (`&[u32]`, unit coefficients): elements of the field. Limits: see the meaning.
+  - `b` (`&[u32]`, unit coefficients): elements of the field. Limits: see the meaning.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list of `m` places. Limits: see the meaning.
 
 - **Result:** type `Result<(), Error>`. The sum, written to `out`.
 - **Errors:** the function fails when an input has a wrong length or a coefficient that is not below `p`, or `out` is too short.
@@ -1290,17 +1295,20 @@ println!("{out:?}");
 
   ```rust
   // a method of `ExtField`
-  pub fn sub(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error>
+  pub fn sub(
+      &self,
+      a: &[u32],
+      b: &[u32],
+      out: &mut [u32],
+  ) -> Result<(), Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `ExtField` | none | the field that the method works in | made with `ExtField::new` |
-  | `a` | `&[u32]` | coefficients | elements of the field | see the meaning |
-  | `b` | `&[u32]` | coefficients | elements of the field | see the meaning |
-  | `out` | `&mut [u32]` | coefficients or elements | a list of `m` places | see the meaning |
+  - `self` (`ExtField`, no unit): the field that the method works in. Limits: made with `ExtField::new`.
+  - `a` (`&[u32]`, unit coefficients): elements of the field. Limits: see the meaning.
+  - `b` (`&[u32]`, unit coefficients): elements of the field. Limits: see the meaning.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list of `m` places. Limits: see the meaning.
 
 - **Result:** type `Result<(), Error>`. The difference, written to `out`.
 - **Errors:** the function fails when an input has a wrong length or a coefficient that is not below `p`, or `out` is too short.
@@ -1334,17 +1342,20 @@ println!("{out:?}");
 
   ```rust
   // a method of `ExtField`
-  pub fn mul(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error>
+  pub fn mul(
+      &self,
+      a: &[u32],
+      b: &[u32],
+      out: &mut [u32],
+  ) -> Result<(), Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `ExtField` | none | the field that the method works in | made with `ExtField::new` |
-  | `a` | `&[u32]` | coefficients | elements of the field | see the meaning |
-  | `b` | `&[u32]` | coefficients | elements of the field | see the meaning |
-  | `out` | `&mut [u32]` | coefficients or elements | a list of `m` places | see the meaning |
+  - `self` (`ExtField`, no unit): the field that the method works in. Limits: made with `ExtField::new`.
+  - `a` (`&[u32]`, unit coefficients): elements of the field. Limits: see the meaning.
+  - `b` (`&[u32]`, unit coefficients): elements of the field. Limits: see the meaning.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list of `m` places. Limits: see the meaning.
 
 - **Result:** type `Result<(), Error>`. The product, written to `out`.
 - **Errors:** the function fails when an input has a wrong length or a coefficient that is not below `p`, or `out` is too short.
@@ -1383,11 +1394,9 @@ println!("{out:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `ExtField` | none | the field that the method works in | made with `ExtField::new` |
-  | `a` | `&[u32]` | coefficients | an element of the field | see the meaning |
-  | `out` | `&mut [u32]` | coefficients or elements | a list of `m` places | see the meaning |
+  - `self` (`ExtField`, no unit): the field that the method works in. Limits: made with `ExtField::new`.
+  - `a` (`&[u32]`, unit coefficients): an element of the field. Limits: see the meaning.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list of `m` places. Limits: see the meaning.
 
 - **Result:** type `Result<(), Error>`. The inverse, written to `out`.
 - **Errors:** the function fails when `a` is zero, or an input is not valid.
@@ -1421,17 +1430,20 @@ println!("{out:?}");
 
   ```rust
   // a method of `ExtField`
-  pub fn pow(&self, a: &[u32], e: u64, out: &mut [u32]) -> Result<(), Error>
+  pub fn pow(
+      &self,
+      a: &[u32],
+      e: u64,
+      out: &mut [u32],
+  ) -> Result<(), Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `ExtField` | none | the field that the method works in | made with `ExtField::new` |
-  | `a` | `&[u32]` | coefficients | an element of the field | see the meaning |
-  | `e` | `u64` | count (exponent) | the power, from 0 to 2^64 - 1 | from 0 to 2^64 - 1 |
-  | `out` | `&mut [u32]` | coefficients or elements | a list of `m` places | see the meaning |
+  - `self` (`ExtField`, no unit): the field that the method works in. Limits: made with `ExtField::new`.
+  - `a` (`&[u32]`, unit coefficients): an element of the field. Limits: see the meaning.
+  - `e` (`u64`, unit count (exponent)): the power, from 0 to 2^64 - 1. Limits: from 0 to 2^64 - 1.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list of `m` places. Limits: see the meaning.
 
 - **Result:** type `Result<(), Error>`. The power, written to `out`.
 - **Errors:** the function fails when an input is not valid, or `out` is too short.
@@ -1470,11 +1482,9 @@ println!("{out:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `ExtField` | none | the field that the method works in | made with `ExtField::new` |
-  | `a` | `&[u32]` | coefficients | an element of the field | see the meaning |
-  | `out` | `&mut [u32]` | coefficients or elements | a list of `m` places | see the meaning |
+  - `self` (`ExtField`, no unit): the field that the method works in. Limits: made with `ExtField::new`.
+  - `a` (`&[u32]`, unit coefficients): an element of the field. Limits: see the meaning.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list of `m` places. Limits: see the meaning.
 
 - **Result:** type `Result<(), Error>`. The element to the power `p`, written to `out`.
 - **Errors:** the function fails when an input is not valid, or `out` is too short.
@@ -1513,10 +1523,8 @@ println!("{out:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `ExtField` | none | the field that the method works in | made with `ExtField::new` |
-  | `a` | `&[u32]` | coefficients | an element of the field | see the meaning |
+  - `self` (`ExtField`, no unit): the field that the method works in. Limits: made with `ExtField::new`.
+  - `a` (`&[u32]`, unit coefficients): an element of the field. Limits: see the meaning.
 
 - **Result:** type `Result<u32, Error>`. A number from 0 to `p` - 1.
 - **Errors:** the function fails when an input is not valid.
@@ -1552,10 +1560,8 @@ println!("{out:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `ExtField` | none | the field that the method works in | made with `ExtField::new` |
-  | `a` | `&[u32]` | coefficients | an element of the field | see the meaning |
+  - `self` (`ExtField`, no unit): the field that the method works in. Limits: made with `ExtField::new`.
+  - `a` (`&[u32]`, unit coefficients): an element of the field. Limits: see the meaning.
 
 - **Result:** type `Result<u32, Error>`. A number from 0 to `p` - 1.
 - **Errors:** the function fails when an input is not valid.
@@ -1586,16 +1592,18 @@ println!("{out:?}");
 
   ```rust
   // a method of `ExtField`
-  pub fn min_poly(&self, a: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn min_poly(
+      &self,
+      a: &[u32],
+      out: &mut [u32],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `ExtField` | none | the field that the method works in | made with `ExtField::new` |
-  | `a` | `&[u32]` | coefficients | an element of the field | see the meaning |
-  | `out` | `&mut [u32]` | coefficients or elements | a list that holds the polynomial | see the meaning |
+  - `self` (`ExtField`, no unit): the field that the method works in. Limits: made with `ExtField::new`.
+  - `a` (`&[u32]`, unit coefficients): an element of the field. Limits: see the meaning.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list that holds the polynomial. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The length of the polynomial, written to `out`.
 - **Errors:** the function fails when an input is not valid, or `out` is too short.
@@ -1634,10 +1642,8 @@ println!("{out:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `ExtField` | none | the field that the method works in | made with `ExtField::new` |
-  | `a` | `&[u32]` | coefficients | a non-zero element of the field | non-zero |
+  - `self` (`ExtField`, no unit): the field that the method works in. Limits: made with `ExtField::new`.
+  - `a` (`&[u32]`, unit coefficients): a non-zero element of the field. Limits: non-zero.
 
 - **Result:** type `Result<u64, Error>`. A whole number.
 - **Errors:** the function fails when `a` is zero, or an input is not valid.
@@ -1672,10 +1678,8 @@ println!("{out:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `f` | `&[u32]` | coefficients | a list of coefficients below `p`, with degree from 1 to 64 | from 1 to 64; below `p` |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `f` (`&[u32]`, unit coefficients): a list of coefficients below `p`, with degree from 1 to 64. Limits: from 1 to 64; below `p`.
 
 - **Result:** type `Result<bool, Error>`. True or false.
 - **Errors:** the function fails when the degree of `f` is below 1, or a coefficient is not below `p`.
@@ -1709,10 +1713,8 @@ println!("{out:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `f` | `&[u32]` | coefficients | a polynomial with a non-zero constant coefficient | non-zero |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `f` (`&[u32]`, unit coefficients): a polynomial with a non-zero constant coefficient. Limits: non-zero.
 
 - **Result:** type `Result<u64, Error>`. A whole number.
 - **Errors:** the function fails when an input is not valid, or `x` has no order modulo `f`.
@@ -1747,10 +1749,8 @@ println!("{out:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `f` | `&[u32]` | coefficients | a list of coefficients below `p`, with degree `m` from 1 to 64 | from 1 to 64; below `p` |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `f` (`&[u32]`, unit coefficients): a list of coefficients below `p`, with degree `m` from 1 to 64. Limits: from 1 to 64; below `p`.
 
 - **Result:** type `Result<bool, Error>`. True or false.
 - **Errors:** the function fails when an input is not valid.
@@ -1779,16 +1779,18 @@ println!("{out:?}");
 - **Call:**
 
   ```rust
-  pub fn first_irreducible(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Error>
+  pub fn first_irreducible(
+      field: Fp,
+      m: usize,
+      out: &mut [u32],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `m` | `usize` | degree | the degree, from 1 to 64 | from 1 to 64 |
-  | `out` | `&mut [u32]` | coefficients or elements | a list of at least `m` + 1 places | at least `m` + 1 places |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `m` (`usize`, unit degree): the degree, from 1 to 64. Limits: from 1 to 64.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list of at least `m` + 1 places. Limits: at least `m` + 1 places.
 
 - **Result:** type `Result<usize, Error>`. The length of the polynomial, written to `out`.
 - **Errors:** the function fails when `m` is outside 1 to 64, or `out` is too short.
@@ -1820,16 +1822,18 @@ println!("{out:?}");
 - **Call:**
 
   ```rust
-  pub fn first_primitive(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Error>
+  pub fn first_primitive(
+      field: Fp,
+      m: usize,
+      out: &mut [u32],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `m` | `usize` | degree | the degree, from 1 to 64 | from 1 to 64 |
-  | `out` | `&mut [u32]` | coefficients or elements | a list of at least `m` + 1 places | at least `m` + 1 places |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `m` (`usize`, unit degree): the degree, from 1 to 64. Limits: from 1 to 64.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list of at least `m` + 1 places. Limits: at least `m` + 1 places.
 
 - **Result:** type `Result<usize, Error>`. The length of the polynomial, written to `out`.
 - **Errors:** the function fails when `m` is outside 1 to 64, or `out` is too short.
@@ -1861,16 +1865,18 @@ println!("{out:?}");
 - **Call:**
 
   ```rust
-  pub fn squarefree_factorization(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error>
+  pub fn squarefree_factorization(
+      field: Fp,
+      f: &[u32],
+      out: &mut [Factor],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `f` | `&[u32]` | coefficients | a non-zero polynomial | non-zero |
-  | `out` | `&mut [Factor]` | factor entries | a list of factor entries | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `f` (`&[u32]`, unit coefficients): a non-zero polynomial. Limits: non-zero.
+  - `out` (`&mut [Factor]`, unit factor entries): a list of factor entries. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The number of entries written to `out`. Each entry holds a polynomial and a multiplicity.
   - `Factor` is one entry of the answer. Its fields:
@@ -1910,16 +1916,18 @@ println!("{parts:?}");
 - **Call:**
 
   ```rust
-  pub fn distinct_degree_factorization(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error>
+  pub fn distinct_degree_factorization(
+      field: Fp,
+      f: &[u32],
+      out: &mut [Factor],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `f` | `&[u32]` | coefficients | a non-zero polynomial without a repeated factor | non-zero |
-  | `out` | `&mut [Factor]` | factor entries | a list of factor entries | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `f` (`&[u32]`, unit coefficients): a non-zero polynomial without a repeated factor. Limits: non-zero.
+  - `out` (`&mut [Factor]`, unit factor entries): a list of factor entries. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The number of entries written to `out`.
 - **Errors:** the function fails when `f` has a repeated factor, an input is not valid, or `out` is too short.
@@ -1953,17 +1961,20 @@ println!("{parts:?}");
 - **Call:**
 
   ```rust
-  pub fn equal_degree_factorization(field: Fp, f: &[u32], d: usize, out: &mut [Factor]) -> Result<usize, Error>
+  pub fn equal_degree_factorization(
+      field: Fp,
+      f: &[u32],
+      d: usize,
+      out: &mut [Factor],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `f` | `&[u32]` | coefficients | a non-constant polynomial without a repeated factor | see the meaning |
-  | `d` | `usize` | degree | the degree of each factor, which divides the degree of `f` | any size |
-  | `out` | `&mut [Factor]` | factor entries | a list of factor entries | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `f` (`&[u32]`, unit coefficients): a non-constant polynomial without a repeated factor. Limits: see the meaning.
+  - `d` (`usize`, unit degree): the degree of each factor, which divides the degree of `f`. Limits: any size.
+  - `out` (`&mut [Factor]`, unit factor entries): a list of factor entries. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The number of factors written to `out`.
 - **Errors:** the function fails when `f` is constant, `d` does not divide the degree of `f`, the factors do not all have degree `d`, or `out` is too short.
@@ -1997,16 +2008,18 @@ println!("{parts:?}");
 - **Call:**
 
   ```rust
-  pub fn factor(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error>
+  pub fn factor(
+      field: Fp,
+      f: &[u32],
+      out: &mut [Factor],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `f` | `&[u32]` | coefficients | a non-zero polynomial of degree at most 64 | at most 64; non-zero |
-  | `out` | `&mut [Factor]` | factor entries | a list of factor entries | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `f` (`&[u32]`, unit coefficients): a non-zero polynomial of degree at most 64. Limits: at most 64; non-zero.
+  - `out` (`&mut [Factor]`, unit factor entries): a list of factor entries. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The number of entries written to `out`.
 - **Errors:** the function fails when an input is not valid, or `out` is too short.
@@ -2045,10 +2058,8 @@ println!("{parts:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `u32` | check bits | the number of check bits, from 2 to 6 | from 2 to 6 |
-  | `message` | `u64` | bits | a number with `2^r - r - 1` bits | 0 to 2^64 - 1 |
+  - `r` (`u32`, unit check bits): the number of check bits, from 2 to 6. Limits: from 2 to 6.
+  - `message` (`u64`, unit bits): a number with `2^r - r - 1` bits. Limits: 0 to 2^64 - 1.
 
 - **Result:** type `Result<u64, Error>`. A codeword of `2^r - 1` bits.
 - **Errors:** the function fails when `r` is outside 2 to 6, or `message` has too many bits.
@@ -2081,10 +2092,8 @@ println!("{parts:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `u32` | check bits | from 2 to 6 | from 2 to 6 |
-  | `word` | `u64` | bits | a number with `2^r - 1` bits | 0 to 2^64 - 1 |
+  - `r` (`u32`, unit check bits): from 2 to 6. Limits: from 2 to 6.
+  - `word` (`u64`, unit bits): a number with `2^r - 1` bits. Limits: 0 to 2^64 - 1.
 
 - **Result:** type `Result<u32, Error>`. A number from 0 to `2^r - 1`.
 - **Errors:** the function fails when `r` is outside 2 to 6, or `word` has too many bits.
@@ -2117,10 +2126,8 @@ println!("{:?}", hamming_syndrome(3, 0b001_0011));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `u32` | check bits | from 2 to 6 | from 2 to 6 |
-  | `word` | `u64` | bits | a number with `2^r - 1` bits | 0 to 2^64 - 1 |
+  - `r` (`u32`, unit check bits): from 2 to 6. Limits: from 2 to 6.
+  - `word` (`u64`, unit bits): a number with `2^r - 1` bits. Limits: 0 to 2^64 - 1.
 
 - **Result:** type `Result<BinaryDecoded, Error>`. The message, the repaired codeword and the number of repaired bits.
   - `BinaryDecoded` has three fields:
@@ -2152,15 +2159,16 @@ println!("{:?}", hamming_decode(3, 0b001_0011));
 - **Call:**
 
   ```rust
-  pub fn extended_hamming_encode(r: u32, message: u64) -> Result<u64, Error>
+  pub fn extended_hamming_encode(
+      r: u32,
+      message: u64,
+  ) -> Result<u64, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `u32` | check bits | from 2 to 6 | from 2 to 6 |
-  | `message` | `u64` | bits | a number with `2^r - r - 1` bits | 0 to 2^64 - 1 |
+  - `r` (`u32`, unit check bits): from 2 to 6. Limits: from 2 to 6.
+  - `message` (`u64`, unit bits): a number with `2^r - r - 1` bits. Limits: 0 to 2^64 - 1.
 
 - **Result:** type `Result<u64, Error>`. A codeword of `2^r` bits.
 - **Errors:** the function fails when `r` is outside 2 to 6, or `message` has too many bits.
@@ -2188,15 +2196,16 @@ println!("{:?}", hamming_decode(3, 0b001_0011));
 - **Call:**
 
   ```rust
-  pub fn extended_hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error>
+  pub fn extended_hamming_decode(
+      r: u32,
+      word: u64,
+  ) -> Result<BinaryDecoded, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `u32` | check bits | from 2 to 6 | from 2 to 6 |
-  | `word` | `u64` | bits | a number with `2^r` bits | 0 to 2^64 - 1 |
+  - `r` (`u32`, unit check bits): from 2 to 6. Limits: from 2 to 6.
+  - `word` (`u64`, unit bits): a number with `2^r` bits. Limits: 0 to 2^64 - 1.
 
 - **Result:** type `Result<BinaryDecoded, Error>`. The message, the repaired codeword and the number of repaired bits.
 - **Errors:** the function fails when `r` is outside 2 to 6, `word` has too many bits, or two bits are wrong (a decoding failure).
@@ -2230,11 +2239,9 @@ println!("{:?}", extended_hamming_decode(3, 0b001_0011));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `m` | `u32` | degree | from 2 to 6 | from 2 to 6 |
-  | `prim` | `u32` | bit mask | a primitive polynomial of degree `m`, written as bits | 0 to 4294967295 |
-  | `t` | `u32` | bits | the number of bit errors to repair | 0 to 4294967295 |
+  - `m` (`u32`, unit degree): from 2 to 6. Limits: from 2 to 6.
+  - `prim` (`u32`, unit bit mask): a primitive polynomial of degree `m`, written as bits. Limits: 0 to 4294967295.
+  - `t` (`u32`, unit bits): the number of bit errors to repair. Limits: 0 to 4294967295.
 
 - **Result:** type `Result<u64, Error>`. The generator polynomial, written as bits.
 - **Errors:** the function fails when `m` is outside 2 to 6, `prim` is not a primitive polynomial of degree `m`, or the generator degree is not below `n`.
@@ -2268,11 +2275,9 @@ println!("{:?}", extended_hamming_decode(3, 0b001_0011));
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `m` | `u32` | degree | from 2 to 6 | from 2 to 6 |
-  | `prim` | `u32` | bit mask | a primitive polynomial of degree `m` | 0 to 4294967295 |
-  | `t` | `u32` | bits | the number of errors to repair | 0 to 4294967295 |
+  - `m` (`u32`, unit degree): from 2 to 6. Limits: from 2 to 6.
+  - `prim` (`u32`, unit bit mask): a primitive polynomial of degree `m`. Limits: 0 to 4294967295.
+  - `t` (`u32`, unit bits): the number of errors to repair. Limits: 0 to 4294967295.
 
 - **Result:** type `Result<u32, Error>`. The number of message bits, `n` minus the degree of the generator.
 - **Errors:** the function fails when the code is not valid, as for the generator.
@@ -2301,17 +2306,20 @@ println!("{:?}", extended_hamming_decode(3, 0b001_0011));
 - **Call:**
 
   ```rust
-  pub fn bch_encode(m: u32, prim: u32, t: u32, message: u64) -> Result<u64, Error>
+  pub fn bch_encode(
+      m: u32,
+      prim: u32,
+      t: u32,
+      message: u64,
+  ) -> Result<u64, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `m` | `u32` | degree | from 2 to 6 | from 2 to 6 |
-  | `prim` | `u32` | bit mask | a primitive polynomial of degree `m`, written as bits | 0 to 4294967295 |
-  | `t` | `u32` | bits | the number of bit errors to repair | 0 to 4294967295 |
-  | `message` | `u64` | bits | a number below `2^k`, where `k` is the dimension | below `2^k` |
+  - `m` (`u32`, unit degree): from 2 to 6. Limits: from 2 to 6.
+  - `prim` (`u32`, unit bit mask): a primitive polynomial of degree `m`, written as bits. Limits: 0 to 4294967295.
+  - `t` (`u32`, unit bits): the number of bit errors to repair. Limits: 0 to 4294967295.
+  - `message` (`u64`, unit bits): a number below `2^k`, where `k` is the dimension. Limits: below `2^k`.
 
 - **Result:** type `Result<u64, Error>`. A codeword of `n` bits.
 - **Errors:** the function fails when the code is not valid, or the message is too large.
@@ -2340,18 +2348,22 @@ println!("{:?}", extended_hamming_decode(3, 0b001_0011));
 - **Call:**
 
   ```rust
-  pub fn bch_syndromes(m: u32, prim: u32, t: u32, word: u64, out: &mut [u32]) -> Result<(), Error>
+  pub fn bch_syndromes(
+      m: u32,
+      prim: u32,
+      t: u32,
+      word: u64,
+      out: &mut [u32],
+  ) -> Result<(), Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `m` | `u32` | degree | from 2 to 6 | from 2 to 6 |
-  | `prim` | `u32` | bit mask | a primitive polynomial of degree `m`, written as bits | 0 to 4294967295 |
-  | `t` | `u32` | bits | the number of bit errors to repair | 0 to 4294967295 |
-  | `word` | `u64` | bits | a number below `2^n` | below `2^n` |
-  | `out` | `&mut [u32]` | coefficients or elements | a list for `2t` values | see the meaning |
+  - `m` (`u32`, unit degree): from 2 to 6. Limits: from 2 to 6.
+  - `prim` (`u32`, unit bit mask): a primitive polynomial of degree `m`, written as bits. Limits: 0 to 4294967295.
+  - `t` (`u32`, unit bits): the number of bit errors to repair. Limits: 0 to 4294967295.
+  - `word` (`u64`, unit bits): a number below `2^n`. Limits: below `2^n`.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list for `2t` values. Limits: see the meaning.
 
 - **Result:** type `Result<(), Error>`. The values, written to `out`.
 - **Errors:** the function fails when the code is not valid, the word is too large, or `out` is too short.
@@ -2383,17 +2395,20 @@ println!("{out:?}");
 - **Call:**
 
   ```rust
-  pub fn bch_decode(m: u32, prim: u32, t: u32, word: u64) -> Result<BinaryDecoded, Error>
+  pub fn bch_decode(
+      m: u32,
+      prim: u32,
+      t: u32,
+      word: u64,
+  ) -> Result<BinaryDecoded, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `m` | `u32` | degree | from 2 to 6 | from 2 to 6 |
-  | `prim` | `u32` | bit mask | a primitive polynomial of degree `m`, written as bits | 0 to 4294967295 |
-  | `t` | `u32` | bits | the number of bit errors to repair | 0 to 4294967295 |
-  | `word` | `u64` | bits | a number below `2^n` | below `2^n` |
+  - `m` (`u32`, unit degree): from 2 to 6. Limits: from 2 to 6.
+  - `prim` (`u32`, unit bit mask): a primitive polynomial of degree `m`, written as bits. Limits: 0 to 4294967295.
+  - `t` (`u32`, unit bits): the number of bit errors to repair. Limits: 0 to 4294967295.
+  - `word` (`u64`, unit bits): a number below `2^n`. Limits: below `2^n`.
 
 - **Result:** type `Result<BinaryDecoded, Error>`. The message, the repaired codeword and the number of repaired bits.
 - **Errors:** the function fails when the code is not valid, the word is too large, or there are more than `t` wrong bits.
@@ -2423,18 +2438,22 @@ println!("{out:?}");
 - **Call:**
 
   ```rust
-  pub fn rs_generator(field: Fp, n: usize, k: usize, alpha: u32, out: &mut [u32]) -> Result<usize, Error>
+  pub fn rs_generator(
+      field: Fp,
+      n: usize,
+      k: usize,
+      alpha: u32,
+      out: &mut [u32],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `n` | `usize` | symbols | the length, from 2 to 64 | from 2 to 64 |
-  | `k` | `usize` | symbols | the number of message symbols, from 1 to `n` - 1 | from 1 to `n` - 1 |
-  | `alpha` | `u32` | element | a number of order `n` | 0 to 4294967295 |
-  | `out` | `&mut [u32]` | coefficients or elements | a list of `n - k + 1` places | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `n` (`usize`, unit symbols): the length, from 2 to 64. Limits: from 2 to 64.
+  - `k` (`usize`, unit symbols): the number of message symbols, from 1 to `n` - 1. Limits: from 1 to `n` - 1.
+  - `alpha` (`u32`, unit element): a number of order `n`. Limits: 0 to 4294967295.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list of `n - k + 1` places. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The generator polynomial, written to `out`.
 - **Errors:** the function fails when `n` or `k` is outside its range, `alpha` is 0 or does not have order `n`, or `out` is too short.
@@ -2466,19 +2485,24 @@ println!("{out:?}");
 - **Call:**
 
   ```rust
-  pub fn rs_encode(field: Fp, n: usize, k: usize, alpha: u32, message: &[u32], out: &mut [u32]) -> Result<(), Error>
+  pub fn rs_encode(
+      field: Fp,
+      n: usize,
+      k: usize,
+      alpha: u32,
+      message: &[u32],
+      out: &mut [u32],
+  ) -> Result<(), Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `n` | `usize` | symbols | the length, from 2 to 64 | from 2 to 64 |
-  | `k` | `usize` | symbols | symbols below `p` | below `p` |
-  | `alpha` | `u32` | element | a number of order `n` | 0 to 4294967295 |
-  | `message` | `&[u32]` | symbols | symbols below `p` | below `p` |
-  | `out` | `&mut [u32]` | coefficients or elements | a list of `n` places | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `n` (`usize`, unit symbols): the length, from 2 to 64. Limits: from 2 to 64.
+  - `k` (`usize`, unit symbols): symbols below `p`. Limits: below `p`.
+  - `alpha` (`u32`, unit element): a number of order `n`. Limits: 0 to 4294967295.
+  - `message` (`&[u32]`, unit symbols): symbols below `p`. Limits: below `p`.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list of `n` places. Limits: see the meaning.
 
 - **Result:** type `Result<(), Error>`. The codeword, written to `out`.
 - **Errors:** the function fails when the code is not valid, a symbol is not below `p`, or `out` is too short.
@@ -2510,19 +2534,24 @@ println!("{out:?}");
 - **Call:**
 
   ```rust
-  pub fn rs_syndromes(field: Fp, n: usize, k: usize, alpha: u32, word: &[u32], out: &mut [u32]) -> Result<(), Error>
+  pub fn rs_syndromes(
+      field: Fp,
+      n: usize,
+      k: usize,
+      alpha: u32,
+      word: &[u32],
+      out: &mut [u32],
+  ) -> Result<(), Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `n` | `usize` | symbols | symbols below `p` | below `p` |
-  | `k` | `usize` | symbols | the number of message symbols, from 1 to `n` - 1 | from 1 to `n` - 1 |
-  | `alpha` | `u32` | element | a number of order `n` | 0 to 4294967295 |
-  | `word` | `&[u32]` | symbols | symbols below `p` | below `p` |
-  | `out` | `&mut [u32]` | coefficients or elements | a list of `n - k` places | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `n` (`usize`, unit symbols): symbols below `p`. Limits: below `p`.
+  - `k` (`usize`, unit symbols): the number of message symbols, from 1 to `n` - 1. Limits: from 1 to `n` - 1.
+  - `alpha` (`u32`, unit element): a number of order `n`. Limits: 0 to 4294967295.
+  - `word` (`&[u32]`, unit symbols): symbols below `p`. Limits: below `p`.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list of `n - k` places. Limits: see the meaning.
 
 - **Result:** type `Result<(), Error>`. The values, written to `out`.
 - **Errors:** the function fails when the code is not valid, the word has a wrong length or symbol, or `out` is too short.
@@ -2557,19 +2586,24 @@ println!("{out:?}");
 - **Call:**
 
   ```rust
-  pub fn rs_decode(field: Fp, n: usize, k: usize, alpha: u32, word: &[u32], out: &mut [u32]) -> Result<usize, Error>
+  pub fn rs_decode(
+      field: Fp,
+      n: usize,
+      k: usize,
+      alpha: u32,
+      word: &[u32],
+      out: &mut [u32],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `n` | `usize` | symbols | symbols below `p` | below `p` |
-  | `k` | `usize` | symbols | the number of message symbols, from 1 to `n` - 1 | from 1 to `n` - 1 |
-  | `alpha` | `u32` | element | a number of order `n` | 0 to 4294967295 |
-  | `word` | `&[u32]` | symbols | symbols below `p` | below `p` |
-  | `out` | `&mut [u32]` | coefficients or elements | a list of `n` places | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `n` (`usize`, unit symbols): symbols below `p`. Limits: below `p`.
+  - `k` (`usize`, unit symbols): the number of message symbols, from 1 to `n` - 1. Limits: from 1 to `n` - 1.
+  - `alpha` (`u32`, unit element): a number of order `n`. Limits: 0 to 4294967295.
+  - `word` (`&[u32]`, unit symbols): symbols below `p`. Limits: below `p`.
+  - `out` (`&mut [u32]`, unit coefficients or elements): a list of `n` places. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The number of repaired symbols. The repaired word is in `out`.
 - **Errors:** the function fails when the code is not valid, the word is not valid, `out` is too short, or there are too many wrong symbols (a decoding failure).
@@ -2611,10 +2645,8 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `u32` | order | from 0 to `m` | from 0 to `m` |
-  | `m` | `u32` | variables | from 1 to 6 | from 1 to 6 |
+  - `r` (`u32`, unit order): from 0 to `m`. Limits: from 0 to `m`.
+  - `m` (`u32`, unit variables): from 1 to 6. Limits: from 1 to 6.
 
 - **Result:** type `Result<u32, Error>`. The number of message bits.
 - **Errors:** the function fails when `m` is outside 1 to 6, or `r` is above `m`.
@@ -2642,16 +2674,18 @@ println!("{count:?} {out:?}");
 - **Call:**
 
   ```rust
-  pub fn rm_generator(r: u32, m: u32, rows: &mut [u64]) -> Result<usize, Error>
+  pub fn rm_generator(
+      r: u32,
+      m: u32,
+      rows: &mut [u64],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `u32` | order | from 0 to `m` | from 0 to `m` |
-  | `m` | `u32` | variables | from 1 to 6 | from 1 to 6 |
-  | `rows` | `&mut [u64]` | bit words | a list of places for the rows | see the meaning |
+  - `r` (`u32`, unit order): from 0 to `m`. Limits: from 0 to `m`.
+  - `m` (`u32`, unit variables): from 1 to 6. Limits: from 1 to 6.
+  - `rows` (`&mut [u64]`, unit bit words): a list of places for the rows. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The number of rows, written to `rows`. Each row is a number of `2^m` bits.
 - **Errors:** the function fails when `r` or `m` is outside its range, or `rows` is too short.
@@ -2687,11 +2721,9 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `u32` | order | from 0 to `m` | from 0 to `m` |
-  | `m` | `u32` | variables | from 1 to 6 | from 1 to 6 |
-  | `message` | `u64` | bits | a number below `2^k` | below `2^k` |
+  - `r` (`u32`, unit order): from 0 to `m`. Limits: from 0 to `m`.
+  - `m` (`u32`, unit variables): from 1 to 6. Limits: from 1 to 6.
+  - `message` (`u64`, unit bits): a number below `2^k`. Limits: below `2^k`.
 
 - **Result:** type `Result<u64, Error>`. A codeword of `2^m` bits.
 - **Errors:** the function fails when `r` or `m` is outside its range, or the message is too large.
@@ -2719,16 +2751,18 @@ println!("{count:?} {out:?}");
 - **Call:**
 
   ```rust
-  pub fn rm_decode(r: u32, m: u32, word: u64) -> Result<BinaryDecoded, Error>
+  pub fn rm_decode(
+      r: u32,
+      m: u32,
+      word: u64,
+  ) -> Result<BinaryDecoded, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `r` | `u32` | order | from 0 to `m` | from 0 to `m` |
-  | `m` | `u32` | variables | from 1 to 6 | from 1 to 6 |
-  | `word` | `u64` | bits | a number below `2^(2^m)` | below `2^ |
+  - `r` (`u32`, unit order): from 0 to `m`. Limits: from 0 to `m`.
+  - `m` (`u32`, unit variables): from 1 to 6. Limits: from 1 to 6.
+  - `word` (`u64`, unit bits): a number below `2^(2^m)`. Limits: below `2^.
 
 - **Result:** type `Result<BinaryDecoded, Error>`. The message, the repaired codeword and the number of repaired bits.
 - **Errors:** the function fails when `r` or `m` is outside its range, the word is too large, or there are too many wrong bits (a decoding failure).
@@ -2763,11 +2797,9 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `q` | `u32` | symbols (alphabet size) | at least 2 | at least 2 |
-  | `n` | `u32` | symbols | a length from 0 | 0 to 4294967295 |
-  | `r` | `u32` | symbols | from 0 to `n` | from 0 to `n` |
+  - `q` (`u32`, unit symbols (alphabet size)): at least 2. Limits: at least 2.
+  - `n` (`u32`, unit symbols): a length from 0. Limits: 0 to 4294967295.
+  - `r` (`u32`, unit symbols): from 0 to `n`. Limits: from 0 to `n`.
 
 - **Result:** type `Result<u128, Error>`. A whole number.
 - **Errors:** the function fails when `q` is below 2, `r` is above `n`, or the result is too large for a 128-bit number.
@@ -2801,11 +2833,9 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `q` | `u32` | symbols (alphabet size) | at least 2 | at least 2 |
-  | `n` | `u32` | symbols | at least 1 | at least 1 |
-  | `d` | `u32` | symbols | from 1 to `n` | from 1 to `n` |
+  - `q` (`u32`, unit symbols (alphabet size)): at least 2. Limits: at least 2.
+  - `n` (`u32`, unit symbols): at least 1. Limits: at least 1.
+  - `d` (`u32`, unit symbols): from 1 to `n`. Limits: from 1 to `n`.
 
 - **Result:** type `Result<u128, Error>`. The largest number of codewords, `q^(n - d + 1)`.
 - **Errors:** the function fails when an input is outside its range, or the result is too large.
@@ -2839,11 +2869,9 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `q` | `u32` | symbols (alphabet size) | at least 2 | at least 2 |
-  | `n` | `u32` | symbols | at least 1 | at least 1 |
-  | `d` | `u32` | symbols | from 1 to `n` | from 1 to `n` |
+  - `q` (`u32`, unit symbols (alphabet size)): at least 2. Limits: at least 2.
+  - `n` (`u32`, unit symbols): at least 1. Limits: at least 1.
+  - `d` (`u32`, unit symbols): from 1 to `n`. Limits: from 1 to `n`.
 
 - **Result:** type `Result<u128, Error>`. The largest number of codewords.
 - **Errors:** the function fails when an input is outside its range, or the result is too large.
@@ -2872,16 +2900,18 @@ println!("{count:?} {out:?}");
 - **Call:**
 
   ```rust
-  pub fn gilbert_varshamov_bound(q: u32, n: u32, d: u32) -> Result<u128, Error>
+  pub fn gilbert_varshamov_bound(
+      q: u32,
+      n: u32,
+      d: u32,
+  ) -> Result<u128, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `q` | `u32` | symbols (alphabet size) | at least 2 | at least 2 |
-  | `n` | `u32` | symbols | at least 1 | at least 1 |
-  | `d` | `u32` | symbols | from 1 to `n` | from 1 to `n` |
+  - `q` (`u32`, unit symbols (alphabet size)): at least 2. Limits: at least 2.
+  - `n` (`u32`, unit symbols): at least 1. Limits: at least 1.
+  - `d` (`u32`, unit symbols): from 1 to `n`. Limits: from 1 to `n`.
 
 - **Result:** type `Result<u128, Error>`. A whole number.
 - **Errors:** the function fails when an input is outside its range, or the result is too large.
@@ -2915,10 +2945,8 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `n` | `u32` | symbols | at least 1 | at least 1 |
-  | `d` | `u32` | symbols | from 1 to `n` | from 1 to `n` |
+  - `n` (`u32`, unit symbols): at least 1. Limits: at least 1.
+  - `d` (`u32`, unit symbols): from 1 to `n`. Limits: from 1 to `n`.
 
 - **Result:** type `Result<u128, Error>`. The largest number of codewords.
 - **Errors:** the function fails when an input is outside its range, or the bound does not hold for these values.
@@ -2952,11 +2980,9 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `q` | `u32` | symbols (alphabet size) | at least 2 | at least 2 |
-  | `k` | `u32` | symbols | at least 1 | at least 1 |
-  | `d` | `u64` | symbols | at least 1 | at least 1 |
+  - `q` (`u32`, unit symbols (alphabet size)): at least 2. Limits: at least 2.
+  - `k` (`u32`, unit symbols): at least 1. Limits: at least 1.
+  - `d` (`u64`, unit symbols): at least 1. Limits: at least 1.
 
 - **Result:** type `Result<u64, Error>`. The least length.
 - **Errors:** the function fails when an input is outside its range, or the result is too large.
@@ -2985,18 +3011,22 @@ println!("{count:?} {out:?}");
 - **Call:**
 
   ```rust
-  pub fn weight_distribution(field: Fp, n: usize, k: usize, generator: &[u32], out: &mut [u64]) -> Result<(), Error>
+  pub fn weight_distribution(
+      field: Fp,
+      n: usize,
+      k: usize,
+      generator: &[u32],
+      out: &mut [u64],
+  ) -> Result<(), Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `field` | `Fp` | none | the prime field to work in | see the meaning |
-  | `n` | `usize` | symbols | from 1 to 64 | from 1 to 64 |
-  | `k` | `usize` | symbols | times `n` symbols below `p` | below `p` |
-  | `generator` | `&[u32]` | symbols | times `n` symbols below `p` | below `p` |
-  | `out` | `&mut [u64]` | counts or bit words | a list of `n + 1` places | see the meaning |
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `n` (`usize`, unit symbols): from 1 to 64. Limits: from 1 to 64.
+  - `k` (`usize`, unit symbols): times `n` symbols below `p`. Limits: below `p`.
+  - `generator` (`&[u32]`, unit symbols): times `n` symbols below `p`. Limits: below `p`.
+  - `out` (`&mut [u64]`, unit counts or bit words): a list of `n + 1` places. Limits: see the meaning.
 
 - **Result:** type `Result<(), Error>`. The counts, written to `out`. Place `i` holds the number of codewords of weight `i`.
 - **Errors:** the function fails when an input is outside its range, there are too many codewords, or `out` is too short.
@@ -3036,12 +3066,10 @@ println!("{out:?}");
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `q` | `u32` | symbols (alphabet size) | at least 2 | at least 2 |
-  | `n` | `u32` | symbols | from 0 to 64 | from 0 to 64 |
-  | `j` | `u32` | count | from 0 to `n` | from 0 to `n` |
-  | `x` | `u32` | element | from 0 to `n` | from 0 to `n` |
+  - `q` (`u32`, unit symbols (alphabet size)): at least 2. Limits: at least 2.
+  - `n` (`u32`, unit symbols): from 0 to 64. Limits: from 0 to 64.
+  - `j` (`u32`, unit count): from 0 to `n`. Limits: from 0 to `n`.
+  - `x` (`u32`, unit element): from 0 to `n`. Limits: from 0 to `n`.
 
 - **Result:** type `Result<i128, Error>`. A whole number, which can be negative.
 - **Errors:** the function fails when an input is outside its range, or the result is too large.
@@ -3070,18 +3098,22 @@ println!("{out:?}");
 - **Call:**
 
   ```rust
-  pub fn macwilliams(q: u32, n: usize, k: u32, a: &[u64], out: &mut [u64]) -> Result<(), Error>
+  pub fn macwilliams(
+      q: u32,
+      n: usize,
+      k: u32,
+      a: &[u64],
+      out: &mut [u64],
+  ) -> Result<(), Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `q` | `u32` | symbols (alphabet size) | at least 2 | at least 2 |
-  | `n` | `usize` | symbols | from 0 to 64 | from 0 to 64 |
-  | `k` | `u32` | symbols | the dimension | 0 to 4294967295 |
-  | `a` | `&[u64]` | element | the counts of the code, `n + 1` places | see the meaning |
-  | `out` | `&mut [u64]` | counts or bit words | a list of `n + 1` places | see the meaning |
+  - `q` (`u32`, unit symbols (alphabet size)): at least 2. Limits: at least 2.
+  - `n` (`usize`, unit symbols): from 0 to 64. Limits: from 0 to 64.
+  - `k` (`u32`, unit symbols): the dimension. Limits: 0 to 4294967295.
+  - `a` (`&[u64]`, unit element): the counts of the code, `n + 1` places. Limits: see the meaning.
+  - `out` (`&mut [u64]`, unit counts or bit words): a list of `n + 1` places. Limits: see the meaning.
 
 - **Result:** type `Result<(), Error>`. The counts of the dual code, written to `out`.
 - **Errors:** the function fails when an input is outside its range, `a` is not a valid count list, or `out` is too short.
