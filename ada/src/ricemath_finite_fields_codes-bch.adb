@@ -82,7 +82,6 @@ is
       G                      : U64 := 1;
       Beta, J, Previous, Old : U32;
       C                      : array (0 .. 6) of U32;
-      D                      : Natural;
       Minimal                : U64;
    begin
       for E in U32 range 1 .. 2 * T loop
