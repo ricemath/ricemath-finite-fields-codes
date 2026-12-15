@@ -163,7 +163,7 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Data : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
       Rows : Natural := 0;
    begin
-      --  Given generated rows, when replayed, then text and errors agree exactly.
+      --  Given generated rows, when replayed, then text and errors agree.
       for R in 1 .. Natural (Data.Rows.Length) loop
          declare
             Name : constant String :=
