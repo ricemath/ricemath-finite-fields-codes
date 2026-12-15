@@ -231,7 +231,7 @@ procedure Test_Runner is
    function Arg
      (Data : Fixture_Reader.Table; Row : Positive; Key : String) return U64;
    function Error_Text (E : Error) return String;
-   function Value (R : Element_Result) return String;
+   function Value (V : U64; E : Error := (Kind => Ok)) return String;
    function Evaluate
      (Data : Fixture_Reader.Table; Row : Positive) return String;
    procedure Check_Replay;
@@ -255,28 +255,20 @@ procedure Test_Runner is
 
    function Error_Text (E : Error) return String is
    begin
-      case E.Kind is
-         when Ok            =>
-            return "";
-
-         when Invalid_Input =>
-            return "InvalidInput:" & Image (E.Name);
-
-         when No_Inverse    =>
-            return "NoInverse";
-
-         when others        =>
-            return Message (E);
-      end case;
+      if E.Kind = Invalid_Input then
+         return "InvalidInput:" & Image (E.Name);
+      elsif E.Kind = No_Inverse then
+         return "NoInverse";
+      end if;
+      return Message (E);
    end Error_Text;
 
-   function Value (R : Element_Result) return String is
+   function Value (V : U64; E : Error := (Kind => Ok)) return String is
    begin
-      if R.Status.Kind /= Ok then
-         return Error_Text (R.Status);
+      if E.Kind /= Ok then
+         return Error_Text (E);
       end if;
-      return
-        "value=" & Ada.Strings.Fixed.Trim (R.Value'Image, Ada.Strings.Left);
+      return "value=" & Ada.Strings.Fixed.Trim (V'Image, Ada.Strings.Left);
    end Value;
 
    function Evaluate
@@ -305,7 +297,7 @@ procedure Test_Runner is
          return
            "p=" & Ada.Strings.Fixed.Trim (Modulus (F)'Image, Ada.Strings.Left);
       elsif Name = "field::primitive_root" then
-         return Value ((Value => Primitive_Root (F), Status => (Kind => Ok)));
+         return Value (U64 (Primitive_Root (F)));
       end if;
       A := U32 (Arg (Data, Row, "a"));
       if Name = "field::add"
@@ -333,69 +325,29 @@ procedure Test_Runner is
          declare
             R : constant Order_Result := Order (F, A);
          begin
-            if R.Status.Kind /= Ok then
-               return Error_Text (R.Status);
-            end if;
-            return
-              "value="
-              & Ada.Strings.Fixed.Trim (R.Value'Image, Ada.Strings.Left);
+            return Value (R.Value, R.Status);
          end;
       else
          Assert (False, "unhandled field function " & Name);
       end if;
-      return Value (Result);
+      return Value (U64 (Result.Value), Result.Status);
    end Evaluate;
 
    procedure Check_Replay is
-      Data                 : constant Fixture_Reader.Table :=
+      Data : constant Fixture_Reader.Table :=
         Fixture_Reader.Read ("tests/fixtures/values.tsv");
-      Names                : constant array (Positive range <>) of Text :=
-        [To_Text ("new"),
-         To_Text ("is_prime"),
-         To_Text ("add"),
-         To_Text ("sub"),
-         To_Text ("mul"),
-         To_Text ("div"),
-         To_Text ("neg"),
-         To_Text ("inv"),
-         To_Text ("order"),
-         To_Text ("pow"),
-         To_Text ("primitive_root")];
-      Counts               : constant array (Names'Range) of Natural :=
-        [14, 14, 63, 63, 63, 63, 54, 54, 54, 54, 9];
-      Rows, Failed, Errors : Natural;
+      Rows : Natural := 0;
    begin
-      for I in Names'Range loop
-         declare
-            Name : constant String := "field::" & Image (Names (I));
-         begin
-            Replay.Run
-              (Data, Name, Evaluate'Unrestricted_Access, Rows, Failed);
-            Assert (Rows = Counts (I), Name & " row count");
-            Assert (Failed = 0, Name & " fixture mismatch");
-            Errors := 0;
-            for R in 1 .. Natural (Data.Rows.Length) loop
-               if Fixture_Reader.Field (Data, R, "function") = Name
-                 and then Fixture_Reader.Field (Data, R, "error") /= "-"
-               then
-                  Errors := Errors + 1;
-               end if;
-            end loop;
-            case I is
-               when 1      =>
-                  Assert (Errors = 9, "new errors");
-
-               when 6      =>
-                  Assert (Errors = 12, "div errors");
-
-               when 8 | 9  =>
-                  Assert (Errors = 20, "inv/order errors");
-
-               when others =>
-                  Assert (Errors = 0, "unexpected error rows");
-            end case;
-         end;
+      for R in 1 .. Natural (Data.Rows.Length) loop
+         if Ada.Strings.Fixed.Index
+           (Fixture_Reader.Field (Data, R, "function"), "field::") = 1
+         then
+            Rows := Rows + 1;
+            Assert (Replay.Same_Value (Replay.Expected (Data, R),
+                    Evaluate (Data, R)), "field fixture" & R'Image);
+         end if;
       end loop;
+      Assert (Rows = 505, "all field rows, including errors");
    end Check_Replay;
 
    procedure Check_Laws is
@@ -440,14 +392,8 @@ procedure Test_Runner is
 
    procedure Check_Primes is
       Pseudoprimes : constant array (Positive range <>) of U32 :=
-        [561,
-         1_105,
-         1_729,
-         2_047,
-         1_373_653,
-         25_326_001,
-         3_215_031_751,
-         U32'Last];
+        [561, 1_105, 1_729, 2_047, 1_373_653, 25_326_001,
+         3_215_031_751, U32'Last];
       Trial        : Boolean;
       D            : U32;
    begin

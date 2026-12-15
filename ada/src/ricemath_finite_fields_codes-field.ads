@@ -2,6 +2,7 @@ package Ricemath_Finite_Fields_Codes.Field
   with SPARK_Mode => On
 is
    use type U32;
+   use type U64;
 
    type Field_Result is record
       Value  : Fp;
@@ -28,14 +29,17 @@ is
    function New_Fp (P : U32) return Field_Result;
 
    --  Return the prime P of GF (P). No errors.
-   function Modulus (F : Fp) return U32;
+   function Modulus (F : Fp) return U32
+   is (F.P);
 
    --  A mod P in [0, P). No errors for a constructed field.
    function Reduce (F : Fp; A : U64) return U32
+   is (U32 (A mod U64 (F.P)))
    with Pre => F.P >= 2;
 
    --  (A + B) mod P. No errors for a constructed field.
    function Add (F : Fp; A, B : U32) return U32
+   is (Reduce (F, U64 (A) + U64 (B)))
    with Pre => F.P >= 2;
 
    --  (A - B) mod P. No errors for a constructed field.
@@ -44,10 +48,12 @@ is
 
    --  -A mod P. No errors for a constructed field.
    function Neg (F : Fp; A : U32) return U32
+   is (Sub (F, 0, A))
    with Pre => F.P >= 2;
 
    --  A * B mod P, with the product formed in U64. No errors.
    function Mul (F : Fp; A, B : U32) return U32
+   is (Reduce (F, U64 (A) * U64 (B)))
    with Pre => F.P >= 2;
 
    --  A**E mod P by binary powers, with 0**0 = 1. No errors.

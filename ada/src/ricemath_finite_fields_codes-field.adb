@@ -1,8 +1,6 @@
 package body Ricemath_Finite_Fields_Codes.Field
   with SPARK_Mode => On
 is
-   use type U64;
-
    --  N is at most U32'Last. Reduced products fit in U64 exactly.
    function Pow_Mod (A, E, N : U64) return U64
    with Pre => N >= 2 and then N <= U64 (U32'Last), Post => Pow_Mod'Result < N;
@@ -90,26 +88,11 @@ is
       return (Value => (P => P), Status => (Kind => Ok));
    end New_Fp;
 
-   function Modulus (F : Fp) return U32
-   is (F.P);
-
-   function Reduce (F : Fp; A : U64) return U32
-   is (U32 (A mod U64 (F.P)));
-
-   function Add (F : Fp; A, B : U32) return U32
-   is (Reduce (F, U64 (A) + U64 (B)));
-
    function Sub (F : Fp; A, B : U32) return U32 is
       P : constant U64 := U64 (F.P);
    begin
       return Reduce (F, U64 (A) mod P + P - U64 (B) mod P);
    end Sub;
-
-   function Neg (F : Fp; A : U32) return U32
-   is (Sub (F, 0, A));
-
-   function Mul (F : Fp; A, B : U32) return U32
-   is (Reduce (F, U64 (A) * U64 (B)));
 
    function Pow (F : Fp; A : U32; E : U64) return U32
    is (U32 (Pow_Mod (U64 (A), E, U64 (F.P))));
