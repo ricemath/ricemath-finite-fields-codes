@@ -301,26 +301,6 @@ procedure Test_Runner is
       return Value (U64 (Result.Value), Result.Status);
    end Evaluate;
 
-   procedure Check_Replay;
-   procedure Check_Replay is
-      Data : constant Table :=
-        Fixture_Reader.Read ("tests/fixtures/values.tsv");
-      Rows : Natural := 0;
-   begin
-      for R in 1 .. Natural (Data.Rows.Length) loop
-         if Ada.Strings.Fixed.Index
-           (Fixture_Reader.Field (Data, R, "function"), "field::") = 1
-         then
-            Rows := Rows + 1;
-            Assert
-              (Replay.Same_Value
-                 (Replay.Expected (Data, R), Evaluate (Data, R)),
-               "field fixture" & R'Image);
-         end if;
-      end loop;
-      Assert (Rows = 505, "all field rows, including errors");
-   end Check_Replay;
-
    procedure Check_Primes;
    procedure Check_Primes is
       Pseudoprimes : constant array (Positive range <>) of U32 :=
@@ -348,6 +328,9 @@ procedure Test_Runner is
       pragma Unreferenced (T);
       Primes : constant array (Positive range <>) of U32 :=
         [2, 3, 7, 65_521, 4_294_967_291];
+      Data : constant Table :=
+        Fixture_Reader.Read ("tests/fixtures/values.tsv");
+      Rows : Natural := 0;
    begin
       for P of Primes loop
          declare
@@ -386,7 +369,16 @@ procedure Test_Runner is
          = Invalid ("a", "zero has no multiplicative order"),
          "order reduces first and names a");
       Assert (Inv (New_Fp (7).Value, 0).Status.Kind = No_Inverse, "inverse 0");
-      Check_Replay;
+      for R in 1 .. Natural (Data.Rows.Length) loop
+         if Ada.Strings.Fixed.Index
+           (Fixture_Reader.Field (Data, R, "function"), "field::") = 1
+         then
+            Rows := Rows + 1;
+            Assert (Replay.Same_Value (Replay.Expected (Data, R),
+                    Evaluate (Data, R)), "field fixture" & R'Image);
+         end if;
+      end loop;
+      Assert (Rows = 505, "all field rows, including errors");
       Check_Primes;
    end Test_Field;
 
