@@ -316,11 +316,11 @@ package body Reed_Tests is
       RS.Rs_Syndromes (F, 6, 2, 3, Output (0 .. 5), Syn, E);
       Assert (E.Kind = Ok and then (for all X of Syn => X = 0), "codeword");
       for Position in 0 .. 5 loop
-         for Delta in U32 range 1 .. 6 loop
+         for Step in U32 range 1 .. 6 loop
             declare
                Word : Poly.Vector := Output (0 .. 5);
             begin
-               Word (Position) := (Word (Position) + Delta) mod 7;
+               Word (Position) := (Word (Position) + Step) mod 7;
                RD.Rs_Decode (F, 6, 2, 3, Word, Back, Count, E);
                Assert
                  (E.Kind = Ok
@@ -353,17 +353,22 @@ package body Reed_Tests is
    begin
       --  Given the fixture rows of the three modules, every row replays
       --  exactly, errors by kind and input name.
-      Replay_Rows (Values, "reed_muller::rm_dimension", Evaluate_Rm'Access, 18);
-      Replay_Rows (Values, "reed_muller::rm_generator", Evaluate_Rm'Access, 15);
+      Replay_Rows
+        (Values, "reed_muller::rm_dimension", Evaluate_Rm'Access, 18);
+      Replay_Rows
+        (Values, "reed_muller::rm_generator", Evaluate_Rm'Access, 15);
       Replay_Rows (Values, "reed_muller::rm_encode", Evaluate_Rm'Access, 64);
       Replay_Rows (Values, "reed_muller::rm_decode", Evaluate_Rm'Access, 137);
       Replay_Rows (Rm1, "reed_muller::rm1_decode_ml", Evaluate_Rm'Access, 0);
       Replay_Rows (Rm1, "reed_muller::rm1_decode_soft", Evaluate_Rm'Access, 0);
-      Replay_Rows (Values, "reed_solomon::rs_generator", Evaluate_Rs'Access, 16);
+      Replay_Rows
+        (Values, "reed_solomon::rs_generator", Evaluate_Rs'Access, 16);
       Replay_Rows (Values, "reed_solomon::rs_encode", Evaluate_Rs'Access, 28);
-      Replay_Rows (Values, "reed_solomon::rs_syndromes", Evaluate_Rs'Access, 124);
+      Replay_Rows
+        (Values, "reed_solomon::rs_syndromes", Evaluate_Rs'Access, 124);
       Replay_Rows (Values, "rs_decode::rs_decode", Evaluate_Rs'Access, 124);
-      Replay_Rows (Erased, "rs_decode::rs_decode_erasures", Evaluate_Rs'Access, 0);
+      Replay_Rows
+        (Erased, "rs_decode::rs_decode_erasures", Evaluate_Rs'Access, 0);
       Reed_Muller_Properties;
       Reed_Solomon_Properties;
    end Run;
