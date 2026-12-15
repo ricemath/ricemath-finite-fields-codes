@@ -5,3 +5,4 @@ I will run focused Ada checks and the declared project gate.
 Inspection confirms this crate is exact integer only: Cargo.lock has no libm and the fixtures use text equality. Existing Ada tests already moved replay callbacks to library level, but four test declarations are still missing.
 The new build-directory regression test fails as expected. Focused Ada compilation now passes the retained declaration errors and exposes an existing unused parsed-table variable; I am correcting that before running the replay regression.
 Focused Ada tests reproduced the exact-text replay failure. I replaced float coercion with exact equality, fixed all compiler diagnostics without lint exceptions, and corrected both default build paths to target/ada.
+Seven AUnit tests now pass with zero failures and errors. Five Ada gate regression tests pass. The Go fixture tests pass, confirming the same 3755-row table. The full gate is running.
