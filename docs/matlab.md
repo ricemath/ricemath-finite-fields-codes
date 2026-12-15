@@ -1210,3 +1210,17 @@ The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-finite-
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-finite-fields-codes/issues).
+
+## Technical notes
+
+- One MEX file, `ricemath_finitefieldscodes_mex`, does all the work. It calls a C library that is built from the Rust code.
+- The wrapper files in `matlab/src` and `matlab/generated` check each input and turn each C error into a MATLAB or Octave error.
+- To make an Octave package, put the `matlab` files and the built MEX file in one folder with a `DESCRIPTION` file. Then run `pkg install` on that folder.
+- Run the check in the repository with `matlab/tests/run_tests.m`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
