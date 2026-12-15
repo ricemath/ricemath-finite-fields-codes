@@ -7,6 +7,7 @@ with Replay_Fns;
 with Poly_Bch_Tests;
 with Bch_Decode_Tests;
 with Irreducible_Tests;
+with Reed_Tests;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
@@ -392,6 +393,8 @@ procedure Test_Runner is
         (T, Irreducible_Tests.Run'Access, "Irreducibility");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Bch_Decode_Tests.Run'Access, "BCH decoder");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Reed_Tests.Run'Access, "Reed-Muller and Reed-Solomon");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Poly_Bch_Tests.Run'Access, "Polynomial and BCH fixtures");
       AUnit.Test_Cases.Registration.Register_Routine
