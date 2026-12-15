@@ -176,11 +176,9 @@ is
       if E.Kind /= Ok then
          return (Value => <>, Status => E);
       end if;
-      if M < 6 and then Interfaces.Shift_Right (Word, 2**Natural (M)) /= 0
-      then
+      if M < 6 and then Interfaces.Shift_Right (Word, 2**Natural (M)) /= 0 then
          return
-           (Value  => <>,
-            Status => Invalid ("word", "must be below 2^(2^m)"));
+           (Value => <>, Status => Invalid ("word", "must be below 2^(2^m)"));
       end if;
       Monomials (R, M, Masks, K);
       Last := K;
@@ -277,11 +275,9 @@ is
       if E.Kind /= Ok then
          return (Value => <>, Status => E);
       end if;
-      if M < 6 and then Interfaces.Shift_Right (Word, 2**Natural (M)) /= 0
-      then
+      if M < 6 and then Interfaces.Shift_Right (Word, 2**Natural (M)) /= 0 then
          return
-           (Value  => <>,
-            Status => Invalid ("word", "must be below 2^(2^m)"));
+           (Value => <>, Status => Invalid ("word", "must be below 2^(2^m)"));
       end if;
       for J in 0 .. 2**Natural (M) - 1 loop
          Scores (J) :=
@@ -307,7 +303,7 @@ is
            (Value  => <>,
             Status =>
               Invalid
-              ("soft", "must have length 2^m and magnitude at most 2^20"));
+                ("soft", "must have length 2^m and magnitude at most 2^20"));
       end if;
       for J in 0 .. Soft'Length - 1 loop
          Scores (J) := Long_Long_Integer (Soft (Soft'First + J));

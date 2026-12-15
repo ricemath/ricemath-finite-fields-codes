@@ -33,8 +33,8 @@ is
    --  than Max_Len coefficients.
    procedure Mul_Buf (F : Fp; A, B : Buf; R : out Buf; Status : out Error);
    procedure Mul_Buf (F : Fp; A, B : Buf; R : out Buf; Status : out Error) is
-      LA : constant Natural := Len (A);
-      LB : constant Natural := Len (B);
+      LA  : constant Natural := Len (A);
+      LB  : constant Natural := Len (B);
       Acc : U64;
    begin
       R := Zero_Buf;
@@ -50,8 +50,7 @@ is
       for K in 0 .. LA + LB - 2 loop
          Acc := 0;
          for I in Integer'Max (0, K - (LB - 1)) .. Integer'Min (K, LA - 1) loop
-            Acc :=
-              (Acc + U64 (A (I)) * U64 (B (K - I))) mod U64 (F.P);
+            Acc := (Acc + U64 (A (I)) * U64 (B (K - I))) mod U64 (F.P);
          end loop;
          R (K) := Field.Reduce (F, Acc);
       end loop;
@@ -60,21 +59,21 @@ is
    --  Berlekamp-Massey from the erasure locator Lambda; the first
    --  discrepancy is coefficient Erased of Gamma*S.
    procedure Locator
-     (F       : Fp;
-      S       : Buf;
-      Count   : Natural;
-      Lambda  : in out Buf;
-      Erased  : Natural;
-      Length  : out Natural;
-      Status  : out Error);
+     (F      : Fp;
+      S      : Buf;
+      Count  : Natural;
+      Lambda : in out Buf;
+      Erased : Natural;
+      Length : out Natural;
+      Status : out Error);
    procedure Locator
-     (F       : Fp;
-      S       : Buf;
-      Count   : Natural;
-      Lambda  : in out Buf;
-      Erased  : Natural;
-      Length  : out Natural;
-      Status  : out Error)
+     (F      : Fp;
+      S      : Buf;
+      Count  : Natural;
+      Lambda : in out Buf;
+      Erased : Natural;
+      Length : out Natural;
+      Status : out Error)
    is
       Previous : Buf := Lambda;
       Saved    : Buf;
@@ -191,23 +190,23 @@ is
    --  Chien search and Forney: fix Corrected in place. Changed counts changed
    --  symbols; Errors counts those outside the erasures.
    procedure Correct
-     (F                 : Fp;
-      N                 : Natural;
-      Alpha             : U32;
-      Lambda, Omega     : Buf;
-      Erasures          : Position_Vector;
-      Corrected         : in out Buf;
+     (F                      : Fp;
+      N                      : Natural;
+      Alpha                  : U32;
+      Lambda, Omega          : Buf;
+      Erasures               : Position_Vector;
+      Corrected              : in out Buf;
       Roots, Changed, Errors : out Natural;
-      Status            : out Error);
+      Status                 : out Error);
    procedure Correct
-     (F                 : Fp;
-      N                 : Natural;
-      Alpha             : U32;
-      Lambda, Omega     : Buf;
-      Erasures          : Position_Vector;
-      Corrected         : in out Buf;
+     (F                      : Fp;
+      N                      : Natural;
+      Alpha                  : U32;
+      Lambda, Omega          : Buf;
+      Erasures               : Position_Vector;
+      Corrected              : in out Buf;
       Roots, Changed, Errors : out Natural;
-      Status            : out Error)
+      Status                 : out Error)
    is
       Derived : constant Buf := Derivative (F, Lambda);
       Inverse : constant Field.Element_Result := Field.Inv (F, Alpha);
@@ -270,11 +269,11 @@ is
       Changed  : out Natural;
       Status   : out Error)
    is
-      Count                  : constant Natural := N - K;
-      Values                 : Poly.Vector (0 .. Max_Degree - 1);
+      Count                              : constant Natural := N - K;
+      Values                             : Poly.Vector (0 .. Max_Degree - 1);
       Gamma, Lambda, S, Omega, Corrected : Buf;
-      Length, Roots, Errors  : Natural;
-      Dummy                  : Poly.Vector (0 .. Max_Degree - 1);
+      Length, Roots, Errors              : Natural;
+      Dummy                              : Poly.Vector (0 .. Max_Degree - 1);
    begin
       Changed := 0;
       Status := Check_Code (F, N, K, Alpha);
@@ -326,8 +325,17 @@ is
          Corrected (I) := Word (Word'First + I);
       end loop;
       Correct
-        (F, N, Alpha, Lambda, Omega, Erasures, Corrected, Roots, Changed,
-         Errors, Status);
+        (F,
+         N,
+         Alpha,
+         Lambda,
+         Omega,
+         Erasures,
+         Corrected,
+         Roots,
+         Changed,
+         Errors,
+         Status);
       if Status.Kind /= Ok then
          Changed := 0;
          return;
