@@ -26,7 +26,7 @@ package body Examples is
       Moved  : Natural;
       Bad    : constant Field.Field_Result := Field.New_Fp (0);
    begin
-      Say ("Is_Prime (97) =" & Boolean'Image (Field.Is_Prime (97)));
+      Say ("Is_Prime (97) = " & Boolean'Image (Field.Is_Prime (97)));
       Say ("Primitive root of GF (7) =" & U32'Image (Alpha));
       Reed_Solomon.Rs_Encode (Fp7.Value, 6, 4, Alpha, Msg, Code, Status);
       Say ("Code word:" & U32'Image (Code (0)) & U32'Image (Code (1))
