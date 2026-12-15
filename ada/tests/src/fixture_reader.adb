@@ -13,8 +13,6 @@ is
    function From_Bits is new
      Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
 
-   function Split (Line : String) return Field_Vectors.Vector;
-
    function Split (Line : String) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
       Start  : Positive := Line'First;
@@ -134,9 +132,9 @@ is
       Inf  : constant Long_Float := From_Bits (16#7FF0_0000_0000_0000#);
    begin
       Value := 0.0;
-      Present := True;
+      Present := Low /= "-";
       if Low = "-" then
-         Present := False;
+         null;  --  absent field
       elsif Low = "nan" then
          Value := Nan;
       elsif Low = "inf" or else Low = "+inf" then
@@ -153,9 +151,6 @@ is
 
    function Same_Bits (A, B : Long_Float) return Boolean is
    begin
-      if A /= A and then B /= B then
-         return True;
-      end if;
-      return Bits (A) = Bits (B);
+      return (A /= A and then B /= B) or else Bits (A) = Bits (B);
    end Same_Bits;
 end Fixture_Reader;
