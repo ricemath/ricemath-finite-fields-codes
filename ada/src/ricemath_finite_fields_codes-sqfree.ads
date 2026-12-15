@@ -25,7 +25,7 @@ is
 
    --  Trim trailing zeros of V (at most Max_Len entries) into a value.
    function Make (V : Poly.Vector) return Poly_Val
-   with Pre => V'Length <= Max_Len;
+   with Pre => Poly.Degree (V) <= Max_Degree;
 
    --  The coefficients of P as a vector of Len entries.
    function Slice (P : Poly_Val) return Poly.Vector
