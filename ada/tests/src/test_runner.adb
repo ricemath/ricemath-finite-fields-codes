@@ -228,11 +228,9 @@ procedure Test_Runner is
       Assert (Failed = Rows, "replay rejects wrong rows");
    end Test_Replay;
 
-   function Arg
-     (Data : Fixture_Reader.Table; Row : Positive; Key : String) return U64;
-   function Arg
-     (Data : Fixture_Reader.Table; Row : Positive; Key : String) return U64
-   is
+   subtype Table is Fixture_Reader.Table;
+   function Arg (Data : Table; Row : Positive; Key : String) return U64;
+   function Arg (Data : Table; Row : Positive; Key : String) return U64 is
       Args  : constant String := Fixture_Reader.Field (Data, Row, "args");
       Start : constant Natural := Ada.Strings.Fixed.Index (Args, Key & "=");
       Last  : Natural := Start + Key'Length + 1;
@@ -254,11 +252,8 @@ procedure Test_Runner is
      (if E.Kind /= Ok then Error_Text (E)
       else "value=" & Ada.Strings.Fixed.Trim (V'Image, Ada.Strings.Left));
 
-   function Evaluate
-     (Data : Fixture_Reader.Table; Row : Positive) return String;
-   function Evaluate
-     (Data : Fixture_Reader.Table; Row : Positive) return String
-   is
+   function Evaluate (Data : Table; Row : Positive) return String;
+   function Evaluate (Data : Table; Row : Positive) return String is
       Full : constant String := Fixture_Reader.Field (Data, Row, "function");
       Name : constant String := Full (Full'First + 7 .. Full'Last);
       F      : Fp;
@@ -308,7 +303,7 @@ procedure Test_Runner is
 
    procedure Check_Replay;
    procedure Check_Replay is
-      Data : constant Fixture_Reader.Table :=
+      Data : constant Table :=
         Fixture_Reader.Read ("tests/fixtures/values.tsv");
       Rows : Natural := 0;
    begin
@@ -326,8 +321,31 @@ procedure Test_Runner is
       Assert (Rows = 505, "all field rows, including errors");
    end Check_Replay;
 
-   procedure Check_Laws;
-   procedure Check_Laws is
+   procedure Check_Primes;
+   procedure Check_Primes is
+      Pseudoprimes : constant array (Positive range <>) of U32 :=
+        [2_047, 1_373_653, 25_326_001, 3_215_031_751, U32'Last];
+      Trial        : Boolean;
+      D            : U32;
+   begin
+      for N in U32 range 0 .. 9_999 loop
+         Trial := N >= 2;
+         D := 2;
+         while D * D <= N loop
+            Trial := Trial and then N mod D /= 0;
+            D := D + 1;
+         end loop;
+         Assert (Is_Prime (N) = Trial, "prime trial" & N'Image);
+      end loop;
+      for N of Pseudoprimes loop
+         Assert (not Is_Prime (N), "pseudoprime" & N'Image);
+      end loop;
+      Assert (Is_Prime (U32'Last - 4), "largest u32 prime");
+   end Check_Primes;
+
+   procedure Test_Field (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Field (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
       Primes : constant array (Positive range <>) of U32 :=
         [2, 3, 7, 65_521, 4_294_967_291];
    begin
@@ -368,36 +386,7 @@ procedure Test_Runner is
          = Invalid ("a", "zero has no multiplicative order"),
          "order reduces first and names a");
       Assert (Inv (New_Fp (7).Value, 0).Status.Kind = No_Inverse, "inverse 0");
-   end Check_Laws;
-
-   procedure Check_Primes;
-   procedure Check_Primes is
-      Pseudoprimes : constant array (Positive range <>) of U32 :=
-        [2_047, 1_373_653, 25_326_001, 3_215_031_751, U32'Last];
-      Trial        : Boolean;
-      D            : U32;
-   begin
-      for N in U32 range 0 .. 9_999 loop
-         Trial := N >= 2;
-         D := 2;
-         while D * D <= N loop
-            Trial := Trial and then N mod D /= 0;
-            D := D + 1;
-         end loop;
-         Assert (Is_Prime (N) = Trial, "prime trial" & N'Image);
-      end loop;
-      for N of Pseudoprimes loop
-         Assert (not Is_Prime (N), "pseudoprime" & N'Image);
-      end loop;
-      Assert (Is_Prime (U32'Last - 4), "largest u32 prime");
-   end Check_Primes;
-
-   procedure Test_Field (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_Field (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-   begin
       Check_Replay;
-      Check_Laws;
       Check_Primes;
    end Test_Field;
 
