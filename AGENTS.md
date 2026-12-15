@@ -120,3 +120,11 @@ The fixed kind, kind-name and version functions have no detail argument.
 Check null pointers first, then call the core, write successful outputs, and write detail last.
 The field is the core error name, or the C argument name for a null pointer.
 Success clears all fields; no error state is stored.
+
+## Ada library (`ada/`)
+
+An Ada row edits only `ada/` (its own units and its own tests in `ada/tests/src/`). It does not edit `tools/gate.sh`; the Ada steps are there already.
+Build output goes to `target/ada` through `RICEMATH_ADA_OBJ`, never into `ada/`.
+A lint exception is a pragma `Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>")` and `Exempt_Off` around the smallest item, or `pragma Warnings (Off, "<text>", Reason => "<reason>")` and `Warnings (On)`.
+Each exception names its rule and gives a one-line reason. Never relax `ada/gnatcheck.rules` or the switches of the project file.
+A unit with float arithmetic has `SPARK_Mode => Off` and a one-line reason; the other units have `On`.
