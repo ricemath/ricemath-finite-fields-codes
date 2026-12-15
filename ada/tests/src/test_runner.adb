@@ -4,6 +4,7 @@ with Ada.Text_IO;
 with Fixture_Reader;
 with Replay;
 with Replay_Fns;
+with Poly_Bch_Tests;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
@@ -385,6 +386,8 @@ procedure Test_Runner is
    overriding
    procedure Register_Tests (T : in out Rust_Test) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Poly_Bch_Tests'Access, "Polynomial and BCH fixtures/properties");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Field'Unrestricted_Access, "Field fixtures and properties");
       AUnit.Test_Cases.Registration.Register_Routine
