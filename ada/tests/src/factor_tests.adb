@@ -92,6 +92,9 @@ package body Factor_Tests is
          when Decoding_Failure =>
             return "DecodingFailure";
 
+         when Overflow         =>
+            return "Overflow";
+
          when others           =>
             return E.Kind'Image;
       end case;
