@@ -1,3 +1,4 @@
+with Test_Field;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
@@ -227,6 +228,8 @@ procedure Test_Runner is
    overriding
    procedure Register_Tests (T : in out Rust_Test) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Field'Access, "Field fixtures and Rust properties");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Row_Count'Unrestricted_Access, "Fixture row count");
       AUnit.Test_Cases.Registration.Register_Routine
