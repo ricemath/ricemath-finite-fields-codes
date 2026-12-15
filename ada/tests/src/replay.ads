@@ -1,7 +1,8 @@
 with Fixture_Reader;
 
 --  Test code. The replay helper, with the rules of tests/common/: run one
---  function over its rows and compare by exact text equality. A row with an error expects column "error", else "out".
+--  function over its rows and compare by exact text equality. A row with an
+--  error expects column "error", else "out".
 package Replay
   with SPARK_Mode => Off  --  Test code: access to subprogram.
 is
