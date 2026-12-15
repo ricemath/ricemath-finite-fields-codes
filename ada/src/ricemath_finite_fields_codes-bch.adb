@@ -138,9 +138,6 @@ is
       return R;
    end Bch_Dimension;
    function Encode (N : U32; G, Message : U64) return Word_Result;
-   function Encode (N : U32; G, Message : U64) return Word_Result;
-   function Encode (N : U32; G, Message : U64) return Word_Result;
-   function Encode (N : U32; G, Message : U64) return Word_Result;
    function Encode (N : U32; G, Message : U64) return Word_Result is
       D       : constant Natural := Degree (G);
       Shifted : U64;

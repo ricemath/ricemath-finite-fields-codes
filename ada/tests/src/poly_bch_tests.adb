@@ -48,9 +48,6 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    function Num (V : U64) return String
    is (Ada.Strings.Fixed.Trim (V'Image, Ada.Strings.Left));
    function Text (A : Vector; N : Natural) return String;
-   function Text (A : Vector; N : Natural) return String;
-   function Text (A : Vector; N : Natural) return String;
-   function Text (A : Vector; N : Natural) return String;
    function Text (A : Vector; N : Natural) return String is
       S : Unbounded_String := To_Unbounded_String ("[");
    begin
@@ -72,12 +69,6 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
        elsif E.Kind = No_Value
        then "NoValue"
        else Message (E));
-   function Evaluate
-     (Data : Fixture_Reader.Table; Row : Positive) return String;
-   function Evaluate
-     (Data : Fixture_Reader.Table; Row : Positive) return String;
-   function Evaluate
-     (Data : Fixture_Reader.Table; Row : Positive) return String;
    function Evaluate
      (Data : Fixture_Reader.Table; Row : Positive) return String;
    function Evaluate
@@ -167,6 +158,92 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          then Err (W.Status)
          else "value=" & Num (W.Value));
    end Evaluate;
+   procedure Properties;
+   procedure Properties is
+      F                                         : constant Fp := (P => 13);
+      A                                         : constant Vector :=
+        [3, 0, 7, 1, 12, 5, 9];
+      B                                         : constant Vector :=
+        [2, 11, 4, 6];
+      Q, R, Back, G, AB, DA, DB, D1, T1, T2, D2 : Vector (0 .. 132);
+      NQ, NR, N, NG, NA, NB, N1, N2             : Natural;
+      E                                         : Error;
+      W, Gen, K                                 : Word_Result;
+      M                                         : U32;
+      Prim                                      :
+        constant array (U32 range 3 .. 6) of U32 := [11, 19, 37, 67];
+      Seed                                      : U64 := 17;
+   begin
+      --  Given polynomials, division reconstructs A and gcd divides both.
+      Div_Rem (F, A, B, Q, R, NQ, NR, E);
+      Assert (E.Kind = Ok and then NR < B'Length, "division");
+      Mul (F, Q (0 .. Integer (NQ) - 1), B, Back, N, E);
+      Add (F, Back, R, Back, N, E);
+      Assert (Back (0 .. A'Last) = A, "A=QB+R");
+      Gcd (F, A, B, G, NG, E);
+      Assert (G (NG - 1) = 1, "monic gcd");
+      Remainder (F, A, G (0 .. Integer (NG) - 1), R, N, E);
+      Assert (E.Kind = Ok and then N = 0, "gcd divides A");
+      Remainder (F, B, G (0 .. Integer (NG) - 1), R, N, E);
+      Assert (E.Kind = Ok and then N = 0, "gcd divides B");
+      Mul (F, A, B, AB, N, E);
+      Derivative (F, AB, D1, N1, E);
+      Derivative (F, A, DA, NA, E);
+      Derivative (F, B, DB, NB, E);
+      Mul (F, DA, B, T1, N, E);
+      Mul (F, A, DB, T2, N, E);
+      Add (F, T1, T2, D2, N2, E);
+      Assert (D1 = D2 and then N1 = N2, "derivative product rule");
+      Pow_Mod ((P => 7), [0, 1], 49, [1, 0, 1], R, N, E);
+      Assert (E.Kind = Ok and then N = 2 and then R (1) = 1, "Frobenius");
+      Mul ((P => 5), [1, 1], [1, 1], R (0 .. 1), N, E);
+      Assert (E = Buffer_Too_Small_Error ("out", 3), "short product");
+      Div_Rem ((P => 5), [1, 2, 3], [1, 1], Q (0 .. 0), R, NQ, NR, E);
+      Assert (E = Buffer_Too_Small_Error ("q", 2), "short quotient");
+      --  Given systematic codewords, syndromes vanish and bits recover messages.
+      for J in Prim'Range loop
+         M := J;
+         Gen := Bch_Generator (M, Prim (M), M - 2);
+         K := Bch_Dimension (M, Prim (M), M - 2);
+         Assert
+           (Bch_Generator (M, Prim (M), 1).Value = U64 (Prim (M)),
+            "Hamming generator");
+         for I in 0 .. 19 loop
+            Seed := Seed * 6_364_136_223_846_793_005 + 1;
+            declare
+               Msg : constant U64 :=
+                 (if I = 0
+                  then 0
+                  elsif I = 1
+                  then 2**Natural (K.Value) - 1
+                  else Seed mod 2**Natural (K.Value));
+            begin
+               W := Bch_Encode (M, Prim (M), M - 2, Msg);
+               Assert
+                 (W.Status.Kind = Ok
+                  and then W.Value
+                           / 2**(2**Natural (M) - 1 - Natural (K.Value))
+                           = Msg,
+                  "systematic message");
+               Assert
+                 (W = Cyclic_Encode (2**Natural (M) - 1, Gen.Value, Msg),
+                  "cyclic convention");
+               Bch_Syndromes (M, Prim (M), M - 2, W.Value, R, E);
+               Assert
+                 (E.Kind = Ok and then (for all C of R => C = 0),
+                  "zero syndromes and tail");
+            end;
+         end loop;
+      end loop;
+      R := [others => 99];
+      Bch_Syndromes (4, 19, 2, 2**15, R (1 .. 0), E);
+      Assert (E = Invalid ("word", "must be below 2^n"), "word before room");
+      Bch_Syndromes (4, 19, 2, 0, R (0 .. 2), E);
+      Assert
+        (E = Buffer_Too_Small_Error ("out", 4)
+         and then (for all C of R => C = 99),
+         "unchanged short output");
+   end Properties;
    procedure Check_File (Path : String);
    procedure Check_File (Path : String) is
       Data : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
@@ -191,6 +268,7 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Assert (Rows > 0, "replay must execute rows");
    end Check_File;
 begin
+   Properties;
    Check_File ("tests/fixtures/values.tsv");
    Check_File ("tests/data/qr_codes.tsv");
 end Poly_Bch_Tests;
