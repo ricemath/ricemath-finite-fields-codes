@@ -104,8 +104,8 @@ fn readme_each_function_section_has_all_parts() {
             at += found.unwrap_or(0);
         }
         assert!(
-            section.contains("| Name | Type | Unit | Meaning | Limits |")
-                || section.contains("| `self` |")
+            section.contains("\n  - `")
+                && !section.contains("| Name | Type | Unit | Meaning | Limits |")
         );
     }
     assert!(sections >= 69, "only {sections} function sections");
