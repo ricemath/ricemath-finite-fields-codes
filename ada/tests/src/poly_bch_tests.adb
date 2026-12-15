@@ -15,7 +15,6 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    use Poly;
    use Bch;
    function Arg (Args, Key : String) return String;
-   function Arg (Args, Key : String) return String;
    function Arg (Args, Key : String) return String is
       First : constant Natural := Ada.Strings.Fixed.Index (Args, Key & "=");
       Last  : Natural := First + Key'Length + 1;
@@ -28,7 +27,6 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end loop;
       return Args (First + Key'Length + 1 .. Last - 1);
    end Arg;
-   function List (S : String) return Vector;
    function List (S : String) return Vector;
    function List (S : String) return Vector is
       A     : Vector (0 .. S'Length) := [others => 0];
@@ -169,7 +167,6 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          then Err (W.Status)
          else "value=" & Num (W.Value));
    end Evaluate;
-   procedure Check_File (Path : String);
    procedure Check_File (Path : String);
    procedure Check_File (Path : String) is
       Data : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
