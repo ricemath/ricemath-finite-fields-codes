@@ -1,6 +1,8 @@
-"Render the Go reference and examples from the shared function documentation."
+"""Render the Go reference and examples from the shared function documentation."""
 
+import asyncio
 import importlib
+import io
 import re
 import shutil
 import subprocess
@@ -200,7 +202,9 @@ def facs(setup: str, call: str) -> str:
     """Build an example that prints each polynomial factor."""
     return (
         setup
-        + f"out := make([]fc.Factor, 8)\nn, err := {call}\nfor _, x := range out[:n] {{\n\tfmt.Println(x.Poly(), x.Multiplicity)\n}}\nfmt.Println(err)"
+        + f"out := make([]fc.Factor, 8)\nn, err := {call}\n"
+        + "for _, x := range out[:n] {\n\tfmt.Println(x.Poly(), x.Multiplicity)\n"
+        + "}\nfmt.Println(err)"
     )
 
 
@@ -291,7 +295,7 @@ EX = {
     "hamming_decode": dec("w, _ := fc.HammingEncode(3, 5)\nd, err := fc.HammingDecode(3, w^4)"),
     "extended_hamming_encode": "w, err := fc.ExtendedHammingEncode(3, 5)\nfmt.Println(w, err)",
     "extended_hamming_decode": dec(
-        ("w, _ := fc.ExtendedHammingEncode(3, 5)\nd, err := fc.ExtendedHammingDecode(3, w^4)")
+        "w, _ := fc.ExtendedHammingEncode(3, 5)\nd, err := fc.ExtendedHammingDecode(3, w^4)"
     ),
     "bch_generator": "g, err := fc.BchGenerator(3, 11, 1)\nfmt.Println(g, err)",
     "bch_dimension": "k, err := fc.BchDimension(3, 11, 1)\nfmt.Println(k, err)",
@@ -637,10 +641,37 @@ d.mkdir(parents=True)
     + ROOT
     + "/go\n"
 )
-go = shutil.which("go")
-if go is None:
-    sys.exit("go executable not found")
-r = subprocess.run([go, "run", "."], cwd=d, capture_output=True, text=True, check=False)
+
+
+async def _run_go(directory: Path) -> subprocess.CompletedProcess[str]:
+    """Run Go examples with a resolved executable and capture both text streams."""
+    go = shutil.which("go")
+    if go is None:
+        sys.exit("go executable not found")
+    process = await asyncio.create_subprocess_exec(
+        go,
+        "run",
+        ".",
+        cwd=directory,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    stdout, stderr = await process.communicate()
+
+    # Match subprocess text mode's default encoding and universal newlines.
+    def text_output(data: bytes) -> str:
+        with io.TextIOWrapper(io.BytesIO(data)) as stream:
+            return stream.read()
+
+    return subprocess.CompletedProcess(
+        [go, "run", "."],
+        process.returncode,
+        text_output(stdout),
+        text_output(stderr),
+    )
+
+
+r = asyncio.run(_run_go(d))
 if r.returncode:
     print(r.stderr)
     sys.exit(1)
@@ -667,7 +698,7 @@ qd.mkdir(parents=True)
 code2 = (G / "qs2.go").read_text(encoding="utf-8")
 (qd / "main.go").write_text(code2)
 (qd / "go.mod").write_text((d / "go.mod").read_text().replace("module run", "module qs"))
-r2 = subprocess.run([go, "run", "."], cwd=qd, capture_output=True, text=True, check=False)
+r2 = asyncio.run(_run_go(qd))
 text = text.replace("@@QS2CODE@@", code2.rstrip("\n")).replace(
     "@@QS2OUT@@", (r2.stdout + r2.stderr).rstrip("\n")
 )

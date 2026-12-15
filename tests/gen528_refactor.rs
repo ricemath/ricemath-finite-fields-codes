@@ -54,21 +54,30 @@ def capture(path, mode='r', *args, **kwargs):
     return original_open(path, mode, *args, **kwargs)
 
 def write_text(path, data, **kwargs):
-    writes[str(path.relative_to(Path.cwd()))] = data
+    writes[str(path.absolute().relative_to(Path.cwd()))] = data
     return len(data)
 
-def launch(args, **kwargs):
+async def launch(*args, **kwargs):
     if Path(kwargs['cwd']).name == 'run':
         stdout = ''.join(f'@@{i}@@\nexample {i}\n' for i in range(200))
-        return SimpleNamespace(returncode=0, stdout=stdout, stderr='')
-    return SimpleNamespace(returncode=0, stdout='quick start\n', stderr='')
+        return Process(stdout, '')
+    return Process('quick start\n', '')
+
+class Process:
+    returncode = 0
+
+    def __init__(self, stdout, stderr):
+        self.stdout, self.stderr = stdout, stderr
+
+    async def communicate(self):
+        return self.stdout.encode(), self.stderr.encode()
 
 with patch('builtins.open', side_effect=capture), \
      patch('pathlib.Path.open', autospec=True, side_effect=capture), \
      patch('pathlib.Path.write_text', autospec=True, side_effect=write_text), \
      patch('pathlib.Path.mkdir'), patch('os.makedirs'), patch('shutil.rmtree'), \
      patch('shutil.which', return_value='/usr/bin/go'), \
-     patch('subprocess.run', side_effect=launch):
+     patch('asyncio.create_subprocess_exec', side_effect=launch):
     namespace = runpy.run_path('.gen528/gen.py')
 assert len(namespace['snips']) == len(namespace['final'])
 assert namespace['parse_params']('a, b []uint32, n int') == [
