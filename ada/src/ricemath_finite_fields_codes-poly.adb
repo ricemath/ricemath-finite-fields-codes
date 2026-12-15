@@ -67,7 +67,10 @@ is
            (if I - Output'First < Len then A (I - Output'First) else 0);
       end loop;
    end Write;
-   procedure Divide (F : Fp; A, B : Scratch; Q, R : out Scratch);
+   procedure Divide (F : Fp; A, B : Scratch; Q, R : out Scratch)
+   with
+     Pre  => F.P >= 2 and then Degree (B) >= 0,
+     Post => Degree (R) < Degree (B);
    procedure Divide (F : Fp; A, B : Scratch; Q, R : out Scratch) is
       DB      : constant Integer := Degree (B);
       Inverse : constant U32 := FF.Inv (F, B (DB)).Value;
@@ -77,6 +80,7 @@ is
       Q := [others => 0];
       R := A;
       while Degree (R) >= DB loop
+         pragma Loop_Variant (Decreases => Degree (R));
          Shift := Degree (R) - DB;
          C := FF.Mul (F, R (Degree (R)), Inverse);
          Q (Shift) := C;
@@ -85,7 +89,8 @@ is
          end loop;
       end loop;
    end Divide;
-   function Product (F : Fp; A, B : Scratch) return Scratch;
+   function Product (F : Fp; A, B : Scratch) return Scratch
+   with Pre => F.P >= 2 and then Degree (A) + Degree (B) < Scratch'Length;
    function Product (F : Fp; A, B : Scratch) return Scratch is
       R : Scratch := [others => 0];
    begin
@@ -96,7 +101,10 @@ is
       end loop;
       return R;
    end Product;
-   function Residue (F : Fp; A, M : Scratch) return Scratch;
+   function Residue (F : Fp; A, M : Scratch) return Scratch
+   with
+     Pre  => F.P >= 2 and then Degree (M) >= 0,
+     Post => Degree (Residue'Result) < Degree (M);
    function Residue (F : Fp; A, M : Scratch) return Scratch is
       Q, R : Scratch;
    begin
@@ -139,6 +147,7 @@ is
 
          when Gcd           =>
             while Degree (Y) >= 0 loop
+               pragma Loop_Variant (Decreases => Degree (Y));
                R := Residue (F, X, Y);
                X := Y;
                Y := R;
