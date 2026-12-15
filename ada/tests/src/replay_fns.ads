@@ -2,7 +2,6 @@ with Fixture_Reader;
 
 --  Test code. Row functions for the replay test, at library level so that
 --  an access value can point to them.
-
 package Replay_Fns
   with SPARK_Mode => Off  --  Test code.
 is

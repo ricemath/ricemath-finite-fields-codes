@@ -38,7 +38,8 @@ procedure Test_Runner is
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Row_Count (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_Reader_Edges (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Reader_Edges
+     (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
@@ -125,14 +126,16 @@ procedure Test_Runner is
       File : Ada.Text_IO.File_Type;
       Tail : constant String := "  tests/fixtures/values.tsv";
    begin
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/fixtures/MANIFEST");
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/fixtures/MANIFEST");
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
-            Line  : constant String := Ada.Text_IO.Get_Line (File);
+            Line : constant String := Ada.Text_IO.Get_Line (File);
             Last  : constant Integer := Line'Last - Tail'Length;
             First : Natural := Last;
          begin
-            if Last >= Line'First and then Line (Last + 1 .. Line'Last) = Tail
+            if Last >= Line'First
+              and then Line (Last + 1 .. Line'Last) = Tail
             then
                while Line (First - 1) /= ' ' loop
                   First := First - 1;
@@ -164,8 +167,7 @@ procedure Test_Runner is
       when E : Fixture_Reader.Fixture_Error =>
          Assert
            (Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (E), "line " & Line)
-            > 0,
+              (Ada.Exceptions.Exception_Message (E), "line " & Line) > 0,
             "message names the line");
    end Expect_Line;
 
@@ -178,30 +180,16 @@ procedure Test_Runner is
       Expect_Line ("a" & HT & "b" & LF & "1" & HT & "2" & LF & "3" & LF, "3");
    end Test_Bad_Row;
 
-   procedure Test_Reader_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Test_Reader_Edges
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
       pragma Unreferenced (T);
-      CR   : constant Character := ASCII.CR;
-      LF   : constant Character := ASCII.LF;
-      HT   : constant Character := ASCII.HT;
-      Data : constant Fixture_Reader.Table :=
-        Fixture_Reader.Parse
-          ("# comment"
-           & CR
-           & LF
-           & "left"
-           & HT
-           & "right"
-           & CR
-           & LF
-           & "x"
-           & HT
-           & CR
-           & LF
-           & "# skip"
-           & CR
-           & LF
-           & HT
-           & "y");
+      CR : constant Character := ASCII.CR;
+      LF : constant Character := ASCII.LF;
+      HT : constant Character := ASCII.HT;
+      Data : constant Fixture_Reader.Table := Fixture_Reader.Parse
+        ("# comment" & CR & LF & "left" & HT & "right" & CR & LF
+         & "x" & HT & CR & LF & "# skip" & CR & LF & HT & "y");
    begin
       Assert (Natural (Data.Rows.Length) = 2, "CRLF and final line");
       Assert (Fixture_Reader.Field (Data, 1, "right") = "", "empty last");
@@ -232,10 +220,9 @@ procedure Test_Runner is
 
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Data         : constant Fixture_Reader.Table :=
+      Data : constant Fixture_Reader.Table :=
         Fixture_Reader.Read ("tests/fixtures/values.tsv");
-      Name         : constant String :=
-        Fixture_Reader.Field (Data, 1, "function");
+      Name : constant String := Fixture_Reader.Field (Data, 1, "function");
       Rows, Failed : Natural;
    begin
       Replay.Run (Data, Name, Replay_Fns.Echo_Out'Access, Rows, Failed);
@@ -261,30 +248,24 @@ procedure Test_Runner is
       return U64'Value (Args (Start + Key'Length + 1 .. Last - 1));
    end Arg;
 
-   function Error_Text (E : Error) return String
-   is (if E.Kind = Invalid_Input
-       then "InvalidInput:" & Image (E.Name)
-       elsif E.Kind = No_Inverse
-       then "NoInverse"
-       else Message (E));
-   function Value (V : U64; E : Error := (Kind => Ok)) return String
-   is (if E.Kind /= Ok
-       then Error_Text (E)
-       else "value=" & Ada.Strings.Fixed.Trim (V'Image, Ada.Strings.Left));
+   function Error_Text (E : Error) return String is
+     (if E.Kind = Invalid_Input then "InvalidInput:" & Image (E.Name)
+      elsif E.Kind = No_Inverse then "NoInverse" else Message (E));
+   function Value (V : U64; E : Error := (Kind => Ok)) return String is
+     (if E.Kind /= Ok then Error_Text (E)
+      else "value=" & Ada.Strings.Fixed.Trim (V'Image, Ada.Strings.Left));
 
    function Evaluate (Data : Table; Row : Positive) return String;
    function Evaluate (Data : Table; Row : Positive) return String is
-      Full   : constant String := Fixture_Reader.Field (Data, Row, "function");
-      Name   : constant String := Full (Full'First + 7 .. Full'Last);
+      Full : constant String := Fixture_Reader.Field (Data, Row, "function");
+      Name : constant String := Full (Full'First + 7 .. Full'Last);
       F      : Fp;
       A, B   : U32 := 0;
       Result : Element_Result;
    begin
       if Name = "is_prime" then
-         return
-           (if Is_Prime (U32 (Arg (Data, Row, "n")))
-            then "value=true"
-            else "value=false");
+         return (if Is_Prime (U32 (Arg (Data, Row, "n")))
+                 then "value=true" else "value=false");
       end if;
       declare
          Built : constant Field_Result := New_Fp (U32 (Arg (Data, Row, "p")));
@@ -303,7 +284,8 @@ procedure Test_Runner is
       A := U32 (Arg (Data, Row, "a"));
       B := U32 (Arg (Data, Row, "b"));
       if Name = "div" or else Name = "inv" then
-         Result := (if Name = "div" then Divide (F, A, B) else Inv (F, A));
+         Result :=
+           (if Name = "div" then Divide (F, A, B) else Inv (F, A));
       elsif Name = "order" then
          declare
             R : constant Order_Result := Order (F, A);
@@ -312,16 +294,11 @@ procedure Test_Runner is
          end;
       else
          Result.Value :=
-           (if Name = "add"
-            then Add (F, A, B)
-            elsif Name = "sub"
-            then Sub (F, A, B)
-            elsif Name = "mul"
-            then Mul (F, A, B)
-            elsif Name = "neg"
-            then Neg (F, A)
-            elsif Name = "pow"
-            then Pow (F, A, Arg (Data, Row, "e"))
+           (if Name = "add" then Add (F, A, B)
+            elsif Name = "sub" then Sub (F, A, B)
+            elsif Name = "mul" then Mul (F, A, B)
+            elsif Name = "neg" then Neg (F, A)
+            elsif Name = "pow" then Pow (F, A, Arg (Data, Row, "e"))
             else raise Program_Error with "unknown field function");
       end if;
       return Value (U64 (Result.Value), Result.Status);
@@ -354,9 +331,9 @@ procedure Test_Runner is
       pragma Unreferenced (T);
       Primes : constant array (Positive range <>) of U32 :=
         [2, 3, 7, 65_521, 4_294_967_291];
-      Data   : constant Table :=
+      Data : constant Table :=
         Fixture_Reader.Read ("tests/fixtures/values.tsv");
-      Rows   : Natural := 0;
+      Rows : Natural := 0;
    begin
       for P of Primes loop
          declare
@@ -377,9 +354,8 @@ procedure Test_Runner is
                   Assert (U64 (P - 1) mod Order (F, A).Value = 0, "order");
                end if;
                for B of Xs loop
-                  Assert
-                    (Mul (F, A, B) = Mul (F => F, A => B, B => A),
-                     "commutative");
+                  Assert (Mul (F, A, B) = Mul (F => F, A => B, B => A),
+                          "commutative");
                   Assert
                     (Add (F, Mul (F, A, B), A) = Mul (F, A, Add (F, B, 1)),
                      "distributive");
@@ -398,14 +374,11 @@ procedure Test_Runner is
       Assert (Inv (New_Fp (7).Value, 0).Status.Kind = No_Inverse, "inverse 0");
       for R in 1 .. Natural (Data.Rows.Length) loop
          if Ada.Strings.Fixed.Index
-              (Fixture_Reader.Field (Data, R, "function"), "field::")
-           = 1
+           (Fixture_Reader.Field (Data, R, "function"), "field::") = 1
          then
             Rows := Rows + 1;
-            Assert
-              (Replay.Same_Value
-                 (Replay.Expected (Data, R), Evaluate (Data, R)),
-               "field fixture" & R'Image);
+            Assert (Replay.Same_Value (Replay.Expected (Data, R),
+                    Evaluate (Data, R)), "field fixture" & R'Image);
          end if;
       end loop;
       Assert (Rows = 505, "all field rows, including errors");

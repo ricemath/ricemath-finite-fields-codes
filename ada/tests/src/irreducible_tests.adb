@@ -173,7 +173,7 @@ package body Irreducible_Tests is
         Fixture_Reader.Read ("tests/fixtures/values.tsv");
       Rows, Failed : Natural;
    begin
-      --  Given generated integer fixtures, replay every value and error exactly.
+      --  Given integer fixtures, replay each value and error exactly.
       Replay.Run
         (Data, "irreducible::is_irreducible", Evaluate'Access, Rows, Failed);
       Assert (Rows = 70 and then Failed = 0, "all irreducibility fixtures");
