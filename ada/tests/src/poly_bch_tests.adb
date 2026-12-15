@@ -69,9 +69,9 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
        elsif E.Kind = No_Value
        then "NoValue"
        else Message (E));
-   function Evaluate
+   function Evaluate_Poly
      (Data : Fixture_Reader.Table; Row : Positive) return String;
-   function Evaluate
+   function Evaluate_Poly
      (Data : Fixture_Reader.Table; Row : Positive) return String
    is
       Full    : constant String :=
@@ -86,45 +86,57 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Outp, R : Vector (0 .. 132) := [others => 7];
       N, NR   : Natural := 0;
       E       : Error;
-      W       : Word_Result;
-      Pair    : Pair_Result;
       F       : constant Fp := (P => U32 (V ("p")));
    begin
-      if Full (Full'First .. Full'First + 4) = "poly:" then
-         if Name = "degree" then
+      if Name = "degree" then
+         return
+           "value="
+           & (if Degree (A) < 0 then "none" else Num (U64 (Degree (A))));
+      elsif Name = "eval" then
+         declare
+            X : constant Element_Result := Eval (F, A, U32 (V ("x")));
+         begin
             return
-              "value="
-              & (if Degree (A) < 0 then "none" else Num (U64 (Degree (A))));
-         elsif Name = "eval" then
-            declare
-               X : constant Element_Result := Eval (F, A, U32 (V ("x")));
-            begin
-               return
-                 (if X.Status.Kind /= Ok
-                  then Err (X.Status)
-                  else "value=" & Num (U64 (X.Value)));
-            end;
-         elsif Name = "div_rem" then
-            Div_Rem (F, A, B, Outp, R, N, NR, E);
-         else
-            Compute
-              (F,
-               (if Name = "rem" then Remainder else Operation'Value (Name)),
-               A,
-               B,
-               M,
-               (if Name = "scale" then V ("c") else V ("e")),
-               Outp,
-               N,
-               E);
-         end if;
-         if E.Kind /= Ok then
-            return Err (E);
-         elsif Name = "div_rem" then
-            return "q=" & Text (Outp, N) & ";r=" & Text (R, NR);
-         end if;
-         return "out=" & Text (Outp, N);
-      elsif Full = "bch::qr_generators" then
+              (if X.Status.Kind /= Ok
+               then Err (X.Status)
+               else "value=" & Num (U64 (X.Value)));
+         end;
+      elsif Name = "div_rem" then
+         Div_Rem (F, A, B, Outp, R, N, NR, E);
+      else
+         Compute
+           (F,
+            (if Name = "rem" then Remainder else Operation'Value (Name)),
+            A,
+            B,
+            M,
+            (if Name = "scale" then V ("c") else V ("e")),
+            Outp,
+            N,
+            E);
+      end if;
+      if E.Kind /= Ok then
+         return Err (E);
+      elsif Name = "div_rem" then
+         return "q=" & Text (Outp, N) & ";r=" & Text (R, NR);
+      end if;
+      return "out=" & Text (Outp, N);
+   end Evaluate_Poly;
+   function Evaluate_Bch
+     (Data : Fixture_Reader.Table; Row : Positive) return String;
+   function Evaluate_Bch
+     (Data : Fixture_Reader.Table; Row : Positive) return String
+   is
+      Full : constant String := Fixture_Reader.Field (Data, Row, "function");
+      Args : constant String := Fixture_Reader.Field (Data, Row, "args");
+      function V (Key : String) return U64
+      is (U64'Value (Arg (Args, Key)));
+      Outp : Vector (0 .. 132) := [others => 7];
+      E    : Error;
+      W    : Word_Result;
+      Pair : Pair_Result;
+   begin
+      if Full = "bch::qr_generators" then
          Pair := Qr_Generators (U32 (V ("n")));
          return
            (if Pair.Status.Kind /= Ok
@@ -157,7 +169,17 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
         (if W.Status.Kind /= Ok
          then Err (W.Status)
          else "value=" & Num (W.Value));
-   end Evaluate;
+   end Evaluate_Bch;
+   function Evaluate
+     (Data : Fixture_Reader.Table; Row : Positive) return String;
+   function Evaluate
+     (Data : Fixture_Reader.Table; Row : Positive) return String
+   is (if Ada.Strings.Fixed.Index
+            (Fixture_Reader.Field (Data, Row, "function"), "poly::")
+         = 1
+       then Evaluate_Poly (Data, Row)
+       else Evaluate_Bch (Data, Row));
+
    procedure Properties;
    procedure Properties is
       F                                         : constant Fp := (P => 13);
