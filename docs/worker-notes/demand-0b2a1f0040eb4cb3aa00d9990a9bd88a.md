@@ -12,3 +12,4 @@ The full gate has passed prerequisite, fixture, specification, formatting and li
 The standard Rust tests, doctests, and validation report check passed. The gate is now testing no_std; the Ada changes remain verified by the focused build and eight AUnit tests.
 The gate is still building no_std tests and has reported no failure. No further code changes are needed based on the focused Ada and Go checks.
 The no_std tests, documentation build, and microcontroller target build passed. The full gate has reached the Go port checks.
+The gate stopped at Go staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME under target/cache; this changes only the command environment.
