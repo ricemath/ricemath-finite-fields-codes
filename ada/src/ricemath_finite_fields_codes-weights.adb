@@ -10,7 +10,7 @@ is
 
    subtype U128 is Interfaces.Unsigned_128;
 
-   Overflowed : constant Error := Overflow_Error ("weight arithmetic");
+   Overflowed   : constant Error := Overflow_Error ("weight arithmetic");
    Max_Messages : constant := 2**24;
 
    --  The checked operations of i128: Fits is False when the result does not
@@ -42,8 +42,7 @@ is
    procedure Add_Checked (A, B : Int128; R : out Int128; Fits : out Boolean);
    procedure Add_Checked (A, B : Int128; R : out Int128; Fits : out Boolean) is
    begin
-      Fits :=
-        (if B > 0 then A <= Int128'Last - B else A >= Int128'First - B);
+      Fits := (if B > 0 then A <= Int128'Last - B else A >= Int128'First - B);
       R := (if Fits then A + B else 0);
    end Add_Checked;
 
@@ -95,7 +94,7 @@ is
         Integer'Max (0, Integer (J) - (Integer (N) - Integer (X)));
       Last   : constant Integer := Integer (U32'Min (J, X));
       Value  : Int128;
-      Fits     : Boolean;
+      Fits   : Boolean;
    begin
       if Q < 2 then
          Result.Status := Invalid ("q", "must be at least 2");
@@ -134,7 +133,7 @@ is
    is
       Messages : U64 := 1;
       Word     : array (0 .. Max_Degree - 1) of U32 := [others => 0];
-      Counter   : array (0 .. Max_Degree - 1) of U32 := [others => 0];
+      Counter  : array (0 .. Max_Degree - 1) of U32 := [others => 0];
       Weight   : Natural;
       Row      : Natural;
    begin
@@ -196,7 +195,7 @@ is
       Size_Ok     : Boolean := True;
       Divisor     : Int128;
       Sum, Term   : Int128;
-      Fits          : Boolean;
+      Fits        : Boolean;
       K_Value     : Int128_Result;
       Quotient    : Int128;
       Bad_A       : constant Error :=
@@ -242,8 +241,7 @@ is
                Status := K_Value.Status;
                return;
             end if;
-            Mul_Checked
-              (Int128 (A (A'First + I)), K_Value.Value, Term, Fits);
+            Mul_Checked (Int128 (A (A'First + I)), K_Value.Value, Term, Fits);
             if Fits then
                Add_Checked (Sum, Term, Sum, Fits);
             end if;

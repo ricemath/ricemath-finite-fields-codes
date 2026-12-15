@@ -41,8 +41,7 @@ is
    is (Len => G.Len, C => Coeffs (G.Coeffs));
 
    --  The shape of every Poly call: the result is read back from the buffer.
-   function Result (Output : Coeffs; Len : Natural; S : Error)
-      return Poly_Val
+   function Result (Output : Coeffs; Len : Natural; S : Error) return Poly_Val
    is (if S.Kind = Ok then (Len => Len, C => Output) else (others => <>));
 
    function Gcd (F : Fp; A, B : Poly_Val) return Poly_Val is
@@ -126,8 +125,8 @@ is
       return Result (O, L, S);
    end Mul_Mod;
 
-   function Pow_Mod (F : Fp; A : Poly_Val; E : U64; M : Poly_Val)
-      return Poly_Val
+   function Pow_Mod
+     (F : Fp; A : Poly_Val; E : U64; M : Poly_Val) return Poly_Val
    is
       O : Coeffs := [others => 0];
       L : Natural;

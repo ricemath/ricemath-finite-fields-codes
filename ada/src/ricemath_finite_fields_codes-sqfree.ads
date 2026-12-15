@@ -50,8 +50,8 @@ is
    function Monic (F : Fp; A : Poly_Val) return Poly_Val;
    function Derivative (F : Fp; A : Poly_Val) return Poly_Val;
    function Mul_Mod (F : Fp; A, B, M : Poly_Val) return Poly_Val;
-   function Pow_Mod (F : Fp; A : Poly_Val; E : U64; M : Poly_Val)
-      return Poly_Val;
+   function Pow_Mod
+     (F : Fp; A : Poly_Val; E : U64; M : Poly_Val) return Poly_Val;
 
    --  Write Source (sorted by label or by coefficients) into Output, which is
    --  cleared first. Buffer_Too_Small out names the count when Output is
