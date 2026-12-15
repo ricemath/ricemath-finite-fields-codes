@@ -1,0 +1,2 @@
+- Plan: Ada test units ada/tests/src/fixture_reader and replay; AUnit tests for row counts and bad-row line errors.
+- Finding: this crate has no libm dependency, no f64 and no Float trait in src/ or Cargo.lock, so there is no libm function to port. I do not invent one.
