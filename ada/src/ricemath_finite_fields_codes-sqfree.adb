@@ -1,5 +1,5 @@
 package body Ricemath_Finite_Fields_Codes.Sqfree
-  with SPARK_Mode => Off  --  Large record values and loops with out parameters.
+  with SPARK_Mode => Off  --  Large values, out loops.
 is
    use type U32;
    use type U64;
@@ -34,12 +34,12 @@ is
    begin
       G.Multiplicity := Label;
       G.Len := P.Len;
-      G.Coeffs := P.C;
+      G.Coeffs := Coeff_Array (P.C);
       return G;
    end Entry_Of;
 
    function Poly_Of (G : Factor) return Poly_Val
-   is (Len => G.Len, C => G.Coeffs);
+   is (Len => G.Len, C => Coeffs (G.Coeffs));
 
    --  The shape of every Poly call: the result is read back from the buffer.
    function Result (Output : Coeffs; Len : Natural; S : Error)

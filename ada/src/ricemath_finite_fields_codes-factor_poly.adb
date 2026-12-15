@@ -2,7 +2,7 @@ with Interfaces;
 with Ricemath_Finite_Fields_Codes.Field;
 
 package body Ricemath_Finite_Fields_Codes.Factor_Poly
-  with SPARK_Mode => Off  --  Large record values and loops with out parameters.
+  with SPARK_Mode => Off  --  Large values, out loops.
 is
    use type U32;
    use type U64;

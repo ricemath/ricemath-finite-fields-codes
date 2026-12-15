@@ -1,7 +1,7 @@
 with Ricemath_Finite_Fields_Codes.Poly;
 
 package Ricemath_Finite_Fields_Codes.Sqfree
-  with SPARK_Mode => Off  --  Large record values and loops with out parameters.
+  with SPARK_Mode => Off  --  Large values, out loops.
 is
    type Factor_Vector is array (Natural range <>) of Factor;
 

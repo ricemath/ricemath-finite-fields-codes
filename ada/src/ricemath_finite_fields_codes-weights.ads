@@ -1,7 +1,7 @@
 with Ricemath_Finite_Fields_Codes.Poly;
 
 package Ricemath_Finite_Fields_Codes.Weights
-  with SPARK_Mode => Off  --  128-bit checked arithmetic and loops with out parameters.
+  with SPARK_Mode => Off  --  128-bit checked arithmetic.
 is
    --  Signed 128-bit integer, as i128 in Rust.
    subtype Int128 is Long_Long_Long_Integer;

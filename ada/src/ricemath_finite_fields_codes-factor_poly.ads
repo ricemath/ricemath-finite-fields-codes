@@ -2,7 +2,7 @@ with Ricemath_Finite_Fields_Codes.Poly;
 with Ricemath_Finite_Fields_Codes.Sqfree;
 
 package Ricemath_Finite_Fields_Codes.Factor_Poly
-  with SPARK_Mode => Off  --  Large record values and loops with out parameters.
+  with SPARK_Mode => Off  --  Large values, out loops.
 is
    --  The Rust module is factor. The Ada name differs because Factor is the
    --  record type of the parent package.
