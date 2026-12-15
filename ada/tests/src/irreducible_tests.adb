@@ -1,5 +1,5 @@
 with Ada.Strings.Fixed;
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;             use AUnit.Assertions;
 with Fixture_Reader;
 with Replay;
 with Ricemath_Finite_Fields_Codes; use Ricemath_Finite_Fields_Codes;
@@ -15,11 +15,12 @@ package body Irreducible_Tests is
    function Evaluate
      (Data : Fixture_Reader.Table; Row : Positive) return String
    is
-      Args : constant String := Fixture_Reader.Field (Data, Row, "args");
+      Args  : constant String := Fixture_Reader.Field (Data, Row, "args");
       Split : constant Natural := Ada.Strings.Fixed.Index (Args, ";f=[");
-      F : constant Fp := (P => U32'Value (Args (Args'First + 2 .. Split - 1)));
-      A : Vector (0 .. Args'Length) := [others => 0];
-      N : Natural := 0;
+      F     : constant Fp :=
+        (P => U32'Value (Args (Args'First + 2 .. Split - 1)));
+      A     : Vector (0 .. Args'Length) := [others => 0];
+      N     : Natural := 0;
       First : Positive := Split + 4;
    begin
       for I in First .. Args'Last loop
@@ -57,7 +58,7 @@ package body Irreducible_Tests is
    function Mobius (N : Positive) return Integer;
    function Mobius (N : Positive) return Integer is
       Remaining : Positive := N;
-      Sign : Integer := 1;
+      Sign      : Integer := 1;
    begin
       for Q in 2 .. N loop
          if Remaining mod Q = 0 then
@@ -101,11 +102,11 @@ package body Irreducible_Tests is
    end Gauss_Counts;
    procedure Products;
    procedure Products is
-      F : constant Fp := (P => 7);
-      Seed : U32 := 17;
+      F       : constant Fp := (P => 7);
+      Seed    : U32 := 17;
       Product : Vector (0 .. 9);
-      Len : Natural;
-      E : Error;
+      Len     : Natural;
+      E       : Error;
    begin
       --  Given nonconstant factors, their product must be reducible.
       for I in 0 .. 19 loop
@@ -127,7 +128,7 @@ package body Irreducible_Tests is
    end Products;
    procedure Validation;
    procedure Validation is
-      F : constant Fp := (P => 7);
+      F    : constant Fp := (P => 7);
       Long : Vector (0 .. Max_Degree + 1) := [others => 1];
       High : constant Vector (Natural'Last - 2 .. Natural'Last) := [0, 3, 0];
    begin
@@ -135,23 +136,27 @@ package body Irreducible_Tests is
       Long (0) := 7;
       Assert
         (Is_Irreducible (F, Long).Status
-         = Invalid ("f", "each coefficient must be below p"), "coefficient first");
+         = Invalid ("f", "each coefficient must be below p"),
+         "coefficient first");
       Long (0) := 1;
       Assert
         (Is_Irreducible (F, Long).Status
-         = Invalid ("f", "degree above MAX_DEGREE"), "degree");
+         = Invalid ("f", "degree above MAX_DEGREE"),
+         "degree");
       Assert
         (Is_Irreducible (F, []).Status
-         = Invalid ("f", "is the zero polynomial"), "zero");
+         = Invalid ("f", "is the zero polynomial"),
+         "zero");
       Assert
         (Is_Irreducible (F, [1]).Status
-         = Invalid ("f", "degree must be at least 1"), "constant");
+         = Invalid ("f", "degree must be at least 1"),
+         "constant");
       Assert (Is_Irreducible (F, High).Value, "high bounds and trailing zero");
       Assert (Is_Irreducible ((P => 2), [0, 1, 0]).Value, "linear x");
       --  Given a nonzero scalar, scaling preserves the answer.
       for Code in U32 range 0 .. 48 loop
          declare
-            A : constant Vector := Candidate (Code, 7, 2);
+            A      : constant Vector := Candidate (Code, 7, 2);
             Scaled : Vector (4 .. 7) := [others => 0];
          begin
             for I in A'Range loop
@@ -164,7 +169,7 @@ package body Irreducible_Tests is
    end Validation;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Data : constant Fixture_Reader.Table :=
+      Data         : constant Fixture_Reader.Table :=
         Fixture_Reader.Read ("tests/fixtures/values.tsv");
       Rows, Failed : Natural;
    begin
