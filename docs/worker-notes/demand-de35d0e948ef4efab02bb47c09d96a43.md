@@ -1,4 +1,0 @@
-- Plan: Ada test units ada/tests/src/fixture_reader and replay; AUnit tests for row counts and bad-row line errors.
-- Finding: this crate has no libm dependency, no f64 and no Float trait in src/ or Cargo.lock, so there is no libm function to port. I do not invent one.
-- Wrote fixture_reader, replay and 4 AUnit tests in test_runner.adb.
-- gprbuild and tools/gate.sh were refused by the permission layer here, so the code is NOT compiled or run. The next run must build it and fix any compile error.
