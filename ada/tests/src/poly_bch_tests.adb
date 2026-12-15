@@ -1,4 +1,3 @@
-with Ada.Text_IO;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;        use Ada.Strings.Unbounded;
 with AUnit.Assertions;             use AUnit.Assertions;
@@ -318,13 +317,19 @@ package body Poly_Bch_Tests is
    end Code_Properties;
    function Binary_Rem (A, B : U64) return U64;
    function Binary_Rem (A, B : U64) return U64 is
-      R : U64 := A;
-      X : U64;
+      R       : U64 := A;
+      X, Lead : U64;
+      Top     : U64 := 1;
    begin
-      while R >= B loop
+      while Top <= B / 2 loop
+         Top := Top * 2;
+      end loop;
+      while R >= Top loop
          X := B;
-         while X <= R / 2 loop
+         Lead := Top;
+         while Lead <= R / 2 loop
             X := X * 2;
+            Lead := Lead * 2;
          end loop;
          R := R xor X;
       end loop;
@@ -356,7 +361,6 @@ package body Poly_Bch_Tests is
    begin
       --  Given QR generators, encoding preserves messages and divisibility.
       for N of Lengths loop
-         Ada.Text_IO.Put_Line ("QR" & N'Image);
          Pair := Qr_Generators (N);
          Assert
            (Pair.Status.Kind = Ok and then Pair.First < Pair.Second,
@@ -482,9 +486,7 @@ package body Poly_Bch_Tests is
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Ada.Text_IO.Put_Line ("properties");
       Properties;
-      Ada.Text_IO.Put_Line ("codes");
       Code_Properties;
       Qr_Properties;
       Validation;
