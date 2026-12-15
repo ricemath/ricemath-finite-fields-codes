@@ -8,7 +8,12 @@ use std::process::Command;
 #[test]
 fn given_generator_when_linted_then_no_exceptions_are_needed() {
     let output = Command::new("ruff")
-        .args(["check", "--config", "tools/lint/ruff.toml", ".gen528/gen.py"])
+        .args([
+            "check",
+            "--config",
+            "tools/lint/ruff.toml",
+            ".gen528/gen.py",
+        ])
         .output()
         .unwrap_or_else(|error| panic!("Ruff failed: {error}"));
     assert!(output.status.success(), "{output:?}");
