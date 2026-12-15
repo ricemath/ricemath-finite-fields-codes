@@ -1,10 +1,10 @@
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
-with AUnit.Assertions;                 use AUnit.Assertions;
+with AUnit.Assertions;             use AUnit.Assertions;
 with Fixture_Reader;
 with Interfaces;
 with Replay;
-with Ricemath_Finite_Fields_Codes;     use Ricemath_Finite_Fields_Codes;
+with Ricemath_Finite_Fields_Codes; use Ricemath_Finite_Fields_Codes;
 with Ricemath_Finite_Fields_Codes.Field;
 with Ricemath_Finite_Fields_Codes.Poly;
 with Ricemath_Finite_Fields_Codes.Reed_Muller;
@@ -77,8 +77,8 @@ package body Reed_Tests is
    is ([for I in 0 .. Items (S) - 1 => U32'Value (Item (S, I))]);
 
    function Soft_Of (S : String) return RM.Soft_Vector
-   is ([for I in 0 .. Items (S) - 1
-        => Interfaces.Integer_32'Value (Item (S, I))]);
+   is ([for I in 0 .. Items (S) - 1 =>
+          Interfaces.Integer_32'Value (Item (S, I))]);
 
    function Positions_Of (S : String) return RD.Position_Vector
    is ([for I in 0 .. Items (S) - 1 => Natural'Value (Item (S, I))]);
@@ -106,7 +106,7 @@ package body Reed_Tests is
    function Error_Text (E : Error) return String is
    begin
       case E.Kind is
-         when Invalid_Input =>
+         when Invalid_Input    =>
             return "InvalidInput:" & Image (E.Name);
 
          when Buffer_Too_Small =>
@@ -115,7 +115,7 @@ package body Reed_Tests is
          when Decoding_Failure =>
             return "DecodingFailure";
 
-         when others =>
+         when others           =>
             return E.Kind'Image;
       end case;
    end Error_Text;
@@ -124,21 +124,24 @@ package body Reed_Tests is
    is (if R.Status.Kind /= Ok
        then Error_Text (R.Status)
        else
-         "codeword=" & Trim (R.Value.Codeword'Image)
-         & ";message=" & Trim (R.Value.Message'Image)
-         & ";errors=" & Trim (R.Value.Errors'Image));
+         "codeword="
+         & Trim (R.Value.Codeword'Image)
+         & ";message="
+         & Trim (R.Value.Message'Image)
+         & ";errors="
+         & Trim (R.Value.Errors'Image));
 
    function Evaluate_Rm
      (Data : Fixture_Reader.Table; Row : Positive) return String;
    function Evaluate_Rm
      (Data : Fixture_Reader.Table; Row : Positive) return String
    is
-      Name : constant String := Fixture_Reader.Field (Data, Row, "function");
-      Args : constant String := Fixture_Reader.Field (Data, Row, "args");
-      R    : constant U32 :=
+      Name   : constant String := Fixture_Reader.Field (Data, Row, "function");
+      Args   : constant String := Fixture_Reader.Field (Data, Row, "args");
+      R      : constant U32 :=
         (if Arg (Args, "r") = "" then 0 else U32 (Number (Args, "r")));
-      M    : constant U32 := U32 (Number (Args, "m"));
-      Rows : RM.U64_Vector (0 .. 63) := [others => 1];
+      M      : constant U32 := U32 (Number (Args, "m"));
+      Rows   : RM.U64_Vector (0 .. 63) := [others => 1];
       Count  : Natural;
       Status : Error;
    begin
@@ -164,8 +167,7 @@ package body Reed_Tests is
          begin
             for I in 0 .. Count - 1 loop
                Ada.Strings.Unbounded.Append
-                 (Text,
-                  (if I = 0 then "" else ",") & Trim (Rows (I)'Image));
+                 (Text, (if I = 0 then "" else ",") & Trim (Rows (I)'Image));
             end loop;
             return Ada.Strings.Unbounded.To_String (Text) & "]";
          end;
@@ -217,16 +219,26 @@ package body Reed_Tests is
             else "out=" & List (Output, Len));
       elsif Name = "reed_solomon::rs_encode" then
          RS.Rs_Encode
-           (Made.Value, N, K, Alpha, Vector_Of (Arg (Args, "message")),
-            Output, Status);
+           (Made.Value,
+            N,
+            K,
+            Alpha,
+            Vector_Of (Arg (Args, "message")),
+            Output,
+            Status);
          return
            (if Status.Kind /= Ok
             then Error_Text (Status)
             else "out=" & List (Output, N));
       elsif Name = "reed_solomon::rs_syndromes" then
          RS.Rs_Syndromes
-           (Made.Value, N, K, Alpha, Vector_Of (Arg (Args, "word")),
-            Output, Status);
+           (Made.Value,
+            N,
+            K,
+            Alpha,
+            Vector_Of (Arg (Args, "word")),
+            Output,
+            Status);
          return
            (if Status.Kind /= Ok
             then Error_Text (Status)
@@ -239,8 +251,15 @@ package body Reed_Tests is
             else Positions_Of (Arg (Args, "erasures")));
       begin
          RD.Rs_Decode_Erasures
-           (Made.Value, N, K, Alpha, Vector_Of (Arg (Args, "word")), Erasures,
-            Output, Len, Status);
+           (Made.Value,
+            N,
+            K,
+            Alpha,
+            Vector_Of (Arg (Args, "word")),
+            Erasures,
+            Output,
+            Len,
+            Status);
       end;
       if Status.Kind /= Ok then
          return Error_Text (Status);
@@ -299,8 +318,7 @@ package body Reed_Tests is
                   D : constant RM.Decode_Result := RM.Rm_Decode (R, M, C);
                begin
                   Assert
-                    (D.Status.Kind = Ok
-                     and then D.Value = (C, Message, 0),
+                    (D.Status.Kind = Ok and then D.Value = (C, Message, 0),
                      "clean round trip");
                   if R < M and then M - R >= 2 then
                      for Bit in 0 .. 2**Natural (M) - 1 loop

@@ -28,7 +28,8 @@ is
          if Field (T, R, "function") = Function_Name then
             Rows := Rows + 1;
             if not Same_Value (Expected (T, R), Item (T, R)) then
-               Failed := Failed + 1;            end if;
+               Failed := Failed + 1;
+            end if;
          end if;
       end loop;
    end Run;
