@@ -1,5 +1,0 @@
-Trim 20 lines from the Ada test helpers to meet the 400-line budget
-
-Same checks and behaviour. Expect_Line now fails when no error is raised.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
