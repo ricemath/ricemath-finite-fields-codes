@@ -1,7 +1,6 @@
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;        use Ada.Strings.Unbounded;
 with AUnit.Assertions;             use AUnit.Assertions;
-with AUnit.Test_Cases;
 with Fixture_Reader;
 with Replay;
 with Ricemath_Finite_Fields_Codes; use Ricemath_Finite_Fields_Codes;
