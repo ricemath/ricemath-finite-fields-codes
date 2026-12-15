@@ -134,7 +134,7 @@ is
    is
       Messages : U64 := 1;
       Word     : array (0 .. Max_Degree - 1) of U32 := [others => 0];
-      Digits   : array (0 .. Max_Degree - 1) of U32 := [others => 0];
+      Counter   : array (0 .. Max_Degree - 1) of U32 := [others => 0];
       Weight   : Natural;
       Row      : Natural;
    begin
@@ -177,9 +177,9 @@ is
             for J in 0 .. N - 1 loop
                Word (J) := Field.Add (F, Word (J), Generator (Row + J));
             end loop;
-            Digits (I) := Digits (I) + 1;
-            exit when Digits (I) < F.P;
-            Digits (I) := 0;
+            Counter (I) := Counter (I) + 1;
+            exit when Counter (I) < F.P;
+            Counter (I) := 0;
          end loop;
       end loop;
    end Weight_Distribution;
