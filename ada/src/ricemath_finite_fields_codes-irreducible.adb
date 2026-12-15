@@ -3,7 +3,6 @@ with Ricemath_Finite_Fields_Codes.Field;
 package body Ricemath_Finite_Fields_Codes.Irreducible
   with SPARK_Mode => On
 is
-   use type U32;
    use Poly;
    subtype Scratch is Vector (0 .. Max_Degree);
    --  Normalize only after all input checks, as in checked_f in Rust.
