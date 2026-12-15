@@ -5,8 +5,7 @@ is
 
    --  N is at most U32'Last. Reduced products fit in U64 exactly.
    function Pow_Mod (A, E, N : U64) return U64
-   with Pre => N >= 2 and then N <= U64 (U32'Last),
-        Post => Pow_Mod'Result < N;
+   with Pre => N >= 2 and then N <= U64 (U32'Last), Post => Pow_Mod'Result < N;
    function Strong_Prime (N, D : U64; S : Natural; Base : U64) return Boolean
    with Pre => N >= 2 and then N <= U64 (U32'Last);
 
@@ -148,10 +147,13 @@ is
       --  Factor P - 1 in ascending order and remove each prime power from E
       --  while the field power remains 1. P - 1 fits in U32.
       while Rest > 1 loop
-         pragma Loop_Invariant
-           (Rest >= 1 and then Rest < U64 (F.P)
-            and then Q >= 2 and then Q <= U64 (U32'Last) + 2
-            and then E >= 1);
+         pragma
+           Loop_Invariant
+             (Rest >= 1
+                and then Rest < U64 (F.P)
+                and then Q >= 2
+                and then Q <= U64 (U32'Last) + 2
+                and then E >= 1);
          pragma Loop_Variant (Decreases => Rest, Increases => Q);
          if Q > Rest / Q then
             Q := Rest;
