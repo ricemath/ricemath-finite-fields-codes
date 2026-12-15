@@ -28,14 +28,14 @@ fn given_generator_when_rendered_then_text_and_examples_stay_exact() {
     assert!(output.status.success(), "{output:?}");
 }
 
-const RENDER_CHECK: &str = r#"
+const RENDER_CHECK: &str = r"
+import asyncio
 import builtins
 import hashlib
 import io
 import json
 import runpy
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import patch
 
 writes = {}
@@ -84,6 +84,24 @@ with patch('builtins.open', side_effect=capture), \
      patch('shutil.which', return_value='/usr/bin/go'), \
      patch('asyncio.create_subprocess_exec', side_effect=launch):
     namespace = runpy.run_path('.gen528/gen.py')
+# Exercise subprocess edge cases without launching Go or touching outputs.
+async def failed_launch(*args, **kwargs):
+    process = Process('line\r\nnext\r', 'failure\r\n')
+    process.returncode = 7
+    return process
+
+with patch('shutil.which', return_value='/usr/bin/go'), \
+     patch('asyncio.create_subprocess_exec', side_effect=failed_launch):
+    result = asyncio.run(namespace['_run_go'](Path.cwd()))
+    assert result.returncode == 7
+    assert result.stdout == 'line\nnext\n' and result.stderr == 'failure\n'
+with patch('shutil.which', return_value=None):
+    try:
+        asyncio.run(namespace['_run_go'](Path.cwd()))
+    except SystemExit as error:
+        assert str(error) == 'go executable not found'
+    else:
+        raise AssertionError('missing executable accepted')
 assert len(namespace['snips']) == len(namespace['final'])
 assert namespace['parse_params']('a, b []uint32, n int') == [
     ('a', '[]uint32'), ('b', '[]uint32'), ('n', 'int')]
@@ -96,4 +114,4 @@ assert namespace['input_items']('plain text; `x`, a value.') == {'x': 'a value'}
 writes = {key: value.replace(str(Path.cwd()), '<ROOT>') for key, value in writes.items()}
 digest = hashlib.sha256(json.dumps(writes, sort_keys=True).encode()).hexdigest()
 assert digest == 'f623c04f83d37eb0402c3858bfaa49f2fb867526eaec4824640f6639c558a6bc', digest
-"#;
+";
