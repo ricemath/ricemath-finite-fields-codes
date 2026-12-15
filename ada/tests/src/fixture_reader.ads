@@ -5,6 +5,7 @@ with Ada.Strings.Unbounded;
 --  Rules as in tests/common/: '#' lines are comments, the first other line
 --  holds the column names, and a row has as many fields as the header. A bad
 --  line raises Fixture_Error, and the message names the line number.
+
 package Fixture_Reader
   with SPARK_Mode => Off  --  Test code: containers and exceptions.
 is
@@ -17,7 +18,9 @@ is
 
    package Row_Vectors is new
      Ada.Containers.Vectors
-       (Positive, Field_Vectors.Vector, Field_Vectors."=");
+       (Positive,
+        Field_Vectors.Vector,
+        Field_Vectors."=");
 
    type Table is record
       Columns : Field_Vectors.Vector;

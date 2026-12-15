@@ -64,9 +64,13 @@ is
                Have_Hdr := True;
             elsif Fields.Length /= Result.Columns.Length then
                raise Fixture_Error
-                 with "fixture line" & Number'Image & ": got"
-                      & Fields.Length'Image & " fields, want"
-                      & Result.Columns.Length'Image;
+                 with
+                   "fixture line"
+                   & Number'Image
+                   & ": got"
+                   & Fields.Length'Image
+                   & " fields, want"
+                   & Result.Columns.Length'Image;
             else
                Result.Rows.Append (Fields);
             end if;
@@ -131,9 +135,9 @@ is
    procedure Parse_Float
      (Item : String; Value : out Long_Float; Present : out Boolean)
    is
-      Low  : constant String := Ada.Characters.Handling.To_Lower (Item);
-      Nan  : constant Long_Float := From_Bits (16#7FF8_0000_0000_0000#);
-      Inf  : constant Long_Float := From_Bits (16#7FF0_0000_0000_0000#);
+      Low : constant String := Ada.Characters.Handling.To_Lower (Item);
+      Nan : constant Long_Float := From_Bits (16#7FF8_0000_0000_0000#);
+      Inf : constant Long_Float := From_Bits (16#7FF0_0000_0000_0000#);
    begin
       Value := 0.0;
       Present := Low /= "-";
