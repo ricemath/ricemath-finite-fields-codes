@@ -17,32 +17,30 @@ is
    end Degree;
    function Check
      (F : Fp; A : Vector; Name : String; Nonzero : Boolean := False)
-      return Error;
+      return Error
+   with
+     Post =>
+       (if Check'Result.Kind = Ok
+        then
+          Degree (A) <= Max_Degree
+          and then (not Nonzero or else Degree (A) >= 0));
    function Check
      (F : Fp; A : Vector; Name : String; Nonzero : Boolean := False)
-      return Error is
-   begin
-      for C of A loop
-         if C >= F.P then
-            return Invalid (Name, "each coefficient must be below p");
-         end if;
-      end loop;
-      if Degree (A) > Max_Degree then
-         return Invalid (Name, "degree above MAX_DEGREE");
-      elsif Nonzero and then Degree (A) < 0 then
-         return Invalid (Name, "is the zero polynomial");
-      end if;
-      return (Kind => Ok);
-   end Check;
-   function Copy (A : Vector) return Scratch;
-   function Copy (A : Vector) return Scratch is
-      R : Scratch := [others => 0];
-   begin
-      for I in 0 .. Integer'Min (A'Length, R'Length) - 1 loop
-         R (I) := A (A'First + I);
-      end loop;
-      return R;
-   end Copy;
+      return Error
+   is (if (for some C of A => C >= F.P)
+       then Invalid (Name, "each coefficient must be below p")
+       elsif Degree (A) > Max_Degree
+       then Invalid (Name, "degree above MAX_DEGREE")
+       elsif Nonzero and then Degree (A) < 0
+       then Invalid (Name, "is the zero polynomial")
+       else (Kind => Ok));
+   function Copy (A : Vector) return Scratch
+   with
+     Pre  => Degree (A) <= Max_Degree,
+     Post => Degree (Copy'Result) <= Max_Degree;
+   function Copy (A : Vector) return Scratch
+   is ([for I in Scratch'Range =>
+          (if I < A'Length then A (A'First + I) else 0)]);
    procedure Write
      (A      : Scratch;
       Name   : String;
@@ -112,7 +110,16 @@ is
       return R;
    end Residue;
    function Calculate
-     (F : Fp; Mode : Operation; A, B, M : Scratch; C : U64) return Scratch;
+     (F : Fp; Mode : Operation; A, B, M : Scratch; C : U64) return Scratch
+   with
+     Pre =>
+       F.P >= 2
+       and then Degree (A) <= Max_Degree
+       and then Degree (B) <= Max_Degree
+       and then Degree (M) <= Max_Degree
+       and then (Mode /= Monic or else Degree (A) >= 0)
+       and then (Mode /= Remainder or else Degree (B) >= 0)
+       and then (Mode not in Mul_Mod | Pow_Mod or else Degree (M) >= 0);
    function Calculate
      (F : Fp; Mode : Operation; A, B, M : Scratch; C : U64) return Scratch
    is

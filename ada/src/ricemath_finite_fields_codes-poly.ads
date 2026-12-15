@@ -7,7 +7,8 @@ is
    subtype Element_Result is Field.Element_Result;
    --  Unitless coefficients, low degree first. Degree -1 means zero.
    --  Degree has no input checks or errors and ignores trailing zeros.
-   function Degree (A : Vector) return Integer;
+   function Degree (A : Vector) return Integer
+   with Post => Degree'Result >= -1 and then Degree'Result < A'Length;
    --  All operations check coefficients and degree <= 64 in argument order.
    --  Invalid_Input names the first bad input. Zero divisors are invalid.
    --  Buffer_Too_Small names the output; success clears its unused tail.
