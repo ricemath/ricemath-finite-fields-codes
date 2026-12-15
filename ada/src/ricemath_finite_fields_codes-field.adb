@@ -149,8 +149,7 @@ is
       while Rest > 1 loop
          pragma
            Loop_Invariant
-             (Rest >= 1
-                and then Rest < U64 (F.P)
+             (Rest < U64 (F.P)
                 and then Q >= 2
                 and then Q <= U64 (U32'Last) + 2
                 and then E >= 1);
