@@ -98,54 +98,37 @@ EXTRA = {
 }
 XD = {
     "rs_decode_erasures": (
-        (
-            "A field; `n`; `k`; `alpha`; `word`, `n` symbols below `p`; "
-            "`erasures`, the places that are lost; `out`, a list of `n` "
-            "places."
-        ),
+        ("A field; `n`; `k`; `alpha`; `word`, `n` symbols below `p`; "
+            "`erasures`, the places that are lost; `out`, a list of `n` places."),
         ("The number of symbols that the decoder changed. The corrected codeword is in `out`."),
-        (
-            "An input is not valid, a place in `erasures` is repeated or out "
+        ("An input is not valid, a place in `erasures` is repeated or out "
             "of range, there are too many erasures, `out` is too short, or "
-            "there is too much damage (a decoding failure)."
-        ),
-        (
-            "Berlekamp-Massey with a locator that starts from the erasures, "
-            "then a Chien search and the Forney formula."
-        ),
+            "there is too much damage (a decoding failure)."),
+        ("Berlekamp-Massey with a locator that starts from the erasures, "
+            "then a Chien search and the Forney formula."),
     ),
     "rm1_decode_ml": (
         "`m`, from 1 to 6; `word`, a number with `2^m` bits.",
-        (
-            "A `BinaryDecoded` value: the nearest codeword, its message and "
-            "the number of wrong bits."
-        ),
+        ("A `BinaryDecoded` value: the nearest codeword, its message and "
+            "the number of wrong bits."),
         "`m` is outside its range, or `word` has too many bits.",
         "It turns the bits into soft values and calls the soft decoder.",
     ),
     "rm1_decode_soft": (
-        (
-            "`m`, from 1 to 6; `soft`, a list of `2^m` signed numbers, each "
-            "from -1048576 to 1048576."
-        ),
-        (
-            "A `BinaryDecoded` value: the best codeword, its message and the "
-            "number of bits that differ from the signs of `soft`."
-        ),
+        ("`m`, from 1 to 6; `soft`, a list of `2^m` signed numbers, each "
+            "from -1048576 to 1048576."),
+        ("A `BinaryDecoded` value: the best codeword, its message and the "
+            "number of bits that differ from the signs of `soft`."),
         ("`m` is outside its range, `soft` has the wrong length, or a value is too large."),
-        (
-            "It finds the codeword with the largest sum of `soft[j]` times "
-            "(-1) to the power of the codeword bit."
-        ),
+        ("It finds the codeword with the largest sum of `soft[j]` times "
+            "(-1) to the power of the codeword bit."),
     ),
     "count_irreducible": (
         "A field; `m`, the degree, from 1 to 64.",
         "The count, as a `*big.Int`.",
         "`m` is outside 1 to 64, or an input is not valid.",
-        (
-            "It sums the Moebius function times a power of `p` over the "
-            "divisors of `m`, and divides by `m`."
-        ),
+        ("It sums the Moebius function times a power of `p` over the "
+            "divisors of `m`, and divides by `m`."),
     ),
     "count_primitive": (
         "A field; `m`, the degree, from 1 to 64.",
@@ -155,28 +138,20 @@ XD = {
     ),
     "qr_generators": (
         "`n`, a prime from 7 to 63 that leaves 1 or 7 when you divide it by 8.",
-        (
-            "Two `uint64` numbers: the two generator polynomials of degree "
-            "`(n-1)/2`, written as bits, the smaller first."
-        ),
+        ("Two `uint64` numbers: the two generator polynomials of degree "
+            "`(n-1)/2`, written as bits, the smaller first."),
         "`n` is not valid, or the two generators do not exist.",
-        (
-            "It takes the greatest common divisor of `x^n + 1` and the "
-            "polynomials of the residues and of the non-residues."
-        ),
+        ("It takes the greatest common divisor of `x^n + 1` and the "
+            "polynomials of the residues and of the non-residues."),
     ),
     "cyclic_encode": (
-        (
-            "`n`, the length, from 2 to 63; `g`, the generator polynomial, "
+        ("`n`, the length, from 2 to 63; `g`, the generator polynomial, "
             "written as bits; `message`, a number below `2^k`, where `k` is "
-            "`n` minus the degree of `g`."
-        ),
+            "`n` minus the degree of `g`."),
         "The codeword as a `uint64`.",
         "`n` is outside its range, `g` is not valid, or the message is too large.",
-        (
-            "It shifts the message up by the degree of `g` and adds the "
-            "remainder after division by `g`."
-        ),
+        ("It shifts the message up by the degree of `g` and adds the "
+            "remainder after division by `g`."),
     ),
 }
 F7 = "f, _ := fc.NewFp(7)\n"
@@ -317,15 +292,13 @@ EX = {
     + (
         "word := make([]uint32, 6)\n_ = fc.RsEncode(f, 6, 4, 3, "
         "[]uint32{1, 2, 3, 4}, word)\nword[2] = f.Add(word[2], 1)\nout := "
-        "make([]uint32, 2)\nerr := fc.RsSyndromes(f, 6, 4, 3, word, "
-        "out)\nfmt.Println(out, err)"
+        "make([]uint32, 2)\nerr := fc.RsSyndromes(f, 6, 4, 3, word, out)\nfmt.Println(out, err)"
     ),
     "rs_decode": F7
     + (
         "word := make([]uint32, 6)\n_ = fc.RsEncode(f, 6, 4, 3, "
         "[]uint32{1, 2, 3, 4}, word)\nword[2] = f.Add(word[2], 1)\nout := "
-        "make([]uint32, 6)\nn, err := fc.RsDecode(f, 6, 4, 3, word, "
-        "out)\nfmt.Println(out, n, err)"
+        "make([]uint32, 6)\nn, err := fc.RsDecode(f, 6, 4, 3, word, out)\nfmt.Println(out, n, err)"
     ),
     "rs_decode_erasures": F7
     + (
@@ -396,16 +369,11 @@ KIND = [
     (
         "ErrInvalidInput",
         "InvalidInputError",
-        (
-            "not valid|outside|not a prime|below 2|not monic|below "
+        ("not valid|outside|not a prime|below 2|not monic|below "
             "1|constant|repeated|not irreducible|zero polynomial|wrong "
-            "length|not below|too large|too many|does not divide|not "
-            "primitive|not the|`m`"
-        ),
-        (
-            "Change the input that the error names (its `Name` field) to a "
-            "value inside the limits of the Inputs table."
-        ),
+            "length|not below|too large|too many|does not divide|not primitive|not the|`m`"),
+        ("Change the input that the error names (its `Name` field) to a "
+            "value inside the limits of the Inputs table."),
     ),
 ]
 
@@ -562,11 +530,9 @@ for key in final:
         ]
     if "[]Factor" in params:
         lines += [
-            (
-                "  - Each `Factor` has `Poly()` (the coefficients, lowest power "
+            ("  - Each `Factor` has `Poly()` (the coefficients, lowest power "
                 "first), `Len` (how many) and `Multiplicity` (the power, or the "
-                "common degree of the factors)."
-            ),
+                "common degree of the factors)."),
             "",
         ]
     if "error" in results:
@@ -622,10 +588,8 @@ shutil.rmtree(d, ignore_errors=True)
 d.mkdir(parents=True)
 (d / "main.go").write_text("\n".join(prog))
 (d / "go.mod").write_text(
-    (
-        "module run\n\ngo 1.24\n\nrequire ricemath.com/finite-fields-codes "
-        "v0.0.0\n\nreplace ricemath.com/finite-fields-codes => "
-    )
+    ("module run\n\ngo 1.24\n\nrequire ricemath.com/finite-fields-codes "
+        "v0.0.0\n\nreplace ricemath.com/finite-fields-codes => ")
     + ROOT
     + "/go\n"
 )
