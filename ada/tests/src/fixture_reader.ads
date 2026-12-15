@@ -2,10 +2,9 @@ with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded;
 
 --  Test code. Reads the tab-separated fixture files of tests/fixtures/.
---  Rules as in tests/common/ and the Go reader: lines that start with '#'
---  are comments, the first other line holds the column names, and every row
---  has as many fields as the header. A bad line raises Fixture_Error and the
---  message names the line number.
+--  Rules as in tests/common/: '#' lines are comments, the first other line
+--  holds the column names, and a row has as many fields as the header. A bad
+--  line raises Fixture_Error, and the message names the line number.
 package Fixture_Reader
   with SPARK_Mode => Off  --  Test code: containers and exceptions.
 is

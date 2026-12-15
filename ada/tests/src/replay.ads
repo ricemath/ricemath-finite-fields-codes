@@ -1,10 +1,8 @@
 with Fixture_Reader;
 
 --  Test code. The replay helper, with the rules of tests/common/: run one
---  function over all its rows and compare by equality. Every fixture value
---  is an exact integer, a boolean or a list, so there is no tolerance. A
---  row with an error expects the text of the column "error"; any other row
---  expects the text of the column "out". Float values compare by bits.
+--  function over its rows and compare by equality (floats by bits, no
+--  tolerance). A row with an error expects column "error", else "out".
 package Replay
   with SPARK_Mode => Off  --  Test code: access to subprogram.
 is
