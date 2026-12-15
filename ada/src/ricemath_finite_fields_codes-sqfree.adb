@@ -139,6 +139,7 @@ is
    end Pow_Mod;
 
    --  The canonical order: by label, or by coefficients from the top degree.
+   function Less (A, B : Factor; By_Label : Boolean) return Boolean;
    function Less (A, B : Factor; By_Label : Boolean) return Boolean is
    begin
       if By_Label then
@@ -166,7 +167,7 @@ is
       Count := 0;
       Status := (Kind => Ok);
       if Output'Length < Source.Count then
-         Status := Buffer_Too_Small_Error ("out", Count => Source.Count);
+         Status := Buffer_Too_Small_Error ("out", Needed => Ricemath_Finite_Fields_Codes.Count (Source.Count));
          return;
       end if;
       for I in 2 .. Sorted.Count loop
