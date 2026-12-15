@@ -3,6 +3,7 @@ with Ricemath_Finite_Fields_Codes.Poly;
 package Ricemath_Finite_Fields_Codes.Bch
   with SPARK_Mode => On
 is
+   use type U32;
    type Word_Result is record
       Value  : U64 := 0;
       Status : Error;
@@ -34,4 +35,13 @@ is
    --  (Message * X**degree(g)) xor its remainder mod g, in coordinate bits.
    --  Invalid_Input n in 2..63, then g dividing X**n+1, then message < 2**k.
    function Cyclic_Encode (N : U32; G, Message : U64) return Word_Result;
+   --  Internal polynomial-basis product modulo Prim, for decoder arithmetic.
+   function Gf_Mul (A, B, Prim, M : U32) return U32
+   with
+     Pre  =>
+       M in 2 .. 6
+       and then Prim / 2**Natural (M) = 1
+       and then A < 2**Natural (M)
+       and then B < 2**Natural (M),
+     Post => Gf_Mul'Result < 2**Natural (M);
 end Ricemath_Finite_Fields_Codes.Bch;

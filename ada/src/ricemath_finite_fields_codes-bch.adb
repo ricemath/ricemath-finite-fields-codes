@@ -27,14 +27,6 @@ is
       end loop;
       return R;
    end Binary_Rem;
-   function Gf_Mul (A, B, Prim, M : U32) return U32
-   with
-     Pre  =>
-       M in 2 .. 6
-       and then Prim / 2**Natural (M) = 1
-       and then A < 2**Natural (M)
-       and then B < 2**Natural (M),
-     Post => Gf_Mul'Result < 2**Natural (M);
    function Gf_Mul (A, B, Prim, M : U32) return U32 is
       X : U32 := A;
       Y : U32 := B;
