@@ -1,15 +1,15 @@
 with Ada.Strings.Fixed;
-with AUnit.Assertions;                        use AUnit.Assertions;
+with AUnit.Assertions;                 use AUnit.Assertions;
 with Fixture_Reader;
 with Replay;
-with Ricemath_Finite_Fields_Codes;            use Ricemath_Finite_Fields_Codes;
+with Ricemath_Finite_Fields_Codes;     use Ricemath_Finite_Fields_Codes;
 with Ricemath_Finite_Fields_Codes.Poly;
-with Ricemath_Finite_Fields_Codes.Bch;
-use Ricemath_Finite_Fields_Codes.Bch;
+with Ricemath_Finite_Fields_Codes.Bch; use Ricemath_Finite_Fields_Codes.Bch;
 with Ricemath_Finite_Fields_Codes.Bch_Decode;
-use Ricemath_Finite_Fields_Codes.Bch_Decode;
 
 package body Bch_Decode_Tests is
+   package Decoder renames Ricemath_Finite_Fields_Codes.Bch_Decode;
+   use Decoder;
    use type U32;
    use type U64;
    function Evaluate
@@ -18,6 +18,7 @@ package body Bch_Decode_Tests is
      (Data : Fixture_Reader.Table; Row : Positive) return String
    is
       Args : constant String := Fixture_Reader.Field (Data, Row, "args");
+      function V (Key : String) return U64;
       function V (Key : String) return U64 is
          First : constant Natural := Ada.Strings.Fixed.Index (Args, Key & "=");
          Last  : Natural := First + Key'Length + 1;
@@ -60,7 +61,8 @@ package body Bch_Decode_Tests is
    end Weight;
    procedure Correct (M, Prim, T : U32; Msg, Code, Mask : U64);
    procedure Correct (M, Prim, T : U32; Msg, Code, Mask : U64) is
-      R : constant Decode_Result := Bch_Decode (M, Prim, T, Code xor Mask);
+      R : constant Decode_Result :=
+        Decoder.Bch_Decode (M, Prim, T, Code xor Mask);
    begin
       Assert
         (R.Status.Kind = Ok and then R.Value = (Code, Msg, Weight (Mask)),
@@ -143,7 +145,7 @@ package body Bch_Decode_Tests is
                     Bch_Encode (M, Prims (M), M - 2, Msg).Value;
                   Word : constant U64 := C xor Pattern (Seed, N, M - 1);
                   R    : constant Decode_Result :=
-                    Bch_Decode (M, Prims (M), M - 2, Word);
+                    Decoder.Bch_Decode (M, Prims (M), M - 2, Word);
                begin
                   if R.Status.Kind = Ok then
                      Assert
@@ -192,7 +194,7 @@ package body Bch_Decode_Tests is
          Bch_Syndromes (C.M, C.Prim, C.T, C.Word, S, E);
          Assert
            (E.Kind = Invalid_Input
-            and then Bch_Decode (C.M, C.Prim, C.T, C.Word).Status = E,
+            and then Decoder.Bch_Decode (C.M, C.Prim, C.T, C.Word).Status = E,
             "error order");
       end loop;
    end Validation;

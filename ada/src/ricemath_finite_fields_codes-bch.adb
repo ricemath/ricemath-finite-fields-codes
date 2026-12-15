@@ -3,7 +3,6 @@ with Ricemath_Finite_Fields_Codes.Field;
 package body Ricemath_Finite_Fields_Codes.Bch
   with SPARK_Mode => On
 is
-   use type U32;
    use type U64;
    function Degree (A : U64) return Natural
    with Post => Degree'Result <= 63;
