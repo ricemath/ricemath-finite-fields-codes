@@ -30,3 +30,5 @@ All 6384 repository Perl tests passed. The gate is testing the standalone Perl d
 Standalone Perl, C smoke checks, WebAssembly replay and Python ctypes tests passed. The gate is building and testing the pyo3 binding.
 The pyo3 build, lint, unit tests and 113 binding tests passed. The gate is checking the wheel build and installation before later binding and Ada stages.
 Wheel installation and MATLAB/Octave replay passed with zero differences. The gate has reached Excel; XLL and Ada checks remain.
+All 47 Excel tests and the XLL cross build passed. The gate is finishing XLL analysis; Ada is the final stage.
+The gate reached XLL Wine execution, then failed because wineserver tried to create a directory under read-only /run/user/1000. I will direct XDG_RUNTIME_DIR under target/runtime and retry this stage before the final full gate.
