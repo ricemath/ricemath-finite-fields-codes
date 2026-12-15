@@ -71,6 +71,24 @@ package body Irreducible_Tests is
       end loop;
       return Sign;
    end Mobius;
+   function Trial_Irreducible (F : Fp; A : Vector) return Boolean;
+   function Trial_Irreducible (F : Fp; A : Vector) return Boolean is
+      R   : Vector (0 .. Max_Degree);
+      Len : Natural;
+      E   : Error;
+   begin
+      --  Independent route: try every monic divisor up to half the degree.
+      for D in 1 .. Degree (A) / 2 loop
+         for Code in U32 range 0 .. F.P**D - 1 loop
+            Remainder (F, A, Candidate (Code, F.P, D), R, Len, E);
+            Assert (E.Kind = Ok, "trial remainder");
+            if Len = 0 then
+               return False;
+            end if;
+         end loop;
+      end loop;
+      return True;
+   end Trial_Irreducible;
    procedure Gauss_Counts;
    procedure Gauss_Counts is
       Count, Sum : Natural;
@@ -86,6 +104,12 @@ package body Irreducible_Tests is
                     Is_Irreducible ((P => P), Candidate (Code, P, N));
                begin
                   Assert (R.Status.Kind = Ok, "valid candidate");
+                  if N <= 5 then
+                     Assert
+                       (R.Value
+                        = Trial_Irreducible ((P => P), Candidate (Code, P, N)),
+                        "trial division agrees");
+                  end if;
                   if R.Value then
                      Count := Count + 1;
                   end if;
