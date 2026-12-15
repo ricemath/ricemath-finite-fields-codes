@@ -1,4 +1,9 @@
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
 with Ada.Text_IO;
+with Fixture_Reader;
+with Replay;
+with Replay_Fns;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
@@ -24,13 +29,18 @@ procedure Test_Runner is
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Texts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Row_Count (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Reader_Edges
+     (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    Rust_Case : aliased Rust_Test;
    function Same (A, B : Long_Long_Integer) return Boolean
    is (A = B);
 
-   --  Max_Degree as a Real, built from a Long_Float constant as the Rust
-   --  code builds a constant from an f64.
+   --  Max_Degree as a Real, built from a Long_Float constant (as in Rust).
    generic
       type Real is digits <>;
    function Max_Degree_Real return Long_Long_Integer;
@@ -102,17 +112,137 @@ procedure Test_Runner is
       Assert (Same (Long_Degree, 64), "Long_Float constant");
    end Test_Constants;
 
+   --  The row count that MANIFEST records for tests/fixtures/values.tsv.
+   function Manifest_Rows return Natural;
+   procedure Expect_Line (Text, Line : String);
+   function Manifest_Rows return Natural is
+      File : Ada.Text_IO.File_Type;
+      Tail : constant String := "  tests/fixtures/values.tsv";
+   begin
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/fixtures/MANIFEST");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Last  : constant Integer := Line'Last - Tail'Length;
+            First : Natural := Last;
+         begin
+            if Last >= Line'First
+              and then Line (Last + 1 .. Line'Last) = Tail
+            then
+               while Line (First - 1) /= ' ' loop
+                  First := First - 1;
+               end loop;
+               Ada.Text_IO.Close (File);
+               return Natural'Value (Line (First .. Last));
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      return 0;
+   end Manifest_Rows;
+
+   procedure Test_Row_Count (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Data : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read ("tests/fixtures/values.tsv");
+   begin
+      Assert (Natural (Data.Rows.Length) = Manifest_Rows, "row count");
+      Assert (Fixture_Reader.Col (Data, "routes") = 6, "column index");
+   end Test_Row_Count;
+
+   procedure Expect_Line (Text, Line : String) is
+      Data : Fixture_Reader.Table;
+   begin
+      Data := Fixture_Reader.Parse (Text);
+      Assert (Data.Columns.Is_Empty, "no error raised");
+   exception
+      when E : Fixture_Reader.Fixture_Error =>
+         Assert
+           (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), "line " & Line) > 0,
+            "message names the line");
+   end Expect_Line;
+
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      LF : constant Character := ASCII.LF;
+      HT : constant Character := ASCII.HT;
+   begin
+      Expect_Line ("# c" & LF & "a" & HT & "b" & LF & "1" & LF, "3");
+      Expect_Line ("a" & HT & "b" & LF & "1" & HT & "2" & LF & "3" & LF, "3");
+   end Test_Bad_Row;
+
+   procedure Test_Reader_Edges
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      CR : constant Character := ASCII.CR;
+      LF : constant Character := ASCII.LF;
+      HT : constant Character := ASCII.HT;
+      Data : constant Fixture_Reader.Table := Fixture_Reader.Parse
+        ("# comment" & CR & LF & "left" & HT & "right" & CR & LF
+         & "x" & HT & CR & LF & "# skip" & CR & LF & HT & "y");
+   begin
+      Assert (Natural (Data.Rows.Length) = 2, "CRLF and final line");
+      Assert (Fixture_Reader.Field (Data, 1, "right") = "", "empty last");
+      Assert (Fixture_Reader.Field (Data, 2, "left") = "", "empty first");
+      Assert (Fixture_Reader.Field (Data, 2, "right") = "y", "last field");
+      Assert (Fixture_Reader.Col (Data, "missing") = 0, "missing column");
+      Expect_Line ("" & LF, "1");
+      Expect_Line ("a" & LF & "x" & HT & "y", "2");
+   end Test_Reader_Edges;
+
+   procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      V : Long_Float;
+      P : Boolean;
+   begin
+      Fixture_Reader.Parse_Float ("nan", V, P);
+      Assert (P and then V /= V, "nan");
+      Fixture_Reader.Parse_Float ("-inf", V, P);
+      Assert (P and then V < Long_Float'First, "-inf");
+      Fixture_Reader.Parse_Float ("-", V, P);
+      Assert (not P, "dash is absent");
+      Assert (not Replay.Same_Value ("nan", "NaN"), "exact text");
+      Assert
+        (not Replay.Same_Value ("9007199254740992", "9007199254740993"),
+         "distinct integers above float precision");
+      Assert (not Replay.Same_Value ("1.5", "1.25"), "differ");
+   end Test_Floats;
+
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Data : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read ("tests/fixtures/values.tsv");
+      Name : constant String := Fixture_Reader.Field (Data, 1, "function");
+      Rows, Failed : Natural;
+   begin
+      Replay.Run (Data, Name, Replay_Fns.Echo_Out'Access, Rows, Failed);
+      Assert (Rows > 0 and then Failed = 0, "replay accepts equal rows");
+      Replay.Run (Data, Name, Replay_Fns.Wrong'Access, Rows, Failed);
+      Assert (Failed = Rows, "replay rejects wrong rows");
+   end Test_Replay;
+
    overriding
    procedure Register_Tests (T : in out Rust_Test) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Row_Count'Unrestricted_Access, "Fixture row count");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Bad_Row'Unrestricted_Access, "Bad row names the line");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Reader_Edges'Unrestricted_Access, "Fixture reader edges");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Floats'Unrestricted_Access, "Float fields and bits");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Replay'Unrestricted_Access, "Replay helper");
+      AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Texts'Unrestricted_Access,
-         "Error texts equal the Rust Display text");
+        (T, Test_Texts'Unrestricted_Access, "Error texts equal Rust");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Constants'Unrestricted_Access,
-         "Constants equal the Rust values");
+        (T, Test_Constants'Unrestricted_Access, "Constants equal Rust");
    end Register_Tests;
 
    overriding
@@ -126,8 +256,7 @@ procedure Test_Runner is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      Result.Add_Test
-        (Rust_Case'Unchecked_Access);
+      Result.Add_Test (Rust_Case'Unchecked_Access);
       return Result;
    end Suite;
 

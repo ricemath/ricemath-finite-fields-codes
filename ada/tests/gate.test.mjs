@@ -75,3 +75,14 @@ test('Ada gate rejects AUnit assertion failures', () => {
   assert.ifError(result.error);
   assert.notEqual(result.status, 0);
 });
+
+// Given no object-directory override, both projects keep output under target/ada.
+test('Ada projects default build output to target/ada', () => {
+  for (const [path, relative] of [
+    ['../ricemath_finite_fields_codes.gpr', '../target/ada'],
+    ['./ricemath_tests.gpr', '../../target/ada'],
+  ]) {
+    const project = readFileSync(new URL(path, import.meta.url), 'utf8');
+    assert.ok(project.includes(`Project'Project_Dir & "${relative}"`));
+  }
+});
