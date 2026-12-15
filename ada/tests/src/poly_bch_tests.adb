@@ -346,20 +346,23 @@ package body Poly_Bch_Tests is
    end Product;
    procedure Qr_Properties;
    procedure Qr_Properties is
-      Lengths : constant array (Positive range <>) of U32 :=
-        [7, 17, 23, 31, 41, 47];
-      Pair : Pair_Result;
-      W : Word_Result;
+      Lengths                             :
+        constant array (Positive range <>) of U32 := [7, 17, 23, 31, 41, 47];
+      Pair                                : Pair_Result;
+      W                                   : Word_Result;
       G, Messages, Bits, Weight, Distance : U64;
-      D : Natural;
+      D                                   : Natural;
    begin
       --  Given QR generators, encoding preserves messages and divisibility.
       for N of Lengths loop
          Pair := Qr_Generators (N);
-         Assert (Pair.Status.Kind = Ok and then Pair.First < Pair.Second,
-                 "sorted QR generators");
-         Assert (Product (Product (Pair.First, Pair.Second), 3)
-                 = (2**Natural (N) or 1), "QR factorization");
+         Assert
+           (Pair.Status.Kind = Ok and then Pair.First < Pair.Second,
+            "sorted QR generators");
+         Assert
+           (Product (Product (Pair.First, Pair.Second), 3)
+            = (2**Natural (N) or 1),
+            "QR factorization");
          D := Natural ((N - 1) / 2);
          for Which in 1 .. 2 loop
             G := (if Which = 1 then Pair.First else Pair.Second);
@@ -368,10 +371,12 @@ package body Poly_Bch_Tests is
             Distance := U64 (N);
             for Msg in U64 range 0 .. Messages - 1 loop
                W := Cyclic_Encode (N, G, Msg);
-               Assert (W.Status.Kind = Ok and then W.Value / 2**D = Msg
-                       and then W.Value < 2**Natural (N)
-                       and then Binary_Rem (W.Value, G) = 0,
-                       "QR systematic codeword");
+               Assert
+                 (W.Status.Kind = Ok
+                  and then W.Value / 2**D = Msg
+                  and then W.Value < 2**Natural (N)
+                  and then Binary_Rem (W.Value, G) = 0,
+                  "QR systematic codeword");
                if Msg /= 0 then
                   Bits := W.Value;
                   Weight := 0;
@@ -382,18 +387,73 @@ package body Poly_Bch_Tests is
                   Distance := U64'Min (Distance, Weight);
                end if;
             end loop;
-            Assert (N > 31 or else Distance * Distance >= U64 (N),
-                    "QR distance bound");
+            Assert
+              (N > 31 or else Distance * Distance >= U64 (N),
+               "QR distance bound");
          end loop;
       end loop;
       --  Given the repetition generator, each supported length encodes one.
       for N in U32 range 2 .. 63 loop
          G := 2**Natural (N) - 1;
          W := Cyclic_Encode (N, G, 1);
-         Assert (W.Status.Kind = Ok and then W.Value = G,
-                 "cyclic length boundary");
+         Assert
+           (W.Status.Kind = Ok and then W.Value = G, "cyclic length boundary");
       end loop;
    end Qr_Properties;
+   procedure Validation;
+   procedure Validation is
+      type Inputs is record
+         M, Prim, T : U32;
+      end record;
+      Cases    : constant array (Positive range <>) of Inputs :=
+        [(1, 0, 0),
+         (7, 0, 0),
+         (4, 0, 0),
+         (4, 31, 0),
+         (4, 19, 0),
+         (4, 19, U32'Last)];
+      Output   : Vector (0 .. 3) := [others => 99];
+      E        : Error;
+      W        : Word_Result;
+      Expected : Error;
+      Long     : Vector (0 .. 65) := [others => 1];
+      N        : Natural;
+   begin
+      --  Given several invalid inputs, the first argument fails unchanged.
+      for C of Cases loop
+         Expected := Bch_Generator (C.M, C.Prim, C.T).Status;
+         Assert (Expected.Kind = Invalid_Input, "invalid generator");
+         Assert
+           (Bch_Dimension (C.M, C.Prim, C.T).Status = Expected,
+            "dimension error order");
+         Assert
+           (Bch_Encode (C.M, C.Prim, C.T, U64'Last).Status = Expected,
+            "encode error order");
+         Bch_Syndromes (C.M, C.Prim, C.T, U64'Last, Output, E);
+         Assert
+           (E = Expected and then (for all X of Output => X = 99),
+            "syndrome error order and output");
+      end loop;
+      W := Bch_Encode (4, 19, 2, 128);
+      Assert
+        (W.Status = Invalid ("message", "must be below 2^k"),
+         "message boundary");
+      Mul ((P => 5), [1, 5], [1], Output (0 .. 0), N, E);
+      Assert
+        (E = Invalid ("a", "each coefficient must be below p"),
+         "coefficient before buffer");
+      Assert
+        (Eval ((P => 5), Long, 1).Status
+         = Invalid ("a", "degree above MAX_DEGREE"),
+         "degree limit");
+      Long := [others => 0];
+      Long (0) := 1;
+      Assert (Eval ((P => 5), Long, 1).Value = 1, "long zero tail");
+      Sub ((P => 5), [1, 2], [1, 2], Output, N, E);
+      Assert
+        (E.Kind = Ok and then N = 0 and then (for all X of Output => X = 0),
+         "zero result tail");
+   end Validation;
    procedure Check_File (Path : String);
    procedure Check_File (Path : String) is
       Data : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
@@ -423,6 +483,7 @@ package body Poly_Bch_Tests is
       Properties;
       Code_Properties;
       Qr_Properties;
+      Validation;
       Check_File ("tests/fixtures/values.tsv");
       Check_File ("tests/data/qr_codes.tsv");
    end Run;
