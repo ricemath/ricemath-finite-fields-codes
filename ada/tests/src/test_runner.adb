@@ -35,7 +35,8 @@ procedure Test_Runner is
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Row_Count (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_Reader_Edges (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Reader_Edges
+     (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
@@ -122,14 +123,16 @@ procedure Test_Runner is
       File : Ada.Text_IO.File_Type;
       Tail : constant String := "  tests/fixtures/values.tsv";
    begin
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/fixtures/MANIFEST");
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/fixtures/MANIFEST");
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
-            Line  : constant String := Ada.Text_IO.Get_Line (File);
+            Line : constant String := Ada.Text_IO.Get_Line (File);
             Last  : constant Integer := Line'Last - Tail'Length;
             First : Natural := Last;
          begin
-            if Last >= Line'First and then Line (Last + 1 .. Line'Last) = Tail
+            if Last >= Line'First
+              and then Line (Last + 1 .. Line'Last) = Tail
             then
                while Line (First - 1) /= ' ' loop
                   First := First - 1;
@@ -161,8 +164,7 @@ procedure Test_Runner is
       when E : Fixture_Reader.Fixture_Error =>
          Assert
            (Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (E), "line " & Line)
-            > 0,
+              (Ada.Exceptions.Exception_Message (E), "line " & Line) > 0,
             "message names the line");
    end Expect_Line;
 
@@ -175,30 +177,16 @@ procedure Test_Runner is
       Expect_Line ("a" & HT & "b" & LF & "1" & HT & "2" & LF & "3" & LF, "3");
    end Test_Bad_Row;
 
-   procedure Test_Reader_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Test_Reader_Edges
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
       pragma Unreferenced (T);
-      CR   : constant Character := ASCII.CR;
-      LF   : constant Character := ASCII.LF;
-      HT   : constant Character := ASCII.HT;
-      Data : constant Fixture_Reader.Table :=
-        Fixture_Reader.Parse
-          ("# comment"
-           & CR
-           & LF
-           & "left"
-           & HT
-           & "right"
-           & CR
-           & LF
-           & "x"
-           & HT
-           & CR
-           & LF
-           & "# skip"
-           & CR
-           & LF
-           & HT
-           & "y");
+      CR : constant Character := ASCII.CR;
+      LF : constant Character := ASCII.LF;
+      HT : constant Character := ASCII.HT;
+      Data : constant Fixture_Reader.Table := Fixture_Reader.Parse
+        ("# comment" & CR & LF & "left" & HT & "right" & CR & LF
+         & "x" & HT & CR & LF & "# skip" & CR & LF & HT & "y");
    begin
       Assert (Natural (Data.Rows.Length) = 2, "CRLF and final line");
       Assert (Fixture_Reader.Field (Data, 1, "right") = "", "empty last");
@@ -229,10 +217,9 @@ procedure Test_Runner is
 
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Data         : constant Fixture_Reader.Table :=
+      Data : constant Fixture_Reader.Table :=
         Fixture_Reader.Read ("tests/fixtures/values.tsv");
-      Name         : constant String :=
-        Fixture_Reader.Field (Data, 1, "function");
+      Name : constant String := Fixture_Reader.Field (Data, 1, "function");
       Rows, Failed : Natural;
    begin
       Replay.Run (Data, Name, Replay_Fns.Echo_Out'Access, Rows, Failed);
@@ -510,8 +497,7 @@ procedure Test_Runner is
    procedure Register_Tests (T : in out Rust_Test) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
-        (T,
-         Test_Field'Unrestricted_Access,
+        (T, Test_Field'Unrestricted_Access,
          "Field fixtures and Rust properties");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Row_Count'Unrestricted_Access, "Fixture row count");
