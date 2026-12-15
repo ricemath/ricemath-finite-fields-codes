@@ -11,6 +11,7 @@ package body Examples is
       package U renames Ada.Strings.Unbounded;
       Text : U.Unbounded_String;
 
+      procedure Say (Line : String);
       procedure Say (Line : String) is
       begin
          U.Append (Text, Line & ASCII.LF);
@@ -27,12 +28,12 @@ package body Examples is
    begin
       Say ("Is_Prime (97) =" & Boolean'Image (Field.Is_Prime (97)));
       Say ("Primitive root of GF (7) =" & U32'Image (Alpha));
-      Reed_Solomon.Rs_Encode (Fp7.Value, Alpha, Msg, Code, Status);
+      Reed_Solomon.Rs_Encode (Fp7.Value, 6, 4, Alpha, Msg, Code, Status);
       Say ("Code word:" & U32'Image (Code (0)) & U32'Image (Code (1))
            & U32'Image (Code (2)) & U32'Image (Code (3))
            & U32'Image (Code (4)) & U32'Image (Code (5)));
       Code (5) := Field.Add (Fp7.Value, Code (5), 1);
-      Rs_Decode.Rs_Decode (Fp7.Value, Alpha, Code, Fixed, Moved, Status);
+      Rs_Decode.Rs_Decode (Fp7.Value, 6, 4, Alpha, Code, Fixed, Moved, Status);
       Say ("Changed symbols:" & Natural'Image (Moved));
       Say ("Message back:" & U32'Image (Fixed (2)) & U32'Image (Fixed (3))
            & U32'Image (Fixed (4)) & U32'Image (Fixed (5)));
