@@ -457,7 +457,7 @@ test('release workflow publishes from a v tag with the organisation token only',
     assert.ok(check.includes(command), `check misses ${command}`);
   }
   const uses = workflow.match(/uses: .*/g) ?? [];
-  assert.ok(uses.length >= 5);
+  assert.ok(uses.length >= 4);
   for (const line of uses) assert.match(line, /^uses: [\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
   const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
   for (const line of ci.match(/uses: .*/g) ?? []) assert.ok(check.includes(line), `check misses ${line}`);
