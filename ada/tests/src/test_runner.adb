@@ -3,6 +3,7 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Fixture_Reader;
 with Replay;
+with Replay_Fns;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
@@ -107,6 +108,8 @@ procedure Test_Runner is
    end Test_Constants;
 
    --  The row count that MANIFEST records for tests/fixtures/values.tsv.
+   function Manifest_Rows return Natural;
+   procedure Expect_Line (Text, Line : String);
    function Manifest_Rows return Natural is
       File : Ada.Text_IO.File_Type;
       Tail : constant String := "  tests/fixtures/values.tsv";
@@ -185,14 +188,6 @@ procedure Test_Runner is
       Assert (not Replay.Same_Value ("1.5", "1.25"), "differ");
    end Test_Floats;
 
-   function Echo_Out
-     (T : Fixture_Reader.Table; Row : Positive) return String
-   is (Replay.Expected (T, Row));
-
-   function Wrong
-     (T : Fixture_Reader.Table; Row : Positive) return String
-   is (Replay.Expected (T, Row) & "x");
-
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Data : constant Fixture_Reader.Table :=
@@ -200,9 +195,9 @@ procedure Test_Runner is
       Name : constant String := Fixture_Reader.Field (Data, 1, "function");
       Rows, Failed : Natural;
    begin
-      Replay.Run (Data, Name, Echo_Out'Access, Rows, Failed);
+      Replay.Run (Data, Name, Replay_Fns.Echo_Out'Access, Rows, Failed);
       Assert (Rows > 0 and then Failed = 0, "replay accepts equal rows");
-      Replay.Run (Data, Name, Wrong'Access, Rows, Failed);
+      Replay.Run (Data, Name, Replay_Fns.Wrong'Access, Rows, Failed);
       Assert (Failed = Rows, "replay rejects wrong rows");
    end Test_Replay;
 
