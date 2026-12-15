@@ -189,7 +189,7 @@ procedure Test_Runner is
       Assert (Fixture_Reader.Field (Data, 2, "left") = "", "empty first");
       Assert (Fixture_Reader.Field (Data, 2, "right") = "y", "last field");
       Assert (Fixture_Reader.Col (Data, "missing") = 0, "missing column");
-      Expect_Line (LF, "1");
+      Expect_Line ("" & LF, "1");
       Expect_Line ("a" & LF & "x" & HT & "y", "2");
    end Test_Reader_Edges;
 
