@@ -15,6 +15,7 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    use Poly;
    use Bch;
    function Arg (Args, Key : String) return String;
+   function Arg (Args, Key : String) return String;
    function Arg (Args, Key : String) return String is
       First : constant Natural := Ada.Strings.Fixed.Index (Args, Key & "=");
       Last  : Natural := First + Key'Length + 1;
@@ -27,6 +28,7 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end loop;
       return Args (First + Key'Length + 1 .. Last - 1);
    end Arg;
+   function List (S : String) return Vector;
    function List (S : String) return Vector;
    function List (S : String) return Vector is
       A     : Vector (0 .. S'Length) := [others => 0];
@@ -47,6 +49,9 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    function Num (V : U64) return String;
    function Num (V : U64) return String
    is (Ada.Strings.Fixed.Trim (V'Image, Ada.Strings.Left));
+   function Text (A : Vector; N : Natural) return String;
+   function Text (A : Vector; N : Natural) return String;
+   function Text (A : Vector; N : Natural) return String;
    function Text (A : Vector; N : Natural) return String;
    function Text (A : Vector; N : Natural) return String is
       S : Unbounded_String := To_Unbounded_String ("[");
@@ -69,6 +74,12 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
        elsif E.Kind = No_Value
        then "NoValue"
        else Message (E));
+   function Evaluate
+     (Data : Fixture_Reader.Table; Row : Positive) return String;
+   function Evaluate
+     (Data : Fixture_Reader.Table; Row : Positive) return String;
+   function Evaluate
+     (Data : Fixture_Reader.Table; Row : Positive) return String;
    function Evaluate
      (Data : Fixture_Reader.Table; Row : Positive) return String;
    function Evaluate
@@ -158,6 +169,7 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          then Err (W.Status)
          else "value=" & Num (W.Value));
    end Evaluate;
+   procedure Check_File (Path : String);
    procedure Check_File (Path : String);
    procedure Check_File (Path : String) is
       Data : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);

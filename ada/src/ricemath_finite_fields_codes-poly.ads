@@ -41,39 +41,62 @@ is
       Status : out Error);
    --  Horner sum A_i X**i in GF(p). Invalid_Input names a.
    function Eval (F : Fp; A : Vector; X : U32) return Element_Result;
-   --  Generic wrappers preserve the input order and common errors above.
-   generic
-      Mode : Operation;
-   procedure Binary
+   --  A + B. Unitless; errors follow the common checks above.
+   procedure Add
      (F      : Fp;
       A, B   : Vector;
       Output : in out Vector;
       Len    : out Natural;
       Status : out Error);
-   generic
-      Mode : Operation;
-   procedure Unary
+   --  A - B. Unitless; errors follow the common checks above.
+   procedure Sub
      (F      : Fp;
-      A      : Vector;
+      A, B   : Vector;
       Output : in out Vector;
       Len    : out Natural;
       Status : out Error);
-   --  A+B, A-B, A*B, A mod B, and monic gcd(A,B), respectively.
-   --  Unitless coefficients; Invalid_Input a/b, Buffer_Too_Small out.
-   procedure Add is new Binary (Add);
-   procedure Sub is new Binary (Sub);
-   procedure Mul is new Binary (Mul);
-   procedure Remainder is new Binary (Remainder);
-   procedure Gcd is new Binary (Gcd);
-   --  A/lead(A), requiring nonzero A; sum i*A_i X**(i-1), respectively.
-   --  Unitless coefficients; Invalid_Input a, Buffer_Too_Small out.
-   procedure Monic is new Unary (Monic);
-   procedure Derivative is new Unary (Derivative);
    --  C*A with C reduced. Unitless; errors follow the common checks above.
    procedure Scale
      (F      : Fp;
       A      : Vector;
       C      : U32;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error);
+   --  sum A_i B_j X**(i+j). Unitless; errors follow the common checks above.
+   procedure Mul
+     (F      : Fp;
+      A, B   : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error);
+   --  A mod B. Unitless; errors follow the common checks above.
+   procedure Remainder
+     (F      : Fp;
+      A, B   : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error);
+   --  A/lead(A), requiring nonzero A. Unitless; errors follow the
+   --  common checks above.
+   procedure Monic
+     (F      : Fp;
+      A      : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error);
+   --  monic gcd(A,B), gcd(0,0)=0. Unitless; errors follow the common
+   --  checks above.
+   procedure Gcd
+     (F      : Fp;
+      A, B   : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error);
+   --  sum i*A_i X**(i-1). Unitless; errors follow the common checks above.
+   procedure Derivative
+     (F      : Fp;
+      A      : Vector;
       Output : in out Vector;
       Len    : out Natural;
       Status : out Error);
@@ -84,7 +107,7 @@ is
       Output  : in out Vector;
       Len     : out Natural;
       Status  : out Error);
-   --   A**E mod M, including 1 mod M for E=0. Unitless; errors follow
+   --  A**E mod M, including 1 mod M for E=0. Unitless; errors follow
    --  the common checks above.
    procedure Pow_Mod
      (F      : Fp;

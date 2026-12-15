@@ -6,6 +6,7 @@ is
    use type U32;
    use type U64;
    function Degree (A : U64) return Natural;
+   function Degree (A : U64) return Natural;
    function Degree (A : U64) return Natural is
       X : U64 := A;
       D : Natural := 0;
@@ -17,6 +18,7 @@ is
       return D;
    end Degree;
    function Binary_Rem (A, B : U64) return U64;
+   function Binary_Rem (A, B : U64) return U64;
    function Binary_Rem (A, B : U64) return U64 is
       R : U64 := A;
    begin
@@ -25,6 +27,7 @@ is
       end loop;
       return R;
    end Binary_Rem;
+   function Gf_Mul (A, B, Prim, M : U32) return U32;
    function Gf_Mul (A, B, Prim, M : U32) return U32;
    function Gf_Mul (A, B, Prim, M : U32) return U32 is
       X : U32 := A;
@@ -44,6 +47,7 @@ is
       return R;
    end Gf_Mul;
    function Product (A, B : U64) return U64;
+   function Product (A, B : U64) return U64;
    function Product (A, B : U64) return U64 is
       X : U64 := A;
       Y : U64 := B;
@@ -58,6 +62,7 @@ is
       end loop;
       return R;
    end Product;
+   function Generator (N, Prim, M, T : U32) return U64;
    function Generator (N, Prim, M, T : U32) return U64;
    function Generator (N, Prim, M, T : U32) return U64 is
       Used                   : U64 := 0;
@@ -137,6 +142,9 @@ is
       end if;
       return R;
    end Bch_Dimension;
+   function Encode (N : U32; G, Message : U64) return Word_Result;
+   function Encode (N : U32; G, Message : U64) return Word_Result;
+   function Encode (N : U32; G, Message : U64) return Word_Result;
    function Encode (N : U32; G, Message : U64) return Word_Result;
    function Encode (N : U32; G, Message : U64) return Word_Result is
       D       : constant Natural := Degree (G);

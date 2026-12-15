@@ -232,24 +232,24 @@ is
       end if;
       return R;
    end Eval;
-   procedure Binary
+   procedure Add
      (F      : Fp;
       A, B   : Vector;
       Output : in out Vector;
       Len    : out Natural;
       Status : out Error) is
    begin
-      Compute (F, Mode, A, B, Empty, 0, Output, Len, Status);
-   end Binary;
-   procedure Unary
+      Compute (F, Add, A, B, Empty, 0, Output, Len, Status);
+   end Add;
+   procedure Sub
      (F      : Fp;
-      A      : Vector;
+      A, B   : Vector;
       Output : in out Vector;
       Len    : out Natural;
       Status : out Error) is
    begin
-      Compute (F, Mode, A, Empty, Empty, 0, Output, Len, Status);
-   end Unary;
+      Compute (F, Sub, A, B, Empty, 0, Output, Len, Status);
+   end Sub;
    procedure Scale
      (F      : Fp;
       A      : Vector;
@@ -260,6 +260,51 @@ is
    begin
       Compute (F, Scale, A, Empty, Empty, U64 (C), Output, Len, Status);
    end Scale;
+   procedure Mul
+     (F      : Fp;
+      A, B   : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
+   begin
+      Compute (F, Mul, A, B, Empty, 0, Output, Len, Status);
+   end Mul;
+   procedure Remainder
+     (F      : Fp;
+      A, B   : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
+   begin
+      Compute (F, Remainder, A, B, Empty, 0, Output, Len, Status);
+   end Remainder;
+   procedure Monic
+     (F      : Fp;
+      A      : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
+   begin
+      Compute (F, Monic, A, Empty, Empty, 0, Output, Len, Status);
+   end Monic;
+   procedure Gcd
+     (F      : Fp;
+      A, B   : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
+   begin
+      Compute (F, Gcd, A, B, Empty, 0, Output, Len, Status);
+   end Gcd;
+   procedure Derivative
+     (F      : Fp;
+      A      : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
+   begin
+      Compute (F, Derivative, A, Empty, Empty, 0, Output, Len, Status);
+   end Derivative;
    procedure Mul_Mod
      (F       : Fp;
       A, B, M : Vector;
