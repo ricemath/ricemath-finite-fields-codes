@@ -16,3 +16,4 @@ The gate stopped at Go staticcheck because its default cache is read-only. I wil
 The gate rerun uses a writable cache under target/cache and has passed the standard Rust tests again. The code is unchanged while validation runs.
 The full gate rerun continues through cached Rust checks. No new code failure has appeared; the writable-cache environment is retained for Go lint.
 Go staticcheck and golangci-lint now pass with zero issues using the writable cache. The gate is running Go race tests and benchmarks.
+Go race tests and benchmarks passed. The gate is now cross-building the Go targets; no source change is needed.
