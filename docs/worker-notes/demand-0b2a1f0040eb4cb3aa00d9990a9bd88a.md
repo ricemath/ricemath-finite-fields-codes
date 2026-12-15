@@ -23,3 +23,4 @@ The git shim returns a corrupted binary archive. I am checking the system git re
 System git produces a valid archive with 55 Go entries. The next gate uses a target/gate-tools symlink to system git and the writable cache; repository files and the gate script are unchanged.
 The final full-gate attempt is running with writable caches and system git. Its standard Rust checks continue to pass; no further code changes were made.
 The final gate has progressed into no_std tests again with no failures. Focused Ada validation remains eight passing AUnit tests and five passing Node regression tests.
+The final gate passed Rust, Go lint, race tests and cross builds. It has reached the standalone Go-module check with system git selected.
