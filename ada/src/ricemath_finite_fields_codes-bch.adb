@@ -177,7 +177,7 @@ is
          Status := Buffer_Too_Small_Error ("out", Count (2 * T));
       else
          Output := [others => 0];
-         for J in Output'First .. Output'First + Integer (2 * T) - 1 loop
+         for J in Output'First .. Output'First + (Integer (2 * T) - 1) loop
             Beta := Gf_Mul (Beta, 2, Prim, M);
             for I in reverse 0 .. N - 1 loop
                Output (J) :=
