@@ -29,3 +29,4 @@ Perl tests continue without failures. The final gate has not yet reached its Ada
 All 6384 repository Perl tests passed. The gate is testing the standalone Perl distribution before continuing to the binding checks.
 Standalone Perl, C smoke checks, WebAssembly replay and Python ctypes tests passed. The gate is building and testing the pyo3 binding.
 The pyo3 build, lint, unit tests and 113 binding tests passed. The gate is checking the wheel build and installation before later binding and Ada stages.
+Wheel installation and MATLAB/Octave replay passed with zero differences. The gate has reached Excel; XLL and Ada checks remain.
