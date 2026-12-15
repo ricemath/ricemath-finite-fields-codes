@@ -14,6 +14,7 @@ fn given_generator_when_linted_then_no_exceptions_are_needed() {
             "tools/lint/ruff.toml",
             ".gen528/gen.py",
         ])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap_or_else(|error| panic!("Ruff failed: {error}"));
     assert!(output.status.success(), "{output:?}");
@@ -23,6 +24,7 @@ fn given_generator_when_linted_then_no_exceptions_are_needed() {
 fn given_generator_when_rendered_then_text_and_examples_stay_exact() {
     let output = Command::new("python3")
         .args(["-I", "-c", RENDER_CHECK])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap_or_else(|error| panic!("Python failed: {error}"));
     assert!(output.status.success(), "{output:?}");
