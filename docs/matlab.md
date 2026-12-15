@@ -160,6 +160,7 @@ There is no single-precision form: all results are exact whole numbers.
 ### `bch_decode`
 
 - **In plain words:** Repairs a received word that has up to `t` wrong bits, and gives back the message.
+
 - **Call:** `ricemath.finitefieldscodes.bch_decode(m, prim, t, word)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.bch_decode(m, prim, t, word)`.
 - **Inputs:**
 
@@ -180,6 +181,7 @@ There is no single-precision form: all results are exact whole numbers.
 ### `bch_dimension`
 
 - **In plain words:** Tells you how many message bits one word of a BCH code holds.
+
 - **Call:** `ricemath.finitefieldscodes.bch_dimension(m, prim, t)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.bch_dimension(m, prim, t)`.
 - **Inputs:**
 
@@ -196,6 +198,7 @@ There is no single-precision form: all results are exact whole numbers.
 ### `bch_encode`
 
 - **In plain words:** Turns a message into a BCH codeword that can survive a few wrong bits.
+
 - **Call:** `ricemath.finitefieldscodes.bch_encode(m, prim, t, message)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.bch_encode(m, prim, t, message)`.
 - **Inputs:**
 
@@ -213,6 +216,7 @@ There is no single-precision form: all results are exact whole numbers.
 ### `bch_generator`
 
 - **In plain words:** Gives the polynomial that all words of a BCH code share. You need it to build the code.
+
 - **Call:** `ricemath.finitefieldscodes.bch_generator(m, prim, t)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.bch_generator(m, prim, t)`.
 - **Inputs:**
 
@@ -229,6 +233,7 @@ There is no single-precision form: all results are exact whole numbers.
 ### `bch_syndromes`
 
 - **In plain words:** Computes the check values of a received word. They are all zero when the word is a codeword.
+
 - **Call:** `ricemath.finitefieldscodes.bch_syndromes(m, prim, t, word)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.bch_syndromes(m, prim, t, word)`.
 - **Inputs:**
 
@@ -294,6 +299,7 @@ There is no single-precision form: all results are exact whole numbers.
 ### `distinct_degree_factorization`
 
 - **In plain words:** Groups the factors of a polynomial by their degree. You need it as the second step of factoring.
+
 - **Call:** `ricemath.finitefieldscodes.distinct_degree_factorization(field, f)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.distinct_degree_factorization(field, f)`.
 - **Inputs:**
 
@@ -309,6 +315,7 @@ There is no single-precision form: all results are exact whole numbers.
 ### `equal_degree_factorization`
 
 - **In plain words:** Splits a polynomial whose factors all have the same degree into those factors. You need it as the last step of factoring.
+
 - **Call:** `ricemath.finitefieldscodes.equal_degree_factorization(field, f, d)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.equal_degree_factorization(field, f, d)`.
 - **Inputs:**
 
@@ -325,6 +332,7 @@ There is no single-precision form: all results are exact whole numbers.
 ### `extended_hamming_decode`
 
 - **In plain words:** Repairs one wrong bit and reports when two bits are wrong, which it cannot repair.
+
 - **Call:** `ricemath.finitefieldscodes.extended_hamming_decode(r, word)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.extended_hamming_decode(r, word)`.
 - **Inputs:**
 
@@ -343,6 +351,7 @@ There is no single-precision form: all results are exact whole numbers.
 ### `extended_hamming_encode`
 
 - **In plain words:** Like the Hamming encoder, but it adds one more check bit. The receiver can then also see that two bits are wrong.
+
 - **Call:** `ricemath.finitefieldscodes.extended_hamming_encode(r, message)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.extended_hamming_encode(r, message)`.
 - **Inputs:**
 
@@ -358,6 +367,7 @@ There is no single-precision form: all results are exact whole numbers.
 ### `factor`
 
 - **In plain words:** Splits a polynomial into its irreducible parts, with the number of times each part occurs. It answers the question: what is this polynomial made of?
+
 - **Call:** `ricemath.finitefieldscodes.factor(field, f)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.factor(field, f)`.
 - **Inputs:**
 
@@ -373,6 +383,7 @@ There is no single-precision form: all results are exact whole numbers.
 ### `first_irreducible`
 
 - **In plain words:** Finds the first irreducible polynomial of a given degree. You need it when you want some modulus and you do not mind which.
+
 - **Call:** `ricemath.finitefieldscodes.first_irreducible(field, m)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.first_irreducible(field, m)`.
 - **Inputs:**
 
@@ -388,6 +399,7 @@ There is no single-precision form: all results are exact whole numbers.
 ### `first_primitive`
 
 - **In plain words:** Finds the first primitive polynomial of a given degree.
+
 - **Call:** `ricemath.finitefieldscodes.first_primitive(field, m)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.first_primitive(field, m)`.
 - **Inputs:**
 
@@ -403,6 +415,7 @@ There is no single-precision form: all results are exact whole numbers.
 ### `gilbert_varshamov_bound`
 
 - **In plain words:** Tells you how many codewords a code can surely have. A code of this size always exists.
+
 - **Call:** `ricemath.finitefieldscodes.gilbert_varshamov_bound(q, n, d)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.gilbert_varshamov_bound(q, n, d)`.
 - **Inputs:**
 
@@ -421,6 +434,7 @@ There is no single-precision form: all results are exact whole numbers.
 ### `griesmer_length`
 
 - **In plain words:** Tells you the shortest length that a code with `k` message symbols and distance `d` can have.
+
 - **Call:** `ricemath.finitefieldscodes.griesmer_length(q, k, d)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.griesmer_length(q, k, d)`.
 - **Inputs:**
 
@@ -450,6 +464,7 @@ griesmer_length(2, 3, 4) = 7
 ### `hamming_bound`
 
 - **In plain words:** Tells you the most codewords that a code can have if the spheres around the codewords must not overlap.
+
 - **Call:** `ricemath.finitefieldscodes.hamming_bound(q, n, d)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.hamming_bound(q, n, d)`.
 - **Inputs:**
 
@@ -468,6 +483,7 @@ griesmer_length(2, 3, 4) = 7
 ### `hamming_decode`
 
 - **In plain words:** Repairs a received word that has at most one wrong bit, and gives back the message.
+
 - **Call:** `ricemath.finitefieldscodes.hamming_decode(r, word)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.hamming_decode(r, word)`.
 - **Inputs:**
 
@@ -486,6 +502,7 @@ griesmer_length(2, 3, 4) = 7
 ### `hamming_encode`
 
 - **In plain words:** Turns a short message into a longer word with check bits. It lets the receiver find and repair one wrong bit.
+
 - **Call:** `ricemath.finitefieldscodes.hamming_encode(r, message)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.hamming_encode(r, message)`.
 - **Inputs:**
 
@@ -514,6 +531,7 @@ hamming_encode(3, 5) = 45
 ### `hamming_syndrome`
 
 - **In plain words:** Computes a check number for a received word. A zero means no error was found. Any other number is the place of the wrong bit.
+
 - **Call:** `ricemath.finitefieldscodes.hamming_syndrome(r, word)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.hamming_syndrome(r, word)`.
 - **Inputs:**
 
@@ -529,6 +547,7 @@ hamming_encode(3, 5) = 45
 ### `is_irreducible`
 
 - **In plain words:** Tells you if a polynomial can be split into smaller polynomials. You need it to check a modulus for an extension field.
+
 - **Call:** `ricemath.finitefieldscodes.is_irreducible(field, f)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.is_irreducible(field, f)`.
 - **Inputs:**
 
@@ -544,6 +563,7 @@ hamming_encode(3, 5) = 45
 ### `is_prime`
 
 - **In plain words:** Tells you if a number is a prime. You need it before you make a field.
+
 - **Call:** `ricemath.finitefieldscodes.is_prime(n)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.is_prime(n)`.
 - **Inputs:**
 
@@ -570,6 +590,7 @@ is_prime(17) = 1
 ### `is_primitive`
 
 - **In plain words:** Tells you if a polynomial is irreducible and if its root makes every non-zero element. You need it for the longest codes.
+
 - **Call:** `ricemath.finitefieldscodes.is_primitive(field, f)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.is_primitive(field, f)`.
 - **Inputs:**
 
@@ -585,6 +606,7 @@ is_prime(17) = 1
 ### `krawtchouk`
 
 - **In plain words:** Computes a number that you need to move between a code and its dual code.
+
 - **Call:** `ricemath.finitefieldscodes.krawtchouk(q, n, j, x)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.krawtchouk(q, n, j, x)`.
 - **Inputs:**
 
@@ -604,6 +626,7 @@ is_prime(17) = 1
 ### `macwilliams`
 
 - **In plain words:** Gives the weight counts of the dual code when you know the weight counts of the code.
+
 - **Call:** `ricemath.finitefieldscodes.macwilliams(q, n, k, a)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.macwilliams(q, n, k, a)`.
 - **Inputs:**
 
@@ -621,6 +644,7 @@ is_prime(17) = 1
 ### `order_of_x`
 
 - **In plain words:** Tells you how many times you must multiply `x` by itself, modulo a polynomial, to get 1.
+
 - **Call:** `ricemath.finitefieldscodes.order_of_x(field, f)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.order_of_x(field, f)`.
 - **Inputs:**
 
@@ -636,6 +660,7 @@ is_prime(17) = 1
 ### `plotkin_bound`
 
 - **In plain words:** Tells you the most codewords of a binary code when the distance is large.
+
 - **Call:** `ricemath.finitefieldscodes.plotkin_bound(n, d)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.plotkin_bound(n, d)`.
 - **Inputs:**
 
@@ -653,6 +678,7 @@ is_prime(17) = 1
 ### `poly_add`
 
 - **In plain words:** Adds two polynomials.
+
 - **Call:** `ricemath.finitefieldscodes.poly_add(field, a, b)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.poly_add(field, a, b)`.
 - **Inputs:**
 
@@ -669,6 +695,7 @@ is_prime(17) = 1
 ### `poly_degree`
 
 - **In plain words:** Tells you the highest power of `x` in a polynomial. The zero polynomial has no degree.
+
 - **Call:** `ricemath.finitefieldscodes.poly_degree(a)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.poly_degree(a)`.
 - **Inputs:**
 
@@ -685,6 +712,7 @@ is_prime(17) = 1
 ### `poly_derivative`
 
 - **In plain words:** Gives the slope polynomial of a polynomial, that is, its formal derivative. You need it to find repeated factors.
+
 - **Call:** `ricemath.finitefieldscodes.poly_derivative(field, a)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.poly_derivative(field, a)`.
 - **Inputs:**
 
@@ -700,6 +728,7 @@ is_prime(17) = 1
 ### `poly_div_rem`
 
 - **In plain words:** Divides one polynomial by another and gives the quotient and the remainder. You need it for long division, as with whole numbers.
+
 - **Call:** `ricemath.finitefieldscodes.poly_div_rem(field, a, b)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.poly_div_rem(field, a, b)`.
 - **Inputs:**
 
@@ -718,6 +747,7 @@ is_prime(17) = 1
 ### `poly_eval`
 
 - **In plain words:** Puts a number into a polynomial and gives the result. You need it to check if a number is a root.
+
 - **Call:** `ricemath.finitefieldscodes.poly_eval(field, a, x)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.poly_eval(field, a, x)`.
 - **Inputs:**
 
@@ -747,6 +777,7 @@ poly_eval([1,2,3], 2, GF(5)) = 2
 ### `poly_gcd`
 
 - **In plain words:** Finds the largest polynomial that divides two polynomials. You need it to find out if two polynomials share a factor.
+
 - **Call:** `ricemath.finitefieldscodes.poly_gcd(field, a, b)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.poly_gcd(field, a, b)`.
 - **Inputs:**
 
@@ -763,6 +794,7 @@ poly_eval([1,2,3], 2, GF(5)) = 2
 ### `poly_monic`
 
 - **In plain words:** Scales a polynomial so that its highest coefficient is 1. You need it to compare polynomials in a standard form.
+
 - **Call:** `ricemath.finitefieldscodes.poly_monic(field, a)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.poly_monic(field, a)`.
 - **Inputs:**
 
@@ -778,6 +810,7 @@ poly_eval([1,2,3], 2, GF(5)) = 2
 ### `poly_mul`
 
 - **In plain words:** Multiplies two polynomials.
+
 - **Call:** `ricemath.finitefieldscodes.poly_mul(field, a, b)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.poly_mul(field, a, b)`.
 - **Inputs:**
 
@@ -794,6 +827,7 @@ poly_eval([1,2,3], 2, GF(5)) = 2
 ### `poly_mul_mod`
 
 - **In plain words:** Multiplies two polynomials and keeps only the remainder after division by a third one. The answer stays small.
+
 - **Call:** `ricemath.finitefieldscodes.poly_mul_mod(field, a, b, m)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.poly_mul_mod(field, a, b, m)`.
 - **Inputs:**
 
@@ -811,6 +845,7 @@ poly_eval([1,2,3], 2, GF(5)) = 2
 ### `poly_pow_mod`
 
 - **In plain words:** Raises a polynomial to a large power and keeps only the remainder after division by another polynomial.
+
 - **Call:** `ricemath.finitefieldscodes.poly_pow_mod(field, a, e, m)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.poly_pow_mod(field, a, e, m)`.
 - **Inputs:**
 
@@ -828,6 +863,7 @@ poly_eval([1,2,3], 2, GF(5)) = 2
 ### `poly_rem`
 
 - **In plain words:** Gives the remainder when you divide one polynomial by another.
+
 - **Call:** `ricemath.finitefieldscodes.poly_rem(field, a, b)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.poly_rem(field, a, b)`.
 - **Inputs:**
 
@@ -844,6 +880,7 @@ poly_eval([1,2,3], 2, GF(5)) = 2
 ### `poly_scale`
 
 - **In plain words:** Multiplies each coefficient of a polynomial by one number.
+
 - **Call:** `ricemath.finitefieldscodes.poly_scale(field, a, c)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.poly_scale(field, a, c)`.
 - **Inputs:**
 
@@ -860,6 +897,7 @@ poly_eval([1,2,3], 2, GF(5)) = 2
 ### `poly_sub`
 
 - **In plain words:** Subtracts one polynomial from another.
+
 - **Call:** `ricemath.finitefieldscodes.poly_sub(field, a, b)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.poly_sub(field, a, b)`.
 - **Inputs:**
 
@@ -928,6 +966,7 @@ poly_eval([1,2,3], 2, GF(5)) = 2
 ### `rm_decode`
 
 - **In plain words:** Repairs a received word that has some wrong bits, and gives back the message.
+
 - **Call:** `ricemath.finitefieldscodes.rm_decode(r, m, word)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.rm_decode(r, m, word)`.
 - **Inputs:**
 
@@ -947,6 +986,7 @@ poly_eval([1,2,3], 2, GF(5)) = 2
 ### `rm_dimension`
 
 - **In plain words:** Tells you how many message bits one word of a Reed-Muller code holds.
+
 - **Call:** `ricemath.finitefieldscodes.rm_dimension(r, m)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.rm_dimension(r, m)`.
 - **Inputs:**
 
@@ -974,6 +1014,7 @@ rm_dimension(1, 3) = 4
 ### `rm_encode`
 
 - **In plain words:** Turns a message into a Reed-Muller codeword.
+
 - **Call:** `ricemath.finitefieldscodes.rm_encode(r, m, message)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.rm_encode(r, m, message)`.
 - **Inputs:**
 
@@ -990,6 +1031,7 @@ rm_dimension(1, 3) = 4
 ### `rm_generator`
 
 - **In plain words:** Gives the rows that make up the code. Any sum of rows is a codeword.
+
 - **Call:** `ricemath.finitefieldscodes.rm_generator(r, m)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.rm_generator(r, m)`.
 - **Inputs:**
 
@@ -1005,6 +1047,7 @@ rm_dimension(1, 3) = 4
 ### `rs_decode`
 
 - **In plain words:** Repairs a received word that has up to `(n - k) / 2` wrong symbols.
+
 - **Call:** `ricemath.finitefieldscodes.rs_decode(field, n, k, alpha, word)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.rs_decode(field, n, k, alpha, word)`.
 - **Inputs:**
 
@@ -1046,6 +1089,7 @@ rm_dimension(1, 3) = 4
 ### `rs_encode`
 
 - **In plain words:** Turns a message into a Reed-Solomon codeword. The check symbols come first, then the message.
+
 - **Call:** `ricemath.finitefieldscodes.rs_encode(field, n, k, alpha, message)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.rs_encode(field, n, k, alpha, message)`.
 - **Inputs:**
 
@@ -1064,6 +1108,7 @@ rm_dimension(1, 3) = 4
 ### `rs_generator`
 
 - **In plain words:** Gives the polynomial that all words of a Reed-Solomon code share.
+
 - **Call:** `ricemath.finitefieldscodes.rs_generator(field, n, k, alpha)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.rs_generator(field, n, k, alpha)`.
 - **Inputs:**
 
@@ -1081,6 +1126,7 @@ rm_dimension(1, 3) = 4
 ### `rs_syndromes`
 
 - **In plain words:** Computes the check values of a received word. They are all zero when the word has no damage.
+
 - **Call:** `ricemath.finitefieldscodes.rs_syndromes(field, n, k, alpha, word)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.rs_syndromes(field, n, k, alpha, word)`.
 - **Inputs:**
 
@@ -1099,6 +1145,7 @@ rm_dimension(1, 3) = 4
 ### `singleton_bound`
 
 - **In plain words:** Tells you the most codewords that a code of a given length and distance can have, by a simple rule.
+
 - **Call:** `ricemath.finitefieldscodes.singleton_bound(q, n, d)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.singleton_bound(q, n, d)`.
 - **Inputs:**
 
@@ -1117,6 +1164,7 @@ rm_dimension(1, 3) = 4
 ### `sphere_volume`
 
 - **In plain words:** Counts the words that differ from a given word in at most `r` places.
+
 - **Call:** `ricemath.finitefieldscodes.sphere_volume(q, n, r)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.sphere_volume(q, n, r)`.
 - **Inputs:**
 
@@ -1135,6 +1183,7 @@ rm_dimension(1, 3) = 4
 ### `squarefree_factorization`
 
 - **In plain words:** Splits a polynomial into parts that have no repeated factor. You need it as the first step of factoring.
+
 - **Call:** `ricemath.finitefieldscodes.squarefree_factorization(field, f)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.squarefree_factorization(field, f)`.
 - **Inputs:**
 
@@ -1162,6 +1211,7 @@ rm_dimension(1, 3) = 4
 ### `weight_distribution`
 
 - **In plain words:** Counts how many codewords have each number of non-zero symbols. It shows how good a code is.
+
 - **Call:** `ricemath.finitefieldscodes.weight_distribution(field, n, k, generator)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.weight_distribution(field, n, k, generator)`.
 - **Inputs:**
 
