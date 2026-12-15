@@ -41,7 +41,7 @@ is
       A := Make (Raw);
       B := (if F.P = 2 then (others => <>) else One);
       for I in 0 .. D - 1 loop
-         B := (if F.P = 2 then Add (F, B, A) else Mul_Mod (F, B, A, U));
+         B := (if F.P = 2 then Add (F, A, B) else Mul_Mod (F, B, A, U));
          if I + 1 < D then
             A := Pow_Mod (F, A, U64 (F.P), U);
          end if;

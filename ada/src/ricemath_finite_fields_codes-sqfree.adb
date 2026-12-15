@@ -2,7 +2,6 @@ package body Ricemath_Finite_Fields_Codes.Sqfree
   with SPARK_Mode => Off  --  Large values, out loops.
 is
    use type U32;
-   use type U64;
 
    X_Poly : constant Poly_Val := (Len => 2, C => [1 => 1, others => 0]);
 
@@ -167,7 +166,9 @@ is
       Count := 0;
       Status := (Kind => Ok);
       if Output'Length < Source.Count then
-         Status := Buffer_Too_Small_Error ("out", Needed => Ricemath_Finite_Fields_Codes.Count (Source.Count));
+         Status :=
+           Buffer_Too_Small_Error
+             ("out", Ricemath_Finite_Fields_Codes.Count (Source.Count));
          return;
       end if;
       for I in 2 .. Sorted.Count loop
