@@ -616,11 +616,13 @@ cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --e
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_finitefieldscodes.xll target/xll/fixture_results.tsv tests/fixtures
 
 step "Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit tests (ada/)"
+node --test ada/tests/gate.test.mjs
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/obj"
 # Find AUnit: the project path first, then the Alire build folder.
 ADA_AUNIT=""
-for gpr in ${GPR_PROJECT_PATH//:/ } $HOME/.local/share/alire/builds/aunit_*/*/lib/gnat; do
+ADA_PROJECT_PATH=${GPR_PROJECT_PATH:-}
+for gpr in ${ADA_PROJECT_PATH//:/ } $HOME/.local/share/alire/builds/aunit_*/*/lib/gnat; do
   if [ -f "$gpr/aunit.gpr" ]; then ADA_AUNIT="$gpr"; break; fi
 done
 ada_run() { # tool, then its arguments; prints one skip line when the tool is missing
@@ -633,9 +635,10 @@ ada_run gnatcheck -q -P $GPR -rules -from=gnatcheck.rules
 ada_run gnatprove -P $GPR --level=2 --mode=silver -q
 if command -v gprbuild >/dev/null 2>&1 && [ -n "$ADA_AUNIT" ]; then
   GPR_PROJECT_PATH="$ADA_AUNIT${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" gprbuild -p -q -P ada/tests/ricemath_tests.gpr
-  "$RICEMATH_ADA_OBJ/tests_bin/test_runner" | tee target/ada/test.log
-  grep -q 'Failed Assertions: 0' target/ada/test.log
-  grep -q 'Unexpected Errors: 0' target/ada/test.log
+  ADA_TEST_OUTPUT=$("$RICEMATH_ADA_OBJ/tests_bin/test_runner")
+  printf '%s\n' "$ADA_TEST_OUTPUT"
+  grep -q 'Failed Assertions: 0' <<< "$ADA_TEST_OUTPUT"
+  grep -q 'Unexpected Errors: 0' <<< "$ADA_TEST_OUTPUT"
 else
   echo "SKIPPED: aunit"
 fi
