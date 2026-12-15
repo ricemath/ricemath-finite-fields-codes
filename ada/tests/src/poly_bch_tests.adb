@@ -315,6 +315,85 @@ package body Poly_Bch_Tests is
          and then (for all C of R => C = 99),
          "unchanged short output");
    end Code_Properties;
+   function Binary_Rem (A, B : U64) return U64;
+   function Binary_Rem (A, B : U64) return U64 is
+      R : U64 := A;
+      X : U64;
+   begin
+      while R >= B loop
+         X := B;
+         while X <= R / 2 loop
+            X := X * 2;
+         end loop;
+         R := R xor X;
+      end loop;
+      return R;
+   end Binary_Rem;
+   function Product (A, B : U64) return U64;
+   function Product (A, B : U64) return U64 is
+      R : U64 := 0;
+      X : U64 := A;
+      Y : U64 := B;
+   begin
+      while Y /= 0 loop
+         if Y mod 2 = 1 then
+            R := R xor X;
+         end if;
+         X := X * 2;
+         Y := Y / 2;
+      end loop;
+      return R;
+   end Product;
+   procedure Qr_Properties;
+   procedure Qr_Properties is
+      Lengths : constant array (Positive range <>) of U32 :=
+        [7, 17, 23, 31, 41, 47];
+      Pair : Pair_Result;
+      W : Word_Result;
+      G, Messages, Bits, Weight, Distance : U64;
+      D : Natural;
+   begin
+      --  Given QR generators, encoding preserves messages and divisibility.
+      for N of Lengths loop
+         Pair := Qr_Generators (N);
+         Assert (Pair.Status.Kind = Ok and then Pair.First < Pair.Second,
+                 "sorted QR generators");
+         Assert (Product (Product (Pair.First, Pair.Second), 3)
+                 = (2**Natural (N) or 1), "QR factorization");
+         D := Natural ((N - 1) / 2);
+         for Which in 1 .. 2 loop
+            G := (if Which = 1 then Pair.First else Pair.Second);
+            Assert (G / 2**D = 1, "QR degree");
+            Messages := (if N <= 31 then 2**(Natural (N) - D) else 256);
+            Distance := U64 (N);
+            for Msg in U64 range 0 .. Messages - 1 loop
+               W := Cyclic_Encode (N, G, Msg);
+               Assert (W.Status.Kind = Ok and then W.Value / 2**D = Msg
+                       and then W.Value < 2**Natural (N)
+                       and then Binary_Rem (W.Value, G) = 0,
+                       "QR systematic codeword");
+               if Msg /= 0 then
+                  Bits := W.Value;
+                  Weight := 0;
+                  while Bits /= 0 loop
+                     Weight := Weight + Bits mod 2;
+                     Bits := Bits / 2;
+                  end loop;
+                  Distance := U64'Min (Distance, Weight);
+               end if;
+            end loop;
+            Assert (N > 31 or else Distance * Distance >= U64 (N),
+                    "QR distance bound");
+         end loop;
+      end loop;
+      --  Given the repetition generator, each supported length encodes one.
+      for N in U32 range 2 .. 63 loop
+         G := 2**Natural (N) - 1;
+         W := Cyclic_Encode (N, G, 1);
+         Assert (W.Status.Kind = Ok and then W.Value = G,
+                 "cyclic length boundary");
+      end loop;
+   end Qr_Properties;
    procedure Check_File (Path : String);
    procedure Check_File (Path : String) is
       Data : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
@@ -343,6 +422,7 @@ package body Poly_Bch_Tests is
    begin
       Properties;
       Code_Properties;
+      Qr_Properties;
       Check_File ("tests/fixtures/values.tsv");
       Check_File ("tests/data/qr_codes.tsv");
    end Run;
