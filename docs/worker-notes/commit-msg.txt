@@ -1,0 +1,6 @@
+FFCODES-ADA-2: fix Ada test runner build errors
+
+Move the replay row functions to a library package and add the missing
+specs, so the AUnit build passes the style and accessibility checks.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
