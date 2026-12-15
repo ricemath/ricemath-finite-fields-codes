@@ -6,14 +6,13 @@ is
    --  N is at most U32'Last. Reduced products fit in U64 exactly.
    function Pow_Mod (A, E, N : U64) return U64
    with Pre => N >= 2 and then N <= U64 (U32'Last);
-   function Strong_Prime (N, D : U64; S : Natural; Base : U64)
-      return Boolean
+   function Strong_Prime (N, D : U64; S : Natural; Base : U64) return Boolean
    with Pre => N >= 2 and then N <= U64 (U32'Last);
 
    function Pow_Mod (A, E, N : U64) return U64 is
-      Base : U64 := A mod N;
+      Base     : U64 := A mod N;
       Exponent : U64 := E;
-      Acc : U64 := 1;
+      Acc      : U64 := 1;
    begin
       while Exponent > 0 loop
          pragma Loop_Invariant (Base < N and then Acc < N);
@@ -26,8 +25,7 @@ is
       return Acc;
    end Pow_Mod;
 
-   function Strong_Prime (N, D : U64; S : Natural; Base : U64)
-      return Boolean
+   function Strong_Prime (N, D : U64; S : Natural; Base : U64) return Boolean
    is
       B : constant U64 := Base mod N;
       X : U64;
@@ -53,9 +51,9 @@ is
         [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61];
       Bases : constant array (Positive range <>) of U64 :=
         [2, 325, 9_375, 28_178, 450_775, 9_780_504, 1_795_265_022];
-      Wide : constant U64 := U64 (N);
-      D : U64;
-      S : Natural := 0;
+      Wide  : constant U64 := U64 (N);
+      D     : U64;
+      S     : Natural := 0;
    begin
       if N < 2 then
          return False;
@@ -84,13 +82,14 @@ is
    function New_Fp (P : U32) return Field_Result is
    begin
       if not Is_Prime (P) then
-         return (Value => (P => 2),
-                 Status => Invalid ("p", "must be a prime"));
+         return
+           (Value => (P => 2), Status => Invalid ("p", "must be a prime"));
       end if;
       return (Value => (P => P), Status => (Kind => Ok));
    end New_Fp;
 
-   function Modulus (F : Fp) return U32 is (F.P);
+   function Modulus (F : Fp) return U32
+   is (F.P);
 
    function Reduce (F : Fp; A : U64) return U32
    is (U32 (A mod U64 (F.P)));
@@ -104,7 +103,8 @@ is
       return Reduce (F, U64 (A) mod P + P - U64 (B) mod P);
    end Sub;
 
-   function Neg (F : Fp; A : U32) return U32 is (Sub (F, 0, A));
+   function Neg (F : Fp; A : U32) return U32
+   is (Sub (F, 0, A));
 
    function Mul (F : Fp; A, B : U32) return U32
    is (Reduce (F, U64 (A) * U64 (B)));
@@ -118,8 +118,8 @@ is
       if Reduced = 0 then
          return (Value => 0, Status => (Kind => No_Inverse));
       end if;
-      return (Value => Pow (F, Reduced, U64 (F.P) - 2),
-              Status => (Kind => Ok));
+      return
+        (Value => Pow (F, Reduced, U64 (F.P) - 2), Status => (Kind => Ok));
    end Inv;
 
    function Divide (F : Fp; A, B : U32) return Element_Result is
@@ -133,13 +133,14 @@ is
 
    function Order (F : Fp; A : U32) return Order_Result is
       Reduced : constant U32 := Reduce (F, U64 (A));
-      E : U64 := U64 (F.P) - 1;
-      Rest : U64 := E;
-      Q : U64 := 2;
+      E       : U64 := U64 (F.P) - 1;
+      Rest    : U64 := E;
+      Q       : U64 := 2;
    begin
       if Reduced = 0 then
-         return (Value => 0,
-                 Status => Invalid ("a", "zero has no multiplicative order"));
+         return
+           (Value  => 0,
+            Status => Invalid ("a", "zero has no multiplicative order"));
       end if;
       --  Factor P - 1 in ascending order and remove each prime power from E
       --  while the field power remains 1. P - 1 fits in U32.
