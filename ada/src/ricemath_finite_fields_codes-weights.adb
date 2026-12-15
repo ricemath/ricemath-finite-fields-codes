@@ -53,12 +53,13 @@ is
    begin
       R := 1;
       Fits := True;
-      for I in 0 .. Steps - 1 loop
-         Mul_Checked (R, Int128 (N - I), R, Fits);
+      --  I is 1-based: U32 is modular, so Steps - 1 wraps when Steps is 0.
+      for I in 1 .. Steps loop
+         Mul_Checked (R, Int128 (N - (I - 1)), R, Fits);
          if not Fits then
             return;
          end if;
-         R := R / Int128 (I + 1);
+         R := R / Int128 (I);
       end loop;
    end Choose;
 
