@@ -31,7 +31,7 @@ package body Bch_Decode_Tests is
       function Num (X : U64) return String
       is (Ada.Strings.Fixed.Trim (X'Image, Ada.Strings.Left));
       R    : constant Decode_Result :=
-        Bch_Decode
+        Decoder.Bch_Decode
           (U32 (V ("m")), U32 (V ("prim")), U32 (V ("t")), V ("word"));
    begin
       if R.Status.Kind = Invalid_Input then
