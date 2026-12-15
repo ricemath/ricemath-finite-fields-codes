@@ -302,7 +302,9 @@ package body Reed_Tests is
                   if R < M and then M - R >= 2 then
                      for Bit in 0 .. 2**Natural (M) - 1 loop
                         Assert
-                          (RM.Rm_Decode (R, M, C xor Interfaces.Shift_Left (1, Bit)).Value
+                          (RM.Rm_Decode
+                             (R, M, C xor Interfaces.Shift_Left (1, Bit))
+                             .Value
                            = (C, Message, 1),
                            "one flip is corrected");
                      end loop;
@@ -324,7 +326,8 @@ package body Reed_Tests is
    begin
       --  Given GF(7), n = 6, k = 2, alpha = 3, every single error is fixed.
       RS.Rs_Encode (F, 6, 2, 3, [1, 4], Output, E);
-      Assert (E.Kind = Ok and then Output (0 .. 5) = [6, 5, 2, 0, 1, 4], "encode");
+      Assert
+        (E.Kind = Ok and then Output (0 .. 5) = [6, 5, 2, 0, 1, 4], "encode");
       RS.Rs_Syndromes (F, 6, 2, 3, Output (0 .. 5), Syn, E);
       Assert (E.Kind = Ok and then (for all X of Syn => X = 0), "codeword");
       for Position in 0 .. 5 loop
