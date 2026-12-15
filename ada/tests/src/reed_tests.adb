@@ -1,4 +1,5 @@
 with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded;
 with AUnit.Assertions;                 use AUnit.Assertions;
 with Fixture_Reader;
 with Interfaces;
@@ -158,13 +159,15 @@ package body Reed_Tests is
          Assert
            ((for all I in Count .. 63 => Rows (I) = 0), "rows after k are 0");
          declare
-            Text : String := "rows=[";
+            Text : Ada.Strings.Unbounded.Unbounded_String :=
+              Ada.Strings.Unbounded.To_Unbounded_String ("rows=[");
          begin
             for I in 0 .. Count - 1 loop
-               Text :=
-                 Text & (if I = 0 then "" else ",") & Trim (Rows (I)'Image);
+               Ada.Strings.Unbounded.Append
+                 (Text,
+                  (if I = 0 then "" else ",") & Trim (Rows (I)'Image));
             end loop;
-            return Text & "]";
+            return Ada.Strings.Unbounded.To_String (Text) & "]";
          end;
       elsif Name = "reed_muller::rm_encode" then
          declare

@@ -269,7 +269,7 @@ is
       Changed  : out Natural;
       Status   : out Error)
    is
-      Count                              : constant Natural := N - K;
+      Count                              : Natural := 0;
       Values                             : Poly.Vector (0 .. Max_Degree - 1);
       Gamma, Lambda, S, Omega, Corrected : Buf;
       Length, Roots, Errors              : Natural;
@@ -279,7 +279,9 @@ is
       Status := Check_Code (F, N, K, Alpha);
       if Status.Kind /= Ok then
          return;
-      elsif Word'Length /= N then
+      end if;
+      Count := N - K;
+      if Word'Length /= N then
          Status := Invalid ("word", "wrong number of symbols");
       elsif (for some X of Word => X >= F.P) then
          Status := Invalid ("word", "symbol not below p");
