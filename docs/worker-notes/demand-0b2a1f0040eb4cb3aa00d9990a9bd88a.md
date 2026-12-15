@@ -21,3 +21,4 @@ The Go cross-platform build stage is still running without a reported failure. T
 The gate passed Go cross builds, then stopped in its standalone Go-module copy because tar reported an invalid archive. I am checking the gate command and tool environment before rerunning.
 The git shim returns a corrupted binary archive. I am checking the system git read-only archive command; if valid, the next full gate will select system git through PATH.
 System git produces a valid archive with 55 Go entries. The next gate uses a target/gate-tools symlink to system git and the writable cache; repository files and the gate script are unchanged.
+The final full-gate attempt is running with writable caches and system git. Its standard Rust checks continue to pass; no further code changes were made.
