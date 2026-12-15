@@ -27,3 +27,4 @@ The final gate passed Rust, Go lint, race tests and cross builds. It has reached
 The standalone Go-module check passed with the valid archive. Perl syntax, documentation and lint checks passed; Perl tests are running.
 Perl tests continue without failures. The final gate has not yet reached its Ada stage; the focused Ada suite is already green.
 All 6384 repository Perl tests passed. The gate is testing the standalone Perl distribution before continuing to the binding checks.
+Standalone Perl, C smoke checks, WebAssembly replay and Python ctypes tests passed. The gate is building and testing the pyo3 binding.
