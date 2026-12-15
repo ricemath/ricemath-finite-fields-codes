@@ -88,7 +88,9 @@ is
       for I in Erased .. Count - 1 loop
          D := Coeff (S, I);
          for J in 1 .. Length loop
-            D := Field.Add (F, D, Field.Mul (F, Coeff (Lambda, J), Coeff (S, I - J)));
+            D :=
+              Field.Add
+                (F, D, Field.Mul (F, Coeff (Lambda, J), Coeff (S, I - J)));
          end loop;
          if D = 0 then
             Shift := Shift + 1;
@@ -190,7 +192,7 @@ is
    --  symbols; Errors counts those outside the erasures.
    procedure Correct
      (F                 : Fp;
-      N, Alpha_Length   : Natural;
+      N                 : Natural;
       Alpha             : U32;
       Lambda, Omega     : Buf;
       Erasures          : Position_Vector;
@@ -199,7 +201,7 @@ is
       Status            : out Error);
    procedure Correct
      (F                 : Fp;
-      N, Alpha_Length   : Natural;
+      N                 : Natural;
       Alpha             : U32;
       Lambda, Omega     : Buf;
       Erasures          : Position_Vector;
@@ -207,7 +209,6 @@ is
       Roots, Changed, Errors : out Natural;
       Status            : out Error)
    is
-      pragma Unreferenced (Alpha_Length);
       Derived : constant Buf := Derivative (F, Lambda);
       Inverse : constant Field.Element_Result := Field.Inv (F, Alpha);
       Root    : U32 := 1;
@@ -271,7 +272,7 @@ is
    is
       Count                  : constant Natural := N - K;
       Values                 : Poly.Vector (0 .. Max_Degree - 1);
-      Gamma, Lambda, S, Omega, Corrected, Check : Buf;
+      Gamma, Lambda, S, Omega, Corrected : Buf;
       Length, Roots, Errors  : Natural;
       Dummy                  : Poly.Vector (0 .. Max_Degree - 1);
    begin
@@ -325,7 +326,7 @@ is
          Corrected (I) := Word (Word'First + I);
       end loop;
       Correct
-        (F, N, 0, Alpha, Lambda, Omega, Erasures, Corrected, Roots, Changed,
+        (F, N, Alpha, Lambda, Omega, Erasures, Corrected, Roots, Changed,
          Errors, Status);
       if Status.Kind /= Ok then
          Changed := 0;
@@ -338,9 +339,14 @@ is
       for I in Output'Range loop
          Output (I) := Coeff (Corrected, I - Output'First);
       end loop;
-      Check := Zero_Buf;
       Rs_Syndromes
-        (F, N, K, Alpha, Output (Output'First .. Output'First + N - 1), Dummy, Status);
+        (F,
+         N,
+         K,
+         Alpha,
+         Output (Output'First .. Output'First + N - 1),
+         Dummy,
+         Status);
       if Status.Kind /= Ok or else (for some X of Dummy => X /= 0) then
          Changed := 0;
          Status := (if Status.Kind /= Ok then Status else Failure);

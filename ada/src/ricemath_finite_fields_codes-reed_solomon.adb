@@ -92,7 +92,8 @@ is
          return;
       end if;
       for I in Output'Range loop
-         Output (I) := (if I - Output'First <= N - K then G (I - Output'First) else 0);
+         Output (I) :=
+           (if I - Output'First <= N - K then G (I - Output'First) else 0);
       end loop;
       Len := N - K + 1;
    end Rs_Generator;
@@ -140,7 +141,8 @@ is
          return;
       end if;
       for I in Output'Range loop
-         Output (I) := (if I - Output'First < N then C (I - Output'First) else 0);
+         Output (I) :=
+           (if I - Output'First < N then C (I - Output'First) else 0);
       end loop;
    end Rs_Encode;
 

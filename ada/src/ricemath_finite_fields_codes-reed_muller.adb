@@ -178,7 +178,9 @@ is
       end if;
       if M < 6 and then Interfaces.Shift_Right (Word, 2**Natural (M)) /= 0
       then
-         return (<>, Invalid ("word", "must be below 2^(2^m)"));
+         return
+           (Value  => <>,
+            Status => Invalid ("word", "must be below 2^(2^m)"));
       end if;
       Monomials (R, M, Masks, K);
       Last := K;
@@ -194,7 +196,7 @@ is
          for T in Start .. Last - 1 loop
             Ones := Votes (W, Masks (T), M);
             if Ones * 2 = Total then
-               return (<>, (Kind => Decoding_Failure));
+               return (Value => <>, Status => (Kind => Decoding_Failure));
             elsif Ones * 2 > Total then
                Message := Message or Interfaces.Shift_Left (1, T);
                Adjust := Adjust xor Row_Of (Masks (T), M);
@@ -205,7 +207,7 @@ is
       end loop;
       Coded := Rm_Encode (R, M, Message);
       if Coded.Status.Kind /= Ok then
-         return (<>, Coded.Status);
+         return (Value => <>, Status => Coded.Status);
       end if;
       return
         ((Coded.Value, Message, U32 (Count_Ones (Coded.Value xor Word))),
@@ -277,7 +279,9 @@ is
       end if;
       if M < 6 and then Interfaces.Shift_Right (Word, 2**Natural (M)) /= 0
       then
-         return (<>, Invalid ("word", "must be below 2^(2^m)"));
+         return
+           (Value  => <>,
+            Status => Invalid ("word", "must be below 2^(2^m)"));
       end if;
       for J in 0 .. 2**Natural (M) - 1 loop
          Scores (J) :=
@@ -300,8 +304,9 @@ is
         or else (for some X of Soft => X < -Limit or else X > Limit)
       then
          return
-           (<>,
-            Invalid
+           (Value  => <>,
+            Status =>
+              Invalid
               ("soft", "must have length 2^m and magnitude at most 2^20"));
       end if;
       for J in 0 .. Soft'Length - 1 loop
