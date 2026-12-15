@@ -4,12 +4,12 @@ package Ricemath_Finite_Fields_Codes.Bch
   with SPARK_Mode => On
 is
    type Word_Result is record
-      Value : U64 := 0;
+      Value  : U64 := 0;
       Status : Error;
    end record;
    type Pair_Result is record
       First, Second : U64 := 0;
-      Status : Error;
+      Status        : Error;
    end record;
    --  Unitless binary masks: bit i is the coefficient or coordinate i.
    --  Common errors: Invalid_Input checks m in 2..6, primitive prim of
@@ -24,8 +24,10 @@ is
    --  Word(alpha**j), j = 1..2t, as m-bit field elements; clear output tail.
    --  Common errors, then Invalid_Input word, then Buffer_Too_Small out.
    procedure Bch_Syndromes
-     (M, Prim, T : U32; Word : U64; Output : in out Poly.Vector;
-      Status : out Error);
+     (M, Prim, T : U32;
+      Word       : U64;
+      Output     : in out Poly.Vector;
+      Status     : out Error);
    --  Sorted binary QR generators, each degree (n-1)/2, from gcds with
    --  quadratic residue masks. Invalid_Input n; No_Value if not two factors.
    function Qr_Generators (N : U32) return Pair_Result;

@@ -15,10 +15,12 @@ is
       end loop;
       return -1;
    end Degree;
-   function Check (F : Fp; A : Vector; Name : String;
-                   Nonzero : Boolean := False) return Error;
-   function Check (F : Fp; A : Vector; Name : String;
-                   Nonzero : Boolean := False) return Error is
+   function Check
+     (F : Fp; A : Vector; Name : String; Nonzero : Boolean := False)
+      return Error;
+   function Check
+     (F : Fp; A : Vector; Name : String; Nonzero : Boolean := False)
+      return Error is
    begin
       for C of A loop
          if C >= F.P then
@@ -41,10 +43,18 @@ is
       end loop;
       return R;
    end Copy;
-   procedure Write (A : Scratch; Name : String; Output : in out Vector;
-                    Len : out Natural; Status : out Error);
-   procedure Write (A : Scratch; Name : String; Output : in out Vector;
-                    Len : out Natural; Status : out Error) is
+   procedure Write
+     (A      : Scratch;
+      Name   : String;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error);
+   procedure Write
+     (A      : Scratch;
+      Name   : String;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
    begin
       Len := Natural (Degree (A) + 1);
       Status := (Kind => Ok);
@@ -53,16 +63,16 @@ is
          return;
       end if;
       for I in Output'Range loop
-         Output (I) := (if I - Output'First < Len
-                        then A (I - Output'First) else 0);
+         Output (I) :=
+           (if I - Output'First < Len then A (I - Output'First) else 0);
       end loop;
    end Write;
    procedure Divide (F : Fp; A, B : Scratch; Q, R : out Scratch);
    procedure Divide (F : Fp; A, B : Scratch; Q, R : out Scratch) is
-      DB : constant Integer := Degree (B);
+      DB      : constant Integer := Degree (B);
       Inverse : constant U32 := FF.Inv (F, B (DB)).Value;
-      Shift : Natural;
-      C : U32;
+      Shift   : Natural;
+      C       : U32;
    begin
       Q := [others => 0];
       R := A;
@@ -93,30 +103,41 @@ is
       Divide (F, A, M, Q, R);
       return R;
    end Residue;
-   function Calculate (F : Fp; Mode : Operation; A, B, M : Scratch;
-                       C : U64) return Scratch;
-   function Calculate (F : Fp; Mode : Operation; A, B, M : Scratch;
-                       C : U64) return Scratch is
+   function Calculate
+     (F : Fp; Mode : Operation; A, B, M : Scratch; C : U64) return Scratch;
+   function Calculate
+     (F : Fp; Mode : Operation; A, B, M : Scratch; C : U64) return Scratch
+   is
       R : Scratch := [others => 0];
       X : Scratch := A;
       Y : Scratch := B;
       K : U32;
    begin
       case Mode is
-         when Add | Sub =>
+         when Add | Sub     =>
             for I in Scratch'Range loop
-               R (I) := (if Mode = Add then FF.Add (F, A (I), B (I))
-                         else FF.Sub (F, A (I), B (I)));
+               R (I) :=
+                 (if Mode = Add
+                  then FF.Add (F, A (I), B (I))
+                  else FF.Sub (F, A (I), B (I)));
             end loop;
+
          when Scale | Monic =>
-            K := (if Mode = Scale then FF.Reduce (F, C)
-                  else FF.Inv (F, A (Degree (A))).Value);
+            K :=
+              (if Mode = Scale
+               then FF.Reduce (F, C)
+               else FF.Inv (F, A (Degree (A))).Value);
             for I in Scratch'Range loop
                R (I) := FF.Mul (F, A (I), K);
             end loop;
-         when Mul => R := Product (F, A, B);
-         when Remainder => R := Residue (F, A, B);
-         when Gcd =>
+
+         when Mul           =>
+            R := Product (F, A, B);
+
+         when Remainder     =>
+            R := Residue (F, A, B);
+
+         when Gcd           =>
             while Degree (Y) >= 0 loop
                R := Residue (F, X, Y);
                X := Y;
@@ -128,12 +149,16 @@ is
                   R (I) := FF.Mul (F, X (I), K);
                end loop;
             end if;
-         when Derivative =>
+
+         when Derivative    =>
             for I in 1 .. Degree (A) loop
                R (I - 1) := FF.Mul (F, FF.Reduce (F, U64 (I)), A (I));
             end loop;
-         when Mul_Mod => R := Residue (F, Product (F, A, B), M);
-         when Pow_Mod =>
+
+         when Mul_Mod       =>
+            R := Residue (F, Product (F, A, B), M);
+
+         when Pow_Mod       =>
             X := Residue (F, A, M);
             R (0) := 1;
             R := Residue (F, R, M);
@@ -147,13 +172,18 @@ is
       return R;
    end Calculate;
    procedure Compute
-     (F : Fp; Mode : Operation; A, B, M : Vector; C : U64;
-      Output : in out Vector; Len : out Natural; Status : out Error) is
+     (F       : Fp;
+      Mode    : Operation;
+      A, B, M : Vector;
+      C       : U64;
+      Output  : in out Vector;
+      Len     : out Natural;
+      Status  : out Error) is
    begin
       Len := 0;
       Status := Check (F, A, "a", Mode = Monic);
-      if Status.Kind = Ok and then Mode in Add | Sub | Mul | Remainder | Gcd
-        | Mul_Mod
+      if Status.Kind = Ok
+        and then Mode in Add | Sub | Mul | Remainder | Gcd | Mul_Mod
       then
          Status := Check (F, B, "b", Mode = Remainder);
       end if;
@@ -161,13 +191,21 @@ is
          Status := Check (F, M, "m", True);
       end if;
       if Status.Kind = Ok then
-         Write (Calculate (F, Mode, Copy (A), Copy (B), Copy (M), C),
-                "out", Output, Len, Status);
+         Write
+           (Calculate (F, Mode, Copy (A), Copy (B), Copy (M), C),
+            "out",
+            Output,
+            Len,
+            Status);
       end if;
    end Compute;
    procedure Div_Rem
-     (F : Fp; A, B : Vector; Q, R : in out Vector;
-      NQ, NR : out Natural; Status : out Error) is
+     (F      : Fp;
+      A, B   : Vector;
+      Q, R   : in out Vector;
+      NQ, NR : out Natural;
+      Status : out Error)
+   is
       QB, RB : Scratch;
    begin
       NQ := 0;
@@ -195,62 +233,95 @@ is
       return R;
    end Eval;
    procedure Add
-     (F : Fp; A, B : Vector;
-      Output : in out Vector; Len : out Natural; Status : out Error) is
+     (F      : Fp;
+      A, B   : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
    begin
       Compute (F, Add, A, B, Empty, 0, Output, Len, Status);
    end Add;
    procedure Sub
-     (F : Fp; A, B : Vector;
-      Output : in out Vector; Len : out Natural; Status : out Error) is
+     (F      : Fp;
+      A, B   : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
    begin
       Compute (F, Sub, A, B, Empty, 0, Output, Len, Status);
    end Sub;
    procedure Scale
-     (F : Fp; A : Vector; C : U32;
-      Output : in out Vector; Len : out Natural; Status : out Error) is
+     (F      : Fp;
+      A      : Vector;
+      C      : U32;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
    begin
       Compute (F, Scale, A, Empty, Empty, U64 (C), Output, Len, Status);
    end Scale;
    procedure Mul
-     (F : Fp; A, B : Vector;
-      Output : in out Vector; Len : out Natural; Status : out Error) is
+     (F      : Fp;
+      A, B   : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
    begin
       Compute (F, Mul, A, B, Empty, 0, Output, Len, Status);
    end Mul;
    procedure Remainder
-     (F : Fp; A, B : Vector;
-      Output : in out Vector; Len : out Natural; Status : out Error) is
+     (F      : Fp;
+      A, B   : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
    begin
       Compute (F, Remainder, A, B, Empty, 0, Output, Len, Status);
    end Remainder;
    procedure Monic
-     (F : Fp; A : Vector;
-      Output : in out Vector; Len : out Natural; Status : out Error) is
+     (F      : Fp;
+      A      : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
    begin
       Compute (F, Monic, A, Empty, Empty, 0, Output, Len, Status);
    end Monic;
    procedure Gcd
-     (F : Fp; A, B : Vector;
-      Output : in out Vector; Len : out Natural; Status : out Error) is
+     (F      : Fp;
+      A, B   : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
    begin
       Compute (F, Gcd, A, B, Empty, 0, Output, Len, Status);
    end Gcd;
    procedure Derivative
-     (F : Fp; A : Vector;
-      Output : in out Vector; Len : out Natural; Status : out Error) is
+     (F      : Fp;
+      A      : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
    begin
       Compute (F, Derivative, A, Empty, Empty, 0, Output, Len, Status);
    end Derivative;
    procedure Mul_Mod
-     (F : Fp; A, B, M : Vector;
-      Output : in out Vector; Len : out Natural; Status : out Error) is
+     (F       : Fp;
+      A, B, M : Vector;
+      Output  : in out Vector;
+      Len     : out Natural;
+      Status  : out Error) is
    begin
       Compute (F, Mul_Mod, A, B, M, 0, Output, Len, Status);
    end Mul_Mod;
    procedure Pow_Mod
-     (F : Fp; A : Vector; E : U64; M : Vector;
-      Output : in out Vector; Len : out Natural; Status : out Error) is
+     (F      : Fp;
+      A      : Vector;
+      E      : U64;
+      M      : Vector;
+      Output : in out Vector;
+      Len    : out Natural;
+      Status : out Error) is
    begin
       Compute (F, Pow_Mod, A, Empty, M, E, Output, Len, Status);
    end Pow_Mod;

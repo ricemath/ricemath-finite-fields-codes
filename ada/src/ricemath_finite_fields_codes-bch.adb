@@ -60,12 +60,12 @@ is
    end Product;
    function Generator (N, Prim, M, T : U32) return U64;
    function Generator (N, Prim, M, T : U32) return U64 is
-      Used : U64 := 0;
-      G : U64 := 1;
+      Used                   : U64 := 0;
+      G                      : U64 := 1;
       Beta, J, Previous, Old : U32;
-      C : array (0 .. 6) of U32;
-      D : Natural;
-      Minimal : U64;
+      C                      : array (0 .. 6) of U32;
+      D                      : Natural;
+      Minimal                : U64;
    begin
       for E in U32 range 1 .. 2 * T loop
          if (Used and 2**Natural (E)) = 0 then
@@ -100,7 +100,7 @@ is
    end Generator;
    function Bch_Generator (M, Prim, T : U32) return Word_Result is
       N, Power : U32;
-      G : U64;
+      G        : U64;
    begin
       if M < 2 or else M > 6 then
          return (0, Invalid ("m", "must be in 2..=6"));
@@ -119,8 +119,9 @@ is
          end if;
       end loop;
       if T = 0 or else T > (N - 1) / 2 then
-         return (0, Invalid
-           ("t", "must be positive with generator degree below n"));
+         return
+           (0,
+            Invalid ("t", "must be positive with generator degree below n"));
       end if;
       G := Generator (N, Prim, M, T);
       if Degree (G) >= Natural (N) then
@@ -138,7 +139,7 @@ is
    end Bch_Dimension;
    function Encode (N : U32; G, Message : U64) return Word_Result;
    function Encode (N : U32; G, Message : U64) return Word_Result is
-      D : constant Natural := Degree (G);
+      D       : constant Natural := Degree (G);
       Shifted : U64;
    begin
       if Message >= 2**(Natural (N) - D) then
@@ -150,14 +151,19 @@ is
    function Bch_Encode (M, Prim, T : U32; Message : U64) return Word_Result is
       G : constant Word_Result := Bch_Generator (M, Prim, T);
    begin
-      return (if G.Status.Kind /= Ok then G
-              else Encode (2**Natural (M) - 1, G.Value, Message));
+      return
+        (if G.Status.Kind /= Ok
+         then G
+         else Encode (2**Natural (M) - 1, G.Value, Message));
    end Bch_Encode;
    procedure Bch_Syndromes
-     (M, Prim, T : U32; Word : U64; Output : in out Poly.Vector;
-      Status : out Error) is
-      G : constant Word_Result := Bch_Generator (M, Prim, T);
-      N : Natural;
+     (M, Prim, T : U32;
+      Word       : U64;
+      Output     : in out Poly.Vector;
+      Status     : out Error)
+   is
+      G    : constant Word_Result := Bch_Generator (M, Prim, T);
+      N    : Natural;
       Beta : U32 := 1;
    begin
       Status := G.Status;
@@ -174,7 +180,8 @@ is
          for J in Output'First .. Output'First + Integer (2 * T) - 1 loop
             Beta := Gf_Mul (Beta, 2, Prim, M);
             for I in reverse 0 .. N - 1 loop
-               Output (J) := Gf_Mul (Output (J), Beta, Prim, M)
+               Output (J) :=
+                 Gf_Mul (Output (J), Beta, Prim, M)
                  xor U32 (Word / 2**I mod 2);
             end loop;
          end loop;
@@ -182,13 +189,19 @@ is
    end Bch_Syndromes;
    function Qr_Generators (N : U32) return Pair_Result is
       Squares, Nonsquares, A, B, R, First, Second : U64 := 0;
-      Found : Natural := 0;
+      Found                                       : Natural := 0;
    begin
-      if N < 7 or else N > 63 or else (N mod 8 /= 1 and then N mod 8 /= 7)
+      if N < 7
+        or else N > 63
+        or else (N mod 8 /= 1 and then N mod 8 /= 7)
         or else not Field.Is_Prime (N)
       then
-         return (0, 0, Invalid ("n",
-           "must be prime in 7..=63 and congruent to 1 or 7 modulo 8"));
+         return
+           (0,
+            0,
+            Invalid
+              ("n",
+               "must be prime in 7..=63 and congruent to 1 or 7 modulo 8"));
       end if;
       for I in U32 range 1 .. N - 1 loop
          Squares := Squares or 2**Natural (I * I mod N);
@@ -208,20 +221,22 @@ is
             Found := Found + 1;
          end if;
       end loop;
-      return (if Found /= 2 then
-                (0, 0, No_Value_Error ("expected two QR generators"))
-              else (U64'Min (First, Second), U64'Max (First, Second),
-                    (Kind => Ok)));
+      return
+        (if Found /= 2
+         then (0, 0, No_Value_Error ("expected two QR generators"))
+         else
+           (U64'Min (First, Second), U64'Max (First, Second), (Kind => Ok)));
    end Qr_Generators;
    function Cyclic_Encode (N : U32; G, Message : U64) return Word_Result is
    begin
       if N < 2 or else N > 63 then
          return (0, Invalid ("n", "must be in 2..=63"));
-      elsif G < 2 or else Degree (G) >= Natural (N)
+      elsif G < 2
+        or else Degree (G) >= Natural (N)
         or else Binary_Rem (2**Natural (N) or 1, G) /= 0
       then
-         return (0, Invalid ("g",
-           "must have degree in 1..n and divide x^n + 1"));
+         return
+           (0, Invalid ("g", "must have degree in 1..n and divide x^n + 1"));
       end if;
       return Encode (N, G, Message);
    end Cyclic_Encode;
