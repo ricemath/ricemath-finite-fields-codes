@@ -18,3 +18,5 @@ The full gate rerun continues through cached Rust checks. No new code failure ha
 Go staticcheck and golangci-lint now pass with zero issues using the writable cache. The gate is running Go race tests and benchmarks.
 Go race tests and benchmarks passed. The gate is now cross-building the Go targets; no source change is needed.
 The Go cross-platform build stage is still running without a reported failure. The Ada implementation and focused tests are unchanged.
+The gate passed Go cross builds, then stopped in its standalone Go-module copy because tar reported an invalid archive. I am checking the gate command and tool environment before rerunning.
+The git shim returns a corrupted binary archive. I am checking the system git read-only archive command; if valid, the next full gate will select system git through PATH.
