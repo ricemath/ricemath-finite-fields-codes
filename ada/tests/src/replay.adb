@@ -12,20 +12,8 @@ is
       return Field (T, Row, "out");
    end Expected;
 
-   function Same_Value (Expected, Actual : String) return Boolean is
-      A, B     : Long_Float;
-      PA, PB   : Boolean;
-   begin
-      if Expected = Actual then
-         return True;
-      end if;
-      Parse_Float (Expected, A, PA);
-      Parse_Float (Actual, B, PB);
-      return PA and then PB and then Same_Bits (A, B);
-   exception
-      when Fixture_Error =>
-         return False;
-   end Same_Value;
+   function Same_Value (Expected, Actual : String) return Boolean
+   is (Expected = Actual);
 
    procedure Run
      (T             : Table;

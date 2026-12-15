@@ -1,8 +1,7 @@
 with Fixture_Reader;
 
 --  Test code. The replay helper, with the rules of tests/common/: run one
---  function over its rows and compare by equality (floats by bits, no
---  tolerance). A row with an error expects column "error", else "out".
+--  function over its rows and compare by exact text equality. A row with an error expects column "error", else "out".
 package Replay
   with SPARK_Mode => Off  --  Test code: access to subprogram.
 is
@@ -21,6 +20,6 @@ is
    --  The text a row expects.
    function Expected (T : Fixture_Reader.Table; Row : Positive) return String;
 
-   --  Equal text, or two numbers with the same bits.
+   --  Exact text equality, as in the Rust replay helper.
    function Same_Value (Expected, Actual : String) return Boolean;
 end Replay;
