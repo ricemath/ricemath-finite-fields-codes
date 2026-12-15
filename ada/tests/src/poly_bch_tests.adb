@@ -168,18 +168,13 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Q, R, Back, G, AB, DA, DB, D1, T1, T2, D2 : Vector (0 .. 132);
       NQ, NR, N, NG, NA, NB, N1, N2             : Natural;
       E                                         : Error;
-      W, Gen, K                                 : Word_Result;
-      M                                         : U32;
-      Prim                                      :
-        constant array (U32 range 3 .. 6) of U32 := [11, 19, 37, 67];
-      Seed                                      : U64 := 17;
    begin
       --  Given polynomials, division reconstructs A and gcd divides both.
       Div_Rem (F, A, B, Q, R, NQ, NR, E);
       Assert (E.Kind = Ok and then NR < B'Length, "division");
       Mul (F, Q (0 .. Integer (NQ) - 1), B, Back, N, E);
-      Add (F, Back, R, Back, N, E);
-      Assert (Back (0 .. A'Last) = A, "A=QB+R");
+      Add (F, Back, R, T1, N, E);
+      Assert (T1 (0 .. A'Last) = A, "A=QB+R");
       Gcd (F, A, B, G, NG, E);
       Assert (G (NG - 1) = 1, "monic gcd");
       Remainder (F, A, G (0 .. Integer (NG) - 1), R, N, E);
@@ -200,7 +195,17 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Assert (E = Buffer_Too_Small_Error ("out", 3), "short product");
       Div_Rem ((P => 5), [1, 2, 3], [1, 1], Q (0 .. 0), R, NQ, NR, E);
       Assert (E = Buffer_Too_Small_Error ("q", 2), "short quotient");
-      --  Given systematic codewords, syndromes vanish and bits recover messages.
+   end Properties;
+   procedure Code_Properties;
+   procedure Code_Properties is
+      R         : Vector (0 .. 132);
+      E         : Error;
+      W, Gen, K : Word_Result;
+      M         : U32;
+      Prim      : constant array (U32 range 3 .. 6) of U32 := [11, 19, 37, 67];
+      Seed      : U64 := 17;
+   begin
+      --  Given codewords, syndromes vanish and bits recover messages.
       for J in Prim'Range loop
          M := J;
          Gen := Bch_Generator (M, Prim (M), M - 2);
@@ -243,7 +248,7 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
         (E = Buffer_Too_Small_Error ("out", 4)
          and then (for all C of R => C = 99),
          "unchanged short output");
-   end Properties;
+   end Code_Properties;
    procedure Check_File (Path : String);
    procedure Check_File (Path : String) is
       Data : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
@@ -269,6 +274,7 @@ procedure Poly_Bch_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    end Check_File;
 begin
    Properties;
+   Code_Properties;
    Check_File ("tests/fixtures/values.tsv");
    Check_File ("tests/data/qr_codes.tsv");
 end Poly_Bch_Tests;
