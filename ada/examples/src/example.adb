@@ -16,7 +16,6 @@ package body Example is
    begin
       Put_Line ("Is_Prime (97) = " & Boolean'Image (Field.Is_Prime (97)));
       Put_Line ("Inv (5) mod 97 =" & U32'Image (Inv.Value));
-      Put_Line ("Bch_Encode (11) =" & U64'Image (Enc.Value));
       Put_Line ("Bch_Decode message =" & U64'Image (Bad.Value.Message));
       Put_Line ("Bch_Decode errors =" & U32'Image (Bad.Value.Errors));
       Put_Line ("error: " & Message (Err.Status));
