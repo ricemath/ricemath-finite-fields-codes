@@ -632,7 +632,8 @@ GPR=ricemath_finite_fields_codes.gpr
 ada_run gprbuild -p -q -P $GPR
 ada_run gnatformat --check -P $GPR
 ada_run gnatcheck -q -P $GPR -rules -from=gnatcheck.rules
-ada_run gnatprove -P $GPR --level=2 --mode=silver -q
+# One prover job for each core: a serial proof does not end in the gate time budget.
+ada_run gnatprove -P $GPR --level=2 --mode=silver -j0 -q
 if command -v gprbuild >/dev/null 2>&1 && [ -n "$ADA_AUNIT" ]; then
   GPR_PROJECT_PATH="$ADA_AUNIT${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" gprbuild -p -q -P ada/tests/ricemath_tests.gpr
   ADA_TEST_OUTPUT=$("$RICEMATH_ADA_OBJ/tests_bin/test_runner")
