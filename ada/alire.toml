@@ -1,7 +1,13 @@
 name = "ricemath_finite_fields_codes"
-description = "Finite fields and error-correcting codes: exact integer arithmetic"
+description = "Exact finite fields, polynomials and error-correcting codes"
+long-description = """Exact arithmetic in prime fields and polynomials over them, and codes that repair damaged data. Use it to build and decode BCH, Reed-Solomon and Reed-Muller codes, to factor polynomials, to test if a polynomial is irreducible and to count code weights. All results are whole numbers, so they are exact. The main functions are New_Fp, Poly.Mul, Factor, Bch_Encode, Bch_Decode, Rs_Encode, Rs_Decode and Weight_Distribution. See https://ricemath.com/ffcodes for more."""
 version = "0.1.1"
+website = "https://ricemath.com/ffcodes"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice <info@ricemath.com>"]
+maintainers-logins = ["justanyone"]
 licenses = "MIT OR Apache-2.0"
+tags = ["finite-fields", "error-correction", "bch", "reed-solomon", "polynomials"]
 project-files = ["ricemath_finite_fields_codes.gpr"]
 
 [build-switches]
