@@ -15,7 +15,7 @@ LANGS = [
     ("R (under construction)", U + "r"),
     ("Perl", "docs/perl.md"),
     ("Java (under construction)", U + "java"),
-    ("Ada (under construction)", U + "ada"),
+    ("Ada", "docs/ada.md"),
     ("Kotlin (under construction)", U + "kotlin"),
     ("Fortran (under construction)", U + "fortran"),
     ("MATLAB and Octave", "docs/matlab.md"),
