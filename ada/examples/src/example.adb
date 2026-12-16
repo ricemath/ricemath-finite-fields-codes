@@ -14,7 +14,7 @@ package body Example is
         Bch_Decode.Bch_Decode (4, 19, 1, Enc.Value xor 4);
       Err : constant Field.Field_Result := Field.New_Fp (4);
    begin
-      Put_Line ("Is_Prime (97) =" & Boolean'Image (Field.Is_Prime (97)));
+      Put_Line ("Is_Prime (97) = " & Boolean'Image (Field.Is_Prime (97)));
       Put_Line ("Inv (5) mod 97 =" & U32'Image (Inv.Value));
       Put_Line ("Bch_Encode (11) =" & U64'Image (Enc.Value));
       Put_Line ("Bch_Decode message =" & U64'Image (Bad.Value.Message));
