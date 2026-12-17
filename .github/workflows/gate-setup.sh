@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/../.."
 sudo apt-get update
-sudo apt-get install -y binutils build-essential clang-tidy cppcheck \
+sudo apt-get install -y binutils build-essential clang-tidy cppcheck gnucobol \
   gcc-mingw-w64-x86-64 octave-dev libperl-critic-perl libtest2-suite-perl \
   octave python3-venv r-base r-base-dev r-cran-testthat wine wine64
 # Use the same Perl formatter as the gate.

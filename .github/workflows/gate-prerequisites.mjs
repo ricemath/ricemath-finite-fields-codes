@@ -527,7 +527,7 @@ test('gate tool declarations have a setup provider', () => {
   const providers = new Map([
     ['cargo', 'rustup toolchain install 1.100.1'], ['rustup', 'rustup toolchain install 1.100.1'],
     ['node', 'node-version: 22.22.1'], ['go', "go-version: '1.26.11'"],
-    ['nm', 'binutils'], ['R', 'r-base'], ['Rscript', 'r-base'], ['mkoctfile', 'octave-dev'], ['perlcritic', 'libperl-critic-perl'],
+    ['nm', 'binutils'], ['cobc', 'gnucobol'], ['R', 'r-base'], ['Rscript', 'r-base'], ['mkoctfile', 'octave-dev'], ['perlcritic', 'libperl-critic-perl'],
     ['perltidy', 'Perl-Tidy-20260826.tar.gz'], ['mh_style', 'miss_hit==0.9.44'],
     ['mh_lint', 'miss_hit==0.9.44'], ['mh_metric', 'miss_hit==0.9.44'],
     ['tsc', 'typescript@5.9.3'], ['x86_64-w64-mingw32-gcc', 'gcc-mingw-w64-x86-64'],
