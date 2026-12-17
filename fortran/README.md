@@ -85,6 +85,7 @@ Each function returns a number, `code`. `FFC_OK` (0) means success. Any other nu
 - Use the kinds of `iso_c_binding`: `c_int32_t` for symbols and the prime, `c_size_t` for lengths, and `c_int64_t` for bit words and large counts.
 - Fortran has no unsigned numbers. A value above the signed limit keeps its bits. `ffc_from_unsigned` and `ffc_to_unsigned` convert 32-bit values, and `ffc_u128_string` writes a 128-bit count.
 - A list is an array with its length. A polynomial starts with the lowest power. An output array comes with its size (`out_cap`), and `out_len` tells you how many places were filled.
+- The answer goes into the output arguments, such as `out`, `out_len`, `q` and `r`. A yes or no answer is 1 for true and 0 for false. For a degree, `found` is 0 when the polynomial is zero.
 - `ffc_version()` gives the version of the C library.
 
 ## Prime fields
@@ -183,7 +184,7 @@ code = ffc_poly_mul(field, a, a_len, b, b_len, out, out_cap, out_len [, detail])
 code = ffc_poly_div_rem(field, a, a_len, b, b_len, q, q_cap, q_len, r, r_cap, r_len [, detail])
 ```
 
-**Inputs:** `field`, the prime; `a`, the polynomial to divide; `b`, the divisor, not zero; `quotient` and `remainder`, lists to hold the answers.
+**Inputs:** `field`, the prime; `a`, the polynomial to divide; `b`, the divisor, not zero; `q` and `r`, lists to hold the answers.
 
 **Result:** The lengths of the quotient and of the remainder.
 

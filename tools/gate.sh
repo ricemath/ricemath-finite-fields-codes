@@ -25,7 +25,7 @@ require_target() {
 # Prerequisites fail before any build, so a missing tool or target cannot pass.
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  python3 R Rscript ruff rustup gfortran fpm staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -449,6 +449,22 @@ target/capi/example-static >target/capi/example-static.txt
 target/capi/example-shared >target/capi/example-shared.txt
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
+
+step "Fortran: fixture replay and the example of fortran/README.md (fortran/)"
+(
+  cd fortran
+  flags=(--c-flag "-I$PWD/../capi/include" --link-flag "-L$PWD/../target/release -Wl,-rpath,$PWD/../target/release")
+  fpm test --flag "-std=f2018 -Wall -Werror -fimplicit-none" "${flags[@]}"
+  fpm run --example "${flags[@]}" >../target/capi/fortran-example.txt
+)
+awk '
+  $0 == "<!-- expected output of fortran/example/example.f90 -->" { marker = 1; next }
+  marker && $0 == "```text" { copy = 1; next }
+  copy && $0 == "```" { exit }
+  copy { print }
+' fortran/README.md >target/capi/fortran-expected.txt
+test -s target/capi/fortran-expected.txt
+sed -n '/^codeword:/,$p' target/capi/fortran-example.txt | diff -u target/capi/fortran-expected.txt -
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-finite-fields-codes-wasm
