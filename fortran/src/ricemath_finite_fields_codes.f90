@@ -58,9 +58,9 @@ module ricemath_finite_fields_codes
 
     interface
         !> Test primality of an unsigned 32-bit integer; out is 0 or 1 (dimensionless).
-function ffc_is_prime(n, out, detail) result(code) bind(c,&
+        function ffc_is_prime(n, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_is_prime")
-import :: c_int32_t, ffc_error_detail
+            import :: c_int32_t, ffc_error_detail
             integer(c_int32_t), value :: n
             integer(c_int32_t), intent(inout) :: out
             type(ffc_error_detail), intent(inout), optional :: detail
@@ -68,9 +68,9 @@ import :: c_int32_t, ffc_error_detail
         end function ffc_is_prime
 
         !> RS generator coefficients, lowest first; out_len is their count.
-function ffc_rs_generator(field, n, k, alpha, out, out_cap, out_len, detail) result(code)&
-            bind(c, name="rm_finitefieldscodes_rs_generator")
-import :: c_int32_t, c_size_t, ffc_error_detail
+        function ffc_rs_generator(field, n, k, alpha, out, out_cap, out_len, detail)&
+            result(code) bind(c, name="rm_finitefieldscodes_rs_generator")
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_size_t), value :: n
             integer(c_size_t), value :: k
@@ -83,9 +83,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_rs_generator
 
         !> rs_encode: writes symbols and zeros the remaining capacity.
-function ffc_rs_encode(field, n, k, alpha, message, message_len, out, out_cap, detail)&
-            result(code) bind(c, name="rm_finitefieldscodes_rs_encode")
-import :: c_int32_t, c_size_t, ffc_error_detail
+        function ffc_rs_encode(field, n, k, alpha, message, message_len, out, out_cap,&
+            detail) result(code) bind(c, name="rm_finitefieldscodes_rs_encode")
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_size_t), value :: n
             integer(c_size_t), value :: k
@@ -99,9 +99,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_rs_encode
 
         !> rs_syndromes: writes symbols and zeros the remaining capacity.
-function ffc_rs_syndromes(field, n, k, alpha, word, word_len, out, out_cap, detail)&
+        function ffc_rs_syndromes(field, n, k, alpha, word, word_len, out, out_cap, detail)&
             result(code) bind(c, name="rm_finitefieldscodes_rs_syndromes")
-import :: c_int32_t, c_size_t, ffc_error_detail
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_size_t), value :: n
             integer(c_size_t), value :: k
@@ -115,9 +115,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_rs_syndromes
 
         !> rs_decode: writes symbols and zeros the remaining capacity; out_errors counts corrected symbols.
-function ffc_rs_decode(field, n, k, alpha, word, word_len, out, out_cap, out_errors,&
-            detail) result(code) bind(c, name="rm_finitefieldscodes_rs_decode")
-import :: c_int32_t, c_size_t, ffc_error_detail
+        function ffc_rs_decode(field, n, k, alpha, word, word_len, out, out_cap,&
+            out_errors, detail) result(code) bind(c, name="rm_finitefieldscodes_rs_decode")
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_size_t), value :: n
             integer(c_size_t), value :: k
@@ -132,10 +132,10 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_rs_decode
 
         !> rs_decode_erasures: writes symbols and zeros the remaining capacity; out_errors counts corrected symbols.
-function ffc_rs_decode_erasures(field, n, k, alpha, word, word_len, erasures, erasures_len,&
-            out, out_cap, out_errors, detail) result(code) bind(c,&
+        function ffc_rs_decode_erasures(field, n, k, alpha, word, word_len, erasures,&
+            erasures_len, out, out_cap, out_errors, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_rs_decode_erasures")
-import :: c_int32_t, c_size_t, ffc_error_detail
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_size_t), value :: n
             integer(c_size_t), value :: k
@@ -152,9 +152,10 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_rs_decode_erasures
 
         !> squarefree_factorization: writes padded factor entries; out_len counts entries.
-function ffc_squarefree_factorization(field, f, f_len, out, out_cap, out_len, detail)&
-            result(code) bind(c, name="rm_finitefieldscodes_squarefree_factorization")
-import :: c_int32_t, c_size_t, ffc_error_detail, ffc_factor
+        function ffc_squarefree_factorization(field, f, f_len, out, out_cap, out_len,&
+            detail) result(code) bind(c,&
+            name="rm_finitefieldscodes_squarefree_factorization")
+            import :: c_int32_t, c_size_t, ffc_error_detail, ffc_factor_t
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: f(*)
             integer(c_size_t), value :: f_len
@@ -166,9 +167,10 @@ import :: c_int32_t, c_size_t, ffc_error_detail, ffc_factor
         end function ffc_squarefree_factorization
 
         !> distinct_degree_factorization: writes padded factor entries; out_len counts entries.
-function ffc_distinct_degree_factorization(field, f, f_len, out, out_cap, out_len, detail)&
-            result(code) bind(c, name="rm_finitefieldscodes_distinct_degree_factorization")
-import :: c_int32_t, c_size_t, ffc_error_detail, ffc_factor
+        function ffc_distinct_degree_factorization(field, f, f_len, out, out_cap, out_len,&
+            detail) result(code) bind(c,&
+            name="rm_finitefieldscodes_distinct_degree_factorization")
+            import :: c_int32_t, c_size_t, ffc_error_detail, ffc_factor_t
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: f(*)
             integer(c_size_t), value :: f_len
@@ -180,9 +182,10 @@ import :: c_int32_t, c_size_t, ffc_error_detail, ffc_factor
         end function ffc_distinct_degree_factorization
 
         !> equal_degree_factorization: writes padded factor entries; out_len counts entries.
-function ffc_equal_degree_factorization(field, f, f_len, d, out, out_cap, out_len, detail)&
-            result(code) bind(c, name="rm_finitefieldscodes_equal_degree_factorization")
-import :: c_int32_t, c_size_t, ffc_error_detail, ffc_factor
+        function ffc_equal_degree_factorization(field, f, f_len, d, out, out_cap, out_len,&
+            detail) result(code) bind(c,&
+            name="rm_finitefieldscodes_equal_degree_factorization")
+            import :: c_int32_t, c_size_t, ffc_error_detail, ffc_factor_t
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: f(*)
             integer(c_size_t), value :: f_len
@@ -195,9 +198,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail, ffc_factor
         end function ffc_equal_degree_factorization
 
         !> factor: writes padded factor entries; out_len counts entries.
-function ffc_factor(field, f, f_len, out, out_cap, out_len, detail) result(code) bind(c,&
-            name="rm_finitefieldscodes_factor")
-import :: c_int32_t, c_size_t, ffc_error_detail, ffc_factor
+        function ffc_factor(field, f, f_len, out, out_cap, out_len, detail) result(code)&
+            bind(c, name="rm_finitefieldscodes_factor")
+            import :: c_int32_t, c_size_t, ffc_error_detail, ffc_factor_t
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: f(*)
             integer(c_size_t), value :: f_len
@@ -209,9 +212,10 @@ import :: c_int32_t, c_size_t, ffc_error_detail, ffc_factor
         end function ffc_factor
 
         !> Weight distribution; writes n+1 counts and zeros remaining capacity.
-function ffc_weight_distribution(field, n, k, generator, generator_len, out, out_cap,&
-            detail) result(code) bind(c, name="rm_finitefieldscodes_weight_distribution")
-import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
+        function ffc_weight_distribution(field, n, k, generator, generator_len, out,&
+            out_cap, detail) result(code) bind(c,&
+            name="rm_finitefieldscodes_weight_distribution")
+            import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_size_t), value :: n
             integer(c_size_t), value :: k
@@ -224,9 +228,9 @@ import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
         end function ffc_weight_distribution
 
         !> Krawtchouk value in signed high and unsigned low halves.
-function ffc_krawtchouk(q, n, j, x, out, detail) result(code) bind(c,&
+        function ffc_krawtchouk(q, n, j, x, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_krawtchouk")
-import :: c_int32_t, ffc_error_detail, ffc_i128
+            import :: c_int32_t, ffc_error_detail, ffc_i128
             integer(c_int32_t), value :: q
             integer(c_int32_t), value :: n
             integer(c_int32_t), value :: j
@@ -237,9 +241,9 @@ import :: c_int32_t, ffc_error_detail, ffc_i128
         end function ffc_krawtchouk
 
         !> Dual weight distribution; writes n+1 counts and zeros remaining capacity.
-function ffc_macwilliams(q, n, k, a, a_len, out, out_cap, detail) result(code) bind(c,&
-            name="rm_finitefieldscodes_macwilliams")
-import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
+        function ffc_macwilliams(q, n, k, a, a_len, out, out_cap, detail) result(code)&
+            bind(c, name="rm_finitefieldscodes_macwilliams")
+            import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: q
             integer(c_size_t), value :: n
             integer(c_int32_t), value :: k
@@ -252,9 +256,9 @@ import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
         end function ffc_macwilliams
 
         !> Degree of a polynomial; found is 0 for the zero polynomial (dimensionless).
-function ffc_poly_degree(a, a_len, out, found, detail) result(code) bind(c,&
+        function ffc_poly_degree(a, a_len, out, found, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_poly_degree")
-import :: c_int32_t, c_size_t, ffc_error_detail
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), intent(in) :: a(*)
             integer(c_size_t), value :: a_len
             integer(c_size_t), intent(inout) :: out
@@ -264,9 +268,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_poly_degree
 
         !> Scale a polynomial by a constant over GF(p); out_len is the trimmed length.
-function ffc_poly_scale(field, a, a_len, c, out, out_cap, out_len, detail) result(code)&
-            bind(c, name="rm_finitefieldscodes_poly_scale")
-import :: c_int32_t, c_size_t, ffc_error_detail
+        function ffc_poly_scale(field, a, a_len, c, out, out_cap, out_len, detail)&
+            result(code) bind(c, name="rm_finitefieldscodes_poly_scale")
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: a(*)
             integer(c_size_t), value :: a_len
@@ -279,9 +283,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_poly_scale
 
         !> Quotient and remainder of a / b over GF(p); lengths are trimmed.
-function ffc_poly_div_rem(field, a, a_len, b, b_len, q, q_cap, q_len, r, r_cap, r_len,&
-            detail) result(code) bind(c, name="rm_finitefieldscodes_poly_div_rem")
-import :: c_int32_t, c_size_t, ffc_error_detail
+        function ffc_poly_div_rem(field, a, a_len, b, b_len, q, q_cap, q_len, r, r_cap,&
+            r_len, detail) result(code) bind(c, name="rm_finitefieldscodes_poly_div_rem")
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: a(*)
             integer(c_size_t), value :: a_len
@@ -298,9 +302,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_poly_div_rem
 
         !> Evaluate a polynomial at x over GF(p).
-function ffc_poly_eval(field, a, a_len, x, out, detail) result(code) bind(c,&
+        function ffc_poly_eval(field, a, a_len, x, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_poly_eval")
-import :: c_int32_t, c_size_t, ffc_error_detail
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: a(*)
             integer(c_size_t), value :: a_len
@@ -311,9 +315,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_poly_eval
 
         !> Product a * b modulo m over GF(p); out_len is the trimmed length.
-function ffc_poly_mul_mod(field, a, a_len, b, b_len, m, m_len, out, out_cap, out_len,&
-            detail) result(code) bind(c, name="rm_finitefieldscodes_poly_mul_mod")
-import :: c_int32_t, c_size_t, ffc_error_detail
+        function ffc_poly_mul_mod(field, a, a_len, b, b_len, m, m_len, out, out_cap,&
+            out_len, detail) result(code) bind(c, name="rm_finitefieldscodes_poly_mul_mod")
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: a(*)
             integer(c_size_t), value :: a_len
@@ -329,9 +333,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_poly_mul_mod
 
         !> Power a^e modulo m over GF(p); out_len is the trimmed length.
-function ffc_poly_pow_mod(field, a, a_len, e, m, m_len, out, out_cap, out_len, detail)&
-            result(code) bind(c, name="rm_finitefieldscodes_poly_pow_mod")
-import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
+        function ffc_poly_pow_mod(field, a, a_len, e, m, m_len, out, out_cap, out_len,&
+            detail) result(code) bind(c, name="rm_finitefieldscodes_poly_pow_mod")
+            import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: a(*)
             integer(c_size_t), value :: a_len
@@ -346,9 +350,9 @@ import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
         end function ffc_poly_pow_mod
 
         !> BCH generator polynomial bit mask of the narrow-sense code over GF(2^m); out is a bit mask (dimensionless).
-function ffc_bch_generator(m, prim, t, out, detail) result(code) bind(c,&
+        function ffc_bch_generator(m, prim, t, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_bch_generator")
-import :: c_int32_t, c_int64_t, ffc_error_detail
+            import :: c_int32_t, c_int64_t, ffc_error_detail
             integer(c_int32_t), value :: m
             integer(c_int32_t), value :: prim
             integer(c_int32_t), value :: t
@@ -358,9 +362,9 @@ import :: c_int32_t, c_int64_t, ffc_error_detail
         end function ffc_bch_generator
 
         !> BCH message length k of the narrow-sense code; out is a count (dimensionless).
-function ffc_bch_dimension(m, prim, t, out, detail) result(code) bind(c,&
+        function ffc_bch_dimension(m, prim, t, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_bch_dimension")
-import :: c_int32_t, ffc_error_detail
+            import :: c_int32_t, ffc_error_detail
             integer(c_int32_t), value :: m
             integer(c_int32_t), value :: prim
             integer(c_int32_t), value :: t
@@ -370,9 +374,9 @@ import :: c_int32_t, ffc_error_detail
         end function ffc_bch_dimension
 
         !> Systematic BCH encoding of a message bit mask; out is a codeword bit mask (dimensionless).
-function ffc_bch_encode(m, prim, t, message, out, detail) result(code) bind(c,&
+        function ffc_bch_encode(m, prim, t, message, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_bch_encode")
-import :: c_int32_t, c_int64_t, ffc_error_detail
+            import :: c_int32_t, c_int64_t, ffc_error_detail
             integer(c_int32_t), value :: m
             integer(c_int32_t), value :: prim
             integer(c_int32_t), value :: t
@@ -383,9 +387,9 @@ import :: c_int32_t, c_int64_t, ffc_error_detail
         end function ffc_bch_encode
 
         !> The 2t syndromes of a received word; the first 2t entries of out are written (dimensionless).
-function ffc_bch_syndromes(m, prim, t, word, out, out_cap, detail) result(code) bind(c,&
-            name="rm_finitefieldscodes_bch_syndromes")
-import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
+        function ffc_bch_syndromes(m, prim, t, word, out, out_cap, detail) result(code)&
+            bind(c, name="rm_finitefieldscodes_bch_syndromes")
+            import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: m
             integer(c_int32_t), value :: prim
             integer(c_int32_t), value :: t
@@ -397,9 +401,9 @@ import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
         end function ffc_bch_syndromes
 
         !> Both generators of the binary quadratic-residue code of length n (bit masks).
-function ffc_qr_generators(n, out, detail) result(code) bind(c,&
+        function ffc_qr_generators(n, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_qr_generators")
-import :: c_int32_t, ffc_error_detail, ffc_qr_generators
+            import :: c_int32_t, ffc_error_detail, ffc_qr_generators_t
             integer(c_int32_t), value :: n
             type(ffc_qr_generators_t), intent(inout) :: out
             type(ffc_error_detail), intent(inout), optional :: detail
@@ -407,9 +411,9 @@ import :: c_int32_t, ffc_error_detail, ffc_qr_generators
         end function ffc_qr_generators
 
         !> Systematic encoding with a cyclic generator bit mask; out is a codeword bit mask (dimensionless).
-function ffc_cyclic_encode(n, g, message, out, detail) result(code) bind(c,&
+        function ffc_cyclic_encode(n, g, message, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_cyclic_encode")
-import :: c_int32_t, c_int64_t, ffc_error_detail
+            import :: c_int32_t, c_int64_t, ffc_error_detail
             integer(c_int32_t), value :: n
             integer(c_int64_t), value :: g
             integer(c_int64_t), value :: message
@@ -419,9 +423,9 @@ import :: c_int32_t, c_int64_t, ffc_error_detail
         end function ffc_cyclic_encode
 
         !> Bounded-distance BCH decoding of a received word (bit masks and a count).
-function ffc_bch_decode(m, prim, t, word, out, detail) result(code) bind(c,&
+        function ffc_bch_decode(m, prim, t, word, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_bch_decode")
-import :: c_int32_t, c_int64_t, ffc_binary_decoded, ffc_error_detail
+            import :: c_int32_t, c_int64_t, ffc_binary_decoded, ffc_error_detail
             integer(c_int32_t), value :: m
             integer(c_int32_t), value :: prim
             integer(c_int32_t), value :: t
@@ -432,9 +436,9 @@ import :: c_int32_t, c_int64_t, ffc_binary_decoded, ffc_error_detail
         end function ffc_bch_decode
 
         !> Volume of a Hamming ball of radius r in the space of length n over q symbols (dimensionless count).
-function ffc_sphere_volume(q, n, r, out, detail) result(code) bind(c,&
+        function ffc_sphere_volume(q, n, r, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_sphere_volume")
-import :: c_int32_t, ffc_error_detail, ffc_u128
+            import :: c_int32_t, ffc_error_detail, ffc_u128
             integer(c_int32_t), value :: q
             integer(c_int32_t), value :: n
             integer(c_int32_t), value :: r
@@ -444,9 +448,9 @@ import :: c_int32_t, ffc_error_detail, ffc_u128
         end function ffc_sphere_volume
 
         !> Binary Plotkin upper bound on the number of codewords (dimensionless count).
-function ffc_plotkin_bound(n, d, out, detail) result(code) bind(c,&
+        function ffc_plotkin_bound(n, d, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_plotkin_bound")
-import :: c_int32_t, ffc_error_detail, ffc_u128
+            import :: c_int32_t, ffc_error_detail, ffc_u128
             integer(c_int32_t), value :: n
             integer(c_int32_t), value :: d
             type(ffc_u128), intent(inout) :: out
@@ -455,9 +459,9 @@ import :: c_int32_t, ffc_error_detail, ffc_u128
         end function ffc_plotkin_bound
 
         !> Griesmer lower bound on the length of a linear code (dimensionless count).
-function ffc_griesmer_length(q, k, d, out, detail) result(code) bind(c,&
+        function ffc_griesmer_length(q, k, d, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_griesmer_length")
-import :: c_int32_t, c_int64_t, ffc_error_detail
+            import :: c_int32_t, c_int64_t, ffc_error_detail
             integer(c_int32_t), value :: q
             integer(c_int32_t), value :: k
             integer(c_int64_t), value :: d
@@ -467,9 +471,9 @@ import :: c_int32_t, c_int64_t, ffc_error_detail
         end function ffc_griesmer_length
 
         !> Hamming codeword bit mask with parity at power-of-two positions.
-function ffc_hamming_encode(r, message, out, detail) result(code) bind(c,&
+        function ffc_hamming_encode(r, message, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_hamming_encode")
-import :: c_int32_t, c_int64_t, ffc_error_detail
+            import :: c_int32_t, c_int64_t, ffc_error_detail
             integer(c_int32_t), value :: r
             integer(c_int64_t), value :: message
             integer(c_int64_t), intent(inout) :: out
@@ -478,9 +482,9 @@ import :: c_int32_t, c_int64_t, ffc_error_detail
         end function ffc_hamming_encode
 
         !> Hamming syndrome as an unsigned integer.
-function ffc_hamming_syndrome(r, word, out, detail) result(code) bind(c,&
+        function ffc_hamming_syndrome(r, word, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_hamming_syndrome")
-import :: c_int32_t, c_int64_t, ffc_error_detail
+            import :: c_int32_t, c_int64_t, ffc_error_detail
             integer(c_int32_t), value :: r
             integer(c_int64_t), value :: word
             integer(c_int32_t), intent(inout) :: out
@@ -489,9 +493,9 @@ import :: c_int32_t, c_int64_t, ffc_error_detail
         end function ffc_hamming_syndrome
 
         !> Hamming decoding with codeword, message and corrected bit count.
-function ffc_hamming_decode(r, word, out, detail) result(code) bind(c,&
+        function ffc_hamming_decode(r, word, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_hamming_decode")
-import :: c_int32_t, c_int64_t, ffc_binary_decoded, ffc_error_detail
+            import :: c_int32_t, c_int64_t, ffc_binary_decoded, ffc_error_detail
             integer(c_int32_t), value :: r
             integer(c_int64_t), value :: word
             type(ffc_binary_decoded), intent(inout) :: out
@@ -500,9 +504,9 @@ import :: c_int32_t, c_int64_t, ffc_binary_decoded, ffc_error_detail
         end function ffc_hamming_decode
 
         !> Extended Hamming codeword bit mask with overall parity.
-function ffc_extended_hamming_encode(r, message, out, detail) result(code) bind(c,&
+        function ffc_extended_hamming_encode(r, message, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_extended_hamming_encode")
-import :: c_int32_t, c_int64_t, ffc_error_detail
+            import :: c_int32_t, c_int64_t, ffc_error_detail
             integer(c_int32_t), value :: r
             integer(c_int64_t), value :: message
             integer(c_int64_t), intent(inout) :: out
@@ -511,9 +515,9 @@ import :: c_int32_t, c_int64_t, ffc_error_detail
         end function ffc_extended_hamming_encode
 
         !> Extended Hamming decoding, detecting double errors.
-function ffc_extended_hamming_decode(r, word, out, detail) result(code) bind(c,&
+        function ffc_extended_hamming_decode(r, word, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_extended_hamming_decode")
-import :: c_int32_t, c_int64_t, ffc_binary_decoded, ffc_error_detail
+            import :: c_int32_t, c_int64_t, ffc_binary_decoded, ffc_error_detail
             integer(c_int32_t), value :: r
             integer(c_int64_t), value :: word
             type(ffc_binary_decoded), intent(inout) :: out
@@ -522,9 +526,9 @@ import :: c_int32_t, c_int64_t, ffc_binary_decoded, ffc_error_detail
         end function ffc_extended_hamming_decode
 
         !> Test irreducibility; f is lowest-degree-first coefficients, out is 0 or 1.
-function ffc_is_irreducible(field, f, f_len, out, detail) result(code) bind(c,&
+        function ffc_is_irreducible(field, f, f_len, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_is_irreducible")
-import :: c_int32_t, c_size_t, ffc_error_detail
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: f(*)
             integer(c_size_t), value :: f_len
@@ -534,9 +538,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_is_irreducible
 
         !> Order of x modulo f over GF(field); f is lowest-degree-first coefficients.
-function ffc_order_of_x(field, f, f_len, out, detail) result(code) bind(c,&
+        function ffc_order_of_x(field, f, f_len, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_order_of_x")
-import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
+            import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: f(*)
             integer(c_size_t), value :: f_len
@@ -546,9 +550,9 @@ import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
         end function ffc_order_of_x
 
         !> Test primitivity; f is lowest-degree-first coefficients, out is 0 or 1.
-function ffc_is_primitive(field, f, f_len, out, detail) result(code) bind(c,&
+        function ffc_is_primitive(field, f, f_len, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_is_primitive")
-import :: c_int32_t, c_size_t, ffc_error_detail
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: f(*)
             integer(c_size_t), value :: f_len
@@ -558,9 +562,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_is_primitive
 
         !> First monic irreducible of degree m; out holds coefficients, out_len the written count.
-function ffc_first_irreducible(field, m, out, out_cap, out_len, detail) result(code)&
-            bind(c, name="rm_finitefieldscodes_first_irreducible")
-import :: c_int32_t, c_size_t, ffc_error_detail
+        function ffc_first_irreducible(field, m, out, out_cap, out_len, detail)&
+            result(code) bind(c, name="rm_finitefieldscodes_first_irreducible")
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_size_t), value :: m
             integer(c_int32_t), intent(inout) :: out(*)
@@ -571,9 +575,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_first_irreducible
 
         !> First monic primitive of degree m; out holds coefficients, out_len the written count.
-function ffc_first_primitive(field, m, out, out_cap, out_len, detail) result(code) bind(c,&
-            name="rm_finitefieldscodes_first_primitive")
-import :: c_int32_t, c_size_t, ffc_error_detail
+        function ffc_first_primitive(field, m, out, out_cap, out_len, detail) result(code)&
+            bind(c, name="rm_finitefieldscodes_first_primitive")
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_size_t), value :: m
             integer(c_int32_t), intent(inout) :: out(*)
@@ -584,9 +588,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_first_primitive
 
         !> Number of monic irreducibles of degree m, as low and high 64-bit halves.
-function ffc_count_irreducible(field, m, out, detail) result(code) bind(c,&
+        function ffc_count_irreducible(field, m, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_count_irreducible")
-import :: c_int32_t, c_size_t, ffc_error_detail, ffc_u128
+            import :: c_int32_t, c_size_t, ffc_error_detail, ffc_u128
             integer(c_int32_t), value :: field
             integer(c_size_t), value :: m
             type(ffc_u128), intent(inout) :: out
@@ -595,9 +599,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail, ffc_u128
         end function ffc_count_irreducible
 
         !> Number of monic primitive polynomials of degree m.
-function ffc_count_primitive(field, m, out, detail) result(code) bind(c,&
+        function ffc_count_primitive(field, m, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_count_primitive")
-import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
+            import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_size_t), value :: m
             integer(c_int64_t), intent(inout) :: out
@@ -606,9 +610,9 @@ import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
         end function ffc_count_primitive
 
         !> Dimension of the binary Reed-Muller code RM(r,m), in bits.
-function ffc_rm_dimension(r, m, out, detail) result(code) bind(c,&
+        function ffc_rm_dimension(r, m, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_rm_dimension")
-import :: c_int32_t, ffc_error_detail
+            import :: c_int32_t, ffc_error_detail
             integer(c_int32_t), value :: r
             integer(c_int32_t), value :: m
             integer(c_int32_t), intent(inout) :: out
@@ -617,9 +621,9 @@ import :: c_int32_t, ffc_error_detail
         end function ffc_rm_dimension
 
         !> Reed-Muller generator bit masks; rows_len is the written count, unused rows are zero.
-function ffc_rm_generator(r, m, rows, rows_cap, rows_len, detail) result(code) bind(c,&
-            name="rm_finitefieldscodes_rm_generator")
-import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
+        function ffc_rm_generator(r, m, rows, rows_cap, rows_len, detail) result(code)&
+            bind(c, name="rm_finitefieldscodes_rm_generator")
+            import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: r
             integer(c_int32_t), value :: m
             integer(c_int64_t), intent(inout) :: rows(*)
@@ -630,9 +634,9 @@ import :: c_int32_t, c_int64_t, c_size_t, ffc_error_detail
         end function ffc_rm_generator
 
         !> Reed-Muller encoding of message bits into a codeword bit mask.
-function ffc_rm_encode(r, m, message, out, detail) result(code) bind(c,&
+        function ffc_rm_encode(r, m, message, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_rm_encode")
-import :: c_int32_t, c_int64_t, ffc_error_detail
+            import :: c_int32_t, c_int64_t, ffc_error_detail
             integer(c_int32_t), value :: r
             integer(c_int32_t), value :: m
             integer(c_int64_t), value :: message
@@ -642,9 +646,9 @@ import :: c_int32_t, c_int64_t, ffc_error_detail
         end function ffc_rm_encode
 
         !> Reed-Muller majority decoding with codeword, message and differing bit count.
-function ffc_rm_decode(r, m, word, out, detail) result(code) bind(c,&
+        function ffc_rm_decode(r, m, word, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_rm_decode")
-import :: c_int32_t, c_int64_t, ffc_binary_decoded, ffc_error_detail
+            import :: c_int32_t, c_int64_t, ffc_binary_decoded, ffc_error_detail
             integer(c_int32_t), value :: r
             integer(c_int32_t), value :: m
             integer(c_int64_t), value :: word
@@ -654,9 +658,9 @@ import :: c_int32_t, c_int64_t, ffc_binary_decoded, ffc_error_detail
         end function ffc_rm_decode
 
         !> First-order Reed-Muller maximum-likelihood decoding of a word bit mask.
-function ffc_rm1_decode_ml(m, word, out, detail) result(code) bind(c,&
+        function ffc_rm1_decode_ml(m, word, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_rm1_decode_ml")
-import :: c_int32_t, c_int64_t, ffc_binary_decoded, ffc_error_detail
+            import :: c_int32_t, c_int64_t, ffc_binary_decoded, ffc_error_detail
             integer(c_int32_t), value :: m
             integer(c_int64_t), value :: word
             type(ffc_binary_decoded), intent(inout) :: out
@@ -665,9 +669,9 @@ import :: c_int32_t, c_int64_t, ffc_binary_decoded, ffc_error_detail
         end function ffc_rm1_decode_ml
 
         !> First-order soft decoding; soft contains 2^m signed integer samples, positive for bit zero.
-function ffc_rm1_decode_soft(m, soft, soft_len, out, detail) result(code) bind(c,&
+        function ffc_rm1_decode_soft(m, soft, soft_len, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_rm1_decode_soft")
-import :: c_int32_t, c_size_t, ffc_binary_decoded, ffc_error_detail
+            import :: c_int32_t, c_size_t, ffc_binary_decoded, ffc_error_detail
             integer(c_int32_t), value :: m
             integer(c_int32_t), intent(in) :: soft(*)
             integer(c_size_t), value :: soft_len
@@ -677,9 +681,9 @@ import :: c_int32_t, c_size_t, ffc_binary_decoded, ffc_error_detail
         end function ffc_rm1_decode_soft
 
         !> Sum of polynomials over GF(p); out_len is the trimmed length.
-function ffc_poly_add(field, a, a_len, b, b_len, out, out_cap, out_len, detail)&
+        function ffc_poly_add(field, a, a_len, b, b_len, out, out_cap, out_len, detail)&
             result(code) bind(c, name="rm_finitefieldscodes_poly_add")
-import :: c_int32_t, c_size_t, ffc_error_detail
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: a(*)
             integer(c_size_t), value :: a_len
@@ -693,9 +697,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_poly_add
 
         !> Difference of polynomials over GF(p); out_len is the trimmed length.
-function ffc_poly_sub(field, a, a_len, b, b_len, out, out_cap, out_len, detail)&
+        function ffc_poly_sub(field, a, a_len, b, b_len, out, out_cap, out_len, detail)&
             result(code) bind(c, name="rm_finitefieldscodes_poly_sub")
-import :: c_int32_t, c_size_t, ffc_error_detail
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: a(*)
             integer(c_size_t), value :: a_len
@@ -709,9 +713,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_poly_sub
 
         !> Product of polynomials over GF(p); out_len is the trimmed length.
-function ffc_poly_mul(field, a, a_len, b, b_len, out, out_cap, out_len, detail)&
+        function ffc_poly_mul(field, a, a_len, b, b_len, out, out_cap, out_len, detail)&
             result(code) bind(c, name="rm_finitefieldscodes_poly_mul")
-import :: c_int32_t, c_size_t, ffc_error_detail
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: a(*)
             integer(c_size_t), value :: a_len
@@ -725,9 +729,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_poly_mul
 
         !> Remainder of a / b over GF(p); out_len is the trimmed length.
-function ffc_poly_rem(field, a, a_len, b, b_len, out, out_cap, out_len, detail)&
+        function ffc_poly_rem(field, a, a_len, b, b_len, out, out_cap, out_len, detail)&
             result(code) bind(c, name="rm_finitefieldscodes_poly_rem")
-import :: c_int32_t, c_size_t, ffc_error_detail
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: a(*)
             integer(c_size_t), value :: a_len
@@ -741,9 +745,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_poly_rem
 
         !> Monic greatest common divisor over GF(p); out_len is the trimmed length.
-function ffc_poly_gcd(field, a, a_len, b, b_len, out, out_cap, out_len, detail)&
+        function ffc_poly_gcd(field, a, a_len, b, b_len, out, out_cap, out_len, detail)&
             result(code) bind(c, name="rm_finitefieldscodes_poly_gcd")
-import :: c_int32_t, c_size_t, ffc_error_detail
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: a(*)
             integer(c_size_t), value :: a_len
@@ -757,9 +761,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_poly_gcd
 
         !> Monic scaling of a polynomial over GF(p); out_len is the trimmed length.
-function ffc_poly_monic(field, a, a_len, out, out_cap, out_len, detail) result(code)&
-            bind(c, name="rm_finitefieldscodes_poly_monic")
-import :: c_int32_t, c_size_t, ffc_error_detail
+        function ffc_poly_monic(field, a, a_len, out, out_cap, out_len, detail)&
+            result(code) bind(c, name="rm_finitefieldscodes_poly_monic")
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: a(*)
             integer(c_size_t), value :: a_len
@@ -771,9 +775,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_poly_monic
 
         !> Derivative of a polynomial over GF(p); out_len is the trimmed length.
-function ffc_poly_derivative(field, a, a_len, out, out_cap, out_len, detail) result(code)&
-            bind(c, name="rm_finitefieldscodes_poly_derivative")
-import :: c_int32_t, c_size_t, ffc_error_detail
+        function ffc_poly_derivative(field, a, a_len, out, out_cap, out_len, detail)&
+            result(code) bind(c, name="rm_finitefieldscodes_poly_derivative")
+            import :: c_int32_t, c_size_t, ffc_error_detail
             integer(c_int32_t), value :: field
             integer(c_int32_t), intent(in) :: a(*)
             integer(c_size_t), value :: a_len
@@ -785,9 +789,9 @@ import :: c_int32_t, c_size_t, ffc_error_detail
         end function ffc_poly_derivative
 
         !> Singleton upper bound on the number of codewords (dimensionless count).
-function ffc_singleton_bound(q, n, d, out, detail) result(code) bind(c,&
+        function ffc_singleton_bound(q, n, d, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_singleton_bound")
-import :: c_int32_t, ffc_error_detail, ffc_u128
+            import :: c_int32_t, ffc_error_detail, ffc_u128
             integer(c_int32_t), value :: q
             integer(c_int32_t), value :: n
             integer(c_int32_t), value :: d
@@ -797,9 +801,9 @@ import :: c_int32_t, ffc_error_detail, ffc_u128
         end function ffc_singleton_bound
 
         !> Hamming upper bound on the number of codewords (dimensionless count).
-function ffc_hamming_bound(q, n, d, out, detail) result(code) bind(c,&
+        function ffc_hamming_bound(q, n, d, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_hamming_bound")
-import :: c_int32_t, ffc_error_detail, ffc_u128
+            import :: c_int32_t, ffc_error_detail, ffc_u128
             integer(c_int32_t), value :: q
             integer(c_int32_t), value :: n
             integer(c_int32_t), value :: d
@@ -809,9 +813,9 @@ import :: c_int32_t, ffc_error_detail, ffc_u128
         end function ffc_hamming_bound
 
         !> Gilbert-Varshamov lower bound on the number of codewords (dimensionless count).
-function ffc_gilbert_varshamov_bound(q, n, d, out, detail) result(code) bind(c,&
+        function ffc_gilbert_varshamov_bound(q, n, d, out, detail) result(code) bind(c,&
             name="rm_finitefieldscodes_gilbert_varshamov_bound")
-import :: c_int32_t, ffc_error_detail, ffc_u128
+            import :: c_int32_t, ffc_error_detail, ffc_u128
             integer(c_int32_t), value :: q
             integer(c_int32_t), value :: n
             integer(c_int32_t), value :: d
