@@ -1,0 +1,21 @@
+name = "ricemath_finite_fields_codes"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+description = "Exact finite-field arithmetic and error-correcting codes, through the ricemath C library."
+homepage = "https://ricemath.com"
+
+[build]
+auto-executables = false
+auto-tests = false
+auto-examples = false
+link = "ricemath_finite_fields_codes_capi"
+
+[[test]]
+name = "replay"
+source-dir = "test"
+main = "replay.f90"
+
+[[example]]
+name = "example"
+source-dir = "example"
+main = "example.f90"
