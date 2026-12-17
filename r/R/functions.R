@@ -72,7 +72,7 @@ distinct_degree_factorization <- function(field, f) .finish(.Call(C_distinct_deg
 #' @export
 equal_degree_factorization <- function(field, f, d) .finish(.Call(C_equal_degree_factorization, field, f, d))
 #' @export
-factor <- function(field, f) .finish(.Call(C_factor, field, f))
+poly_factor <- function(field, f) .finish(.Call(C_factor, field, f))
 #' @export
 rs_generator <- function(field, n, k, alpha) .finish(.Call(C_rs_generator, field, n, k, alpha))
 #' @export
