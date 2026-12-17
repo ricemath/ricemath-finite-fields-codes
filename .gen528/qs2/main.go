@@ -10,10 +10,14 @@ import (
 
 func main() {
 	_, err := finitefieldscodes.NewFp(4)
-	fmt.Println(err)
-	fmt.Println(errors.Is(err, finitefieldscodes.ErrInvalidInput))
+	show(err)
+	show(errors.Is(err, finitefieldscodes.ErrInvalidInput))
 	var bad *finitefieldscodes.InvalidInputError
 	if errors.As(err, &bad) {
-		fmt.Println(bad.Name)
+		show(bad.Name)
 	}
+}
+
+func show(a ...any) {
+	_, _ = fmt.Println(a...)
 }

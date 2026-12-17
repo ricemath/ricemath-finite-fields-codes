@@ -9,101 +9,101 @@ import (
 
 func ex0() {
 	f, err := fc.NewFp(7)
-	fmt.Println(f.Modulus(), err)
+	show(f.Modulus(), err)
 }
 
 func ex1() {
 	f := must(fc.NewFp(7))
-	fmt.Println(f.Modulus())
+	show(f.Modulus())
 }
 
 func ex2() {
 	f := must(fc.NewFp(7))
-	fmt.Println(f.Reduce(100))
+	show(f.Reduce(100))
 }
 
 func ex3() {
 	f := must(fc.NewFp(7))
-	fmt.Println(f.Add(5, 4))
+	show(f.Add(5, 4))
 }
 
 func ex4() {
 	f := must(fc.NewFp(7))
-	fmt.Println(f.Sub(2, 5))
+	show(f.Sub(2, 5))
 }
 
 func ex5() {
 	f := must(fc.NewFp(7))
-	fmt.Println(f.Neg(3))
+	show(f.Neg(3))
 }
 
 func ex6() {
 	f := must(fc.NewFp(7))
-	fmt.Println(f.Mul(4, 5))
+	show(f.Mul(4, 5))
 }
 
 func ex7() {
 	f := must(fc.NewFp(7))
-	fmt.Println(f.Pow(3, 5))
+	show(f.Pow(3, 5))
 }
 
 func ex8() {
 	f := must(fc.NewFp(7))
 	v, err := f.Inv(3)
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex9() {
 	f := must(fc.NewFp(7))
 	v, err := f.Div(1, 3)
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex10() {
 	f := must(fc.NewFp(7))
 	v, err := f.Order(2)
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex11() {
 	f := must(fc.NewFp(7))
-	fmt.Println(f.PrimitiveRoot())
+	show(f.PrimitiveRoot())
 }
 
 func ex12() {
-	fmt.Println(fc.IsPrime(97), fc.IsPrime(91))
+	show(fc.IsPrime(97), fc.IsPrime(91))
 }
 
 func ex13() {
-	fmt.Println(fc.Degree([]uint32{1, 2, 3}), fc.Degree([]uint32{0, 0}))
+	show(fc.Degree([]uint32{1, 2, 3}), fc.Degree([]uint32{0, 0}))
 }
 
 func ex14() {
 	f := must(fc.NewFp(7))
 	out := make([]uint32, fc.MaxLen)
 	n, err := fc.Add(f, []uint32{1, 2, 3}, []uint32{6, 5}, out)
-	fmt.Println(out[:n], err)
+	show(out[:n], err)
 }
 
 func ex15() {
 	f := must(fc.NewFp(7))
 	out := make([]uint32, fc.MaxLen)
 	n, err := fc.Sub(f, []uint32{1, 2, 3}, []uint32{6, 5}, out)
-	fmt.Println(out[:n], err)
+	show(out[:n], err)
 }
 
 func ex16() {
 	f := must(fc.NewFp(7))
 	out := make([]uint32, fc.MaxLen)
 	n, err := fc.Scale(f, []uint32{1, 2, 3}, 4, out)
-	fmt.Println(out[:n], err)
+	show(out[:n], err)
 }
 
 func ex17() {
 	f := must(fc.NewFp(7))
 	out := make([]uint32, fc.MaxLen)
 	n, err := fc.Mul(f, []uint32{1, 1}, []uint32{1, 1}, out)
-	fmt.Println(out[:n], err)
+	show(out[:n], err)
 }
 
 func ex18() {
@@ -111,61 +111,61 @@ func ex18() {
 	q := make([]uint32, fc.MaxLen)
 	r := make([]uint32, fc.MaxLen)
 	qn, rn, err := fc.DivRem(f, []uint32{1, 0, 1}, []uint32{1, 1}, q, r)
-	fmt.Println(q[:qn], r[:rn], err)
+	show(q[:qn], r[:rn], err)
 }
 
 func ex19() {
 	f := must(fc.NewFp(7))
 	out := make([]uint32, fc.MaxLen)
 	n, err := fc.Rem(f, []uint32{1, 0, 1}, []uint32{1, 1}, out)
-	fmt.Println(out[:n], err)
+	show(out[:n], err)
 }
 
 func ex20() {
 	f := must(fc.NewFp(7))
 	out := make([]uint32, fc.MaxLen)
 	n, err := fc.Monic(f, []uint32{2, 4}, out)
-	fmt.Println(out[:n], err)
+	show(out[:n], err)
 }
 
 func ex21() {
 	f := must(fc.NewFp(7))
 	out := make([]uint32, fc.MaxLen)
 	n, err := fc.Gcd(f, []uint32{6, 0, 1}, []uint32{1, 1}, out)
-	fmt.Println(out[:n], err)
+	show(out[:n], err)
 }
 
 func ex22() {
 	f := must(fc.NewFp(7))
 	v, err := fc.Eval(f, []uint32{1, 2, 3}, 2)
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex23() {
 	f := must(fc.NewFp(7))
 	out := make([]uint32, fc.MaxLen)
 	n, err := fc.Derivative(f, []uint32{1, 2, 3}, out)
-	fmt.Println(out[:n], err)
+	show(out[:n], err)
 }
 
 func ex24() {
 	f := must(fc.NewFp(7))
 	out := make([]uint32, fc.MaxLen)
 	n, err := fc.MulMod(f, []uint32{1, 1}, []uint32{1, 1}, []uint32{1, 0, 1}, out)
-	fmt.Println(out[:n], err)
+	show(out[:n], err)
 }
 
 func ex25() {
 	f := must(fc.NewFp(7))
 	out := make([]uint32, fc.MaxLen)
 	n, err := fc.PowMod(f, []uint32{1, 1}, 5, []uint32{1, 0, 1}, out)
-	fmt.Println(out[:n], err)
+	show(out[:n], err)
 }
 
 func ex26() {
 	f := must(fc.NewFp(2))
 	e, err := fc.NewExtField(f, []uint32{1, 1, 0, 1})
-	fmt.Println(e.Degree(), err)
+	show(e.Degree(), err)
 }
 
 func ex27() {
@@ -173,7 +173,7 @@ func ex27() {
 	e := must(fc.NewExtField(f, []uint32{1, 1, 0, 1}))
 	out := make([]uint32, 3)
 	err := e.Add([]uint32{1, 1, 0}, []uint32{1, 0, 1}, out)
-	fmt.Println(out, err)
+	show(out, err)
 }
 
 func ex28() {
@@ -181,7 +181,7 @@ func ex28() {
 	e := must(fc.NewExtField(f, []uint32{1, 1, 0, 1}))
 	out := make([]uint32, 3)
 	err := e.Sub([]uint32{1, 1, 0}, []uint32{1, 0, 1}, out)
-	fmt.Println(out, err)
+	show(out, err)
 }
 
 func ex29() {
@@ -189,7 +189,7 @@ func ex29() {
 	e := must(fc.NewExtField(f, []uint32{1, 1, 0, 1}))
 	out := make([]uint32, 3)
 	err := e.Mul([]uint32{0, 1, 0}, []uint32{0, 0, 1}, out)
-	fmt.Println(out, err)
+	show(out, err)
 }
 
 func ex30() {
@@ -197,7 +197,7 @@ func ex30() {
 	e := must(fc.NewExtField(f, []uint32{1, 1, 0, 1}))
 	out := make([]uint32, 3)
 	err := e.Inv([]uint32{0, 1, 0}, out)
-	fmt.Println(out, err)
+	show(out, err)
 }
 
 func ex31() {
@@ -205,7 +205,7 @@ func ex31() {
 	e := must(fc.NewExtField(f, []uint32{1, 1, 0, 1}))
 	out := make([]uint32, 3)
 	err := e.Pow([]uint32{0, 1, 0}, 5, out)
-	fmt.Println(out, err)
+	show(out, err)
 }
 
 func ex32() {
@@ -213,21 +213,21 @@ func ex32() {
 	e := must(fc.NewExtField(f, []uint32{1, 1, 0, 1}))
 	out := make([]uint32, 3)
 	err := e.Frobenius([]uint32{0, 1, 0}, out)
-	fmt.Println(out, err)
+	show(out, err)
 }
 
 func ex33() {
 	f := must(fc.NewFp(2))
 	e := must(fc.NewExtField(f, []uint32{1, 1, 0, 1}))
 	v, err := e.Trace([]uint32{0, 1, 0})
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex34() {
 	f := must(fc.NewFp(2))
 	e := must(fc.NewExtField(f, []uint32{1, 1, 0, 1}))
 	v, err := e.Norm([]uint32{0, 1, 0})
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex35() {
@@ -235,58 +235,58 @@ func ex35() {
 	e := must(fc.NewExtField(f, []uint32{1, 1, 0, 1}))
 	mp := make([]uint32, 4)
 	n, err := e.MinPoly([]uint32{0, 1, 0}, mp)
-	fmt.Println(mp[:n], err)
+	show(mp[:n], err)
 }
 
 func ex36() {
 	f := must(fc.NewFp(2))
 	e := must(fc.NewExtField(f, []uint32{1, 1, 0, 1}))
 	v, err := e.Order([]uint32{0, 1, 0})
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex37() {
 	f := must(fc.NewFp(2))
 	v, err := fc.IsIrreducible(f, []uint32{1, 1, 0, 1})
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex38() {
 	f := must(fc.NewFp(2))
 	v, err := fc.OrderOfX(f, []uint32{1, 1, 0, 1})
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex39() {
 	f := must(fc.NewFp(2))
 	v, err := fc.IsPrimitive(f, []uint32{1, 1, 0, 1})
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex40() {
 	f := must(fc.NewFp(2))
 	out := make([]uint32, 4)
 	n, err := fc.FirstIrreducible(f, 3, out)
-	fmt.Println(out[:n], err)
+	show(out[:n], err)
 }
 
 func ex41() {
 	f := must(fc.NewFp(2))
 	out := make([]uint32, 4)
 	n, err := fc.FirstPrimitive(f, 3, out)
-	fmt.Println(out[:n], err)
+	show(out[:n], err)
 }
 
 func ex42() {
 	f := must(fc.NewFp(2))
 	v, err := fc.CountIrreducible(f, 4)
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex43() {
 	f := must(fc.NewFp(2))
 	v, err := fc.CountPrimitive(f, 4)
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex44() {
@@ -294,9 +294,9 @@ func ex44() {
 	out := make([]fc.Factor, 8)
 	n, err := fc.SquarefreeFactorization(f, []uint32{1, 0, 1}, out)
 	for _, x := range out[:n] {
-		fmt.Println(x.Poly(), x.Multiplicity)
+		show(x.Poly(), x.Multiplicity)
 	}
-	fmt.Println(err)
+	show(err)
 }
 
 func ex45() {
@@ -304,9 +304,9 @@ func ex45() {
 	out := make([]fc.Factor, 8)
 	n, err := fc.DistinctDegreeFactorization(f, []uint32{1, 0, 0, 1}, out)
 	for _, x := range out[:n] {
-		fmt.Println(x.Poly(), x.Multiplicity)
+		show(x.Poly(), x.Multiplicity)
 	}
-	fmt.Println(err)
+	show(err)
 }
 
 func ex46() {
@@ -314,9 +314,9 @@ func ex46() {
 	out := make([]fc.Factor, 8)
 	n, err := fc.EqualDegreeFactorization(f, []uint32{2, 0, 1}, 1, out)
 	for _, x := range out[:n] {
-		fmt.Println(x.Poly(), x.Multiplicity)
+		show(x.Poly(), x.Multiplicity)
 	}
-	fmt.Println(err)
+	show(err)
 }
 
 func ex47() {
@@ -324,91 +324,91 @@ func ex47() {
 	out := make([]fc.Factor, 8)
 	n, err := fc.NewFactor(f, []uint32{1, 0, 0, 1}, out)
 	for _, x := range out[:n] {
-		fmt.Println(x.Poly(), x.Multiplicity)
+		show(x.Poly(), x.Multiplicity)
 	}
-	fmt.Println(err)
+	show(err)
 }
 
 func ex48() {
 	w, err := fc.HammingEncode(3, 5)
-	fmt.Println(w, err)
+	show(w, err)
 }
 
 func ex49() {
 	w := must(fc.HammingEncode(3, 5))
 	s, err := fc.HammingSyndrome(3, w^4)
-	fmt.Println(s, err)
+	show(s, err)
 }
 
 func ex50() {
 	w := must(fc.HammingEncode(3, 5))
 	d, err := fc.HammingDecode(3, w^4)
-	fmt.Printf("%+v %v\n", d, err)
+	showf("%+v %v\n", d, err)
 }
 
 func ex51() {
 	w, err := fc.ExtendedHammingEncode(3, 5)
-	fmt.Println(w, err)
+	show(w, err)
 }
 
 func ex52() {
 	w := must(fc.ExtendedHammingEncode(3, 5))
 	d, err := fc.ExtendedHammingDecode(3, w^4)
-	fmt.Printf("%+v %v\n", d, err)
+	showf("%+v %v\n", d, err)
 }
 
 func ex53() {
 	g, err := fc.BchGenerator(3, 11, 1)
-	fmt.Println(g, err)
+	show(g, err)
 }
 
 func ex54() {
 	k, err := fc.BchDimension(3, 11, 1)
-	fmt.Println(k, err)
+	show(k, err)
 }
 
 func ex55() {
 	w, err := fc.BchEncode(3, 11, 1, 5)
-	fmt.Println(w, err)
+	show(w, err)
 }
 
 func ex56() {
 	w := must(fc.BchEncode(3, 11, 1, 5))
 	out := make([]uint32, 2)
 	err := fc.BchSyndromes(3, 11, 1, w^2, out)
-	fmt.Println(out, err)
+	show(out, err)
 }
 
 func ex57() {
 	w := must(fc.BchEncode(3, 11, 1, 5))
 	d, err := fc.BchDecode(3, 11, 1, w^2)
-	fmt.Printf("%+v %v\n", d, err)
+	showf("%+v %v\n", d, err)
 }
 
 func ex58() {
 	a, b, err := fc.QrGenerators(7)
-	fmt.Println(a, b, err)
+	show(a, b, err)
 }
 
 func ex59() {
 	a, _, qerr := fc.QrGenerators(7)
 	check(qerr)
 	w, err := fc.CyclicEncode(7, a, 5)
-	fmt.Println(w, err)
+	show(w, err)
 }
 
 func ex60() {
 	f := must(fc.NewFp(7))
 	out := make([]uint32, 3)
 	n, err := fc.RsGenerator(f, 6, 4, 3, out)
-	fmt.Println(out[:n], err)
+	show(out[:n], err)
 }
 
 func ex61() {
 	f := must(fc.NewFp(7))
 	out := make([]uint32, 6)
 	err := fc.RsEncode(f, 6, 4, 3, []uint32{1, 2, 3, 4}, out)
-	fmt.Println(out, err)
+	show(out, err)
 }
 
 func ex62() {
@@ -418,7 +418,7 @@ func ex62() {
 	word[2] = f.Add(word[2], 1)
 	out := make([]uint32, 2)
 	err := fc.RsSyndromes(f, 6, 4, 3, word, out)
-	fmt.Println(out, err)
+	show(out, err)
 }
 
 func ex63() {
@@ -428,7 +428,7 @@ func ex63() {
 	word[2] = f.Add(word[2], 1)
 	out := make([]uint32, 6)
 	n, err := fc.RsDecode(f, 6, 4, 3, word, out)
-	fmt.Println(out, n, err)
+	show(out, n, err)
 }
 
 func ex64() {
@@ -438,70 +438,70 @@ func ex64() {
 	word[1], word[2] = 0, f.Add(word[2], 1)
 	out := make([]uint32, 6)
 	n, err := fc.RsDecodeErasures(f, 6, 4, 3, word, []int{1}, out)
-	fmt.Println(out, n, err)
+	show(out, n, err)
 }
 
 func ex65() {
 	k, err := fc.RmDimension(1, 3)
-	fmt.Println(k, err)
+	show(k, err)
 }
 
 func ex66() {
 	rows := make([]uint64, 4)
 	n, err := fc.RmGenerator(1, 3, rows)
-	fmt.Println(rows[:n], err)
+	show(rows[:n], err)
 }
 
 func ex67() {
 	w, err := fc.RmEncode(1, 3, 5)
-	fmt.Println(w, err)
+	show(w, err)
 }
 
 func ex68() {
 	w := must(fc.RmEncode(1, 3, 5))
 	d, err := fc.RmDecode(1, 3, w^1)
-	fmt.Printf("%+v %v\n", d, err)
+	showf("%+v %v\n", d, err)
 }
 
 func ex69() {
 	w := must(fc.RmEncode(1, 3, 5))
 	d, err := fc.Rm1DecodeMl(3, w^1)
-	fmt.Printf("%+v %v\n", d, err)
+	showf("%+v %v\n", d, err)
 }
 
 func ex70() {
 	d, err := fc.Rm1DecodeSoft(3, []int32{7, -5, 6, -4, 5, 6, -3, 4})
-	fmt.Printf("%+v %v\n", d, err)
+	showf("%+v %v\n", d, err)
 }
 
 func ex71() {
 	v, err := fc.SphereVolume(2, 7, 1)
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex72() {
 	v, err := fc.SingletonBound(2, 7, 3)
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex73() {
 	v, err := fc.HammingBound(2, 7, 3)
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex74() {
 	v, err := fc.GilbertVarshamovBound(2, 7, 3)
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex75() {
 	v, err := fc.PlotkinBound(7, 4)
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex76() {
 	v, err := fc.GriesmerLength(2, 4, 3)
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex77() {
@@ -509,24 +509,24 @@ func ex77() {
 	out := make([]uint64, 8)
 	gen := []uint32{1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1}
 	err := fc.WeightDistribution(f, 7, 4, gen, out)
-	fmt.Println(out, err)
+	show(out, err)
 }
 
 func ex78() {
 	v, err := fc.Krawtchouk(2, 7, 2, 3)
-	fmt.Println(v, err)
+	show(v, err)
 }
 
 func ex79() {
 	out := make([]uint64, 8)
 	err := fc.Macwilliams(2, 7, 4, []uint64{1, 0, 0, 7, 7, 0, 0, 1}, out)
-	fmt.Println(out, err)
+	show(out, err)
 }
 
 func main() {
 	examples := []func(){ex0, ex1, ex2, ex3, ex4, ex5, ex6, ex7, ex8, ex9, ex10, ex11, ex12, ex13, ex14, ex15, ex16, ex17, ex18, ex19, ex20, ex21, ex22, ex23, ex24, ex25, ex26, ex27, ex28, ex29, ex30, ex31, ex32, ex33, ex34, ex35, ex36, ex37, ex38, ex39, ex40, ex41, ex42, ex43, ex44, ex45, ex46, ex47, ex48, ex49, ex50, ex51, ex52, ex53, ex54, ex55, ex56, ex57, ex58, ex59, ex60, ex61, ex62, ex63, ex64, ex65, ex66, ex67, ex68, ex69, ex70, ex71, ex72, ex73, ex74, ex75, ex76, ex77, ex78, ex79}
 	for i, ex := range examples {
-		fmt.Printf("@@%d@@\n", i)
+		showf("@@%d@@\n", i)
 		ex()
 	}
 }
@@ -540,4 +540,12 @@ func check(err error) {
 func must[T any](v T, err error) T {
 	check(err)
 	return v
+}
+
+func show(a ...any) {
+	_, _ = fmt.Println(a...)
+}
+
+func showf(format string, a ...any) {
+	_, _ = fmt.Printf(format, a...)
 }
