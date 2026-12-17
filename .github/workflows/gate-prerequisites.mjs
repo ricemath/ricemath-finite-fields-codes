@@ -12,7 +12,7 @@ const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-w
 const tools = [
   'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt', 'goimports',
   'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile', 'nm', 'node', 'octave', 'perl',
-  'perlcritic', 'perltidy', 'prove', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine',
+  'perlcritic', 'perltidy', 'prove', 'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine',
   'x86_64-w64-mingw32-gcc',
 ];
 
@@ -431,25 +431,27 @@ test('crates.io package step fails when cargo fails', () => {
   assert.match(`${result.stdout}${result.stderr}`, /cargo package --list failed/);
 });
 
-test('release workflow publishes from a v tag with the organization token only', () => {
+function checkReleaseToken(workflow) {
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal(workflow.match(/secrets\./g)?.length, 1);
+  const publish = workflow.slice(workflow.indexOf('\n  publish-crate:'));
+  assert.match(publish, /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\s*$/);
+}
+
+test('release workflow publishes from a v tag with the organisation token only', () => {
   const root = dirname(dirname(gate));
   const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read$/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|branches:|schedule:/);
-  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
-  assert.doesNotMatch(workflow, /id-token/);
+  checkReleaseToken(workflow);
   const publish = workflow.slice(workflow.indexOf('\n  publish-crate:'));
   const check = workflow.slice(workflow.indexOf('\n  check:'), workflow.indexOf('\n  publish-crate:'));
   assert.ok(check.length > 0 && publish.length > 0, 'jobs check and publish-crate are needed');
-  assert.doesNotMatch(check, /secrets\./);
   assert.match(publish, /needs: check/);
   assert.match(publish, /environment: crates-io/);
   assert.match(publish, /id: exists/);
   assert.match(publish, /index\.crates\.io\/ri\/ce\/ricemath-finite-fields-codes/);
-  assert.doesNotMatch(workflow, /crates-io-auth-action|id: auth/);
-  assert.match(publish, /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
   for (const command of ['bash .github/workflows/gate-setup.sh', 'nice -n 10 tools/gate.sh',
     'test "${GITHUB_REF_NAME}" = "v${v}"', 'cargo publish --dry-run --locked']) {
     assert.ok(check.includes(command), `check misses ${command}`);
@@ -459,6 +461,19 @@ test('release workflow publishes from a v tag with the organization token only',
   for (const line of uses) assert.match(line, /^uses: [\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
   const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
   for (const line of ci.match(/uses: .*/g) ?? []) assert.ok(check.includes(line), `check misses ${line}`);
+});
+
+test('release workflow with the token at job level or in a second step fails the check', () => {
+  const root = dirname(dirname(gate));
+  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+  assert.doesNotThrow(() => checkReleaseToken(workflow));
+  const token = '${{ secrets.CARGO_REGISTRY_TOKEN }}';
+  const jobLevel = workflow.replace('    env:\n      RUSTUP_TOOLCHAIN: 1.100.1\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n      - name: Install Rust\n        run: |\n          rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt\n          rustup default 1.100.1\n      - name: Is this',
+    `    env:\n      RUSTUP_TOOLCHAIN: 1.100.1\n      CARGO_REGISTRY_TOKEN: ${token}\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n      - name: Install Rust\n        run: |\n          rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt\n          rustup default 1.100.1\n      - name: Is this`);
+  assert.notEqual(jobLevel, workflow);
+  assert.throws(() => checkReleaseToken(jobLevel));
+  const secondStep = `${workflow.trimEnd()}\n      - run: echo\n        env:\n          CARGO_REGISTRY_TOKEN: ${token}\n`;
+  assert.throws(() => checkReleaseToken(secondStep));
 });
 
 // Given the gate inputs, setup must cover each non-image prerequisite.
@@ -511,7 +526,7 @@ test('gate tool declarations have a setup provider', () => {
   const providers = new Map([
     ['cargo', 'rustup toolchain install 1.100.1'], ['rustup', 'rustup toolchain install 1.100.1'],
     ['node', 'node-version: 22.22.1'], ['go', "go-version: '1.26.11'"],
-    ['nm', 'binutils'], ['mkoctfile', 'octave-dev'], ['perlcritic', 'libperl-critic-perl'],
+    ['nm', 'binutils'], ['R', 'r-base'], ['Rscript', 'r-base'], ['mkoctfile', 'octave-dev'], ['perlcritic', 'libperl-critic-perl'],
     ['perltidy', 'Perl-Tidy-20260826.tar.gz'], ['mh_style', 'miss_hit==0.9.44'],
     ['mh_lint', 'miss_hit==0.9.44'], ['mh_metric', 'miss_hit==0.9.44'],
     ['tsc', 'typescript@5.9.3'], ['x86_64-w64-mingw32-gcc', 'gcc-mingw-w64-x86-64'],

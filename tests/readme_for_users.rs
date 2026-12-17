@@ -104,8 +104,10 @@ fn readme_each_function_section_has_all_parts() {
             );
             at += found.unwrap_or(0);
         }
-        // Each input is a list item `name` (`Type`, unit ...): meaning, which wraps in the narrow crates.io column.
-        assert!(section.contains("**Inputs:**\n\n  - `"));
+        assert!(
+            section.contains("\n  - `")
+                && !section.contains("| Name | Type | Unit | Meaning | Limits |")
+        );
     }
     assert!(sections >= 69, "only {sections} function sections");
 }

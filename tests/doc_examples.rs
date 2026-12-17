@@ -852,7 +852,8 @@ const README_EXAMPLES: &[(&str, &str, Runner)] = &[
 fn main() -> Result<(), Error> {
     let gf7 = Fp::new(7)?;
     let (mut sent, mut fixed) = ([0; 6], [0; 6]);
-    rs_encode(gf7, 6, 2, 3, &[4, 5], &mut sent)?; // n = 6, k = 2, alpha = 3
+    // n = 6, k = 2, alpha = 3
+    rs_encode(gf7, 6, 2, 3, &[4, 5], &mut sent)?;
     let mut received = sent;
     received[0] = gf7.add(received[0], 1); // damage two symbols
     received[3] = gf7.add(received[3], 2);
@@ -1028,7 +1029,8 @@ println!("{:?}", &out[..len]);"#,
 
 let gf7 = Fp::new(7)?;
 let (mut q, mut r) = ([0; 8], [0; 8]);
-let (nq, nr) = poly::div_rem(gf7, &[2, 0, 0, 1], &[1, 1], &mut q, &mut r)?;
+let (nq, nr) =
+    poly::div_rem(gf7, &[2, 0, 0, 1], &[1, 1], &mut q, &mut r)?;
 println!("{:?} {:?}", &q[..nq], &r[..nr]);"#,
         example_20,
     ),
@@ -1107,7 +1109,11 @@ println!("{:?}", &out[..len]);"#,
 
 let gf2 = Fp::new(2)?;
 let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1
-println!("{:?} {:?}", gf8.degree(), ExtField::new(gf2, &[1, 1, 0]).is_err());"#,
+println!(
+    "{:?} {:?}",
+    gf8.degree(),
+    ExtField::new(gf2, &[1, 1, 0]).is_err()
+);"#,
         example_28,
     ),
     (
@@ -1181,7 +1187,8 @@ println!("{out:?}");"#,
         r#"use ricemath_finite_fields_codes::{ExtField, Fp};
 
 let gf2 = Fp::new(2)?;
-let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
+// x^3 + x + 1 over GF(2)
+let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?;
 println!("{:?}", gf8.trace(&[1, 0, 1]));"#,
         example_35,
     ),
@@ -1190,7 +1197,8 @@ println!("{:?}", gf8.trace(&[1, 0, 1]));"#,
         r#"use ricemath_finite_fields_codes::{ExtField, Fp};
 
 let gf2 = Fp::new(2)?;
-let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
+// x^3 + x + 1 over GF(2)
+let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?;
 println!("{:?}", gf8.norm(&[1, 0, 1]));"#,
         example_36,
     ),
@@ -1199,7 +1207,8 @@ println!("{:?}", gf8.norm(&[1, 0, 1]));"#,
         r#"use ricemath_finite_fields_codes::{ExtField, Fp};
 
 let gf2 = Fp::new(2)?;
-let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
+// x^3 + x + 1 over GF(2)
+let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?;
 let mut out = [0; 4];
 let len = gf8.min_poly(&[0, 1, 0], &mut out)?;
 println!("{:?}", &out[..len]);"#,
@@ -1210,7 +1219,8 @@ println!("{:?}", &out[..len]);"#,
         r#"use ricemath_finite_fields_codes::{ExtField, Fp};
 
 let gf2 = Fp::new(2)?;
-let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
+// x^3 + x + 1 over GF(2)
+let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?;
 println!("{:?}", gf8.order(&[0, 1, 0]));"#,
         example_38,
     ),
@@ -1260,31 +1270,44 @@ println!("{:?}", &out[..len]);"#,
     ),
     (
         "squarefree_factorization",
-        r#"use ricemath_finite_fields_codes::{Factor, Fp, squarefree_factorization};
+        r#"use ricemath_finite_fields_codes::{
+    Factor, Fp, squarefree_factorization,
+};
 
 let gf7 = Fp::new(7)?;
 let mut out = [Factor::EMPTY; 4];
 // (x + 1)^2 (x + 2)
 let count = squarefree_factorization(gf7, &[2, 5, 4, 1], &mut out)?;
-let parts: Vec<_> = out[..count].iter().map(|g| (g.multiplicity, g.poly())).collect();
+let parts: Vec<_> = out[..count]
+    .iter()
+    .map(|g| (g.multiplicity, g.poly()))
+    .collect();
 println!("{parts:?}");"#,
         example_44,
     ),
     (
         "distinct_degree_factorization",
-        r#"use ricemath_finite_fields_codes::{distinct_degree_factorization, Factor, Fp};
+        r#"use ricemath_finite_fields_codes::{
+    distinct_degree_factorization, Factor, Fp,
+};
 
 let gf7 = Fp::new(7)?;
 let mut out = [Factor::EMPTY; 4];
 // (x + 1)(x^2 + 1)
-let count = distinct_degree_factorization(gf7, &[1, 1, 1, 1], &mut out)?;
-let parts: Vec<_> = out[..count].iter().map(|g| (g.multiplicity, g.poly())).collect();
+let count =
+    distinct_degree_factorization(gf7, &[1, 1, 1, 1], &mut out)?;
+let parts: Vec<_> = out[..count]
+    .iter()
+    .map(|g| (g.multiplicity, g.poly()))
+    .collect();
 println!("{parts:?}");"#,
         example_45,
     ),
     (
         "equal_degree_factorization",
-        r#"use ricemath_finite_fields_codes::{equal_degree_factorization, Factor, Fp};
+        r#"use ricemath_finite_fields_codes::{
+    equal_degree_factorization, Factor, Fp,
+};
 
 let gf7 = Fp::new(7)?;
 let mut out = [Factor::EMPTY; 4];
@@ -1302,7 +1325,10 @@ let gf7 = Fp::new(7)?;
 let mut out = [Factor::EMPTY; 4];
 // (x + 1)^2 (x + 2)
 let count = factor(gf7, &[2, 5, 4, 1], &mut out)?;
-let parts: Vec<_> = out[..count].iter().map(|g| (g.multiplicity, g.poly())).collect();
+let parts: Vec<_> = out[..count]
+    .iter()
+    .map(|g| (g.multiplicity, g.poly()))
+    .collect();
 println!("{parts:?}");"#,
         example_47,
     ),
@@ -1369,7 +1395,8 @@ println!("{:?}", bch_encode(4, 0b10011, 2, 0b10110));"#,
         "bch_syndromes",
         r#"use ricemath_finite_fields_codes::{bch_encode, bch_syndromes};
 
-let word = bch_encode(4, 0b10011, 2, 0b10110)? ^ 0b100; // one bit is wrong
+// one bit is wrong
+let word = bch_encode(4, 0b10011, 2, 0b10110)? ^ 0b100;
 let mut out = [0; 4];
 bch_syndromes(4, 0b10011, 2, word, &mut out)?;
 println!("{out:?}");"#,
@@ -1379,7 +1406,8 @@ println!("{out:?}");"#,
         "bch_decode",
         r#"use ricemath_finite_fields_codes::{bch_decode, bch_encode};
 
-let word = bch_encode(4, 0b10011, 2, 0b10110)? ^ 0b1001; // two bits are wrong
+// two bits are wrong
+let word = bch_encode(4, 0b10011, 2, 0b10110)? ^ 0b1001;
 println!("{:?}", bch_decode(4, 0b10011, 2, word));"#,
         example_57,
     ),
@@ -1389,7 +1417,8 @@ println!("{:?}", bch_decode(4, 0b10011, 2, word));"#,
 
 let gf7 = Fp::new(7)?;
 let mut out = [0; 5];
-let len = rs_generator(gf7, 6, 2, 3, &mut out)?; // n = 6, k = 2, alpha = 3
+// n = 6, k = 2, alpha = 3
+let len = rs_generator(gf7, 6, 2, 3, &mut out)?;
 println!("{:?}", &out[..len]);"#,
         example_58,
     ),
@@ -1508,8 +1537,14 @@ println!("{:?}", griesmer_length(2, 4, 3));"#,
         r#"use ricemath_finite_fields_codes::{Fp, weight_distribution};
 
 let gf2 = Fp::new(2)?;
-// the generator matrix of a [7, 4] Hamming code, one row after the other
-let generator = [1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1];
+// the generator matrix of a [7, 4] Hamming code,
+// one row after the other
+let generator = [
+    1, 0, 0, 0, 1, 1, 0,
+    0, 1, 0, 0, 1, 0, 1,
+    0, 0, 1, 0, 0, 1, 1,
+    0, 0, 0, 1, 1, 1, 1,
+];
 let mut out = [0; 8];
 weight_distribution(gf2, 7, 4, &generator, &mut out)?;
 println!("{out:?}");"#,

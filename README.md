@@ -1,6 +1,6 @@
 # ricemath-finite-fields-codes
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/under-construction.md#vb)
 
 This library does exact arithmetic with small number systems that wrap around, and it builds codes that repair damaged data. Data on a disc, a QR code or a radio link can lose a few symbols. A code adds extra symbols to the data, so that the receiver can find the damage and put the data right again. For example, you can encode 4 data bits as 7 bits. If the receiver gets one of the 7 bits wrong, the library finds which bit is wrong and gives back the right 4 bits. Engineers, students and teachers of coding theory use it. So do people who need exact results and not rounded ones. All results are whole numbers, so they are always exact.
 
@@ -34,6 +34,7 @@ The library has versions for other languages:
 - JavaScript and TypeScript: `npm install @ricemath/finite-fields-codes` (npm, release 0.1.1).
 - Perl: `cpanm Math::RiceMath::FiniteFieldsCodes`. See the [Perl install and usage guide](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/perl.md).
 - Go, C, MATLAB and Octave, and Excel: build from a checkout of the repository. Use the page of the language in the **Languages** line above.
+- Ada: use Alire (`alr with ricemath_finite_fields_codes`) or a clone. See the [Ada page](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/ada.md).
 
 ## Quick start
 
@@ -45,7 +46,8 @@ use ricemath_finite_fields_codes::{Error, Fp, rs_decode, rs_encode};
 fn main() -> Result<(), Error> {
     let gf7 = Fp::new(7)?;
     let (mut sent, mut fixed) = ([0; 6], [0; 6]);
-    rs_encode(gf7, 6, 2, 3, &[4, 5], &mut sent)?; // n = 6, k = 2, alpha = 3
+    // n = 6, k = 2, alpha = 3
+    rs_encode(gf7, 6, 2, 3, &[4, 5], &mut sent)?;
     let mut received = sent;
     received[0] = gf7.add(received[0], 1); // damage two symbols
     received[3] = gf7.add(received[3], 2);
@@ -353,7 +355,7 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 - **Inputs:**
 
   - `self` (`Fp`, no unit): the field that the method works in. Limits: made with `Fp::new`.
-  - `a` (`u32`, unit element): from 0 to `p` - 1.
+  - `a` (`u32`, unit element): from 0 to `p` - 1. Limits: from 0 to `p` - 1.
 
 - **Result:** type `u32`. A number from 0 to `p` - 1.
 - **Errors:** none. This function does not give an error.
@@ -424,7 +426,7 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 - **Inputs:**
 
   - `self` (`Fp`, no unit): the field that the method works in. Limits: made with `Fp::new`.
-  - `a` (`u32`, unit element): from 0 to `p` - 1.
+  - `a` (`u32`, unit element): from 0 to `p` - 1. Limits: from 0 to `p` - 1.
   - `e` (`u64`, unit count (exponent)): the power, a whole number from 0 to 2^64 - 1. Limits: from 0 to 2^64 - 1.
 
 - **Result:** type `u32`. A number from 0 to `p` - 1. Any number to the power 0 gives 1.
@@ -460,7 +462,7 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 - **Inputs:**
 
   - `self` (`Fp`, no unit): the field that the method works in. Limits: made with `Fp::new`.
-  - `a` (`u32`, unit element): from 0 to `p` - 1.
+  - `a` (`u32`, unit element): from 0 to `p` - 1. Limits: from 0 to `p` - 1.
 
 - **Result:** type `Result<u32, Error>`. A number from 1 to `p` - 1.
 - **Errors:** the function fails when `a` is 0, because zero has no inverse.
@@ -535,7 +537,7 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 - **Inputs:**
 
   - `self` (`Fp`, no unit): the field that the method works in. Limits: made with `Fp::new`.
-  - `a` (`u32`, unit element): from 1 to `p` - 1.
+  - `a` (`u32`, unit element): from 1 to `p` - 1. Limits: from 1 to `p` - 1.
 
 - **Result:** type `Result<u64, Error>`. A whole number from 1 to `p` - 1 that divides `p` - 1.
 - **Errors:** the function fails when `a` is 0.
@@ -876,7 +878,8 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
   let gf7 = Fp::new(7)?;
   let (mut q, mut r) = ([0; 8], [0; 8]);
-  let (nq, nr) = poly::div_rem(gf7, &[2, 0, 0, 1], &[1, 1], &mut q, &mut r)?;
+  let (nq, nr) =
+      poly::div_rem(gf7, &[2, 0, 0, 1], &[1, 1], &mut q, &mut r)?;
   println!("{:?} {:?}", &q[..nq], &r[..nr]);
   ```
 
@@ -1229,7 +1232,11 @@ println!("{:?} {:?}", Fp::new(7).map(Fp::modulus), Fp::new(12));
 
   let gf2 = Fp::new(2)?;
   let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1
-  println!("{:?} {:?}", gf8.degree(), ExtField::new(gf2, &[1, 1, 0]).is_err());
+  println!(
+      "{:?} {:?}",
+      gf8.degree(),
+      ExtField::new(gf2, &[1, 1, 0]).is_err()
+  );
   ```
 
   Printed result:
@@ -1539,7 +1546,8 @@ println!("{out:?}");
   use ricemath_finite_fields_codes::{ExtField, Fp};
 
   let gf2 = Fp::new(2)?;
-  let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
+  // x^3 + x + 1 over GF(2)
+  let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?;
   println!("{:?}", gf8.trace(&[1, 0, 1]));
   ```
 
@@ -1576,7 +1584,8 @@ println!("{out:?}");
   use ricemath_finite_fields_codes::{ExtField, Fp};
 
   let gf2 = Fp::new(2)?;
-  let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
+  // x^3 + x + 1 over GF(2)
+  let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?;
   println!("{:?}", gf8.norm(&[1, 0, 1]));
   ```
 
@@ -1619,7 +1628,8 @@ println!("{out:?}");
   use ricemath_finite_fields_codes::{ExtField, Fp};
 
   let gf2 = Fp::new(2)?;
-  let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
+  // x^3 + x + 1 over GF(2)
+  let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?;
   let mut out = [0; 4];
   let len = gf8.min_poly(&[0, 1, 0], &mut out)?;
   println!("{:?}", &out[..len]);
@@ -1658,7 +1668,8 @@ println!("{out:?}");
   use ricemath_finite_fields_codes::{ExtField, Fp};
 
   let gf2 = Fp::new(2)?;
-  let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?; // x^3 + x + 1 over GF(2)
+  // x^3 + x + 1 over GF(2)
+  let gf8 = ExtField::new(gf2, &[1, 1, 0, 1])?;
   println!("{:?}", gf8.order(&[0, 1, 0]));
   ```
 
@@ -1895,13 +1906,18 @@ println!("{out:?}");
 - **Example:**
 
   ```rust
-use ricemath_finite_fields_codes::{Factor, Fp, squarefree_factorization};
+use ricemath_finite_fields_codes::{
+    Factor, Fp, squarefree_factorization,
+};
 
 let gf7 = Fp::new(7)?;
 let mut out = [Factor::EMPTY; 4];
 // (x + 1)^2 (x + 2)
 let count = squarefree_factorization(gf7, &[2, 5, 4, 1], &mut out)?;
-let parts: Vec<_> = out[..count].iter().map(|g| (g.multiplicity, g.poly())).collect();
+let parts: Vec<_> = out[..count]
+    .iter()
+    .map(|g| (g.multiplicity, g.poly()))
+    .collect();
 println!("{parts:?}");
 ```
 
@@ -1940,13 +1956,19 @@ println!("{parts:?}");
 - **Example:**
 
   ```rust
-use ricemath_finite_fields_codes::{distinct_degree_factorization, Factor, Fp};
+use ricemath_finite_fields_codes::{
+    distinct_degree_factorization, Factor, Fp,
+};
 
 let gf7 = Fp::new(7)?;
 let mut out = [Factor::EMPTY; 4];
 // (x + 1)(x^2 + 1)
-let count = distinct_degree_factorization(gf7, &[1, 1, 1, 1], &mut out)?;
-let parts: Vec<_> = out[..count].iter().map(|g| (g.multiplicity, g.poly())).collect();
+let count =
+    distinct_degree_factorization(gf7, &[1, 1, 1, 1], &mut out)?;
+let parts: Vec<_> = out[..count]
+    .iter()
+    .map(|g| (g.multiplicity, g.poly()))
+    .collect();
 println!("{parts:?}");
 ```
 
@@ -1987,7 +2009,9 @@ println!("{parts:?}");
 - **Example:**
 
   ```rust
-use ricemath_finite_fields_codes::{equal_degree_factorization, Factor, Fp};
+use ricemath_finite_fields_codes::{
+    equal_degree_factorization, Factor, Fp,
+};
 
 let gf7 = Fp::new(7)?;
 let mut out = [Factor::EMPTY; 4];
@@ -2038,7 +2062,10 @@ let gf7 = Fp::new(7)?;
 let mut out = [Factor::EMPTY; 4];
 // (x + 1)^2 (x + 2)
 let count = factor(gf7, &[2, 5, 4, 1], &mut out)?;
-let parts: Vec<_> = out[..count].iter().map(|g| (g.multiplicity, g.poly())).collect();
+let parts: Vec<_> = out[..count]
+    .iter()
+    .map(|g| (g.multiplicity, g.poly()))
+    .collect();
 println!("{parts:?}");
 ```
 
@@ -2096,7 +2123,7 @@ println!("{parts:?}");
 
 - **Inputs:**
 
-  - `r` (`u32`, unit check bits): from 2 to 6.
+  - `r` (`u32`, unit check bits): from 2 to 6. Limits: from 2 to 6.
   - `word` (`u64`, unit bits): a number with `2^r - 1` bits. Limits: 0 to 2^64 - 1.
 
 - **Result:** type `Result<u32, Error>`. A number from 0 to `2^r - 1`.
@@ -2133,7 +2160,7 @@ println!("{:?}", hamming_syndrome(3, 0b001_0011));
 
 - **Inputs:**
 
-  - `r` (`u32`, unit check bits): from 2 to 6.
+  - `r` (`u32`, unit check bits): from 2 to 6. Limits: from 2 to 6.
   - `word` (`u64`, unit bits): a number with `2^r - 1` bits. Limits: 0 to 2^64 - 1.
 
 - **Result:** type `Result<BinaryDecoded, Error>`. The message, the repaired codeword and the number of repaired bits.
@@ -2174,7 +2201,7 @@ println!("{:?}", hamming_decode(3, 0b001_0011));
 
 - **Inputs:**
 
-  - `r` (`u32`, unit check bits): from 2 to 6.
+  - `r` (`u32`, unit check bits): from 2 to 6. Limits: from 2 to 6.
   - `message` (`u64`, unit bits): a number with `2^r - r - 1` bits. Limits: 0 to 2^64 - 1.
 
 - **Result:** type `Result<u64, Error>`. A codeword of `2^r` bits.
@@ -2211,7 +2238,7 @@ println!("{:?}", hamming_decode(3, 0b001_0011));
 
 - **Inputs:**
 
-  - `r` (`u32`, unit check bits): from 2 to 6.
+  - `r` (`u32`, unit check bits): from 2 to 6. Limits: from 2 to 6.
   - `word` (`u64`, unit bits): a number with `2^r` bits. Limits: 0 to 2^64 - 1.
 
 - **Result:** type `Result<BinaryDecoded, Error>`. The message, the repaired codeword and the number of repaired bits.
@@ -2246,7 +2273,7 @@ println!("{:?}", extended_hamming_decode(3, 0b001_0011));
 
 - **Inputs:**
 
-  - `m` (`u32`, unit degree): from 2 to 6.
+  - `m` (`u32`, unit degree): from 2 to 6. Limits: from 2 to 6.
   - `prim` (`u32`, unit bit mask): a primitive polynomial of degree `m`, written as bits. Limits: 0 to 4294967295.
   - `t` (`u32`, unit bits): the number of bit errors to repair. Limits: 0 to 4294967295.
 
@@ -2282,7 +2309,7 @@ println!("{:?}", extended_hamming_decode(3, 0b001_0011));
 
 - **Inputs:**
 
-  - `m` (`u32`, unit degree): from 2 to 6.
+  - `m` (`u32`, unit degree): from 2 to 6. Limits: from 2 to 6.
   - `prim` (`u32`, unit bit mask): a primitive polynomial of degree `m`. Limits: 0 to 4294967295.
   - `t` (`u32`, unit bits): the number of errors to repair. Limits: 0 to 4294967295.
 
@@ -2323,7 +2350,7 @@ println!("{:?}", extended_hamming_decode(3, 0b001_0011));
 
 - **Inputs:**
 
-  - `m` (`u32`, unit degree): from 2 to 6.
+  - `m` (`u32`, unit degree): from 2 to 6. Limits: from 2 to 6.
   - `prim` (`u32`, unit bit mask): a primitive polynomial of degree `m`, written as bits. Limits: 0 to 4294967295.
   - `t` (`u32`, unit bits): the number of bit errors to repair. Limits: 0 to 4294967295.
   - `message` (`u64`, unit bits): a number below `2^k`, where `k` is the dimension. Limits: below `2^k`.
@@ -2366,7 +2393,7 @@ println!("{:?}", extended_hamming_decode(3, 0b001_0011));
 
 - **Inputs:**
 
-  - `m` (`u32`, unit degree): from 2 to 6.
+  - `m` (`u32`, unit degree): from 2 to 6. Limits: from 2 to 6.
   - `prim` (`u32`, unit bit mask): a primitive polynomial of degree `m`, written as bits. Limits: 0 to 4294967295.
   - `t` (`u32`, unit bits): the number of bit errors to repair. Limits: 0 to 4294967295.
   - `word` (`u64`, unit bits): a number below `2^n`. Limits: below `2^n`.
@@ -2381,7 +2408,8 @@ println!("{:?}", extended_hamming_decode(3, 0b001_0011));
   ```rust
 use ricemath_finite_fields_codes::{bch_encode, bch_syndromes};
 
-let word = bch_encode(4, 0b10011, 2, 0b10110)? ^ 0b100; // one bit is wrong
+// one bit is wrong
+let word = bch_encode(4, 0b10011, 2, 0b10110)? ^ 0b100;
 let mut out = [0; 4];
 bch_syndromes(4, 0b10011, 2, word, &mut out)?;
 println!("{out:?}");
@@ -2412,7 +2440,7 @@ println!("{out:?}");
 
 - **Inputs:**
 
-  - `m` (`u32`, unit degree): from 2 to 6.
+  - `m` (`u32`, unit degree): from 2 to 6. Limits: from 2 to 6.
   - `prim` (`u32`, unit bit mask): a primitive polynomial of degree `m`, written as bits. Limits: 0 to 4294967295.
   - `t` (`u32`, unit bits): the number of bit errors to repair. Limits: 0 to 4294967295.
   - `word` (`u64`, unit bits): a number below `2^n`. Limits: below `2^n`.
@@ -2426,7 +2454,8 @@ println!("{out:?}");
   ```rust
   use ricemath_finite_fields_codes::{bch_decode, bch_encode};
 
-  let word = bch_encode(4, 0b10011, 2, 0b10110)? ^ 0b1001; // two bits are wrong
+  // two bits are wrong
+  let word = bch_encode(4, 0b10011, 2, 0b10110)? ^ 0b1001;
   println!("{:?}", bch_decode(4, 0b10011, 2, word));
   ```
 
@@ -2473,7 +2502,8 @@ println!("{out:?}");
 
   let gf7 = Fp::new(7)?;
   let mut out = [0; 5];
-  let len = rs_generator(gf7, 6, 2, 3, &mut out)?; // n = 6, k = 2, alpha = 3
+  // n = 6, k = 2, alpha = 3
+  let len = rs_generator(gf7, 6, 2, 3, &mut out)?;
   println!("{:?}", &out[..len]);
   ```
 
@@ -2652,8 +2682,8 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  - `r` (`u32`, unit order): from 0 to `m`.
-  - `m` (`u32`, unit variables): from 1 to 6.
+  - `r` (`u32`, unit order): from 0 to `m`. Limits: from 0 to `m`.
+  - `m` (`u32`, unit variables): from 1 to 6. Limits: from 1 to 6.
 
 - **Result:** type `Result<u32, Error>`. The number of message bits.
 - **Errors:** the function fails when `m` is outside 1 to 6, or `r` is above `m`.
@@ -2690,8 +2720,8 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  - `r` (`u32`, unit order): from 0 to `m`.
-  - `m` (`u32`, unit variables): from 1 to 6.
+  - `r` (`u32`, unit order): from 0 to `m`. Limits: from 0 to `m`.
+  - `m` (`u32`, unit variables): from 1 to 6. Limits: from 1 to 6.
   - `rows` (`&mut [u64]`, unit bit words): a list of places for the rows. Limits: see the meaning.
 
 - **Result:** type `Result<usize, Error>`. The number of rows, written to `rows`. Each row is a number of `2^m` bits.
@@ -2728,8 +2758,8 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  - `r` (`u32`, unit order): from 0 to `m`.
-  - `m` (`u32`, unit variables): from 1 to 6.
+  - `r` (`u32`, unit order): from 0 to `m`. Limits: from 0 to `m`.
+  - `m` (`u32`, unit variables): from 1 to 6. Limits: from 1 to 6.
   - `message` (`u64`, unit bits): a number below `2^k`. Limits: below `2^k`.
 
 - **Result:** type `Result<u64, Error>`. A codeword of `2^m` bits.
@@ -2767,8 +2797,8 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  - `r` (`u32`, unit order): from 0 to `m`.
-  - `m` (`u32`, unit variables): from 1 to 6.
+  - `r` (`u32`, unit order): from 0 to `m`. Limits: from 0 to `m`.
+  - `m` (`u32`, unit variables): from 1 to 6. Limits: from 1 to 6.
   - `word` (`u64`, unit bits): a number below `2^(2^m)`. Limits: below `2^.
 
 - **Result:** type `Result<BinaryDecoded, Error>`. The message, the repaired codeword and the number of repaired bits.
@@ -2804,9 +2834,9 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  - `q` (`u32`, unit symbols (alphabet size)): at least 2.
+  - `q` (`u32`, unit symbols (alphabet size)): at least 2. Limits: at least 2.
   - `n` (`u32`, unit symbols): a length from 0. Limits: 0 to 4294967295.
-  - `r` (`u32`, unit symbols): from 0 to `n`.
+  - `r` (`u32`, unit symbols): from 0 to `n`. Limits: from 0 to `n`.
 
 - **Result:** type `Result<u128, Error>`. A whole number.
 - **Errors:** the function fails when `q` is below 2, `r` is above `n`, or the result is too large for a 128-bit number.
@@ -2840,9 +2870,9 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  - `q` (`u32`, unit symbols (alphabet size)): at least 2.
-  - `n` (`u32`, unit symbols): at least 1.
-  - `d` (`u32`, unit symbols): from 1 to `n`.
+  - `q` (`u32`, unit symbols (alphabet size)): at least 2. Limits: at least 2.
+  - `n` (`u32`, unit symbols): at least 1. Limits: at least 1.
+  - `d` (`u32`, unit symbols): from 1 to `n`. Limits: from 1 to `n`.
 
 - **Result:** type `Result<u128, Error>`. The largest number of codewords, `q^(n - d + 1)`.
 - **Errors:** the function fails when an input is outside its range, or the result is too large.
@@ -2876,9 +2906,9 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  - `q` (`u32`, unit symbols (alphabet size)): at least 2.
-  - `n` (`u32`, unit symbols): at least 1.
-  - `d` (`u32`, unit symbols): from 1 to `n`.
+  - `q` (`u32`, unit symbols (alphabet size)): at least 2. Limits: at least 2.
+  - `n` (`u32`, unit symbols): at least 1. Limits: at least 1.
+  - `d` (`u32`, unit symbols): from 1 to `n`. Limits: from 1 to `n`.
 
 - **Result:** type `Result<u128, Error>`. The largest number of codewords.
 - **Errors:** the function fails when an input is outside its range, or the result is too large.
@@ -2916,9 +2946,9 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  - `q` (`u32`, unit symbols (alphabet size)): at least 2.
-  - `n` (`u32`, unit symbols): at least 1.
-  - `d` (`u32`, unit symbols): from 1 to `n`.
+  - `q` (`u32`, unit symbols (alphabet size)): at least 2. Limits: at least 2.
+  - `n` (`u32`, unit symbols): at least 1. Limits: at least 1.
+  - `d` (`u32`, unit symbols): from 1 to `n`. Limits: from 1 to `n`.
 
 - **Result:** type `Result<u128, Error>`. A whole number.
 - **Errors:** the function fails when an input is outside its range, or the result is too large.
@@ -2952,8 +2982,8 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  - `n` (`u32`, unit symbols): at least 1.
-  - `d` (`u32`, unit symbols): from 1 to `n`.
+  - `n` (`u32`, unit symbols): at least 1. Limits: at least 1.
+  - `d` (`u32`, unit symbols): from 1 to `n`. Limits: from 1 to `n`.
 
 - **Result:** type `Result<u128, Error>`. The largest number of codewords.
 - **Errors:** the function fails when an input is outside its range, or the bound does not hold for these values.
@@ -2987,9 +3017,9 @@ println!("{count:?} {out:?}");
 
 - **Inputs:**
 
-  - `q` (`u32`, unit symbols (alphabet size)): at least 2.
-  - `k` (`u32`, unit symbols): at least 1.
-  - `d` (`u64`, unit symbols): at least 1.
+  - `q` (`u32`, unit symbols (alphabet size)): at least 2. Limits: at least 2.
+  - `k` (`u32`, unit symbols): at least 1. Limits: at least 1.
+  - `d` (`u64`, unit symbols): at least 1. Limits: at least 1.
 
 - **Result:** type `Result<u64, Error>`. The least length.
 - **Errors:** the function fails when an input is outside its range, or the result is too large.
@@ -3030,7 +3060,7 @@ println!("{count:?} {out:?}");
 - **Inputs:**
 
   - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
-  - `n` (`usize`, unit symbols): from 1 to 64.
+  - `n` (`usize`, unit symbols): from 1 to 64. Limits: from 1 to 64.
   - `k` (`usize`, unit symbols): times `n` symbols below `p`. Limits: below `p`.
   - `generator` (`&[u32]`, unit symbols): times `n` symbols below `p`. Limits: below `p`.
   - `out` (`&mut [u64]`, unit counts or bit words): a list of `n + 1` places. Limits: see the meaning.
@@ -3046,8 +3076,14 @@ println!("{count:?} {out:?}");
 use ricemath_finite_fields_codes::{Fp, weight_distribution};
 
 let gf2 = Fp::new(2)?;
-// the generator matrix of a [7, 4] Hamming code, one row after the other
-let generator = [1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1];
+// the generator matrix of a [7, 4] Hamming code,
+// one row after the other
+let generator = [
+    1, 0, 0, 0, 1, 1, 0,
+    0, 1, 0, 0, 1, 0, 1,
+    0, 0, 1, 0, 0, 1, 1,
+    0, 0, 0, 1, 1, 1, 1,
+];
 let mut out = [0; 8];
 weight_distribution(gf2, 7, 4, &generator, &mut out)?;
 println!("{out:?}");
@@ -3078,10 +3114,10 @@ println!("{out:?}");
 
 - **Inputs:**
 
-  - `q` (`u32`, unit symbols (alphabet size)): at least 2.
-  - `n` (`u32`, unit symbols): from 0 to 64.
-  - `j` (`u32`, unit count): from 0 to `n`.
-  - `x` (`u32`, unit element): from 0 to `n`.
+  - `q` (`u32`, unit symbols (alphabet size)): at least 2. Limits: at least 2.
+  - `n` (`u32`, unit symbols): from 0 to 64. Limits: from 0 to 64.
+  - `j` (`u32`, unit count): from 0 to `n`. Limits: from 0 to `n`.
+  - `x` (`u32`, unit element): from 0 to `n`. Limits: from 0 to `n`.
 
 - **Result:** type `Result<i128, Error>`. A whole number, which can be negative.
 - **Errors:** the function fails when an input is outside its range, or the result is too large.
@@ -3121,8 +3157,8 @@ println!("{out:?}");
 
 - **Inputs:**
 
-  - `q` (`u32`, unit symbols (alphabet size)): at least 2.
-  - `n` (`usize`, unit symbols): from 0 to 64.
+  - `q` (`u32`, unit symbols (alphabet size)): at least 2. Limits: at least 2.
+  - `n` (`usize`, unit symbols): from 0 to 64. Limits: from 0 to 64.
   - `k` (`u32`, unit symbols): the dimension. Limits: 0 to 4294967295.
   - `a` (`&[u64]`, unit element): the counts of the code, `n + 1` places. Limits: see the meaning.
   - `out` (`&mut [u64]`, unit counts or bit words): a list of `n + 1` places. Limits: see the meaning.

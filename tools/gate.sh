@@ -7,7 +7,7 @@ set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/.."
 # Tool folders this gate adds, once, before any build.
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$HOME/perl5/bin:$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
+export PATH="$HOME/perl5/bin:$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export CARGO_NET_OFFLINE=true
 
@@ -25,13 +25,14 @@ require_target() {
 # Prerequisites fail before any build, so a missing tool or target cannot pass.
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null || fail "required Rust component clippy is not installed"
@@ -478,6 +479,15 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FINITE_FIELDS_CODES_LIB="$PWD/target/release/libricemath_finite_fields_codes_capi.so" RICEMATH_FINITE_FIELDS_CODES_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "R: install the package over the C library and run testthat (r/)"
+rm -rf target/r
+mkdir -p target/r/lib target/r/pkg
+cp -R r/. target/r/pkg/
+RICEMATH_FFC_INCLUDE="$PWD/capi/include" RICEMATH_FFC_LIBDIR="$PWD/target/release" \
+  R CMD INSTALL --no-test-load --library="$PWD/target/r/lib" target/r/pkg
+RICEMATH_FFC_FIXTURES="$PWD/tests/fixtures/values.tsv" R_LIBS="$PWD/target/r/lib" \
+  Rscript -e 'library(testthat); library(ricemathfinitefieldscodes); test_dir("r/tests/testthat", stop_on_failure = TRUE)'
+
 step "Python pyo3: cargo fmt, build, clippy and test of python/pyo3; pytest of its exception classes and function parity"
 PYO3_TOML=python/pyo3/Cargo.toml
 cargo fmt --manifest-path "$PYO3_TOML" --check
@@ -632,7 +642,8 @@ GPR=ricemath_finite_fields_codes.gpr
 ada_run gprbuild -p -q -P $GPR
 ada_run gnatformat --check -P $GPR
 ada_run gnatcheck -q -P $GPR -rules -from=gnatcheck.rules
-ada_run gnatprove -P $GPR --level=2 --mode=silver -q
+# One prover job for each core: a serial proof does not end in the gate time budget.
+ada_run gnatprove -P $GPR --level=2 --mode=silver -j0 -q
 if command -v gprbuild >/dev/null 2>&1 && [ -n "$ADA_AUNIT" ]; then
   GPR_PROJECT_PATH="$ADA_AUNIT${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" gprbuild -p -q -P ada/tests/ricemath_tests.gpr
   ADA_TEST_OUTPUT=$("$RICEMATH_ADA_OBJ/tests_bin/test_runner")
