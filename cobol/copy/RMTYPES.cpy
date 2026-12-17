@@ -1,6 +1,6 @@
-      * Structs of ricemath_finitefieldscodes.h (64-bit little-endian layout).
-      * uint32_t is BINARY-LONG UNSIGNED, uint64_t and size_t are
-      * BINARY-DOUBLE UNSIGNED, double is COMP-2. Pass a group BY REFERENCE.
+      *> Structs of ricemath_finitefieldscodes.h (64-bit little-endian layout).
+      *> uint32_t is BINARY-LONG UNSIGNED, uint64_t and size_t are
+      *> BINARY-DOUBLE UNSIGNED, double is COMP-2. Pass a group BY REFERENCE.
        01 RM-ERROR-DETAIL.
           05 RMD-CODE           BINARY-LONG.
           05 RMD-SET            BINARY-LONG UNSIGNED.
