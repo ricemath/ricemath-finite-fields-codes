@@ -626,6 +626,25 @@ step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_finitefieldscodes.xll target/xll/fixture_results.tsv tests/fixtures
 
+step "COBOL: cases from the fixtures, build over the C library, replay and extra checks (cobol/)"
+mkdir -p target/cobol
+python3 -I cobol/tools/gen_cases.py tests/fixtures/values.tsv target/cobol/cases.txt
+cargo build --offline --locked $J --release -p ricemath-finite-fields-codes-capi
+COBOL_OUTPUT=$(cobc -x -free -I cobol/copy -j=target/cobol/cases.txt -o target/cobol/replay cobol/tests/replay.cob \
+  target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm)
+printf '%s\n' "$COBOL_OUTPUT"
+grep -q 'COBOL REPLAY OK' <<< "$COBOL_OUTPUT"
+step "COBOL: example of cobol/README.md, output as in the page"
+cobc -x -free -I cobol/copy -j -o target/cobol/example cobol/examples/example.cob \
+  target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm > target/cobol/example-actual.txt
+awk '
+  $0 == "<!-- expected output of cobol/examples/example.cob -->" { marker = 1; next }
+  marker && /^```/ { fence++; next }
+  marker && fence == 1 { print }
+  fence == 2 { exit }
+' cobol/README.md > target/cobol/example-expected.txt
+diff -u target/cobol/example-expected.txt target/cobol/example-actual.txt
+
 step "Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit tests (ada/)"
 node --test ada/tests/gate.test.mjs
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
@@ -654,24 +673,5 @@ if command -v gprbuild >/dev/null 2>&1 && [ -n "$ADA_AUNIT" ]; then
 else
   echo "SKIPPED: aunit"
 fi
-
-step "COBOL: cases from the fixtures, build over the C library, replay and extra checks (cobol/)"
-mkdir -p target/cobol
-python3 -I cobol/tools/gen_cases.py tests/fixtures/values.tsv target/cobol/cases.txt
-cargo build --offline --locked $J --release -p ricemath-finite-fields-codes-capi
-COBOL_OUTPUT=$(cobc -x -free -I cobol/copy -j=target/cobol/cases.txt -o target/cobol/replay cobol/tests/replay.cob \
-  target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm)
-printf '%s\n' "$COBOL_OUTPUT"
-grep -q 'COBOL REPLAY OK' <<< "$COBOL_OUTPUT"
-step "COBOL: example of cobol/README.md, output as in the page"
-cobc -x -free -I cobol/copy -j -o target/cobol/example cobol/examples/example.cob \
-  target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm > target/cobol/example-actual.txt
-awk '
-  $0 == "<!-- expected output of cobol/examples/example.cob -->" { marker = 1; next }
-  marker && /^```/ { fence++; next }
-  marker && fence == 1 { print }
-  fence == 2 { exit }
-' cobol/README.md > target/cobol/example-expected.txt
-diff -u target/cobol/example-expected.txt target/cobol/example-actual.txt
 
 printf '\nGATE GREEN\n'
