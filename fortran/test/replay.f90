@@ -416,9 +416,22 @@ contains
         got_error = "-"
         if (code /= 0) then
             got = "-"
-            got_error = ffc_error_kind_name(code)
-            if (ffc_error_kind(code) == FFC_INVALID_INPUT .or. &
-                ffc_error_kind(code) == FFC_BUFFER_TOO_SMALL) got_error = got_error // ":" // ffc_field(d)
+            select case (ffc_error_kind(code))
+            case (FFC_INVALID_INPUT)
+                got_error = "InvalidInput:" // ffc_field(d)
+            case (FFC_BUFFER_TOO_SMALL)
+                got_error = "BufferTooSmall:" // ffc_field(d)
+            case (FFC_NO_INVERSE)
+                got_error = "NoInverse"
+            case (FFC_NO_VALUE)
+                got_error = "NoValue"
+            case (FFC_OVERFLOW)
+                got_error = "Overflow"
+            case (FFC_DECODING_FAILURE)
+                got_error = "DecodingFailure"
+            case default
+                got_error = ffc_error_kind_name(code)
+            end select
         end if
     end subroutine run
 
@@ -472,7 +485,7 @@ contains
         code = ffc_rs_generator(7, 6_c_size_t, 2_c_size_t, 3, out, 2_c_size_t, w, d)
         if (ffc_error_kind(code) /= FFC_BUFFER_TOO_SMALL) error stop "small buffer accepted"
         if (len(ffc_reason(d)) == 0) error stop "no reason"
-        if (ffc_error_kind_name(code) /= "BufferTooSmall") error stop "wrong kind name"
+        if (ffc_error_kind_name(code) /= "buffer_too_small") error stop "wrong kind name"
         print "(a)", "replay: C results and rejected input agree"
     end subroutine check_errors
 end program replay
