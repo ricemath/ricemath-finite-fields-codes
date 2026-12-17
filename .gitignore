@@ -16,3 +16,5 @@ __pycache__/
 /wasm/js/*.tgz
 ada/obj/
 ada/tests/obj/
+# Python build output (setuptools); never commit.
+/python/build/
