@@ -12,7 +12,7 @@ const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-w
 const tools = [
   'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt', 'goimports',
   'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile', 'nm', 'node', 'octave', 'perl',
-  'perlcritic', 'perltidy', 'prove', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine',
+  'perlcritic', 'perltidy', 'prove', 'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine',
   'x86_64-w64-mingw32-gcc',
 ];
 
@@ -526,7 +526,7 @@ test('gate tool declarations have a setup provider', () => {
   const providers = new Map([
     ['cargo', 'rustup toolchain install 1.100.1'], ['rustup', 'rustup toolchain install 1.100.1'],
     ['node', 'node-version: 22.22.1'], ['go', "go-version: '1.26.11'"],
-    ['nm', 'binutils'], ['mkoctfile', 'octave-dev'], ['perlcritic', 'libperl-critic-perl'],
+    ['nm', 'binutils'], ['R', 'r-base'], ['Rscript', 'r-base'], ['mkoctfile', 'octave-dev'], ['perlcritic', 'libperl-critic-perl'],
     ['perltidy', 'Perl-Tidy-20260826.tar.gz'], ['mh_style', 'miss_hit==0.9.44'],
     ['mh_lint', 'miss_hit==0.9.44'], ['mh_metric', 'miss_hit==0.9.44'],
     ['tsc', 'typescript@5.9.3'], ['x86_64-w64-mingw32-gcc', 'gcc-mingw-w64-x86-64'],

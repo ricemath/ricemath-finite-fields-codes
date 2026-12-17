@@ -1,0 +1,5 @@
+# The C library: the header folder and the library folder come from the environment.
+RICEMATH_FFC_INCLUDE ?= /usr/local/include
+RICEMATH_FFC_LIBDIR ?= /usr/local/lib
+PKG_CPPFLAGS = -I"$(RICEMATH_FFC_INCLUDE)"
+PKG_LIBS = -L"$(RICEMATH_FFC_LIBDIR)" -lricemath_finite_fields_codes_capi -Wl,-rpath,"$(RICEMATH_FFC_LIBDIR)"
