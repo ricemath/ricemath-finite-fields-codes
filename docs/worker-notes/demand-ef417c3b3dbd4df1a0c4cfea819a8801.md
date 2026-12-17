@@ -1,1 +1,2 @@
 Replaced unchecked fmt.Print* in .gen528/run and qs2 main.go with checked-blank show/showf helpers; gen.py/qs2.go left unchanged because tests/gen528_refactor.rs pins a sha256 of generator output. Gate next.
+- 2026-12-17T20:54:00Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: .gen528/qs2/main.go, .gen528/run/main.go, docs/worker-notes/demand-ef417c3b3dbd4df1a0c4cfea819a8801.md.
