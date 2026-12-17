@@ -3,13 +3,8 @@
 set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/../.."
 sudo apt-get update
-<<<<<<< HEAD
 sudo apt-get install -y binutils build-essential clang-tidy cppcheck gnucobol \
-  gcc-mingw-w64-x86-64 octave-dev libperl-critic-perl libtest2-suite-perl \
-=======
-sudo apt-get install -y binutils build-essential clang-tidy cppcheck \
   gcc-mingw-w64-x86-64 gfortran curl octave-dev libperl-critic-perl libtest2-suite-perl \
->>>>>>> origin/dev-001
   octave python3-venv r-base r-base-dev r-cran-testthat wine wine64
 # Fortran package manager: pinned binary in the language-tool folder the gate puts on PATH.
 sudo mkdir -p "$HOME/.local/rlang/bin"

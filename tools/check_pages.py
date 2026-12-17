@@ -56,11 +56,8 @@ PAGES = [
     "python/README.md",
     "wasm/js/README.md",
     "go/README.md",
-<<<<<<< HEAD
     "cobol/README.md",
-=======
     "fortran/README.md",
->>>>>>> origin/dev-001
     "docs/*.md",
     "docs/pages/*.md",
 ]

@@ -23,15 +23,9 @@ require_target() {
 }
 
 # Prerequisites fail before any build, so a missing tool or target cannot pass.
-<<<<<<< HEAD
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  cobc mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-=======
-for tool in c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports \
+for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports \
   golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic \
   perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
->>>>>>> origin/dev-001
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
