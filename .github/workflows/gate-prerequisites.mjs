@@ -10,7 +10,7 @@ import { test } from 'node:test';
 const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const tools = [
-  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt', 'goimports',
+  'c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt', 'goimports',
   'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile', 'nm', 'node', 'octave', 'perl',
   'perlcritic', 'perltidy', 'prove', 'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine',
   'x86_64-w64-mingw32-gcc',
@@ -31,6 +31,7 @@ function run({ missingTarget, missingTool, rustupFailure = false, checkToolchain
       if (tool === 'rustup' && checkToolchainDirectory) {
         body = `[ "$PWD" = "$GATE_ROOT" ] || exit 9\n${body}`;
       }
+      if (tool === 'cobc') body = "echo 'cobc (GnuCOBOL) 3.2.0'";
       if (tool === 'cargo') body = 'echo "unexpected cargo invocation" >&2; exit 73';
       writeFileSync(path, `#!/bin/bash\n${body}\n`);
       chmodSync(path, 0o755);
