@@ -17,7 +17,7 @@ LANGS = [
     ("Java (under construction)", U + "java"),
     ("Ada", "docs/ada.md"),
     ("Kotlin (under construction)", U + "kotlin"),
-    ("Fortran (under construction)", U + "fortran"),
+    ("Fortran", "fortran/README.md"),
     ("MATLAB and Octave", "docs/matlab.md"),
     ("C# and .NET (under construction)", U + "csharp"),
     ("Excel", "docs/excel.md"),
@@ -55,6 +55,7 @@ PAGES = [
     "python/README.md",
     "wasm/js/README.md",
     "go/README.md",
+    "fortran/README.md",
     "docs/*.md",
     "docs/pages/*.md",
 ]
