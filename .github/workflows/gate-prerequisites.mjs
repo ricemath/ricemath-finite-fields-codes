@@ -10,7 +10,7 @@ import { test } from 'node:test';
 const gate = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const tools = [
-  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt', 'goimports',
+  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go', 'gofumpt', 'goimports',
   'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile', 'nm', 'node', 'octave', 'perl',
   'perlcritic', 'perltidy', 'prove', 'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine',
   'x86_64-w64-mingw32-gcc',
@@ -353,6 +353,7 @@ test('CI setup installs gate prerequisites and stops when installation fails', (
       for (const target of targets) assert.ok(result.stdout.includes(target), target);
       for (const packageName of [
         'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
+        'gfortran', 'fpm-0.11.0-linux-x86_64',
         'octave-dev', 'libperl-critic-perl', 'libtest2-suite-perl', 'octave', 'Perl-Tidy-20260826.tar.gz',
         'wine', 'wine64', 'typescript@5.9.3', 'ruff==0.17.6', 'pytest==9.2.0',
         'miss_hit==0.9.44', 'maturin==1.16.0', 'python3-venv', 'gofumpt@v0.8.0', 'goimports@v0.31.0', 'staticcheck@v0.8.2',
@@ -482,6 +483,7 @@ function checkSetup(source) {
   source = source.split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n');
   const required = [
     'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
+    'gfortran', 'fpm-0.11.0-linux-x86_64',
     'octave-dev', 'libperl-critic-perl', 'libtest2-suite-perl', 'octave',
     'wine', 'wine64', 'python3-venv',
     'S/SH/SHANCOCK/Perl-Tidy-20260826.tar.gz', 'maturin==1.16.0', 'ruff==0.17.6', 'pytest==9.2.0',
@@ -530,6 +532,7 @@ test('gate tool declarations have a setup provider', () => {
     ['perltidy', 'Perl-Tidy-20260826.tar.gz'], ['mh_style', 'miss_hit==0.9.44'],
     ['mh_lint', 'miss_hit==0.9.44'], ['mh_metric', 'miss_hit==0.9.44'],
     ['tsc', 'typescript@5.9.3'], ['x86_64-w64-mingw32-gcc', 'gcc-mingw-w64-x86-64'],
+    ['gfortran', 'gfortran'], ['fpm', 'fpm-0.11.0-linux-x86_64'],
     ...['clang-tidy', 'cppcheck', 'octave', 'wine', 'ruff', 'maturin', 'eslint', 'prettier',
       'gofumpt', 'goimports', 'staticcheck', 'golangci-lint'].map((name) => [name, name]),
   ]);

@@ -18,3 +18,5 @@ ada/obj/
 ada/tests/obj/
 # Python build output (setuptools); never commit.
 /python/build/
+# fpm build output; never commit.
+/fortran/build/

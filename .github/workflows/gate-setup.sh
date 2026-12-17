@@ -4,8 +4,13 @@ set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/../.."
 sudo apt-get update
 sudo apt-get install -y binutils build-essential clang-tidy cppcheck \
-  gcc-mingw-w64-x86-64 octave-dev libperl-critic-perl libtest2-suite-perl \
+  gcc-mingw-w64-x86-64 gfortran curl octave-dev libperl-critic-perl libtest2-suite-perl \
   octave python3-venv r-base r-base-dev r-cran-testthat wine wine64
+# Fortran package manager: pinned binary in the language-tool folder the gate puts on PATH.
+sudo mkdir -p "$HOME/.local/rlang/bin"
+sudo curl -fsSL -o "$HOME/.local/rlang/bin/fpm" \
+  https://github.com/fortran-lang/fpm/releases/download/v0.11.0/fpm-0.11.0-linux-x86_64
+sudo chmod 755 "$HOME/.local/rlang/bin/fpm"
 # Use the same Perl formatter as the gate.
 PERL_MM_USE_DEFAULT=1 PERL_MM_OPT="INSTALL_BASE=$HOME/perl5" \
   PERL_MB_OPT="--install_base $HOME/perl5" \
