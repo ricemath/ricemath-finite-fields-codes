@@ -24,6 +24,7 @@ LANGS = [
     ("PHP (under construction)", U + "php"),
     ("Swift (under construction)", U + "swift"),
     ("Visual Basic (under construction)", U + "vb"),
+    ("COBOL", "cobol/README.md"),
 ]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(
     f"[{n}]({u if u.startswith('http') else B + u})" for n, u in LANGS
@@ -55,6 +56,7 @@ PAGES = [
     "python/README.md",
     "wasm/js/README.md",
     "go/README.md",
+    "cobol/README.md",
     "fortran/README.md",
     "docs/*.md",
     "docs/pages/*.md",
