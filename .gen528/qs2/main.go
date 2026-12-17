@@ -1,3 +1,4 @@
+// Command qs prints the errors that NewFp returns for a modulus that is not prime.
 package main
 
 import (
