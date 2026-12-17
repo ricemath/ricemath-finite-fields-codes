@@ -1,8 +1,9 @@
 library project Ricemath_Finite_Fields_Codes is
 
-   --  The gate sets OBJ_DIR to a folder under target/ada, so the tree
-   --  stays clean after a build.
-   Obj_Dir := external ("RICEMATH_ADA_OBJ", "obj");
+   --  Build output stays under target/ada by default. The gate can set
+   --  RICEMATH_ADA_OBJ to select the same folder explicitly.
+   Obj_Dir := external
+     ("RICEMATH_ADA_OBJ", Project'Project_Dir & "../target/ada");
 
    for Library_Name use "ricemath_finite_fields_codes";
    for Library_Dir use Obj_Dir & "/lib";

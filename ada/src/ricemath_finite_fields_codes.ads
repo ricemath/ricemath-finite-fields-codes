@@ -4,7 +4,7 @@ package Ricemath_Finite_Fields_Codes
   with SPARK_Mode => On
 is
    --  Crate version. It equals the version of Cargo.toml.
-   Version : constant String := "0.1.2";
+   Version : constant String := "0.1.1";
 
    --  The largest degree of an input polynomial over GF (p).
    Max_Degree : constant := 64;
