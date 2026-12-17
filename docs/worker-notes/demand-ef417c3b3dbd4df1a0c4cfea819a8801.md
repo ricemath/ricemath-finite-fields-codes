@@ -1,0 +1,1 @@
+Replaced unchecked fmt.Print* in .gen528/run and qs2 main.go with checked-blank show/showf helpers; gen.py/qs2.go left unchanged because tests/gen528_refactor.rs pins a sha256 of generator output. Gate next.
