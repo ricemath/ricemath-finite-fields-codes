@@ -483,6 +483,7 @@ function checkSetup(source) {
   source = source.split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n');
   const required = [
     'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
+    'gfortran', 'fpm-0.11.0-linux-x86_64',
     'octave-dev', 'libperl-critic-perl', 'libtest2-suite-perl', 'octave',
     'wine', 'wine64', 'python3-venv',
     'S/SH/SHANCOCK/Perl-Tidy-20260826.tar.gz', 'maturin==1.16.0', 'ruff==0.17.6', 'pytest==9.2.0',
@@ -531,6 +532,7 @@ test('gate tool declarations have a setup provider', () => {
     ['perltidy', 'Perl-Tidy-20260826.tar.gz'], ['mh_style', 'miss_hit==0.9.44'],
     ['mh_lint', 'miss_hit==0.9.44'], ['mh_metric', 'miss_hit==0.9.44'],
     ['tsc', 'typescript@5.9.3'], ['x86_64-w64-mingw32-gcc', 'gcc-mingw-w64-x86-64'],
+    ['gfortran', 'gfortran'], ['fpm', 'fpm-0.11.0-linux-x86_64'],
     ...['clang-tidy', 'cppcheck', 'octave', 'wine', 'ruff', 'maturin', 'eslint', 'prettier',
       'gofumpt', 'goimports', 'staticcheck', 'golangci-lint'].map((name) => [name, name]),
   ]);
