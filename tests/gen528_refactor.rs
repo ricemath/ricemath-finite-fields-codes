@@ -5,8 +5,23 @@ mod common;
 
 use std::process::Command;
 
+// Tests of the repository tools need Python 3. They skip with a reason when it is missing.
+fn python_missing() -> bool {
+    let found = Command::new("python3")
+        .args(["-I", "-c", "pass"])
+        .output()
+        .is_ok_and(|output| output.status.success());
+    if !found {
+        eprintln!("skipped: python3 is not available");
+    }
+    !found
+}
+
 #[test]
 fn given_generator_when_linted_and_rendered_then_behavior_stays_exact() {
+    if python_missing() {
+        return;
+    }
     let root = env!("CARGO_MANIFEST_DIR");
     let lint = Command::new("ruff")
         .args([

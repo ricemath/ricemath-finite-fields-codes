@@ -5,6 +5,18 @@ mod common;
 
 use std::process::Command;
 
+// Tests of the repository tools need Python 3. They skip with a reason when it is missing.
+fn python_missing() -> bool {
+    let found = Command::new("python3")
+        .args(["-I", "-c", "pass"])
+        .output()
+        .is_ok_and(|output| output.status.success());
+    if !found {
+        eprintln!("skipped: python3 is not available");
+    }
+    !found
+}
+
 #[test]
 fn given_generator_when_linted_then_no_baseline_is_needed() {
     if !command_available(Command::new("ruff").arg("--version")) {
@@ -49,6 +61,9 @@ fn given_unusable_linter_when_probed_then_it_is_unavailable() {
 
 #[test]
 fn given_failed_linter_when_checked_then_failure_is_reported() {
+    if python_missing() {
+        return;
+    }
     let output = Command::new("python3")
         .args(["-I", "-c", LINTER_CHECK])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -220,6 +235,9 @@ assert len(namespace["header"]("date", 2)) == 5
 
 #[test]
 fn given_routes_when_helpers_run_then_errors_and_sampling_stay_exact() {
+    if python_missing() {
+        return;
+    }
     let output = Command::new("python3")
         .args(["-I", "-c", HELPER_CHECK])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
