@@ -47,11 +47,12 @@ Type: Package
 Title: Finite Fields and Error-Correcting Codes
 Version: 0.1.0
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"))
-Description: Prime-field polynomials, factorization, Reed-Solomon, BCH, Hamming and Reed-Muller codes, """
-    """weight distributions and code bounds. Calls the C library of the ricemath-finite-fields-codes project.
+Description: Prime-field polynomials, factorization, Reed-Solomon, BCH, Hamming and """
+    """Reed-Muller codes, weight distributions and code bounds. Calls the C library of the """
+    """ricemath-finite-fields-codes project.
 License: MIT + file LICENSE
-SystemRequirements: GNU make, the C library ricemath_finite_fields_codes_capi (set RICEMATH_FFC_INCLUDE """
-    """and RICEMATH_FFC_LIBDIR)
+SystemRequirements: GNU make, the C library ricemath_finite_fields_codes_capi """
+    """(set RICEMATH_FFC_INCLUDE and RICEMATH_FFC_LIBDIR)
 Encoding: UTF-8
 Suggests: testthat (>= 3.0.0)
 Config/testthat/edition: 3
