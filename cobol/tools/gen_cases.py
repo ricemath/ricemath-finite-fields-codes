@@ -18,12 +18,18 @@ KINDS = {
     "Overflow": 5,
     "DecodingFailure": 6,
 }
-WIDE = {"sphere_volume", "singleton_bound", "hamming_bound", "gilbert_varshamov_bound", "plotkin_bound"}
+WIDE = {
+    "sphere_volume",
+    "singleton_bound",
+    "hamming_bound",
+    "gilbert_varshamov_bound",
+    "plotkin_bound",
+}
 MASK = (1 << 64) - 1
 
 
 def c_name(fixture: str) -> str | None:
-    """Return the C function name of a fixture function name, or None when C has no such function."""
+    """Return the C function name of a fixture function name, or None if C has none."""
     module, name = fixture.split("::")
     if module == "poly":
         return "poly_" + name
@@ -69,9 +75,7 @@ def expected(name: str, text: str) -> list[int]:
             out += [0, 0] if value == "none" else [1, int(value)]
         elif key == "factors":
             out += parse_factors(value)
-        elif name in WIDE:
-            out += [int(value) & MASK, int(value) >> 64]
-        elif name == "krawtchouk":
+        elif name in WIDE or name == "krawtchouk":
             out += [int(value) & MASK, int(value) >> 64]
         else:
             out += parse_value(value)
@@ -83,7 +87,7 @@ def main() -> None:
     source, target = sys.argv[1], sys.argv[2]
     lines: list[str] = []
     for row in Path(source).read_text(encoding="utf-8").splitlines():
-        if row.startswith("#") or row.startswith("function\t"):
+        if row.startswith(("#", "function\t")):
             continue
         fields = row.split("\t")
         name = c_name(fields[0])
@@ -95,7 +99,8 @@ def main() -> None:
         kind_text = fields[3]
         kind = 0 if kind_text == "-" else KINDS[kind_text.split(":")[0]]
         numbers = args if kind else args + expected(name, fields[4])
-        lines.append(" ".join([name, str(kind), *map(str, args)] + ([] if kind else [str(n) for n in numbers[len(args):]])))
+        tail = [] if kind else [str(n) for n in numbers[len(args) :]]
+        lines.append(" ".join([name, str(kind), *map(str, args), *tail]))
     Path(target).parent.mkdir(parents=True, exist_ok=True)
     Path(target).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("cobol cases: " + str(len(lines)))

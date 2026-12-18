@@ -293,8 +293,8 @@ func ex44() {
 	f := must(fc.NewFp(2))
 	out := make([]fc.Factor, 8)
 	n, err := fc.SquarefreeFactorization(f, []uint32{1, 0, 1}, out)
-	for _, x := range out[:n] {
-		show(x.Poly(), x.Multiplicity)
+	for i := range out[:n] {
+		show(out[i].Poly(), out[i].Multiplicity)
 	}
 	show(err)
 }
@@ -303,8 +303,8 @@ func ex45() {
 	f := must(fc.NewFp(2))
 	out := make([]fc.Factor, 8)
 	n, err := fc.DistinctDegreeFactorization(f, []uint32{1, 0, 0, 1}, out)
-	for _, x := range out[:n] {
-		show(x.Poly(), x.Multiplicity)
+	for i := range out[:n] {
+		show(out[i].Poly(), out[i].Multiplicity)
 	}
 	show(err)
 }
@@ -313,8 +313,8 @@ func ex46() {
 	f := must(fc.NewFp(3))
 	out := make([]fc.Factor, 8)
 	n, err := fc.EqualDegreeFactorization(f, []uint32{2, 0, 1}, 1, out)
-	for _, x := range out[:n] {
-		show(x.Poly(), x.Multiplicity)
+	for i := range out[:n] {
+		show(out[i].Poly(), out[i].Multiplicity)
 	}
 	show(err)
 }
@@ -323,8 +323,8 @@ func ex47() {
 	f := must(fc.NewFp(2))
 	out := make([]fc.Factor, 8)
 	n, err := fc.NewFactor(f, []uint32{1, 0, 0, 1}, out)
-	for _, x := range out[:n] {
-		show(x.Poly(), x.Multiplicity)
+	for i := range out[:n] {
+		show(out[i].Poly(), out[i].Multiplicity)
 	}
 	show(err)
 }

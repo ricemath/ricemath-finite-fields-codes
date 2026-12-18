@@ -2,6 +2,8 @@
 #include "ricemath_finitefieldscodes.h"
 #include <string.h>
 
+void ffc_test_reference(uint64_t *v);
+
 void ffc_test_reference(uint64_t *v) {
     const uint32_t word[] = {0, 3, 0, 0, 0, 0};
     const size_t erasures[] = {1};
