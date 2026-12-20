@@ -7,3 +7,5 @@ Gate workflow and lint checks pass; Rust test suites are passing so far. No sour
 First full gate stopped at Go staticcheck because its default cache directory is read-only in this sandbox. Rust/std/no_std/docs passed. Retrying unchanged gate with XDG_CACHE_HOME in writable /tmp.
 The retry has passed workflow, fixture, spec, formatting, and core lint checks using the writable cache. Waiting for the remaining language gates; no production files changed.
 The unchanged gate retry continues through no_std tests with no failures; the original report has not reproduced as a code failure.
+Writable cache resolved staticcheck; Go lint reports 0 issues and race tests pass. Gate now stops because git archive does not supply a tar stream; checking the command environment before retrying.
+The launcher git wrapper truncates binary archive output. Retrying the unchanged full gate with system git for read-only archive commands and the writable XDG cache; no repository check is bypassed.
