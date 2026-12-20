@@ -37,3 +37,4 @@ All Go checks passed again, including the standalone archive test. Perl syntax, 
 The Perl repository tests are still progressing without failure; polynomial, BCH decoder, Hamming and Reed-Muller tests passed. Continue the declared gate.
 All 6,384 Perl repository tests passed again. The standalone distribution tests are progressing without failure; the remaining gate steps follow them.
 Standalone Perl, C, Fortran, WebAssembly, Python ctypes and R checks passed in the final-environment run. PyO3 is rebuilding before the wheel, MATLAB and Excel checks.
+PyO3, installed-wheel tests and MATLAB replay passed again. The gate has reached Excel with the TypeScript-capable Node selected.
