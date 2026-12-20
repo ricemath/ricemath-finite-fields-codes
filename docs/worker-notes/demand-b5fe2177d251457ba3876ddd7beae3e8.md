@@ -21,3 +21,4 @@ All 6384 Perl repository tests passed. Gate is validating the standalone Perl di
 Standalone Perl, C smoke tests, Fortran replay, WebAssembly replay, Python ctypes and R checks passed. Gate is building the Python native extension; existing workflow remains unchanged.
 Python native tests (113), native Rust binding tests (2), and installed-wheel replay (4) passed. MATLAB generated-file and lint checks passed; Octave tests are running.
 Octave replay had zero differences; all 47 Excel tests passed. Gate reached XLL validation, followed by COBOL and Ada.
+XLL replay and registration tests passed with zero failures; COBOL replay passed; all five Ada gate regression tests passed. Waiting for final Ada gate completion.
