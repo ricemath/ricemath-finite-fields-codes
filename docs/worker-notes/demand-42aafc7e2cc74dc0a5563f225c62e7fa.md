@@ -30,3 +30,4 @@ Python ctypes tests passed (161 passed, one skipped); R checks passed (34); PyO3
 Wheel build and installed-wheel tests passed. MATLAB/Octave replay found zero differences across 2,950 rows; Excel type, lint and formatting checks are running.
 Wheel and MATLAB checks passed; Excel lint and formatting passed. Excel runtime tests failed because the selected system Node lacks TypeScript support. Check the original Node executable before deciding whether the gate can finish here.
 The original /usr/local/bin/node supports TypeScript; /usr/bin/node does not. Rerun with /usr/local/bin before /usr/bin to retain the working Node and system Git, plus the writable cache.
+The final-environment gate run passed workflow validation and main Rust tests. The only workflow change remains the added publish checkout; continue waiting for the full gate.
