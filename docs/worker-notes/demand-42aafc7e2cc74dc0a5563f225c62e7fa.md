@@ -7,3 +7,4 @@ The focused assertion failed before the edit and passed afterward; the workflow 
 Workflow validation, action-pin checks, fixture integrity, formatting and Rust Clippy passed. The gate is still running its language checks; no further workflow changes are needed.
 The gate passed C, JavaScript, Python and shell lint checks and reached cargo test. Continue waiting for the complete gate result.
 Rust compilation completed and the running test suites are passing so far. Wait for the remaining gate checks before handing in the change.
+The standard Rust tests and doctests passed; the validation report is current. The gate is compiling no_std tests and will continue through binding checks.
