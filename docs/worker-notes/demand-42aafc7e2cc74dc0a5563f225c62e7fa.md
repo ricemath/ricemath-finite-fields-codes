@@ -24,3 +24,4 @@ System Git resolved the archive failure: the standalone Go module check passed. 
 Perl formatting passed. The prove test run is progressing with the completed dist, types, polynomial and BCH decoder tests passing; continue the gate.
 All 6,384 Perl repository tests passed. The gate built the standalone distribution and is testing it outside the repository; no project changes were needed.
 The standalone Perl distribution tests remain in progress; polynomial, BCH decoder and Hamming tests passed. Continue waiting for the full gate.
+Standalone Perl tests passed, as did C smoke tests, Fortran fixture replay and WebAssembly checks. Python lint passed and binding tests are running.
