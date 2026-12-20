@@ -22,3 +22,4 @@ Standalone Perl, C smoke tests, Fortran replay, WebAssembly replay, Python ctype
 Python native tests (113), native Rust binding tests (2), and installed-wheel replay (4) passed. MATLAB generated-file and lint checks passed; Octave tests are running.
 Octave replay had zero differences; all 47 Excel tests passed. Gate reached XLL validation, followed by COBOL and Ada.
 XLL replay and registration tests passed with zero failures; COBOL replay passed; all five Ada gate regression tests passed. Waiting for final Ada gate completion.
+Final Ada validation remains active with no additional output or failure. Waiting for the declared gate result; no source changes made.
