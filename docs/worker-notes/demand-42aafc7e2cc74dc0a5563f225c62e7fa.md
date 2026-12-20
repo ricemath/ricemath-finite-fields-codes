@@ -45,3 +45,4 @@ The gate remains active in the Ada stage with no new output or failure. Continue
 Ada remains active and silent; all earlier stages passed in this run. The focused checkout checks also passed; continue waiting for the complete gate result.
 About five minutes remain in the session. Ada proof analysis is still running and has reported timeouts on existing obligations; wait for the gate's actual status and do not claim GATE GREEN without it.
 - 2026-12-20T19:06:17Z launcher: no commit for 60 s; 2196 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/worker-notes/demand-42aafc7e2cc74dc0a5563f225c62e7fa.md.
+Final result: the declared gate ended GATE GREEN with a writable cache and system Git plus the original Node on PATH. Final focused checks passed: pinned checkout first, before download, exactly once; the workflow diff is one added line. Only the workflow and this mandatory session note changed. Work is complete.
