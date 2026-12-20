@@ -79,7 +79,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: tag check
         if: github.ref_type == 'tag'
         run: node -p "require('./wasm/js/package.json').version" && echo "npm-v $GITHUB_REF_NAME"
@@ -110,7 +110,7 @@ def self_test() -> None:
     assert any("tag pattern" in p for p in check(bad_tag)), check(bad_tag)
     no_version = GOOD.replace("package.json", "pkg.json").replace("GITHUB_REF_NAME", "REF")
     assert any("tag/version check" in p for p in check(no_version)), check(no_version)
-    unpinned = GOOD.replace("11bd71901bbe5b1630ceea73d27597364c9af683", "v4")
+    unpinned = GOOD.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v4")
     found = check(unpinned)
     assert any(re.search(r"line \d+: action is not pinned", p) for p in found), found
     print("check_npm_workflow: self-test passed")
