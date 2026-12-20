@@ -43,3 +43,4 @@ All 47 Excel runtime tests passed with the original Node, and the add-in built. 
 Windows XLL replay and document checks passed with zero failures; COBOL replay also passed. The gate is now running Ada checks.
 The gate remains active in the Ada stage with no new output or failure. Continue waiting for its final result; no further source changes are planned.
 Ada remains active and silent; all earlier stages passed in this run. The focused checkout checks also passed; continue waiting for the complete gate result.
+About five minutes remain in the session. Ada proof analysis is still running and has reported timeouts on existing obligations; wait for the gate's actual status and do not claim GATE GREEN without it.
