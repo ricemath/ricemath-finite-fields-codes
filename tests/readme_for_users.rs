@@ -70,6 +70,7 @@ fn readme_ends_with_the_footer_and_has_release_notes_with_dates() {
     assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
     assert!(README.contains("LICENSE-MIT") && README.contains("LICENSE-APACHE"));
     assert!(README.trim_end().ends_with("<!-- user-page -->"));
+    assert!(README.contains("### Rust 0.1.2 (2026-12-14)"));
     assert!(README.contains("### Rust 0.1.1 (2026-12-08)"));
     assert!(README.contains("### Rust 0.1.0 (2026-12-08)"));
     assert!(README.contains("/blob/main/CHANGELOG.md"));
