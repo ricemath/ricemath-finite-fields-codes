@@ -16,3 +16,4 @@ Standalone Go tests pass. Gate passed the formerly reported timeout point; Perl 
 Perl tests through Hamming pass; the remaining Perl suite is still running without a reported failure.
 All 6384 in-repository Perl tests pass. Standalone CPAN package built successfully and its tests are running.
 Standalone Perl passed 6143 tests; C passed 531 checks; Fortran and WASM replay passed. Gate is now testing Python bindings.
+Python ctypes passed 161 tests, pyo3 parity passed 113, and the built wheel passed 4 installed-wheel replay tests. R passed 34 tests. MATLAB checks are running.
