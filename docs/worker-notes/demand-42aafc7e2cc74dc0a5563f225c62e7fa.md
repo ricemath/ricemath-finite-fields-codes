@@ -21,3 +21,4 @@ The third gate run uses system Git and a writable cache. Workflow validation and
 The third run passed Rust, no_std, docs, embedded compilation and Go lint. Go race tests are running before the archive check; no new failures appeared.
 - 2026-12-20T18:44:55Z launcher: no commit for 60 s; 913 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/worker-notes/demand-42aafc7e2cc74dc0a5563f225c62e7fa.md.
 System Git resolved the archive failure: the standalone Go module check passed. Perl syntax, POD and lint checks passed; formatting and later binding checks remain.
+Perl formatting passed. The prove test run is progressing with the completed dist, types, polynomial and BCH decoder tests passing; continue the gate.
