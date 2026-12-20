@@ -19,3 +19,4 @@ System Git fixed the standalone Go archive check; it passed. Perl syntax, POD an
 Perl replay tests continue passing; full gate is still running. Only this mandatory worker note differs from the initial checkout.
 All 6384 Perl repository tests passed. Gate is validating the standalone Perl distribution next; no source failure reproduced.
 Standalone Perl, C smoke tests, Fortran replay, WebAssembly replay, Python ctypes and R checks passed. Gate is building the Python native extension; existing workflow remains unchanged.
+Python native tests (113), native Rust binding tests (2), and installed-wheel replay (4) passed. MATLAB generated-file and lint checks passed; Octave tests are running.
