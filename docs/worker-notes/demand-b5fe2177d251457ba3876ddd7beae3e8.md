@@ -13,3 +13,4 @@ Final gate retry is running with the two environment-only workarounds. Existing 
 Final rerun has passed workspace tests and documentation tests; awaiting remaining gate stages.
 Go lint, race tests, and cross builds pass. Native read-only git archive allows the standalone module stage to run; remaining language checks are in progress.
 Standalone Go tests pass. Gate passed the formerly reported timeout point; Perl syntax, POD, lint, and formatting are green and tests are running.
+Perl tests through Hamming pass; the remaining Perl suite is still running without a reported failure.
