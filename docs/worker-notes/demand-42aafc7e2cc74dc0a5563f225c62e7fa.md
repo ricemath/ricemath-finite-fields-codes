@@ -11,3 +11,4 @@ The standard Rust tests and doctests passed; the validation report is current. T
 - 2026-12-20T18:35:16Z launcher: no commit for 60 s; 335 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/worker-notes/demand-42aafc7e2cc74dc0a5563f225c62e7fa.md.
 The no_std build completed and its test suites are passing so far; the gate has reported no failure. Continue waiting for all required checks.
 The gate passed Rust tests, no_std tests, docs and the microcontroller build, then failed because Staticcheck tried to write its read-only external cache. Rerun with XDG_CACHE_HOME directed under target/; no source fix is needed.
+The gate rerun uses a writable cache under target/ and is progressing through cached Rust checks without failure. The workflow remains unchanged after the one-line fix.
