@@ -28,3 +28,5 @@ Standalone Perl tests passed, as did C smoke tests, Fortran fixture replay and W
 Python ctypes tests passed (161 passed, one skipped); R checks passed (34); PyO3 tests passed (113). The gate is building and testing the Python wheel.
 - 2026-12-20T18:51:28Z launcher: no commit for 60 s; 1307 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/worker-notes/demand-42aafc7e2cc74dc0a5563f225c62e7fa.md.
 Wheel build and installed-wheel tests passed. MATLAB/Octave replay found zero differences across 2,950 rows; Excel type, lint and formatting checks are running.
+Wheel and MATLAB checks passed; Excel lint and formatting passed. Excel runtime tests failed because the selected system Node lacks TypeScript support. Check the original Node executable before deciding whether the gate can finish here.
+The original /usr/local/bin/node supports TypeScript; /usr/bin/node does not. Rerun with /usr/local/bin before /usr/bin to retain the working Node and system Git, plus the writable cache.
