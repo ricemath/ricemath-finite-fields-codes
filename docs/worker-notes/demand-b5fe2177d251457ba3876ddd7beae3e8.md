@@ -15,3 +15,4 @@ The system-git rerun passed Go lint, race tests, cross builds, and standalone-mo
 Perl syntax, lint, and formatting checks passed; prove is progressing through the existing fixture tests.
 All 6,384 Perl tests passed. The standalone CPAN distribution builds and its independent replay tests are running.
 Standalone Perl, C smoke (531 checks), Fortran, WebAssembly (2,950 fixture rows), and R (34 tests) passed. The gate is validating the Python binding and wheel.
+Python binding tests, wheel build/install/replay, MATLAB checks, and 47 Excel tests passed. The gate is running XLL checks before COBOL and Ada.
