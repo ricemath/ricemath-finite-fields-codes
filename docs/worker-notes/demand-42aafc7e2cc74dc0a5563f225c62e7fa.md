@@ -17,3 +17,4 @@ The writable cache resolved the Staticcheck failure: Go linters report zero issu
 Go race tests and the benchmark check passed. The gate is cross-building the Go targets before continuing to the remaining bindings.
 Go cross-builds passed. The gate then stopped because git archive did not produce a tar stream for the standalone Go module check; investigate the command wrapper without changing project files.
 The launcher's Git shim returned an incomplete archive; /usr/bin/git produced a valid archive with 55 Go entries. Rerun the declared gate with system Git first on PATH and the writable cache retained.
+The third gate run uses system Git and a writable cache. Workflow validation and the standard test suites are passing; wait for the previously blocked standalone-module check.
