@@ -26,3 +26,5 @@ All 6,384 Perl repository tests passed. The gate built the standalone distributi
 The standalone Perl distribution tests remain in progress; polynomial, BCH decoder and Hamming tests passed. Continue waiting for the full gate.
 Standalone Perl tests passed, as did C smoke tests, Fortran fixture replay and WebAssembly checks. Python lint passed and binding tests are running.
 Python ctypes tests passed (161 passed, one skipped); R checks passed (34); PyO3 tests passed (113). The gate is building and testing the Python wheel.
+- 2026-12-20T18:51:28Z launcher: no commit for 60 s; 1307 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/worker-notes/demand-42aafc7e2cc74dc0a5563f225c62e7fa.md.
+Wheel build and installed-wheel tests passed. MATLAB/Octave replay found zero differences across 2,950 rows; Excel type, lint and formatting checks are running.
