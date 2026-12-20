@@ -470,8 +470,8 @@ test('release workflow with the token at job level or in a second step fails the
   const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
   assert.doesNotThrow(() => checkReleaseToken(workflow));
   const token = '${{ secrets.CARGO_REGISTRY_TOKEN }}';
-  const jobLevel = workflow.replace('    env:\n      RUSTUP_TOOLCHAIN: 1.100.1\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n      - name: Install Rust\n        run: |\n          rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt\n          rustup default 1.100.1\n      - name: Is this',
-    `    env:\n      RUSTUP_TOOLCHAIN: 1.100.1\n      CARGO_REGISTRY_TOKEN: ${token}\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n      - name: Install Rust\n        run: |\n          rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt\n          rustup default 1.100.1\n      - name: Is this`);
+  const jobLevel = workflow.replace('    env:\n      RUSTUP_TOOLCHAIN: 1.100.1\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - name: Install Rust\n        run: |\n          rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt\n          rustup default 1.100.1\n      - name: Is this',
+    `    env:\n      RUSTUP_TOOLCHAIN: 1.100.1\n      CARGO_REGISTRY_TOKEN: ${token}\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - name: Install Rust\n        run: |\n          rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt\n          rustup default 1.100.1\n      - name: Is this`);
   assert.notEqual(jobLevel, workflow);
   assert.throws(() => checkReleaseToken(jobLevel));
   const secondStep = `${workflow.trimEnd()}\n      - run: echo\n        env:\n          CARGO_REGISTRY_TOKEN: ${token}\n`;
