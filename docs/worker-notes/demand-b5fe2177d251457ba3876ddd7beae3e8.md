@@ -17,3 +17,4 @@ Gate continues with system Git and writable cache; no code change or fixture cha
 Full gate still running after successful Rust/no_std and Go lint checks; the previous environment failures have been addressed without changing repository files.
 System Git fixed the standalone Go archive check; it passed. Perl syntax, POD and critic checks passed, and the gate is proceeding through remaining bindings.
 Perl replay tests continue passing; full gate is still running. Only this mandatory worker note differs from the initial checkout.
+All 6384 Perl repository tests passed. Gate is validating the standalone Perl distribution next; no source failure reproduced.
