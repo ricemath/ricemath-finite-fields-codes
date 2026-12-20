@@ -9,3 +9,4 @@ The retry has passed workflow, fixture, spec, formatting, and core lint checks u
 The unchanged gate retry continues through no_std tests with no failures; the original report has not reproduced as a code failure.
 Writable cache resolved staticcheck; Go lint reports 0 issues and race tests pass. Gate now stops because git archive does not supply a tar stream; checking the command environment before retrying.
 The launcher git wrapper truncates binary archive output. Retrying the unchanged full gate with system git for read-only archive commands and the writable XDG cache; no repository check is bypassed.
+Final gate retry is running with the two environment-only workarounds. Existing checkout-first behavior and 73 focused regressions remain verified.
