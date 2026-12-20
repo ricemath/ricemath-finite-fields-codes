@@ -32,3 +32,4 @@ Focused AUnit rerun passed all 14 tests, including Version equals Cargo.toml, wi
 Final gate is running after the version fix; focused Ada tests are green and git diff --check passed. The launcher may snapshot changes during validation.
 Final gate continues through Rust workspace and no_std checks without failures. The only implementation edit is the Ada release-version constant.
 Final run passed Rust, docs, no_std and Go lint checks. Waiting for the remaining language binding tests and final Ada stage.
+Final run passed Go tests, cross builds and standalone-module validation; Perl replay tests are running after successful lint/format checks.
