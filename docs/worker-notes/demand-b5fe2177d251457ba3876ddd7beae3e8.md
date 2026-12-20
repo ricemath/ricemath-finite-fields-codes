@@ -15,3 +15,4 @@ The injected git shim emits only 12288 archive bytes; /usr/bin/git produces a va
 Third gate run uses system Git and a writable cache; unchanged workflow and focused assertions remain valid. Waiting for full gate completion.
 Gate continues with system Git and writable cache; no code change or fixture change has been necessary. Preserving the existing checkout-first implementation.
 Full gate still running after successful Rust/no_std and Go lint checks; the previous environment failures have been addressed without changing repository files.
+System Git fixed the standalone Go archive check; it passed. Perl syntax, POD and critic checks passed, and the gate is proceeding through remaining bindings.
