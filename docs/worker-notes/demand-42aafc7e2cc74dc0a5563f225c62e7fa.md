@@ -23,3 +23,4 @@ The third run passed Rust, no_std, docs, embedded compilation and Go lint. Go ra
 System Git resolved the archive failure: the standalone Go module check passed. Perl syntax, POD and lint checks passed; formatting and later binding checks remain.
 Perl formatting passed. The prove test run is progressing with the completed dist, types, polynomial and BCH decoder tests passing; continue the gate.
 All 6,384 Perl repository tests passed. The gate built the standalone distribution and is testing it outside the repository; no project changes were needed.
+The standalone Perl distribution tests remain in progress; polynomial, BCH decoder and Hamming tests passed. Continue waiting for the full gate.
