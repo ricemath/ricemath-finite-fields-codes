@@ -24,3 +24,4 @@ Octave replay had zero differences; all 47 Excel tests passed. Gate reached XLL 
 XLL replay and registration tests passed with zero failures; COBOL replay passed; all five Ada gate regression tests passed. Waiting for final Ada gate completion.
 Final Ada validation remains active with no additional output or failure. Waiting for the declared gate result; no source changes made.
 Ada proof stage remains active without new output. All earlier gate stages passed after local cache and Git environment adjustments.
+Ada prover reported existing field loop-variant time limits while remaining active. No nonzero gate exit yet; waiting for final proof/test result.
