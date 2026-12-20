@@ -15,3 +15,4 @@ Go lint, race tests, and cross builds pass. Native read-only git archive allows 
 Standalone Go tests pass. Gate passed the formerly reported timeout point; Perl syntax, POD, lint, and formatting are green and tests are running.
 Perl tests through Hamming pass; the remaining Perl suite is still running without a reported failure.
 All 6384 in-repository Perl tests pass. Standalone CPAN package built successfully and its tests are running.
+Standalone Perl passed 6143 tests; C passed 531 checks; Fortran and WASM replay passed. Gate is now testing Python bindings.
