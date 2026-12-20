@@ -12,3 +12,4 @@ Writable cache resolved the Staticcheck failure; Go lint reports zero issues. Ga
 Go race tests and benchmarks passed; gate continues through cross builds. No failing test reproduced on the merged base.
 Gate passed Go race tests, benchmarks and cross builds, then failed because git archive output was not a tar archive. Checking the environment's git executable before making any repository change.
 The injected git shim emits only 12288 archive bytes; /usr/bin/git produces a valid archive. Rerunning the unchanged gate with a shell function selecting /usr/bin/git for read-only git operations and the writable cache.
+Third gate run uses system Git and a writable cache; unchanged workflow and focused assertions remain valid. Waiting for full gate completion.
