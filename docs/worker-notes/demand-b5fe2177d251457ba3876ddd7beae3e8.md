@@ -4,3 +4,4 @@ Reproduce the relevant failure, make the smallest authorized correction, and run
 Keep generated fixtures unchanged and record validation evidence here.
 The publish job already starts with pinned checkout; all 73 focused Node regressions passed, including all five Ada tests. Running the full declared gate before deciding whether any source change is needed.
 Focused workflow assertions passed: checkout is pinned, first, unique, and before artifact download and the pyproject version check. Full gate passed workflow, fixture, spec, Rust formatting/clippy, and initial lint checks; no source failure reproduced.
+- 2026-12-20T20:06:30Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: CHANGELOG.md, CITATION.cff, Cargo.lock, Cargo.toml, README.md, capi/Cargo.toml, capi/tests/smoke.c, docs/c-api.md, docs/matlab.md, docs/worker-notes/demand-b5fe2177d251457ba3876ddd7beae3e8.md, excel/manifest.xml, excel/package.json.
