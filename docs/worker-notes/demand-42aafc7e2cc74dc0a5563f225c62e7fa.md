@@ -41,3 +41,4 @@ PyO3, installed-wheel tests and MATLAB replay passed again. The gate has reached
 All 47 Excel runtime tests passed with the original Node, and the add-in built. Windows XLL compilation passed; XLL lint checks are running.
 - 2026-12-20T19:01:40Z launcher: no commit for 64 s; 1919 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/worker-notes/demand-42aafc7e2cc74dc0a5563f225c62e7fa.md.
 Windows XLL replay and document checks passed with zero failures; COBOL replay also passed. The gate is now running Ada checks.
+The gate remains active in the Ada stage with no new output or failure. Continue waiting for its final result; no further source changes are planned.
