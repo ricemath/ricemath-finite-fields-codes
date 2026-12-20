@@ -25,3 +25,5 @@ XLL replay and registration tests passed with zero failures; COBOL replay passed
 Final Ada validation remains active with no additional output or failure. Waiting for the declared gate result; no source changes made.
 Ada proof stage remains active without new output. All earlier gate stages passed after local cache and Git environment adjustments.
 Ada prover reported existing field loop-variant time limits while remaining active. No nonzero gate exit yet; waiting for final proof/test result.
+Ada proof continued across other modules with unproved-check diagnostics. The declared gate remains active; no task source edits are justified by these diagnostics alone.
+Gate reached AUnit and found the actual failure: Version equals Cargo.toml failed, while the other 13 Ada tests passed. Inspecting the Ada version declaration for a minimal release-version correction.
