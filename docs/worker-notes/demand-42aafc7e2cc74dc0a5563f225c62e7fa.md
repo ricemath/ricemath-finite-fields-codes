@@ -15,3 +15,4 @@ The gate rerun uses a writable cache under target/ and is progressing through ca
 The rerun passed standard Rust tests and is finishing the no_std suite. No further failures have appeared; continue to the Go and binding checks.
 The writable cache resolved the Staticcheck failure: Go linters report zero issues. Rust, no_std, docs and the embedded build passed again; Go race tests are next.
 Go race tests and the benchmark check passed. The gate is cross-building the Go targets before continuing to the remaining bindings.
+Go cross-builds passed. The gate then stopped because git archive did not produce a tar stream for the standalone Go module check; investigate the command wrapper without changing project files.
