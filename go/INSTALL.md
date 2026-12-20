@@ -14,7 +14,7 @@ go get ricemath.com/finite-fields-codes@latest
 To use a fixed version, run:
 
 ```sh
-go get ricemath.com/finite-fields-codes@v0.1.1
+go get ricemath.com/finite-fields-codes@v0.1.2
 ```
 
 Import the package:
