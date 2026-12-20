@@ -34,3 +34,4 @@ The final-environment gate run passed workflow validation and main Rust tests. T
 - 2026-12-20T18:54:00Z launcher: no commit for 60 s; 1459 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/worker-notes/demand-42aafc7e2cc74dc0a5563f225c62e7fa.md.
 The final-environment run passed no_std tests, documentation, embedded compilation and Go lint. Go race tests are in progress; no new failures.
 All Go checks passed again, including the standalone archive test. Perl syntax, lint and formatting passed; the repository Perl tests are running.
+The Perl repository tests are still progressing without failure; polynomial, BCH decoder, Hamming and Reed-Muller tests passed. Continue the declared gate.
