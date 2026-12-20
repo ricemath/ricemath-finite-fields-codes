@@ -13,3 +13,4 @@ The no_std build completed and its test suites are passing so far; the gate has 
 The gate passed Rust tests, no_std tests, docs and the microcontroller build, then failed because Staticcheck tried to write its read-only external cache. Rerun with XDG_CACHE_HOME directed under target/; no source fix is needed.
 The gate rerun uses a writable cache under target/ and is progressing through cached Rust checks without failure. The workflow remains unchanged after the one-line fix.
 The rerun passed standard Rust tests and is finishing the no_std suite. No further failures have appeared; continue to the Go and binding checks.
+The writable cache resolved the Staticcheck failure: Go linters report zero issues. Rust, no_std, docs and the embedded build passed again; Go race tests are next.
