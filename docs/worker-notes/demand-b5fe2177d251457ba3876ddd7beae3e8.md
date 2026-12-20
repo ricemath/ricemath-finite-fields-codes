@@ -11,3 +11,5 @@ Writable cache resolved staticcheck; Go lint reports 0 issues and race tests pas
 The launcher git wrapper truncates binary archive output. Retrying the unchanged full gate with system git for read-only archive commands and the writable XDG cache; no repository check is bypassed.
 Final gate retry is running with the two environment-only workarounds. Existing checkout-first behavior and 73 focused regressions remain verified.
 Final rerun has passed workspace tests and documentation tests; awaiting remaining gate stages.
+Go lint, race tests, and cross builds pass. Native read-only git archive allows the standalone module stage to run; remaining language checks are in progress.
+Standalone Go tests pass. Gate passed the formerly reported timeout point; Perl syntax, POD, lint, and formatting are green and tests are running.
