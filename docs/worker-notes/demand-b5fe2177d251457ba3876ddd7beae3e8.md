@@ -37,3 +37,6 @@ Perl replay validation continues without a failure. Waiting for final gate compl
 Perl repository suite passed on the final run. Standalone distribution tests are proceeding, with no regression reported.
 Final run passed standalone Perl, C, Fortran, WebAssembly and Python ctypes validation. Remaining bindings and Ada will determine the final gate status.
 Final run passed Python wheel replay, R, Octave, and all 47 Excel tests. Gate is validating XLL before COBOL and Ada.
+Final run passed XLL, COBOL, and all five Ada gate regressions. Waiting for Ada proof and final AUnit execution with the corrected version.
+Ada proof diagnostics repeat the existing unproved checks seen before the constant change. Awaiting the final gate exit; focused AUnit remains fully green.
+Final full gate completed with exit 0 and GATE GREEN; all 14 AUnit tests passed with zero failed assertions or unexpected errors. Completed the minimal Ada version correction; checkout-first workflow and generated fixtures remain unchanged.
