@@ -35,3 +35,4 @@ The final-environment gate run passed workflow validation and main Rust tests. T
 The final-environment run passed no_std tests, documentation, embedded compilation and Go lint. Go race tests are in progress; no new failures.
 All Go checks passed again, including the standalone archive test. Perl syntax, lint and formatting passed; the repository Perl tests are running.
 The Perl repository tests are still progressing without failure; polynomial, BCH decoder, Hamming and Reed-Muller tests passed. Continue the declared gate.
+All 6,384 Perl repository tests passed again. The standalone distribution tests are progressing without failure; the remaining gate steps follow them.
