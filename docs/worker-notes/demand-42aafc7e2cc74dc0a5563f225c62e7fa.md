@@ -32,3 +32,4 @@ Wheel and MATLAB checks passed; Excel lint and formatting passed. Excel runtime 
 The original /usr/local/bin/node supports TypeScript; /usr/bin/node does not. Rerun with /usr/local/bin before /usr/bin to retain the working Node and system Git, plus the writable cache.
 The final-environment gate run passed workflow validation and main Rust tests. The only workflow change remains the added publish checkout; continue waiting for the full gate.
 - 2026-12-20T18:54:00Z launcher: no commit for 60 s; 1459 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/worker-notes/demand-42aafc7e2cc74dc0a5563f225c62e7fa.md.
+The final-environment run passed no_std tests, documentation, embedded compilation and Go lint. Go race tests are in progress; no new failures.
