@@ -9,3 +9,6 @@ The full Rust workspace tests, documentation tests, and validation report check 
 First gate run passed Rust/no_std/doc checks but Staticcheck could not write its default cache on the read-only filesystem. Rerunning with XDG_CACHE_HOME in target/gate-cache to keep build caches inside the writable checkout.
 Rerun with writable cache passed prerequisite/workflow checks and the Rust workspace again; waiting for the remaining gate stages. No implementation or fixture files changed.
 Writable cache resolved the Staticcheck failure; Go lint reports zero issues. Gate is running Go race tests and benchmarks, with no source changes required.
+Go race tests and benchmarks passed; gate continues through cross builds. No failing test reproduced on the merged base.
+Gate passed Go race tests, benchmarks and cross builds, then failed because git archive output was not a tar archive. Checking the environment's git executable before making any repository change.
+The injected git shim emits only 12288 archive bytes; /usr/bin/git produces a valid archive. Rerunning the unchanged gate with a shell function selecting /usr/bin/git for read-only git operations and the writable cache.
