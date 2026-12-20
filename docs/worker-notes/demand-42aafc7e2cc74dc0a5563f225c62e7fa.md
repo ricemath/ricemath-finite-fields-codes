@@ -38,3 +38,4 @@ The Perl repository tests are still progressing without failure; polynomial, BCH
 All 6,384 Perl repository tests passed again. The standalone distribution tests are progressing without failure; the remaining gate steps follow them.
 Standalone Perl, C, Fortran, WebAssembly, Python ctypes and R checks passed in the final-environment run. PyO3 is rebuilding before the wheel, MATLAB and Excel checks.
 PyO3, installed-wheel tests and MATLAB replay passed again. The gate has reached Excel with the TypeScript-capable Node selected.
+All 47 Excel runtime tests passed with the original Node, and the add-in built. Windows XLL compilation passed; XLL lint checks are running.
