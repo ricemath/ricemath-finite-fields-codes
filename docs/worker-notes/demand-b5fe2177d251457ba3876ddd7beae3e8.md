@@ -5,3 +5,4 @@ The publish job already starts with pinned checkout; 73 prerequisite and Ada reg
 Confirmed commit be718f2d already added checkout as the publish job's first step. The gate has passed workflow checks and is continuing through the existing test suite.
 The full gate has passed the workspace Rust and C tests; no source change is needed for checkout ordering. Continuing the complete gate to verify the reported timeout.
 The first gate run stopped at staticcheck because its default cache is read-only in this sandbox. Rerunning unchanged gate with XDG_CACHE_HOME under target/cache.
+- 2026-12-20T21:00:35Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: CHANGELOG.md, CITATION.cff, Cargo.lock, Cargo.toml, README.md, ada/src/ricemath_finite_fields_codes.ads, capi/Cargo.toml, capi/tests/smoke.c, docs/c-api.md, docs/matlab.md, docs/worker-notes/demand-b5fe2177d251457ba3876ddd7beae3e8.md, excel/manifest.xml.
