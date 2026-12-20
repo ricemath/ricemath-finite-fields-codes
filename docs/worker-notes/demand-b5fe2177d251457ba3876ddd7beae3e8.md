@@ -3,3 +3,5 @@ I will reproduce the relevant failure and make the smallest change within the pu
 I will run focused checks and the declared project gate, recording results here.
 The publish job already starts with pinned checkout; 73 prerequisite and Ada regression tests passed. The full gate is running with no failure so far.
 Confirmed commit be718f2d already added checkout as the publish job's first step. The gate has passed workflow checks and is continuing through the existing test suite.
+The full gate has passed the workspace Rust and C tests; no source change is needed for checkout ordering. Continuing the complete gate to verify the reported timeout.
+The first gate run stopped at staticcheck because its default cache is read-only in this sandbox. Rerunning unchanged gate with XDG_CACHE_HOME under target/cache.
