@@ -14,3 +14,4 @@ The gate passed Rust tests, no_std tests, docs and the microcontroller build, th
 The gate rerun uses a writable cache under target/ and is progressing through cached Rust checks without failure. The workflow remains unchanged after the one-line fix.
 The rerun passed standard Rust tests and is finishing the no_std suite. No further failures have appeared; continue to the Go and binding checks.
 The writable cache resolved the Staticcheck failure: Go linters report zero issues. Rust, no_std, docs and the embedded build passed again; Go race tests are next.
+Go race tests and the benchmark check passed. The gate is cross-building the Go targets before continuing to the remaining bindings.
