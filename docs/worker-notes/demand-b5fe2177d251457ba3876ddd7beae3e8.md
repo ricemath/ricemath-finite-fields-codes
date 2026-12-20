@@ -27,3 +27,5 @@ Ada proof stage remains active without new output. All earlier gate stages passe
 Ada prover reported existing field loop-variant time limits while remaining active. No nonzero gate exit yet; waiting for final proof/test result.
 Ada proof continued across other modules with unproved-check diagnostics. The declared gate remains active; no task source edits are justified by these diagnostics alone.
 Gate reached AUnit and found the actual failure: Version equals Cargo.toml failed, while the other 13 Ada tests passed. Inspecting the Ada version declaration for a minimal release-version correction.
+Corrected Ada Version from 0.1.1 to the existing Cargo.toml version 0.1.2. Rebuilt the AUnit runner with two jobs and reran its existing regression tests.
+Focused AUnit rerun passed all 14 tests, including Version equals Cargo.toml, with zero failed assertions and zero unexpected errors. Started final full gate with the same local environment adjustments.
