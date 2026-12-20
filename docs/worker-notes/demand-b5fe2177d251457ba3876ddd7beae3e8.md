@@ -16,3 +16,4 @@ Perl syntax, lint, and formatting checks passed; prove is progressing through th
 All 6,384 Perl tests passed. The standalone CPAN distribution builds and its independent replay tests are running.
 Standalone Perl, C smoke (531 checks), Fortran, WebAssembly (2,950 fixture rows), and R (34 tests) passed. The gate is validating the Python binding and wheel.
 Python binding tests, wheel build/install/replay, MATLAB checks, and 47 Excel tests passed. The gate is running XLL checks before COBOL and Ada.
+Finished: unchanged tools/gate.sh exited 0 with GATE GREEN using XDG_CACHE_HOME under target/cache and system git for read-only archives. Checkout-first is already implemented in be718f2d; no source, test, gate, fixture, or lint changes were needed.
