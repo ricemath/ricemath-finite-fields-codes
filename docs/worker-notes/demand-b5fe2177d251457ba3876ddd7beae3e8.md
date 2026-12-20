@@ -35,3 +35,4 @@ Final run passed Rust, docs, no_std and Go lint checks. Waiting for the remainin
 Final run passed Go tests, cross builds and standalone-module validation; Perl replay tests are running after successful lint/format checks.
 Perl replay validation continues without a failure. Waiting for final gate completion after the focused Ada version test passed.
 Perl repository suite passed on the final run. Standalone distribution tests are proceeding, with no regression reported.
+Final run passed standalone Perl, C, Fortran, WebAssembly and Python ctypes validation. Remaining bindings and Ada will determine the final gate status.
