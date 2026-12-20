@@ -1995,6 +1995,11 @@ Newest first. The [full change log](https://github.com/ricemath/ricemath-finite-
 
 Nothing yet.
 
+### Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ### Python 0.1.1 (2026-12-11)
 
 - The Python package `pyrmathfinitefieldscodes` is on PyPI.

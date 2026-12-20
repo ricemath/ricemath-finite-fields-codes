@@ -405,7 +405,7 @@ with tempfile.TemporaryDirectory(prefix="ricemath-cpan-build-") as build_dir, \
     for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "distcheck"],
                     ["make", "-j", "2", "dist"]):
         subprocess.run(command, cwd=source, check=True)
-    name = "Math-RiceMath-FiniteFieldsCodes-v0.1.1"
+    name = "Math-RiceMath-FiniteFieldsCodes-v0.1.2"
     with tarfile.open(source / (name + ".tar.gz")) as archive:
         archive.extractall(test_dir, filter="data")
     unpacked = pathlib.Path(test_dir) / name
@@ -518,7 +518,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (th
 mkdir -p target/wheels target/wheel-run
 find target/wheels -maxdepth 1 -name 'pyrmathfinitefieldscodes-*.whl' -delete
 (cd python && maturin build --release --locked --offline --quiet --out ../target/wheels)
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfinitefieldscodes-0.1.1-cp311-abi3-*.whl')
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfinitefieldscodes-0.1.2-cp311-abi3-*.whl')
 test "${#WHEELS[@]}" -eq 1 || { echo "expected one pyrmathfinitefieldscodes abi3 wheel, found ${#WHEELS[@]}"; exit 1; }
 python3 -I - "${WHEELS[0]}" <<'PY'
 import re
