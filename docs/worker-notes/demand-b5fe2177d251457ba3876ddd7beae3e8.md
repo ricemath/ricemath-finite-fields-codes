@@ -6,3 +6,4 @@ All 73 prerequisite/Ada regression tests pass. An isolated Node check confirms c
 Gate workflow and lint checks pass; Rust test suites are passing so far. No source change is justified by the current results.
 First full gate stopped at Go staticcheck because its default cache directory is read-only in this sandbox. Rust/std/no_std/docs passed. Retrying unchanged gate with XDG_CACHE_HOME in writable /tmp.
 The retry has passed workflow, fixture, spec, formatting, and core lint checks using the writable cache. Waiting for the remaining language gates; no production files changed.
+The unchanged gate retry continues through no_std tests with no failures; the original report has not reproduced as a code failure.
