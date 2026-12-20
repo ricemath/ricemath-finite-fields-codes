@@ -13,3 +13,4 @@ System git produces a valid 55-entry Go archive. The unchanged full gate is runn
 - 2026-12-20T21:04:07Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: CHANGELOG.md, CITATION.cff, Cargo.lock, Cargo.toml, README.md, ada/src/ricemath_finite_fields_codes.ads, capi/Cargo.toml, capi/tests/smoke.c, docs/c-api.md, docs/matlab.md, docs/worker-notes/demand-b5fe2177d251457ba3876ddd7beae3e8.md, excel/manifest.xml.
 The system-git rerun passed Go lint, race tests, cross builds, and standalone-module tests. It has reached Perl checks without a test failure.
 Perl syntax, lint, and formatting checks passed; prove is progressing through the existing fixture tests.
+All 6,384 Perl tests passed. The standalone CPAN distribution builds and its independent replay tests are running.
