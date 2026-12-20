@@ -4,3 +4,5 @@ I will run focused tests and the declared project gate, recording their observed
 The publish job already checks out first; running existing prerequisite/Ada tests and the full gate to distinguish an existing failure from the reported timeout.
 All 73 prerequisite/Ada regression tests pass. An isolated Node check confirms checkout-first ordering and executes the unchanged tag/version shell block: matching version passes, mismatch fails. Full gate is running.
 Gate workflow and lint checks pass; Rust test suites are passing so far. No source change is justified by the current results.
+First full gate stopped at Go staticcheck because its default cache directory is read-only in this sandbox. Rust/std/no_std/docs passed. Retrying unchanged gate with XDG_CACHE_HOME in writable /tmp.
+The retry has passed workflow, fixture, spec, formatting, and core lint checks using the writable cache. Waiting for the remaining language gates; no production files changed.
