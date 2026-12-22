@@ -4,3 +4,4 @@ Run focused checks and the declared project gate; record concrete results and re
 Read the plan and gate; the supplied failure is a timeout during R installation, while the displayed Ada TAP entries are passing tests. Running platform regressions and the full gate to identify the actual failing stage.
 All 74 focused Ada/prerequisite tests passed in 3.5 seconds. The full gate has passed metadata and Rust lint stages; independently reproducing R installation in target/r-repro to isolate the reported timeout without changing coverage.
 Independent R package compilation and installation passed. Existing commit 80e78d13 already records the platform fix; checking this checkout rather than adding speculative changes. Full workspace Rust tests continue to pass.
+R's focused testthat suite passed all 34 checks with zero failures, warnings, or skips in 1.3 seconds. Full gate passed workspace tests and documentation, and is now checking no_std mode.
