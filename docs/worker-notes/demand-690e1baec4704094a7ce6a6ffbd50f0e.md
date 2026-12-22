@@ -7,3 +7,5 @@ The standard Rust suite and 86 doctests passed; validation-report comparison pas
 The full gate stopped at Go staticcheck because its default cache is outside the sandbox writable roots (read-only filesystem). Rust standard/no_std suites, docs and microcontroller builds passed. Retry uses XDG_CACHE_HOME under target/ without changing repository settings or source.
 The sandbox-adjusted full-gate retry has again passed the prerequisite tests and standard Rust suite. Waiting for the remaining language and platform checks; no source edits have been justified by a failing test.
 Using the writable XDG cache resolved the Staticcheck failure. Both Go linters passed (0 issues), and the gate is now running Go race tests and benchmarks.
+Go race tests and benchmarks passed. Cross builds are running for Linux arm64, macOS arm64, Windows amd64, WebAssembly, and big-endian Linux s390x.
+The retry passed Go cross builds but failed standalone-module extraction: git archive HEAD did not produce a usable tar stream in this checkout. I will add a failing regression for checking current Go sources without Git archive, then use a direct source archive in that gate step.
