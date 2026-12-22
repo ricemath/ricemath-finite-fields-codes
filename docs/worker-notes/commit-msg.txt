@@ -1,0 +1,7 @@
+FFCODES-PLATFORM-TEMPLATE: own platform workflows from the template
+
+Copy release-ci.yml, wheels.yml and c-release.yml from the template commit 15fc77b485c4,
+set the env values of this library, keep the replay step and the publish job of wheels.yml.
+ci-template.md is requested in NEEDS_INPUT.json.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
