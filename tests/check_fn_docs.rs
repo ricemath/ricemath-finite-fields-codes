@@ -11,10 +11,8 @@ fn given_missing_sections_when_checked_then_rejected() {
         .args(["-I", "tools/lint/check_fn_docs.py", "--self-test"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output();
-    let Ok(output) = result else {
-        eprintln!("SKIP: python3 could not start: {result:?}");
-        return;
-    };
+    assert!(result.is_ok(), "Python must run: {result:?}");
+    let output = result.unwrap_or_else(|error| panic!("Python failed: {error}"));
     assert!(output.status.success(), "{output:?}");
     assert!(String::from_utf8_lossy(&output.stdout).contains("self-test ok"));
 }
@@ -25,10 +23,8 @@ fn given_crate_when_checked_then_all_public_functions_have_sections() {
         .args(["-I", "tools/lint/check_fn_docs.py"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output();
-    let Ok(output) = result else {
-        eprintln!("SKIP: python3 could not start: {result:?}");
-        return;
-    };
+    assert!(result.is_ok(), "Python must run: {result:?}");
+    let output = result.unwrap_or_else(|error| panic!("Python failed: {error}"));
     assert!(output.status.success(), "{output:?}");
     assert!(String::from_utf8_lossy(&output.stdout).contains("public function docs: ok"));
 }
