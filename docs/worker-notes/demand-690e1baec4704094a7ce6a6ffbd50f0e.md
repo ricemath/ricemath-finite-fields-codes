@@ -13,3 +13,4 @@ The new standalone-Go regression failed as expected against git archive. Replace
 All 74 focused prerequisite/Ada tests now pass, including the new regression (under one second). The full gate is rerunning after the one-line standalone-Go archive repair.
 The repaired full-gate run passed prerequisite regressions, lints, and core Rust tests and is progressing through C API tests. git diff --check passed.
 The repaired gate passed C API tests, doctests, no_std tests and Go lint checks. It is running Go race tests before the repaired standalone-module step.
+The repaired standalone Go check passed its build, vet, tests and module-tidy validation outside the repository. Perl syntax, POD, lint and formatting checks passed; Perl tests are running.
