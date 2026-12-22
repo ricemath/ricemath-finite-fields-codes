@@ -82,7 +82,8 @@ use `Integer.toUnsignedLong` to display an unsigned result. Java `long` holds a 
 bit pattern; use `Long.toUnsignedString` to display one. Counts of type `size_t` use `long`.
 For an unsigned 128-bit record, the value is `hi * 2^64 + unsigned(lo)`, with `hi` unsigned too.
 For a signed 128-bit record, `hi` is signed. These halves can be converted with `BigInteger`.
-Polynomial `int[]` values list the constant coefficient first. The zero polynomial has no coefficients.
+Polynomial `int[]` values list the constant coefficient first. Polynomial outputs are trimmed; the zero polynomial has an empty coefficient array.
+A `field` argument is the prime modulus itself. Boolean tests return integer 0 or 1.
 Returned arrays and records belong to Java and remain valid after the call.
 Each call uses a confined arena; calls can run on separate threads. Do not mutate input arrays during a call.
 There are no floating-point function forms or callbacks in this C API.
@@ -188,7 +189,9 @@ DecodedSymbols rsDecodeErasures(int field, long n, long k, int alpha, int[] word
 
 **In plain words:** `rs_decode_erasures`: writes symbols and zeros the remaining capacity; `out_errors` counts corrected symbols.
 
-Inputs are the integers and arrays in the signature, with the units given above. The result is copied into the Java type shown.
+**Inputs:** `field` is the prime modulus. `n` is the code length, `k` the message length and `alpha` an element of order `n`. `word` contains the received symbols. `erasures` contains distinct zero-based symbol indices.
+
+**Result:** A `DecodedSymbols` record with the repaired length-`n` word and the number of corrected symbols. Invalid indices or a word beyond the correction radius raise an exception.
 
 Java returns `symbols` and the corrected symbol count `errors`.
 
@@ -503,7 +506,9 @@ QrGenerators qrGenerators(int n)
 
 **In plain words:** Both generators of the binary quadratic-residue code of length n (bit masks).
 
-Inputs are the integers and arrays in the signature, with the units given above. The result is copied into the Java type shown.
+**Inputs:** `n` is the binary quadratic-residue code length.
+
+**Result:** A `QrGenerators` record with generator bit masks `g1` and `g2`. Unsupported lengths raise an exception.
 
 ### cyclicEncode
 
@@ -513,7 +518,9 @@ long cyclicEncode(int n, long g, long message)
 
 **In plain words:** Systematic encoding with a cyclic generator bit mask; out is a codeword bit mask (dimensionless).
 
-Inputs are the integers and arrays in the signature, with the units given above. The result is copied into the Java type shown.
+**Inputs:** `n` is the binary code length. `g` is the generator polynomial as a bit mask. `message` contains the message bits.
+
+**Result:** A systematic codeword bit mask, with parity in the low positions.
 
 ### bchDecode
 
@@ -751,7 +758,9 @@ U128 countIrreducible(int field, long m)
 
 **In plain words:** Number of monic irreducibles of degree m, as low and high 64-bit halves.
 
-Inputs are the integers and arrays in the signature, with the units given above. The result is copied into the Java type shown.
+**Inputs:** `field` is a prime modulus and `m` is the positive polynomial degree.
+
+**Result:** A `U128` record counting monic irreducible polynomials of that degree.
 
 ### countPrimitive
 
@@ -761,7 +770,9 @@ long countPrimitive(int field, long m)
 
 **In plain words:** Number of monic primitive polynomials of degree m.
 
-Inputs are the integers and arrays in the signature, with the units given above. The result is copied into the Java type shown.
+**Inputs:** `field` is a prime modulus and `m` is the positive polynomial degree.
+
+**Result:** An unsigned 64-bit count of monic primitive polynomials of that degree.
 
 ### rmDimension
 
@@ -837,7 +848,9 @@ BinaryDecoded rm1DecodeMl(int m, long word)
 
 **In plain words:** First-order Reed-Muller maximum-likelihood decoding of a word bit mask.
 
-Inputs are the integers and arrays in the signature, with the units given above. The result is copied into the Java type shown.
+**Inputs:** `m` gives the length `2^m` of a binary first-order Reed-Muller code. `word` is the received bit mask.
+
+**Result:** A `BinaryDecoded` record chosen by maximum likelihood, with codeword, message and number of differing bits.
 
 ### rm1DecodeSoft
 
@@ -847,7 +860,9 @@ BinaryDecoded rm1DecodeSoft(int m, int[] soft)
 
 **In plain words:** First-order soft decoding; soft contains 2^m signed integer samples, positive for bit zero.
 
-Inputs are the integers and arrays in the signature, with the units given above. The result is copied into the Java type shown.
+**Inputs:** `m` gives the length `2^m`. `soft` contains that many signed integer samples. A positive sample favors bit zero; a negative sample favors bit one.
+
+**Result:** A `BinaryDecoded` record chosen from the first-order Reed-Muller code using the soft samples.
 
 ### polyAdd
 
@@ -1031,7 +1046,9 @@ FiniteFieldsCodesException.Kind errorKind(int code)
 
 **In plain words:** Return the low-byte error kind.
 
-Inputs are the integers and arrays in the signature, with the units given above. The result is copied into the Java type shown.
+**Inputs:** `code` is a C diagnostic status from an exception.
+
+**Result:** The `Kind` enum for the low byte, including `OK` for success and `UNKNOWN_ERROR` for unrecognized kinds.
 
 ### errorKindName
 
@@ -1041,7 +1058,9 @@ String errorKindName(int code)
 
 **In plain words:** Return a static null-terminated error kind name.
 
-Inputs are the integers and arrays in the signature, with the units given above. The result is copied into the Java type shown.
+**Inputs:** `code` is a C diagnostic status from an exception.
+
+**Result:** The stable C error name, such as `invalid_input`, as a Java string.
 
 ### version
 
@@ -1051,7 +1070,9 @@ String version()
 
 **In plain words:** Return the static null-terminated library version.
 
-Inputs are the integers and arrays in the signature, with the units given above. The result is copied into the Java type shown.
+**Inputs:** No inputs.
+
+**Result:** The C library version as a Java string.
 
 Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order
 
