@@ -17,3 +17,4 @@ The repaired standalone Go check passed its build, vet, tests and module-tidy va
 Perl Hamming, Reed-Muller and square-free tests passed; the remaining Perl suite is still running with no new failures.
 All 6,384 repository Perl tests passed. The gate built the standalone CPAN archive and is testing that extracted package; no additional source changes are needed so far.
 Standalone Perl (6,143 tests), C smoke (531 checks), Fortran replay (2,710 rows), WebAssembly replay (2,950 rows), Python ctypes (161 tests), and R (34 tests) passed. The gate is building the Python pyo3 binding.
+Python pyo3 (113 tests) and wheel install/replay checks passed. MATLAB lint checks and Octave replay passed with 2,950 rows and zero differences; the remaining platform checks continue.
