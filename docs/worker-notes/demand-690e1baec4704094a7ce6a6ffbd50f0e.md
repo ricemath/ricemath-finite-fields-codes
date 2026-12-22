@@ -18,3 +18,4 @@ Perl Hamming, Reed-Muller and square-free tests passed; the remaining Perl suite
 All 6,384 repository Perl tests passed. The gate built the standalone CPAN archive and is testing that extracted package; no additional source changes are needed so far.
 Standalone Perl (6,143 tests), C smoke (531 checks), Fortran replay (2,710 rows), WebAssembly replay (2,950 rows), Python ctypes (161 tests), and R (34 tests) passed. The gate is building the Python pyo3 binding.
 Python pyo3 (113 tests) and wheel install/replay checks passed. MATLAB lint checks and Octave replay passed with 2,950 rows and zero differences; the remaining platform checks continue.
+Excel metadata, TypeScript, lint, formatting, all 47 tests and the add-in build passed. XLL cross-build and lint checks passed; its Wine harness is running before COBOL and Ada checks.
