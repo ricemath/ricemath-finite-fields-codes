@@ -7,7 +7,9 @@ The workflow templates come from `ricemath/ricemath-roots` at commit
 
 ## Values to change
 
-Each file has one `env` block at the top. Change only these values for another library.
+Each template file has an `env` block at the top. The table lists this library's values.
+The wheel jobs run `python/tests/test_replay.py` with `fixture_results.tsv`.
+They set `PYRMATHFINITEFIELDSCODES_BACKEND=pyo3` to test the installed extension.
 
 | Name | Value | Files |
 | --- | --- | --- |
@@ -17,7 +19,7 @@ Each file has one `env` block at the top. Change only these values for another l
 | `LIB_HEADER` | `ricemath_finitefieldscodes.h` | `c-release.yml` |
 | `LIB_WASM_PACKAGE` | `ricemath-finite-fields-codes-wasm` | `release-ci.yml`, `wheels.yml` |
 | `LIB_PYTHON_PACKAGE` | `pyrmathfinitefieldscodes` | `release-ci.yml`, `wheels.yml` |
-| `LIB_REPLAY_EXAMPLE` | `fixture_results` | `wheels.yml` |
+| `LIB_REPLAY_EXAMPLE` | `fixture_results` | `release-ci.yml`, `wheels.yml` |
 
 The `publish` job of `wheels.yml` has fixed text, because PyPI and `tools/gate.sh` check it.
 Change its package name and URL by hand.
@@ -37,17 +39,7 @@ Change its package name and URL by hand.
 
 ## crates.io
 
-`release.yml` publishes the crate by trusted publishing. It uses no stored token.
-The job `check` runs the tests and a package check. The job `publish-crate` runs only for a pushed `v*` tag.
-
-Values to change in the `env` block of `release.yml`:
-
-- `LIB_CRATE_INDEX_PATH`: the crates.io index path of the crate, `ri/ce/ricemath-finite-fields-codes`.
-- `LIB_TOOLCHAIN`: the pinned Rust toolchain.
-
-Steps the owner does by hand:
-
-1. Create the GitHub environment `crates-io` in the repository settings.
-2. On crates.io, open the crate settings, then Trusted Publishing. Add this repository, the workflow file `release.yml` and the environment `crates-io`.
-3. Push one `v*` tag. The publish runs without the token.
-4. After that run works, delete the repository secret `CARGO_REGISTRY_TOKEN`.
+`release.yml` is separate from these three templates. It checks the gate and the tag version.
+Its publish job uses the registry token. It checks the index path
+`ri/ce/ricemath-finite-fields-codes` before it publishes a new version.
+Only the owner can publish or tag a release.
