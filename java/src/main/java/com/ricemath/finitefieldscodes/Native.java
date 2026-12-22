@@ -21,6 +21,8 @@ final class Native {
 
     private Native() { }
 
+    // FFM loading is the native boundary; the library stays open for the JVM lifetime.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         if (ADDRESS.byteSize() != 8) {
             throw new UnsatisfiedLinkError("The Java binding requires a 64-bit C ABI");
@@ -53,6 +55,8 @@ final class Native {
         }
     }
 
+    // Descriptors come directly from the fixed C header signatures.
+    @SuppressWarnings("restricted")
     static Object invoke(String name, FunctionDescriptor descriptor, Object... args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
             LIBRARY.find("rm_finitefieldscodes_" + key).orElseThrow(), descriptor));

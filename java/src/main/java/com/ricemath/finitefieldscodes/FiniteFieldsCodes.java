@@ -1028,6 +1028,8 @@ public final class FiniteFieldsCodes {
      * @param code integer value (counts and bit masks are dimensionless)
      * @return String result copied to Java
      */
+    // The C ABI promises a static null-terminated string.
+    @SuppressWarnings("restricted")
     public static String errorKindName(int code) {
         try (Arena arena = Arena.ofConfined()) {
             Object result = Native.invoke("error_kind_name", FunctionDescriptor.of(ADDRESS, JAVA_INT), code);
@@ -1038,6 +1040,8 @@ public final class FiniteFieldsCodes {
     /** Return the static null-terminated library version.
      * @return String result copied to Java
      */
+    // The C ABI promises a static null-terminated string.
+    @SuppressWarnings("restricted")
     public static String version() {
         try (Arena arena = Arena.ofConfined()) {
             Object result = Native.invoke("version", FunctionDescriptor.of(ADDRESS));
