@@ -16,3 +16,4 @@ The repaired gate passed C API tests, doctests, no_std tests and Go lint checks.
 The repaired standalone Go check passed its build, vet, tests and module-tidy validation outside the repository. Perl syntax, POD, lint and formatting checks passed; Perl tests are running.
 Perl Hamming, Reed-Muller and square-free tests passed; the remaining Perl suite is still running with no new failures.
 All 6,384 repository Perl tests passed. The gate built the standalone CPAN archive and is testing that extracted package; no additional source changes are needed so far.
+Standalone Perl (6,143 tests), C smoke (531 checks), Fortran replay (2,710 rows), WebAssembly replay (2,950 rows), Python ctypes (161 tests), and R (34 tests) passed. The gate is building the Python pyo3 binding.
