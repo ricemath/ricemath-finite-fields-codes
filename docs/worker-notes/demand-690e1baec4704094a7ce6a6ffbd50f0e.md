@@ -12,3 +12,4 @@ The retry passed Go cross builds but failed standalone-module extraction: git ar
 The new standalone-Go regression failed as expected against git archive. Replaced that one pipeline with tar of the current go/ sources, preserving the standalone build/vet/test/tidy checks; rerunning all focused Node tests and the full gate.
 All 74 focused prerequisite/Ada tests now pass, including the new regression (under one second). The full gate is rerunning after the one-line standalone-Go archive repair.
 The repaired full-gate run passed prerequisite regressions, lints, and core Rust tests and is progressing through C API tests. git diff --check passed.
+The repaired gate passed C API tests, doctests, no_std tests and Go lint checks. It is running Go race tests before the repaired standalone-module step.
