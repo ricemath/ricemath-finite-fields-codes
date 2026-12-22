@@ -7,10 +7,6 @@ use std::process::Command;
 
 #[test]
 fn given_generator_when_linted_and_rendered_then_behavior_stays_exact() {
-    if let Err(error) = Command::new("python3").args(["-I", "-c", "pass"]).output() {
-        eprintln!("SKIP: python3 could not start: {error}");
-        return;
-    }
     let root = env!("CARGO_MANIFEST_DIR");
     let lint = Command::new("ruff")
         .args([
@@ -23,14 +19,11 @@ fn given_generator_when_linted_and_rendered_then_behavior_stays_exact() {
         .output()
         .unwrap_or_else(|error| panic!("Ruff failed: {error}"));
     assert!(lint.status.success(), "{lint:?}");
-    let result = Command::new("python3")
+    let output = Command::new("python3")
         .args(["-I", "-c", RENDER_CHECK])
         .current_dir(root)
-        .output();
-    let Ok(output) = result else {
-        eprintln!("SKIP: python3 could not start: {result:?}");
-        return;
-    };
+        .output()
+        .unwrap_or_else(|error| panic!("Python failed: {error}"));
     assert!(output.status.success(), "{output:?}");
 }
 
