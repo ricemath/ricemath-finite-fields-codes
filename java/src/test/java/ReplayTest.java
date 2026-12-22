@@ -99,7 +99,7 @@ rm1_decode_soft:m soft...s
             if (token.startsWith("#")) {
                 lengths.put(token.substring(1), Math.toIntExact(numeric(slots[offset++])));
             } else if (token.contains("...")) {
-                String[] parts = token.split("\.\.\.", -1);
+                String[] parts = token.split(java.util.regex.Pattern.quote("..."), -1);
                 String name = parts[0];
                 int count = lengths.getOrDefault(name, slots.length - offset);
                 long[] array = Arrays.copyOfRange(slots, offset, offset + count);
