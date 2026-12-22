@@ -11,3 +11,4 @@ Go race tests and benchmarks passed. Cross builds are running for Linux arm64, m
 The retry passed Go cross builds but failed standalone-module extraction: git archive HEAD did not produce a usable tar stream in this checkout. I will add a failing regression for checking current Go sources without Git archive, then use a direct source archive in that gate step.
 The new standalone-Go regression failed as expected against git archive. Replaced that one pipeline with tar of the current go/ sources, preserving the standalone build/vet/test/tidy checks; rerunning all focused Node tests and the full gate.
 All 74 focused prerequisite/Ada tests now pass, including the new regression (under one second). The full gate is rerunning after the one-line standalone-Go archive repair.
+The repaired full-gate run passed prerequisite regressions, lints, and core Rust tests and is progressing through C API tests. git diff --check passed.
