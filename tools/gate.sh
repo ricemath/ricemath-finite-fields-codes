@@ -24,7 +24,7 @@ require_target() {
 
 # Prerequisites fail before any build, so a missing tool or target cannot pass.
 for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports \
-  golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic \
+  golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic \
   perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -37,10 +37,6 @@ Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testt
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null || fail "required Rust component clippy is not installed"
-
-require_tool javac
-require_tool java
-require_tool javadoc
 
 J="-j 2"
 
