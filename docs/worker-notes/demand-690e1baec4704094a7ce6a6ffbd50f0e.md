@@ -20,3 +20,4 @@ Standalone Perl (6,143 tests), C smoke (531 checks), Fortran replay (2,710 rows)
 Python pyo3 (113 tests) and wheel install/replay checks passed. MATLAB lint checks and Octave replay passed with 2,950 rows and zero differences; the remaining platform checks continue.
 Excel metadata, TypeScript, lint, formatting, all 47 tests and the add-in build passed. XLL cross-build and lint checks passed; its Wine harness is running before COBOL and Ada checks.
 XLL replay/registration checks and COBOL replay passed with zero failures. All five Ada gate regression tests passed; remaining Ada build/proof checks are running (gnatcheck is unavailable and reported skipped).
+Ada proof checks remain active with no new diagnostics. Every earlier gate stage passed; waiting for the final gate result before handing in the repair.
