@@ -3,3 +3,4 @@ Add plain Java coverage, replay, error and concurrent-call checks and the Java u
 Integrate Java checks into the declared gate and run focused checks before the complete gate.
 Use only repository sources and preserve the core library, fixtures and plan.
 The header has 60 integer calls and three diagnostic/version calls, with no callbacks or floating forms. Java 25 is available. The initial Java test fails because the binding does not exist; implement typed wrappers and shared FFM loading next.
+- 2026-12-22T17:27:20Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-60e1946ac9ed4d7dbd5c5f4703eeb66c.md, java/src/test/java/BindingTest.java.
