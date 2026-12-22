@@ -23,3 +23,4 @@ XLL replay/registration checks and COBOL replay passed with zero failures. All f
 Ada proof checks remain active with no new diagnostics. Every earlier gate stage passed; waiting for the final gate result before handing in the repair.
 The final Ada stage is still running without diagnostics; checking live process status to distinguish proof work from a stalled gate.
 The Ada prover is making progress and has reported existing proof-obligation timeout warnings. Waiting for the declared gate exit status; no Ada implementation changes are part of this platform repair.
+Final: XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh exited 0 and ended GATE GREEN. All 74 focused Node tests passed. GNATcheck and AUnit were unavailable and skipped by the existing gate; GNATprove completed with proof warnings. The repair changes only standalone Go source archiving and its regression test, plus these required notes.
