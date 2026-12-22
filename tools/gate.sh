@@ -38,6 +38,10 @@ python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytes
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null || fail "required Rust component clippy is not installed"
 
+require_tool javac
+require_tool java
+require_tool javadoc
+
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
@@ -495,6 +499,23 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FINITE_FIELDS_CODES_LIB="$PWD/target/release/libricemath_finite_fields_codes_capi.so" RICEMATH_FINITE_FIELDS_CODES_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Java: Java 22 compilation, native fixture replay, errors, threads and user example"
+mkdir -p target/java/classes target/java/javadoc
+javac --release 22 -Xlint:all -Werror -parameters -d target/java/classes java/src/main/java/com/ricemath/finitefieldscodes/*.java java/src/test/java/*.java
+javadoc -quiet -Xdoclint:all -Werror -d target/java/javadoc java/src/main/java/com/ricemath/finitefieldscodes/*.java
+JAVA_NATIVE=(-Dricemath.finite-fields-codes.lib="$PWD/target/release/libricemath_finite_fields_codes_capi.so" --enable-native-access=ALL-UNNAMED -cp target/java/classes)
+java "${JAVA_NATIVE[@]}" BindingTest
+java "${JAVA_NATIVE[@]}" ReplayTest target/python/fixture_results.tsv
+java "${JAVA_NATIVE[@]}" Example > target/java/example-actual.txt
+python3 -I - <<'JAVA_PAGE'
+from pathlib import Path
+text = Path("java/README.md").read_text(encoding="utf-8")
+example = Path("java/src/test/java/Example.java").read_text(encoding="utf-8")
+assert "```java\n" + example + "```" in text, "Java example source differs from page"
+expected = text.split("Output:\n\n```text\n", 1)[1].split("```", 1)[0]
+assert Path("target/java/example-actual.txt").read_text(encoding="utf-8") == expected
+JAVA_PAGE
 
 step "R: install the package over the C library and run testthat (r/)"
 rm -rf target/r

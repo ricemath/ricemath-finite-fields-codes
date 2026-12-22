@@ -1018,10 +1018,8 @@ public final class FiniteFieldsCodes {
      * @return FiniteFieldsCodesException.Kind result copied to Java
      */
     public static FiniteFieldsCodesException.Kind errorKind(int code) {
-        try (Arena arena = Arena.ofConfined()) {
-            Object result = Native.invoke("error_kind", FunctionDescriptor.of(JAVA_INT, JAVA_INT), code);
-            return FiniteFieldsCodesException.Kind.from((Integer) result);
-        }
+        Object result = Native.invoke("error_kind", FunctionDescriptor.of(JAVA_INT, JAVA_INT), code);
+        return FiniteFieldsCodesException.Kind.from((Integer) result);
     }
 
     /** Return a static null-terminated error kind name.
@@ -1031,10 +1029,8 @@ public final class FiniteFieldsCodes {
     // The C ABI promises a static null-terminated string.
     @SuppressWarnings("restricted")
     public static String errorKindName(int code) {
-        try (Arena arena = Arena.ofConfined()) {
-            Object result = Native.invoke("error_kind_name", FunctionDescriptor.of(ADDRESS, JAVA_INT), code);
-            return ((MemorySegment) result).reinterpret(4096).getString(0);
-        }
+        Object result = Native.invoke("error_kind_name", FunctionDescriptor.of(ADDRESS, JAVA_INT), code);
+        return ((MemorySegment) result).reinterpret(4096).getString(0);
     }
 
     /** Return the static null-terminated library version.
@@ -1043,10 +1039,8 @@ public final class FiniteFieldsCodes {
     // The C ABI promises a static null-terminated string.
     @SuppressWarnings("restricted")
     public static String version() {
-        try (Arena arena = Arena.ofConfined()) {
-            Object result = Native.invoke("version", FunctionDescriptor.of(ADDRESS));
-            return ((MemorySegment) result).reinterpret(4096).getString(0);
-        }
+        Object result = Native.invoke("version", FunctionDescriptor.of(ADDRESS));
+        return ((MemorySegment) result).reinterpret(4096).getString(0);
     }
 
     private static Factor[] factors(MemorySegment out, long count) {
