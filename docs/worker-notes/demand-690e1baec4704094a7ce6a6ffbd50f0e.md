@@ -5,3 +5,4 @@ Focused reproduction passed: all 73 prerequisite and Ada gate Node tests, includ
 The full gate passed prerequisite regressions, workflow checks, fixture/spec checks, formatting, and Rust/C/JavaScript/Python/shell lint checks; it is now running the Rust suite. No source defect has reproduced so far.
 The standard Rust suite and 86 doctests passed; validation-report comparison passed. The gate has moved to the no_std host suite, with no source changes required yet.
 The full gate stopped at Go staticcheck because its default cache is outside the sandbox writable roots (read-only filesystem). Rust standard/no_std suites, docs and microcontroller builds passed. Retry uses XDG_CACHE_HOME under target/ without changing repository settings or source.
+The sandbox-adjusted full-gate retry has again passed the prerequisite tests and standard Rust suite. Waiting for the remaining language and platform checks; no source edits have been justified by a failing test.
