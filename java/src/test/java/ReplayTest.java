@@ -185,9 +185,12 @@ rm1_decode_soft:m soft...s
         Set<Integer> seen = new HashSet<>();
         int count = 0;
         List<String> rows = Files.readAllLines(Path.of(args[0]));
+        boolean ended = false;
         for (String line : rows) {
+            if (ended) throw new AssertionError("Rows after END");
             if (line.startsWith("END ")) {
                 if (Integer.parseInt(line.substring(4)) != count) throw new AssertionError("END count");
+                ended = true;
                 continue;
             }
             String[] cells = line.split("\t", -1);
@@ -208,6 +211,7 @@ rm1_decode_soft:m soft...s
             }
             seen.add(number); count++;
         }
+        if (!ended) throw new AssertionError("Missing END marker");
         if (seen.size() != layouts.length) throw new AssertionError("Missing replay functions");
         System.out.println("Java replay: " + count + " rows, " + seen.size() + " functions, exact bits");
     }
