@@ -6,3 +6,4 @@ All 74 focused Ada/prerequisite tests passed in 3.5 seconds. The full gate has p
 Independent R package compilation and installation passed. Existing commit 80e78d13 already records the platform fix; checking this checkout rather than adding speculative changes. Full workspace Rust tests continue to pass.
 R's focused testthat suite passed all 34 checks with zero failures, warnings, or skips in 1.3 seconds. Full gate passed workspace tests and documentation, and is now checking no_std mode.
 The default gate stopped at Go staticcheck because its cache under /home/kevin/.cache is read-only in this sandbox. R installation and tests passed independently. Rerunning the unchanged gate with XDG_CACHE_HOME under target/cache, as the existing fix's validation command specifies.
+The gate rerun with a writable cache has passed prerequisite tests, linters, workspace Rust tests, and is progressing through no_std checks. No product code or tests have needed modification.
