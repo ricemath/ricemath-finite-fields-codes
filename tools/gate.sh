@@ -506,6 +506,7 @@ javac --release 22 -Xlint:all -Werror -parameters -d target/java/classes java/sr
 javadoc -quiet -Xdoclint:all -Werror -d target/java/javadoc java/src/main/java/com/ricemath/finitefieldscodes/*.java
 JAVA_NATIVE=(-Dricemath.finite-fields-codes.lib="$PWD/target/release/libricemath_finite_fields_codes_capi.so" --enable-native-access=ALL-UNNAMED -cp target/java/classes)
 java "${JAVA_NATIVE[@]}" BindingTest
+java "${JAVA_NATIVE[@]}" LoaderTest
 java "${JAVA_NATIVE[@]}" ReplayTest target/python/fixture_results.tsv
 java "${JAVA_NATIVE[@]}" Example > target/java/example-actual.txt
 python3 -I - <<'JAVA_PAGE'
