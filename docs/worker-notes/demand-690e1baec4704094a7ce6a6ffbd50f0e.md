@@ -22,3 +22,4 @@ Excel metadata, TypeScript, lint, formatting, all 47 tests and the add-in build 
 XLL replay/registration checks and COBOL replay passed with zero failures. All five Ada gate regression tests passed; remaining Ada build/proof checks are running (gnatcheck is unavailable and reported skipped).
 Ada proof checks remain active with no new diagnostics. Every earlier gate stage passed; waiting for the final gate result before handing in the repair.
 The final Ada stage is still running without diagnostics; checking live process status to distinguish proof work from a stalled gate.
+The Ada prover is making progress and has reported existing proof-obligation timeout warnings. Waiting for the declared gate exit status; no Ada implementation changes are part of this platform repair.
