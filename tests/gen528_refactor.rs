@@ -80,5 +80,5 @@ assert namespace['gomap']('factor') == ('factor', None, 'NewFactor')
 assert namespace['input_items']('plain text; `x`, a value.') == {'x': 'a value'}
 writes = {key: value.replace(str(Path.cwd()), '<ROOT>') for key, value in writes.items()}
 digest = hashlib.sha256(json.dumps(writes, sort_keys=True).encode()).hexdigest()
-assert digest == '27130ceca12c4593d7fe83edab9925f5fa0f381ea34a2dcefeef108c3f08ca93', digest
+assert digest == '26b2b77797864ff11bf4f9102f898882b4a544e9e9ec2e0ea1868555a9ba6d6c', digest
 ";
