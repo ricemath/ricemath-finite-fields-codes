@@ -2918,7 +2918,7 @@ Method: It applies the MacWilliams transform with Krawtchouk numbers.
 
 =head2 ntt
 
-Summary: Turns a list of numbers into its transform, in place. The arithmetic is exact: every value is a whole number below p.
+Summary: Turns a list of numbers into its transform, in place.
 
 Call form:
 
@@ -2957,7 +2957,7 @@ Method: It reorders the list by reversed bits, then combines pairs in log n roun
 
 =head2 intt
 
-Summary: Undoes the forward transform and gives back the original list, in place.
+Summary: Undoes the forward transform and gives back the original list.
 
 Call form:
 
@@ -2996,7 +2996,7 @@ Method: It runs the forward steps with the inverse root, then multiplies by the 
 
 =head2 convolve_mod
 
-Summary: Multiplies two polynomials exactly, mod a prime, with the transform. It returns the length of the product.
+Summary: Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
 
 Call form:
 

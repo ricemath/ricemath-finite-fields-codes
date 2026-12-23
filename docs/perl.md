@@ -183,7 +183,9 @@ Each function has its own section below. The table is an index: click a name to 
 
 Every function takes plain Perl values. A polynomial is an array reference of coefficients, lowest power first. Each coefficient is below the prime `p`. A polynomial has at most 65 coefficients (degree 64). A packed binary word is an integer: coordinate `i` is bit `i`. An output list (`@out`) must have enough entries before the call. The call clears the entries after the answer. Do not use one list as both input and output.
 
-Not in this language: `Fp->reduce`, `Fp->add`, `Fp->sub`, `Fp->neg`, `Fp->mul`, `Fp->pow`, `Fp->inv`, `Fp->div`, `Fp->order`, `Fp->primitive_root`, `ntt_root` and `convolve_cyclic_mod`. The reason: the Perl port keeps the root and the cyclic wrap inside `convolve_mod`, and has no field helper to find a primitive root; pass a root that you know, as in the examples.
+Not in this language: `Fp->reduce`, `Fp->add`, `Fp->sub`, `Fp->neg`, `Fp->mul`, `Fp->pow`, `Fp->inv`, `Fp->div`, `Fp->order`, `Fp->primitive_root`, `ntt_root`, `convolve_cyclic_mod`
+
+Reason: `convolve_cyclic_mod` is not ported to Perl in this release. `ntt_root` is not ported because the Perl field class has no primitive-root helper inside the exported API; pass a root that you know, as in the examples.
 
 
 ### `Fp->new`
@@ -2881,7 +2883,7 @@ print join( q{,}, @out ), "\n";
 
 ### `ntt`
 
-- **In plain words:** Turns a list of numbers into its transform, in place. The arithmetic is exact: every value is a whole number below p.
+- **In plain words:** Turns a list of numbers into its transform, in place.
 
 - **Call:** `ntt($field, \@data, $root)`
 
@@ -2919,7 +2921,7 @@ print join(q{,}, @data), "\n";
 
 ### `intt`
 
-- **In plain words:** Undoes the forward transform and gives back the original list, in place.
+- **In plain words:** Undoes the forward transform and gives back the original list.
 
 - **Call:** `intt($field, \@data, $root)`
 
@@ -2957,7 +2959,7 @@ print join(q{,}, @data), "\n";
 
 ### `convolve_mod`
 
-- **In plain words:** Multiplies two polynomials exactly, mod a prime, with the transform. It returns the length of the product.
+- **In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
 
 - **Call:** `convolve_mod($field, \@a, \@b, \@out, \@scratch)`
 
