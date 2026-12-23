@@ -18,8 +18,18 @@ fn sections() -> Vec<(&'static str, &'static str)> {
 #[test]
 fn preserve_function_facts() {
     for (name, body) in sections() {
-        for label in ["In plain words", "Inputs", "Result", "It fails when", "Method"] {
-            assert_eq!(body.matches(&format!("**{label}:**")).count(), 1, "{name}: {label}");
+        for label in [
+            "In plain words",
+            "Inputs",
+            "Result",
+            "It fails when",
+            "Method",
+        ] {
+            assert_eq!(
+                body.matches(&format!("**{label}:**")).count(),
+                1,
+                "{name}: {label}"
+            );
         }
     }
 }
@@ -45,7 +55,10 @@ fn explain_each_computation() {
         let paragraph = &body[detail + "**More detail:**".len()..fits];
         let count = paragraph.matches(". ").count() + usize::from(paragraph.trim().ends_with('.'));
         assert!((2..=6).contains(&count), "{name}: {count}");
-        assert!(paragraph.contains("https://en.wikipedia.org/wiki/"), "{name}");
+        assert!(
+            paragraph.contains("https://en.wikipedia.org/wiki/"),
+            "{name}"
+        );
     }
 }
 
@@ -60,14 +73,23 @@ fn slug(name: &str) -> String {
 fn connect_related_functions() {
     let all = sections();
     for (name, body) in &all {
-        let paragraph = body.split_once("**How it fits:**").unwrap().1
-            .split_once("**Inputs:**").unwrap().0;
+        let paragraph = body
+            .split_once("**How it fits:**")
+            .unwrap()
+            .1
+            .split_once("**Inputs:**")
+            .unwrap()
+            .0;
         let count = paragraph.matches(". ").count() + usize::from(paragraph.trim().ends_with('.'));
         assert!((1..=3).contains(&count), "{name}: {count}");
         let mut links = 0;
         for tail in paragraph.split("](#").skip(1) {
             let anchor = tail.split_once(')').unwrap().0;
-            assert!(all.iter().any(|(other, _)| slug(other) == anchor && other != name), "{name}: {anchor}");
+            assert!(
+                all.iter()
+                    .any(|(other, _)| slug(other) == anchor && other != name),
+                "{name}: {anchor}"
+            );
             links += 1;
         }
         assert!(links > 0, "{name}");
@@ -76,13 +98,34 @@ fn connect_related_functions() {
 
 #[test]
 fn complete_terminology_coverage() {
-    let glossary = PAGE.split_once("## Words to know").unwrap().1
-        .split_once("\n## ").unwrap().0;
-    for term in ["Repeated squaring", "Horner", "Euclidean", "Miller-Rabin", "Rabin", "Cantor-Zassenhaus", "Berlekamp-Massey", "Chien", "Forney", "Majority", "Binomial", "Determinant"] {
+    let glossary = PAGE
+        .split_once("## Words to know")
+        .unwrap()
+        .1
+        .split_once("\n## ")
+        .unwrap()
+        .0;
+    for term in [
+        "Repeated squaring",
+        "Horner",
+        "Euclidean",
+        "Miller-Rabin",
+        "Rabin",
+        "Cantor-Zassenhaus",
+        "Berlekamp-Massey",
+        "Chien",
+        "Forney",
+        "Majority",
+        "Binomial",
+        "Determinant",
+    ] {
         assert!(glossary.contains(term), "{term}");
     }
     for line in glossary.lines().filter(|line| line.starts_with("- **")) {
-        assert!(line.contains("https://en.wikipedia.org/wiki/") || line.contains("<abbr title="), "{line}");
+        assert!(
+            line.contains("https://en.wikipedia.org/wiki/") || line.contains("<abbr title="),
+            "{line}"
+        );
     }
 }
 

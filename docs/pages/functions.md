@@ -124,6 +124,31 @@ These links are reading aids, separate from the library's mathematical citations
 - **[Output buffer](https://en.wikipedia.org/wiki/Data_buffer):** space supplied by the caller for a function to write its result.
 - **[Overflow](https://en.wikipedia.org/wiki/Integer_overflow):** a result that does not fit the integer type used for it.
 
+- **[Repeated squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring):** computing a power by squaring and multiplying only the powers selected by the exponent's binary digits.
+- **[Euclidean algorithm](https://en.wikipedia.org/wiki/Euclidean_algorithm):** finding a gcd by repeatedly replacing a pair with the divisor and remainder; the extended version also finds coefficients expressing that gcd.
+- **[Horner's rule](https://en.wikipedia.org/wiki/Horner%27s_method):** evaluating a polynomial by repeatedly multiplying the current result by the input and adding the next coefficient.
+- **[Miller-Rabin test](https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test):** checking primality by testing powers for chosen bases; the fixed bases here give an exact answer for 32-bit inputs.
+- **[Rabin's irreducibility test](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields):** deciding irreducibility using prime-th powers and polynomial gcds; it is different from the Miller-Rabin primality test.
+- **[Cantor-Zassenhaus method](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields):** splitting a product of equal-degree irreducible factors using trial polynomials, powers and gcds.
+- **[Berlekamp-Massey method](https://en.wikipedia.org/wiki/Berlekamp%E2%80%93Massey_algorithm):** finding a shortest recurrence, a rule expressing each term from previous terms; decoders use its coefficients to locate errors.
+- **[Chien search](https://en.wikipedia.org/wiki/Chien_search):** finding error positions by testing a locator polynomial at each possible position's field value.
+- **[Forney's formula](https://en.wikipedia.org/wiki/Forney_algorithm):** calculating error values from a syndrome polynomial, an error locator and its derivative.
+- **[Majority logic](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code):** recovering a message coefficient by choosing the value supported by most of several parity checks.
+- **[Binomial coefficient](https://en.wikipedia.org/wiki/Binomial_coefficient):** the number of ways to choose a given number of positions from a larger set, without regard to order.
+- **[Matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)):** a rectangular array of numbers; its entries describe a linear transformation or the rows that generate a code.
+- **[Matrix trace](https://en.wikipedia.org/wiki/Trace_(linear_algebra)):** the sum of a square matrix's diagonal entries, whose row and column positions match.
+- **[Determinant](https://en.wikipedia.org/wiki/Determinant):** a number calculated from a square matrix; it is zero exactly when that matrix is not invertible over the field.
+- **[Gaussian elimination](https://en.wikipedia.org/wiki/Gaussian_elimination):** using row operations to remove matrix entries and expose pivots, the non-zero entries used to remove other entries in their columns.
+- **[Quotient ring](https://en.wikipedia.org/wiki/Quotient_ring):** here, polynomial arithmetic in which polynomials differing by a multiple of the modulus represent the same element.
+- **[Zero divisor](https://en.wikipedia.org/wiki/Zero_divisor):** a non-zero element that multiplies another non-zero element to zero; such an element has no inverse.
+- **[Linear code](https://en.wikipedia.org/wiki/Linear_code):** a set of words closed under addition and multiplication by field elements.
+- **[Independent rows](https://en.wikipedia.org/wiki/Linear_independence):** rows for which no non-trivial linear combination is zero; dependent rows can describe the same codeword using different messages.
+- **[Exclusive or](https://en.wikipedia.org/wiki/Exclusive_or):** addition of bits modulo two; equal bits give zero and different bits give one.
+- **[Recurrence](https://en.wikipedia.org/wiki/Recurrence_relation):** a rule for finding a sequence term from earlier terms.
+- **[Locator polynomial](https://en.wikipedia.org/wiki/Chien_search):** a polynomial whose roots identify error positions through the code's chosen field element.
+- **[Canonical form](https://en.wikipedia.org/wiki/Canonical_form):** a single standard representation chosen so that equivalent results compare equal.
+- **[Upper and lower bounds](https://en.wikipedia.org/wiki/Upper_and_lower_bounds):** an upper bound limits a quantity from above, and a lower bound limits it from below; neither alone proves that equality is attainable.
+
 ## How the parts fit together
 
 Choose the branch that matches your problem.
@@ -586,7 +611,7 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **Result:** An extension field value.
 
-**It fails when:** The modulus is not monic, its degree is outside 1 to 32, a coefficient is not below `p`, or the polynomial is not irreducible.
+**It fails when:** The modulus is not monic, its degree is outside 1 to 32, or a coefficient is not below `p`.
 
 **Method:** It checks the polynomial and stores it.
 
@@ -700,7 +725,7 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **It fails when:** An input is not valid.
 
-**Method:** It adds the element and its images under the Frobenius map.
+**Method:** It adds the diagonal entries of the multiplication matrix. For an irreducible modulus, this equals adding the element and its images under the Frobenius map.
 
 ### ExtField::norm
 
@@ -716,7 +741,7 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **It fails when:** An input is not valid.
 
-**Method:** It multiplies the element by its images under the Frobenius map.
+**Method:** It computes the determinant of the multiplication matrix by Gaussian elimination. For an irreducible modulus, this equals multiplying the element by its images under the Frobenius map.
 
 ### ExtField::min_poly
 
