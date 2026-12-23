@@ -73,6 +73,21 @@ step "npm.yml publishes only from tag npm-v* in environment npm; check and self-
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "maven.yml publishes only on a v* tag, pins every action and calls no workflow of another repository"
+python3 -I - <<'MAVEN_YML'
+import re
+from pathlib import Path
+text = Path(".github/workflows/maven.yml").read_text(encoding="utf-8")
+assert "tags: ['v*']" in text and text.count("push:") == 1
+assert "refs/tags/v" in text and "environment: maven-central" in text
+for line in text.splitlines():
+    match = re.search(r"uses:\s*(\S+)", line)
+    if match:
+        assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", match.group(1)), line
+        assert not match.group(1).startswith("ricemath/") and ".yml@" not in match.group(1), line
+assert text.count("publish:") == 1
+MAVEN_YML
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test

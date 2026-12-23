@@ -8,6 +8,32 @@ All mathematical results are integers. There is no rounding tolerance.
 
 ## Install
 
+Add one dependency. The jar holds the C library for each platform, so you install no C library.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-finite-fields-codes</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-finite-fields-codes:0.1.2'
+```
+
+Platforms in the jar: Linux x86_64, Linux aarch64, macOS x86_64, macOS aarch64, Windows x86_64.
+The loader reads `native/<os>-<arch>/<file>` from the jar, writes it to a private temporary folder
+and removes it at exit. On another platform the error names the platform and the property
+`ricemath.finite-fields-codes.lib`; set that property to your own build of the library.
+Run Java with `--enable-native-access=ALL-UNNAMED`.
+
+### Build from source
+
 Use a 64-bit JDK 22 or later. There is no third-party Java dependency.
 Build the C shared library and compile the Java source from the
 [Java directory](https://github.com/ricemath/ricemath-finite-fields-codes/tree/main/java):
