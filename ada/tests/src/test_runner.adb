@@ -2,6 +2,7 @@ with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Fixture_Reader;
+with Ntt_Tests;
 with Replay;
 with Replay_Fns;
 with Poly_Bch_Tests;
@@ -398,6 +399,8 @@ procedure Test_Runner is
         (T, Reed_Tests.Run'Access, "Reed-Muller and Reed-Solomon");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Factor_Tests.Run'Access, "Square-free, factor and weights");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Ntt_Tests.Run'Access, "Number-theoretic transform fixtures");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Poly_Bch_Tests.Run'Access, "Polynomial and BCH fixtures");
       AUnit.Test_Cases.Registration.Register_Routine

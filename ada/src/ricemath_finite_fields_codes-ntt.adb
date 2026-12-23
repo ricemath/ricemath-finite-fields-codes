@@ -9,7 +9,21 @@ is
    package Fld renames Ricemath_Finite_Fields_Codes.Field;
 
    function Is_Power_Of_Two (N : Natural) return Boolean
-   is (N > 0 and then (N and (N - 1)) = 0);
+   is (N > 0 and then (U32 (N) and U32 (N - 1)) = 0);
+
+   procedure Check_Data
+     (F      : Fp;
+      Name   : String;
+      Data   : Poly.Vector;
+      Status : out Error);
+
+   procedure Check_Root
+     (F : Fp; N : Natural; Root : U32; Status : out Error);
+
+   procedure Transform (F : Fp; Data : in out Poly.Vector; Root : U32);
+
+   procedure Inverse_Run
+     (F : Fp; Data : in out Poly.Vector; Root : U32; Status : out Error);
 
    --  Checks length (a power of two that divides p - 1) and the values.
    procedure Check_Data
@@ -50,12 +64,12 @@ is
    procedure Transform (F : Fp; Data : in out Poly.Vector; Root : U32) is
       N     : constant Natural := Data'Length;
       First : constant Natural := Data'First;
-      J     : Natural := 0;
+      J     : U32 := 0;
       Size  : Natural := 2;
    begin
       for I in 1 .. N - 1 loop
          declare
-            Bit : Natural := N / 2;
+            Bit : U32 := U32 (N / 2);
          begin
             while (J and Bit) /= 0 loop
                J := J xor Bit;
@@ -63,12 +77,12 @@ is
             end loop;
             J := J xor Bit;
          end;
-         if I < J then
+         if I < Natural (J) then
             declare
                T : constant U32 := Data (First + I);
             begin
-               Data (First + I) := Data (First + J);
-               Data (First + J) := T;
+               Data (First + I) := Data (First + Natural (J));
+               Data (First + Natural (J)) := T;
             end;
          end if;
       end loop;
