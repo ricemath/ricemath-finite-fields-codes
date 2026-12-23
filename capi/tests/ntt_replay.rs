@@ -1,4 +1,5 @@
 //! Replay of every row of tests/data/ntt.tsv across the C boundary: values, status and field name.
+#![cfg(test)]
 use core::mem::MaybeUninit;
 use ricemath_finite_fields_codes_capi::*;
 
