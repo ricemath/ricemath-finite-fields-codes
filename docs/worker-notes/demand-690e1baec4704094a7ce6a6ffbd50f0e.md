@@ -6,3 +6,4 @@ Platform regressions remain green; the full gate has passed prerequisite, format
 The gate stopped at Go staticcheck because its default cache is read-only; rerunning unchanged with XDG_CACHE_HOME under target/cache.
 - 2026-12-23T00:13:29Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-690e1baec4704094a7ce6a6ffbd50f0e.md, tools/gate.sh.
 The full gate is rerunning with a workspace-local cache; no implementation changes have been needed.
+- 2026-12-23T00:14:29Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-690e1baec4704094a7ce6a6ffbd50f0e.md, tools/gate.sh.
