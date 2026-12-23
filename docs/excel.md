@@ -98,7 +98,7 @@ All numeric cells use double precision only. There is no single precision (`f32`
 | `=FFCODES.KRAWTCHOUK` | [`krawtchouk`](#krawtchouk) |
 | `=FFCODES.MACWILLIAMS` | [`macwilliams`](#macwilliams) |
 
-Not in this language: `ExtField::add`, `ExtField::frobenius`, `ExtField::inv`, `ExtField::min_poly`, `ExtField::mul`, `ExtField::new`, `ExtField::norm`, `ExtField::order`, `ExtField::pow`, `ExtField::sub`, `ExtField::trace`, `Fp::add`, `Fp::div`, `Fp::inv`, `Fp::modulus`, `Fp::mul`, `Fp::neg`, `Fp::new`, `Fp::order`, `Fp::pow`, `Fp::primitive_root`, `Fp::reduce`, `Fp::sub`
+Not in this language: `ExtField::add`, `ExtField::frobenius`, `ExtField::inv`, `ExtField::min_poly`, `ExtField::mul`, `ExtField::new`, `ExtField::norm`, `ExtField::order`, `ExtField::pow`, `ExtField::sub`, `ExtField::trace`, `Fp::add`, `Fp::div`, `Fp::inv`, `Fp::modulus`, `Fp::mul`, `Fp::neg`, `Fp::new`, `Fp::order`, `Fp::pow`, `Fp::primitive_root`, `Fp::reduce`, `Fp::sub`, `ntt_root`, `ntt`, `intt`, `convolve_mod`, `convolve_cyclic_mod`
 
 Each section has a title that is the function name in the library. The line **Call** gives the Excel formula. Arguments appear in Excel order. A range is a block of cells. Ranges flatten row by row. The first coefficient of a polynomial is the constant coefficient.
 

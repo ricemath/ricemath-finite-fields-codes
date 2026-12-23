@@ -975,7 +975,7 @@ K : constant Weights.Int128_Result := Weights.Krawtchouk (2, 7, 3, 1);
 Weights.Macwilliams (2, 7, 4, A, Dual, Status);
 ```
 
-Not in this language: ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, order_of_x, is_primitive, first_irreducible, first_primitive, hamming_encode, hamming_syndrome, hamming_decode, extended_hamming_encode, extended_hamming_decode, sphere_volume, singleton_bound, hamming_bound, gilbert_varshamov_bound, plotkin_bound, griesmer_length
+Not in this language: ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, order_of_x, is_primitive, first_irreducible, first_primitive, hamming_encode, hamming_syndrome, hamming_decode, extended_hamming_encode, extended_hamming_decode, sphere_volume, singleton_bound, hamming_bound, gilbert_varshamov_bound, plotkin_bound, griesmer_length, ntt_root, ntt, intt, convolve_mod, convolve_cyclic_mod
 
 ## Example
 
