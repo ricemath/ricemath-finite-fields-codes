@@ -1,7 +1,5 @@
 //! Manual comparison of prime-field modular exponentiation implementations.
 
-extern crate std;
-
 use core::hint::black_box;
 use core::time::Duration;
 use std::io::{self, Write};
