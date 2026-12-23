@@ -255,6 +255,13 @@ fn row_line(file: usize, line: &str) -> Fail<Option<String>> {
 fn run() -> Fail<String> {
     let mut text = String::new();
     let mut count = 0_usize;
+    // `--before N` leaves out the rows of function numbers N and above, for the ports that do not have them yet.
+    let mut args = std::env::args().skip(1);
+    let before = match (args.next().as_deref(), args.next()) {
+        (Some("--before"), Some(n)) => n.parse::<usize>().map_err(|e| e.to_string())?,
+        (None, _) => usize::MAX,
+        _ => return Err("usage: fixture_results [--before N]".to_string()),
+    };
     for (file, body) in FILES.iter().enumerate() {
         let mut lines = body.lines().filter(|l| !l.starts_with('#'));
         if lines.next().is_none_or(|l| !l.starts_with("function\t")) {
@@ -262,6 +269,10 @@ fn run() -> Fail<String> {
         }
         for line in lines {
             if let Some(r) = row_line(file, line)? {
+                let number = r.split('\t').nth(1).and_then(|n| n.parse::<usize>().ok());
+                if number.is_some_and(|n| n >= before) {
+                    continue;
+                }
                 text.push_str(&r);
                 count += 1;
             }
