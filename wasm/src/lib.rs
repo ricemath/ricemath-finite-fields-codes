@@ -259,8 +259,8 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
         54: "r m word out"; [r:u32(), m:u32(), word:u64()] => scalar(reed_muller::rm_decode(r, m, word));
         55: "m word out"; [m:u32(), word:u64()] => scalar(reed_muller::rm1_decode_ml(m, word));
         56: "m soft soft_len out"; [m:u32(), soft:soft()] => scalar(reed_muller::rm1_decode_soft(m, &soft));
-        57: "field,p data data_len root out out_cap out_len"; [p:u32(), root:u32(), data:poly(None)] => poly(transform_into(&mut o, &data, |w| ntt::ntt(lift(Fp::new(p), "field,p")?, w, root)));
-        58: "field,p data data_len root out out_cap out_len"; [p:u32(), root:u32(), data:poly(None)] => poly(transform_into(&mut o, &data, |w| ntt::intt(lift(Fp::new(p), "field,p")?, w, root)));
+        57: "field,p data data_len root out out_cap out_len"; [p:u32(), root:u32(), data:poly(None)] => poly(transform_into(&mut o, &data, |w| ntt::ntt(Fp::new(p)?, w, root)));
+        58: "field,p data data_len root out out_cap out_len"; [p:u32(), root:u32(), data:poly(None)] => poly(transform_into(&mut o, &data, |w| ntt::intt(Fp::new(p)?, w, root)));
         59: "field,p a a_len b b_len out out_cap scratch scratch_cap out_len"; [p:u32(), na:len(), a:poly(Some(na)), b:poly(None)] => poly(ntt::convolve_mod(lift(Fp::new(p), "field,p")?, &a, &b, &mut o, &mut r));
     }
 }
