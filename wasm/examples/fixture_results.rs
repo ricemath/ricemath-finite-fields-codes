@@ -172,7 +172,7 @@ fn error_text(status: i32, field: &str) -> String {
 /// The `R` line of one row.
 fn row_line(file: usize, line: &str) -> Fail<Option<String>> {
     let cols: Vec<&str> = line.split('\t').collect();
-    let [function, case, args, error, _out, _routes] = cols.as_slice() else {
+    let [function, case, args, error, out, _routes] = cols.as_slice() else {
         return Err(format!("file {file}: bad row {line:?}"));
     };
     let short = function.rsplit("::").next().unwrap_or_default();
@@ -228,6 +228,13 @@ fn row_line(file: usize, line: &str) -> Fail<Option<String>> {
         return Err(format!(
             "{function} [{case}]: want error {error}, got {got}"
         ));
+    }
+    if function.starts_with("ntt::") && status == 0 {
+        let parts: Vec<String> = result.iter().map(|x| format!("{x}")).collect();
+        let want = format!("out=[{}]", parts.join(","));
+        if want != *out {
+            return Err(format!("{function} [{case}]: want {out}, got {want}"));
+        }
     }
     let shown = if field.is_empty() {
         "-"
