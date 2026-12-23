@@ -434,6 +434,11 @@ for k in secs:
 
 
 parts, index_rows, snips = [], [], []
+not_in_go = set()
+for line in Path("go/README.md").read_text().splitlines():
+    if line.startswith("Not in this language:"):
+        not_in_go.update(n.strip() for n in line.split(":", 1)[1].split(","))
+final = [key for key in final if key not in not_in_go]
 for key in final:
     gh, recv, gname = gomap(key)
     sig = signature(recv, gname)
