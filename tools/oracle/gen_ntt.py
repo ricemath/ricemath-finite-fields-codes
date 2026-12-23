@@ -16,17 +16,23 @@ def is_prime(n: int) -> bool:
     return n > 1 and all(n % d for d in range(2, int(n**0.5) + 1))
 
 
-def order(w: int, p: int) -> int:
-    """The multiplicative order of w, by repeated multiplication from the definition."""
+def order(w: int, p: int, limit: int) -> int:
+    """The multiplicative order of w by repeated multiplication, or 0 above limit."""
     x, k = w % p, 1
     while x != 1:
+        if k >= limit:
+            return 0
         x, k = x * w % p, k + 1
     return k
 
 
 def root_of(p: int, n: int) -> int:
-    """The smallest element of exact order n, found by testing each candidate."""
-    return next(w for w in range(1, p) if pow(w, n, p) == 1 and order(w, p) == n)
+    """An element of exact order n: a power of a small base, tested step by step."""
+    for base in range(2, p):
+        w = pow(base, (p - 1) // n, p)
+        if order(w, p, n) == n:
+            return w
+    raise AssertionError
 
 
 def dft(a: list[int], w: int, p: int) -> list[int]:

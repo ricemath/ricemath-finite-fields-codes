@@ -8,18 +8,19 @@ use core::fmt::Write as _;
 use ricemath_finite_fields_codes_wasm::{FUNCTION_NAMES, Fault, call};
 use std::io::Write as _;
 
-const FILES: [&str; 6] = [
+const FILES: [&str; 7] = [
     include_str!("../../tests/fixtures/values.tsv"),
     include_str!("../../tests/data/ext_minpoly.tsv"),
     include_str!("../../tests/data/poly_counts.tsv"),
     include_str!("../../tests/data/qr_codes.tsv"),
     include_str!("../../tests/data/rm1_ml.tsv"),
     include_str!("../../tests/data/rs_erasures.tsv"),
+    include_str!("../../tests/data/ntt.tsv"),
 ];
 
 /// Argument slots by function name, in call order: `n` u32, `n:q` u64, `#n` length of list `n`,
 /// `n...` list of u32, `n...q` list of u64, `n...s` list of signed 32-bit values.
-const LAYOUTS: [(&str, &str); 57] = [
+const LAYOUTS: [(&str, &str); 60] = [
     ("is_prime", "n"),
     ("rs_generator", "p n k alpha"),
     ("rs_encode", "p n k alpha message..."),
@@ -80,6 +81,9 @@ const LAYOUTS: [(&str, &str); 57] = [
     ("rm_decode", "r m word:q"),
     ("rm1_decode_ml", "m word:q"),
     ("rm1_decode_soft", "m soft...s"),
+    ("ntt", "p root data..."),
+    ("intt", "p root data..."),
+    ("convolve_mod", "p #a a... b..."),
 ];
 
 type Fail<T> = Result<T, String>;
