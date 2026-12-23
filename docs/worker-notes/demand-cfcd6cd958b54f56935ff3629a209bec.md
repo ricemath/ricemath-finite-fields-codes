@@ -1,3 +1,6 @@
 I inspected PLAN.md and began reading the field implementation.
 The required worker-notes folder was absent, so I created it and recorded this work.
 Next I am checking existing field tests and internal callers to find reusable-modulus operations.
+Implemented Montgomery exponentiation for odd prime fields and reused its context in multiplicative order.
+The exact comparison test initially caught two compile mismatches; both are fixed and the focused test passes.
+Next I am adding the manual benchmark and updating required performance documentation and changelog.
