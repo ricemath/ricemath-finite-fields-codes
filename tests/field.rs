@@ -109,7 +109,9 @@ fn montgomery_matches_old_code() {
         a %= n;
         let mut result = 1 % n;
         while e != 0 {
-            if e & 1 == 1 { result = (u128::from(result) * u128::from(a) % u128::from(n)) as u64; }
+            if e & 1 == 1 {
+                result = (u128::from(result) * u128::from(a) % u128::from(n)) as u64;
+            }
             a = (u128::from(a) * u128::from(a) % u128::from(n)) as u64;
             e >>= 1;
         }
@@ -123,12 +125,19 @@ fn montgomery_matches_old_code() {
             state ^= state >> 7;
             state ^= state << 17;
             let mut p = (state | low | 1) & ((1_u64 << bits) - 1);
-            if p < 3 { p = 3; }
-            while !is_prime(u32::try_from(p).unwrap()) { p = p.saturating_add(2); }
+            if p < 3 {
+                p = 3;
+            }
+            while !is_prime(u32::try_from(p).unwrap()) {
+                p = p.saturating_add(2);
+            }
             let f = Fp::new(u32::try_from(p).unwrap()).unwrap();
             let a = state.rotate_left(19) as u32;
             let exponent = state.rotate_right(11);
-            assert_eq!(u64::from(f.pow(a, exponent)), old_pow(u64::from(a), exponent, p));
+            assert_eq!(
+                u64::from(f.pow(a, exponent)),
+                old_pow(u64::from(a), exponent, p)
+            );
         }
     }
     for p in [2_u32, 4, 6, 65_536, u32::MAX - 1, 4_294_967_291] {
@@ -136,7 +145,10 @@ fn montgomery_matches_old_code() {
             let f = Fp::new(p).unwrap();
             for a in [0, 1, p / 2, p - 1, u32::MAX] {
                 for e in [0, 1, 2, 17, u64::MAX] {
-                    assert_eq!(u64::from(f.pow(a, e)), old_pow(u64::from(a), e, u64::from(p)));
+                    assert_eq!(
+                        u64::from(f.pow(a, e)),
+                        old_pow(u64::from(a), e, u64::from(p))
+                    );
                 }
             }
         }

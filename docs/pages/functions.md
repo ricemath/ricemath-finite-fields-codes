@@ -301,7 +301,7 @@ A zero syndrome alone does not prove that the received word is the one that was 
 
 **It fails when:** It does not fail.
 
-**Method:** It uses repeated squaring.
+**Method:** It uses repeated squaring. Odd primes use Montgomery multiplication for the repeated products; the even prime 2 uses ordinary modular multiplication. It uses a fixed number of temporary integers and no heap memory.
 
 ### Fp::inv
 

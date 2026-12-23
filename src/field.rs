@@ -469,14 +469,22 @@ impl Montgomery {
         }
         let r = (1_u128 << 64) % u128::from(n);
         let r2 = (r * r % u128::from(n)) as u64;
-        Self { n, neg_inverse: inverse.wrapping_neg(), r2 }
+        Self {
+            n,
+            neg_inverse: inverse.wrapping_neg(),
+            r2,
+        }
     }
 
     fn reduce(self, t: u128) -> u64 {
         let m = (t as u64).wrapping_mul(self.neg_inverse);
         let u = (t + u128::from(m) * u128::from(self.n)) >> 64;
         let value = u as u64;
-        if value >= self.n { value - self.n } else { value }
+        if value >= self.n {
+            value - self.n
+        } else {
+            value
+        }
     }
 
     fn mul(self, a: u64, b: u64) -> u64 {
@@ -491,7 +499,9 @@ impl Montgomery {
         let mut base = self.encode(a);
         let mut acc = self.encode(1);
         while e != 0 {
-            if e & 1 == 1 { acc = self.mul(acc, base); }
+            if e & 1 == 1 {
+                acc = self.mul(acc, base);
+            }
             base = self.mul(base, base);
             e >>= 1;
         }

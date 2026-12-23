@@ -13,7 +13,9 @@ fn old_pow(mut a: u64, mut e: u64, n: u64) -> u64 {
     a %= n;
     let mut out = 1 % n;
     while e != 0 {
-        if e & 1 == 1 { out = old_mul(out, a, n); }
+        if e & 1 == 1 {
+            out = old_mul(out, a, n);
+        }
         a = old_mul(a, a, n);
         e >>= 1;
     }
@@ -32,7 +34,11 @@ fn main() {
     let start = Instant::now();
     let mut old_sink = 0_u64;
     for i in 0..rounds {
-        old_sink ^= old_pow(black_box(3_917_231), black_box(i ^ 0xdead_beef), 4_294_967_291);
+        old_sink ^= old_pow(
+            black_box(3_917_231),
+            black_box(i ^ 0xdead_beef),
+            4_294_967_291,
+        );
     }
     let old_elapsed = start.elapsed();
     println!("new={new_elapsed:?} old={old_elapsed:?} sinks={sink},{old_sink}");
