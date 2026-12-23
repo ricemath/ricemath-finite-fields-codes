@@ -13,3 +13,4 @@ The restarted gate passed core Rust, documentation, generator and C-wrapper test
 The gate passed Rust, no_std, rustdoc and the microcontroller build, then staticcheck failed writing its global read-only cache. Restarting with STATICCHECK_CACHE and GOLANGCI_LINT_CACHE under /tmp; checks and repository configuration remain unchanged.
 The full gate continues with writable temporary linter caches. Focused documentation checks remain green; external article verification still awaits the requested offline source export.
 The full gate continues with writable temporary linter caches. Focused documentation checks remain green; external article verification still awaits the requested offline source export.
+The full gate continues with writable temporary linter caches. Focused documentation checks remain green; external article verification still awaits the requested offline source export.
