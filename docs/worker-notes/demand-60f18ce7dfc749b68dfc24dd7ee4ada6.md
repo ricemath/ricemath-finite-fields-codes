@@ -34,3 +34,4 @@ Ada proof processing continues without new output this minute. No changes to tas
 Ada proof output progressed again, with additional existing time-limit warnings. Gate is still running; no unrelated code changes.
 Gate finished Ada proof processing, then failed at AUnit because its installed object directory outside the checkout is read-only. Investigate gprbuild build-tree relocation to target without modifying gate checks or dependency sources.
 Confirmed gprbuild --relocate-build-tree under target fixes the read-only AUnit dependency build without changing sources or checks. AUnit runner is executing; prepare full gate rerun with the same output redirect.
+All 14 AUnit tests passed with zero failed assertions/unexpected errors. Full gate rerun uses writable target caches and gprbuild output relocation; no repository checks changed.
