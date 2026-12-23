@@ -17,3 +17,4 @@ WebAssembly replay and documentation tests, Python ctypes, Java replay/error/loa
 PyO3 build, lint and 113 Python tests passed. Wheel build succeeded; installation/replay checks continue.
 Fresh-wheel replay passed. MATLAB checks and Octave replay passed with zero differences across 2,950 rows; Excel checks are running.
 All 47 Excel tests and the add-in build passed. Native XLL cross-build succeeded; its lint/runtime checks continue.
+XLL runtime replay and registration checks passed; COBOL replay passed 22,930 checks. Final Ada gate checks are running; some optional Ada tools are unavailable and reported skipped by the existing gate.
