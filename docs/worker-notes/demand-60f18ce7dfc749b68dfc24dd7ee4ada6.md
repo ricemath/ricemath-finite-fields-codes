@@ -8,3 +8,4 @@ Focused tests now pass: eight overview scenarios and both generator tests, with 
 Gate main Rust tests and doctests pass; remaining language/platform checks continue. Reviewed diff against the starting head: only the extraction expression, checksum, and required worker notes changed.
 Full gate passed Rust/no_std tests and cross-target build, then failed because staticcheck's default home cache is read-only. Rerun with XDG and Go lint caches under target; no repository check changes.
 Writable target caches resolved the environment failure. Gate passed staticcheck and golangci-lint with zero issues and is running Go race tests and benchmarks.
+- 2026-12-23T05:02:32Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: .gen528/gen.py, docs/worker-notes/demand-60f18ce7dfc749b68dfc24dd7ee4ada6.md, tests/gen528_refactor.rs.
