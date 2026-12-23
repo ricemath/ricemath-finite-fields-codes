@@ -100,3 +100,45 @@ fn prime_test_small_and_pseudoprimes() {
     }
     assert!(is_prime(u32::MAX - 4));
 }
+
+/// Exact comparison with the original u128-remainder algorithm across odd/even moduli.
+#[test]
+fn montgomery_matches_old_code() {
+    fn old_pow(mut a: u64, mut e: u64, n: u64) -> u64 {
+        let n = n.max(1);
+        a %= n;
+        let mut result = 1 % n;
+        while e != 0 {
+            if e & 1 == 1 { result = (u128::from(result) * u128::from(a) % u128::from(n)) as u64; }
+            a = (u128::from(a) * u128::from(a) % u128::from(n)) as u64;
+            e >>= 1;
+        }
+        result
+    }
+    let mut state = 0x9e37_79b9_7f4a_7c15_u64;
+    for bits in 2..=32 {
+        let low = 1_u64 << (bits - 1);
+        for _ in 0..48 {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            let mut p = (state | low | 1) & ((1_u64 << bits) - 1);
+            if p < 3 { p = 3; }
+            while !is_prime(u32::try_from(p).unwrap()) { p = p.saturating_add(2); }
+            let f = Fp::new(u32::try_from(p).unwrap()).unwrap();
+            let a = state.rotate_left(19) as u32;
+            let exponent = state.rotate_right(11);
+            assert_eq!(f.pow(a, exponent), old_pow(u64::from(a), exponent, p));
+        }
+    }
+    for p in [2_u32, 4, 6, 65_536, u32::MAX - 1, 4_294_967_291] {
+        if is_prime(p) {
+            let f = Fp::new(p).unwrap();
+            for a in [0, 1, p / 2, p - 1, u32::MAX] {
+                for e in [0, 1, 2, 17, u64::MAX] {
+                    assert_eq!(f.pow(a, e), old_pow(u64::from(a), e, u64::from(p)));
+                }
+            }
+        }
+    }
+}

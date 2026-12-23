@@ -252,7 +252,12 @@ impl Fp {
     /// Reading aid: [Exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring).
     #[must_use]
     pub fn pow(self, a: u32, e: u64) -> u32 {
-        narrow(pow_mod_u64(u64::from(a), e, u64::from(self.p)))
+        if self.p & 1 == 1 {
+            let mont = Montgomery::new(u64::from(self.p));
+            narrow(mont.pow(u64::from(a), e))
+        } else {
+            narrow(pow_mod_u64(u64::from(a), e, u64::from(self.p)))
+        }
     }
 
     /// Finds the field element that multiplies the input to give one. Use it to prepare
@@ -358,10 +363,13 @@ impl Fp {
             return Err(invalid("a", "zero has no multiplicative order"));
         }
         let mut e = u64::from(self.p) - 1;
+        let mont = (self.p & 1 == 1).then(|| Montgomery::new(u64::from(self.p)));
         let mut primes = [0_u64; MAX_PRIME_FACTORS];
         let count = distinct_prime_factors(e, &mut primes);
         for &q in primes.iter().take(count) {
-            while e % q == 0 && self.pow(a, e / q) == 1 {
+            while e % q == 0
+                && mont.map_or_else(|| self.pow(a, e / q), |m| m.pow(u64::from(a), e / q)) == 1
+            {
                 e /= q;
             }
         }
@@ -440,6 +448,52 @@ pub fn is_prime(n: u32) -> bool {
 pub(crate) fn mul_mod_u64(a: u64, b: u64, n: u64) -> u64 {
     let r = u128::from(a) * u128::from(b) % u128::from(n.max(1));
     u64::try_from(r).unwrap_or(0)
+}
+
+/// Montgomery arithmetic for odd moduli below 2^32, used when one modulus serves many products.
+#[derive(Clone, Copy)]
+struct Montgomery {
+    n: u64,
+    neg_inverse: u64,
+    r2: u64,
+}
+
+impl Montgomery {
+    fn new(n: u64) -> Self {
+        let mut inverse = 1_u64;
+        for _ in 0..6 {
+            inverse = inverse.wrapping_mul(2_u64.wrapping_sub(n.wrapping_mul(inverse)));
+        }
+        let r = (1_u128 << 64) % u128::from(n);
+        let r2 = (r * r % u128::from(n)) as u64;
+        Self { n, neg_inverse: inverse.wrapping_neg(), r2 }
+    }
+
+    fn reduce(self, t: u128) -> u64 {
+        let m = (t as u64).wrapping_mul(self.neg_inverse);
+        let u = (t + u128::from(m) * u128::from(self.n)) >> 64;
+        let value = u as u64;
+        if value >= self.n { value - self.n } else { value }
+    }
+
+    fn mul(self, a: u64, b: u64) -> u64 {
+        self.reduce(u128::from(a) * u128::from(b))
+    }
+
+    fn encode(self, a: u64) -> u64 {
+        self.mul(a % self.n, self.r2)
+    }
+
+    fn pow(self, a: u64, mut e: u64) -> u64 {
+        let mut base = self.encode(a);
+        let mut acc = self.encode(1);
+        while e != 0 {
+            if e & 1 == 1 { acc = self.mul(acc, base); }
+            base = self.mul(base, base);
+            e >>= 1;
+        }
+        self.reduce(u128::from(acc))
+    }
 }
 
 /// `a^e mod n` for `n >= 1` (`a^0 = 1 mod n`).
