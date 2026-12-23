@@ -176,7 +176,8 @@ package body Ntt_Tests is
          Ntt.Convolve_Mod
            (F, [1, 6], [16, 4, 9], Output, Spare, Length, Status);
          Assert
-           (Length = 4 and then Output = [16, 15, 16, 3], "page: Convolve_Mod");
+           (Length = 4 and then Output = [16, 15, 16, 3],
+            "page: Convolve_Mod");
          Assert
            (Page_Has
               ("--  Length is 4 and Output (0 .. 3) is [16, 15, 16, 3]"),
