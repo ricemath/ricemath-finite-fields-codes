@@ -115,6 +115,9 @@ impl Buf {
     }
 }
 
+/// Finds the highest power with a nonzero coefficient in a polynomial. Use it to measure
+/// polynomial size while ignoring trailing zeros.
+///
 /// The degree of `a`: the index of its last nonzero coefficient (`None` for the zero
 /// polynomial).
 ///
@@ -136,6 +139,8 @@ impl Buf {
 /// # See also
 ///
 /// [`monic`] normalizes a nonzero polynomial; [`eval`] computes a value.
+///
+/// Reading aid: [Polynomial arithmetic](https://en.wikipedia.org/wiki/Polynomial).
 #[must_use]
 pub fn degree(a: &[u32]) -> Option<usize> {
     a.iter().rposition(|&c| c != 0)
@@ -308,6 +313,9 @@ pub(crate) fn eval_buf(field: Fp, a: &Buf, x: u32) -> u32 {
         .fold(0, |acc, &c| field.add(field.mul(acc, x), c))
 }
 
+/// Adds two polynomials by combining matching coefficients in the field. Use it to combine
+/// polynomial expressions without changing their representation.
+///
 /// `a + b`.
 ///
 /// # Usage
@@ -335,12 +343,17 @@ pub(crate) fn eval_buf(field: Fp, a: &Buf, x: u32) -> u32 {
 /// # See also
 ///
 /// [`sub`] subtracts; [`scale`] multiplies by a scalar.
+///
+/// Reading aid: [Polynomial arithmetic](https://en.wikipedia.org/wiki/Polynomial).
 pub fn add(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let b = check_poly("b", field, b)?;
     add_buf(field, &a, &b).write_to("out", out)
 }
 
+/// Subtracts one polynomial from another using field arithmetic on matching coefficients. Use
+/// it to undo a polynomial sum.
+///
 /// `a - b`.
 ///
 /// # Usage
@@ -368,12 +381,17 @@ pub fn add(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 /// # See also
 ///
 /// [`add`] adds; [`scale`] multiplies by a scalar.
+///
+/// Reading aid: [Polynomial arithmetic](https://en.wikipedia.org/wiki/Polynomial).
 pub fn sub(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let b = check_poly("b", field, b)?;
     sub_buf(field, &a, &b).write_to("out", out)
 }
 
+/// Multiplies every coefficient of a polynomial by one field element. Use it to change a
+/// polynomial by a constant factor.
+///
 /// `c a` (`c` is reduced modulo `p`).
 ///
 /// # Usage
@@ -402,11 +420,16 @@ pub fn sub(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 /// # See also
 ///
 /// [`mul`] multiplies polynomials; [`monic`] scales to leading coefficient one.
+///
+/// Reading aid: [Polynomial arithmetic](https://en.wikipedia.org/wiki/Polynomial).
 pub fn scale(field: Fp, a: &[u32], c: u32, out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     scale_buf(field, &a, field.reduce(u64::from(c))).write_to("out", out)
 }
 
+/// Multiplies two polynomials using field arithmetic for their coefficients. Use it when you
+/// need the complete product before taking any remainder.
+///
 /// `a b` (degree up to `2 MAX_DEGREE`).
 ///
 /// # Usage
@@ -435,12 +458,17 @@ pub fn scale(field: Fp, a: &[u32], c: u32, out: &mut [u32]) -> Result<usize, Err
 /// # See also
 ///
 /// [`mul_mod`] reduces the product; [`scale`] uses a scalar multiplier.
+///
+/// Reading aid: [Polynomial arithmetic](https://en.wikipedia.org/wiki/Polynomial).
 pub fn mul(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let b = check_poly("b", field, b)?;
     mul_buf(field, &a, &b)?.write_to("out", out)
 }
 
+/// Divides one polynomial by another and returns both the quotient and the leftover polynomial.
+/// Use it when you need both parts of polynomial division.
+///
 /// The quotient `q` and the remainder `r` of `a / b`: `a = q b + r`, `deg r < deg b`. Returns
 /// `(len q, len r)`.
 ///
@@ -471,6 +499,8 @@ pub fn mul(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 /// # See also
 ///
 /// [`rem`] omits the quotient; [`gcd`] finds a monic common divisor.
+///
+/// Reading aid: [Polynomial long division](https://en.wikipedia.org/wiki/Polynomial_long_division).
 pub fn div_rem(
     field: Fp,
     a: &[u32],
@@ -485,6 +515,9 @@ pub fn div_rem(
     Ok((qb.write_to("q", q)?, rb.write_to("r", r)?))
 }
 
+/// Finds the polynomial left over after division by another polynomial. Use it when you need
+/// only the remainder.
+///
 /// The remainder of `a / b`.
 ///
 /// # Usage
@@ -513,6 +546,8 @@ pub fn div_rem(
 /// # See also
 ///
 /// [`div_rem`] also returns the quotient; [`mul_mod`] multiplies before reducing.
+///
+/// Reading aid: [Polynomial long division](https://en.wikipedia.org/wiki/Polynomial_long_division).
 pub fn rem(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let b = check_nonzero("b", field, b)?;
@@ -521,6 +556,9 @@ pub fn rem(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
     r.write_to("out", out)
 }
 
+/// Scales a nonzero polynomial so its highest coefficient becomes one. Use it to compare
+/// factors in a common form.
+///
 /// `a` divided by its leading coefficient.
 ///
 /// # Usage
@@ -548,11 +586,16 @@ pub fn rem(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 /// # See also
 ///
 /// [`scale`] uses a chosen scalar; [`gcd`] returns a monic common divisor.
+///
+/// Reading aid: [Polynomial arithmetic](https://en.wikipedia.org/wiki/Polynomial).
 pub fn monic(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_nonzero("a", field, a)?;
     monic_buf(field, &a).write_to("out", out)
 }
 
+/// Finds the largest polynomial factor shared by two inputs, with highest coefficient one. Use
+/// it to detect or remove common factors.
+///
 /// The monic greatest common divisor of `a` and `b` (the zero polynomial when both are zero),
 /// by Euclid's algorithm.
 ///
@@ -581,12 +624,17 @@ pub fn monic(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error> {
 /// # See also
 ///
 /// [`div_rem`] divides polynomials; [`monic`] normalizes a single polynomial.
+///
+/// Reading aid: [Polynomial Euclidean algorithm](https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor).
 pub fn gcd(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let b = check_poly("b", field, b)?;
     gcd_buf(field, &a, &b).write_to("out", out)
 }
 
+/// Calculates a polynomial’s value at a field element. Use it to test a candidate root or
+/// evaluate a codeword polynomial.
+///
 /// The value `a(x)` (`x` is reduced modulo `p`).
 ///
 /// # Usage
@@ -612,11 +660,16 @@ pub fn gcd(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 /// # See also
 ///
 /// [`derivative`] returns derivative coefficients; [`rem`] reduces by a polynomial.
+///
+/// Reading aid: [Horner’s method](https://en.wikipedia.org/wiki/Horner%27s_method).
 pub fn eval(field: Fp, a: &[u32], x: u32) -> Result<u32, Error> {
     let a = check_poly("a", field, a)?;
     Ok(eval_buf(field, &a, field.reduce(u64::from(x))))
 }
 
+/// Builds a polynomial’s formal derivative by lowering each power and scaling its coefficient.
+/// Use it when checking for repeated polynomial factors.
+///
 /// The formal derivative of `a`.
 ///
 /// # Usage
@@ -644,11 +697,16 @@ pub fn eval(field: Fp, a: &[u32], x: u32) -> Result<u32, Error> {
 /// # See also
 ///
 /// [`eval`] evaluates at a point; [`degree`] finds the effective degree.
+///
+/// Reading aid: [Formal derivatives](https://en.wikipedia.org/wiki/Formal_derivative).
 pub fn derivative(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     derivative_buf(field, &a).write_to("out", out)
 }
 
+/// Multiplies two polynomials and keeps the remainder after division by a modulus polynomial.
+/// Use it for multiplication in a polynomial quotient.
+///
 /// `a b mod m`.
 ///
 /// # Usage
@@ -677,6 +735,8 @@ pub fn derivative(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error>
 /// # See also
 ///
 /// [`mul`] keeps the full product; [`pow_mod`] computes a modular power.
+///
+/// Reading aid: [Polynomial arithmetic](https://en.wikipedia.org/wiki/Polynomial).
 pub fn mul_mod(
     field: Fp,
     a: &[u32],
@@ -690,6 +750,9 @@ pub fn mul_mod(
     mul_mod_buf(field, &a, &b, &m)?.write_to("out", out)
 }
 
+/// Raises a polynomial to a power while keeping remainders modulo another polynomial. Use it
+/// when the full power would be unnecessarily large.
+///
 /// `a^e mod m`, with `a^0 = 1 mod m`.
 ///
 /// # Usage
@@ -719,6 +782,8 @@ pub fn mul_mod(
 /// # See also
 ///
 /// [`mul_mod`] multiplies two residues; [`crate::order_of_x`] finds an exponent giving one.
+///
+/// Reading aid: [Exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring).
 pub fn pow_mod(field: Fp, a: &[u32], e: u64, m: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let m = check_nonzero("m", field, m)?;

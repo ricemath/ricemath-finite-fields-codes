@@ -71,6 +71,9 @@ pub struct ExtField {
     modulus: [u32; MAX_EXT_DEGREE + 1],
 }
 impl ExtField {
+    /// Builds arithmetic on coefficient lists using a chosen polynomial for remainders. Use an
+    /// irreducible polynomial when you need an extension field.
+    ///
     /// Constructs `GF(p)[x]/(modulus)`, allowing trailing zeros and reducible moduli.
     ///
     /// # Usage
@@ -102,6 +105,8 @@ impl ExtField {
     ///
     /// [`Self::degree`] gives the required element length; [`crate::is_irreducible`]
     /// checks whether the quotient is a field.
+    ///
+    /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Polynomial_quotient_ring).
     pub fn new(field: Fp, modulus: &[u32]) -> Result<Self, Error> {
         if modulus.iter().any(|&c| c >= field.modulus()) {
             return Err(invalid("modulus", "each coefficient must be below p"));
@@ -121,6 +126,9 @@ impl ExtField {
         }
         Ok(result)
     }
+    /// Returns how many coefficients each element of this algebra needs. Use it to size element
+    /// slices and output buffers.
+    ///
     /// Degree of the monic modulus, between 1 and 32; takes no element inputs.
     ///
     /// # Usage
@@ -145,6 +153,8 @@ impl ExtField {
     /// # See also
     ///
     /// [`Self::new`] selects the modulus; [`Self::add`] writes an element of this length.
+    ///
+    /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Polynomial_quotient_ring).
     #[must_use]
     pub const fn degree(&self) -> usize {
         self.m
@@ -155,6 +165,9 @@ impl ExtField {
         }
         Ok(Buf::from_slice(a))
     }
+    /// Adds two coefficient lists in this algebra. Use it to combine elements represented with
+    /// the same modulus polynomial.
+    ///
     /// Coefficientwise sum; elements have m coefficients below p, out at least m.
     ///
     /// # Usage
@@ -188,11 +201,16 @@ impl ExtField {
     /// # See also
     ///
     /// [`Self::sub`] subtracts; [`Self::mul`] multiplies modulo the modulus.
+    ///
+    /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Polynomial_quotient_ring).
     pub fn add(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
         add_buf(self.field, &a, &b).write_to("out", out).map(|_| ())
     }
+    /// Subtracts one coefficient list from another in this algebra. Use it to undo addition
+    /// with the same modulus polynomial.
+    ///
     /// Coefficientwise difference; input and output rules as for [`Self::add`].
     ///
     /// # Usage
@@ -226,11 +244,16 @@ impl ExtField {
     /// # See also
     ///
     /// [`Self::add`] adds; [`Self::mul`] multiplies modulo the modulus.
+    ///
+    /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Polynomial_quotient_ring).
     pub fn sub(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
         sub_buf(self.field, &a, &b).write_to("out", out).map(|_| ())
     }
+    /// Multiplies two elements and reduces their polynomial product using this algebra’s
+    /// modulus. Use it for products in the chosen extension or quotient.
+    ///
     /// Product modulo the modulus; input and output rules as for [`Self::add`].
     ///
     /// # Usage
@@ -265,6 +288,8 @@ impl ExtField {
     /// # See also
     ///
     /// [`Self::pow`] raises to an integer power; [`Self::inv`] finds a multiplicative inverse.
+    ///
+    /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Polynomial_quotient_ring).
     pub fn mul(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
@@ -272,6 +297,9 @@ impl ExtField {
             .write_to("out", out)
             .map(|_| ())
     }
+    /// Finds an element that multiplies the input to give one in this algebra. Use it to
+    /// prepare division when that inverse exists.
+    ///
     /// Inverse by extended Euclid; a has m coefficients below p, out at least m.
     ///
     /// # Usage
@@ -306,6 +334,8 @@ impl ExtField {
     ///
     /// [`Self::mul`] checks the inverse by multiplication; [`Self::norm`] is zero
     /// for elements that cannot be inverted.
+    ///
+    /// Reading aid: [Extended Euclidean algorithm](https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm).
     pub fn inv(&self, a: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let a = self.check("a", a)?;
         check_room("out", out, self.m)?;
@@ -324,6 +354,9 @@ impl ExtField {
         }
         s.write_to("out", out).map(|_| ())
     }
+    /// Raises an element to a whole-number power in this algebra. Use it for repeated
+    /// multiplication with the chosen modulus polynomial.
+    ///
     /// Power modulo the modulus, including 0^0 = 1; a has m coefficients below p, out at least m.
     ///
     /// # Usage
@@ -357,6 +390,8 @@ impl ExtField {
     /// # See also
     ///
     /// [`Self::frobenius`] specializes to exponent `p`; [`Self::inv`] inverts a unit.
+    ///
+    /// Reading aid: [Exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring).
     pub fn pow(&self, a: &[u32], e: u64, out: &mut [u32]) -> Result<(), Error> {
         let a = self.check("a", a)?;
         check_room("out", out, self.m)?;
@@ -364,6 +399,9 @@ impl ExtField {
             .write_to("out", out)
             .map(|_| ())
     }
+    /// Raises an element to the power of the starting field’s prime. Use it to move between
+    /// related elements in a finite field extension.
+    ///
     /// Frobenius a^p; a has m coefficients below p, out at least m.
     ///
     /// # Usage
@@ -396,6 +434,8 @@ impl ExtField {
     /// # See also
     ///
     /// [`Self::pow`] accepts any `u64` exponent; [`Self::trace`] returns a base-field scalar.
+    ///
+    /// Reading aid: [Frobenius map](https://en.wikipedia.org/wiki/Frobenius_endomorphism).
     pub fn frobenius(&self, a: &[u32], out: &mut [u32]) -> Result<(), Error> {
         self.pow(a, u64::from(self.field.modulus()), out)
     }
@@ -417,6 +457,9 @@ impl ExtField {
         }
         Ok(rows)
     }
+    /// Adds the diagonal entries of the matrix describing multiplication by an element. Use it
+    /// to obtain a scalar summary that also works for reducible moduli.
+    ///
     /// Trace of multiplication by a, also for reducible moduli; a has m coefficients below p.
     ///
     /// # Usage
@@ -447,6 +490,8 @@ impl ExtField {
     /// # See also
     ///
     /// [`Self::norm`] computes the determinant instead; [`Self::frobenius`] computes `a^p`.
+    ///
+    /// Reading aid: [Field trace](https://en.wikipedia.org/wiki/Field_trace).
     pub fn trace(&self, a: &[u32]) -> Result<u32, Error> {
         let a = self.check("a", a)?;
         let mut sum = 0;
@@ -455,6 +500,9 @@ impl ExtField {
         }
         Ok(sum)
     }
+    /// Calculates the determinant of the matrix describing multiplication by an element. Use it
+    /// to obtain a scalar summary that also works for reducible moduli.
+    ///
     /// Determinant of multiplication by a, also for reducible moduli; a has m coefficients below p.
     ///
     /// # Usage
@@ -486,6 +534,8 @@ impl ExtField {
     ///
     /// [`Self::trace`] computes the trace instead; [`Self::inv`] inverts elements
     /// with nonzero norm.
+    ///
+    /// Reading aid: [Field norm](https://en.wikipedia.org/wiki/Field_norm).
     pub fn norm(&self, a: &[u32]) -> Result<u32, Error> {
         let a = self.check("a", a)?;
         let mut rows = self.matrix(&a)?;
@@ -511,6 +561,9 @@ impl ExtField {
         }
         Ok(det)
     }
+    /// Finds the smallest monic polynomial that becomes zero at an element. Use it to describe
+    /// that element using coefficients from the starting field.
+    ///
     /// Monic polynomial of least degree annihilating `a`, lowest coefficient first.
     ///
     /// # Usage
@@ -531,6 +584,8 @@ impl ExtField {
     /// ```
     /// # See also
     /// [`Self::order`] computes the multiplicative order; [`Self::pow`] evaluates powers.
+    ///
+    /// Reading aid: [Minimal polynomials](https://en.wikipedia.org/wiki/Minimal_polynomial_(field_theory)).
     pub fn min_poly(&self, a: &[u32], out: &mut [u32]) -> Result<usize, Error> {
         let a = self.check("a", a)?;
         check_room("out", out, self.m + 1)?;
@@ -578,6 +633,9 @@ impl ExtField {
             reason: "no dependence found",
         })
     }
+    /// Finds the repeating cycle length of an element’s powers within the stated group order.
+    /// Use it to test multiplicative behavior in a finite field extension.
+    ///
     /// Multiplicative order among the divisors of `p^m - 1`.
     ///
     /// # Usage
@@ -597,6 +655,8 @@ impl ExtField {
     /// ```
     /// # See also
     /// [`Self::min_poly`] gives an annihilating polynomial; [`Self::pow`] computes powers.
+    ///
+    /// Reading aid: [Multiplicative order](https://en.wikipedia.org/wiki/Multiplicative_order).
     pub fn order(&self, a: &[u32]) -> Result<u64, Error> {
         let a = self.check("a", a)?;
         let overflow = Error::Overflow {

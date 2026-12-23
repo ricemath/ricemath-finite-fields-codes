@@ -32,6 +32,9 @@ impl Factor {
         coeffs: [0; MAX_LEN],
     };
 
+    /// Returns the coefficients belonging to one stored polynomial factor. Use it to read the
+    /// factor without the unused padding in its fixed-size buffer.
+    ///
     /// The polynomial `coeffs[..len]` (empty when `len` is above `MAX_LEN`).
     ///
     /// # Usage
@@ -56,6 +59,8 @@ impl Factor {
     /// - [`squarefree_factorization`](crate::squarefree_factorization): fills entries by exponent.
     /// - [`distinct_degree_factorization`](crate::distinct_degree_factorization): entries by degree.
     /// - [`factor`](crate::factor()): entries for the irreducible factors.
+    ///
+    /// Reading aid: [Polynomial factors](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields).
     #[must_use]
     pub fn poly(&self) -> &[u32] {
         self.coeffs.get(..self.len).unwrap_or(&[])

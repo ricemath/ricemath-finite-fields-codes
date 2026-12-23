@@ -82,6 +82,9 @@ fn locator(
     Ok((lambda, length))
 }
 
+/// Repairs wrong symbols within a Reed-Solomon code’s correction limit. Use it to recover a
+/// codeword when damaged positions are unknown.
+///
 /// Decodes a Reed-Solomon word to the unique codeword within distance
 /// `floor((n - k) / 2)`. Writes its `n` symbols to `out`, zeros the remaining
 /// entries, and returns the number of corrected symbols.
@@ -119,6 +122,8 @@ fn locator(
 ///
 /// [`crate::reed_solomon::rs_encode`] creates systematic codewords;
 /// [`crate::reed_solomon::rs_syndromes`] computes their syndrome values.
+///
+/// Reading aid: [Reed-Solomon decoding](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
 pub fn rs_decode(
     field: Fp,
     n: usize,
@@ -130,6 +135,9 @@ pub fn rs_decode(
     rs_decode_erasures(field, n, k, alpha, word, &[], out)
 }
 
+/// Repairs wrong symbols together with symbols whose positions are known to be missing. Use it
+/// when the receiver can identify erased positions.
+///
 /// Corrects errors and known erasures when `2e + f <= n - k`, where `e` counts
 /// changed positions outside the `f` erasures. Returns all changed positions.
 /// Writes `out[..n]`, zeros the rest, and returns the number of changed symbols.
@@ -158,6 +166,8 @@ pub fn rs_decode(
 /// # See also
 ///
 /// [`rs_decode`], [`crate::reed_solomon::rs_encode`].
+///
+/// Reading aid: [Reed-Solomon decoding](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
 pub fn rs_decode_erasures(
     field: Fp,
     n: usize,

@@ -42,6 +42,9 @@ const OVERFLOW: Error = Error::Overflow {
     reason: "weight arithmetic",
 };
 
+/// Counts codewords according to their number of nonzero symbols by enumerating messages. Use
+/// it to study a small code given by a generator matrix.
+///
 /// Counts messages by the Hamming weight of their codeword over `field`.
 /// Requires `1 <= k <= n <= 64`, at most `2^24` messages and `k*n` generator
 /// entries below the modulus. Clears every output entry beyond weight `n`.
@@ -74,6 +77,8 @@ const OVERFLOW: Error = Error::Overflow {
 ///
 /// - [`macwilliams`]: the distribution of the dual code from this one.
 /// - [`krawtchouk`]: the coefficients of that transform.
+///
+/// Reading aid: [Weight enumerators](https://en.wikipedia.org/wiki/Enumerator_polynomial).
 pub fn weight_distribution(
     field: Fp,
     n: usize,
@@ -126,6 +131,9 @@ fn choose(n: u32, k: u32) -> Result<i128, Error> {
     Ok(value)
 }
 
+/// Calculates a Krawtchouk polynomial value from word length, alphabet size and weight. Use it
+/// when studying or transforming code weight distributions.
+///
 /// Evaluates `K_j(x) = sum_s (-1)^s (q-1)^(j-s) C(x,s) C(n-x,j-s)`.
 /// Requires `q >= 2`, `n <= 64`, `j <= n` and `x <= n`.
 ///
@@ -156,6 +164,8 @@ fn choose(n: u32, k: u32) -> Result<i128, Error> {
 ///
 /// - [`macwilliams`]: the transform that sums these values.
 /// - [`sphere_volume`](crate::sphere_volume): another counting quantity over the same `q`, `n`.
+///
+/// Reading aid: [Krawtchouk polynomials](https://en.wikipedia.org/wiki/Kravchuk_polynomials).
 pub fn krawtchouk(q: u32, n: u32, j: u32, x: u32) -> Result<i128, Error> {
     if q < 2 {
         return Err(invalid("q", "must be at least 2"));
@@ -186,6 +196,9 @@ pub fn krawtchouk(q: u32, n: u32, j: u32, x: u32) -> Result<i128, Error> {
     Ok(sum)
 }
 
+/// Transforms a code’s weight counts into the corresponding counts for its dual. Use it when
+/// the original distribution is easier to obtain than the dual’s.
+///
 /// Transforms a weight distribution to `out[j] = sum_i a[i] K_j(i) / q^k`.
 /// Requires `q >= 2`, `n <= 64` and exactly `n+1` counts summing to `q^k`.
 /// The alphabet size need not be prime. Clears output beyond weight `n`.
@@ -219,6 +232,8 @@ pub fn krawtchouk(q: u32, n: u32, j: u32, x: u32) -> Result<i128, Error> {
 ///
 /// - [`weight_distribution`]: makes the input `a` from a generator matrix.
 /// - [`krawtchouk`]: one coefficient of the transform.
+///
+/// Reading aid: [MacWilliams transform](https://en.wikipedia.org/wiki/Enumerator_polynomial).
 pub fn macwilliams(q: u32, n: usize, k: u32, a: &[u64], out: &mut [u64]) -> Result<(), Error> {
     if q < 2 {
         return Err(invalid("q", "must be at least 2"));

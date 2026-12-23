@@ -102,6 +102,9 @@ fn write_parts(parts: &mut [Factor], out: &mut [Factor]) -> Result<usize, Error>
     Ok(count)
 }
 
+/// Separates polynomial factors according to how often they repeat. Use it as the first stage
+/// when splitting a polynomial into irreducible pieces.
+///
 /// Factors `f` into monic, pairwise coprime square-free parts, sorted by multiplicity.
 /// The leading coefficient times the product of the powered parts equals `f`.
 /// Coefficients must be below `p`, the degree at most `MAX_DEGREE`, and `f` nonzero.
@@ -138,6 +141,8 @@ fn write_parts(parts: &mut [Factor], out: &mut [Factor]) -> Result<usize, Error>
 /// - [`distinct_degree_factorization`]: the next stage, on a square-free part.
 /// - [`factor`](crate::factor()): the complete factorization into irreducibles.
 /// - [`Factor::poly`]: the coefficients of one entry.
+///
+/// Reading aid: [Finite-field polynomial factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields).
 pub fn squarefree_factorization(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error> {
     let mut f = monic_buf(field, &check_nonzero("f", field, f)?);
     let mut parts = [Factor::EMPTY; PART_CAPACITY];
@@ -169,6 +174,9 @@ pub fn squarefree_factorization(field: Fp, f: &[u32], out: &mut [Factor]) -> Res
     write_parts(&mut parts, out)
 }
 
+/// Groups a polynomial’s irreducible factors by their degree without splitting each group
+/// completely. Use it after removing repeated factors.
+///
 /// Groups a square-free `f` into monic products of irreducibles of equal degree.
 /// Parts are sorted by irreducible degree, stored in `multiplicity`.
 /// Coefficients must be below `p`, the degree at most `MAX_DEGREE`, and `f` nonzero.
@@ -206,6 +214,8 @@ pub fn squarefree_factorization(field: Fp, f: &[u32], out: &mut [Factor]) -> Res
 /// - [`squarefree_factorization`]: the stage before, by exponent.
 /// - [`equal_degree_factorization`](crate::equal_degree_factorization): splits one part.
 /// - [`factor`](crate::factor()): all stages at once.
+///
+/// Reading aid: [Finite-field polynomial factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields).
 pub fn distinct_degree_factorization(
     field: Fp,
     f: &[u32],

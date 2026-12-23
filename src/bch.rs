@@ -141,6 +141,9 @@ pub(crate) fn check_code(m: u32, prim: u32, t: u32) -> Result<(u32, u64), Error>
     Ok((n, g))
 }
 
+/// Builds the polynomial that defines the supported binary BCH code. Use it to inspect the
+/// code’s checks or prepare polynomial calculations.
+///
 /// Returns the binary generator mask, the product of distinct minimal polynomials
 /// of alpha^1 through alpha^(2t).
 ///
@@ -168,10 +171,15 @@ pub(crate) fn check_code(m: u32, prim: u32, t: u32) -> Result<(u32, u64), Error>
 /// - [`bch_dimension`]: only the number of message bits of the same code.
 /// - [`bch_encode`]: multiplies a message into a codeword with this generator.
 /// - [`rs_generator`](crate::rs_generator): the generator of a Reed-Solomon code over GF(p).
+///
+/// Reading aid: [BCH codes](https://en.wikipedia.org/wiki/BCH_code).
 pub fn bch_generator(m: u32, prim: u32, t: u32) -> Result<u64, Error> {
     check_code(m, prim, t).map(|(_, g)| g)
 }
 
+/// Counts the message bits that fit in the chosen BCH codeword. Use it to size messages before
+/// encoding them.
+///
 /// Returns k = n - deg(g).
 ///
 /// # Usage
@@ -197,11 +205,16 @@ pub fn bch_generator(m: u32, prim: u32, t: u32) -> Result<u64, Error> {
 /// - [`bch_generator`]: the generator polynomial, whose degree is `n - k`.
 /// - [`bch_encode`]: encodes a `k`-bit message.
 /// - [`rm_dimension`](crate::rm_dimension): the dimension of a Reed-Muller code.
+///
+/// Reading aid: [BCH codes](https://en.wikipedia.org/wiki/BCH_code).
 pub fn bch_dimension(m: u32, prim: u32, t: u32) -> Result<u32, Error> {
     let (n, g) = check_code(m, prim, t)?;
     Ok(n - g.ilog2())
 }
 
+/// Adds check bits to a binary message using the chosen BCH code. Use it to protect a message
+/// before transmission or storage.
+///
 /// Encodes message systematically: the low n-k bits hold parity.
 ///
 /// # Usage
@@ -231,6 +244,8 @@ pub fn bch_dimension(m: u32, prim: u32, t: u32) -> Result<u32, Error> {
 /// - [`bch_syndromes`]: checks a word; all zero for a codeword.
 /// - [`bch_dimension`]: the message size `k`.
 /// - [`hamming_encode`](crate::hamming_encode): a single-error-correcting binary code.
+///
+/// Reading aid: [BCH codes](https://en.wikipedia.org/wiki/BCH_code).
 pub fn bch_encode(m: u32, prim: u32, t: u32, message: u64) -> Result<u64, Error> {
     let (n, g) = check_code(m, prim, t)?;
     let degree = g.ilog2();
@@ -241,6 +256,9 @@ pub fn bch_encode(m: u32, prim: u32, t: u32, message: u64) -> Result<u64, Error>
     Ok(shifted ^ binary_rem(shifted, g))
 }
 
+/// Calculates the check values of a received BCH word. Use it to inspect whether the word
+/// satisfies the chosen code’s polynomial checks.
+///
 /// Writes word(alpha^j) for j = 1..=2t and zeros the rest of out.
 ///
 /// # Usage
@@ -271,6 +289,8 @@ pub fn bch_encode(m: u32, prim: u32, t: u32, message: u64) -> Result<u64, Error>
 /// - [`bch_encode`]: makes words whose syndromes are zero.
 /// - [`hamming_syndrome`](crate::hamming_syndrome): the syndrome of a Hamming code word.
 /// - [`rs_syndromes`](crate::rs_syndromes): the syndromes of a Reed-Solomon word over GF(p).
+///
+/// Reading aid: [BCH codes](https://en.wikipedia.org/wiki/BCH_code).
 pub fn bch_syndromes(m: u32, prim: u32, t: u32, word: u64, out: &mut [u32]) -> Result<(), Error> {
     let (n, _) = check_code(m, prim, t)?;
     if word >= 1_u64 << n {
@@ -295,6 +315,9 @@ fn binary_rem(mut a: u64, b: u64) -> u64 {
     }
     a
 }
+/// Builds the two generator polynomials of the supported binary quadratic-residue codes. Use
+/// either result to construct codewords with the cyclic encoder.
+///
 /// Returns the two binary quadratic-residue generators, smaller mask first.
 ///
 /// # Usage
@@ -314,6 +337,8 @@ fn binary_rem(mut a: u64, b: u64) -> u64 {
 ///
 /// # See also
 /// [`cyclic_encode`] encodes with either returned generator.
+///
+/// Reading aid: [Quadratic-residue codes](https://en.wikipedia.org/wiki/Quadratic_residue_code).
 pub fn qr_generators(n: u32) -> Result<(u64, u64), Error> {
     if !(7..=63).contains(&n) || !matches!(n % 8, 1 | 7) || !crate::field::is_prime(n) {
         return Err(invalid(
@@ -348,6 +373,9 @@ pub fn qr_generators(n: u32) -> Result<(u64, u64), Error> {
     }
     Ok((first.min(second), first.max(second)))
 }
+/// Adds check bits to a binary message using a supplied cyclic-code generator. Use it to encode
+/// with a supported generator such as a quadratic-residue polynomial.
+///
 /// Encodes a binary cyclic code systematically, with parity in the low bits.
 ///
 /// # Usage
@@ -368,6 +396,8 @@ pub fn qr_generators(n: u32) -> Result<(u64, u64), Error> {
 ///
 /// # See also
 /// [`qr_generators`] and [`bch_generator`] construct suitable generator masks.
+///
+/// Reading aid: [Cyclic codes](https://en.wikipedia.org/wiki/Cyclic_code).
 pub fn cyclic_encode(n: u32, g: u64, message: u64) -> Result<u64, Error> {
     if !(2..=63).contains(&n) {
         return Err(invalid("n", "must be in 2..=63"));
