@@ -3,3 +3,4 @@ Read repository rules, then reproduce the focused generator test failure.
 Restrict the generator fix to first-paragraph extraction and update its expected checksum after verifying generated README scope.
 Run focused documentation checks and the declared project gate; record results here.
 Reproduced checksum failure; all eight overview tests pass. Changed only the permitted extraction expression to stop at the first blank line. Next verify rendered README and checksum.
+Verified real Go generator output in an isolated target copy: go/README.md differs from the base only in the first paragraph. Updated only the expected checksum; page checker passes. Next run focused tests and full gate.
