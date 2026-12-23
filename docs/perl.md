@@ -177,10 +177,13 @@ Each function has its own section below. The table is an index: click a name to 
 | Weights | [`weight_distribution`](#weight_distribution) | weight_distribution |
 | Weights | [`krawtchouk`](#krawtchouk) | krawtchouk |
 | Weights | [`macwilliams`](#macwilliams) | macwilliams |
+| Number-theoretic transform | [`ntt`](#ntt) | ntt |
+| Number-theoretic transform | [`intt`](#intt) | intt |
+| Number-theoretic transform | [`convolve_mod`](#convolve_mod) | convolve_mod |
 
 Every function takes plain Perl values. A polynomial is an array reference of coefficients, lowest power first. Each coefficient is below the prime `p`. A polynomial has at most 65 coefficients (degree 64). A packed binary word is an integer: coordinate `i` is bit `i`. An output list (`@out`) must have enough entries before the call. The call clears the entries after the answer. Do not use one list as both input and output.
 
-Not in this language: `Fp->reduce`, `Fp->add`, `Fp->sub`, `Fp->neg`, `Fp->mul`, `Fp->pow`, `Fp->inv`, `Fp->div`, `Fp->order`, `Fp->primitive_root`, `ntt_root`, `ntt`, `intt`, `convolve_mod`, `convolve_cyclic_mod`.
+Not in this language: `Fp->reduce`, `Fp->add`, `Fp->sub`, `Fp->neg`, `Fp->mul`, `Fp->pow`, `Fp->inv`, `Fp->div`, `Fp->order`, `Fp->primitive_root`, `ntt_root` and `convolve_cyclic_mod`. The reason: the Perl port keeps the root and the cyclic wrap inside `convolve_mod`, and has no field helper to find a primitive root; pass a root that you know, as in the examples.
 
 
 ### `Fp->new`
@@ -2875,6 +2878,123 @@ print join( q{,}, @out ), "\n";
 ```
 
 - **Method:** It applies the MacWilliams transform with Krawtchouk numbers.
+
+### `ntt`
+
+- **In plain words:** Turns a list of numbers into its transform, in place. The arithmetic is exact: every value is a whole number below p.
+
+- **Call:** `ntt($field, \@data, $root)`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `field` | Math::RiceMath::FiniteFieldsCodes::Fp object | none | The prime field | see the meaning |
+  | `data` | array reference of integers | field numbers (below p) | n values, n a power of two that divides p - 1 | see the meaning |
+  | `root` | integer | a field number (below p) | A primitive n-th root of unity | see the meaning |
+
+- **Result:** The call returns `undef`. `data` holds the transform.
+
+- **Errors:**
+  - `InvalidInput`: The length is not a power of two or does not divide p - 1; a value is not a plain integer below p (a float is rejected, never rounded); or root does not have order n. The name is data or root.
+
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FiniteFieldsCodes qw(ntt);
+
+my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(17);
+my @data = (1, 2, 3, 4);
+ntt($f, \@data, 4);
+print join(q{,}, @data), "\n";
+```
+
+```text
+10,7,15,6
+```
+
+- **Method:** It reorders the list by reversed bits, then combines pairs in log n rounds, with 64-bit integer products.
+
+### `intt`
+
+- **In plain words:** Undoes the forward transform and gives back the original list, in place.
+
+- **Call:** `intt($field, \@data, $root)`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `field` | Math::RiceMath::FiniteFieldsCodes::Fp object | none | The prime field | see the meaning |
+  | `data` | array reference of integers | field numbers (below p) | n values, n a power of two that divides p - 1 | see the meaning |
+  | `root` | integer | a field number (below p) | The same root as for the forward transform | see the meaning |
+
+- **Result:** The call returns `undef`. `data` holds the inverse transform.
+
+- **Errors:**
+  - `InvalidInput`: As for ntt: the name is data or root.
+
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FiniteFieldsCodes qw(intt);
+
+my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(17);
+my @data = (10, 7, 15, 6);
+intt($f, \@data, 4);
+print join(q{,}, @data), "\n";
+```
+
+```text
+1,2,3,4
+```
+
+- **Method:** It runs the forward steps with the inverse root, then multiplies by the inverse of n.
+
+### `convolve_mod`
+
+- **In plain words:** Multiplies two polynomials exactly, mod a prime, with the transform. It returns the length of the product.
+
+- **Call:** `convolve_mod($field, \@a, \@b, \@out, \@scratch)`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `field` | Math::RiceMath::FiniteFieldsCodes::Fp object | none | The prime field | see the meaning |
+  | `a` | array reference of integers | field numbers (below p) | Not empty | see the meaning |
+  | `b` | array reference of integers | field numbers (below p) | Not empty | see the meaning |
+  | `out` | array reference | field numbers (below p) | Room for n values, n the power of two at or above len(a) + len(b) - 1 | see the meaning |
+  | `scratch` | array reference | field numbers (below p) | Room for n values | see the meaning |
+
+- **Result:** The integer len(a) + len(b) - 1. The product coefficients are in `out`.
+
+- **Errors:**
+  - `InvalidInput`: a or b is empty or holds a value that is not a plain integer below p; or n does not divide p - 1 (name n). BufferTooSmall names out or scratch.
+
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FiniteFieldsCodes qw(convolve_mod);
+
+my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(17);
+my @out     = (0) x 4;
+my @scratch = (0) x 4;
+my $len = convolve_mod($f, [1, 6], [16, 4, 9], \@out, \@scratch);
+print join(q{,}, @out[0 .. $len - 1]), "\n";
+```
+
+```text
+16,15,16,3
+```
+
+- **Method:** It pads both lists with zeros to n, transforms them, multiplies entry by entry, and transforms back.
 
 ## Errors
 
