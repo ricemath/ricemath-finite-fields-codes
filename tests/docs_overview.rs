@@ -35,7 +35,7 @@ fn plain_introduction() {
         "**Who uses it**",
         "**Main topics**",
     ] {
-        assert!(s.contains(label), "{}", label);
+        assert!(s.contains(label), "{label}");
     }
     let first = s
         .trim()
@@ -52,16 +52,16 @@ fn useful_overview_lists() {
     let s = section(&p, "## In plain words");
     let can = part(s, "**What you can do with it**", "**Who uses it**");
     let n = can.lines().filter(|l| l.starts_with("- ")).count();
-    assert!((3..=8).contains(&n), "{}", n);
+    assert!((3..=8).contains(&n), "{n}");
     let slugs: Vec<String> = p.lines().filter(|h| h.starts_with('#')).map(slug).collect();
     for l in can.lines().filter(|l| l.contains("](#")) {
         let start = l.find("](#").unwrap() + 3;
         let anchor = &l[start..start + l[start..].find(')').unwrap()];
-        assert!(slugs.iter().any(|x| x == anchor), "anchor {}", anchor);
+        assert!(slugs.iter().any(|x| x == anchor), "anchor {anchor}");
     }
     let who = part(s, "**Who uses it**", "**Main topics**");
     let n = who.lines().filter(|l| l.starts_with("- ")).count();
-    assert!((2..=5).contains(&n), "{}", n);
+    assert!((2..=5).contains(&n), "{n}");
     let topics = part(s, "**Main topics**", "\nFor example");
     let items: Vec<&str> = topics.lines().filter(|l| l.starts_with("- ")).collect();
     assert!(!items.is_empty());
@@ -91,7 +91,7 @@ fn accessible_terminology() {
     assert!(before.contains("<abbr title=\""));
     for l in words.lines().filter(|l| l.starts_with("- **")) {
         let linked = l.contains("](https://en.wikipedia.org/wiki/");
-        assert!(linked || l.contains("<abbr title=\""), "{}", l);
+        assert!(linked || l.contains("<abbr title=\""), "{l}");
     }
     // Owner-checked titles: no article, or a redirect to the final title.
     for bad in [
@@ -101,7 +101,7 @@ fn accessible_terminology() {
         "wiki/Syndrome_decoding",
         "wiki/Weight_enumerator",
     ] {
-        assert!(!p.contains(bad), "{}", bad);
+        assert!(!p.contains(bad), "{bad}");
     }
 }
 
@@ -120,7 +120,7 @@ fn function_group_map() {
         "weight_distribution",
         "macwilliams",
     ] {
-        assert!(s.contains(f), "{}", f);
+        assert!(s.contains(f), "{f}");
     }
 }
 
@@ -152,20 +152,18 @@ fn safe_linked_drawings() {
             "https://",
             "<image",
         ] {
-            assert!(!t2.contains(bad), "{}", bad);
+            assert!(!t2.contains(bad), "{bad}");
         }
         for w in t2.split_whitespace() {
             let name: String = w.chars().take_while(|c| c.is_ascii_alphabetic()).collect();
             let is_attr = w[name.len()..].starts_with('=');
-            assert!(!(is_attr && name.starts_with("on")), "on* attribute {}", w);
+            assert!(!(is_attr && name.starts_with("on")), "on* attribute {w}");
         }
         let name = f.file_name().unwrap().to_str().unwrap();
-        let link = format!("](../images/{})", name);
-        let at = p
-            .find(&link)
-            .unwrap_or_else(|| panic!("no link to {}", name));
+        let link = format!("](../images/{name})");
+        let at = p.find(&link).unwrap_or_else(|| panic!("no link to {name}"));
         let open = p[..at].rfind("![").unwrap();
-        assert!(at - open > 20, "alt text of {}", name);
+        assert!(at - open > 20, "alt text of {name}");
     }
 }
 
@@ -178,7 +176,7 @@ fn readable_accurate_drawings() {
         while let Some(i) = rest.find("font-size=\"") {
             let a = &rest[i + 11..];
             let n: f64 = a[..a.find('"').unwrap()].parse().unwrap();
-            assert!(n >= 12.0, "font size {}", n);
+            assert!(n >= 12.0, "font size {n}");
             rest = a;
         }
     }
