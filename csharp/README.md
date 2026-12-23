@@ -1062,7 +1062,7 @@ string Version()
 
 Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, ntt_root, ntt, intt, convolve_mod, convolve_cyclic_mod
 
-Not called from C#: `error_kind`, `error_kind_name`. The kind of an error is the `ErrorKind` enum of the exception, so a status code never reaches your code.
+Not called from C#: `error_kind`, `error_kind_name`, `ntt`, `intt`, `convolve_mod`. The kind of an error is the `ErrorKind` enum of the exception, so a status code never reaches your code. The three transform functions take a prime field and a root of unity and are not wrapped yet; use another language page for them.
 
 ## Release notes
 
