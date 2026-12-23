@@ -40,7 +40,7 @@ The English Wikipedia links below are reading aids, not mathematical citations f
 - [Reed-Solomon codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction) protect lists of symbols rather than just individual bits.
 - [Reed-Muller codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code) build binary words by evaluating products of variables.
 - [<abbr title="A code bound limits possible code size or length, or guarantees that some code reaches a stated size.">Code bounds</abbr>](https://en.wikipedia.org/wiki/Singleton_bound) put limits on how many protected words can fit at a chosen separation.
-- [<abbr title="A weight enumerator records how many codewords have each weight, also called the weight distribution.">Weight enumerators</abbr>](https://en.wikipedia.org/wiki/Weight_enumerator) count protected words by their numbers of non-zero symbols, called their <abbr title="Weight is the number of non-zero symbols in a word.">weight</abbr>.
+- [<abbr title="A weight enumerator records how many codewords have each weight, also called the weight distribution.">Weight enumerators</abbr>](https://en.wikipedia.org/wiki/Enumerator_polynomial) count protected words by their numbers of non-zero symbols, called their <abbr title="Weight is the number of non-zero symbols in a word.">weight</abbr>.
 - [<abbr title="A dual code contains the words whose dot product with every original codeword is zero in the field.">Dual codes</abbr>](https://en.wikipedia.org/wiki/Dual_code) describe the checks that every protected word must satisfy.
 
 For example, Hamming encoding turns 4 data bits into 7 bits.
@@ -96,7 +96,7 @@ These links are reading aids, separate from the library's mathematical citations
 - **[Norm](https://en.wikipedia.org/wiki/Field_norm):** the product of those conjugates.
 - **[Minimal polynomial](https://en.wikipedia.org/wiki/Minimal_polynomial_(field_theory)):** the monic polynomial of smallest positive degree over the starting field that has the element as a root.
 - **[Code](https://en.wikipedia.org/wiki/Error_correction_code):** a rule that adds extra symbols to data, so that damage can be found and repaired.
-- **[Codeword](https://en.wikipedia.org/wiki/Code_word_(communication)):** one valid word of a code, that is, the data together with its extra symbols.
+- **<abbr title="A codeword is one valid word of a code, made of the data and its extra symbols.">Codeword</abbr>:** one valid word of a code, that is, the data together with its extra symbols.
 - **[Message](https://en.wikipedia.org/wiki/Coding_theory):** the data before you encode it.
 - **[Symbol](https://en.wikipedia.org/wiki/Coding_theory):** one entry in a word; here it is a bit or a number below `p`.
 - **[Binary](https://en.wikipedia.org/wiki/Binary_number):** using only the symbols 0 and 1.
@@ -104,7 +104,7 @@ These links are reading aids, separate from the library's mathematical citations
 - **[Systematic encoding](https://en.wikipedia.org/wiki/Systematic_code):** adding checks while keeping the message symbols in the codeword.
 - **[Generator polynomial](https://en.wikipedia.org/wiki/Cyclic_code):** a polynomial that divides every codeword polynomial in the cyclic code.
 - **[Generator matrix](https://en.wikipedia.org/wiki/Generator_matrix):** rows whose linear combinations make all codewords.
-- **[Syndrome](https://en.wikipedia.org/wiki/Syndrome_decoding):** a short check value that is zero when a word is a valid codeword, and that points to the damage when it is not.
+- **[Syndrome](https://en.wikipedia.org/wiki/Decoding_methods):** a short check value that is zero when a word is a valid codeword, and that points to the damage when it is not.
 - **[Decode](https://en.wikipedia.org/wiki/Decoding_methods):** to find the original message in a word that may have damage.
 - **[Hamming code](https://en.wikipedia.org/wiki/Hamming_code):** a binary code that repairs one wrong bit.
 - **[BCH code](https://en.wikipedia.org/wiki/BCH_code):** a polynomial-based code; this library supports binary primitive narrow-sense BCH codes.
@@ -113,14 +113,14 @@ These links are reading aids, separate from the library's mathematical citations
 - **[Dimension](https://en.wikipedia.org/wiki/Linear_code):** the number of independent message symbols in a linear code.
 - **[Distance](https://en.wikipedia.org/wiki/Hamming_distance):** the number of positions where two words differ.
 - **[Correction radius](https://en.wikipedia.org/wiki/Decoding_methods):** the maximum number of wrong symbols that a decoder is designed to repair.
-- **[Erasure](https://en.wikipedia.org/wiki/Erasure_channel):** a symbol whose location is known but whose value is missing.
+- **[Erasure](https://en.wikipedia.org/wiki/Binary_erasure_channel):** a symbol whose location is known but whose value is missing.
 - **[Bound](https://en.wikipedia.org/wiki/Singleton_bound):** a limit that says how good a code can be at best; a lower existence bound instead guarantees that some code reaches a given size.
 - **[Sphere](https://en.wikipedia.org/wiki/Hamming_space):** the words within a chosen distance of one word.
 - **[Weight](https://en.wikipedia.org/wiki/Hamming_weight):** the number of symbols in a word that are not zero.
-- **[Weight distribution](https://en.wikipedia.org/wiki/Weight_enumerator):** how many codewords have each weight.
+- **[Weight distribution](https://en.wikipedia.org/wiki/Enumerator_polynomial):** how many codewords have each weight.
 - **[Dual code](https://en.wikipedia.org/wiki/Dual_code):** the words whose dot product with every word of the original code is zero in the field.
 - **[Krawtchouk values](https://en.wikipedia.org/wiki/Kravchuk_polynomials):** values of polynomials used to transform weight counts.
-- **[MacWilliams identity](https://en.wikipedia.org/wiki/MacWilliams_identity):** a relation that gives the weight distribution of the dual code from the original code's distribution.
+- **[MacWilliams identity](https://en.wikipedia.org/wiki/Enumerator_polynomial):** a relation that gives the weight distribution of the dual code from the original code's distribution.
 - **[Output buffer](https://en.wikipedia.org/wiki/Data_buffer):** space supplied by the caller for a function to write its result.
 - **[Overflow](https://en.wikipedia.org/wiki/Integer_overflow):** a result that does not fit the integer type used for it.
 
