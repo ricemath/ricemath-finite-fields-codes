@@ -30,10 +30,19 @@ fn slug(heading: &str) -> String {
 fn plain_introduction() {
     let p = page();
     let s = section(&p, "## In plain words");
-    for label in ["**What you can do with it**", "**Who uses it**", "**Main topics**"] {
+    for label in [
+        "**What you can do with it**",
+        "**Who uses it**",
+        "**Main topics**",
+    ] {
         assert!(s.contains(label), "{}", label);
     }
-    let first = s.trim().lines().take_while(|l| !l.starts_with("**")).filter(|l| !l.is_empty()).count();
+    let first = s
+        .trim()
+        .lines()
+        .take_while(|l| !l.starts_with("**"))
+        .filter(|l| !l.is_empty())
+        .count();
     assert!((1..=2).contains(&first));
 }
 
@@ -57,7 +66,12 @@ fn useful_overview_lists() {
     let items: Vec<&str> = topics.lines().filter(|l| l.starts_with("- ")).collect();
     assert!(!items.is_empty());
     for l in items {
-        assert_eq!(l.matches("](https://en.wikipedia.org/wiki/").count(), 1, "{}", l);
+        assert_eq!(
+            l.matches("](https://en.wikipedia.org/wiki/").count(),
+            1,
+            "{}",
+            l
+        );
     }
 }
 
@@ -99,7 +113,13 @@ fn function_group_map() {
     assert!(p[after..].starts_with("\n## How the parts fit together"));
     let s = section(&p, "## How the parts fit together");
     assert!(s.lines().filter(|l| l.starts_with("- ")).count() >= 5);
-    for f in ["rs_encode", "bch_decode", "hamming_encode", "weight_distribution", "macwilliams"] {
+    for f in [
+        "rs_encode",
+        "bch_decode",
+        "hamming_encode",
+        "weight_distribution",
+        "macwilliams",
+    ] {
         assert!(s.contains(f), "{}", f);
     }
 }
@@ -124,7 +144,14 @@ fn safe_linked_drawings() {
         assert!(t.len() <= 40 * 1024);
         assert!(t.contains("<title") && t.contains("<desc"));
         let t2 = t.replace("http://www.w3.org/2000/svg", "");
-        for bad in ["<script", "href", "@font-face", "http://", "https://", "<image"] {
+        for bad in [
+            "<script",
+            "href",
+            "@font-face",
+            "http://",
+            "https://",
+            "<image",
+        ] {
             assert!(!t2.contains(bad), "{}", bad);
         }
         for w in t2.split_whitespace() {
@@ -134,7 +161,9 @@ fn safe_linked_drawings() {
         }
         let name = f.file_name().unwrap().to_str().unwrap();
         let link = format!("](../images/{})", name);
-        let at = p.find(&link).unwrap_or_else(|| panic!("no link to {}", name));
+        let at = p
+            .find(&link)
+            .unwrap_or_else(|| panic!("no link to {}", name));
         let open = p[..at].rfind("![").unwrap();
         assert!(at - open > 20, "alt text of {}", name);
     }
@@ -160,5 +189,7 @@ fn readable_accurate_drawings() {
 fn overview_guardrails() {
     let p = page();
     assert!(p.len() > 1000);
-    assert!(fs::read_to_string("tools/check_pages.py").unwrap().contains("def "));
+    assert!(fs::read_to_string("tools/check_pages.py")
+        .unwrap()
+        .contains("def "));
 }
