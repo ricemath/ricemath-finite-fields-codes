@@ -64,7 +64,7 @@ fn useful_overview_lists() {
     assert!((2..=5).contains(&n), "{n}");
     let topics = part(s, "**Main topics**", "\nFor example");
     let items: Vec<&str> = topics.lines().filter(|l| l.starts_with("- ")).collect();
-    assert!(!items.is_empty());
+    assert_ne!(items.len(), 0);
     for l in items {
         assert_eq!(
             l.matches("](https://en.wikipedia.org/wiki/").count(),
@@ -154,7 +154,7 @@ fn safe_linked_drawings() {
             assert!(!t2.contains(bad), "{bad}");
         }
         for w in t2.split_whitespace() {
-            let name: String = w.chars().take_while(|c| c.is_ascii_alphabetic()).collect();
+            let name: String = w.chars().take_while(char::is_ascii_alphabetic).collect();
             let is_attr = w[name.len()..].starts_with('=');
             assert!(!(is_attr && name.starts_with("on")), "on* attribute {w}");
         }
