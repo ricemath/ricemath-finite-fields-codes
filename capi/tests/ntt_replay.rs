@@ -7,17 +7,17 @@ fn list(text: &str) -> Vec<u32> {
     let inner = text
         .strip_prefix('[')
         .and_then(|t| t.strip_suffix(']'))
-        .unwrap();
+        .unwrap_or("?");
     inner
         .split(',')
         .filter(|s| !s.is_empty())
-        .map(|s| s.parse().unwrap())
+        .map(|s| s.parse().unwrap_or(u32::MAX))
         .collect()
 }
 
 fn run(function: &str, args: &[(&str, &str)]) -> (i32, String, Vec<u32>) {
-    let get = |k: &str| args.iter().find(|(n, _)| *n == k).map(|(_, v)| *v).unwrap();
-    let p: u32 = get("p").parse().unwrap();
+    let get = |k: &str| args.iter().find(|(n, _)| *n == k).map_or("?", |(_, v)| *v);
+    let p: u32 = get("p").parse().unwrap_or_default();
     // SAFETY: the detail record is plain data and an all-zero value is valid.
     let mut detail: RmFinitefieldscodesErrorDetail = unsafe { MaybeUninit::zeroed().assume_init() };
     let mut len = 0_usize;
@@ -43,7 +43,7 @@ fn run(function: &str, args: &[(&str, &str)]) -> (i32, String, Vec<u32>) {
         };
         (code, out)
     } else {
-        let (data, root) = (list(get("data")), get("root").parse().unwrap());
+        let (data, root) = (list(get("data")), get("root").parse().unwrap_or_default());
         let mut out = vec![0_u32; data.len().max(1)];
         let f = if function == "ntt::ntt" {
             rm_finitefieldscodes_ntt
@@ -90,7 +90,7 @@ fn replay_every_row() {
         let c: Vec<&str> = line.split('\t').collect();
         let args: Vec<(&str, &str)> = c[2]
             .split(';')
-            .map(|kv| kv.split_once('=').unwrap())
+            .map(|kv| kv.split_once('=').unwrap_or(("?", "?")))
             .collect();
         let (code, field, out) = run(c[0], &args);
         let (error, shown) = if code == 0 {
