@@ -37,3 +37,4 @@ Confirmed gprbuild --relocate-build-tree under target fixes the read-only AUnit 
 All 14 AUnit tests passed with zero failed assertions/unexpected errors. Full gate rerun uses writable target caches and gprbuild output relocation; no repository checks changed.
 About five minutes remain in the session. The full rerun has passed generator tests in both modes; all checks passed individually, including AUnit after build relocation. Await final gate completion.
 Full rerun passed Rust and Go stages and has reached Perl tests again. No new failures; final gate status pending.
+Perl suite is still running in the full rerun. AUnit build/output relocation was independently verified with all 14 tests passing.
