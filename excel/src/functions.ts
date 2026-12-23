@@ -485,3 +485,23 @@ export function macwilliams(q: number, n: number, k: number, a: Cell[][], out: R
     ),
   );
 }
+
+/** Transform coefficients with the number-theoretic transform. @customfunction NTT @param field Prime modulus, integer 2..4294967295. @param root Primitive root of unity of order equal to the length, integer 0..field-1. @param data Values, power-of-two count, integers 0..field-1. @returns Column of transformed values, integers 0..field-1. */
+export function ntt(field: number, root: number, data: Range): Range {
+  return call(() =>
+    col(engine().f64.ntt(u32(field, "field"), u32(root, "root"), list(data, "data")), list(data, "data").length),
+  );
+}
+/** Invert the number-theoretic transform. @customfunction INTT @param field Prime modulus, integer 2..4294967295. @param root Primitive root of unity of order equal to the length, integer 0..field-1. @param data Values, power-of-two count, integers 0..field-1. @returns Column of restored values, integers 0..field-1. */
+export function intt(field: number, root: number, data: Range): Range {
+  return call(() =>
+    col(engine().f64.intt(u32(field, "field"), u32(root, "root"), list(data, "data")), list(data, "data").length),
+  );
+}
+/** Convolve two sequences exactly modulo a prime. @customfunction CONVOLVE_MOD @param field Prime modulus, integer 2..4294967295. @param a Values, integers 0..field-1. @param b Values, integers 0..field-1. @returns Column of the full convolution, integers 0..field-1. */
+export function convolve_mod(field: number, a: Range, b: Range): Range {
+  return call(() => {
+    const result = engine().f64.convolveMod(u32(field, "field"), list(a, "a"), list(b, "b"));
+    return col(result, result.length);
+  });
+}

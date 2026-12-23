@@ -39,6 +39,7 @@ export async function fixtures(
   const paths = [
     "fixtures/values",
     "data/ext_minpoly",
+    "data/ntt",
     "data/poly_counts",
     "data/qr_codes",
     "data/rm1_ml",
