@@ -17,3 +17,4 @@ The full gate continues with writable temporary linter caches. Focused documenta
 The full gate continues with writable temporary linter caches. Focused documentation checks remain green; external article verification still awaits the requested offline source export.
 The full gate continues with writable temporary linter caches. Focused documentation checks remain green; external article verification still awaits the requested offline source export.
 The full gate continues with writable temporary linter caches. Focused documentation checks remain green; external article verification still awaits the requested offline source export.
+The full gate continues with writable temporary linter caches. Focused documentation checks remain green; external article verification still awaits the requested offline source export.
