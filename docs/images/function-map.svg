@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="640" viewBox="0 0 800 640" role="img" aria-labelledby="title description">
+  <title id="title">From field arithmetic to codes and their checks</title>
+  <desc id="description">Prime-field arithmetic supports polynomial calculations. Polynomials support factoring and extension arithmetic. Choose one code family, encode data, then decode a received word. Bounds compare parameters, while generator matrices feed weight counts and the MacWilliams transform. Arrows show mathematical building blocks and data flow, not mandatory public calls.</desc>
+  <rect width="800" height="640" rx="12" fill="#ffffff"/>
+  <g font-family="sans-serif" font-size="16" fill="#172b42">
+    <text x="28" y="34" font-size="22" font-weight="bold">Choose a path through the library</text>
+    <text x="28" y="60">Illustration, not to scale. Arrows show building blocks or data.</text>
+    <g stroke="#285b89" stroke-width="2" fill="#eef5fb">
+      <rect x="28" y="86" width="210" height="68" rx="8"/>
+      <rect x="294" y="86" width="212" height="68" rx="8"/>
+      <rect x="562" y="86" width="210" height="68" rx="8"/>
+      <rect x="294" y="202" width="212" height="68" rx="8"/>
+    </g>
+    <text x="44" y="113" font-weight="bold">Prime-field arithmetic</text>
+    <text x="44" y="138">Fp::new, then +, ×, ÷</text>
+    <text x="310" y="113" font-weight="bold">Polynomials</text>
+    <text x="310" y="138">poly functions</text>
+    <text x="578" y="113" font-weight="bold">Factoring and tests</text>
+    <text x="578" y="138">factor, is_irreducible</text>
+    <text x="310" y="229" font-weight="bold">Extension arithmetic</text>
+    <text x="310" y="254">ExtField methods</text>
+    <g fill="none" stroke="#285b89" stroke-width="2.5">
+      <path d="M238 120 H280 M272 114 L280 120 L272 126"/>
+      <path d="M506 120 H548 M540 114 L548 120 L540 126"/>
+      <path d="M400 154 V190 M394 182 L400 190 L406 182"/>
+    </g>
+    <text x="28" y="307" font-size="19" font-weight="bold">Choose a code family</text>
+    <text x="28" y="333">Hamming · BCH · Reed-Solomon · Reed-Muller</text>
+    <text x="28" y="357">Each encoder and decoder computes its own needed checks.</text>
+    <g stroke="#285b89" stroke-width="2" fill="#eef5fb">
+      <rect x="28" y="381" width="210" height="66" rx="8"/>
+      <rect x="294" y="381" width="212" height="66" rx="8"/>
+      <rect x="562" y="381" width="210" height="66" rx="8"/>
+    </g>
+    <text x="44" y="407" font-weight="bold">Encode</text>
+    <text x="44" y="431">Message to codeword</text>
+    <text x="310" y="407" font-weight="bold">Your data path</text>
+    <text x="310" y="431">May damage the word</text>
+    <text x="578" y="407" font-weight="bold">Decode</text>
+    <text x="578" y="431">Repair within limits</text>
+    <g fill="none" stroke="#285b89" stroke-width="2.5">
+      <path d="M238 414 H280 M272 408 L280 414 L272 420"/>
+      <path d="M506 414 H548 M540 408 L548 414 L540 420"/>
+    </g>
+    <text x="28" y="491" font-size="19" font-weight="bold">Compare and count</text>
+    <text x="28" y="520">Code parameters → bounds → limits on size or length</text>
+    <text x="28" y="550">Generator matrix → weight_distribution → weight counts</text>
+    <text x="28" y="580">Weight counts → macwilliams → dual-code weight counts</text>
+    <text x="28" y="612">The page explains the inputs, call order and alternatives for each path.</text>
+  </g>
+</svg>

@@ -13,8 +13,8 @@ It also adds extra information to data so that a receiver can repair a limited a
 - [Calculate with lists that describe powers of x](#polynomials-over-a-prime-field), called <abbr title="A polynomial is a sum of powers of a variable, each multiplied by a number.">polynomials</abbr>.
 - [Build a larger number system](#extension-fields), called an <abbr title="An extension field is a larger finite field containing the starting field.">extension field</abbr>.
 - [Split a polynomial into smaller parts](#factoring-and-irreducible-polynomials), or <abbr title="To factor a polynomial is to write it as a product of smaller polynomials.">factor</abbr> it.
-- [Repair a wrong bit with a Hamming code](#hamming-codes), or use [BCH](#bch-codes), [Reed-Solomon](#reed-solomon-codes) and [Reed-Muller](#reed-muller-codes) <abbr title="A code adds extra symbols to data so that damage can be found and repaired within its limits.">codes</abbr> for other supported sizes.
-- [Count non-zero symbols](#weights-and-duals) and [check limits on code size](#bounds-on-codes).
+- [Repair a wrong bit with a <abbr title="A Hamming code adds check bits that let a decoder repair one wrong bit.">Hamming code</abbr>](#hamming-codes), or use [<abbr title="A BCH code uses a polynomial to add checks for repairing a chosen number of bit errors.">BCH</abbr>](#bch-codes), [<abbr title="A Reed-Solomon code adds field symbols that let a decoder repair wrong symbols.">Reed-Solomon</abbr>](#reed-solomon-codes) and [<abbr title="A Reed-Muller code forms binary words by evaluating products of variables.">Reed-Muller</abbr>](#reed-muller-codes) <abbr title="A code adds extra symbols to data so that damage can be found and repaired within its limits.">codes</abbr> for other supported sizes.
+- [Count non-zero <abbr title="A symbol is one entry in a word, either a bit or a number below the field prime.">symbols</abbr>](#weights-and-duals) and [check limits on code size](#bounds-on-codes).
 
 **Who uses it**
 
@@ -35,13 +35,17 @@ The English Wikipedia links below are reading aids, not mathematical citations f
 - [Field extensions](https://en.wikipedia.org/wiki/Field_extension) build larger number systems from smaller ones.
 - [Polynomial factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields) splits a polynomial into pieces that multiply back to the original.
 - [Error correction](https://en.wikipedia.org/wiki/Error_correction_code) adds information that helps repair damaged data.
-- [Hamming codes](https://en.wikipedia.org/wiki/Hamming_code) repair one wrong bit in the supported binary words.
+- [Hamming codes](https://en.wikipedia.org/wiki/Hamming_code) repair one wrong bit in the supported <abbr title="Binary means using only the symbols 0 and 1.">binary</abbr> words.
 - [BCH codes](https://en.wikipedia.org/wiki/BCH_code) use a polynomial to protect a chosen number of bits.
 - [Reed-Solomon codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction) protect lists of symbols rather than just individual bits.
 - [Reed-Muller codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code) build binary words by evaluating products of variables.
 - [Code bounds](https://en.wikipedia.org/wiki/Singleton_bound) put limits on how many protected words can fit at a chosen separation.
-- [Weight enumerators](https://en.wikipedia.org/wiki/Weight_enumerator) count protected words by their numbers of non-zero symbols.
+- [Weight enumerators](https://en.wikipedia.org/wiki/Weight_enumerator) count protected words by their numbers of non-zero symbols, called their <abbr title="Weight is the number of non-zero symbols in a word.">weight</abbr>.
 - [Dual codes](https://en.wikipedia.org/wiki/Dual_code) describe the checks that every protected word must satisfy.
+
+For example, Hamming encoding turns 4 data bits into 7 bits.
+If one of those 7 bits is wrong, the decoder recovers the original 4 bits.
+Students and teachers can use this example to study coding theory.
 
 **Worked example**
 
@@ -55,9 +59,9 @@ assert_eq!(field.add(5, 4), 2);
 ```
 
 All answers are exact integers.
-There is no rounding or floating-point arithmetic.
-The library uses fixed small sizes and caller-provided output space.
-It needs no other library and can run without an operating system.
+There is no rounding or <abbr title="Floating-point arithmetic stores numbers with a limited number of significant digits.">floating-point arithmetic</abbr>.
+The library uses fixed small sizes and <abbr title="Output space is memory that the caller supplies for a function to write its answer.">caller-provided output space</abbr>.
+It needs no other library and can run without an <abbr title="An operating system manages a computer and runs its programs.">operating system</abbr>.
 See each function below for its inputs, limits and failure conditions.
 
 ## Words to know
