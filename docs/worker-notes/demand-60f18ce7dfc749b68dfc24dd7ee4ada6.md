@@ -40,3 +40,4 @@ Full rerun passed Rust and Go stages and has reached Perl tests again. No new fa
 Perl suite is still running in the full rerun. AUnit build/output relocation was independently verified with all 14 tests passing.
 Repository Perl tests passed again; standalone distribution tests are running. Continue waiting for the full rerun within the remaining session time.
 Full rerun passed Perl, C, Fortran, WebAssembly, Java, R and Python binding stages; fresh wheel and remaining MATLAB/Excel/Ada stages are next.
+MATLAB/Octave and all 47 Excel tests passed in the final rerun. XLL checks are running before the final Ada/AUnit stage.
