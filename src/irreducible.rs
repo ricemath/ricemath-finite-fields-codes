@@ -345,6 +345,8 @@ pub fn first_primitive(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Er
 /// # See also
 ///
 /// [`count_primitive`], [`is_irreducible`], [`first_irreducible`].
+/// Compare the primitive count with [`count_primitive`]; use [`first_irreducible`]
+/// to find a candidate and [`is_irreducible`] to test one.
 ///
 /// Reading aid: [Irreducible polynomials](https://en.wikipedia.org/wiki/Irreducible_polynomial).
 /// # Errors
@@ -407,6 +409,8 @@ pub fn count_irreducible(field: Fp, m: usize) -> Result<u128, Error> {
 /// # See also
 ///
 /// [`count_irreducible`], [`is_primitive`], [`first_primitive`].
+/// Compare the total irreducible count with [`count_irreducible`]; use [`first_primitive`]
+/// to find a candidate and [`is_primitive`] to test one.
 ///
 /// Reading aid: [Primitive polynomials](https://en.wikipedia.org/wiki/Primitive_polynomial_(field_theory)).
 /// # Errors

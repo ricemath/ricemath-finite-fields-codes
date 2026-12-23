@@ -34,10 +34,22 @@ fn plain_public_function_summaries() {
     let functions = public_docs();
     assert!(functions.len() >= 69);
     for (name, docs) in functions {
-        let opening = docs.split("\n\n").next().unwrap();
-        assert!(opening.split_whitespace().count() >= 15, "{name}: {opening}");
+        let opening = docs
+            .split("\n\n")
+            .next()
+            .unwrap()
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
+        assert!(
+            opening.split_whitespace().count() >= 15,
+            "{name}: {opening}"
+        );
         assert!(opening.contains("Use "), "{name}: missing usage context");
-        assert!(!opening.contains("https://"), "{name}: reading before summary");
+        assert!(
+            !opening.contains("https://"),
+            "{name}: reading before summary"
+        );
     }
 }
 
