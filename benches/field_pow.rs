@@ -1,3 +1,5 @@
+//! Manual comparison of prime-field modular exponentiation implementations.
+
 use std::hint::black_box;
 use std::time::Instant;
 

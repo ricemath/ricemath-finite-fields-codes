@@ -36,3 +36,5 @@ Nothing yet.
 - Codes: Hamming, extended Hamming, BCH, Reed-Solomon and Reed-Muller. Each has encode and decode functions where it makes sense.
 - Bounds and weights: sphere volume, Singleton, Hamming, Gilbert-Varshamov, Plotkin and Griesmer bounds, weight distribution, Krawtchouk polynomials and the MacWilliams transform.
 - Shared items: `Error`, `Factor`, `BinaryDecoded`, `MAX_DEGREE`, `MAX_LEN`, `MAX_EXT_DEGREE` and `VERSION`.
+
+- Use Montgomery multiplication for repeated modular products in odd-prime field powers and orders.
