@@ -2993,7 +2993,7 @@ int main(void) {
 Printed result:
 
 ```text
-@@OUT@@
+10 7 15 6 (4 values)
 ```
 
 - **Method:** It uses a radix-2 transform with exact modular arithmetic, so no value is ever rounded.
@@ -3056,7 +3056,7 @@ int main(void) {
 Printed result:
 
 ```text
-@@OUT@@
+1 2 3 4 (4 values)
 ```
 
 - **Method:** It uses a radix-2 transform with exact modular arithmetic, so no value is ever rounded.
@@ -3127,7 +3127,7 @@ int main(void) {
 Printed result:
 
 ```text
-@@OUT@@
+4 13 5 15 (4 values)
 ```
 
 - **Method:** It transforms both lists with a root of unity, multiplies them point by point and transforms back. The result is exact.
