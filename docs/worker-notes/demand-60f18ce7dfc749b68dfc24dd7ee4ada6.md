@@ -39,3 +39,4 @@ About five minutes remain in the session. The full rerun has passed generator te
 Full rerun passed Rust and Go stages and has reached Perl tests again. No new failures; final gate status pending.
 Perl suite is still running in the full rerun. AUnit build/output relocation was independently verified with all 14 tests passing.
 Repository Perl tests passed again; standalone distribution tests are running. Continue waiting for the full rerun within the remaining session time.
+Full rerun passed Perl, C, Fortran, WebAssembly, Java, R and Python binding stages; fresh wheel and remaining MATLAB/Excel/Ada stages are next.
