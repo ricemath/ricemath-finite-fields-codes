@@ -124,6 +124,31 @@ These links are reading aids, separate from the library's mathematical citations
 - **[Output buffer](https://en.wikipedia.org/wiki/Data_buffer):** space supplied by the caller for a function to write its result.
 - **[Overflow](https://en.wikipedia.org/wiki/Integer_overflow):** a result that does not fit the integer type used for it.
 
+- **[Repeated squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring):** computing a power by squaring and multiplying only the powers selected by the exponent's binary digits.
+- **[Euclidean algorithm](https://en.wikipedia.org/wiki/Euclidean_algorithm):** finding a gcd by repeatedly replacing a pair with the divisor and remainder; the extended version also finds coefficients expressing that gcd.
+- **[Horner's rule](https://en.wikipedia.org/wiki/Horner%27s_method):** evaluating a polynomial by repeatedly multiplying the current result by the input and adding the next coefficient.
+- **[Miller-Rabin test](https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test):** checking primality by testing powers for chosen bases; the fixed bases here give an exact answer for 32-bit inputs.
+- **[Rabin's irreducibility test](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields):** deciding irreducibility using prime-th powers and polynomial gcds; it is different from the Miller-Rabin primality test.
+- **[Cantor-Zassenhaus method](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields):** splitting a product of equal-degree irreducible factors using trial polynomials, powers and gcds.
+- **[Berlekamp-Massey method](https://en.wikipedia.org/wiki/Berlekamp%E2%80%93Massey_algorithm):** finding a shortest recurrence, a rule expressing each term from previous terms; decoders use its coefficients to locate errors.
+- **[Chien search](https://en.wikipedia.org/wiki/Chien_search):** finding error positions by testing a locator polynomial at each possible position's field value.
+- **[Forney's formula](https://en.wikipedia.org/wiki/Forney_algorithm):** calculating error values from a syndrome polynomial, an error locator and its derivative.
+- **[Majority logic](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code):** recovering a message coefficient by choosing the value supported by most of several parity checks.
+- **[Binomial coefficient](https://en.wikipedia.org/wiki/Binomial_coefficient):** the number of ways to choose a given number of positions from a larger set, without regard to order.
+- **[Matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)):** a rectangular array of numbers; its entries can describe how input coordinates contribute to output coordinates, or hold the rows that generate a code.
+- **[Matrix trace](https://en.wikipedia.org/wiki/Trace_(linear_algebra)):** the sum of a square matrix's diagonal entries, whose row and column positions match.
+- **[Determinant](https://en.wikipedia.org/wiki/Determinant):** a number calculated from a square matrix; it is zero exactly when that matrix is not invertible over the field.
+- **[Gaussian elimination](https://en.wikipedia.org/wiki/Gaussian_elimination):** using row operations to remove matrix entries and expose pivots, the non-zero entries used to remove other entries in their columns.
+- **[Quotient ring](https://en.wikipedia.org/wiki/Quotient_ring):** here, polynomial arithmetic in which polynomials differing by a multiple of the modulus represent the same element.
+- **[Zero divisor](https://en.wikipedia.org/wiki/Zero_divisor):** a non-zero element that multiplies another non-zero element to zero; such an element has no inverse.
+- **[Linear code](https://en.wikipedia.org/wiki/Linear_code):** a set of words closed under addition and multiplication by field elements.
+- **[Independent rows](https://en.wikipedia.org/wiki/Linear_independence):** rows for which no non-trivial linear combination is zero; dependent rows can describe the same codeword using different messages.
+- **[Exclusive or](https://en.wikipedia.org/wiki/Exclusive_or):** addition of bits modulo two; equal bits give zero and different bits give one.
+- **[Recurrence](https://en.wikipedia.org/wiki/Recurrence_relation):** a rule for finding a sequence term from earlier terms.
+- **[Locator polynomial](https://en.wikipedia.org/wiki/Chien_search):** a polynomial whose roots identify error positions through the code's chosen field element.
+- **[Canonical form](https://en.wikipedia.org/wiki/Canonical_form):** a single standard representation chosen so that equivalent results compare equal.
+- **[Upper and lower bounds](https://en.wikipedia.org/wiki/Upper_and_lower_bounds):** an upper bound limits a quantity from above, and a lower bound limits it from below; neither alone proves that equality is attainable.
+
 ## How the parts fit together
 
 Choose the branch that matches your problem.
@@ -154,6 +179,10 @@ A zero syndrome alone does not prove that the received word is the one that was 
 
 **In plain words:** Makes a number system that wraps around at a prime number. You need it first, before you do any other field work.
 
+**More detail:** The result stores the checked prime for later arithmetic. The [Miller-Rabin test](https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test) uses fixed trial bases that give an exact decision throughout the supported 32-bit range.
+
+**How it fits:** Use [is_prime](#is_prime) to ask only for a yes or no answer, or keep this field for [Fp::add](#fpadd).
+
 **Inputs:** `p`, a prime number from 2 to 4294967295 (it must fit in 32 bits).
 
 **Result:** A field value for arithmetic modulo `p`.
@@ -165,6 +194,10 @@ A zero syndrome alone does not prove that the received word is the one that was 
 ### Fp::modulus
 
 **In plain words:** Tells you the prime that the field wraps around at. You need it when you must loop over all numbers of the field.
+
+**More detail:** The result is the same prime passed to the constructor. This is a stored-value lookup, with no new [primality test](https://en.wikipedia.org/wiki/Primality_test) or arithmetic search.
+
+**How it fits:** Use the prime when preparing coefficients for [poly::add](#polyadd).
 
 **Inputs:** A field.
 
@@ -178,6 +211,10 @@ A zero syndrome alone does not prove that the received word is the one that was 
 
 **In plain words:** Brings any large whole number into the field. The answer is the remainder after you divide by the prime.
 
+**More detail:** The result is the representative between zero and one less than the prime. [Modular reduction](https://en.wikipedia.org/wiki/Modular_arithmetic) divides by the prime and keeps the remainder, without rounding.
+
+**How it fits:** Use this to prepare numbers for [Fp::mul](#fpmul).
+
 **Inputs:** `a`, a whole number from 0 to 2^64 - 1.
 
 **Result:** A number from 0 to `p` - 1.
@@ -189,6 +226,10 @@ A zero syndrome alone does not prove that the received word is the one that was 
 ### Fp::add
 
 **In plain words:** Adds two numbers of the field. The answer wraps around at the prime.
+
+**More detail:** The result represents the sum in the field. [Modular addition](https://en.wikipedia.org/wiki/Modular_arithmetic) forms the integer sum in a wider type and keeps its remainder after division by the prime.
+
+**How it fits:** Use [Fp::sub](#fpsub) to undo an addition.
 
 **Inputs:** `a` and `b`, each from 0 to `p` - 1.
 
@@ -202,6 +243,10 @@ A zero syndrome alone does not prove that the received word is the one that was 
 
 **In plain words:** Subtracts one number of the field from another. The answer wraps around at the prime, so it is never negative.
 
+**More detail:** The result represents the difference in the field. [Modular subtraction](https://en.wikipedia.org/wiki/Modular_arithmetic) adds the prime before subtracting, then reduces to a non-negative representative.
+
+**How it fits:** Use [Fp::add](#fpadd) to add the subtracted value back.
+
 **Inputs:** `a` and `b`, each from 0 to `p` - 1.
 
 **Result:** A number from 0 to `p` - 1.
@@ -213,6 +258,10 @@ A zero syndrome alone does not prove that the received word is the one that was 
 ### Fp::neg
 
 **In plain words:** Gives the number that you add to the input to get zero.
+
+**More detail:** The result is the additive inverse: adding it to the input gives zero. [Modular negation](https://en.wikipedia.org/wiki/Modular_arithmetic) keeps zero unchanged and otherwise subtracts the reduced input from the prime.
+
+**How it fits:** Combine this with [Fp::add](#fpadd) as an alternative to [Fp::sub](#fpsub).
 
 **Inputs:** `a`, from 0 to `p` - 1.
 
@@ -226,6 +275,10 @@ A zero syndrome alone does not prove that the received word is the one that was 
 
 **In plain words:** Multiplies two numbers of the field. The answer wraps around at the prime.
 
+**More detail:** The result represents the product in the field. [Modular multiplication](https://en.wikipedia.org/wiki/Modular_arithmetic) uses a wide integer for the product before reducing it, so there is no rounding.
+
+**How it fits:** Use [Fp::pow](#fppow) when multiplying the same number repeatedly.
+
 **Inputs:** `a` and `b`, each from 0 to `p` - 1.
 
 **Result:** A number from 0 to `p` - 1.
@@ -237,6 +290,10 @@ A zero syndrome alone does not prove that the received word is the one that was 
 ### Fp::pow
 
 **In plain words:** Multiplies a number by itself many times, and keeps the answer in the field. You need it for large powers that you cannot do by hand.
+
+**More detail:** The result is the chosen power reduced into the field. [Repeated squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring) reads the exponent in binary, squares the running power and multiplies the selected powers. A zero exponent returns one, including for a zero base.
+
+**How it fits:** Use [Fp::mul](#fpmul) for a single product.
 
 **Inputs:** `a`, from 0 to `p` - 1; `e`, the power, a whole number from 0 to 2^64 - 1.
 
@@ -250,6 +307,10 @@ A zero syndrome alone does not prove that the received word is the one that was 
 
 **In plain words:** Finds the number that you multiply by the input to get 1. You need it when you want to divide.
 
+**More detail:** The result multiplies the input to one in the field. The [extended Euclidean algorithm](https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm) finds integer coefficients expressing the gcd of the input and the prime. A non-zero field element has gcd one and therefore has an inverse.
+
+**How it fits:** Use [Fp::div](#fpdiv) when you want a quotient directly.
+
 **Inputs:** `a`, from 0 to `p` - 1.
 
 **Result:** A number from 1 to `p` - 1.
@@ -261,6 +322,10 @@ A zero syndrome alone does not prove that the received word is the one that was 
 ### Fp::div
 
 **In plain words:** Divides one number of the field by another. The answer is exact and it stays in the field.
+
+**More detail:** The result is the numerator multiplied by the denominator's inverse. This [finite-field division](https://en.wikipedia.org/wiki/Finite_field) solves multiplication by the denominator exactly, rather than returning an ordinary fraction.
+
+**How it fits:** Use [Fp::inv](#fpinv) if the same inverse will be reused.
 
 **Inputs:** `a` and `b`, each from 0 to `p` - 1.
 
@@ -274,6 +339,10 @@ A zero syndrome alone does not prove that the received word is the one that was 
 
 **In plain words:** Tells you how many times you must multiply a number by itself to get 1. It helps you to find numbers that make good codes.
 
+**More detail:** The result is the smallest positive exponent that returns one. The [multiplicative-order method](https://en.wikipedia.org/wiki/Order_(group_theory)) starts with the number of non-zero field elements and removes prime factors when a smaller exponent still works.
+
+**How it fits:** Compare the result with one less than [Fp::modulus](#fpmodulus), or request a generator with [Fp::primitive_root](#fpprimitive_root).
+
 **Inputs:** `a`, from 1 to `p` - 1.
 
 **Result:** A whole number from 1 to `p` - 1 that divides `p` - 1.
@@ -286,6 +355,10 @@ A zero syndrome alone does not prove that the received word is the one that was 
 
 **In plain words:** Finds a number whose powers make every non-zero number of the field. You need it to build codes that use all the field.
 
+**More detail:** The result is the smallest element that generates every non-zero field element by taking powers. The [primitive-root test](https://en.wikipedia.org/wiki/Primitive_root_modulo_n) rejects candidates whose powers return one too early, using the prime divisors of one less than the field prime.
+
+**How it fits:** Use [Fp::order](#fporder) to check an element chosen for [rs_generator](#rs_generator).
+
 **Inputs:** A field.
 
 **Result:** The smallest primitive root, a number from 1 to `p` - 1.
@@ -297,6 +370,10 @@ A zero syndrome alone does not prove that the received word is the one that was 
 ### is_prime
 
 **In plain words:** Tells you if a number is a prime. You need it before you make a field.
+
+**More detail:** The boolean result says whether the integer is prime. The [Miller-Rabin test](https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test) checks a fixed set of bases, so the result is deterministic and exact for every supported 32-bit input.
+
+**How it fits:** Call [Fp::new](#fpnew) when you also need a field value.
 
 **Inputs:** `n`, a whole number from 0 to 4294967295.
 
@@ -314,6 +391,10 @@ All polynomial functions take a field and lists of coefficients, lowest power fi
 
 **In plain words:** Tells you the highest power of `x` in a polynomial. The zero polynomial has no degree.
 
+**More detail:** The result locates the last non-zero coefficient, whose position is the highest power. This [polynomial degree](https://en.wikipedia.org/wiki/Degree_of_a_polynomial) scan ignores trailing zeros and returns no degree when all coefficients are zero.
+
+**How it fits:** Use it to inspect an answer from [poly::mul](#polymul).
+
 **Inputs:** `a`, a list of coefficients.
 
 **Result:** The degree, or nothing for the zero polynomial.
@@ -325,6 +406,10 @@ All polynomial functions take a field and lists of coefficients, lowest power fi
 ### poly::add
 
 **In plain words:** Adds two polynomials.
+
+**More detail:** The output contains the coefficient of each power in the sum. [Polynomial addition](https://en.wikipedia.org/wiki/Polynomial) adds matching coefficients in the prime field and treats missing higher coefficients as zero. The returned length omits trailing zeros.
+
+**How it fits:** Use [poly::sub](#polysub) to subtract a polynomial again.
 
 **Inputs:** A field; `a` and `b`, lists of coefficients below `p`; `out`, a list to hold the answer.
 
@@ -338,6 +423,10 @@ All polynomial functions take a field and lists of coefficients, lowest power fi
 
 **In plain words:** Subtracts one polynomial from another.
 
+**More detail:** The output contains the coefficient of each power in the difference. [Polynomial subtraction](https://en.wikipedia.org/wiki/Polynomial) subtracts matching coefficients in the prime field and treats missing higher coefficients as zero. The returned length omits trailing zeros.
+
+**How it fits:** Use [poly::add](#polyadd) to add the subtracted polynomial back.
+
 **Inputs:** A field; `a` and `b`, lists of coefficients below `p`; `out`, a list to hold the answer.
 
 **Result:** The length of the answer, written to `out`.
@@ -349,6 +438,10 @@ All polynomial functions take a field and lists of coefficients, lowest power fi
 ### poly::scale
 
 **In plain words:** Multiplies each coefficient of a polynomial by one number.
+
+**More detail:** The output multiplies every coefficient by the same field element. This [scalar multiplication](https://en.wikipedia.org/wiki/Polynomial) changes coefficient values without introducing higher powers. Scaling by zero gives the zero polynomial.
+
+**How it fits:** Use [poly::monic](#polymonic) when the desired scale makes the leading coefficient one.
 
 **Inputs:** A field; `a`, a list of coefficients below `p`; `c`, a number below `p`; `out`, a list to hold the answer.
 
@@ -362,6 +455,10 @@ All polynomial functions take a field and lists of coefficients, lowest power fi
 
 **In plain words:** Multiplies two polynomials.
 
+**More detail:** Each output coefficient adds all input products whose powers have the same sum. This is [schoolbook polynomial multiplication](https://en.wikipedia.org/wiki/Polynomial), with every coefficient calculated in the prime field. The final degree must fit the limit of 64.
+
+**How it fits:** Use [poly::mul_mod](#polymul_mod) when you need only a remainder after multiplication.
+
 **Inputs:** A field; `a` and `b`, lists of coefficients below `p`; `out`, a list to hold the answer.
 
 **Result:** The length of the answer, written to `out`.
@@ -373,6 +470,10 @@ All polynomial functions take a field and lists of coefficients, lowest power fi
 ### poly::div_rem
 
 **In plain words:** Divides one polynomial by another and gives the quotient and the remainder. You need it for long division, as with whole numbers.
+
+**More detail:** The outputs satisfy dividend equals divisor times quotient plus remainder. [Polynomial long division](https://en.wikipedia.org/wiki/Polynomial_long_division) cancels the highest remaining term at each step. A non-zero remainder has smaller degree than the divisor.
+
+**How it fits:** Use [poly::rem](#polyrem) when you do not need the quotient.
 
 **Inputs:** A field; `a`, the polynomial to divide; `b`, the divisor, not zero; `quotient` and `remainder`, lists to hold the answers.
 
@@ -386,6 +487,10 @@ All polynomial functions take a field and lists of coefficients, lowest power fi
 
 **In plain words:** Gives the remainder when you divide one polynomial by another.
 
+**More detail:** The output is the part left after division by the divisor. [Polynomial long division](https://en.wikipedia.org/wiki/Polynomial_long_division) removes leading terms until the remainder is zero or has smaller degree than the divisor.
+
+**How it fits:** Use [poly::div_rem](#polydiv_rem) when you also need the quotient.
+
 **Inputs:** A field; `a`, the polynomial to divide; `b`, the divisor, not zero; `out`, a list to hold the answer.
 
 **Result:** The length of the remainder, written to `out`.
@@ -397,6 +502,10 @@ All polynomial functions take a field and lists of coefficients, lowest power fi
 ### poly::monic
 
 **In plain words:** Scales a polynomial so that its highest coefficient is 1. You need it to compare polynomials in a standard form.
+
+**More detail:** The output has leading coefficient one unless the input is zero, which stays zero. [Monic normalization](https://en.wikipedia.org/wiki/Monic_polynomial) multiplies all coefficients by the inverse of the leading coefficient.
+
+**How it fits:** Use this to compare the normalized result of [poly::gcd](#polygcd).
 
 **Inputs:** A field; `a`, a list of coefficients below `p`; `out`, a list to hold the answer.
 
@@ -410,6 +519,10 @@ All polynomial functions take a field and lists of coefficients, lowest power fi
 
 **In plain words:** Finds the largest polynomial that divides two polynomials. You need it to find out if two polynomials share a factor.
 
+**More detail:** The result is a common divisor of greatest degree, normalized to leading coefficient one. The [Euclidean algorithm](https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor) replaces each pair by the divisor and remainder until the remainder vanishes. Two zero inputs give the zero polynomial.
+
+**How it fits:** Use [poly::div_rem](#polydiv_rem) to check that the result divides each input.
+
 **Inputs:** A field; `a` and `b`, lists of coefficients below `p`; `out`, a list to hold the answer.
 
 **Result:** The length of the answer (a monic polynomial), written to `out`.
@@ -421,6 +534,10 @@ All polynomial functions take a field and lists of coefficients, lowest power fi
 ### poly::eval
 
 **In plain words:** Puts a number into a polynomial and gives the result. You need it to check if a number is a root.
+
+**More detail:** The result is the field value obtained by substituting the input number for the variable. [Horner's rule](https://en.wikipedia.org/wiki/Horner%27s_method) starts at the highest coefficient and repeatedly multiplies by the input value and adds the next coefficient.
+
+**How it fits:** Use it to test roots of a result from [poly::mul](#polymul).
 
 **Inputs:** A field; `a`, a list of coefficients below `p`; `x`, a number below `p`.
 
@@ -434,6 +551,10 @@ All polynomial functions take a field and lists of coefficients, lowest power fi
 
 **In plain words:** Gives the slope polynomial of a polynomial, that is, its formal derivative. You need it to find repeated factors.
 
+**More detail:** The output is a formal derivative, defined by the coefficient rule rather than by taking a limit. The [formal-derivative method](https://en.wikipedia.org/wiki/Formal_derivative) multiplies each coefficient by its power in the prime field and lowers that power. A non-constant polynomial can have zero derivative in a finite field.
+
+**How it fits:** Pass the derivative and original polynomial to [poly::gcd](#polygcd) to investigate repeated factors.
+
 **Inputs:** A field; `a`, a list of coefficients below `p`; `out`, a list to hold the answer.
 
 **Result:** The length of the answer, written to `out`.
@@ -446,6 +567,10 @@ All polynomial functions take a field and lists of coefficients, lowest power fi
 
 **In plain words:** Multiplies two polynomials and keeps only the remainder after division by a third one. The answer stays small.
 
+**More detail:** The result is the remainder of the product after division by the modulus polynomial. This [polynomial remainder calculation](https://en.wikipedia.org/wiki/Polynomial_long_division) can use an intermediate product larger than the public polynomial degree limit, then reduce it before returning.
+
+**How it fits:** Use [poly::pow_mod](#polypow_mod) to repeat multiplication modulo the same polynomial.
+
 **Inputs:** A field; `a` and `b`, lists of coefficients below `p`; `m`, the modulus polynomial, not zero; `out`, a list to hold the answer.
 
 **Result:** The length of the answer, written to `out`.
@@ -457,6 +582,10 @@ All polynomial functions take a field and lists of coefficients, lowest power fi
 ### poly::pow_mod
 
 **In plain words:** Raises a polynomial to a large power and keeps only the remainder after division by another polynomial.
+
+**More detail:** The output is the polynomial power reduced modulo the chosen polynomial. [Repeated squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring) reduces after each multiplication, keeping intermediate remainders small. The answer is exact even for the largest supported exponent.
+
+**How it fits:** Use [poly::mul_mod](#polymul_mod) for one multiplication with the same reduction.
 
 **Inputs:** A field; `a`, a list of coefficients below `p`; `e`, the power, from 0 to 2^64 - 1; `m`, the modulus polynomial, not zero; `out`, a list to hold the answer.
 
@@ -474,17 +603,25 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **In plain words:** Makes a larger number system from a small field and a polynomial. You need it when a prime field is too small.
 
+**More detail:** The result stores a prime field and a monic modulus of degree 1 to 32. The [quotient-ring construction](https://en.wikipedia.org/wiki/Quotient_ring) accepts reducible moduli too; only an irreducible modulus guarantees a field. With a reducible modulus, a non-zero element can lack an inverse.
+
+**How it fits:** Check the modulus with [is_irreducible](#is_irreducible), or obtain one with [first_irreducible](#first_irreducible), before requiring field laws.
+
 **Inputs:** A field; `modulus`, a monic polynomial (highest coefficient 1) of degree 1 to 32 with coefficients below `p`.
 
 **Result:** An extension field value.
 
-**It fails when:** The modulus is not monic, its degree is outside 1 to 32, a coefficient is not below `p`, or the polynomial is not irreducible.
+**It fails when:** The modulus is not monic, its degree is outside 1 to 32, or a coefficient is not below `p`.
 
 **Method:** It checks the polynomial and stores it.
 
 ### ExtField::add
 
 **In plain words:** Adds two elements of an extension field.
+
+**More detail:** The output gives the sum as exactly one coefficient for each power below the modulus degree. [Polynomial addition](https://en.wikipedia.org/wiki/Polynomial) adds matching coefficients in the starting prime field. No reduction by the modulus is needed because addition introduces no higher powers.
+
+**How it fits:** Use [ExtField::sub](#extfieldsub) to undo an addition.
 
 **Inputs:** `a` and `b`, elements of the field; `out`, a list of `m` places.
 
@@ -498,6 +635,10 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **In plain words:** Subtracts one element of an extension field from another.
 
+**More detail:** The output gives the difference in the same fixed-length representation as the inputs. [Polynomial subtraction](https://en.wikipedia.org/wiki/Polynomial) subtracts matching coefficients in the starting prime field, so each coefficient stays below the prime.
+
+**How it fits:** Use [ExtField::add](#extfieldadd) to add the subtracted element back.
+
 **Inputs:** `a` and `b`, elements of the field; `out`, a list of `m` places.
 
 **Result:** The difference, written to `out`.
@@ -509,6 +650,10 @@ An extension field element is a list of coefficients below `p`. The list has the
 ### ExtField::mul
 
 **In plain words:** Multiplies two elements of an extension field.
+
+**More detail:** The output represents the product with degree below that of the modulus. [Quotient-ring multiplication](https://en.wikipedia.org/wiki/Quotient_ring) multiplies the polynomial representatives and keeps their remainder after division by the modulus.
+
+**How it fits:** Use [ExtField::pow](#extfieldpow) for repeated products of one element.
 
 **Inputs:** `a` and `b`, elements of the field; `out`, a list of `m` places.
 
@@ -522,6 +667,10 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **In plain words:** Finds the element that you multiply by the input to get 1. You need it to divide.
 
+**More detail:** The output is an element whose product with the input is one. The polynomial [extended Euclidean algorithm](https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm) finds such an element when the input and modulus have constant gcd. With a reducible modulus, some non-zero inputs have no inverse.
+
+**How it fits:** Check products with [ExtField::mul](#extfieldmul), or test the modulus with [is_irreducible](#is_irreducible).
+
 **Inputs:** `a`, an element of the field; `out`, a list of `m` places.
 
 **Result:** The inverse, written to `out`.
@@ -533,6 +682,10 @@ An extension field element is a list of coefficients below `p`. The list has the
 ### ExtField::pow
 
 **In plain words:** Multiplies an element by itself many times.
+
+**More detail:** The output is the chosen power represented below the modulus degree. [Repeated squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring) uses the binary exponent and reduces every product by the modulus. A zero exponent returns one, including for the zero element.
+
+**How it fits:** Use [ExtField::mul](#extfieldmul) for one product, or [ExtField::frobenius](#extfieldfrobenius) for the prime-th power.
 
 **Inputs:** `a`, an element of the field; `e`, the power, from 0 to 2^64 - 1; `out`, a list of `m` places.
 
@@ -546,6 +699,10 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **In plain words:** Raises an element to the power `p`. This map keeps sums and products, and you need it to study roots of polynomials.
 
+**More detail:** The output is the input raised to the starting prime. The [Frobenius map](https://en.wikipedia.org/wiki/Frobenius_endomorphism) preserves addition and multiplication, and the implementation computes it with the ordinary power routine. For an irreducible modulus, repeated applications visit the element's conjugates.
+
+**How it fits:** Use [ExtField::trace](#extfieldtrace) or [ExtField::min_poly](#extfieldmin_poly) to summarize these related elements.
+
 **Inputs:** `a`, an element of the field; `out`, a list of `m` places.
 
 **Result:** The element to the power `p`, written to `out`.
@@ -558,29 +715,41 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **In plain words:** Gives one number of the small field that sums up an element of the large field.
 
+**More detail:** The result is a single coefficient in the starting field. The [matrix trace](https://en.wikipedia.org/wiki/Trace_(linear_algebra)) adds the diagonal entries of the matrix representing multiplication by the input. For an irreducible modulus this equals the sum of the Frobenius images; the matrix definition also works for reducible moduli.
+
+**How it fits:** Use [ExtField::norm](#extfieldnorm) for the corresponding product-like summary.
+
 **Inputs:** `a`, an element of the field.
 
 **Result:** A number from 0 to `p` - 1.
 
 **It fails when:** An input is not valid.
 
-**Method:** It adds the element and its images under the Frobenius map.
+**Method:** It adds the diagonal entries of the multiplication matrix. For an irreducible modulus, this equals adding the element and its images under the Frobenius map.
 
 ### ExtField::norm
 
 **In plain words:** Gives one number of the small field that is the product of an element and its conjugates.
 
+**More detail:** The result is a single coefficient in the starting field. The [determinant](https://en.wikipedia.org/wiki/Determinant) of the multiplication matrix is computed by eliminating entries with row operations in the prime field. For an irreducible modulus it equals the product of the Frobenius images; the matrix definition also works for reducible moduli.
+
+**How it fits:** Use [ExtField::trace](#extfieldtrace) for the corresponding sum-like summary.
+
 **Inputs:** `a`, an element of the field.
 
 **Result:** A number from 0 to `p` - 1.
 
 **It fails when:** An input is not valid.
 
-**Method:** It multiplies the element by its images under the Frobenius map.
+**Method:** It computes the determinant of the multiplication matrix by Gaussian elimination. For an irreducible modulus, this equals multiplying the element by its images under the Frobenius map.
 
 ### ExtField::min_poly
 
 **In plain words:** Finds the smallest polynomial over the small field that has the element as a root. You need it to build BCH codes.
+
+**More detail:** The result is the shortest monic polynomial over the starting field that vanishes at the element. The [minimal-polynomial method](https://en.wikipedia.org/wiki/Minimal_polynomial_(field_theory)) finds the first linear dependence among successive powers of the element by Gaussian elimination. It works for reducible moduli too; for a field, its result also equals the product over the distinct Frobenius conjugates.
+
+**How it fits:** Use [ExtField::frobenius](#extfieldfrobenius) to inspect the images, or [poly::eval](#polyeval) for roots lying in the starting field.
 
 **Inputs:** `a`, an element of the field; `out`, a list that holds the polynomial.
 
@@ -588,11 +757,15 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **It fails when:** An input is not valid, or `out` is too short.
 
-**Method:** It multiplies the factors `x` minus each conjugate of the element.
+**Method:** It finds the first linear dependence among successive powers by Gaussian elimination. For an irreducible modulus, this equals multiplying the factors `x` minus each distinct conjugate of the element.
 
 ### ExtField::order
 
 **In plain words:** Tells you how many times you must multiply an element by itself to get 1.
+
+**More detail:** The result is the least positive exponent that returns one. The [multiplicative-order method](https://en.wikipedia.org/wiki/Order_(group_theory)) removes prime factors from the number of non-zero elements while smaller powers still give one. The candidate size must fit in 64 bits. For a reducible modulus, a result exists here only when the element raised to that candidate size is one; otherwise it returns a no-value error.
+
+**How it fits:** Compare with [order_of_x](#order_of_x), which asks specifically about the residue of the polynomial variable.
 
 **Inputs:** `a`, a non-zero element of the field.
 
@@ -608,6 +781,10 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **In plain words:** Tells you if a polynomial can be split into smaller polynomials. You need it to check a modulus for an extension field.
 
+**More detail:** True means the polynomial has no factor of smaller positive degree over the starting field. [Rabin's test](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields) uses repeated prime-th powers and gcd checks, without constructing the enormous powers as integers. The decision is exact for the supported degree range.
+
+**How it fits:** Use a successful modulus with [ExtField::new](#extfieldnew), or call [factor](#factor) to find factors when the answer is false.
+
 **Inputs:** A field; `f`, a list of coefficients below `p`, with degree from 1 to 64.
 
 **Result:** True or false.
@@ -619,6 +796,10 @@ An extension field element is a list of coefficients below `p`. The list has the
 ### order_of_x
 
 **In plain words:** Tells you how many times you must multiply `x` by itself, modulo a polynomial, to get 1.
+
+**More detail:** The result is the least positive power of the variable that equals one modulo the polynomial. The [multiplicative-order method](https://en.wikipedia.org/wiki/Order_(group_theory)) reduces the candidate exponent by its prime divisors. The modulus must be irreducible with non-zero constant term, and the group size must fit in 64 bits.
+
+**How it fits:** Use [is_primitive](#is_primitive) to ask whether this order is the largest possible.
 
 **Inputs:** A field; `f`, a polynomial with a non-zero constant coefficient.
 
@@ -632,6 +813,10 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **In plain words:** Tells you if a polynomial is irreducible and if its root makes every non-zero element. You need it for the longest codes.
 
+**More detail:** True means the polynomial is irreducible and its root generates all non-zero elements. The [primitive-polynomial test](https://en.wikipedia.org/wiki/Primitive_polynomial_(field_theory)) combines irreducibility with an order check. Forming the group size can give an overflow error even within the allowed polynomial degree range.
+
+**How it fits:** Use [first_primitive](#first_primitive) to search instead of testing a chosen polynomial.
+
 **Inputs:** A field; `f`, a list of coefficients below `p`, with degree `m` from 1 to 64.
 
 **Result:** True or false.
@@ -643,6 +828,10 @@ An extension field element is a list of coefficients below `p`. The list has the
 ### first_irreducible
 
 **In plain words:** Finds the first irreducible polynomial of a given degree. You need it when you want some modulus and you do not mind which.
+
+**More detail:** The output is the first monic polynomial that passes [Rabin's irreducibility test](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields) in this library's search order. Candidates are ordered first by their largest lower coefficient, then by the integer encoded by those coefficients in base equal to the prime. This is a construction search, with no promise of a short running time for every input.
+
+**How it fits:** Pass a result of degree at most 32 to [ExtField::new](#extfieldnew), or use [is_irreducible](#is_irreducible) to check your own candidate.
 
 **Inputs:** A field; `m`, the degree, from 1 to 64; `out`, a list of at least `m` + 1 places.
 
@@ -656,6 +845,10 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **In plain words:** Finds the first primitive polynomial of a given degree.
 
+**More detail:** The output is the first monic polynomial passing the [primitive-polynomial test](https://en.wikipedia.org/wiki/Primitive_polynomial_(field_theory)) in the library's search order. The order sorts first by the largest lower coefficient and then by the integer encoded by the lower coefficients. The search rejects a group size exceeding 64 bits before testing candidates, and has no general short runtime guarantee.
+
+**How it fits:** Use [first_irreducible](#first_irreducible) when you need field arithmetic without a primitive root.
+
 **Inputs:** A field; `m`, the degree, from 1 to 64; `out`, a list of at least `m` + 1 places.
 
 **Result:** The length of the polynomial, written to `out`.
@@ -667,6 +860,10 @@ An extension field element is a list of coefficients below `p`. The list has the
 ### squarefree_factorization
 
 **In plain words:** Splits a polynomial into parts that have no repeated factor. You need it as the first step of factoring.
+
+**More detail:** Each output groups irreducible factors with the same multiplicity. The [square-free factorization method](https://en.wikipedia.org/wiki/Square-free_polynomial) compares the polynomial with its derivative using gcds. In positive characteristic it also takes prime-th roots to recover repeated factors hidden by a zero derivative.
+
+**How it fits:** Pass each square-free part to [distinct_degree_factorization](#distinct_degree_factorization), or use [factor](#factor) for the whole pipeline.
 
 **Inputs:** A field; `f`, a non-zero polynomial; `out`, a list of factor entries.
 
@@ -680,6 +877,10 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **In plain words:** Groups the factors of a polynomial by their degree. You need it as the second step of factoring.
 
+**More detail:** Each output groups irreducible factors of a single degree. The [distinct-degree method](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields) compares the input with prime-power polynomials using gcds. Repeated Frobenius steps form the needed remainders without forming the prime powers as large integers.
+
+**How it fits:** Start with a part from [squarefree_factorization](#squarefree_factorization), then split each degree group with [equal_degree_factorization](#equal_degree_factorization).
+
 **Inputs:** A field; `f`, a non-zero polynomial without a repeated factor; `out`, a list of factor entries.
 
 **Result:** The number of entries written to `out`.
@@ -692,6 +893,10 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **In plain words:** Splits a polynomial whose factors all have the same degree into those factors. You need it as the last step of factoring.
 
+**More detail:** The outputs are the separate monic irreducible factors of the requested common degree. The [Cantor-Zassenhaus method](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields) uses trial polynomials, powers and gcds to split the product. Trials come from a fixed sequence, and the returned factors have a canonical order.
+
+**How it fits:** Supply a group from [distinct_degree_factorization](#distinct_degree_factorization), or call [factor](#factor) to manage all stages.
+
 **Inputs:** A field; `f`, a non-constant polynomial without a repeated factor; `d`, the degree of each factor, which divides the degree of `f`; `out`, a list of factor entries.
 
 **Result:** The number of factors written to `out`.
@@ -703,6 +908,10 @@ An extension field element is a list of coefficients below `p`. The list has the
 ### factor
 
 **In plain words:** Splits a polynomial into its irreducible parts, with the number of times each part occurs. It answers the question: what is this polynomial made of?
+
+**More detail:** Each output entry records a monic irreducible factor and how often it occurs. The [finite-field factorization pipeline](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields) separates repeated factors, groups by degree and splits equal-degree groups. Factors are sorted by degree and then by their coefficient encoding, giving a reproducible result.
+
+**How it fits:** Use [squarefree_factorization](#squarefree_factorization) if you need only the first stage, or rebuild the product with [poly::mul](#polymul).
 
 **Inputs:** A field; `f`, a non-zero polynomial of degree at most 64; `out`, a list of factor entries.
 
@@ -720,6 +929,10 @@ All Hamming functions work on bit patterns that you pass as a whole number. Bit 
 
 **In plain words:** Turns a short message into a longer word with check bits. It lets the receiver find and repair one wrong bit.
 
+**More detail:** The result packs message bits and parity bits into one integer. The [Hamming construction](https://en.wikipedia.org/wiki/Hamming_code) places parity bits at positions that are powers of two, counting positions from one. The parity groups identify any single wrong bit.
+
+**How it fits:** Pass the received word to [hamming_decode](#hamming_decode), or use [extended_hamming_encode](#extended_hamming_encode) for an additional parity check.
+
 **Inputs:** `r`, the number of check bits, from 2 to 6; `message`, a number with `2^r - r - 1` bits.
 
 **Result:** A codeword of `2^r - 1` bits.
@@ -731,6 +944,10 @@ All Hamming functions work on bit patterns that you pass as a whole number. Bit 
 ### hamming_syndrome
 
 **In plain words:** Computes a check number for a received word. A zero means no error was found. Any other number is the place of the wrong bit.
+
+**More detail:** The result combines the parity checks into a position number. The [Hamming syndrome method](https://en.wikipedia.org/wiki/Hamming_code) takes the exclusive or of the one-based positions of set bits. It identifies a wrong bit only under the one-error assumption; multiple wrong bits can imitate another position or produce zero.
+
+**How it fits:** Use [hamming_decode](#hamming_decode) to apply the indicated correction.
 
 **Inputs:** `r`, from 2 to 6; `word`, a number with `2^r - 1` bits.
 
@@ -744,6 +961,10 @@ All Hamming functions work on bit patterns that you pass as a whole number. Bit 
 
 **In plain words:** Repairs a received word that has at most one wrong bit, and gives back the message.
 
+**More detail:** The result includes the recovered message, corrected word and correction count. The [Hamming decoder](https://en.wikipedia.org/wiki/Hamming_code) flips the position indicated by the syndrome and extracts the data bits. Its guarantee covers at most one wrong bit; larger damage can silently give the wrong message.
+
+**How it fits:** Use [hamming_encode](#hamming_encode) to create words, or [extended_hamming_decode](#extended_hamming_decode) to detect double-bit errors in extended words.
+
 **Inputs:** `r`, from 2 to 6; `word`, a number with `2^r - 1` bits.
 
 **Result:** The message, the repaired codeword and the number of repaired bits.
@@ -756,6 +977,10 @@ All Hamming functions work on bit patterns that you pass as a whole number. Bit 
 
 **In plain words:** Like the Hamming encoder, but it adds one more check bit. The receiver can then also see that two bits are wrong.
 
+**More detail:** The result is a Hamming word with an extra overall parity bit. The [extended Hamming construction](https://en.wikipedia.org/wiki/Hamming_code) makes the total parity even, so a receiver can distinguish a single wrong bit from two wrong bits.
+
+**How it fits:** Use [extended_hamming_decode](#extended_hamming_decode) for the matching receiver, rather than [hamming_decode](#hamming_decode).
+
 **Inputs:** `r`, from 2 to 6; `message`, a number with `2^r - r - 1` bits.
 
 **Result:** A codeword of `2^r` bits.
@@ -767,6 +992,10 @@ All Hamming functions work on bit patterns that you pass as a whole number. Bit 
 ### extended_hamming_decode
 
 **In plain words:** Repairs one wrong bit and reports when two bits are wrong, which it cannot repair.
+
+**More detail:** The result includes the recovered message and any single-bit repair. The [extended Hamming decoder](https://en.wikipedia.org/wiki/Hamming_code) combines the ordinary syndrome with total parity to repair one wrong bit and report two wrong bits. Three or more wrong bits are outside that guarantee and can give misleading results.
+
+**How it fits:** Create the matching word with [extended_hamming_encode](#extended_hamming_encode).
 
 **Inputs:** `r`, from 2 to 6; `word`, a number with `2^r` bits.
 
@@ -784,6 +1013,10 @@ BCH functions work on binary words. The length is `n = 2^m - 1`, and `m` is from
 
 **In plain words:** Gives the polynomial that all words of a BCH code share. You need it to build the code.
 
+**More detail:** The result is a binary polynomial represented by bits. The [BCH construction](https://en.wikipedia.org/wiki/BCH_code) combines the minimal polynomials for the required consecutive root powers, including each distinct factor once. This library uses primitive narrow-sense binary codes of length at most 63.
+
+**How it fits:** Inspect message capacity with [bch_dimension](#bch_dimension), then encode with [bch_encode](#bch_encode).
+
 **Inputs:** `m`, from 2 to 6; `prim`, a primitive polynomial of degree `m`, written as bits; `t`, the number of bit errors to repair.
 
 **Result:** The generator polynomial, written as bits.
@@ -795,6 +1028,10 @@ BCH functions work on binary words. The length is `n = 2^m - 1`, and `m` is from
 ### bch_dimension
 
 **In plain words:** Tells you how many message bits one word of a BCH code holds.
+
+**More detail:** The result is the number of freely chosen message bits. The [BCH dimension calculation](https://en.wikipedia.org/wiki/BCH_code) subtracts the generator degree from the word length because that many low positions hold checks.
+
+**How it fits:** Use the returned size to prepare a message for [bch_encode](#bch_encode).
 
 **Inputs:** `m`, from 2 to 6; `prim`, a primitive polynomial of degree `m`; `t`, the number of errors to repair.
 
@@ -808,6 +1045,10 @@ BCH functions work on binary words. The length is `n = 2^m - 1`, and `m` is from
 
 **In plain words:** Turns a message into a BCH codeword that can survive a few wrong bits.
 
+**More detail:** The result keeps the message in the high bit positions and puts check bits below it. This [systematic BCH encoding](https://en.wikipedia.org/wiki/BCH_code) shifts the message by the generator degree and appends its division remainder. The resulting word polynomial is divisible by the generator.
+
+**How it fits:** Use [bch_decode](#bch_decode) after transmission, or [bch_syndromes](#bch_syndromes) to inspect the checks.
+
 **Inputs:** `m`, from 2 to 6; `prim`; `t`; `message`, a number below `2^k`, where `k` is the dimension.
 
 **Result:** A codeword of `n` bits.
@@ -820,6 +1061,10 @@ BCH functions work on binary words. The length is `n = 2^m - 1`, and `m` is from
 
 **In plain words:** Computes the check values of a received word. They are all zero when the word is a codeword.
 
+**More detail:** The output contains the received polynomial evaluated at the required root powers. This [BCH syndrome calculation](https://en.wikipedia.org/wiki/BCH_code) produces zero values for every valid codeword. Zero values cannot distinguish the transmitted word from another valid codeword.
+
+**How it fits:** Pass the received word to [bch_decode](#bch_decode) for correction, or check an output of [bch_encode](#bch_encode).
+
 **Inputs:** `m`, from 2 to 6; `prim`; `t`; `word`, a number below `2^n`; `out`, a list for `2t` values.
 
 **Result:** The values, written to `out`.
@@ -831,6 +1076,10 @@ BCH functions work on binary words. The length is `n = 2^m - 1`, and `m` is from
 ### bch_decode
 
 **In plain words:** Repairs a received word that has up to `t` wrong bits, and gives back the message.
+
+**More detail:** The result includes the message, repaired word and number of changed bits. [Berlekamp-Massey](https://en.wikipedia.org/wiki/Berlekamp%E2%80%93Massey_algorithm) builds a polynomial whose roots locate errors, and a Chien search tests possible bit positions. Up to the chosen number of errors is guaranteed correct; larger damage may be rejected or decoded to another valid codeword.
+
+**How it fits:** Use [bch_syndromes](#bch_syndromes) for diagnostic checks and [bch_encode](#bch_encode) to create compatible words.
 
 **Inputs:** `m`, from 2 to 6; `prim`; `t`; `word`, a number below `2^n`.
 
@@ -848,6 +1097,10 @@ Reed-Solomon functions work on lists of symbols. Each symbol is a number below t
 
 **In plain words:** Gives the polynomial that all words of a Reed-Solomon code share.
 
+**More detail:** The output polynomial has the required consecutive powers of the chosen element as roots. The [Reed-Solomon construction](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction) multiplies the corresponding linear factors. The chosen element must have exactly the word length as its order, so that length divides one less than the prime.
+
+**How it fits:** Use [Fp::order](#fporder) to check the chosen element before calling [rs_encode](#rs_encode).
+
 **Inputs:** A field; `n`, the length, from 2 to 64; `k`, the number of message symbols, from 1 to `n` - 1; `alpha`, a number of order `n`; `out`, a list of `n - k + 1` places.
 
 **Result:** The generator polynomial, written to `out`.
@@ -859,6 +1112,10 @@ Reed-Solomon functions work on lists of symbols. Each symbol is a number below t
 ### rs_encode
 
 **In plain words:** Turns a message into a Reed-Solomon codeword. The check symbols come first, then the message.
+
+**More detail:** The output places check symbols before the unchanged message symbols. [Systematic Reed-Solomon encoding](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction) shifts the message polynomial and subtracts the remainder after division by the generator. The resulting word has zero syndrome values.
+
+**How it fits:** Check with [rs_syndromes](#rs_syndromes), or repair a received copy with [rs_decode](#rs_decode).
 
 **Inputs:** A field; `n`; `k`; `alpha`; `message`, `k` symbols below `p`; `out`, a list of `n` places.
 
@@ -872,6 +1129,10 @@ Reed-Solomon functions work on lists of symbols. Each symbol is a number below t
 
 **In plain words:** Computes the check values of a received word. They are all zero when the word has no damage.
 
+**More detail:** The output contains evaluations of the received polynomial at the generator roots. The [Reed-Solomon syndrome method](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction) gives all zeros for any valid codeword. A damaged word can become another valid codeword, so zero checks alone do not prove that no damage occurred.
+
+**How it fits:** Use [rs_decode](#rs_decode) to attempt correction of the received word.
+
 **Inputs:** A field; `n`; `k`; `alpha`; `word`, `n` symbols below `p`; `out`, a list of `n - k` places.
 
 **Result:** The values, written to `out`.
@@ -883,6 +1144,10 @@ Reed-Solomon functions work on lists of symbols. Each symbol is a number below t
 ### rs_decode
 
 **In plain words:** Repairs a received word that has up to `(n - k) / 2` wrong symbols.
+
+**More detail:** The output is a nearby valid word, and the return value counts the changed symbols. [Berlekamp-Massey](https://en.wikipedia.org/wiki/Berlekamp%E2%80%93Massey_algorithm) finds the error-location polynomial, Chien search checks positions, and Forney's formula supplies error values. The guaranteed radius is half the number of check symbols, rounded down. Beyond it, the decoder may fail or return another valid codeword.
+
+**How it fits:** Use [rs_encode](#rs_encode) to prepare compatible words, or [rs_syndromes](#rs_syndromes) to inspect their checks.
 
 **Inputs:** A field; `n`; `k`; `alpha`; `word`, `n` symbols below `p`; `out`, a list of `n` places.
 
@@ -900,6 +1165,10 @@ Reed-Muller functions work on binary words. The parameter `m` is from 1 to 6, an
 
 **In plain words:** Tells you how many message bits one word of a Reed-Muller code holds.
 
+**More detail:** The result counts the independent message bits in the code. The [Reed-Muller dimension formula](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code) adds the numbers of ways to choose up to the order parameter's number of variables. Each choice corresponds to one generator row.
+
+**How it fits:** Prepare that many message bits for [rm_encode](#rm_encode), or inspect the rows with [rm_generator](#rm_generator).
+
 **Inputs:** `r`, from 0 to `m`; `m`, from 1 to 6.
 
 **Result:** The number of message bits.
@@ -911,6 +1180,10 @@ Reed-Muller functions work on binary words. The parameter `m` is from 1 to 6, an
 ### rm_generator
 
 **In plain words:** Gives the rows that make up the code. Any sum of rows is a codeword.
+
+**More detail:** Each output row records a product of selected binary variables evaluated at every binary input. The [Reed-Muller construction](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code) includes all such products up to the requested order. Row sums use exclusive or, since the coefficients lie in the binary field.
+
+**How it fits:** Use [rm_dimension](#rm_dimension) to size the row list, or [rm_encode](#rm_encode) to select and add rows.
 
 **Inputs:** `r`; `m`; `rows`, a list of places for the rows.
 
@@ -924,6 +1197,10 @@ Reed-Muller functions work on binary words. The parameter `m` is from 1 to 6, an
 
 **In plain words:** Turns a message into a Reed-Muller codeword.
 
+**More detail:** The result is the sum of the generator rows selected by set message bits. This [Reed-Muller encoding](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code) adds rows with exclusive or and packs the evaluated symbols into an integer. The output has at most 64 bits.
+
+**How it fits:** Use [rm_generator](#rm_generator) to inspect the selected building blocks and [rm_decode](#rm_decode) to recover a received message.
+
 **Inputs:** `r`; `m`; `message`, a number below `2^k`.
 
 **Result:** A codeword of `2^m` bits.
@@ -935,6 +1212,10 @@ Reed-Muller functions work on binary words. The parameter `m` is from 1 to 6, an
 ### rm_decode
 
 **In plain words:** Repairs a received word that has some wrong bits, and gives back the message.
+
+**More detail:** The result includes the recovered message and the distance to the corrected word. [Reed's majority-logic method](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code) recovers coefficients from highest degree downward using repeated votes. The guaranteed radius is half of one less than the minimum distance, rounded down. Outside it, failure or an incorrect message is possible.
+
+**How it fits:** Use [rm_encode](#rm_encode) for the matching sender and [rm_dimension](#rm_dimension) for the message size.
 
 **Inputs:** `r`; `m`; `word`, a number below `2^(2^m)`.
 
@@ -952,6 +1233,10 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 
 **In plain words:** Counts the words that differ from a given word in at most `r` places.
 
+**More detail:** The result counts all words inside a Hamming sphere, including its centre. The [Hamming-space counting method](https://en.wikipedia.org/wiki/Hamming_space) chooses changed positions and then chooses a different symbol at each one. Checked integer arithmetic reports overflow rather than approximating an oversized count.
+
+**How it fits:** Use [hamming_bound](#hamming_bound) or [gilbert_varshamov_bound](#gilbert_varshamov_bound) to turn volumes into code-size bounds.
+
 **Inputs:** `q`, at least 2; `n`, a length from 0; `r`, from 0 to `n`.
 
 **Result:** A whole number.
@@ -963,6 +1248,10 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 ### singleton_bound
 
 **In plain words:** Tells you the most codewords that a code of a given length and distance can have, by a simple rule.
+
+**More detail:** The result is an upper bound on the number of codewords, not a promise that a code of that size exists. The [Singleton bound](https://en.wikipedia.org/wiki/Singleton_bound) counts how many distinct shortened words remain after deleting one fewer positions than the minimum distance. The implementation evaluates the resulting power with checked integer arithmetic.
+
+**How it fits:** Compare with [hamming_bound](#hamming_bound), which also accounts for disjoint error spheres.
 
 **Inputs:** `q`, at least 2; `n`, at least 1; `d`, from 1 to `n`.
 
@@ -976,6 +1265,10 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 
 **In plain words:** Tells you the most codewords that a code can have if the spheres around the codewords must not overlap.
 
+**More detail:** The result is an upper bound on code size. The [Hamming bound](https://en.wikipedia.org/wiki/Hamming_bound) divides the number of all words by the size of each disjoint correction sphere and rounds down. The total word count must fit in 128 bits even if the final quotient would fit.
+
+**How it fits:** Use [sphere_volume](#sphere_volume) to inspect the denominator, or compare with [singleton_bound](#singleton_bound).
+
 **Inputs:** `q`, at least 2; `n`, at least 1; `d`, from 1 to `n`.
 
 **Result:** The largest number of codewords.
@@ -987,6 +1280,10 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 ### gilbert_varshamov_bound
 
 **In plain words:** Tells you how many codewords a code can surely have. A code of this size always exists.
+
+**More detail:** The result is a lower bound on the largest achievable code size, rather than an upper limit. The [Gilbert-Varshamov counting bound](https://en.wikipedia.org/wiki/Gilbert%E2%80%93Varshamov_bound) divides the total number of words by the volume of radius one less than the required distance, rounding up. The total word count must fit in 128 bits.
+
+**How it fits:** Compare with [hamming_bound](#hamming_bound) to bracket possible code sizes.
 
 **Inputs:** `q`, at least 2; `n`, at least 1; `d`, from 1 to `n`.
 
@@ -1000,6 +1297,10 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 
 **In plain words:** Tells you the most codewords of a binary code when the distance is large.
 
+**More detail:** The result is an upper bound for binary codes in the supported large-distance cases. The [binary Plotkin bound](https://en.wikipedia.org/wiki/Plotkin_bound) counts pairwise disagreements and uses different expressions for even and odd distances, including their boundary cases. Unsupported parameter regions return a no-value error rather than a general-purpose bound.
+
+**How it fits:** Use [hamming_bound](#hamming_bound) or [singleton_bound](#singleton_bound) when this bound has no value.
+
 **Inputs:** `n`, at least 1; `d`, from 1 to `n`.
 
 **Result:** The largest number of codewords.
@@ -1011,6 +1312,10 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 ### griesmer_length
 
 **In plain words:** Tells you the shortest length that a code with `k` message symbols and distance `d` can have.
+
+**More detail:** The result is a lower bound on the length of a linear code, not a construction of a code attaining it. The [Griesmer bound](https://en.wikipedia.org/wiki/Griesmer_bound) sums the distance divided by successive powers of the alphabet size, rounding each quotient upward. The length result must fit in 64 bits.
+
+**How it fits:** Use [rm_dimension](#rm_dimension) or [bch_dimension](#bch_dimension) when comparing an actual code's message capacity with its length.
 
 **Inputs:** `q`, at least 2; `k`, at least 1; `d`, at least 1.
 
@@ -1026,6 +1331,10 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 
 **In plain words:** Counts how many codewords have each number of non-zero symbols. It shows how good a code is.
 
+**More detail:** The output counts messages according to the number of non-zero symbols in their encoded words. The [weight-enumerator calculation](https://en.wikipedia.org/wiki/Enumerator_polynomial) enumerates at most 2^24 messages and tallies their weights. If the generator rows are dependent, a codeword is counted more than once, so use independent rows for distinct-codeword counts.
+
+**How it fits:** Pass a valid linear-code distribution to [macwilliams](#macwilliams) to obtain the dual distribution without enumerating the dual.
+
 **Inputs:** A field; `n`, from 1 to 64; `k`, from 1 to `n`; `generator`, `k` times `n` symbols below `p`; `out`, a list of `n + 1` places.
 
 **Result:** The counts, written to `out`. Place `i` holds the number of codewords of weight `i`.
@@ -1038,6 +1347,10 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 
 **In plain words:** Computes a number that you need to move between a code and its dual code.
 
+**More detail:** The result is one signed integer used in a weight-distribution transform. The [Krawtchouk polynomial formula](https://en.wikipedia.org/wiki/Kravchuk_polynomials) adds signed products of binomial coefficients and powers of one less than the alphabet size. Intermediate products and sums must fit in signed 128-bit integers even if the final value would fit.
+
+**How it fits:** Use [macwilliams](#macwilliams) to apply these values to an entire distribution.
+
 **Inputs:** `q`, at least 2; `n`, from 0 to 64; `j`, from 0 to `n`; `x`, from 0 to `n`.
 
 **Result:** A whole number, which can be negative.
@@ -1049,6 +1362,10 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 ### macwilliams
 
 **In plain words:** Gives the weight counts of the dual code when you know the weight counts of the code.
+
+**More detail:** The output gives the dual weight counts when the input is a valid linear-code distribution. The [MacWilliams identity](https://en.wikipedia.org/wiki/Enumerator_polynomial) weights the input counts with Krawtchouk values and divides by the original code size. Non-negative integer results are checked, but these arithmetic checks alone do not prove that an arbitrary input list comes from a code.
+
+**How it fits:** Obtain the original counts with [weight_distribution](#weight_distribution), or inspect the transform coefficients with [krawtchouk](#krawtchouk).
 
 **Inputs:** `q`, at least 2; `n`, from 0 to 64; `k`, the dimension; `a`, the counts of the code, `n + 1` places; `out`, a list of `n + 1` places.
 
