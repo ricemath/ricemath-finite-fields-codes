@@ -11,3 +11,4 @@ Writable target caches resolved the environment failure. Gate passed staticcheck
 - 2026-12-23T05:02:32Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: .gen528/gen.py, docs/worker-notes/demand-60f18ce7dfc749b68dfc24dd7ee4ada6.md, tests/gen528_refactor.rs.
 Go race tests and benchmarks passed. Cross builds are in progress; no further source changes are needed for the retained review finding.
 Go cross builds and standalone-module tests passed. Perl syntax, POD, lint and formatting checks passed; Perl tests continue.
+All 6,384 Perl tests passed; the gate is checking the standalone Perl distribution archive next.
