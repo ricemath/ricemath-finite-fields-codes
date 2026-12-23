@@ -573,3 +573,35 @@ ${source.slice(start, end)}
     if (status !== 0) assert.match(result.stderr, /required Perl::Tidy version is 20260826/);
   }
 });
+
+// Given working-tree Go sources, the standalone check must copy them without Git.
+test('standalone Go gate checks current sources without a Git archive', () => {
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('step "Go: the module alone');
+  const end = source.indexOf('\nstep "', start + 1);
+  assert.ok(start >= 0 && end > start);
+  const root = mkdtempSync(join(tmpdir(), 'gate-go-alone-'));
+  try {
+    mkdirSync(join(root, 'go'));
+    writeFileSync(join(root, 'go/current-source'), 'working tree\n');
+    const result = spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', `
+step() { :; }
+git() { echo 'Git archive is unavailable' >&2; return 97; }
+go() {
+  test "$PWD" != "$ORIGINAL_ROOT/go" || return 91
+  test "$(cat current-source)" = 'working tree' || return 92
+  test -z "\${RICEMATH_REPO_TESTS+x}" || return 93
+  test "$CGO_ENABLED" = 0 || return 94
+  if [ "$1" = list ]; then echo ricemath.com/finite-fields-codes; fi
+}
+${source.slice(start, end)}
+`], {
+      cwd: root, encoding: 'utf8', timeout: 2000,
+      env: { ...process.env, ORIGINAL_ROOT: root, RICEMATH_REPO_TESTS: '1' },
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

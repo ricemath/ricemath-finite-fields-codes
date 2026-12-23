@@ -336,7 +336,8 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 go_alone=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$go_alone"
+# Check the current sources, including changes that have not been committed.
+tar -cf - go | tar -xf - -C "$go_alone"
 (
   cd "$go_alone/go"
   unset RICEMATH_REPO_TESTS
