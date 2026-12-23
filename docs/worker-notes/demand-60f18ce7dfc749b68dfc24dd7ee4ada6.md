@@ -32,3 +32,4 @@ Ada proof processing continues after the reported warnings. No further output th
 Proof output progressed to another existing Ada module. Gate remains active; waiting for completion within the session limit.
 Ada proof processing continues without new output this minute. No changes to task scope or checks.
 Ada proof output progressed again, with additional existing time-limit warnings. Gate is still running; no unrelated code changes.
+Gate finished Ada proof processing, then failed at AUnit because its installed object directory outside the checkout is read-only. Investigate gprbuild build-tree relocation to target without modifying gate checks or dependency sources.
