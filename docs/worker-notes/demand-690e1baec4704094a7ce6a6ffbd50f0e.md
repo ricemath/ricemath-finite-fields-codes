@@ -10,3 +10,4 @@ The full gate is rerunning with a workspace-local cache; no implementation chang
 The cached gate rerun continues through the existing test suites; the 74 focused platform tests passed without edits.
 The workspace-local cache resolved staticcheck; Go checks passed and the gate advanced to the remaining language checks.
 All 6384 Perl tests passed; the unchanged gate is validating the standalone package and subsequent bindings.
+Standalone Perl, C, Fortran, and WebAssembly checks passed; the gate has reached Python packaging near the prior timeout.
