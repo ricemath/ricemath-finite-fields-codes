@@ -2937,7 +2937,7 @@ codeword=150 message=14 errors=1
 
 ### `ntt`
 
-- **In plain words:** Computes the number-theoretic transform: the finite-field form of the discrete Fourier transform. It is exact.
+- **In plain words:** Turns a list of numbers into its transform, in place.
 
 - **Call:** `rm_finitefieldscodes_ntt`, from `ricemath_finitefieldscodes.h`:
 
@@ -3000,7 +3000,7 @@ Printed result:
 
 ### `intt`
 
-- **In plain words:** Undoes `ntt`: computes the inverse number-theoretic transform with the same root.
+- **In plain words:** Undoes the forward transform and gives back the original list.
 
 - **Call:** `rm_finitefieldscodes_intt`, from `ricemath_finitefieldscodes.h`:
 
@@ -3063,7 +3063,7 @@ Printed result:
 
 ### `convolve_mod`
 
-- **In plain words:** Multiplies two polynomials exactly over GF(p) by the transform. The product is not wrapped.
+- **In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
 
 - **Call:** `rm_finitefieldscodes_convolve_mod`, from `ricemath_finitefieldscodes.h`:
 

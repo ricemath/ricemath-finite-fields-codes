@@ -249,7 +249,7 @@ Printed:
 
 ### `ntt`
 
-**In plain words:** Computes the number-theoretic transform of a list. It is exact, with no rounding.
+**In plain words:** Turns a list of numbers into its transform, in place.
 
 **Call:** `m.f64.ntt(field, root, data)`
 
@@ -281,7 +281,7 @@ Printed:
 
 ### `intt`
 
-**In plain words:** Undoes `ntt` with the same root.
+**In plain words:** Undoes the forward transform and gives back the original list.
 
 **Call:** `m.f64.intt(field, root, data)`
 
@@ -313,7 +313,7 @@ Printed:
 
 ### `convolveMod`
 
-**In plain words:** Multiplies two polynomials exactly over GF(p) by the transform. The product is not wrapped.
+**In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
 
 **Call:** `m.f64.convolveMod(field, a, b)`
 
