@@ -64,6 +64,7 @@ pub mod ext;
 pub mod factor;
 pub mod hamming;
 pub mod irreducible;
+pub mod ntt;
 pub mod reed_muller;
 pub mod reed_solomon;
 pub mod rs_decode;

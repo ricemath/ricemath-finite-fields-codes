@@ -87,7 +87,7 @@ The index below links to the section of each function. The examples in the secti
 
 Go has no module for polynomials or for the field types, so the heading of a section shows the group, for example `poly.Add` and `Fp.Add`. The **Call** line shows the real Go name. `poly.Add` is called as `finitefieldscodes.Add`, and `Fp.New` is called as `finitefieldscodes.NewFp`.
 
-Not in this language: Fp::new, ExtField::new
+Not in this language: Fp::new, ExtField::new, ntt_root, ntt, intt, convolve_mod, convolve_cyclic_mod
 
 `Fp::new` and `ExtField::new` are `NewFp` and `NewExtField` in Go. They have the sections `Fp.New` and `ExtField.New`.
 

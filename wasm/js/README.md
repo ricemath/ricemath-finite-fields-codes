@@ -140,7 +140,7 @@ All functions are members of `m.f64`. Each name below links to its section.
 | [`krawtchouk`](#krawtchouk) | Computes a number that you need to move between a code and its dual code. |
 | [`macwilliams`](#macwilliams) | Gives the weight counts of the dual code when you know the weight counts of the code. |
 
-Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order
+Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, ntt_root, ntt, intt, convolve_mod, convolve_cyclic_mod
 
 Words to know: a polynomial is a list of numbers, lowest power first, so `[1, 0, 1]` means `1 + x^2`. A codeword is a valid word of a code. A syndrome is a check value that is 0 when a word is a codeword. A binary word is a whole number, and bit 0 is the lowest bit.
 

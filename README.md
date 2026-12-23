@@ -137,6 +137,11 @@ Index of the functions:
 - [`distinct_degree_factorization`](#distinct_degree_factorization): Groups the factors of a polynomial by their degree.
 - [`equal_degree_factorization`](#equal_degree_factorization): Splits a polynomial whose factors all have the same degree into those factors.
 - [`factor`](#factor): Splits a polynomial into its irreducible parts, with the number of times each part occurs.
+- [`ntt_root`](#ntt_root): Finds a number that you can use as the root for a transform of a given length.
+- [`ntt`](#ntt): Turns a list of numbers into its transform, in place.
+- [`intt`](#intt): Undoes the forward transform and gives back the original list.
+- [`convolve_mod`](#convolve_mod): Multiplies two polynomials exactly, mod a prime.
+- [`convolve_cyclic_mod`](#convolve_cyclic_mod): Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
 - [`hamming_encode`](#hamming_encode): Turns a short message into a longer word with check bits.
 - [`hamming_syndrome`](#hamming_syndrome): Computes a check number for a received word.
 - [`hamming_decode`](#hamming_decode): Repairs a received word that has at most one wrong bit, and gives back the message.
@@ -2076,6 +2081,177 @@ println!("{parts:?}");
   ```
 
 - **Method:** It runs the three steps in order: square-free, distinct-degree and equal-degree.
+
+### `ntt_root`
+
+- **In plain words:** Finds a number that you can use as the root for a transform of a given length.
+
+- **Call:**
+
+  ```rust
+  pub fn ntt_root(field: Fp, n: usize) -> Result<u32, Error>
+  ```
+
+- **Inputs:**
+
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `n` (`usize`, unit values): the transform length. Limits: a power of two that divides `p - 1`.
+
+- **Result:** type `Result<u32, Error>`. A number below `p` whose order is `n`.
+- **Errors:** the function fails when `n` is zero, is not a power of two, or does not divide `p - 1`.
+  - `Error::InvalidInput`. To correct it: Give an `n` that follows the limits above.
+- **Example:**
+
+  ```rust
+  use ricemath_finite_fields_codes::{Fp, ntt::ntt_root};
+
+  let f = Fp::new(17)?;
+  assert_eq!(ntt_root(f, 4)?, 13);
+  ```
+
+- **Method:** It raises the smallest primitive root to the power `(p - 1) / n`.
+
+### `ntt`
+
+- **In plain words:** Turns a list of numbers into its transform, in place.
+
+- **Call:**
+
+  ```rust
+  pub fn ntt(field: Fp, data: &mut [u32], root: u32) -> Result<(), Error>
+  ```
+
+- **Inputs:**
+
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `data` (`&mut [u32]`, unit values mod `p`): `n` values below `p`. Limits: `n` is a power of two that divides `p - 1`.
+  - `root` (`u32`, unit value mod `p`): a primitive `n`-th root of unity. Limits: its order is `n`.
+
+- **Result:** type `Result<(), Error>`. `data` holds the transform.
+- **Errors:** the function fails when the length is not a power of two or does not divide `p - 1`, a value is not below `p`, or `root` does not have order `n`.
+  - `Error::InvalidInput`. To correct it: Give inputs that follow the limits above.
+- **Example:**
+
+  ```rust
+  use ricemath_finite_fields_codes::{Fp, ntt::ntt};
+
+  let f = Fp::new(17)?;
+  let mut data = [1, 2, 3, 4];
+  ntt(f, &mut data, 4)?;
+  assert_eq!(data, [10, 7, 15, 6]);
+  ```
+
+- **Method:** It reorders the list by reversed bits, then combines pairs in `log n` rounds.
+
+### `intt`
+
+- **In plain words:** Undoes the forward transform and gives back the original list.
+
+- **Call:**
+
+  ```rust
+  pub fn intt(field: Fp, data: &mut [u32], root: u32) -> Result<(), Error>
+  ```
+
+- **Inputs:**
+
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `data` (`&mut [u32]`, unit values mod `p`): `n` values below `p`. Limits: `n` is a power of two that divides `p - 1`.
+  - `root` (`u32`, unit value mod `p`): the same root as for the forward transform. Limits: its order is `n`.
+
+- **Result:** type `Result<(), Error>`. `data` holds the inverse transform.
+- **Errors:** the function fails when the length is not a power of two or does not divide `p - 1`, a value is not below `p`, or `root` does not have order `n`.
+  - `Error::InvalidInput`. To correct it: Give inputs that follow the limits above.
+- **Example:**
+
+  ```rust
+  use ricemath_finite_fields_codes::{Fp, ntt::intt};
+
+  let f = Fp::new(17)?;
+  let mut data = [10, 7, 15, 6];
+  intt(f, &mut data, 4)?;
+  assert_eq!(data, [1, 2, 3, 4]);
+  ```
+
+- **Method:** It runs the forward steps with the inverse root, then multiplies by the inverse of `n`.
+
+### `convolve_mod`
+
+- **In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+
+- **Call:**
+
+  ```rust
+  pub fn convolve_mod(
+      field: Fp,
+      a: &[u32],
+      b: &[u32],
+      out: &mut [u32],
+      scratch: &mut [u32],
+  ) -> Result<usize, Error>
+  ```
+
+- **Inputs:**
+
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `a`, `b` (`&[u32]`, unit coefficients): non-empty lists of values below `p`. Limits: not empty.
+  - `out`, `scratch` (`&mut [u32]`, unit values): buffers with room for `n` values. Limits: `n` is the power of two at or above `len(a) + len(b) - 1`, and it divides `p - 1`.
+
+- **Result:** type `Result<usize, Error>`. The length `len(a) + len(b) - 1`. The product is at the start of `out`.
+- **Errors:** the function fails when an input is empty or has a value not below `p`, `n` does not divide `p - 1`, or `out` or `scratch` is too short.
+  - `Error::InvalidInput`. To correct it: Give inputs that follow the limits above.
+  - `Error::BufferTooSmall`. To correct it: Give longer buffers. The field `needed` of the error gives the length.
+- **Example:**
+
+  ```rust
+  use ricemath_finite_fields_codes::{Fp, ntt::convolve_mod};
+
+  let f = Fp::new(17)?;
+  let (mut out, mut scratch) = ([0; 4], [0; 4]);
+  let m = convolve_mod(f, &[1, 2], &[3, 4, 5], &mut out, &mut scratch)?;
+  assert_eq!(&out[..m], &[3, 10, 13, 10]);
+  ```
+
+- **Method:** It uses the transform, a product of entries, and the inverse transform.
+
+### `convolve_cyclic_mod`
+
+- **In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
+
+- **Call:**
+
+  ```rust
+  pub fn convolve_cyclic_mod(
+      field: Fp,
+      a: &[u32],
+      b: &[u32],
+      out: &mut [u32],
+      scratch: &mut [u32],
+  ) -> Result<(), Error>
+  ```
+
+- **Inputs:**
+
+  - `field` (`Fp`, no unit): the prime field to work in. Limits: see the meaning.
+  - `a`, `b` (`&[u32]`, unit coefficients): lists of `n` values below `p`. Limits: `n` is a power of two that divides `p - 1`.
+  - `out`, `scratch` (`&mut [u32]`, unit values): buffers with room for `n` values. Limits: at least `n` entries.
+
+- **Result:** type `Result<(), Error>`. `out` holds the `n` entries of the cyclic convolution.
+- **Errors:** the function fails when the length is not a power of two that divides `p - 1`, `b` has another length than `a`, a value is not below `p`, or a buffer is too short.
+  - `Error::InvalidInput`. To correct it: Give inputs that follow the limits above.
+  - `Error::BufferTooSmall`. To correct it: Give longer buffers. The field `needed` of the error gives the length.
+- **Example:**
+
+  ```rust
+  use ricemath_finite_fields_codes::{Fp, ntt::convolve_cyclic_mod};
+
+  let f = Fp::new(17)?;
+  let (mut out, mut scratch) = ([0; 2], [0; 2]);
+  convolve_cyclic_mod(f, &[1, 2], &[3, 4], &mut out, &mut scratch)?;
+  assert_eq!(out, [11, 10]);
+  ```
+
+- **Method:** It uses the transform, a product of entries, and the inverse transform.
 
 ### `hamming_encode`
 
