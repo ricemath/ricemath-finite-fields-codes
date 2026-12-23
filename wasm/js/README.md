@@ -274,7 +274,7 @@ console.log(m.f64.ntt(17, 4, [1, 2, 3, 4]));
 Printed:
 
 ```text
-@@A@@
+[ 10, 7, 15, 6 ]
 ```
 
 **Method:** It uses a radix-2 transform with exact modular arithmetic.
