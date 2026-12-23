@@ -106,7 +106,7 @@ impl ExtField {
     /// [`Self::degree`] gives the required element length; [`crate::is_irreducible`]
     /// checks whether the quotient is a field.
     ///
-    /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Polynomial_quotient_ring).
+    /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Quotient_ring).
     pub fn new(field: Fp, modulus: &[u32]) -> Result<Self, Error> {
         if modulus.iter().any(|&c| c >= field.modulus()) {
             return Err(invalid("modulus", "each coefficient must be below p"));
@@ -154,7 +154,7 @@ impl ExtField {
     ///
     /// [`Self::new`] selects the modulus; [`Self::add`] writes an element of this length.
     ///
-    /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Polynomial_quotient_ring).
+    /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Quotient_ring).
     #[must_use]
     pub const fn degree(&self) -> usize {
         self.m
@@ -202,7 +202,7 @@ impl ExtField {
     ///
     /// [`Self::sub`] subtracts; [`Self::mul`] multiplies modulo the modulus.
     ///
-    /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Polynomial_quotient_ring).
+    /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Quotient_ring).
     pub fn add(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
@@ -245,7 +245,7 @@ impl ExtField {
     ///
     /// [`Self::add`] adds; [`Self::mul`] multiplies modulo the modulus.
     ///
-    /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Polynomial_quotient_ring).
+    /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Quotient_ring).
     pub fn sub(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
@@ -289,7 +289,7 @@ impl ExtField {
     ///
     /// [`Self::pow`] raises to an integer power; [`Self::inv`] finds a multiplicative inverse.
     ///
-    /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Polynomial_quotient_ring).
+    /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Quotient_ring).
     pub fn mul(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
