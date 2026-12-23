@@ -8,3 +8,4 @@ R's focused testthat suite passed all 34 checks with zero failures, warnings, or
 The default gate stopped at Go staticcheck because its cache under /home/kevin/.cache is read-only in this sandbox. R installation and tests passed independently. Rerunning the unchanged gate with XDG_CACHE_HOME under target/cache, as the existing fix's validation command specifies.
 The gate rerun with a writable cache has passed prerequisite tests, linters, workspace Rust tests, and is progressing through no_std checks. No product code or tests have needed modification.
 Writable-cache rerun passed Go staticcheck/golangci-lint, race tests, cross builds, and standalone module tests. Gate now runs Perl checks; no source changes are justified by the observed results.
+Perl lint and pinned perltidy checks passed; prove is progressing without failures. The gate's sequential language suites take several minutes, so the supplied timeout has not reproduced as a test failure.
