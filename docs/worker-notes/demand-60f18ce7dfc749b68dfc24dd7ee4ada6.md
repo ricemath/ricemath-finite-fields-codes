@@ -23,3 +23,4 @@ Inspected the gate's final steps: Ada proof checking runs before AUnit and GATE 
 Ada proof check remains active with no new output. All earlier gate stages passed; continue waiting for the final result.
 Still waiting on the configured Ada proof stage; no failures or new output have appeared.
 Generator fix and focused acceptance checks are complete. Full-gate Ada verification remains active; awaiting its exit status.
+No new Ada proof output or reported failure this minute. Continue waiting for the full gate status.
