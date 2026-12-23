@@ -11,3 +11,4 @@ Writable-cache rerun passed Go staticcheck/golangci-lint, race tests, cross buil
 Perl lint and pinned perltidy checks passed; prove is progressing without failures. The gate's sequential language suites take several minutes, so the supplied timeout has not reproduced as a test failure.
 - 2026-12-23T00:02:24Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-690e1baec4704094a7ce6a6ffbd50f0e.md, tools/gate.sh.
 Repository Perl tests passed 6384 checks and standalone distribution passed 6143. C smoke passed 531 checks, Fortran replay passed 2710 rows, and wasm replay passed 2950 rows. Gate continues toward Python/R and remaining language checks.
+Full gate passed the previously reported R installation stage and R tests, Python ctypes/pyo3 checks, installed-wheel replay, and Octave fixture replay with zero differences. Excel checks are next; the timeout did not reveal a product defect.
