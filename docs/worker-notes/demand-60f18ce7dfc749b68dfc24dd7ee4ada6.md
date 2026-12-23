@@ -21,3 +21,4 @@ XLL runtime replay and registration checks passed; COBOL replay passed 22,930 ch
 Final Ada stage remains active without new output; no additional source changes. Waiting for the gate's final result.
 Inspected the gate's final steps: Ada proof checking runs before AUnit and GATE GREEN. It is still active; waiting for the configured verification to finish.
 Ada proof check remains active with no new output. All earlier gate stages passed; continue waiting for the final result.
+Still waiting on the configured Ada proof stage; no failures or new output have appeared.
