@@ -35,6 +35,32 @@ public final class LoaderTest {
         }
     }
 
+    private static String platform() {
+        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        String arch = System.getProperty("os.arch").toLowerCase(java.util.Locale.ROOT);
+        return (os.startsWith("linux") ? "linux" : os.startsWith("mac") ? "macos" : "windows")
+            + "-" + (arch.equals("amd64") || arch.equals("x86_64") ? "x86_64" : "aarch64");
+    }
+
+    /** A jar with a library under another platform name must fail and name platform and property. */
+    private static void otherPlatform(Path jar) throws Exception {
+        List<String> command = List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+            "--enable-native-access=ALL-UNNAMED", "-Dos.arch=riscv64", "-Djava.library.path=",
+            "-cp", jar.toString(), "LoaderTest", "probe");
+        ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(true);
+        builder.environment().remove("RICEMATH_FINITE_FIELDS_CODES_LIB");
+        Process child = builder.start();
+        if (!child.waitFor(10, TimeUnit.SECONDS)) {
+            child.destroyForcibly();
+            throw new AssertionError("Loader subprocess timeout");
+        }
+        String output = new String(child.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        if (child.exitValue() == 0 || !output.contains("-riscv64")
+            || !output.contains("ricemath.finite-fields-codes.lib")) {
+            throw new AssertionError("Unsupported platform error is wrong: " + output);
+        }
+    }
+
     private static Path bundle(Path classes, Path library) throws IOException {
         Path jar = Path.of("target/java/loader-test.jar");
         try (JarOutputStream out = new JarOutputStream(Files.newOutputStream(jar));
@@ -44,7 +70,7 @@ public final class LoaderTest {
                 Files.copy(file, out);
                 out.closeEntry();
             }
-            out.putNextEntry(new JarEntry("native/" + library.getFileName()));
+            out.putNextEntry(new JarEntry("native/" + platform() + "/" + library.getFileName()));
             Files.copy(library, out);
             out.closeEntry();
         }
@@ -67,6 +93,7 @@ public final class LoaderTest {
         run(classes, null, missing, library.getParent().toString(), false);
         run(bundle(Path.of(classes), library).toString(), null, null, missing, true);
         run(classes, null, null, missing, false);
+        otherPlatform(Path.of("target/java/loader-test.jar"));
         System.out.println("Java loader: property, environment, jar, path and missing-library checks passed");
     }
 }
