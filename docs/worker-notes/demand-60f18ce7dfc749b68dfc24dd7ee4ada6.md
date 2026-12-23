@@ -14,3 +14,4 @@ Go cross builds and standalone-module tests passed. Perl syntax, POD, lint and f
 All 6,384 Perl tests passed; the gate is checking the standalone Perl distribution archive next.
 Standalone Perl distribution passed; C smoke test passed 531 checks; Fortran replay passed 2,710 rows with zero failures. Gate continues with WebAssembly.
 WebAssembly replay and documentation tests, Python ctypes, Java replay/error/loader tests, and R tests passed. PyO3 checks are running.
+PyO3 build, lint and 113 Python tests passed. Wheel build succeeded; installation/replay checks continue.
