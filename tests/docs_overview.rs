@@ -189,7 +189,9 @@ fn readable_accurate_drawings() {
 fn overview_guardrails() {
     let p = page();
     assert!(p.len() > 1000);
-    assert!(fs::read_to_string("tools/check_pages.py")
-        .unwrap()
-        .contains("def "));
+    assert!(
+        fs::read_to_string("tools/check_pages.py")
+            .unwrap()
+            .contains("def ")
+    );
 }
