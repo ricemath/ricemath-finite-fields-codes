@@ -34,7 +34,10 @@ fn check_root(field: Fp, n: u64, root: u32) -> Result<(), Error> {
     if ok {
         Ok(())
     } else {
-        Err(invalid("root", "is not a primitive root of unity of the length"))
+        Err(invalid(
+            "root",
+            "is not a primitive root of unity of the length",
+        ))
     }
 }
 
@@ -114,9 +117,8 @@ fn transform(field: Fp, data: &mut [u32], n: u64, root: u32) {
 /// - [`ntt`]: the transform that uses the root.
 /// - [`Fp::primitive_root`]: the generator this function starts from.
 pub fn ntt_root(field: Fp, n: usize) -> Result<u32, Error> {
-    let n64 = check_length(field, n).map_err(|_| {
-        invalid("n", "must be a power of two that divides p - 1")
-    })?;
+    let n64 = check_length(field, n)
+        .map_err(|_| invalid("n", "must be a power of two that divides p - 1"))?;
     let exponent = (u64::from(field.modulus()) - 1) / n64;
     Ok(field.pow(field.primitive_root(), exponent))
 }
@@ -208,10 +210,16 @@ fn convolve_into(
     scratch: &mut [u32],
     root: u32,
 ) -> Result<(), Error> {
-    for (slot, v) in out.iter_mut().zip(a.iter().copied().chain(core::iter::repeat(0))) {
+    for (slot, v) in out
+        .iter_mut()
+        .zip(a.iter().copied().chain(core::iter::repeat(0)))
+    {
         *slot = v;
     }
-    for (slot, v) in scratch.iter_mut().zip(b.iter().copied().chain(core::iter::repeat(0))) {
+    for (slot, v) in scratch
+        .iter_mut()
+        .zip(b.iter().copied().chain(core::iter::repeat(0)))
+    {
         *slot = v;
     }
     ntt(field, out, root)?;
@@ -258,7 +266,8 @@ pub fn convolve_cyclic_mod(
     scratch: &mut [u32],
 ) -> Result<(), Error> {
     let n = a.len();
-    check_length(field, n).map_err(|_| invalid("a", "length must be a power of two that divides p - 1"))?;
+    check_length(field, n)
+        .map_err(|_| invalid("a", "length must be a power of two that divides p - 1"))?;
     if b.len() != n {
         return Err(invalid("b", "length must equal the length of a"));
     }
