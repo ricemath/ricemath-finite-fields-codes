@@ -39,9 +39,9 @@ The English Wikipedia links below are reading aids, not mathematical citations f
 - [BCH codes](https://en.wikipedia.org/wiki/BCH_code) use a polynomial to protect a chosen number of bits.
 - [Reed-Solomon codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction) protect lists of symbols rather than just individual bits.
 - [Reed-Muller codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code) build binary words by evaluating products of variables.
-- [Code bounds](https://en.wikipedia.org/wiki/Singleton_bound) put limits on how many protected words can fit at a chosen separation.
-- [Weight enumerators](https://en.wikipedia.org/wiki/Weight_enumerator) count protected words by their numbers of non-zero symbols, called their <abbr title="Weight is the number of non-zero symbols in a word.">weight</abbr>.
-- [Dual codes](https://en.wikipedia.org/wiki/Dual_code) describe the checks that every protected word must satisfy.
+- [<abbr title="A code bound limits possible code size or length, or guarantees that some code reaches a stated size.">Code bounds</abbr>](https://en.wikipedia.org/wiki/Singleton_bound) put limits on how many protected words can fit at a chosen separation.
+- [<abbr title="A weight enumerator records how many codewords have each weight, also called the weight distribution.">Weight enumerators</abbr>](https://en.wikipedia.org/wiki/Weight_enumerator) count protected words by their numbers of non-zero symbols, called their <abbr title="Weight is the number of non-zero symbols in a word.">weight</abbr>.
+- [<abbr title="A dual code contains the words whose dot product with every original codeword is zero in the field.">Dual codes</abbr>](https://en.wikipedia.org/wiki/Dual_code) describe the checks that every protected word must satisfy.
 
 For example, Hamming encoding turns 4 data bits into 7 bits.
 If one of those 7 bits is wrong, the decoder recovers the original 4 bits.
@@ -85,8 +85,8 @@ These links are reading aids, separate from the library's mathematical citations
 - **[Factor](https://en.wikipedia.org/wiki/Factorization_of_polynomials):** to split a polynomial into a product of smaller polynomials.
 - **[Multiplicity](https://en.wikipedia.org/wiki/Multiplicity_(mathematics)):** the number of times a factor occurs in a product.
 - **[Square-free](https://en.wikipedia.org/wiki/Square-free_polynomial):** having no repeated polynomial factor.
-- **Distinct-degree factorization:** grouping polynomial factors by their degree.
-- **Equal-degree factorization:** splitting a product whose irreducible factors all have the same degree.
+- **[Distinct-degree factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields):** grouping polynomial factors by their degree.
+- **[Equal-degree factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields):** splitting a product whose irreducible factors all have the same degree.
 - **[Greatest common divisor (gcd)](https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor):** the largest-degree polynomial that divides both inputs, scaled here to be monic.
 - **[Quotient and remainder](https://en.wikipedia.org/wiki/Polynomial_long_division):** the two results of division, with dividend equal to divisor times quotient plus remainder.
 - **[Formal derivative](https://en.wikipedia.org/wiki/Formal_derivative):** the polynomial obtained by multiplying each coefficient by its power and lowering that power by one.
@@ -97,8 +97,8 @@ These links are reading aids, separate from the library's mathematical citations
 - **[Minimal polynomial](https://en.wikipedia.org/wiki/Minimal_polynomial_(field_theory)):** the monic polynomial of smallest positive degree over the starting field that has the element as a root.
 - **[Code](https://en.wikipedia.org/wiki/Error_correction_code):** a rule that adds extra symbols to data, so that damage can be found and repaired.
 - **[Codeword](https://en.wikipedia.org/wiki/Code_word_(communication)):** one valid word of a code, that is, the data together with its extra symbols.
-- **Message:** the data before you encode it.
-- **Symbol:** one entry in a word; here it is a bit or a number below `p`.
+- **[Message](https://en.wikipedia.org/wiki/Coding_theory):** the data before you encode it.
+- **[Symbol](https://en.wikipedia.org/wiki/Symbol_(formal)):** one entry in a word; here it is a bit or a number below `p`.
 - **[Binary](https://en.wikipedia.org/wiki/Binary_number):** using only the symbols 0 and 1.
 - **[Parity](https://en.wikipedia.org/wiki/Parity_bit):** an extra check on a group of symbols; for bits it records whether the number of 1s is odd or even.
 - **[Systematic encoding](https://en.wikipedia.org/wiki/Systematic_code):** adding checks while keeping the message symbols in the codeword.
@@ -121,7 +121,7 @@ These links are reading aids, separate from the library's mathematical citations
 - **[Dual code](https://en.wikipedia.org/wiki/Dual_code):** the words whose dot product with every word of the original code is zero in the field.
 - **[Krawtchouk values](https://en.wikipedia.org/wiki/Kravchuk_polynomials):** values of polynomials used to transform weight counts.
 - **[MacWilliams identity](https://en.wikipedia.org/wiki/MacWilliams_identity):** a relation that gives the weight distribution of the dual code from the original code's distribution.
-- **Output buffer:** space supplied by the caller for a function to write its result.
+- **[Output buffer](https://en.wikipedia.org/wiki/Data_buffer):** space supplied by the caller for a function to write its result.
 - **[Overflow](https://en.wikipedia.org/wiki/Integer_overflow):** a result that does not fit the integer type used for it.
 
 ## How the parts fit together
@@ -135,8 +135,8 @@ The drawing is an illustration, not to scale.
 Arrows show data or mathematical building blocks, not mandatory calls to every function.
 
 - **Start with numbers:** call [Fp::new](#fpnew) with a prime, then use its arithmetic methods. Pass that field to [polynomial functions](#polynomials-over-a-prime-field) with coefficients lowest power first. Supply output space before the call; use the returned length to read polynomial results.
-- **Split a polynomial:** call [factor](#factor) for the complete result. As an alternative, call [squarefree_factorization](#squarefree_factorization), then [distinct_degree_factorization](#distinct_degree_factorization) on each square-free part, then [equal_degree_factorization](#equal_degree_factorization) on each degree group. The output factors and their multiplicities rebuild the original monic polynomial.
-- **Build a larger field:** use [first_irreducible](#first_irreducible), or check a chosen polynomial with [is_irreducible](#is_irreducible), then pass it to [ExtField::new](#extfieldnew). Use a monic polynomial of degree 1 to 32. The constructor also accepts reducible polynomials; the result is then a ring rather than a field. Check irreducibility yourself when you need field laws. The [primitive tests and searches](#first_primitive) are alternatives when powers of a root must visit every non-zero element.
+- **Split a polynomial:** call [factor](#factor) for the complete result. As an alternative, call [squarefree_factorization](#squarefree_factorization), then [distinct_degree_factorization](#distinct_degree_factorization) on each square-free part, then [equal_degree_factorization](#equal_degree_factorization) on each degree group. The output factors and their multiplicities rebuild the input after scaling its highest coefficient to 1.
+- **Build a larger field:** use [first_irreducible](#first_irreducible), or check a chosen polynomial with [is_irreducible](#is_irreducible), then pass it to [ExtField::new](#extfieldnew). Use a monic polynomial of degree 1 to 32. The constructor also accepts reducible polynomials; the result is then a <abbr title="A ring supports addition, subtraction and multiplication, but division by every non-zero element need not be possible.">ring</abbr> rather than a field. Check irreducibility yourself when you need field laws. The [primitive tests and searches](#first_primitive) are alternatives when powers of a root must visit every non-zero element.
 - **Protect bits:** choose [Hamming](#hamming_encode) for one-bit repair, or [extended Hamming](#extended_hamming_encode) to also detect two wrong bits. Call encode, pass the resulting word through your data path, then call the matching decode function. A separate [syndrome call](#hamming_syndrome) is optional; the decoder computes its own checks.
 - **Protect bits with BCH:** choose a primitive binary polynomial and the parameters, inspect [bch_generator](#bch_generator) or [bch_dimension](#bch_dimension) if needed, then call [bch_encode](#bch_encode) and [bch_decode](#bch_decode). The encoder and decoder build their own generator and checks; you do not pass a generator result to them. BCH uses extension-field arithmetic internally, with bits as its public word format.
 - **Protect symbols with Reed-Solomon:** create the prime field, choose `n`, `k` and an `alpha` of order `n`, then call [rs_encode](#rs_encode) and [rs_decode](#rs_decode). Here `n` divides `p - 1` and is at most 64. [rs_generator](#rs_generator) and [rs_syndromes](#rs_syndromes) expose intermediate results for inspection. They are optional before encoding or decoding. Extension-field Reed-Solomon is outside this library's supported subset.
