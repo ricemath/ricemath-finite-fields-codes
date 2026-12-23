@@ -1,4 +1,4 @@
-//! Replay of every row of tests/data/ntt.tsv (written by tools/oracle/gen_ntt.py) through the core.
+//! Replay of every row of tests/data/ntt.tsv (written by `tools/oracle/gen_ntt.py`) through the core.
 use ricemath_finite_fields_codes::{Error, Fp, ntt};
 
 fn list(text: &str) -> Vec<u32> {

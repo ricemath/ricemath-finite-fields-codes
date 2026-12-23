@@ -17,7 +17,7 @@ def is_prime(n: int) -> bool:
 
 
 def order(w: int, p: int, limit: int) -> int:
-    """The multiplicative order of w by repeated multiplication, or 0 above limit."""
+    """Return the multiplicative order of w by repeated multiplication, or 0 above limit."""
     x, k = w % p, 1
     while x != 1:
         if k >= limit:
@@ -27,7 +27,7 @@ def order(w: int, p: int, limit: int) -> int:
 
 
 def root_of(p: int, n: int) -> int:
-    """An element of exact order n: a power of a small base, tested step by step."""
+    """Return an element of exact order n: a power of a small base, tested step by step."""
     for base in range(2, p):
         w = pow(base, (p - 1) // n, p)
         if order(w, p, n) == n:
@@ -36,7 +36,7 @@ def root_of(p: int, n: int) -> int:
 
 
 def dft(a: list[int], w: int, p: int) -> list[int]:
-    """The definition as a direct sum."""
+    """Return the transform by the definition as a direct sum."""
     n = len(a)
     return [sum(a[j] * pow(w, j * k, p) for j in range(n)) % p for k in range(n)]
 
@@ -67,7 +67,8 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
     big = 3489660929  # 13 * 2^28 + 1
-    assert is_prime(big) and is_prime(4294967291)
+    assert is_prime(big)
+    assert is_prime(4294967291)
     rows = [f"# generator: gen_ntt.py; python: {platform.python_version()}; date: {args.date}",
             "function\tcase\targs\terror\tout\troutes"]
 
