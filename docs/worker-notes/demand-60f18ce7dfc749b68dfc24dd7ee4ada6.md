@@ -27,3 +27,4 @@ No new Ada proof output or reported failure this minute. Continue waiting for th
 Ada stage is still active; all completed stages in the rerun passed. No source edits since the permitted generator/checksum fix.
 The final proof stage is taking longer than other checks and remains silent. Continue within the session limit; do not weaken checks.
 Ada verification still has no new output; the gate process remains active. Waiting for its final status.
+Ada proof output resumed with time-limit warnings for existing contracts. Gate remains active; await its actual exit status without changing unrelated Ada code.
