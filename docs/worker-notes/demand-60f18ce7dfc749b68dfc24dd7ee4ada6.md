@@ -6,3 +6,4 @@ Reproduced checksum failure; all eight overview tests pass. Changed only the per
 Verified real Go generator output in an isolated target copy: go/README.md differs from the base only in the first paragraph. Updated only the expected checksum; page checker passes. Next run focused tests and full gate.
 Focused tests now pass: eight overview scenarios and both generator tests, with test suites under one second. Full gate is running; prerequisite, page, fixture, spec, formatting and Rust lint checks have passed so far.
 Gate main Rust tests and doctests pass; remaining language/platform checks continue. Reviewed diff against the starting head: only the extraction expression, checksum, and required worker notes changed.
+Full gate passed Rust/no_std tests and cross-target build, then failed because staticcheck's default home cache is read-only. Rerun with XDG and Go lint caches under target; no repository check changes.
