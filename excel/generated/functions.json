@@ -1754,6 +1754,93 @@
         "type": "any",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "NTT",
+      "name": "NTT",
+      "description": "Transform coefficients with the number-theoretic transform.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "root",
+          "description": "Primitive root of unity of order equal to the length, integer 0..field-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "data",
+          "description": "Values, power-of-two count, integers 0..field-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INTT",
+      "name": "INTT",
+      "description": "Invert the number-theoretic transform.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "root",
+          "description": "Primitive root of unity of order equal to the length, integer 0..field-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "data",
+          "description": "Values, power-of-two count, integers 0..field-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONVOLVE_MOD",
+      "name": "CONVOLVE_MOD",
+      "description": "Convolve two sequences exactly modulo a prime.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Values, integers 0..field-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Values, integers 0..field-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

@@ -43,6 +43,7 @@ export async function fixtures(
     "data/qr_codes",
     "data/rm1_ml",
     "data/rs_erasures",
+    "data/ntt",
   ];
   const files = await Promise.all(
     paths.map((path): Promise<string> =>

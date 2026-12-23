@@ -103,7 +103,7 @@ The index lists each function. Each name links to its section. Names start with 
 
 The C library has no handle for a prime field or an extension field. A prime field is the argument `field`, a prime number. So the methods of the field and extension-field types have no C function.
 
-Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, ntt_root, ntt, intt, convolve_mod, convolve_cyclic_mod
+Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, ntt_root, convolve_cyclic_mod
 
 | Function | C name | Inputs |
 |---|---|---|
@@ -154,6 +154,9 @@ Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::ne
 | [`rm_decode`](#rm_decode) | `rm_finitefieldscodes_rm_decode` | m, word |
 | [`rm1_decode_ml`](#rm1_decode_ml) | `rm_finitefieldscodes_rm1_decode_ml` | m, word |
 | [`rm1_decode_soft`](#rm1_decode_soft) | `rm_finitefieldscodes_rm1_decode_soft` | m, soft, soft_len |
+| [`ntt`](#ntt) | `rm_finitefieldscodes_ntt` | field, data, data_len, root |
+| [`intt`](#intt) | `rm_finitefieldscodes_intt` | field, data, data_len, root |
+| [`convolve_mod`](#convolve_mod) | `rm_finitefieldscodes_convolve_mod` | field, a, a_len, b, b_len |
 | [`poly_add`](#poly_add) | `rm_finitefieldscodes_poly_add` | field, a, a_len, b, b_len |
 | [`poly_sub`](#poly_sub) | `rm_finitefieldscodes_poly_sub` | field, a, a_len, b, b_len |
 | [`poly_mul`](#poly_mul) | `rm_finitefieldscodes_poly_mul` | field, a, a_len, b, b_len |
@@ -2931,6 +2934,203 @@ codeword=150 message=14 errors=1
 ```
 
 - **Method:** It uses a fast Walsh-Hadamard transform on the samples and picks the largest correlation.
+
+### `ntt`
+
+- **In plain words:** Turns a list of numbers into its transform, in place.
+
+- **Call:** `rm_finitefieldscodes_ntt`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_ntt(
+    uint32_t field,
+    const uint32_t *data,
+    size_t data_len,
+    uint32_t root,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `data`, a list of `data_len` values below `p`; `root`, a primitive root of unity of that order; `out`, a list to hold the answer.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `data` | `const uint32_t *` | none | The values to transform. | Not NULL, even if empty. Each value below `field`. |
+| `data_len` | `size_t` | elements | Number of elements in the array `data`. | Must match the real array. |
+| `root` | `uint32_t` | none | A primitive root of unity of order `data_len` in the field. | For `data_len` 4 and `field` 17, use 4. |
+| `out` | `uint32_t *` | none | Room for the result. | Not NULL. The caller owns it. |
+| `out_cap` | `size_t` | elements | Number of elements that `out` can hold. | Must match the real array. |
+| `out_len` | `size_t *` | elements | Receives the number of values written. | Not NULL. Not one of the other outputs. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The call returns an `int32_t` status code: 0 means success. The result goes into `out`, and the number of values goes into `out_len`. The length is `data_len`. Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): `data_len` is not a power of two that divides `p - 1`, a value is not below `field`, or `root` is not a primitive root of that order. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): `out_cap` is less than `data_len`. `detail->reason` gives the size that is needed.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t data[4] = {1, 2, 3, 4};
+    uint32_t out[4] = {0, 0, 0, 0};
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_ntt(17, data, 4, 4, out, 4, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("%u %u %u %u (%zu values)\n", out[0], out[1], out[2], out[3], len);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+10 7 15 6 (4 values)
+```
+
+- **Method:** It uses a radix-2 transform with exact modular arithmetic, so no value is ever rounded.
+
+### `intt`
+
+- **In plain words:** Undoes the forward transform and gives back the original list.
+
+- **Call:** `rm_finitefieldscodes_intt`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_intt(
+    uint32_t field,
+    const uint32_t *data,
+    size_t data_len,
+    uint32_t root,
+    uint32_t *out,
+    size_t out_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `data`, a list of `data_len` values below `p`; `root`, a primitive root of unity of that order; `out`, a list to hold the answer.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `data` | `const uint32_t *` | none | The values to transform. | Not NULL, even if empty. Each value below `field`. |
+| `data_len` | `size_t` | elements | Number of elements in the array `data`. | Must match the real array. |
+| `root` | `uint32_t` | none | A primitive root of unity of order `data_len` in the field. | For `data_len` 4 and `field` 17, use 4. |
+| `out` | `uint32_t *` | none | Room for the result. | Not NULL. The caller owns it. |
+| `out_cap` | `size_t` | elements | Number of elements that `out` can hold. | Must match the real array. |
+| `out_len` | `size_t *` | elements | Receives the number of values written. | Not NULL. Not one of the other outputs. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The call returns an `int32_t` status code: 0 means success. The result goes into `out`, and the number of values goes into `out_len`. The length is `data_len`. Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): `data_len` is not a power of two that divides `p - 1`, a value is not below `field`, or `root` is not a primitive root of that order. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): `out_cap` is less than `data_len`. `detail->reason` gives the size that is needed.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t data[4] = {10, 7, 15, 6};
+    uint32_t out[4] = {0, 0, 0, 0};
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_intt(17, data, 4, 4, out, 4, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("%u %u %u %u (%zu values)\n", out[0], out[1], out[2], out[3], len);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+1 2 3 4 (4 values)
+```
+
+- **Method:** It uses a radix-2 transform with exact modular arithmetic, so no value is ever rounded.
+
+### `convolve_mod`
+
+- **In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+
+- **Call:** `rm_finitefieldscodes_convolve_mod`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_convolve_mod(
+    uint32_t field,
+    const uint32_t *a,
+    size_t a_len,
+    const uint32_t *b,
+    size_t b_len,
+    uint32_t *out,
+    size_t out_cap,
+    uint32_t *scratch,
+    size_t scratch_cap,
+    size_t *out_len,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** A field; `a` and `b`, lists of coefficients below `p`, lowest power first; `out` and `scratch`, lists that each hold at least the next power of two at or above `a_len + b_len - 1`.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `field` | `uint32_t` | none | The prime modulus `p`. | A prime, 2 to 4294967295. |
+| `a` | `const uint32_t *` | none | Coefficients of the first polynomial. | Not NULL, even if empty. Each value below `field`. |
+| `a_len` | `size_t` | elements | Number of elements in the array `a`. | Must match the real array. |
+| `b` | `const uint32_t *` | none | Coefficients of the second polynomial. | Not NULL, even if empty. Each value below `field`. |
+| `b_len` | `size_t` | elements | Number of elements in the array `b`. | Must match the real array. |
+| `out` | `uint32_t *` | none | Room for the product. | Not NULL. The caller owns it. |
+| `out_cap` | `size_t` | elements | Number of elements that `out` can hold. | At least the transform length. |
+| `scratch` | `uint32_t *` | none | Work space of the same size. | Not NULL. Not the same as `out`. |
+| `scratch_cap` | `size_t` | elements | Number of elements that `scratch` can hold. | At least the transform length. |
+| `out_len` | `size_t *` | elements | Receives the length of the product. | Not NULL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The call returns an `int32_t` status code: 0 means success. The first `out_len` values of `out` are the product, lowest power first. Write to these only after you check that the code is 0.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): `a` or `b` is empty, a value is not below `field`, or the transform length does not divide `p - 1`. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): `out_cap` or `scratch_cap` is below the transform length. `detail->reason` gives the size that is needed.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint32_t a[3] = {1, 2, 3};
+    const uint32_t b[2] = {4, 5};
+    uint32_t out[4] = {0, 0, 0, 0};
+    uint32_t scratch[4] = {0, 0, 0, 0};
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_convolve_mod(17, a, 3, b, 2, out, 4, scratch, 4, &len, NULL);
+    if (code != 0) { return 1; }
+    printf("%u %u %u %u (%zu values)\n", out[0], out[1], out[2], out[3], len);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+4 13 5 15 (4 values)
+```
+
+- **Method:** It transforms both lists with a root of unity, multiplies them point by point and transforms back. The result is exact.
 
 ### `poly_add`
 

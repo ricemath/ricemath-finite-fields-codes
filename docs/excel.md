@@ -97,6 +97,9 @@ All numeric cells use double precision only. There is no single precision (`f32`
 | `=FFCODES.WEIGHT_DISTRIBUTION` | [`weight_distribution`](#weightdistribution) |
 | `=FFCODES.KRAWTCHOUK` | [`krawtchouk`](#krawtchouk) |
 | `=FFCODES.MACWILLIAMS` | [`macwilliams`](#macwilliams) |
+| `=FFCODES.NTT` | [`ntt`](#ntt) |
+| `=FFCODES.INTT` | [`intt`](#intt) |
+| `=FFCODES.CONVOLVE_MOD` | [`convolve_mod`](#convolvemod) |
 
 Not in this language: `ExtField::add`, `ExtField::frobenius`, `ExtField::inv`, `ExtField::min_poly`, `ExtField::mul`, `ExtField::new`, `ExtField::norm`, `ExtField::order`, `ExtField::pow`, `ExtField::sub`, `ExtField::trace`, `Fp::add`, `Fp::div`, `Fp::inv`, `Fp::modulus`, `Fp::mul`, `Fp::neg`, `Fp::new`, `Fp::order`, `Fp::pow`, `Fp::primitive_root`, `Fp::reduce`, `Fp::sub`, `ntt_root`, `ntt`, `intt`, `convolve_mod`, `convolve_cyclic_mod`
 
@@ -1602,6 +1605,84 @@ Each section has a title that is the function name in the library. The line **Ca
 ```
 
 - **Method:** It applies the MacWilliams transform with Krawtchouk numbers.
+
+### `ntt`
+
+- **In plain words:** Turns a list of numbers into its transform, in place.
+
+- **Call:** `=FFCODES.NTT(field, root, data)`, in the namespace `FFCODES`. In the Rust page this function is `ntt::ntt`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | number | none (whole number) | Prime modulus | integer 2..4294967295 |
+| `root` | number | none (whole number) | Root of unity whose order is the length | integer 0..field-1 |
+| `data` | range of cells (numbers) | none (whole number) | Values | integers 0..field-1; the count is a power of two |
+
+- **Result:** A column of the transformed values, integers 0..field-1. Excel returns a spill array (a block of cells that fills by itself); the layout is in [Number types](#number-types).
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example no inverse, an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: The modulus is not prime, a value is not below the modulus, the length is not allowed, or the root does not have order equal to the length.
+- **Example:**
+
+```text
+=FFCODES.NTT(17,16,{3;10}) | 13; 10
+```
+
+- **Method:** It computes the sum of each value times a power of the root, modulo the prime.
+
+### `intt`
+
+- **In plain words:** Undoes the forward transform and gives back the original list.
+
+- **Call:** `=FFCODES.INTT(field, root, data)`, in the namespace `FFCODES`. In the Rust page this function is `ntt::intt`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | number | none (whole number) | Prime modulus | integer 2..4294967295 |
+| `root` | number | none (whole number) | Root of unity whose order is the length | integer 0..field-1 |
+| `data` | range of cells (numbers) | none (whole number) | Values | integers 0..field-1; the count is a power of two |
+
+- **Result:** A column of the restored values, integers 0..field-1. Excel returns a spill array (a block of cells that fills by itself); the layout is in [Number types](#number-types).
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example no inverse, an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: The modulus is not prime, a value is not below the modulus, the length is not allowed, or the root does not have order equal to the length.
+- **Example:**
+
+```text
+=FFCODES.INTT(17,16,{13;10}) | 3; 10
+```
+
+- **Method:** It uses the inverse root and divides by the length modulo the prime.
+
+### `convolve_mod`
+
+- **In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+
+- **Call:** `=FFCODES.CONVOLVE_MOD(field, a, b)`, in the namespace `FFCODES`. In the Rust page this function is `ntt::convolve_mod`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | number | none (whole number) | Prime modulus | integer 2..4294967295 |
+| `a` | range of cells (numbers) | none (whole number) | First list of values | integers 0..field-1 |
+| `b` | range of cells (numbers) | none (whole number) | Second list of values | integers 0..field-1 |
+
+- **Result:** A column with the full convolution, integers 0..field-1. Excel returns a spill array (a block of cells that fills by itself); the layout is in [Number types](#number-types).
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example no inverse, an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: The modulus is not prime, a value is not below the modulus, or the result is too long for the field.
+- **Example:**
+
+```text
+=FFCODES.CONVOLVE_MOD(17,{1;2},{3;4}) | 3; 10; 8
+```
+
+- **Method:** It uses the transform and the inverse transform with exact whole-number arithmetic.
 
 ## Errors
 

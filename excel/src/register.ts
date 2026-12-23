@@ -65,6 +65,9 @@ const bindings = {
   WEIGHT_DISTRIBUTION: functions.weight_distribution,
   KRAWTCHOUK: functions.krawtchouk,
   MACWILLIAMS: functions.macwilliams,
+  NTT: functions.ntt,
+  INTT: functions.intt,
+  CONVOLVE_MOD: functions.convolve_mod,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./finite_fields_codes.wasm", import.meta.url));
