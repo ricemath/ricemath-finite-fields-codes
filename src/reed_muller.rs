@@ -80,6 +80,9 @@ fn row_of(mask: u32, m: u32) -> u64 {
     row
 }
 
+/// Counts the message bits that fit in a chosen Reed-Muller code. Use it to size messages or
+/// generator buffers before encoding.
+///
 /// Dimension `k = sum_{i<=r} C(m, i)` of `RM(r, m)`.
 ///
 /// # Usage
@@ -108,6 +111,8 @@ fn row_of(mask: u32, m: u32) -> u64 {
 /// - [`rm_generator`]: the rows counted here.
 /// - [`rm_encode`]: encodes a message of this many bits.
 /// - [`bch_dimension`](crate::bch_dimension): the dimension of a binary BCH code.
+///
+/// Reading aid: [Reed-Muller codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code).
 pub fn rm_dimension(r: u32, m: u32) -> Result<u32, Error> {
     check_rm(r, m)?;
     let mut masks = [0u8; 64];
@@ -115,6 +120,9 @@ pub fn rm_dimension(r: u32, m: u32) -> Result<u32, Error> {
     u32::try_from(k).map_err(|_| Error::Overflow { reason: "k" })
 }
 
+/// Builds the binary rows whose combinations make the Reed-Muller codewords. Use it to inspect
+/// the code or calculate its weight distribution.
+///
 /// Writes the `k` generator rows of `RM(r, m)` to `rows[..k]` (zeros after); returns `k`.
 ///
 /// # Usage
@@ -144,6 +152,8 @@ pub fn rm_dimension(r: u32, m: u32) -> Result<u32, Error> {
 /// - [`rm_dimension`]: the number of rows `k`.
 /// - [`rm_encode`]: the XOR of the rows chosen by a message.
 /// - [`bch_generator`](crate::bch_generator): the generator polynomial of a binary BCH code.
+///
+/// Reading aid: [Reed-Muller codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code).
 pub fn rm_generator(r: u32, m: u32, rows: &mut [u64]) -> Result<usize, Error> {
     check_rm(r, m)?;
     let mut masks = [0u8; 64];
@@ -158,6 +168,9 @@ pub fn rm_generator(r: u32, m: u32, rows: &mut [u64]) -> Result<usize, Error> {
     Ok(k)
 }
 
+/// Turns a binary message into a Reed-Muller codeword by combining generator rows. Use it to
+/// protect data with the chosen code parameters.
+///
 /// Encodes `message` (bit `t` multiplies row `t`) into a codeword of `RM(r, m)`.
 ///
 /// # Usage
@@ -186,6 +199,8 @@ pub fn rm_generator(r: u32, m: u32, rows: &mut [u64]) -> Result<usize, Error> {
 /// - [`rm_decode`]: the inverse, with error correction.
 /// - [`rm_generator`]: the rows that are combined.
 /// - [`hamming_encode`](crate::hamming_encode): another binary code, correcting one error.
+///
+/// Reading aid: [Reed-Muller codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code).
 pub fn rm_encode(r: u32, m: u32, message: u64) -> Result<u64, Error> {
     check_rm(r, m)?;
     let mut masks = [0u8; 64];
@@ -202,6 +217,9 @@ pub fn rm_encode(r: u32, m: u32, message: u64) -> Result<u64, Error> {
     Ok(word)
 }
 
+/// Recovers a Reed-Muller message by taking majority votes to repair bit errors. Use it within
+/// the chosen code’s documented correction limit.
+///
 /// Reed's majority-logic decoder of `RM(r, m)`; corrects up to `2^(m-r-1) - 1` errors.
 ///
 /// # Usage
@@ -234,6 +252,8 @@ pub fn rm_encode(r: u32, m: u32, message: u64) -> Result<u64, Error> {
 /// - [`rm_encode`]: the inverse map, from message to codeword.
 /// - [`extended_hamming_decode`](crate::extended_hamming_decode): decoder of another binary code.
 /// - [`bch_decode`](crate::bch_decode()): decoder of binary BCH codes.
+///
+/// Reading aid: [Reed-Muller codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code).
 pub fn rm_decode(r: u32, m: u32, word: u64) -> Result<BinaryDecoded, Error> {
     check_rm(r, m)?;
     if m < 6 && word >> (1u32 << m) != 0 {
@@ -288,6 +308,9 @@ pub fn rm_decode(r: u32, m: u32, word: u64) -> Result<BinaryDecoded, Error> {
     })
 }
 
+/// Finds the first-order Reed-Muller codeword closest to a received binary word. Use it when
+/// every received bit is a definite zero or one.
+///
 /// Nearest-codeword hard decoder of `RM(1, m)` by a fast Hadamard transform.
 ///
 /// # Usage
@@ -313,6 +336,8 @@ pub fn rm_decode(r: u32, m: u32, word: u64) -> Result<BinaryDecoded, Error> {
 /// # See also
 ///
 /// [`rm1_decode_soft`] accepts signed reliability values; [`rm_decode`] uses majority votes.
+///
+/// Reading aid: [Fast Walsh-Hadamard transform](https://en.wikipedia.org/wiki/Fast_Walsh%E2%80%93Hadamard_transform).
 pub fn rm1_decode_ml(m: u32, word: u64) -> Result<BinaryDecoded, Error> {
     check_rm(1, m)?;
     if m < 6 && word >> (1u32 << m) != 0 {
@@ -325,6 +350,9 @@ pub fn rm1_decode_ml(m: u32, word: u64) -> Result<BinaryDecoded, Error> {
     decode_transform(m, word, &mut scores)
 }
 
+/// Finds the first-order Reed-Muller codeword with the best score against signed bit
+/// reliabilities. Use it when some received bits are more reliable than others.
+///
 /// Maximum-score soft decoder of `RM(1, m)` by a fast Hadamard transform.
 ///
 /// # Usage
@@ -350,6 +378,8 @@ pub fn rm1_decode_ml(m: u32, word: u64) -> Result<BinaryDecoded, Error> {
 /// # See also
 ///
 /// [`rm1_decode_ml`] accepts a hard word; [`rm_encode`] defines the message layout.
+///
+/// Reading aid: [Fast Walsh-Hadamard transform](https://en.wikipedia.org/wiki/Fast_Walsh%E2%80%93Hadamard_transform).
 pub fn rm1_decode_soft(m: u32, soft: &[i32]) -> Result<BinaryDecoded, Error> {
     check_rm(1, m)?;
     if soft.len() != 1usize << m || soft.iter().any(|&x| !(-(1 << 20)..=1 << 20).contains(&x)) {

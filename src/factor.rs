@@ -169,6 +169,9 @@ fn write(parts: &mut [Factor], out: &mut [Factor]) -> Result<usize, Error> {
     Ok(count)
 }
 
+/// Splits a polynomial into irreducible pieces of one known degree. Use it after separating
+/// repeated factors and grouping the factors by degree.
+///
 /// Splits a square-free polynomial into its monic irreducible factors of degree `d`.
 /// Factors have multiplicity one and canonical degree/coefficient order; unused output is empty.
 /// `f` must be nonzero, nonconstant, of degree at most `MAX_DEGREE`, with coefficients below `p`.
@@ -200,6 +203,8 @@ fn write(parts: &mut [Factor], out: &mut [Factor]) -> Result<usize, Error> {
 ///
 /// [`factor`] handles mixed degrees and repeated factors;
 /// [`crate::sqfree::distinct_degree_factorization`] groups factors by degree.
+///
+/// Reading aid: [Finite-field polynomial factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields).
 pub fn equal_degree_factorization(
     field: Fp,
     f: &[u32],
@@ -225,6 +230,9 @@ pub fn equal_degree_factorization(
     write(&mut parts, out)
 }
 
+/// Splits a polynomial into irreducible factors and counts each factor’s repetitions. Use it
+/// when you need the complete factorization in a fixed order.
+///
 /// Factors nonzero `f` into monic irreducibles with multiplicities, in canonical order.
 /// Their powered product times the leading coefficient rebuilds `f`; constants have no factors.
 /// Coefficients must be below `p` and degree at most `MAX_DEGREE`. Unused output is empty.
@@ -255,6 +263,8 @@ pub fn equal_degree_factorization(
 ///
 /// [`equal_degree_factorization`] splits factors of a known degree;
 /// [`crate::sqfree::squarefree_factorization`] separates multiplicities.
+///
+/// Reading aid: [Finite-field polynomial factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields).
 pub fn factor(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error> {
     let f = check_nonzero("f", field, f)?;
     let mut squarefree = [Factor::EMPTY; PART_CAPACITY];

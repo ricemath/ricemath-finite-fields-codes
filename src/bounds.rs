@@ -109,6 +109,9 @@ fn sphere_valid(q: u32, n: u32, r: u32) -> Result<u128, Error> {
     Ok(sum)
 }
 
+/// Counts the words that differ from a fixed word in at most a chosen number of positions. Use
+/// it to calculate the size of an error neighborhood.
+///
 /// Returns the number of words within Hamming distance `r` of a word in an alphabet of size `q`.
 ///
 /// # Usage
@@ -131,6 +134,8 @@ fn sphere_valid(q: u32, n: u32, r: u32) -> Result<u128, Error> {
 /// # See also
 /// - [`hamming_bound`]: divides `q^n` by this volume at radius `(d - 1) / 2`.
 /// - [`gilbert_varshamov_bound`]: divides `q^n` by this volume at radius `d - 1`.
+///
+/// Reading aid: [Hamming distance](https://en.wikipedia.org/wiki/Hamming_distance).
 pub fn sphere_volume(q: u32, n: u32, r: u32) -> Result<u128, Error> {
     invalid_q(q)?;
     if r > n {
@@ -139,6 +144,9 @@ pub fn sphere_volume(q: u32, n: u32, r: u32) -> Result<u128, Error> {
     sphere_valid(q, n, r)
 }
 
+/// Calculates an upper limit on code size from word length and minimum distance. Use it for a
+/// quick check on a proposed code.
+///
 /// Returns the Singleton upper bound `q^(n-d+1)` for `A_q(n,d)`.
 ///
 /// # Usage
@@ -163,6 +171,8 @@ pub fn sphere_volume(q: u32, n: u32, r: u32) -> Result<u128, Error> {
 /// - [`hamming_bound`]: upper bound from sphere packing.
 /// - [`plotkin_bound`]: binary upper bound for large `d`.
 /// - [`gilbert_varshamov_bound`]: the lower bound.
+///
+/// Reading aid: [Singleton bound](https://en.wikipedia.org/wiki/Singleton_bound).
 pub fn singleton_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
     invalid_q(q)?;
     invalid_n(n)?;
@@ -170,6 +180,9 @@ pub fn singleton_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
     pow_checked(u128::from(q), n - d + 1, "bound")
 }
 
+/// Calculates an upper limit on code size by counting disjoint error neighborhoods. Use it to
+/// check whether a proposed size can fit the required distance.
+///
 /// Returns the Hamming upper bound `floor(q^n / V_q(n, floor((d-1)/2)))`.
 ///
 /// # Usage
@@ -196,6 +209,8 @@ pub fn singleton_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
 /// - [`plotkin_bound`]: binary upper bound for large `d`.
 /// - [`gilbert_varshamov_bound`]: the lower bound.
 /// - [`sphere_volume`]: the divisor used here.
+///
+/// Reading aid: [Hamming bound](https://en.wikipedia.org/wiki/Hamming_bound).
 pub fn hamming_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
     invalid_q(q)?;
     invalid_n(n)?;
@@ -204,6 +219,9 @@ pub fn hamming_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
     Ok(words / sphere_valid(q, n, (d - 1) / 2)?)
 }
 
+/// Calculates a lower bound on the size achievable by some code with the chosen distance. Use
+/// it to compare existence guarantees with upper size limits.
+///
 /// Returns the Gilbert–Varshamov lower bound `ceil(q^n / V_q(n,d-1))`.
 ///
 /// # Usage
@@ -227,6 +245,8 @@ pub fn hamming_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
 /// - [`hamming_bound`]: upper bound from sphere packing.
 /// - [`singleton_bound`]: upper bound `q^(n-d+1)`.
 /// - [`sphere_volume`]: the divisor used here.
+///
+/// Reading aid: [Gilbert-Varshamov bound](https://en.wikipedia.org/wiki/Gilbert%E2%80%93Varshamov_bound).
 pub fn gilbert_varshamov_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
     invalid_q(q)?;
     invalid_n(n)?;
@@ -236,6 +256,9 @@ pub fn gilbert_varshamov_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
     Ok(words / volume + u128::from(words % volume != 0))
 }
 
+/// Calculates the supported upper bound on the size of a binary code. Use it to compare code-
+/// size limits for the documented distance cases.
+///
 /// Returns the binary Plotkin bound in its four stated parameter cases.
 ///
 /// # Usage
@@ -260,6 +283,8 @@ pub fn gilbert_varshamov_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
 /// - [`hamming_bound`]: upper bound for any `q` and `d`.
 /// - [`singleton_bound`]: upper bound `q^(n-d+1)`.
 /// - [`gilbert_varshamov_bound`]: the lower bound.
+///
+/// Reading aid: [Plotkin bound](https://en.wikipedia.org/wiki/Plotkin_bound).
 pub fn plotkin_bound(n: u32, d: u32) -> Result<u128, Error> {
     invalid_n(n)?;
     invalid_d(n, d)?;
@@ -283,6 +308,9 @@ pub fn plotkin_bound(n: u32, d: u32) -> Result<u128, Error> {
     Ok(2 * (numerator / denominator))
 }
 
+/// Calculates a lower limit on the length of a linear code. Use it to check how many symbols
+/// the chosen message dimension and distance require.
+///
 /// Returns the Griesmer lower bound on length, `sum ceil(d/q^i)`, for a linear code.
 ///
 /// # Usage
@@ -306,6 +334,8 @@ pub fn plotkin_bound(n: u32, d: u32) -> Result<u128, Error> {
 /// # See also
 /// - [`singleton_bound`]: upper bound on size at a given length.
 /// - [`hamming_bound`]: sphere-packing upper bound on size.
+///
+/// Reading aid: [Griesmer bound](https://en.wikipedia.org/wiki/Griesmer_bound).
 pub fn griesmer_length(q: u32, k: u32, d: u64) -> Result<u64, Error> {
     invalid_q(q)?;
     if k == 0 {

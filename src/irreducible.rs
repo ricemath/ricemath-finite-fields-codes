@@ -99,6 +99,9 @@ fn order(field: Fp, f: &Buf, mut e: u64) -> Result<u64, Error> {
     Ok(e)
 }
 
+/// Checks whether a polynomial can split into smaller polynomial factors over the field. Use it
+/// before choosing an extension-field modulus.
+///
 /// Whether `f` is irreducible over `field`, by Rabin's test; scaling does not matter.
 ///
 /// # Usage
@@ -124,10 +127,15 @@ fn order(field: Fp, f: &Buf, mut e: u64) -> Result<u64, Error> {
 /// # See also
 ///
 /// [`first_irreducible`] constructs a polynomial; [`is_primitive`] also tests the order of `x`.
+///
+/// Reading aid: [Irreducible polynomials](https://en.wikipedia.org/wiki/Irreducible_polynomial).
 pub fn is_irreducible(field: Fp, f: &[u32]) -> Result<bool, Error> {
     rabin(field, &checked_f(field, f)?)
 }
 
+/// Finds how many multiplications by the variable return to one modulo a polynomial. Use it to
+/// check a polynomial’s multiplicative cycle.
+///
 /// The least positive `e` with `x^e = 1 mod f`.
 ///
 /// # Usage
@@ -155,6 +163,8 @@ pub fn is_irreducible(field: Fp, f: &[u32]) -> Result<bool, Error> {
 /// # See also
 ///
 /// [`is_primitive`] tests maximal order; [`is_irreducible`] checks irreducibility alone.
+///
+/// Reading aid: [Multiplicative order](https://en.wikipedia.org/wiki/Multiplicative_order).
 pub fn order_of_x(field: Fp, f: &[u32]) -> Result<u64, Error> {
     let f = checked_f(field, f)?;
     if f.coeff(0) == 0 || !rabin(field, &f)? {
@@ -166,6 +176,9 @@ pub fn order_of_x(field: Fp, f: &[u32]) -> Result<u64, Error> {
     order(field, &f, group_size(field, f.len() - 1)?)
 }
 
+/// Checks whether a polynomial defines a field in which powers of the variable visit every
+/// nonzero element. Use it to test a candidate generator polynomial.
+///
 /// Whether `f` is irreducible and `x` has order `p^m - 1` modulo `f`.
 ///
 /// # Usage
@@ -194,6 +207,8 @@ pub fn order_of_x(field: Fp, f: &[u32]) -> Result<u64, Error> {
 /// # See also
 ///
 /// [`order_of_x`] returns the order; [`first_primitive`] constructs a primitive polynomial.
+///
+/// Reading aid: [Primitive polynomials](https://en.wikipedia.org/wiki/Primitive_polynomial_(field_theory)).
 pub fn is_primitive(field: Fp, f: &[u32]) -> Result<bool, Error> {
     let f = checked_f(field, f)?;
     if f.coeff(0) == 0 || !rabin(field, &f)? {
@@ -236,6 +251,9 @@ fn search(field: Fp, m: usize, out: &mut [u32], primitive: bool) -> Result<usize
     })
 }
 
+/// Searches for a polynomial of the requested degree that cannot split over the field. Use it
+/// to choose an extension-field modulus in the documented order.
+///
 /// Writes the first monic irreducible of degree `m`, ordered by height then lower coefficients.
 ///
 /// # Usage
@@ -265,10 +283,15 @@ fn search(field: Fp, m: usize, out: &mut [u32], primitive: bool) -> Result<usize
 /// # See also
 ///
 /// [`first_primitive`] also requires maximal order; [`is_irreducible`] tests an existing polynomial.
+///
+/// Reading aid: [Irreducible polynomials](https://en.wikipedia.org/wiki/Irreducible_polynomial).
 pub fn first_irreducible(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Error> {
     search(field, m, out, false)
 }
 
+/// Searches for a polynomial whose variable generates every nonzero element of the resulting
+/// field. Use it when choosing a modulus with a full multiplicative cycle.
+///
 /// Writes the first monic primitive of degree `m`, ordered by height then lower coefficients.
 ///
 /// # Usage
@@ -299,10 +322,15 @@ pub fn first_irreducible(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, 
 /// # See also
 ///
 /// [`first_irreducible`] omits the order requirement; [`is_primitive`] tests an existing polynomial.
+///
+/// Reading aid: [Primitive polynomials](https://en.wikipedia.org/wiki/Primitive_polynomial_(field_theory)).
 pub fn first_primitive(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Error> {
     search(field, m, out, true)
 }
 
+/// Counts the monic polynomials of a degree that cannot split over the field. Use it to
+/// estimate how many possible extension-field moduli exist.
+///
 /// The number of monic irreducible polynomials of degree `m` over `field`.
 /// # Usage
 ///
@@ -317,6 +345,10 @@ pub fn first_primitive(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Er
 /// # See also
 ///
 /// [`count_primitive`], [`is_irreducible`], [`first_irreducible`].
+/// Compare the primitive count with [`count_primitive`]; use [`first_irreducible`]
+/// to find a candidate and [`is_irreducible`] to test one.
+///
+/// Reading aid: [Irreducible polynomials](https://en.wikipedia.org/wiki/Irreducible_polynomial).
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `m` outside `1..=MAX_DEGREE`;
@@ -360,6 +392,9 @@ pub fn count_irreducible(field: Fp, m: usize) -> Result<u128, Error> {
         .checked_div(u128::try_from(m).map_err(|_| overflow())?)
         .ok_or_else(overflow)
 }
+/// Counts the monic polynomials of a degree whose roots generate all nonzero extension-field
+/// elements. Use it to estimate how many primitive moduli exist.
+///
 /// The number of monic primitive polynomials of degree `m` over `field`.
 /// # Usage
 ///
@@ -374,6 +409,10 @@ pub fn count_irreducible(field: Fp, m: usize) -> Result<u128, Error> {
 /// # See also
 ///
 /// [`count_irreducible`], [`is_primitive`], [`first_primitive`].
+/// Compare the total irreducible count with [`count_irreducible`]; use [`first_primitive`]
+/// to find a candidate and [`is_primitive`] to test one.
+///
+/// Reading aid: [Primitive polynomials](https://en.wikipedia.org/wiki/Primitive_polynomial_(field_theory)).
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `m` outside `1..=MAX_DEGREE`;

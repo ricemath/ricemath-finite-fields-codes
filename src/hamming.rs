@@ -105,6 +105,9 @@ fn extract_message(r: u32, word: u64) -> u64 {
     message
 }
 
+/// Adds check bits to a binary message so one wrong bit can be repaired. Use it to create a
+/// Hamming codeword before transmission or storage.
+///
 /// Encode a message as a binary Hamming codeword, with parity at power of two positions.
 ///
 /// # Usage
@@ -124,6 +127,8 @@ fn extract_message(r: u32, word: u64) -> u64 {
 /// # See also
 /// - [`hamming_decode`]: the inverse, with correction.
 /// - [`extended_hamming_encode`]: adds an overall parity bit.
+///
+/// Reading aid: [Hamming codes](https://en.wikipedia.org/wiki/Hamming_code).
 pub fn hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
     valid_r(r)?;
     let (_, k, _) = dimensions(r);
@@ -133,6 +138,9 @@ pub fn hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
     Ok(encode(r, message))
 }
 
+/// Calculates the check value that locates a single wrong bit in a Hamming word. Use it to
+/// inspect a received word before correction.
+///
 /// Return the XOR of the positions of the set bits in a Hamming word.
 ///
 /// # Usage
@@ -154,6 +162,8 @@ pub fn hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
 /// # See also
 /// - [`hamming_decode`]: acts on the syndrome and returns the message.
 /// - [`rs_syndromes`](crate::rs_syndromes): the Reed-Solomon counterpart.
+///
+/// Reading aid: [Hamming codes](https://en.wikipedia.org/wiki/Hamming_code).
 pub fn hamming_syndrome(r: u32, word: u64) -> Result<u32, Error> {
     valid_r(r)?;
     let (n, _, _) = dimensions(r);
@@ -169,6 +179,9 @@ pub fn hamming_syndrome(r: u32, word: u64) -> Result<u32, Error> {
     Ok(syndrome)
 }
 
+/// Repairs a single wrong bit in a Hamming word and recovers its message. Use it when the
+/// received word has at most one bit error.
+///
 /// Correct one error in a binary Hamming word and recover its message.
 ///
 /// # Usage
@@ -190,6 +203,8 @@ pub fn hamming_syndrome(r: u32, word: u64) -> Result<u32, Error> {
 /// - [`hamming_encode`]: the inverse direction.
 /// - [`hamming_syndrome`]: only locates the error.
 /// - [`extended_hamming_decode`]: also detects two errors.
+///
+/// Reading aid: [Hamming codes](https://en.wikipedia.org/wiki/Hamming_code).
 pub fn hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error> {
     let syndrome = hamming_syndrome(r, word)?;
     let corrected = if syndrome == 0 {
@@ -204,6 +219,9 @@ pub fn hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error> {
     })
 }
 
+/// Adds Hamming check bits and an overall parity bit to a binary message. Use it when you also
+/// need to detect two wrong bits.
+///
 /// Encode a message as an extended Hamming codeword with even overall parity.
 ///
 /// # Usage
@@ -223,6 +241,8 @@ pub fn hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error> {
 /// # See also
 /// - [`extended_hamming_decode`]: the inverse, with correction.
 /// - [`hamming_encode`]: without the overall parity bit.
+///
+/// Reading aid: [Hamming codes](https://en.wikipedia.org/wiki/Hamming_code).
 pub fn extended_hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
     valid_r(r)?;
     let (_, k, _) = dimensions(r);
@@ -233,6 +253,9 @@ pub fn extended_hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
     Ok(word | (u64::from(word.count_ones() % 2) << ((1_u32 << r) - 1)))
 }
 
+/// Repairs one wrong bit or reports two wrong bits in an extended Hamming word. Use it to
+/// recover messages within that error guarantee.
+///
 /// Correct one error or detect two errors in an extended Hamming word.
 ///
 /// # Usage
@@ -255,6 +278,8 @@ pub fn extended_hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
 /// # See also
 /// - [`extended_hamming_encode`]: the inverse direction.
 /// - [`hamming_decode`]: shorter words, no detection of two errors.
+///
+/// Reading aid: [Hamming codes](https://en.wikipedia.org/wiki/Hamming_code).
 pub fn extended_hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error> {
     valid_r(r)?;
     let (n, _, total) = dimensions(r);

@@ -17,6 +17,9 @@ pub struct Fp {
 }
 
 impl Fp {
+    /// Creates a number system whose arithmetic wraps at a prime. Use it before calculating
+    /// with prime-field elements.
+    ///
     /// The field GF(p).
     ///
     /// # Usage
@@ -42,6 +45,8 @@ impl Fp {
     ///
     /// - [`is_prime`]: the same test, without building a field.
     /// - [`ExtField`](crate::ExtField): the extension field GF(p^m).
+    ///
+    /// Reading aid: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
     pub fn new(p: u32) -> Result<Self, Error> {
         if is_prime(p) {
             Ok(Self { p })
@@ -50,6 +55,9 @@ impl Fp {
         }
     }
 
+    /// Returns the prime where this field wraps around. Use it to find the range of values
+    /// stored as field elements.
+    ///
     /// The prime `p`.
     ///
     /// # Usage
@@ -68,11 +76,16 @@ impl Fp {
     ///
     /// - [`Fp::new`]: sets the modulus.
     /// - [`Fp::reduce`]: a value modulo `p`.
+    ///
+    /// Reading aid: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
     #[must_use]
     pub const fn modulus(self) -> u32 {
         self.p
     }
 
+    /// Wraps a wide whole number into this field. Use it to convert an integer sum or product
+    /// into a field element.
+    ///
     /// `a mod p`.
     ///
     /// # Usage
@@ -92,11 +105,16 @@ impl Fp {
     ///
     /// - [`Fp::modulus`]: the divisor used.
     /// - [`Fp::neg`]: the additive inverse of an element.
+    ///
+    /// Reading aid: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
     #[must_use]
     pub fn reduce(self, a: u64) -> u32 {
         narrow(a % u64::from(self.p))
     }
 
+    /// Adds two numbers and wraps the answer into this field. Use it when combining field
+    /// elements by addition.
+    ///
     /// `a + b mod p`.
     ///
     /// # Usage
@@ -116,11 +134,16 @@ impl Fp {
     ///
     /// - [`Fp::sub`]: the inverse operation.
     /// - [`Fp::mul`]: the field product.
+    ///
+    /// Reading aid: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
     #[must_use]
     pub fn add(self, a: u32, b: u32) -> u32 {
         self.reduce(u64::from(a) + u64::from(b))
     }
 
+    /// Subtracts one number from another and wraps the answer into this field. Use it to undo
+    /// field addition.
+    ///
     /// `a - b mod p`.
     ///
     /// # Usage
@@ -139,12 +162,17 @@ impl Fp {
     ///
     /// - [`Fp::add`]: the inverse operation.
     /// - [`Fp::neg`]: subtraction from 0.
+    ///
+    /// Reading aid: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
     #[must_use]
     pub fn sub(self, a: u32, b: u32) -> u32 {
         let p = u64::from(self.p);
         self.reduce(u64::from(a) % p + p - u64::from(b) % p)
     }
 
+    /// Finds the number that adds to the input to give zero in this field. Use it to change a
+    /// field element’s sign.
+    ///
     /// `-a mod p`.
     ///
     /// # Usage
@@ -163,11 +191,16 @@ impl Fp {
     ///
     /// - [`Fp::sub`]: difference of two elements.
     /// - [`Fp::inv`]: the multiplicative inverse.
+    ///
+    /// Reading aid: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
     #[must_use]
     pub fn neg(self, a: u32) -> u32 {
         self.sub(0, a)
     }
 
+    /// Multiplies two numbers and wraps the answer into this field. Use it for a product of
+    /// field elements.
+    ///
     /// `a b mod p`.
     ///
     /// # Usage
@@ -186,11 +219,16 @@ impl Fp {
     ///
     /// - [`Fp::div`]: the inverse operation.
     /// - [`Fp::pow`]: a power of one element.
+    ///
+    /// Reading aid: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
     #[must_use]
     pub fn mul(self, a: u32, b: u32) -> u32 {
         self.reduce(u64::from(a) * u64::from(b))
     }
 
+    /// Multiplies a field element by itself the requested number of times. Use it to calculate
+    /// a power without repeating individual calls.
+    ///
     /// `a^e mod p`, with `a^0 = 1` (also for `a = 0`).
     ///
     /// # Usage
@@ -210,11 +248,16 @@ impl Fp {
     ///
     /// - [`Fp::order`]: the least exponent that gives 1.
     /// - [`Fp::inv`]: the power `a^(p-2)`.
+    ///
+    /// Reading aid: [Exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring).
     #[must_use]
     pub fn pow(self, a: u32, e: u64) -> u32 {
         narrow(pow_mod_u64(u64::from(a), e, u64::from(self.p)))
     }
 
+    /// Finds the field element that multiplies the input to give one. Use it to prepare
+    /// division by a nonzero element.
+    ///
     /// The inverse `a^(p-2) mod p` of a nonzero `a`.
     ///
     /// # Usage
@@ -237,6 +280,8 @@ impl Fp {
     ///
     /// - [`Fp::div`]: multiply by an inverse in one call.
     /// - [`Fp::neg`]: the additive inverse.
+    ///
+    /// Reading aid: [Fermat’s little theorem](https://en.wikipedia.org/wiki/Fermat%27s_little_theorem).
     pub fn inv(self, a: u32) -> Result<u32, Error> {
         let a = self.reduce(u64::from(a));
         if a == 0 {
@@ -246,6 +291,9 @@ impl Fp {
         }
     }
 
+    /// Divides one field element by another. Use it to undo multiplication when the divisor is
+    /// nonzero in this field.
+    ///
     /// `a / b mod p`.
     ///
     /// # Usage
@@ -269,10 +317,15 @@ impl Fp {
     ///
     /// - [`Fp::mul`]: the inverse operation.
     /// - [`Fp::inv`]: the inverse of the divisor alone.
+    ///
+    /// Reading aid: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
     pub fn div(self, a: u32, b: u32) -> Result<u32, Error> {
         Ok(self.mul(a, self.inv(b)?))
     }
 
+    /// Counts how many multiplications by an element are needed to return to one. Use it to
+    /// measure the repeating cycle of its powers.
+    ///
     /// The multiplicative order of a nonzero `a`: the least `e >= 1` with `a^e = 1`. It divides
     /// `p - 1`; the method removes each prime factor of `p - 1` while the power stays 1.
     ///
@@ -297,6 +350,8 @@ impl Fp {
     ///
     /// - [`Fp::primitive_root`]: the least element of order `p - 1`.
     /// - [`order_of_x`](crate::order_of_x): the polynomial counterpart.
+    ///
+    /// Reading aid: [Multiplicative order](https://en.wikipedia.org/wiki/Multiplicative_order).
     pub fn order(self, a: u32) -> Result<u64, Error> {
         let a = self.reduce(u64::from(a));
         if a == 0 {
@@ -313,6 +368,9 @@ impl Fp {
         Ok(e)
     }
 
+    /// Finds the smallest element whose powers visit every nonzero field element. Use it when
+    /// you need a generator for multiplication.
+    ///
     /// The least primitive root: the smallest `g` in `1..p` of order `p - 1` (1 for `p = 2`).
     ///
     /// # Usage
@@ -332,6 +390,8 @@ impl Fp {
     ///
     /// - [`Fp::order`]: the order of any nonzero element.
     /// - [`first_primitive`](crate::first_primitive): a primitive polynomial over GF(p).
+    ///
+    /// Reading aid: [Primitive roots](https://en.wikipedia.org/wiki/Primitive_root_modulo_n).
     #[must_use]
     pub fn primitive_root(self) -> u32 {
         let target = u64::from(self.p) - 1;
@@ -345,6 +405,9 @@ impl Fp {
 /// is above `2^64`).
 pub(crate) const MAX_PRIME_FACTORS: usize = 15;
 
+/// Checks whether a whole number has exactly two positive divisors. Use it to check a modulus
+/// before creating a prime field.
+///
 /// Whether `n` is a prime. Deterministic: trial division by the primes below 64, then the
 /// strong probable-prime test to the bases 2, 7 and 61, which has no pseudoprime below `2^32`.
 ///
@@ -366,6 +429,8 @@ pub(crate) const MAX_PRIME_FACTORS: usize = 15;
 ///
 /// - [`Fp::new`]: the field of a prime, with an error for other values.
 /// - [`is_irreducible`](crate::is_irreducible): the polynomial counterpart.
+///
+/// Reading aid: [Miller-Rabin primality test](https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test).
 #[must_use]
 pub fn is_prime(n: u32) -> bool {
     is_prime_u64(u64::from(n))

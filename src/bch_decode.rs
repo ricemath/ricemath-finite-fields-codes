@@ -75,6 +75,9 @@ fn locator(syndromes: &[u32], n: u32, prim: u32, m: u32) -> Result<([u32; 65], u
     Ok((lambda, length))
 }
 
+/// Repairs bit errors within the chosen BCH code’s correction limit and recovers the message.
+/// Use it with the same parameters as the encoder.
+///
 /// Returns the BCH codeword within distance `t`, its systematic message and the
 /// number of corrected bits. Bit `i` is the coefficient of `x^i`.
 ///
@@ -105,6 +108,8 @@ fn locator(syndromes: &[u32], n: u32, prim: u32, m: u32) -> Result<([u32; 65], u
 /// - [`bch_syndromes`]: detection only, no correction.
 /// - [`hamming_decode`](crate::hamming_decode): decoder of the single-error Hamming codes.
 /// - [`rs_decode`](crate::rs_decode()): corrects symbol errors of a Reed-Solomon code.
+///
+/// Reading aid: [BCH decoding](https://en.wikipedia.org/wiki/BCH_code).
 pub fn bch_decode(m: u32, prim: u32, t: u32, word: u64) -> Result<BinaryDecoded, Error> {
     let (n, generator) = check_code(m, prim, t)?;
     if word >= 1_u64 << n {

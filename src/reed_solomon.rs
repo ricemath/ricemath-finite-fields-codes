@@ -74,6 +74,9 @@ fn generator_buf(field: Fp, n: usize, k: usize, alpha: u32) -> Result<Buf, Error
     Ok(g)
 }
 
+/// Builds the polynomial defining a Reed-Solomon code over a prime field. Use it to inspect the
+/// checks for your chosen length and message size.
+///
 /// The generator polynomial `g(x) = prod_{i=1..=n-k} (x - alpha^i)` of the Reed-Solomon code of
 /// length `n`, dimension `k`, over GF(p), with `alpha` of order exactly `n`. Writes the `n - k + 1`
 /// coefficients, lowest first, to `out`, sets the rest of `out` to zero and returns `n - k + 1`.
@@ -107,6 +110,8 @@ fn generator_buf(field: Fp, n: usize, k: usize, alpha: u32) -> Result<Buf, Error
 /// - [`rs_encode`]: systematic codewords, the multiples of `g`.
 /// - [`rs_syndromes`]: evaluates a word at the roots of `g`.
 /// - [`bch_generator`](crate::bch_generator): the binary BCH generator.
+///
+/// Reading aid: [Reed-Solomon codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
 pub fn rs_generator(
     field: Fp,
     n: usize,
@@ -119,6 +124,9 @@ pub fn rs_generator(
     generator_buf(field, n, k, alpha)?.write_to("out", out)
 }
 
+/// Adds check symbols to a message while keeping its symbols together in the output. Use it to
+/// create a Reed-Solomon word before transmission or storage.
+///
 /// Systematic encoder: `c(x) = m(x) x^(n-k) - (m(x) x^(n-k) mod g(x))`. The parity symbols are
 /// `out[..n-k]`, the message is `out[n-k..n]`; the rest of `out` is set to zero.
 ///
@@ -150,6 +158,8 @@ pub fn rs_generator(
 /// - [`rs_decode`](crate::rs_decode()): corrects a received word.
 /// - [`rs_syndromes`]: checks whether a word is a codeword.
 /// - [`rs_generator`]: the generator polynomial used here.
+///
+/// Reading aid: [Reed-Solomon codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
 pub fn rs_encode(
     field: Fp,
     n: usize,
@@ -174,6 +184,9 @@ pub fn rs_encode(
     Ok(())
 }
 
+/// Calculates the check values of a received Reed-Solomon word. Use it to inspect whether the
+/// word satisfies the code’s polynomial checks.
+///
 /// Syndromes `S_j = w(alpha^j)`, `j = 1..=n-k`, in `out[j-1]`; the rest of `out` is set to zero.
 /// A codeword has all syndromes 0.
 ///
@@ -206,6 +219,8 @@ pub fn rs_encode(
 /// - [`rs_encode`]: makes words with zero syndromes.
 /// - [`rs_decode`](crate::rs_decode()): corrects the errors that syndromes reveal.
 /// - [`bch_syndromes`](crate::bch_syndromes): the syndromes of a binary BCH code.
+///
+/// Reading aid: [Reed-Solomon codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
 pub fn rs_syndromes(
     field: Fp,
     n: usize,
