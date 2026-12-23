@@ -76,13 +76,13 @@ These links are reading aids, separate from the library's mathematical citations
 - **[Coefficient](https://en.wikipedia.org/wiki/Coefficient):** one number in front of a power of `x`.
 - **[Degree](https://en.wikipedia.org/wiki/Degree_of_a_polynomial):** the highest power of `x` that has a coefficient that is not zero.
 - **[Monic](https://en.wikipedia.org/wiki/Monic_polynomial):** having highest coefficient 1.
-- **[Root](https://en.wikipedia.org/wiki/Zero_of_a_function):** a value that makes a polynomial zero.
+- **[Root](https://en.wikipedia.org/wiki/Polynomial):** a value that makes a polynomial zero.
 - **[Irreducible polynomial](https://en.wikipedia.org/wiki/Irreducible_polynomial):** a polynomial that you cannot write as a product of two polynomials of smaller positive degree, like a prime number.
 - **[Primitive polynomial](https://en.wikipedia.org/wiki/Primitive_polynomial_(field_theory)):** an irreducible polynomial whose root makes all non-zero elements of the extension field by repeated multiplication.
 - **[Primitive root](https://en.wikipedia.org/wiki/Primitive_root_modulo_n):** a field element whose powers give every non-zero element of a prime field.
 - **[Order](https://en.wikipedia.org/wiki/Order_(group_theory)):** the least positive power of a non-zero element that gives 1.
 - **[Inverse](https://en.wikipedia.org/wiki/Multiplicative_inverse):** the element that you multiply by the input to get 1.
-- **[Factor](https://en.wikipedia.org/wiki/Factorization_of_polynomials):** to split a polynomial into a product of smaller polynomials.
+- **[Factor](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields):** to split a polynomial into a product of smaller polynomials.
 - **[Multiplicity](https://en.wikipedia.org/wiki/Multiplicity_(mathematics)):** the number of times a factor occurs in a product.
 - **[Square-free](https://en.wikipedia.org/wiki/Square-free_polynomial):** having no repeated polynomial factor.
 - **[Distinct-degree factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields):** grouping polynomial factors by their degree.
@@ -98,7 +98,7 @@ These links are reading aids, separate from the library's mathematical citations
 - **[Code](https://en.wikipedia.org/wiki/Error_correction_code):** a rule that adds extra symbols to data, so that damage can be found and repaired.
 - **[Codeword](https://en.wikipedia.org/wiki/Code_word_(communication)):** one valid word of a code, that is, the data together with its extra symbols.
 - **[Message](https://en.wikipedia.org/wiki/Coding_theory):** the data before you encode it.
-- **[Symbol](https://en.wikipedia.org/wiki/Symbol_(formal)):** one entry in a word; here it is a bit or a number below `p`.
+- **[Symbol](https://en.wikipedia.org/wiki/Coding_theory):** one entry in a word; here it is a bit or a number below `p`.
 - **[Binary](https://en.wikipedia.org/wiki/Binary_number):** using only the symbols 0 and 1.
 - **[Parity](https://en.wikipedia.org/wiki/Parity_bit):** an extra check on a group of symbols; for bits it records whether the number of 1s is odd or even.
 - **[Systematic encoding](https://en.wikipedia.org/wiki/Systematic_code):** adding checks while keeping the message symbols in the codeword.
