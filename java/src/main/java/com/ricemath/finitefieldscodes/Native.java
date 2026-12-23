@@ -32,11 +32,14 @@ final class Native {
         if (configured == null) configured = System.getenv("RICEMATH_FINITE_FIELDS_CODES_LIB");
         try {
             if (configured != null) return SymbolLookup.libraryLookup(Path.of(configured), Arena.global());
-            try (InputStream resource = Native.class.getResourceAsStream("/native/" + filename)) {
+            try (InputStream resource = Native.class.getResourceAsStream("/native/" + platform() + "/" + filename)) {
                 if (resource != null) {
-                    Path extracted = Files.createTempFile("ricemath-", "-" + filename);
+                    Path folder = Files.createTempDirectory("ricemath-");
+                    Path extracted = folder.resolve(filename);
+                    // Exit hooks run in reverse order: the file goes first, then its private folder.
+                    folder.toFile().deleteOnExit();
                     extracted.toFile().deleteOnExit();
-                    Files.copy(resource, extracted, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    Files.copy(resource, extracted);
                     return SymbolLookup.libraryLookup(extracted, Arena.global());
                 }
             }
@@ -48,11 +51,23 @@ final class Native {
             return SymbolLookup.libraryLookup(filename, Arena.global());
         } catch (IllegalArgumentException | IOException | UnsatisfiedLinkError error) {
             UnsatisfiedLinkError failure = new UnsatisfiedLinkError(
-                "Cannot load " + filename + "; set ricemath.finite-fields-codes.lib "
+                "Cannot load " + filename + " for platform " + platform()
+                + " (the jar holds no /native/" + platform() + "/" + filename + " that loads); set ricemath.finite-fields-codes.lib "
                 + "or RICEMATH_FINITE_FIELDS_CODES_LIB to its full path: " + error.getMessage());
             failure.initCause(error);
             throw failure;
         }
+    }
+
+    /** Platform folder name inside the jar: os-arch, for example linux-x86_64. */
+    private static String platform() {
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        String arch = System.getProperty("os.arch", "").toLowerCase(java.util.Locale.ROOT);
+        String osName = os.startsWith("linux") ? "linux" : os.startsWith("mac") || os.startsWith("darwin") ? "macos"
+            : os.startsWith("windows") ? "windows" : os.replaceAll("[^a-z0-9]", "");
+        String archName = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64"
+            : arch.equals("aarch64") || arch.equals("arm64") ? "aarch64" : arch.replaceAll("[^a-z0-9_]", "");
+        return osName + "-" + archName;
     }
 
     // Descriptors come directly from the fixed C header signatures.

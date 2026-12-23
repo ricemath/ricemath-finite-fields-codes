@@ -73,6 +73,21 @@ step "npm.yml publishes only from tag npm-v* in environment npm; check and self-
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "maven.yml publishes only on a v* tag, pins every action and calls no workflow of another repository"
+python3 -I - <<'MAVEN_YML'
+import re
+from pathlib import Path
+text = Path(".github/workflows/maven.yml").read_text(encoding="utf-8")
+assert "tags: ['v*']" in text and text.count("push:") == 1
+assert "refs/tags/v" in text and "environment: maven-central" in text
+for line in text.splitlines():
+    match = re.search(r"uses:\s*(\S+)", line)
+    if match:
+        assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", match.group(1)), line
+        assert not match.group(1).startswith("ricemath/") and ".yml@" not in match.group(1), line
+assert text.count("publish:") == 1
+MAVEN_YML
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
@@ -506,6 +521,41 @@ java "${JAVA_NATIVE[@]}" BindingTest
 java "${JAVA_NATIVE[@]}" LoaderTest
 java "${JAVA_NATIVE[@]}" ReplayTest target/python/fixture_results.tsv
 java "${JAVA_NATIVE[@]}" Example > target/java/example-actual.txt
+python3 -I - <<'JAVA_POM'
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse("java/pom.xml").getroot()
+def field(path):
+    node = root.find(path, ns)
+    assert node is not None and (node.text or "").strip(), "pom.xml lacks " + path
+    return node.text.strip()
+for path in ("m:groupId", "m:artifactId", "m:version", "m:name", "m:description", "m:url",
+             "m:scm/m:url", "m:scm/m:connection", "m:developers/m:developer/m:name"):
+    field(path)
+assert field("m:groupId") == "com.ricemath" and field("m:artifactId") == "ricemath-finite-fields-codes"
+assert {n.text for n in root.findall("m:licenses/m:license/m:name", ns)} == {"MIT License", "Apache License, Version 2.0"}
+cargo = re.search(r'^version = "([^"]*)"', Path("Cargo.toml").read_text(encoding="utf-8"), re.M).group(1)
+assert field("m:version") == cargo, "pom.xml version differs from Cargo.toml"
+assert root.find("m:dependencies", ns) is None, "pom.xml has a dependency"
+JAVA_POM
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) JAVA_PLATFORM=linux-x86_64 ;;
+  Linux-aarch64|Linux-arm64) JAVA_PLATFORM=linux-aarch64 ;;
+  Darwin-x86_64) JAVA_PLATFORM=macos-x86_64 ;;
+  Darwin-arm64) JAVA_PLATFORM=macos-aarch64 ;;
+  *) echo "gate: unsupported platform for the Java jar" >&2; exit 1 ;;
+esac
+rm -rf target/java/jar-root target/java/native
+mkdir -p "target/java/native/$JAVA_PLATFORM" target/java/jar-root
+cp target/release/libricemath_finite_fields_codes_capi.so "target/java/native/$JAVA_PLATFORM/" 2>/dev/null \
+  || cp target/release/libricemath_finite_fields_codes_capi.dylib "target/java/native/$JAVA_PLATFORM/"
+cp -R target/java/classes/. target/java/jar-root/
+mkdir -p target/java/jar-root/native
+cp -R "target/java/native/$JAVA_PLATFORM" target/java/jar-root/native/
+jar --create --file target/java/finite-fields-codes.jar -C target/java/jar-root .
+env -u RICEMATH_FINITE_FIELDS_CODES_LIB java -Djava.library.path= --enable-native-access=ALL-UNNAMED -cp target/java/finite-fields-codes.jar ReplayTest target/python/fixture_results.tsv
 python3 -I - <<'JAVA_PAGE'
 from pathlib import Path
 text = Path("java/README.md").read_text(encoding="utf-8")
