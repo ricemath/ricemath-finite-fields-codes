@@ -27,3 +27,12 @@ and f32 tests cannot be stated for any function.
 An integer batch API for the Hamming functions is possible, but it is a different row. It needs the
 owner to change the rule from f64 and f32 bits to integer equality. The `simd` feature is not added, and
 `forbid(unsafe_code)` is unchanged.
+
+## Prime-field modular exponentiation (64-bit odd modulus)
+
+The dependency-free manual benchmark is `benches/field_pow.rs`; run it with
+`cargo bench --offline --locked --bench field_pow`. It times one million calls at the largest
+supported prime field modulus (`4_294_967_291`), with varying exponents. The old path is the prior
+square-and-multiply loop using `u128` remainder; the new path is `Fp::pow` using Montgomery
+multiplication. One run measured 339.1 ms old and 306.3 ms new (about 1.11x faster). Both sinks
+matched. This measurement is informational and no test depends on timing.
