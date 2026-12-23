@@ -38,3 +38,4 @@ All 14 AUnit tests passed with zero failed assertions/unexpected errors. Full ga
 About five minutes remain in the session. The full rerun has passed generator tests in both modes; all checks passed individually, including AUnit after build relocation. Await final gate completion.
 Full rerun passed Rust and Go stages and has reached Perl tests again. No new failures; final gate status pending.
 Perl suite is still running in the full rerun. AUnit build/output relocation was independently verified with all 14 tests passing.
+Repository Perl tests passed again; standalone distribution tests are running. Continue waiting for the full rerun within the remaining session time.
