@@ -9,3 +9,4 @@ The full gate is rerunning with a workspace-local cache; no implementation chang
 - 2026-12-23T00:14:29Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-690e1baec4704094a7ce6a6ffbd50f0e.md, tools/gate.sh.
 The cached gate rerun continues through the existing test suites; the 74 focused platform tests passed without edits.
 The workspace-local cache resolved staticcheck; Go checks passed and the gate advanced to the remaining language checks.
+All 6384 Perl tests passed; the unchanged gate is validating the standalone package and subsequent bindings.
