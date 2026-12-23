@@ -88,7 +88,7 @@ fn transform(field: Fp, data: &mut [u32], n: u64, root: u32) {
     }
 }
 
-/// Finds a primitive `n`-th root of unity in GF(p), for a power of two `n` that divides `p - 1`.
+/// Finds a primitive `n`-th root of unity in GF(p), for a power of two `n` that divides `p - 1`. Use it before [`ntt`].
 ///
 /// The root is `g^((p - 1) / n)` for the least primitive root `g` of the field
 /// ([`Fp::primitive_root`]). It is a valid `root` argument for [`ntt`] and [`intt`].
@@ -116,6 +116,8 @@ fn transform(field: Fp, data: &mut [u32], n: u64, root: u32) {
 ///
 /// - [`ntt`]: the transform that uses the root.
 /// - [`Fp::primitive_root`]: the generator this function starts from.
+///
+/// Reading aid: [Discrete Fourier transform over a finite field](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring).
 pub fn ntt_root(field: Fp, n: usize) -> Result<u32, Error> {
     let n64 = check_length(field, n)
         .map_err(|_| invalid("n", "must be a power of two that divides p - 1"))?;
@@ -123,7 +125,7 @@ pub fn ntt_root(field: Fp, n: usize) -> Result<u32, Error> {
     Ok(field.pow(field.primitive_root(), exponent))
 }
 
-/// Replaces `data` by its number-theoretic transform: `A[k] = sum of data[j] * root^(j k) mod p`.
+/// Replaces `data` by its number-theoretic transform: `A[k] = sum of data[j] * root^(j k) mod p`. Use it for exact transforms.
 ///
 /// # Usage
 ///
@@ -152,6 +154,8 @@ pub fn ntt_root(field: Fp, n: usize) -> Result<u32, Error> {
 ///
 /// - [`intt`]: the inverse.
 /// - [`ntt_root`]: finds the root.
+///
+/// Reading aid: [Discrete Fourier transform over a finite field](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring).
 pub fn ntt(field: Fp, data: &mut [u32], root: u32) -> Result<(), Error> {
     let n = check_length(field, data.len())?;
     check_values(field, "data", data)?;
@@ -161,7 +165,7 @@ pub fn ntt(field: Fp, data: &mut [u32], root: u32) -> Result<(), Error> {
 }
 
 /// Replaces `data` by its inverse number-theoretic transform, so `intt` undoes [`ntt`] with the
-/// same `root`.
+/// same `root`. Use it to get values back.
 ///
 /// # Usage
 ///
@@ -186,6 +190,8 @@ pub fn ntt(field: Fp, data: &mut [u32], root: u32) -> Result<(), Error> {
 /// # See also
 ///
 /// - [`ntt`]: the forward transform.
+///
+/// Reading aid: [Discrete Fourier transform over a finite field](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring).
 pub fn intt(field: Fp, data: &mut [u32], root: u32) -> Result<(), Error> {
     let n = check_length(field, data.len())?;
     check_values(field, "data", data)?;
@@ -230,7 +236,7 @@ fn convolve_into(
     intt(field, out, root)
 }
 
-/// The cyclic convolution of `a` and `b` mod p: `out[k] = sum of a[i] * b[j]` over `i + j = k mod n`.
+/// The cyclic convolution of `a` and `b` mod p: `out[k] = sum of a[i] * b[j]` over `i + j = k mod n`. Use it for wrapped products.
 ///
 /// # Usage
 ///
@@ -258,6 +264,8 @@ fn convolve_into(
 /// # See also
 ///
 /// - [`convolve_mod`]: the linear convolution.
+///
+/// Reading aid: [Discrete Fourier transform over a finite field](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring).
 pub fn convolve_cyclic_mod(
     field: Fp,
     a: &[u32],
@@ -280,7 +288,7 @@ pub fn convolve_cyclic_mod(
     convolve_into(field, a, b, out, scratch, root)
 }
 
-/// The linear convolution of `a` and `b` mod p: the coefficients of the product polynomial.
+/// The linear convolution of `a` and `b` mod p: the coefficients of the product polynomial. Use it for exact products.
 ///
 /// # Usage
 ///
@@ -310,6 +318,8 @@ pub fn convolve_cyclic_mod(
 ///
 /// - [`convolve_cyclic_mod`]: the cyclic convolution.
 /// - [`poly::mul`](crate::poly::mul): the product of polynomials by the direct method.
+///
+/// Reading aid: [Discrete Fourier transform over a finite field](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring).
 pub fn convolve_mod(
     field: Fp,
     a: &[u32],
