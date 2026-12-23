@@ -26,3 +26,4 @@ Generator fix and focused acceptance checks are complete. Full-gate Ada verifica
 No new Ada proof output or reported failure this minute. Continue waiting for the full gate status.
 Ada stage is still active; all completed stages in the rerun passed. No source edits since the permitted generator/checksum fix.
 The final proof stage is taking longer than other checks and remains silent. Continue within the session limit; do not weaken checks.
+Ada verification still has no new output; the gate process remains active. Waiting for its final status.
