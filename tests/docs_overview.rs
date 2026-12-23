@@ -69,8 +69,7 @@ fn useful_overview_lists() {
         assert_eq!(
             l.matches("](https://en.wikipedia.org/wiki/").count(),
             1,
-            "{}",
-            l
+            "{l}",
         );
     }
 }
