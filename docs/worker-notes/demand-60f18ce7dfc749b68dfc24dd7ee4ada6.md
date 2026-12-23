@@ -36,3 +36,4 @@ Gate finished Ada proof processing, then failed at AUnit because its installed o
 Confirmed gprbuild --relocate-build-tree under target fixes the read-only AUnit dependency build without changing sources or checks. AUnit runner is executing; prepare full gate rerun with the same output redirect.
 All 14 AUnit tests passed with zero failed assertions/unexpected errors. Full gate rerun uses writable target caches and gprbuild output relocation; no repository checks changed.
 About five minutes remain in the session. The full rerun has passed generator tests in both modes; all checks passed individually, including AUnit after build relocation. Await final gate completion.
+Full rerun passed Rust and Go stages and has reached Perl tests again. No new failures; final gate status pending.
