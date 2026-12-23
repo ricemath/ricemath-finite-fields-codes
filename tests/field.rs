@@ -128,7 +128,7 @@ fn montgomery_matches_old_code() {
             let f = Fp::new(u32::try_from(p).unwrap()).unwrap();
             let a = state.rotate_left(19) as u32;
             let exponent = state.rotate_right(11);
-            assert_eq!(f.pow(a, exponent), old_pow(u64::from(a), exponent, p));
+            assert_eq!(u64::from(f.pow(a, exponent)), old_pow(u64::from(a), exponent, p));
         }
     }
     for p in [2_u32, 4, 6, 65_536, u32::MAX - 1, 4_294_967_291] {
@@ -136,7 +136,7 @@ fn montgomery_matches_old_code() {
             let f = Fp::new(p).unwrap();
             for a in [0, 1, p / 2, p - 1, u32::MAX] {
                 for e in [0, 1, 2, 17, u64::MAX] {
-                    assert_eq!(f.pow(a, e), old_pow(u64::from(a), e, u64::from(p)));
+                    assert_eq!(u64::from(f.pow(a, e)), old_pow(u64::from(a), e, u64::from(p)));
                 }
             }
         }

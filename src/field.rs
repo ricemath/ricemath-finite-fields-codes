@@ -368,7 +368,10 @@ impl Fp {
         let count = distinct_prime_factors(e, &mut primes);
         for &q in primes.iter().take(count) {
             while e % q == 0
-                && mont.map_or_else(|| self.pow(a, e / q), |m| m.pow(u64::from(a), e / q)) == 1
+                && mont.map_or_else(
+                    || u64::from(self.pow(a, e / q)),
+                    |m| m.pow(u64::from(a), e / q),
+                ) == 1
             {
                 e /= q;
             }
