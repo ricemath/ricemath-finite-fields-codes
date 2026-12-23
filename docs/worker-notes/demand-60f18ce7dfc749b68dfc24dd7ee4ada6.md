@@ -7,3 +7,4 @@ Verified real Go generator output in an isolated target copy: go/README.md diffe
 Focused tests now pass: eight overview scenarios and both generator tests, with test suites under one second. Full gate is running; prerequisite, page, fixture, spec, formatting and Rust lint checks have passed so far.
 Gate main Rust tests and doctests pass; remaining language/platform checks continue. Reviewed diff against the starting head: only the extraction expression, checksum, and required worker notes changed.
 Full gate passed Rust/no_std tests and cross-target build, then failed because staticcheck's default home cache is read-only. Rerun with XDG and Go lint caches under target; no repository check changes.
+Writable target caches resolved the environment failure. Gate passed staticcheck and golangci-lint with zero issues and is running Go race tests and benchmarks.
