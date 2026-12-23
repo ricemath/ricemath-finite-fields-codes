@@ -11,3 +11,5 @@ The cached gate rerun continues through the existing test suites; the 74 focused
 The workspace-local cache resolved staticcheck; Go checks passed and the gate advanced to the remaining language checks.
 All 6384 Perl tests passed; the unchanged gate is validating the standalone package and subsequent bindings.
 Standalone Perl, C, Fortran, and WebAssembly checks passed; the gate has reached Python packaging near the prior timeout.
+Python wheel installation and replay passed, clearing the earlier timeout point; MATLAB passed and Excel checks are running.
+Finished: XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh exited 0 with GATE GREEN; all 74 focused platform tests passed, and no source changes were needed.
