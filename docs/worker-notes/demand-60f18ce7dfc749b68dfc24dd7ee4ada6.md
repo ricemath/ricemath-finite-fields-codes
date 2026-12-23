@@ -19,3 +19,4 @@ Fresh-wheel replay passed. MATLAB checks and Octave replay passed with zero diff
 All 47 Excel tests and the add-in build passed. Native XLL cross-build succeeded; its lint/runtime checks continue.
 XLL runtime replay and registration checks passed; COBOL replay passed 22,930 checks. Final Ada gate checks are running; some optional Ada tools are unavailable and reported skipped by the existing gate.
 Final Ada stage remains active without new output; no additional source changes. Waiting for the gate's final result.
+Inspected the gate's final steps: Ada proof checking runs before AUnit and GATE GREEN. It is still active; waiting for the configured verification to finish.
