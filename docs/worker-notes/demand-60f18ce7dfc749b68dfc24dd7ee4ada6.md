@@ -15,3 +15,4 @@ All 6,384 Perl tests passed; the gate is checking the standalone Perl distributi
 Standalone Perl distribution passed; C smoke test passed 531 checks; Fortran replay passed 2,710 rows with zero failures. Gate continues with WebAssembly.
 WebAssembly replay and documentation tests, Python ctypes, Java replay/error/loader tests, and R tests passed. PyO3 checks are running.
 PyO3 build, lint and 113 Python tests passed. Wheel build succeeded; installation/replay checks continue.
+Fresh-wheel replay passed. MATLAB checks and Octave replay passed with zero differences across 2,950 rows; Excel checks are running.
