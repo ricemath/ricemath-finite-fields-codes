@@ -41,3 +41,4 @@ Perl suite is still running in the full rerun. AUnit build/output relocation was
 Repository Perl tests passed again; standalone distribution tests are running. Continue waiting for the full rerun within the remaining session time.
 Full rerun passed Perl, C, Fortran, WebAssembly, Java, R and Python binding stages; fresh wheel and remaining MATLAB/Excel/Ada stages are next.
 MATLAB/Octave and all 47 Excel tests passed in the final rerun. XLL checks are running before the final Ada/AUnit stage.
+Final result: tools/gate.sh exited 0 and ended GATE GREEN, with writable XDG/Go caches under target and gprbuild --relocate-build-tree for AUnit dependency output. All 14 AUnit tests passed. Only the permitted extraction expression, expected checksum, and required worker notes changed; retained overview tests all pass.
