@@ -77,7 +77,7 @@ fn related_calls_and_methods() {
 #[ignore = "requires live Wikipedia access; the project gate runs offline"]
 fn verify_wikipedia_reading_links() {
     // A live check is separate because the offline gate must never reach the network.
-    let script = r#"
+    let script = r"
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
@@ -109,7 +109,7 @@ with ThreadPoolExecutor(max_workers=16) as pool:
     results = list(pool.map(check, sorted(urls)))
 print('\n'.join(results))
 assert results and all(row.startswith('PASS ') for row in results)
-"#;
+";
     let output = std::process::Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
