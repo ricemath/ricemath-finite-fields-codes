@@ -624,7 +624,7 @@ cp = importlib.import_module("check_pages")
 text = (G / "head.md").read_text(encoding="utf-8")
 text = text.replace("@@LANGS@@", cp.LANGUAGES_LINE)
 text = text.replace(
-    "@@PLAIN@@", re.search(r"## In plain words\n\n(.*?)\n\n## ", ref_text, re.DOTALL).group(1)
+    "@@PLAIN@@", re.search(r"## In plain words\n\n(.*?)\n\n", ref_text, re.DOTALL).group(1)
 )
 idx = ["| Function | What it does |", "|---|---|"]
 for gh, plain in index_rows:

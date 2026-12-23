@@ -4,29 +4,149 @@
 
 ## In plain words
 
-This library does exact arithmetic with small number systems that wrap around, and it builds codes that repair damaged data. Data on a disc, a QR code or a radio link can lose a few symbols. A code adds extra symbols to the data, so that the receiver can find the damage and put the data right again. For example, you can encode 4 data bits as 7 bits. If the receiver gets one of the 7 bits wrong, the library finds which bit is wrong and gives back the right 4 bits. Engineers, students and teachers of coding theory use it. So do people who need exact results and not rounded ones. All results are whole numbers, so they are always exact.
+This library calculates exact answers in small number systems that wrap around.
+It also adds extra information to data so that a receiver can repair a limited amount of damage.
+
+**What you can do with it**
+
+- [Add, multiply and divide numbers that wrap around](#prime-fields) in a <abbr title="A finite field is a fixed-size number system with addition, subtraction, multiplication and division by non-zero elements.">finite field</abbr>.
+- [Calculate with lists that describe powers of x](#polynomials-over-a-prime-field), called <abbr title="A polynomial is a sum of powers of a variable, each multiplied by a number.">polynomials</abbr>.
+- [Build a larger number system](#extension-fields), called an <abbr title="An extension field is a larger finite field containing the starting field.">extension field</abbr>.
+- [Split a polynomial into smaller parts](#factoring-and-irreducible-polynomials), or <abbr title="To factor a polynomial is to write it as a product of smaller polynomials.">factor</abbr> it.
+- [Repair a wrong bit with a <abbr title="A Hamming code adds check bits that let a decoder repair one wrong bit.">Hamming code</abbr>](#hamming-codes), or use [<abbr title="A BCH code uses a polynomial to add checks for repairing a chosen number of bit errors.">BCH</abbr>](#bch-codes), [<abbr title="A Reed-Solomon code adds field symbols that let a decoder repair wrong symbols.">Reed-Solomon</abbr>](#reed-solomon-codes) and [<abbr title="A Reed-Muller code forms binary words by evaluating products of variables.">Reed-Muller</abbr>](#reed-muller-codes) <abbr title="A code adds extra symbols to data so that damage can be found and repaired within its limits.">codes</abbr> for other supported sizes.
+- [Count non-zero <abbr title="A symbol is one entry in a word, either a bit or a number below the field prime.">symbols</abbr>](#weights-and-duals) and [check limits on code size](#bounds-on-codes).
+
+**Who uses it**
+
+- Communications engineers study how extra symbols can repair damage on a radio link.
+- Storage engineers test small examples of recovery from damaged data on a disc.
+- Coding-theory researchers compare small codes and their limits.
+- Mathematics instructors show students exact calculations without rounding.
+
+These are small examples for study and testing.
+The functions do not read discs, scan QR codes or send radio signals.
+
+**Main topics**
+
+The English Wikipedia links below are reading aids, not mathematical citations for this library.
+
+- [Finite fields](https://en.wikipedia.org/wiki/Finite_field) keep arithmetic within a fixed set of numbers.
+- [Polynomials](https://en.wikipedia.org/wiki/Polynomial) describe sums of powers using lists of numbers.
+- [Field extensions](https://en.wikipedia.org/wiki/Field_extension) build larger number systems from smaller ones.
+- [Polynomial factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields) splits a polynomial into pieces that multiply back to the original.
+- [Error correction](https://en.wikipedia.org/wiki/Error_correction_code) adds information that helps repair damaged data.
+- [Hamming codes](https://en.wikipedia.org/wiki/Hamming_code) repair one wrong bit in the supported <abbr title="Binary means using only the symbols 0 and 1.">binary</abbr> words.
+- [BCH codes](https://en.wikipedia.org/wiki/BCH_code) use a polynomial to protect a chosen number of bits.
+- [Reed-Solomon codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction) protect lists of symbols rather than just individual bits.
+- [Reed-Muller codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code) build binary words by evaluating products of variables.
+- [<abbr title="A code bound limits possible code size or length, or guarantees that some code reaches a stated size.">Code bounds</abbr>](https://en.wikipedia.org/wiki/Singleton_bound) put limits on how many protected words can fit at a chosen separation.
+- [<abbr title="A weight enumerator records how many codewords have each weight, also called the weight distribution.">Weight enumerators</abbr>](https://en.wikipedia.org/wiki/Enumerator_polynomial) count protected words by their numbers of non-zero symbols, called their <abbr title="Weight is the number of non-zero symbols in a word.">weight</abbr>.
+- [<abbr title="A dual code contains the words whose dot product with every original codeword is zero in the field.">Dual codes</abbr>](https://en.wikipedia.org/wiki/Dual_code) describe the checks that every protected word must satisfy.
+
+For example, Hamming encoding turns 4 data bits into 7 bits.
+If one of those 7 bits is wrong, the decoder recovers the original 4 bits.
+Students and teachers can use this example to study coding theory.
+
+**Worked example**
+
+In the field of 7, `5 + 4` wraps from 9 to 2.
+This is the same example as `Fp::add` in the implementation:
+
+```rust
+use ricemath_finite_fields_codes::Fp;
+let field = Fp::new(7).unwrap();
+assert_eq!(field.add(5, 4), 2);
+```
+
+All answers are exact integers.
+There is no rounding or <abbr title="Floating-point arithmetic stores numbers with a limited number of significant digits.">floating-point arithmetic</abbr>.
+The library uses fixed small sizes and <abbr title="Output space is memory that the caller supplies for a function to write its answer.">caller-provided output space</abbr>.
+It needs no other library and can run without an <abbr title="An operating system manages a computer and runs its programs.">operating system</abbr>.
+See each function below for its inputs, limits and failure conditions.
 
 ## Words to know
 
-- **Prime:** a whole number above 1 that only 1 and itself divide, such as 2, 3, 5 and 7.
-- **Finite field:** a set of numbers with a fixed size in which you can add, subtract, multiply and divide, and the results stay in the set.
-- **Modulus:** the prime `p` where the numbers wrap around, so that in the field of 7 the number 7 is the same as 0.
-- **Extension field:** a larger finite field that you build from a small field and a polynomial.
-- **Polynomial:** a sum of powers of `x` with a number in front of each power, for example `1 + 2x + 3x^2`. Here you write it as a list of numbers, lowest power first.
-- **Coefficient:** one number in front of a power of `x`.
-- **Degree:** the highest power of `x` that has a coefficient that is not zero.
-- **Irreducible polynomial:** a polynomial that you cannot write as a product of two smaller polynomials, like a prime number.
-- **Primitive polynomial:** an irreducible polynomial whose root makes all non-zero elements of the extension field by repeated multiplication.
-- **Factor:** to split a polynomial into a product of smaller polynomials.
-- **Code:** a rule that adds extra symbols to data, so that damage can be found and repaired.
-- **Codeword:** one valid word of a code, that is, the data together with its extra symbols.
-- **Message:** the data before you encode it.
-- **Syndrome:** a short check value that is zero when a word is a valid codeword, and that points to the damage when it is not.
-- **Decode:** to find the original message in a word that may have damage.
-- **Hamming code, BCH code, Reed-Solomon code, Reed-Muller code:** four common families of codes.
-- **Bound:** a limit that says how good a code can be at best.
-- **Weight:** the number of symbols in a word that are not zero.
-- **Weight distribution:** how many codewords have each weight.
+These links are reading aids, separate from the library's mathematical citations.
+
+- **[Prime](https://en.wikipedia.org/wiki/Prime_number):** a whole number above 1 that only 1 and itself divide, such as 2, 3, 5 and 7.
+- **[Finite field](https://en.wikipedia.org/wiki/Finite_field):** a set of numbers with a fixed size in which you can add, subtract, multiply and divide by non-zero numbers, and the results stay in the set.
+- **[Modulus](https://en.wikipedia.org/wiki/Modular_arithmetic):** the prime `p` where the numbers wrap around, so that in the field of 7 the number 7 is the same as 0; for polynomial remainders, it is the polynomial you divide by.
+- **[Extension field](https://en.wikipedia.org/wiki/Field_extension):** a larger finite field that you build from a small field and a polynomial.
+- **[Polynomial](https://en.wikipedia.org/wiki/Polynomial):** a sum of powers of `x` with a number in front of each power, for example `1 + 2x + 3x^2`. Here you write it as a list of numbers, lowest power first.
+- **[Coefficient](https://en.wikipedia.org/wiki/Coefficient):** one number in front of a power of `x`.
+- **[Degree](https://en.wikipedia.org/wiki/Degree_of_a_polynomial):** the highest power of `x` that has a coefficient that is not zero.
+- **[Monic](https://en.wikipedia.org/wiki/Monic_polynomial):** having highest coefficient 1.
+- **[Root](https://en.wikipedia.org/wiki/Polynomial):** a value that makes a polynomial zero.
+- **[Irreducible polynomial](https://en.wikipedia.org/wiki/Irreducible_polynomial):** a polynomial that you cannot write as a product of two polynomials of smaller positive degree, like a prime number.
+- **[Primitive polynomial](https://en.wikipedia.org/wiki/Primitive_polynomial_(field_theory)):** an irreducible polynomial whose root makes all non-zero elements of the extension field by repeated multiplication.
+- **[Primitive root](https://en.wikipedia.org/wiki/Primitive_root_modulo_n):** a field element whose powers give every non-zero element of a prime field.
+- **[Order](https://en.wikipedia.org/wiki/Order_(group_theory)):** the least positive power of a non-zero element that gives 1.
+- **[Inverse](https://en.wikipedia.org/wiki/Multiplicative_inverse):** the element that you multiply by the input to get 1.
+- **[Factor](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields):** to split a polynomial into a product of smaller polynomials.
+- **[Multiplicity](https://en.wikipedia.org/wiki/Multiplicity_(mathematics)):** the number of times a factor occurs in a product.
+- **[Square-free](https://en.wikipedia.org/wiki/Square-free_polynomial):** having no repeated polynomial factor.
+- **[Distinct-degree factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields):** grouping polynomial factors by their degree.
+- **[Equal-degree factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields):** splitting a product whose irreducible factors all have the same degree.
+- **[Greatest common divisor (gcd)](https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor):** the largest-degree polynomial that divides both inputs, scaled here to be monic.
+- **[Quotient and remainder](https://en.wikipedia.org/wiki/Polynomial_long_division):** the two results of division, with dividend equal to divisor times quotient plus remainder.
+- **[Formal derivative](https://en.wikipedia.org/wiki/Formal_derivative):** the polynomial obtained by multiplying each coefficient by its power and lowering that power by one.
+- **[Frobenius map](https://en.wikipedia.org/wiki/Frobenius_endomorphism):** raising an element to the power of the prime `p`.
+- **[Conjugates](https://en.wikipedia.org/wiki/Conjugate_element_(field_theory)):** the related roots of an element's smallest polynomial over the starting field.
+- **[Trace](https://en.wikipedia.org/wiki/Field_trace):** the sum of the conjugates in a finite field extension, counted with their repetitions.
+- **[Norm](https://en.wikipedia.org/wiki/Field_norm):** the product of those conjugates.
+- **[Minimal polynomial](https://en.wikipedia.org/wiki/Minimal_polynomial_(field_theory)):** the monic polynomial of smallest positive degree over the starting field that has the element as a root.
+- **[Code](https://en.wikipedia.org/wiki/Error_correction_code):** a rule that adds extra symbols to data, so that damage can be found and repaired.
+- **<abbr title="A codeword is one valid word of a code, made of the data and its extra symbols.">Codeword</abbr>:** one valid word of a code, that is, the data together with its extra symbols.
+- **[Message](https://en.wikipedia.org/wiki/Coding_theory):** the data before you encode it.
+- **[Symbol](https://en.wikipedia.org/wiki/Coding_theory):** one entry in a word; here it is a bit or a number below `p`.
+- **[Binary](https://en.wikipedia.org/wiki/Binary_number):** using only the symbols 0 and 1.
+- **[Parity](https://en.wikipedia.org/wiki/Parity_bit):** an extra check on a group of symbols; for bits it records whether the number of 1s is odd or even.
+- **[Systematic encoding](https://en.wikipedia.org/wiki/Systematic_code):** adding checks while keeping the message symbols in the codeword.
+- **[Generator polynomial](https://en.wikipedia.org/wiki/Cyclic_code):** a polynomial that divides every codeword polynomial in the cyclic code.
+- **[Generator matrix](https://en.wikipedia.org/wiki/Generator_matrix):** rows whose linear combinations make all codewords.
+- **[Syndrome](https://en.wikipedia.org/wiki/Decoding_methods):** a short check value that is zero when a word is a valid codeword, and that points to the damage when it is not.
+- **[Decode](https://en.wikipedia.org/wiki/Decoding_methods):** to find the original message in a word that may have damage.
+- **[Hamming code](https://en.wikipedia.org/wiki/Hamming_code):** a binary code that repairs one wrong bit.
+- **[BCH code](https://en.wikipedia.org/wiki/BCH_code):** a polynomial-based code; this library supports binary primitive narrow-sense BCH codes.
+- **[Reed-Solomon code](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction):** a code on field symbols; this library supports prime fields.
+- **[Reed-Muller code](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code):** a binary code built from products of variables.
+- **[Dimension](https://en.wikipedia.org/wiki/Linear_code):** the number of independent message symbols in a linear code.
+- **[Distance](https://en.wikipedia.org/wiki/Hamming_distance):** the number of positions where two words differ.
+- **[Correction radius](https://en.wikipedia.org/wiki/Decoding_methods):** the maximum number of wrong symbols that a decoder is designed to repair.
+- **[Erasure](https://en.wikipedia.org/wiki/Binary_erasure_channel):** a symbol whose location is known but whose value is missing.
+- **[Bound](https://en.wikipedia.org/wiki/Singleton_bound):** a limit that says how good a code can be at best; a lower existence bound instead guarantees that some code reaches a given size.
+- **[Sphere](https://en.wikipedia.org/wiki/Hamming_space):** the words within a chosen distance of one word.
+- **[Weight](https://en.wikipedia.org/wiki/Hamming_weight):** the number of symbols in a word that are not zero.
+- **[Weight distribution](https://en.wikipedia.org/wiki/Enumerator_polynomial):** how many codewords have each weight.
+- **[Dual code](https://en.wikipedia.org/wiki/Dual_code):** the words whose dot product with every word of the original code is zero in the field.
+- **[Krawtchouk values](https://en.wikipedia.org/wiki/Kravchuk_polynomials):** values of polynomials used to transform weight counts.
+- **[MacWilliams identity](https://en.wikipedia.org/wiki/Enumerator_polynomial):** a relation that gives the weight distribution of the dual code from the original code's distribution.
+- **[Output buffer](https://en.wikipedia.org/wiki/Data_buffer):** space supplied by the caller for a function to write its result.
+- **[Overflow](https://en.wikipedia.org/wiki/Integer_overflow):** a result that does not fit the integer type used for it.
+
+## How the parts fit together
+
+Choose the branch that matches your problem.
+You do not need to call every group in sequence.
+
+![Function map: prime-field arithmetic feeds polynomials; polynomials feed factoring and extension arithmetic; code encoders feed received words and decoders.](../images/function-map.svg)
+
+The drawing is an illustration, not to scale.
+Arrows show data or mathematical building blocks, not mandatory calls to every function.
+
+- **Start with numbers:** call [Fp::new](#fpnew) with a prime, then use its arithmetic methods. Pass that field to [polynomial functions](#polynomials-over-a-prime-field) with coefficients lowest power first. Supply output space before the call; use the returned length to read polynomial results.
+- **Split a polynomial:** call [factor](#factor) for the complete result. As an alternative, call [squarefree_factorization](#squarefree_factorization), then [distinct_degree_factorization](#distinct_degree_factorization) on each square-free part, then [equal_degree_factorization](#equal_degree_factorization) on each degree group. The output factors and their multiplicities rebuild the input after scaling its highest coefficient to 1.
+- **Build a larger field:** use [first_irreducible](#first_irreducible), or check a chosen polynomial with [is_irreducible](#is_irreducible), then pass it to [ExtField::new](#extfieldnew). Use a monic polynomial of degree 1 to 32. The constructor also accepts reducible polynomials; the result is then a <abbr title="A ring supports addition, subtraction and multiplication, but division by every non-zero element need not be possible.">ring</abbr> rather than a field. Check irreducibility yourself when you need field laws. The [primitive tests and searches](#first_primitive) are alternatives when powers of a root must visit every non-zero element.
+- **Protect bits:** choose [Hamming](#hamming_encode) for one-bit repair, or [extended Hamming](#extended_hamming_encode) to also detect two wrong bits. Call encode, pass the resulting word through your data path, then call the matching decode function. A separate [syndrome call](#hamming_syndrome) is optional; the decoder computes its own checks.
+- **Protect bits with BCH:** choose a primitive binary polynomial and the parameters, inspect [bch_generator](#bch_generator) or [bch_dimension](#bch_dimension) if needed, then call [bch_encode](#bch_encode) and [bch_decode](#bch_decode). The encoder and decoder build their own generator and checks; you do not pass a generator result to them. BCH uses extension-field arithmetic internally, with bits as its public word format.
+- **Protect symbols with Reed-Solomon:** create the prime field, choose `n`, `k` and an `alpha` of order `n`, then call [rs_encode](#rs_encode) and [rs_decode](#rs_decode). Here `n` divides `p - 1` and is at most 64. [rs_generator](#rs_generator) and [rs_syndromes](#rs_syndromes) expose intermediate results for inspection. They are optional before encoding or decoding. Extension-field Reed-Solomon is outside this library's supported subset.
+- **Use Reed-Muller instead:** get the message size from [rm_dimension](#rm_dimension), then call [rm_encode](#rm_encode) and [rm_decode](#rm_decode). [rm_generator](#rm_generator) exposes the rows used by the encoder. Binary words are packed in whole numbers; bit `i` is coordinate `i`.
+- **Compare codes:** use [sphere_volume](#sphere_volume) and the [bounds](#bounds-on-codes) to compare lengths, sizes and distances. These functions do not build an encoder. Feed a prime-field generator matrix to [weight_distribution](#weight_distribution); feed the counts to [macwilliams](#macwilliams) for the dual counts. [krawtchouk](#krawtchouk) exposes values used in that transform. Expand packed binary rows into individual 0 or 1 entries before using them as a matrix.
+
+The supplied output space is an <abbr title="An output buffer is space supplied by the caller for a function to write its result.">output buffer</abbr>.
+Invalid inputs and short buffers return errors.
+Decoding can fail when damage is outside the correction radius.
+A zero syndrome alone does not prove that the received word is the one that was sent.
 
 ## Prime fields
 
