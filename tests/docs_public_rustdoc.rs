@@ -72,3 +72,50 @@ fn related_calls_and_methods() {
         assert!(related.contains("Reading aid:"), "{name}");
     }
 }
+
+#[test]
+#[ignore = "requires live Wikipedia access; the project gate runs offline"]
+fn verify_wikipedia_reading_links() {
+    // A live check is separate because the offline gate must never reach the network.
+    let script = r#"
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import re
+from urllib.request import Request, urlopen
+
+urls = set()
+for path in [*Path('src').glob('*.rs'), Path('docs/pages/functions.md')]:
+    for url in re.findall(r'https://en\.wikipedia\.org/wiki/[^\s<>]+', path.read_text()):
+        url = url.rstrip('.,;')
+        while url.count(')') > url.count('('):
+            url = url[:-1]
+        urls.add(url)
+
+def check(url):
+    try:
+        request = Request(url, headers={'User-Agent': 'FiniteFieldsCodes-DocumentationCheck/1.0'})
+        with urlopen(request, timeout=4) as response:
+            assert response.status == 200, response.status
+            assert response.url.startswith('https://en.wikipedia.org/wiki/'), response.url
+            text = response.read(524288).decode('utf-8')
+            title = re.search(r'<title>(.*?)</title>', text, re.S)
+            assert title is not None, 'missing article title'
+            assert 'Wikipedia does not have an article' not in text, 'missing article'
+            return f'PASS {url} -> {response.url}: {title[1]}'
+    except Exception as error:
+        return f'FAIL {url}: {error}'
+
+with ThreadPoolExecutor(max_workers=16) as pool:
+    results = list(pool.map(check, sorted(urls)))
+print('\n'.join(results))
+assert results and all(row.startswith('PASS ') for row in results)
+"#;
+    let output = std::process::Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    let report = String::from_utf8_lossy(&output.stdout);
+    assert!(output.status.success(), "{report}");
+    println!("{report}");
+}
