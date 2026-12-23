@@ -26,3 +26,5 @@ The gate passed Octave and all 47 Excel tests and is validating the Windows XLL 
 The gate passed Octave and all 47 Excel tests and is validating the Windows XLL and remaining bindings. The offline Wikipedia request is the only outstanding documentation input.
 The gate passed Octave and all 47 Excel tests and is validating the Windows XLL and remaining bindings. The offline Wikipedia request is the only outstanding documentation input.
 The gate passed Octave and all 47 Excel tests and is validating the Windows XLL and remaining bindings. The offline Wikipedia request is the only outstanding documentation input.
+The gate passed Octave and all 47 Excel tests and is validating the Windows XLL and remaining bindings. The offline Wikipedia request is the only outstanding documentation input.
+All binding checks through XLL and COBOL passed. Ada proof checking is still running and reports time-limited unresolved obligations in unchanged Ada units; waiting for the gate result rather than altering files outside this documentation task.
