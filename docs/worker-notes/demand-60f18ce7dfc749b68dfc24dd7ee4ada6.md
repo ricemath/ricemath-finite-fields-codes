@@ -1,0 +1,4 @@
+Continue the retained overview implementation and resolve the generator regression.
+Read repository rules, then reproduce the focused generator test failure.
+Restrict the generator fix to first-paragraph extraction and update its expected checksum after verifying generated README scope.
+Run focused documentation checks and the declared project gate; record results here.
