@@ -71,3 +71,8 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
+
+[[bench]]
+name = "field_pow"
+path = "benches/field_pow.rs"
+harness = false
