@@ -63,7 +63,7 @@ tests/sverif.rs::f3_plan_scope_prose_matches_tree of the open finding F3. `cargo
   string of python/pyrmathfinitefieldscodes/_types.py) and requires each spec function to be exposed (plain or
   prefixed name, for example `pow` or `field_pow`) or named as not exposed, never both. Result: capi, wasm and
   python each expose 57 of the 81 functions, the same 57. capi/tests/replay.rs and python/tests/test_replay.py
-  name each of the 57; wasm/tests/replay.mjs replays every function number 0 to 56
+  name each of the 57; wasm/tests/replay.mjs replays every function number 0 to 59
   (::wasm_replay_covers_every_numbered_function). The earlier word-search counts (wasm 70, capi 68, python 68)
   were too high: bare names such as `add`, `new` and `order` matched other words.
 - Not exposed in capi, wasm or python (24 functions, all methods of `Fp` or `ExtField`; the bindings take the

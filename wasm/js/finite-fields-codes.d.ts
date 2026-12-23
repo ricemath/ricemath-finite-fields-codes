@@ -91,6 +91,9 @@ export interface Functions {
   rmDecode(r: number, m: number, word: U64): BinaryDecoded;
   rm1DecodeMl(m: number, word: U64): BinaryDecoded;
   rm1DecodeSoft(m: number, soft: ArrayLike<number>): BinaryDecoded;
+  ntt(field: number, root: number, data: ArrayLike<number>): Poly;
+  intt(field: number, root: number, data: ArrayLike<number>): Poly;
+  convolveMod(field: number, a: ArrayLike<number>, b: ArrayLike<number>): Poly;
 }
 
 export interface Module {

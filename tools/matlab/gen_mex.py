@@ -111,7 +111,7 @@ def slice_output(
         "bch_syndromes": "(size_t)t * 2",
     }
     for kind, key, buffered in outputs:
-        if key.endswith("_len"):
+        if key.endswith("_len") or key == "scratch":
             continue
         if buffered:
             count = key + "_len" if any(k == key + "_len" for _, k, _ in outputs) else known[name]

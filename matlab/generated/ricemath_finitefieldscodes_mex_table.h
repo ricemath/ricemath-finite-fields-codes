@@ -862,6 +862,68 @@ static mxArray *call_rm1_decode_soft(const mxArray **args, RmFinitefieldscodesEr
     mxSetFieldByNumber(result, 0, 2, scalar(&out.errors, mxUINT32_CLASS));
     return result;
 }
+static mxArray *call_ntt(const mxArray **args, RmFinitefieldscodesErrorDetail *detail) {
+    check_scalar(args[0]);
+    const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
+    const size_t data_len = (size_t)element_count(args[1]);
+    uint32_t *data = mxCalloc(data_len + 1, sizeof(*data));
+    for (size_t i = 0; i < data_len; ++i) {
+        data[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
+    }
+    check_scalar(args[2]);
+    const uint32_t root = (uint32_t)input_integer(args[2], 0, 4294967296.0, 0);
+    uint32_t out[65] = {0};
+    size_t out_len = {0};
+    const int32_t status = rm_finitefieldscodes_ntt(field, data, data_len, root, out, 65, &out_len, detail);
+    mxFree(data);
+    if (status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
+}
+static mxArray *call_intt(const mxArray **args, RmFinitefieldscodesErrorDetail *detail) {
+    check_scalar(args[0]);
+    const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
+    const size_t data_len = (size_t)element_count(args[1]);
+    uint32_t *data = mxCalloc(data_len + 1, sizeof(*data));
+    for (size_t i = 0; i < data_len; ++i) {
+        data[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
+    }
+    check_scalar(args[2]);
+    const uint32_t root = (uint32_t)input_integer(args[2], 0, 4294967296.0, 0);
+    uint32_t out[65] = {0};
+    size_t out_len = {0};
+    const int32_t status = rm_finitefieldscodes_intt(field, data, data_len, root, out, 65, &out_len, detail);
+    mxFree(data);
+    if (status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
+}
+static mxArray *call_convolve_mod(const mxArray **args, RmFinitefieldscodesErrorDetail *detail) {
+    check_scalar(args[0]);
+    const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
+    const size_t a_len = (size_t)element_count(args[1]);
+    uint32_t *a = mxCalloc(a_len + 1, sizeof(*a));
+    for (size_t i = 0; i < a_len; ++i) {
+        a[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
+    }
+    const size_t b_len = (size_t)element_count(args[2]);
+    uint32_t *b = mxCalloc(b_len + 1, sizeof(*b));
+    for (size_t i = 0; i < b_len; ++i) {
+        b[i] = (uint32_t)input_integer(args[2], i, 4294967296.0, 0);
+    }
+    uint32_t out[65] = {0};
+    uint32_t scratch[65] = {0};
+    size_t out_len = {0};
+    const int32_t status = rm_finitefieldscodes_convolve_mod(field, a, a_len, b, b_len, out, 65, scratch, 65, &out_len, detail);
+    mxFree(a);
+    mxFree(b);
+    if (status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
+}
 static mxArray *call_poly_add(const mxArray **args, RmFinitefieldscodesErrorDetail *detail) {
     check_scalar(args[0]);
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
@@ -1113,6 +1175,9 @@ static const Entry entries[] = {
     {"rm_decode", 3, 0, call_rm_decode},
     {"rm1_decode_ml", 2, 0, call_rm1_decode_ml},
     {"rm1_decode_soft", 2, 1, call_rm1_decode_soft},
+    {"ntt", 3, 1, call_ntt},
+    {"intt", 3, 1, call_intt},
+    {"convolve_mod", 3, 1, call_convolve_mod},
     {"poly_add", 3, 1, call_poly_add},
     {"poly_sub", 3, 1, call_poly_sub},
     {"poly_mul", 3, 1, call_poly_mul},
