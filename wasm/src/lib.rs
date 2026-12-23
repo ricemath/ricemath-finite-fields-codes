@@ -1,8 +1,8 @@
 //! WebAssembly module: a plain C ABI with one numbered call export; argument and result lists are `f64`.
 use core::{cell::RefCell, ffi::CStr};
 use ricemath_finite_fields_codes::{
-    Error, Factor, Fp, bch, bch_decode, bounds, factor, hamming, irreducible, is_prime, ntt,
-    poly, reed_muller, reed_solomon, rs_decode, sqfree, weights,
+    Error, Factor, Fp, bch, bch_decode, bounds, factor, hamming, irreducible, is_prime, ntt, poly,
+    reed_muller, reed_solomon, rs_decode, sqfree, weights,
 };
 use ricemath_finite_fields_codes_capi::{
     Fault as CFault, RmFinitefieldscodesErrorDetail as Detail, fault_of,

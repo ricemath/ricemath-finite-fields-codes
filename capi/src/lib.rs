@@ -4,8 +4,8 @@
 extern crate std;
 use core::ffi::c_char;
 use ricemath_finite_fields_codes::{
-    BinaryDecoded, Error, Factor, Fp, bch, bch_decode, bounds, factor, hamming, irreducible, ntt, poly,
-    reed_muller, reed_solomon, rs_decode, sqfree, weights,
+    BinaryDecoded, Error, Factor, Fp, bch, bch_decode, bounds, factor, hamming, irreducible, ntt,
+    poly, reed_muller, reed_solomon, rs_decode, sqfree, weights,
 };
 #[cfg(test)]
 use std::{format, string::ToString, vec::Vec};
