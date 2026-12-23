@@ -1102,7 +1102,13 @@ String version()
 
 Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, ntt_root, ntt, intt, convolve_mod, convolve_cyclic_mod
 
-All C header functions have Java methods. No C function is on the exception list.
+Unsupported C function: `ntt` — not in this language yet
+
+Unsupported C function: `intt` — not in this language yet
+
+Unsupported C function: `convolve_mod` — not in this language yet
+
+All other C header functions have Java methods.
 `errorKind` returns the kind enum; `errorKindName` returns its stable C spelling; `version` returns the library version.
 
 ## Release notes
@@ -1115,3 +1121,33 @@ Version 0.1.0 adds the Java 22 FFM binding, exact integer results and structured
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### ntt
+
+**In plain words:** Number-theoretic transform over GF(p).
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it.
+
+### intt
+
+**In plain words:** Inverse number-theoretic transform over GF(p).
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it.
+
+### convolveMod
+
+**In plain words:** Exact polynomial product over GF(p) by the transform.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it.
