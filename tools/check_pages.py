@@ -14,7 +14,7 @@ LANGS = [
     ("C", "docs/c-api.md"),
     ("R (under construction)", U + "r"),
     ("Perl", "docs/perl.md"),
-    ("Java (under construction)", U + "java"),
+    ("Java", "java/README.md"),
     ("Ada", "docs/ada.md"),
     ("Kotlin (under construction)", U + "kotlin"),
     ("Fortran", "fortran/README.md"),
@@ -54,6 +54,7 @@ BANNED = [
 PAGES = [
     "README.md",
     "python/README.md",
+    "java/README.md",
     "wasm/js/README.md",
     "go/README.md",
     "cobol/README.md",
