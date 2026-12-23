@@ -110,9 +110,9 @@ fn montgomery_matches_old_code() {
         let mut result = 1 % n;
         while e != 0 {
             if e & 1 == 1 {
-                result = (u128::from(result) * u128::from(a) % u128::from(n)) as u64;
+                result = u64::try_from(u128::from(result) * u128::from(a) % u128::from(n)).unwrap();
             }
-            a = (u128::from(a) * u128::from(a) % u128::from(n)) as u64;
+            a = u64::try_from(u128::from(a) * u128::from(a) % u128::from(n)).unwrap();
             e >>= 1;
         }
         result
@@ -132,7 +132,7 @@ fn montgomery_matches_old_code() {
                 p = p.saturating_add(2);
             }
             let f = Fp::new(u32::try_from(p).unwrap()).unwrap();
-            let a = state.rotate_left(19) as u32;
+            let a = u32::try_from(state.rotate_left(19) & u64::from(u32::MAX)).unwrap();
             let exponent = state.rotate_right(11);
             assert_eq!(
                 u64::from(f.pow(a, exponent)),
