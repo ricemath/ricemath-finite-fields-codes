@@ -32,15 +32,19 @@ public final class BindingTest {
         var matcher = Pattern.compile("rm_finitefieldscodes_([a-z0-9_]+)\\(")
             .matcher(Files.readString(Path.of("capi/include/ricemath_finitefieldscodes.h")));
         int count = 0;
+        int unsupported = 0;
         while (matcher.find()) {
             String name = matcher.group(1);
-            if (!methods.contains(camel(name)) && !readme.contains("Unsupported C function: `" + name + "` — ")) {
-                throw new AssertionError("No binding or documented reason: " + name);
+            if (!methods.contains(camel(name))) {
+                if (!readme.contains("Unsupported C function: `" + name + "` — ")) {
+                    throw new AssertionError("No binding or documented reason: " + name);
+                }
+                unsupported++;
             }
             if (!readme.contains("### " + camel(name) + "\n")) throw new AssertionError("Missing function documentation: " + name);
             count++;
         }
-        if (count != methods.size()) throw new AssertionError("Header/API surface mismatch");
+        if (count - unsupported != methods.size()) throw new AssertionError("Header/API surface mismatch");
         System.out.println("Java coverage: " + count + " C functions");
     }
 

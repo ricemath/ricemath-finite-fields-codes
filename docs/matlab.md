@@ -97,6 +97,7 @@ The table is the index. Each name links to its section. Polynomial coefficients 
 | `rm_finitefieldscodes_bch_encode` | [`bch_encode(m, prim, t, message)`](#bch_encode) | `m, prim, t, message` | uint64 array |
 | `rm_finitefieldscodes_bch_generator` | [`bch_generator(m, prim, t)`](#bch_generator) | `m, prim, t` | uint64 array |
 | `rm_finitefieldscodes_bch_syndromes` | [`bch_syndromes(m, prim, t, word)`](#bch_syndromes) | `m, prim, t, word` | uint32 column |
+| `rm_finitefieldscodes_convolve_mod` | [`convolve_mod(field, a, b)`](#convolve_mod) | `field, a, b` | uint32 column |
 | `rm_finitefieldscodes_count_irreducible` | [`count_irreducible(field, m)`](#count_irreducible) | `field, m` | struct: `lo`, `hi` |
 | `rm_finitefieldscodes_count_primitive` | [`count_primitive(field, m)`](#count_primitive) | `field, m` | uint64 array |
 | `rm_finitefieldscodes_cyclic_encode` | [`cyclic_encode(n, g, message)`](#cyclic_encode) | `n, g, message` | uint64 array |
@@ -113,6 +114,7 @@ The table is the index. Each name links to its section. Polynomial coefficients 
 | `rm_finitefieldscodes_hamming_decode` | [`hamming_decode(r, word)`](#hamming_decode) | `r, word` | struct: `codeword`, `message`, `errors` |
 | `rm_finitefieldscodes_hamming_encode` | [`hamming_encode(r, message)`](#hamming_encode) | `r, message` | uint64 array |
 | `rm_finitefieldscodes_hamming_syndrome` | [`hamming_syndrome(r, word)`](#hamming_syndrome) | `r, word` | uint32 array |
+| `rm_finitefieldscodes_intt` | [`intt(field, data, root)`](#intt) | `field, data, root` | uint32 column |
 | `rm_finitefieldscodes_is_irreducible` | [`is_irreducible(field, f)`](#is_irreducible) | `field, f` | int32 array |
 | `rm_finitefieldscodes_is_prime` | [`is_prime(n)`](#is_prime) | `n` | uint32 array |
 | `rm_finitefieldscodes_is_primitive` | [`is_primitive(field, f)`](#is_primitive) | `field, f` | int32 array |
@@ -120,6 +122,7 @@ The table is the index. Each name links to its section. Polynomial coefficients 
 | `rm_finitefieldscodes_macwilliams` | [`macwilliams(q, n, k, a)`](#macwilliams) | `q, n, k, a` | uint64 column |
 | `rm_finitefieldscodes_order_of_x` | [`order_of_x(field, f)`](#order_of_x) | `field, f` | uint64 array |
 | `rm_finitefieldscodes_plotkin_bound` | [`plotkin_bound(n, d)`](#plotkin_bound) | `n, d` | struct: `lo`, `hi` |
+| `rm_finitefieldscodes_ntt` | [`ntt(field, data, root)`](#ntt) | `field, data, root` | uint32 column |
 | `rm_finitefieldscodes_poly_add` | [`poly_add(field, a, b)`](#poly_add) | `field, a, b` | uint32 column |
 | `rm_finitefieldscodes_poly_degree` | [`poly_degree(a)`](#poly_degree) | `a` | struct: `out`, `found` |
 | `rm_finitefieldscodes_poly_derivative` | [`poly_derivative(field, a)`](#poly_derivative) | `field, a` | uint32 column |
@@ -151,7 +154,7 @@ The table is the index. Each name links to its section. Polynomial coefficients 
 | `rm_finitefieldscodes_version` | [`version()`](#version) | `none` | character vector |
 | `rm_finitefieldscodes_weight_distribution` | [`weight_distribution(field, n, k, generator)`](#weight_distribution) | `field, n, k, generator` | uint64 column |
 
-Not in this language: `Fp::new`, `Fp::modulus`, `Fp::reduce`, `Fp::add`, `Fp::sub`, `Fp::neg`, `Fp::mul`, `Fp::pow`, `Fp::inv`, `Fp::div`, `Fp::order`, `Fp::primitive_root`, `ExtField::new`, `ExtField::add`, `ExtField::sub`, `ExtField::mul`, `ExtField::inv`, `ExtField::pow`, `ExtField::frobenius`, `ExtField::trace`, `ExtField::norm`, `ExtField::min_poly`, `ExtField::order`
+Not in this language: `Fp::new`, `Fp::modulus`, `Fp::reduce`, `Fp::add`, `Fp::sub`, `Fp::neg`, `Fp::mul`, `Fp::pow`, `Fp::inv`, `Fp::div`, `Fp::order`, `Fp::primitive_root`, `ExtField::new`, `ExtField::add`, `ExtField::sub`, `ExtField::mul`, `ExtField::inv`, `ExtField::pow`, `ExtField::frobenius`, `ExtField::trace`, `ExtField::norm`, `ExtField::min_poly`, `ExtField::order`, `ntt_root`, `convolve_cyclic_mod`
 
 These functions work on single numbers in one prime or extension field. MATLAB and Octave give the array and polynomial functions instead.
 
@@ -247,6 +250,24 @@ There is no single-precision form: all results are exact whole numbers.
 - **Result:** Type: uint32 column. The values.
 - **Errors:** It fails when: The code is not valid, the word is too large. The identifier is `ricemath:finitefieldscodes:<kind>`, for example `invalid_input`; see [Errors](#errors). Correct the argument that is outside its limit.
 - **Method:** It puts the powers of the root into the word polynomial.
+
+### `convolve_mod`
+
+- **In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+
+- **Call:** `ricemath.finitefieldscodes.convolve_mod(field, a, b)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.convolve_mod(field, a, b)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `field` | numeric scalar | none | the prime modulus `p` | a prime below 2^32 |
+  | `a` | numeric row or column vector | field elements | first list of coefficients | values below `p` |
+  | `b` | numeric row or column vector | field elements | second list of coefficients | values below `p` |
+
+- **Result:** Type: uint32 column. The coefficients of the product.
+- **Errors:** It fails when: An input is not valid, the modulus is not prime, a value is not below the modulus, the length is not allowed, or the root does not have order equal to the length. The identifier is `ricemath:finitefieldscodes:<kind>`, for example `invalid_input`; see [Errors](#errors). Correct the argument that is outside its limit.
+- **Method:** It uses the transform and the inverse transform with exact whole-number arithmetic.
+
 
 ### `count_irreducible`
 
@@ -544,6 +565,24 @@ hamming_encode(3, 5) = 45
 - **Errors:** It fails when: `r` is outside 2 to 6, or `word` has too many bits. The identifier is `ricemath:finitefieldscodes:<kind>`, for example `invalid_input`; see [Errors](#errors). Correct the argument that is outside its limit.
 - **Method:** It adds, with exclusive or, the positions of all bits that are set.
 
+### `intt`
+
+- **In plain words:** Undoes the forward transform and gives back the original list.
+
+- **Call:** `ricemath.finitefieldscodes.intt(field, data, root)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.intt(field, data, root)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `field` | numeric scalar | none | the prime modulus `p` | a prime below 2^32 |
+  | `data` | numeric row or column vector | field elements | the values | values below `p`; the count is a power of two |
+  | `root` | numeric scalar | field element | root of unity whose order is the length | below `p` |
+
+- **Result:** Type: uint32 column. The original values.
+- **Errors:** It fails when: An input is not valid, the modulus is not prime, a value is not below the modulus, the length is not allowed, or the root does not have order equal to the length. The identifier is `ricemath:finitefieldscodes:<kind>`, for example `invalid_input`; see [Errors](#errors). Correct the argument that is outside its limit.
+- **Method:** It runs the transform with the inverse root and divides by the length, modulo the prime.
+
+
 ### `is_irreducible`
 
 - **In plain words:** Tells you if a polynomial can be split into smaller polynomials. You need it to check a modulus for an extension field.
@@ -674,6 +713,24 @@ is_prime(17) = 1
   - `hi`: uint64: the high 64 bits of the number (int64 for `krawtchouk`)
 - **Errors:** It fails when: An input is outside its range, or the bound does not hold for these values. The identifier is `ricemath:finitefieldscodes:<kind>`, for example `invalid_input`; see [Errors](#errors). Correct the argument that is outside its limit.
 - **Method:** It uses the Plotkin formula for `2d > n`.
+
+### `ntt`
+
+- **In plain words:** Turns a list of numbers into its transform, in place.
+
+- **Call:** `ricemath.finitefieldscodes.ntt(field, data, root)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.ntt(field, data, root)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `field` | numeric scalar | none | the prime modulus `p` | a prime below 2^32 |
+  | `data` | numeric row or column vector | field elements | the values | values below `p`; the count is a power of two |
+  | `root` | numeric scalar | field element | root of unity whose order is the length | below `p` |
+
+- **Result:** Type: uint32 column. The transformed values.
+- **Errors:** It fails when: An input is not valid, the modulus is not prime, a value is not below the modulus, the length is not allowed, or the root does not have order equal to the length. The identifier is `ricemath:finitefieldscodes:<kind>`, for example `invalid_input`; see [Errors](#errors). Correct the argument that is outside its limit.
+- **Method:** It computes the sum of each value times a power of the root, modulo the prime.
+
 
 ### `poly_add`
 

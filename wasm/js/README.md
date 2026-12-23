@@ -130,6 +130,9 @@ All functions are members of `m.f64`. Each name below links to its section.
 | [`rmDecode`](#rmdecode) | Repairs a received word that has some wrong bits, and gives back the message. |
 | [`rm1DecodeMl`](#rm1decodeml) | Repairs a received word of a first-order Reed-Muller code with the best possible guess. |
 | [`rm1DecodeSoft`](#rm1decodesoft) | Repairs a first-order Reed-Muller word from soft values, that is, from signed numbers that show how sure each bit is. |
+| [`ntt`](#ntt) | Computes the number-theoretic transform of a list, which is the exact version of the Fourier transform in GF(p). |
+| [`intt`](#intt) | Undoes `ntt` and gives back the original list. |
+| [`convolveMod`](#convolvemod) | Multiplies two polynomials exactly by the transform. |
 | [`sphereVolume`](#spherevolume) | Counts the words that differ from a given word in at most `r` places. |
 | [`singletonBound`](#singletonbound) | Tells you the most codewords that a code of a given length and distance can have, by a simple rule. |
 | [`hammingBound`](#hammingbound) | Tells you the most codewords that a code can have if the spheres around the codewords must not overlap. |
@@ -140,7 +143,7 @@ All functions are members of `m.f64`. Each name below links to its section.
 | [`krawtchouk`](#krawtchouk) | Computes a number that you need to move between a code and its dual code. |
 | [`macwilliams`](#macwilliams) | Gives the weight counts of the dual code when you know the weight counts of the code. |
 
-Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order
+Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, ntt_root, convolve_cyclic_mod
 
 Words to know: a polynomial is a list of numbers, lowest power first, so `[1, 0, 1]` means `1 + x^2`. A codeword is a valid word of a code. A syndrome is a check value that is 0 when a word is a codeword. A binary word is a whole number, and bit 0 is the lowest bit.
 
@@ -243,6 +246,102 @@ Printed:
 ```
 
 **Method:** It finds the last coefficient that is not zero.
+
+### `ntt`
+
+**In plain words:** Turns a list of numbers into its transform, in place.
+
+**Call:** `m.f64.ntt(field, root, data)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `root` | `number` | element | A primitive root of unity of order `data.length`. | For length 4 and `p` 17, use 4. |
+| `data` | `number[]` | values | The list to transform. | Each value below `p`. Length a power of two that divides `p - 1`, at most 128. |
+
+**Result:** `number[]`. The transformed list, of the same length.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when the length is not a power of two that divides `p - 1`, when `root` has the wrong order, or when a value is not below `p`. Every value must be a whole number from 0 to 4294967295. A value that is not a whole number, or is 2^32 or more (for example a number at or above 2^53 that a `number` cannot hold exactly), is refused with a `FiniteFieldsCodesError` that names the limit; it is never rounded.
+
+**Example:**
+
+```js
+console.log(m.f64.ntt(17, 4, [1, 2, 3, 4]));
+```
+
+Printed:
+
+```text
+[ 10, 7, 15, 6 ]
+```
+
+**Method:** It uses a radix-2 transform with exact modular arithmetic.
+
+### `intt`
+
+**In plain words:** Undoes the forward transform and gives back the original list.
+
+**Call:** `m.f64.intt(field, root, data)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `root` | `number` | element | A primitive root of unity of order `data.length`. | For length 4 and `p` 17, use 4. |
+| `data` | `number[]` | values | The list to transform. | Each value below `p`. Length a power of two that divides `p - 1`, at most 128. |
+
+**Result:** `number[]`. The original list, of the same length.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when the length is not a power of two that divides `p - 1`, when `root` has the wrong order, or when a value is not below `p`. Every value must be a whole number from 0 to 4294967295. A value that is not a whole number, or is 2^32 or more (for example a number at or above 2^53 that a `number` cannot hold exactly), is refused with a `FiniteFieldsCodesError` that names the limit; it is never rounded.
+
+**Example:**
+
+```js
+console.log(m.f64.intt(17, 4, [10, 7, 15, 6]));
+```
+
+Printed:
+
+```text
+[ 1, 2, 3, 4 ]
+```
+
+**Method:** It runs the transform with the inverse root and divides by the length.
+
+### `convolveMod`
+
+**In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+
+**Call:** `m.f64.convolveMod(field, a, b)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `a` | `number[]` | coefficients | A polynomial, lowest power first. | Not empty. Each coefficient is below `p`. |
+| `b` | `number[]` | coefficients | A polynomial, lowest power first. | Not empty. Each coefficient is below `p`. |
+
+**Result:** `number[]`. The product `a * b`, lowest power first, with `a.length + b.length - 1` coefficients.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `a` or `b` is empty, when a value is not below `p`, or when the next power of two above the product length does not divide `p - 1` or is over 128. Every value must be a whole number from 0 to 4294967295. A value that is not a whole number, or is 2^32 or more (for example a number at or above 2^53 that a `number` cannot hold exactly), is refused with a `FiniteFieldsCodesError` that names the limit; it is never rounded.
+
+**Example:**
+
+```js
+console.log(m.f64.convolveMod(17, [1, 2, 3], [4, 5]));
+```
+
+Printed:
+
+```text
+[ 4, 13, 5, 15 ]
+```
+
+**Method:** It transforms both lists, multiplies them point by point and transforms back.
 
 ### `polyAdd`
 

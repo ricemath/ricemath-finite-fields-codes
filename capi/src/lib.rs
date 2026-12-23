@@ -4,8 +4,8 @@
 extern crate std;
 use core::ffi::c_char;
 use ricemath_finite_fields_codes::{
-    BinaryDecoded, Error, Factor, Fp, bch, bch_decode, bounds, factor, hamming, irreducible, poly,
-    reed_muller, reed_solomon, rs_decode, sqfree, weights,
+    BinaryDecoded, Error, Factor, Fp, bch, bch_decode, bounds, factor, hamming, irreducible, ntt,
+    poly, reed_muller, reed_solomon, rs_decode, sqfree, weights,
 };
 #[cfg(test)]
 use std::{format, string::ToString, vec::Vec};
@@ -818,6 +818,45 @@ export!("First-order soft decoding; soft contains 2^m signed integer samples, po
     let result = core_ok(reed_muller::rm1_decode_soft(m, soft), params).map(Into::into);
     // SAFETY: run checked out and the caller guarantees writable storage.
     unsafe { put(out, result) }
+});
+// Copy `data` into `out` for an in-place transform; `out` must hold at least `data.len()` values.
+fn stage(data: &[u32], out: &mut [u32]) -> Result<(), Error> {
+    let room = out.get_mut(..data.len()).ok_or(Error::BufferTooSmall {
+        name: "out",
+        needed: data.len(),
+    })?;
+    room.copy_from_slice(data);
+    Ok(())
+}
+export!("Number-theoretic transform of `data` over GF(p) with a primitive root of unity; `out_len` is the length of the result (a count).", rm_finitefieldscodes_ntt,
+    (field: u32, data: in_u32, data_len: usize, root: u32, out: buf, out_cap: usize, out_len: out_usize), |params| {
+    let field = fp(field, params)?;
+    let (d, o) = (ins(data, data_len), outs(out, out_cap));
+    let result = stage(d, o).and_then(|()| {
+        let w = o.get_mut(..d.len()).ok_or(Error::Overflow { reason: "length does not fit" })?;
+        ntt::ntt(field, w, root).map(|()| d.len())
+    });
+    // SAFETY: out_len was checked and is writable.
+    unsafe { count(out_len, result, params) }
+});
+export!("Inverse number-theoretic transform of `data` over GF(p); `out_len` is the length of the result (a count).", rm_finitefieldscodes_intt,
+    (field: u32, data: in_u32, data_len: usize, root: u32, out: buf, out_cap: usize, out_len: out_usize), |params| {
+    let field = fp(field, params)?;
+    let (d, o) = (ins(data, data_len), outs(out, out_cap));
+    let result = stage(d, o).and_then(|()| {
+        let w = o.get_mut(..d.len()).ok_or(Error::Overflow { reason: "length does not fit" })?;
+        ntt::intt(field, w, root).map(|()| d.len())
+    });
+    // SAFETY: out_len was checked and is writable.
+    unsafe { count(out_len, result, params) }
+});
+export!("Exact product of two polynomials over GF(p) by the transform; `out` and `scratch` each need the next power of two at or above the product length; `out_len` is the product length.", rm_finitefieldscodes_convolve_mod,
+    (field: u32, a: in_u32, a_len: usize, b: in_u32, b_len: usize,
+     out: buf, out_cap: usize, scratch: buf, scratch_cap: usize, out_len: out_usize), |params| {
+    let field = fp(field, params)?;
+    let (a, b, o, s) = (ins(a, a_len), ins(b, b_len), outs(out, out_cap), outs(scratch, scratch_cap));
+    // SAFETY: out_len was checked and is writable.
+    unsafe { count(out_len, ntt::convolve_mod(field, a, b, o, s), params) }
 });
 #[cfg(test)]
 mod bch_tests {

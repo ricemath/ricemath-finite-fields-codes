@@ -921,6 +921,100 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **Method:** It runs the three steps in order: square-free, distinct-degree and equal-degree.
 
+## Number-theoretic transform
+
+The number-theoretic transform is the Fourier transform in a prime field. It gives exact whole-number results, so you can multiply long polynomials without rounding. The length `n` must be a power of two that divides `p - 1`. Every function works in buffers that you give it and allocates nothing.
+
+### ntt_root
+
+**In plain words:** Finds a number that you can use as the root for a transform of a given length.
+
+**More detail:** The root is a power of the smallest [primitive root](https://en.wikipedia.org/wiki/Primitive_root_modulo_n) of the field. It has order exactly `n`, so its powers are `n` different values. Call it once for each field and length.
+
+**How it fits:** Pass the answer to [ntt](#ntt) and [intt](#intt).
+
+**Inputs:** A field; `n`, the transform length.
+
+**Result:** A number below `p` whose order is `n`.
+
+**It fails when:** `n` is zero, is not a power of two, or does not divide `p - 1`.
+
+**Method:** It raises the smallest primitive root to the power `(p - 1) / n`.
+
+**Example:** For `p = 17` and `n = 4` the result is 13.
+
+### ntt
+
+**In plain words:** Turns a list of numbers into its transform, in place.
+
+**More detail:** Entry `k` of the result is the sum of `data[j]` times `root^(j*k)`, taken in the field. This is the [discrete Fourier transform](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring) with exact arithmetic. The work is about `n log n` steps instead of `n * n`.
+
+**How it fits:** Find the root with [ntt_root](#ntt_root) and undo the transform with [intt](#intt).
+
+**Inputs:** A field; `data`, `n` values below `p`; `root`, a primitive `n`-th root of unity.
+
+**Result:** `data` holds the transform.
+
+**It fails when:** The length is not a power of two or does not divide `p - 1`, a value is not below `p`, or `root` does not have order `n`.
+
+**Method:** It reorders the list by reversed bits, then combines pairs in `log n` rounds.
+
+**Example:** For `p = 17`, `root = 4` and `data = [1, 2, 3, 4]` the result is `[10, 7, 15, 6]`.
+
+### intt
+
+**In plain words:** Undoes the forward transform and gives back the original list.
+
+**More detail:** It runs the transform with the inverse root and divides each entry by `n`. The [inverse transform](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring) of a transform is the first list, with no error. Give it the same root that you gave to the forward transform.
+
+**How it fits:** Use it after [ntt](#ntt), or let [convolve_mod](#convolve_mod) call it for you.
+
+**Inputs:** A field; `data`, `n` values below `p`; `root`, the same root as for the forward transform.
+
+**Result:** `data` holds the inverse transform.
+
+**It fails when:** The length is not a power of two or does not divide `p - 1`, a value is not below `p`, or `root` does not have order `n`.
+
+**Method:** It runs the forward steps with the inverse root, then multiplies by the inverse of `n`.
+
+**Example:** For `p = 17`, `root = 4` and `data = [10, 7, 15, 6]` the result is `[1, 2, 3, 4]`.
+
+### convolve_mod
+
+**In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+
+**More detail:** The [convolution theorem](https://en.wikipedia.org/wiki/Convolution_theorem) says that the transform of a convolution is the product of the transforms. The function pads both lists with zeros to the next power of two, transforms them, multiplies them entry by entry, and transforms back. Each coefficient equals the direct sum of products, mod `p`.
+
+**How it fits:** For short polynomials, [poly::mul](#polymul) is simpler. For a wrapped result use [convolve_cyclic_mod](#convolve_cyclic_mod).
+
+**Inputs:** A field; `a` and `b`, non-empty lists of values below `p`; `out` and `scratch`, buffers with room for `n` values, where `n` is the power of two at or above `len(a) + len(b) - 1`.
+
+**Result:** The length `len(a) + len(b) - 1`. The product is at the start of `out`.
+
+**It fails when:** An input is empty or has a value not below `p`, `n` does not divide `p - 1`, or `out` or `scratch` is too short.
+
+**Method:** It uses the transform, a product of entries, and the inverse transform.
+
+**Example:** For `p = 17`, `a = [1, 2]` and `b = [3, 4, 5]` the result is `[3, 10, 13, 10]`.
+
+### convolve_cyclic_mod
+
+**In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
+
+**More detail:** Entry `k` is the sum of `a[i] * b[j]` for all pairs with `i + j` equal to `k` mod `n`. The [cyclic convolution](https://en.wikipedia.org/wiki/Circular_convolution) needs no padding, because the transform already wraps.
+
+**How it fits:** For the full product without wrapping, use [convolve_mod](#convolve_mod).
+
+**Inputs:** A field; `a` and `b`, lists of `n` values below `p`; `out` and `scratch`, buffers with room for `n` values.
+
+**Result:** `out` holds the `n` entries of the cyclic convolution.
+
+**It fails when:** The length is not a power of two that divides `p - 1`, `b` has another length than `a`, a value is not below `p`, or a buffer is too short.
+
+**Method:** It uses the transform, a product of entries, and the inverse transform.
+
+**Example:** For `p = 17`, `a = [1, 2]` and `b = [3, 4]` the result is `[11, 10]`.
+
 ## Hamming codes
 
 All Hamming functions work on bit patterns that you pass as a whole number. Bit 0 is the lowest bit. The size parameter `r` is from 2 to 6.

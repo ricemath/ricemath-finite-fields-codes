@@ -96,6 +96,9 @@ const TABLE = [
   ["rmDecode", "rm_decode", "r m word:q", "decoded"],
   ["rm1DecodeMl", "rm1_decode_ml", "m word:q", "decoded"],
   ["rm1DecodeSoft", "rm1_decode_soft", "m soft...s", "decoded"],
+  ["ntt", "ntt", "field root data...", "list"],
+  ["intt", "intt", "field root data...", "list"],
+  ["convolveMod", "convolve_mod", "field #a a... b...", "list"],
 ];
 
 const PREFIX = "rm_finitefieldscodes_wasm_";

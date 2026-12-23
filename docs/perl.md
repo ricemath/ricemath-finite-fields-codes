@@ -180,7 +180,7 @@ Each function has its own section below. The table is an index: click a name to 
 
 Every function takes plain Perl values. A polynomial is an array reference of coefficients, lowest power first. Each coefficient is below the prime `p`. A polynomial has at most 65 coefficients (degree 64). A packed binary word is an integer: coordinate `i` is bit `i`. An output list (`@out`) must have enough entries before the call. The call clears the entries after the answer. Do not use one list as both input and output.
 
-Not in this language: `Fp->reduce`, `Fp->add`, `Fp->sub`, `Fp->neg`, `Fp->mul`, `Fp->pow`, `Fp->inv`, `Fp->div`, `Fp->order`, `Fp->primitive_root`.
+Not in this language: `Fp->reduce`, `Fp->add`, `Fp->sub`, `Fp->neg`, `Fp->mul`, `Fp->pow`, `Fp->inv`, `Fp->div`, `Fp->order`, `Fp->primitive_root`, `ntt_root`, `ntt`, `intt`, `convolve_mod`, `convolve_cyclic_mod`.
 
 
 ### `Fp->new`
