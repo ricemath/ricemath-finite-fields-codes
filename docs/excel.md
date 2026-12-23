@@ -1608,7 +1608,7 @@ Each section has a title that is the function name in the library. The line **Ca
 
 ### `ntt`
 
-- **In plain words:** Transforms a list of values with the number-theoretic transform. It is like a Fourier transform with whole numbers modulo a prime.
+- **In plain words:** Turns a list of numbers into its transform, in place.
 
 - **Call:** `=FFCODES.NTT(field, root, data)`, in the namespace `FFCODES`. In the Rust page this function is `ntt::ntt`.
 - **Inputs:**
@@ -1634,7 +1634,7 @@ Each section has a title that is the function name in the library. The line **Ca
 
 ### `intt`
 
-- **In plain words:** Undoes the number-theoretic transform and gives back the original values.
+- **In plain words:** Undoes the forward transform and gives back the original list.
 
 - **Call:** `=FFCODES.INTT(field, root, data)`, in the namespace `FFCODES`. In the Rust page this function is `ntt::intt`.
 - **Inputs:**
@@ -1660,7 +1660,7 @@ Each section has a title that is the function name in the library. The line **Ca
 
 ### `convolve_mod`
 
-- **In plain words:** Multiplies two lists of coefficients exactly modulo a prime. The result has one entry for each power of the product.
+- **In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
 
 - **Call:** `=FFCODES.CONVOLVE_MOD(field, a, b)`, in the namespace `FFCODES`. In the Rust page this function is `ntt::convolve_mod`.
 - **Inputs:**
