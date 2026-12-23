@@ -95,3 +95,41 @@ writes = {key: value.replace(str(Path.cwd()), '<ROOT>') for key, value in writes
 digest = hashlib.sha256(json.dumps(writes, sort_keys=True).encode()).hexdigest()
 assert digest == 'cc2c218cc8d2299600578883bb1088fb5ac3b27af87a7b5bcf9119e9553910a6', digest
 ";
+
+const LIVE_CHECK: &str = r"
+import asyncio
+import re
+import runpy
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
+
+writes = {}
+
+def write_text(path, data, **kwargs):
+    writes[str(path.absolute().relative_to(Path.cwd()))] = data
+    return len(data)
+
+calls = []
+
+async def fake_exec(*args, **kwargs):
+    # First call runs the examples: one marker per example call in the generated program.
+    calls.append(args)
+    if len(calls) == 1:
+        program = next(text for key, text in writes.items() if key.endswith('run/main.go'))
+        count = len(re.findall(r'(?m)^\tex\d+\(\)$', program))
+        out = ''.join(f'@@{i}@@\nexample {i}\n' for i in range(count)).encode()
+        return SimpleNamespace(returncode=0, communicate=AsyncMock(return_value=(out, b'')))
+    return SimpleNamespace(returncode=0, communicate=AsyncMock(return_value=(b'quick start\n', b'')))
+
+with patch('pathlib.Path.write_text', autospec=True, side_effect=write_text), \
+     patch('pathlib.Path.mkdir'), patch('shutil.rmtree'), \
+     patch('shutil.which', return_value='/usr/bin/go'), \
+     patch('asyncio.create_subprocess_exec', new=AsyncMock(side_effect=fake_exec)):
+    namespace = runpy.run_path('.gen528/gen.py')
+snips = namespace['snips']
+assert snips, 'no examples found in the live page'
+program = next(text for key, text in writes.items() if key.endswith('run/main.go'))
+assert len(re.findall(r'(?m)^\tex\d+\(\)$', program)) == len(snips)
+assert len(snips) == len(namespace['final'])
+";
