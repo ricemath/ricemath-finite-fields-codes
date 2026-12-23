@@ -135,7 +135,7 @@ These links are reading aids, separate from the library's mathematical citations
 - **[Forney's formula](https://en.wikipedia.org/wiki/Forney_algorithm):** calculating error values from a syndrome polynomial, an error locator and its derivative.
 - **[Majority logic](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code):** recovering a message coefficient by choosing the value supported by most of several parity checks.
 - **[Binomial coefficient](https://en.wikipedia.org/wiki/Binomial_coefficient):** the number of ways to choose a given number of positions from a larger set, without regard to order.
-- **[Matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)):** a rectangular array of numbers; its entries describe a linear transformation or the rows that generate a code.
+- **[Matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)):** a rectangular array of numbers; its entries can describe how input coordinates contribute to output coordinates, or hold the rows that generate a code.
 - **[Matrix trace](https://en.wikipedia.org/wiki/Trace_(linear_algebra)):** the sum of a square matrix's diagonal entries, whose row and column positions match.
 - **[Determinant](https://en.wikipedia.org/wiki/Determinant):** a number calculated from a square matrix; it is zero exactly when that matrix is not invertible over the field.
 - **[Gaussian elimination](https://en.wikipedia.org/wiki/Gaussian_elimination):** using row operations to remove matrix entries and expose pivots, the non-zero entries used to remove other entries in their columns.
@@ -747,7 +747,7 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **In plain words:** Finds the smallest polynomial over the small field that has the element as a root. You need it to build BCH codes.
 
-**More detail:** The result is the shortest monic polynomial over the starting field that vanishes at the element. The [minimal-polynomial method](https://en.wikipedia.org/wiki/Minimal_polynomial_(field_theory)) here follows the distinct Frobenius images and multiplies the corresponding linear factors. It requires an irreducible modulus; a reducible one gives an invalid-input error.
+**More detail:** The result is the shortest monic polynomial over the starting field that vanishes at the element. The [minimal-polynomial method](https://en.wikipedia.org/wiki/Minimal_polynomial_(field_theory)) finds the first linear dependence among successive powers of the element by Gaussian elimination. It works for reducible moduli too; for a field, its result also equals the product over the distinct Frobenius conjugates.
 
 **How it fits:** Use [ExtField::frobenius](#extfieldfrobenius) to inspect the images, or [poly::eval](#polyeval) for roots lying in the starting field.
 
@@ -757,13 +757,13 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **It fails when:** An input is not valid, or `out` is too short.
 
-**Method:** It multiplies the factors `x` minus each conjugate of the element.
+**Method:** It finds the first linear dependence among successive powers by Gaussian elimination. For an irreducible modulus, this equals multiplying the factors `x` minus each distinct conjugate of the element.
 
 ### ExtField::order
 
 **In plain words:** Tells you how many times you must multiply an element by itself to get 1.
 
-**More detail:** The result is the least positive exponent that returns one. The [multiplicative-order method](https://en.wikipedia.org/wiki/Order_(group_theory)) removes prime factors from the number of non-zero elements while smaller powers still give one. This routine requires an irreducible modulus and a group size that fits in 64 bits.
+**More detail:** The result is the least positive exponent that returns one. The [multiplicative-order method](https://en.wikipedia.org/wiki/Order_(group_theory)) removes prime factors from the number of non-zero elements while smaller powers still give one. The candidate size must fit in 64 bits. For a reducible modulus, a result exists here only when the element raised to that candidate size is one; otherwise it returns a no-value error.
 
 **How it fits:** Compare with [order_of_x](#order_of_x), which asks specifically about the residue of the polynomial variable.
 
