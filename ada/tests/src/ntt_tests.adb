@@ -1,4 +1,5 @@
 with Ada.Strings.Fixed;
+with Ada.Text_IO;
 with Ada.Strings.Unbounded;
 with AUnit.Assertions;             use AUnit.Assertions;
 with Fixture_Reader;
@@ -128,6 +129,20 @@ package body Ntt_Tests is
       Assert (Seen = Rows, Name & ": row count");
    end Replay_Rows;
 
+   --  True when the page holds this exact line.
+   function Page_Has (Line : String) return Boolean;
+   function Page_Has (Line : String) return Boolean is
+      File  : Ada.Text_IO.File_Type;
+      Found : Boolean := False;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "docs/ada.md");
+      while not Found and then not Ada.Text_IO.End_Of_File (File) loop
+         Found := Ada.Text_IO.Get_Line (File) = Line;
+      end loop;
+      Ada.Text_IO.Close (File);
+      return Found;
+   end Page_Has;
+
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Values : constant Fixture_Reader.Table :=
@@ -137,6 +152,36 @@ package body Ntt_Tests is
       Replay_Rows (Values, "ntt::ntt", 93);
       Replay_Rows (Values, "ntt::intt", 90);
       Replay_Rows (Values, "ntt::convolve_mod", 30);
+      --  Given the examples of the Ada page, the calls give the stated values.
+      declare
+         F      : constant Fp := Fld.New_Fp (17).Value;
+         Data   : Poly.Vector := [1, 2, 3, 4];
+         Output : Poly.Vector (0 .. 3) := [others => 0];
+         Spare  : Poly.Vector (0 .. 3) := [others => 0];
+         Length : Natural;
+         Status : Error;
+      begin
+         Ntt.Ntt (F, Data, 4, Status);
+         Assert (Data = [10, 7, 15, 6], "page: Ntt");
+         Assert
+           (Page_Has
+              ("Ntt.Ntt (F, Data, 4, Status);  --  Data is [10, 7, 15, 6]"),
+            "page text Ntt");
+         Ntt.Intt (F, Data, 4, Status);
+         Assert (Data = [1, 2, 3, 4], "page: Intt");
+         Assert
+           (Page_Has
+              ("Ntt.Intt (F, Data, 4, Status);  --  Data is [1, 2, 3, 4]"),
+            "page text Intt");
+         Ntt.Convolve_Mod
+           (F, [1, 6], [16, 4, 9], Output, Spare, Length, Status);
+         Assert
+           (Length = 4 and then Output = [16, 15, 16, 3], "page: Convolve_Mod");
+         Assert
+           (Page_Has
+              ("--  Length is 4 and Output (0 .. 3) is [16, 15, 16, 3]"),
+            "page text Convolve_Mod");
+      end;
       --  Given a modulus near 2**31, the round trip is exact and a value
       --  not below p is an error, never rounded.
       declare
