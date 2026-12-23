@@ -25,6 +25,14 @@ fn given_generator_when_linted_and_rendered_then_behavior_stays_exact() {
         .output()
         .unwrap_or_else(|error| panic!("Python failed: {error}"));
     assert!(output.status.success(), "{output:?}");
+    // Live files: the generator runs without an error and gives one example per
+    // function. No digest is pinned for the live files; they change with each task.
+    let live = Command::new("python3")
+        .args(["-I", "-c", LIVE_CHECK])
+        .current_dir(root)
+        .output()
+        .unwrap_or_else(|error| panic!("Python failed: {error}"));
+    assert!(live.status.success(), "{live:?}");
 }
 
 const RENDER_CHECK: &str = r"
@@ -39,8 +47,13 @@ from unittest.mock import AsyncMock, patch
 writes = {}
 original_read = Path.read_text
 
+# The fixed sample stands in for the live page, so a corrected sentence does not change the digest.
+SAMPLES = {'docs/pages/functions.md': 'tests/data/gen528/functions.md'}
+
 def read_text(path, *args, **kwargs):
     relative = str(path.absolute().relative_to(Path.cwd()))
+    if relative in SAMPLES:
+        return original_read(Path(SAMPLES[relative]), *args, **kwargs)
     return writes[relative] if relative in writes else original_read(path, *args, **kwargs)
 
 def write_text(path, data, **kwargs):
