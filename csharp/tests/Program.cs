@@ -368,7 +368,7 @@ rm1_decode_soft:m soft...s
     {
         var names = Regex.Matches(File.ReadAllText(header), @"rm_finitefieldscodes_(\w+)\(").Select(m => m.Groups[1].Value).Distinct().ToList();
         var line = File.ReadAllLines(readme).Single(l => l.StartsWith("Not called from C#:", StringComparison.Ordinal));
-        var listed = Regex.Matches(line, "`(\\w+)`").Select(m => m.Groups[1].Value).ToHashSet();
+        var listed = Regex.Matches(line.Split(". ")[0], "`(\\w+)`").Select(m => m.Groups[1].Value).ToHashSet();
         var methods = typeof(FieldsAndCodes).GetMethods().Select(m => m.Name).ToHashSet();
         Require(names.Count > 50, "Header functions not found");
         foreach (var name in names)
