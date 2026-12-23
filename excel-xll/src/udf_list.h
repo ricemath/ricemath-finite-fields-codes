@@ -82,7 +82,7 @@ static void replay_row(HMODULE library, char *line, struct ReplayState *state) {
     if (count != 7 || strcmp(cols[0], "R") != 0) { ++state->bad; return; }
     ++state->rows_read; unsigned id = 0; int status = 0;
     id = (unsigned)strtoul(cols[1], NULL, 10); status = (int)strtol(cols[5], NULL, 10); if (id >= 60) { ++state->bad; return; }
-    if ((id >= 13 && id <= 25) || (id >= 57 && id <= 59)) { ++state->skipped; return; } /* 57..59 are ntt, intt, convolve_mod: not in the XLL yet */
+    if ((id >= 13 && id <= 25) || id >= 57) { ++state->skipped; return; } /* 57..59 are ntt, intt, convolve_mod: not in the XLL yet */
     double args[512] = {0}; double want[512] = {0}; size_t na = hex_slots(cols[3], args); size_t nw = hex_slots(cols[4], want);
     if (na > 512 || nw > 512) { ++state->bad; return; }
     const XLOPER12 *got = invoke(library, expected_exports[id], args, na); ++state->replayed;
