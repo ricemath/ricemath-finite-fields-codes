@@ -533,7 +533,7 @@ test('gate tool declarations have a setup provider', () => {
     ['perltidy', 'Perl-Tidy-20260826.tar.gz'], ['mh_style', 'miss_hit==0.9.44'],
     ['mh_lint', 'miss_hit==0.9.44'], ['mh_metric', 'miss_hit==0.9.44'],
     ['tsc', 'typescript@5.9.3'], ['x86_64-w64-mingw32-gcc', 'gcc-mingw-w64-x86-64'],
-    ['gfortran', 'gfortran'], ['java', 'openjdk-22-jdk-headless'],
+    ['gfortran', 'gfortran'], ['dotnet', 'dotnet-sdk-10.0'], ['java', 'openjdk-22-jdk-headless'],
     ['javac', 'openjdk-22-jdk-headless'], ['javadoc', 'openjdk-22-jdk-headless'], ['fpm', 'fpm-0.11.0-linux-x86_64'],
     ...['clang-tidy', 'cppcheck', 'octave', 'wine', 'ruff', 'maturin', 'eslint', 'prettier',
       'gofumpt', 'goimports', 'staticcheck', 'golangci-lint'].map((name) => [name, name]),
