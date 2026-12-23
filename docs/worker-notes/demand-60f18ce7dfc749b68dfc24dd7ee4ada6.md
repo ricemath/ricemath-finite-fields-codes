@@ -12,3 +12,4 @@ Writable target caches resolved the environment failure. Gate passed staticcheck
 Go race tests and benchmarks passed. Cross builds are in progress; no further source changes are needed for the retained review finding.
 Go cross builds and standalone-module tests passed. Perl syntax, POD, lint and formatting checks passed; Perl tests continue.
 All 6,384 Perl tests passed; the gate is checking the standalone Perl distribution archive next.
+Standalone Perl distribution passed; C smoke test passed 531 checks; Fortran replay passed 2,710 rows with zero failures. Gate continues with WebAssembly.
