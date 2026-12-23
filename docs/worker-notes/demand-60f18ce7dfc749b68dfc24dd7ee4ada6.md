@@ -5,3 +5,4 @@ Run focused documentation checks and the declared project gate; record results h
 Reproduced checksum failure; all eight overview tests pass. Changed only the permitted extraction expression to stop at the first blank line. Next verify rendered README and checksum.
 Verified real Go generator output in an isolated target copy: go/README.md differs from the base only in the first paragraph. Updated only the expected checksum; page checker passes. Next run focused tests and full gate.
 Focused tests now pass: eight overview scenarios and both generator tests, with test suites under one second. Full gate is running; prerequisite, page, fixture, spec, formatting and Rust lint checks have passed so far.
+Gate main Rust tests and doctests pass; remaining language/platform checks continue. Reviewed diff against the starting head: only the extraction expression, checksum, and required worker notes changed.
