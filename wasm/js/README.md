@@ -306,7 +306,7 @@ console.log(m.f64.intt(17, 4, [10, 7, 15, 6]));
 Printed:
 
 ```text
-@@B@@
+[ 1, 2, 3, 4 ]
 ```
 
 **Method:** It runs the transform with the inverse root and divides by the length.
@@ -338,7 +338,7 @@ console.log(m.f64.convolveMod(17, [1, 2, 3], [4, 5]));
 Printed:
 
 ```text
-@@C@@
+[ 4, 13, 5, 15 ]
 ```
 
 **Method:** It transforms both lists, multiplies them point by point and transforms back.
