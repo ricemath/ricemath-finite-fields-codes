@@ -1,12 +1,16 @@
 //! Manual comparison of prime-field modular exponentiation implementations.
 
-use std::hint::black_box;
+extern crate std;
+
+use core::hint::black_box;
+use core::time::Duration;
+use std::io::{self, Write};
 use std::time::Instant;
 
 use ricemath_finite_fields_codes::Fp;
 
 fn old_mul(a: u64, b: u64, n: u64) -> u64 {
-    (u128::from(a) * u128::from(b) % u128::from(n)) as u64
+    u64::try_from(u128::from(a) * u128::from(b) % u128::from(n)).unwrap_or(0)
 }
 
 fn old_pow(mut a: u64, mut e: u64, n: u64) -> u64 {
@@ -22,8 +26,10 @@ fn old_pow(mut a: u64, mut e: u64, n: u64) -> u64 {
     out
 }
 
-fn main() {
-    let field = Fp::new(4_294_967_291).unwrap();
+fn main() -> io::Result<()> {
+    let Ok(field) = Fp::new(4_294_967_291) else {
+        return Err(io::Error::other("invalid benchmark field"));
+    };
     let rounds = 1_000_000_u64;
     let start = Instant::now();
     let mut sink = 0_u32;
@@ -41,5 +47,10 @@ fn main() {
         );
     }
     let old_elapsed = start.elapsed();
-    println!("new={new_elapsed:?} old={old_elapsed:?} sinks={sink},{old_sink}");
+    writeln!(
+        io::stdout().lock(),
+        "new={new_elapsed:?} old={old_elapsed:?} sinks={sink},{old_sink}"
+    )?;
+    let _: Duration = new_elapsed;
+    Ok(())
 }
