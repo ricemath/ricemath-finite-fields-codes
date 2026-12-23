@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <BaseOutputPath>$(MSBuildThisFileDirectory)../target/csharp/$(MSBuildProjectName)/bin/</BaseOutputPath>
     <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../target/csharp/$(MSBuildProjectName)/obj/</BaseIntermediateOutputPath>
   </PropertyGroup>

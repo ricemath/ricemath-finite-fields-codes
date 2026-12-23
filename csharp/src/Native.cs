@@ -318,4 +318,10 @@ internal static partial class Native
 
     [LibraryImport(Lib, EntryPoint = "rm_finitefieldscodes_gilbert_varshamov_bound")]
     internal static partial int GilbertVarshamovBound(uint q, uint n, uint d, out U128 result, ref Detail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_finitefieldscodes_error_kind_name")]
+    internal static partial nint ErrorKindName(int code);
+
+    [LibraryImport(Lib, EntryPoint = "rm_finitefieldscodes_version")]
+    internal static partial nint Version();
 }
