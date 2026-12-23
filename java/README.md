@@ -1124,7 +1124,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### ntt
 
-**In plain words:** Number-theoretic transform over GF(p).
+**In plain words:** Turns a list of numbers into its transform, in place.
 
 **Inputs:** None: this function is not in Java yet.
 
@@ -1134,7 +1134,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### intt
 
-**In plain words:** Inverse number-theoretic transform over GF(p).
+**In plain words:** Undoes the forward transform and gives back the original list.
 
 **Inputs:** None: this function is not in Java yet.
 
@@ -1144,7 +1144,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### convolveMod
 
-**In plain words:** Exact polynomial product over GF(p) by the transform.
+**In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
 
 **Inputs:** None: this function is not in Java yet.
 
