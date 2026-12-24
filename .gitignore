@@ -20,3 +20,13 @@ ada/tests/obj/
 /python/build/
 # fpm build output; never commit.
 /fortran/build/
+# Scratch and build files left by a build or a work session; never commit.
+*.orig
+*.tmp
+.grok-write-*
+.scratch*/
+perl/blib/
+perl/pm_to_blib
+perl/MYMETA.*
+python/build/
+obj/
