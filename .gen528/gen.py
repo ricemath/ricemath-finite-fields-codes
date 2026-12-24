@@ -185,7 +185,8 @@ EX = {
     "Fp::div": F7 + "v, err := f.Div(1, 3)\nfmt.Println(v, err)",
     "Fp::order": F7 + "v, err := f.Order(2)\nfmt.Println(v, err)",
     "ntt": F17 + "data := []uint32{1, 2, 3, 4}\nerr := fc.Ntt(f, data, 4)\nfmt.Println(data, err)",
-    "intt": F17 + "data := []uint32{10, 7, 15, 6}\nerr := fc.Intt(f, data, 4)\nfmt.Println(data, err)",
+    "intt": F17
+    + "data := []uint32{10, 7, 15, 6}\nerr := fc.Intt(f, data, 4)\nfmt.Println(data, err)",
     "convolve_mod": (
         F17 + "out := make([]uint32, 4)\nscratch := make([]uint32, 4)\n"
         "n, err := fc.ConvolveMod(f, []uint32{1, 6}, []uint32{16, 4, 9}, out, scratch)\n"
