@@ -10,7 +10,7 @@ The Go package is pure Go. It is a port of the Rust crate `ricemath-finite-field
 
 ## Install
 
-The Go package has no release yet, so `go get` does not work yet. Build it from a checkout of the repository.
+Install the package with `go get ricemath.com/finite-fields-codes@v0.1.2`. You can also build it from a checkout of the repository.
 
 Requirements:
 
@@ -28,7 +28,7 @@ go work init . ../ricemath-finite-fields-codes/go
 
 Import line: `import finitefieldscodes "ricemath.com/finite-fields-codes"`
 
-After a release, `go get ricemath.com/finite-fields-codes@latest` will give the same package.
+`go get ricemath.com/finite-fields-codes@latest` gives the same package.
 
 ## Quick start
 
@@ -3070,9 +3070,9 @@ The largest error is 0. No result differs, even in the last digit.
 
 ## Release notes
 
-The Go package has no release yet. It ports the Rust crate, so the notes of the library are below, newest first. They are the notes that matter for Go. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/CHANGELOG.md).
+The Go package is released as v0.1.2 on the Go module proxy. It ports the Rust crate, so the notes of the library are below, newest first. They are the notes that matter for Go. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/CHANGELOG.md).
 
-- **Unreleased:** the Go package waits for its first tag.
+- **v0.1.2:** the Go package is on the Go module proxy.
 - **0.1.1 (2026-12-08):** a small fix release of the Rust crate.
 - **0.1.0 (2026-12-08):** the first release of the library. It has exact finite-field and coding-theory functions that use whole numbers only: prime and extension fields, polynomials, factoring, irreducible and primitive polynomials, Hamming, BCH, Reed-Solomon and Reed-Muller codes, bounds and weight distributions. It has no dependency.
 

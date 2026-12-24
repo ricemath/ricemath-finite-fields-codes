@@ -96,8 +96,8 @@ The Rust test `tests::version_is_set` in `src/lib.rs` proves the following crite
   2. GitHub, repository settings, Environments: add the environment `crates-io` with required
      reviewers.
   3. Later versions: push a tag `v<version>` that is equal to the version of `Cargo.toml`.
-     `.github/workflows/release.yml` runs the gate, `cargo publish --dry-run --locked`, and then
-     publishes with a short-lived token from `rust-lang/crates-io-auth-action` (no stored token).
+     A tag `v*` starts a light check in `.github/workflows/release.yml`, and trusted publishing
+     sends the crate with a short-lived token from `rust-lang/crates-io-auth-action` (no stored token).
 - Proof, run once in a copy of the packed folder outside the repository (a temporary folder
   that was removed after the run):
   - `cargo package --allow-dirty --offline`: exit 0. Last line:
