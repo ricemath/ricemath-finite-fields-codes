@@ -113,7 +113,6 @@ jobs:
             exit 1
           fi
       - name: Make the fixture results with the baseline build
-        if: matrix.level != 'baseline' || matrix.target == 'x86_64-unknown-linux-gnu' || matrix.target == 'aarch64-unknown-linux-gnu' || matrix.target == 'aarch64-apple-darwin' || matrix.target == 'x86_64-pc-windows-msvc' || matrix.target == 'aarch64-pc-windows-msvc'
         run: |
           RUSTFLAGS="" cargo run --locked --release --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
       - name: Build the C libraries

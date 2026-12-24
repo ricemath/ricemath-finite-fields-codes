@@ -114,3 +114,36 @@ fn dispatch_reaching_release_is_found() {
     let bad = problems(&broken, &read("docs/c-api.md"));
     assert!(bad.iter().any(|b| b.contains("not gated")), "{bad:?}");
 }
+
+#[test]
+fn matrix_levels_flags_and_count_hold() {
+    let text = read(".github/workflows/c-release.yml");
+    let entries = text.matches("          - target: ").count();
+    assert_eq!(entries, 10, "matrix entries");
+    assert_eq!(text.matches("level: baseline").count(), 6);
+    for target in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
+        for level in ["x86-64-v3", "x86-64-v4"] {
+            let entry = format!("          - target: {target}\n");
+            let found = text.split(&entry).skip(1).any(|rest| {
+                rest.lines()
+                    .take(5)
+                    .any(|l| l.trim() == format!("level: {level}"))
+            });
+            assert!(found, "{target} {level}");
+        }
+    }
+    assert!(text.contains("aarch64-pc-windows-msvc"));
+    assert!(text.contains("windows-11-arm"));
+    assert!(text.contains("-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!text.contains("target-cpu=native"));
+    assert!(text.contains("-arch=$arch -host_arch=$arch"));
+    assert!(text.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(text.contains("test \"${#archives[@]}\" -eq 10"));
+    assert!(text.contains("built and not run"));
+    assert!(text.contains("RICEMATH_FINITE_FIELDS_CODES_LIB"));
+    assert!(text.contains("PYRMATHFINITEFIELDSCODES_BACKEND=ctypes"));
+    let page = read("docs/c-api.md");
+    let normal = page.find("| `<target>` (no level)").expect("normal row");
+    let v3 = page.find("| `<target>-x86-64-v3`").expect("v3 row");
+    assert!(normal < v3, "normal archive first");
+}
