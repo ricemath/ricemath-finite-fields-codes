@@ -8,7 +8,18 @@ All mathematical results are integers. There is no rounding tolerance.
 
 ## Install
 
-Add a reference to the assembly `RiceMath.FiniteFieldsCodes`. It targets `net10.0` and needs no other package.
+Add the NuGet package `RiceMath.FiniteFieldsCodes`. It targets `net10.0`, has no package dependency and holds the
+C library, so there is nothing else to install.
+
+```sh
+dotnet add package RiceMath.FiniteFieldsCodes
+```
+
+The package holds the C library in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`,
+`osx-x64`, `osx-arm64` and `win-x64`. The platform `win-arm64` is not built (the C archives and the release
+workflow do not build it), so on Windows on ARM set the variable below to a library that you built.
+
+To use the source instead of the package, add a reference to the project:
 
 ```sh
 dotnet add reference csharp/src/RiceMath.FiniteFieldsCodes.csproj
@@ -17,7 +28,7 @@ dotnet add reference csharp/src/RiceMath.FiniteFieldsCodes.csproj
 The assembly calls the C library `ricemath_finite_fields_codes_capi`. The loader looks for it in this order:
 
 1. The file named by the environment variable `RICEMATH_FINITE_FIELDS_CODES_LIB`.
-2. The library that sits next to the assembly.
+2. The library in `runtimes/<rid>/native/` or next to the assembly.
 3. The system search path.
 
 When none works, the error names the variable and the expected file name:

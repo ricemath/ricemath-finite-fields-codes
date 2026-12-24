@@ -88,6 +88,23 @@ for line in text.splitlines():
 assert text.count("publish:") == 1
 MAVEN_YML
 
+step "nuget.yml publishes only on a v* tag from the environment nuget, pins every action and calls no workflow of another repository"
+python3 -I - <<'NUGET_YML'
+import re
+from pathlib import Path
+text = Path(".github/workflows/nuget.yml").read_text(encoding="utf-8")
+assert "tags: ['v*']" in text and text.count("push:") == 1
+assert text.count("refs/tags/v") == 1 and "environment: nuget" in text and text.count("publish:") == 1
+assert "secrets.NUGET_API_KEY" in text and "Nothing was published" in text and "already on NuGet" in text
+for line in text.splitlines():
+    match = re.search(r"uses:\s*(\S+)", line)
+    if match:
+        assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", match.group(1)), line
+        assert not match.group(1).startswith("ricemath/") and ".yml@" not in match.group(1), line
+for rid in ("linux-x64", "linux-arm64", "osx-x64", "osx-arm64", "win-x64"):
+    assert f"rid: {rid}" in text, rid
+NUGET_YML
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
