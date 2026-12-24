@@ -463,7 +463,8 @@ function checkReleaseWorkflow(workflow) {
   assert.match(publish, /if: startsWith\(github\.ref, 'refs\/tags\/v'\)/);
   assert.match(publish, /environment: crates-io/);
   assert.match(publish, /id: exists/);
-  assert.match(publish, /index\.crates\.io\/ri\/ce\/ricemath-finite-fields-codes/);
+  assert.match(workflow, /LIB_CRATE_INDEX_PATH: ri\/ce\/ricemath-finite-fields-codes/);
+  assert.match(publish, /index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}/);
   const uses = workflow.match(/uses: .*/g) ?? [];
   assert.ok(uses.length >= 4);
   for (const line of uses) assert.match(line, /^uses: [\w./-]+@[0-9a-f]{40} # \S+$/);
