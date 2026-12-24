@@ -42,11 +42,11 @@ sub _length {
 }
 
 sub _pow {
-    my ( $p, $base, $exp ) = @_;
-    my ( $acc, $b ) = ( 1 % $p, $base % $p );
+    my ( $p, $sqase, $exp ) = @_;
+    my ( $acc, $sq ) = ( 1 % $p, $sqase % $p );
     while ( $exp > 0 ) {
-        $acc = $acc * $b % $p if $exp & 1;
-        $b   = $b * $b % $p;
+        $acc = $acc * $sq % $p if $exp & 1;
+        $sq   = $sq * $sq % $p;
         $exp >>= 1;
     }
     return $acc;

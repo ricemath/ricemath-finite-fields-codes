@@ -12,7 +12,10 @@ use Math::RiceMath::FiniteFieldsCodes::Ntt qw(ntt intt convolve_mod);
 my $fixture = File::Spec->catfile( $Bin, '..', '..', 'tests', 'data', 'ntt.tsv' );
 plan( skip_all => 'repository checkout required' ) if !-f $fixture;
 
-sub list_text { return q{[} . join( q{,}, @_ ) . q{]} }
+sub list_text {
+    my @items = @_;
+    return q{[} . join( q{,}, @items ) . q{]};
+}
 
 sub run_row {
     my ($row) = @_;
