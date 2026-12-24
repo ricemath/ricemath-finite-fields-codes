@@ -45,6 +45,18 @@ step() { printf '\n== %s\n' "$*"; }
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "no tracked scratch, build or object file"
+# Patterns mirror .gitignore for scratch and build output, plus object and library binaries.
+scratch_re='(\.(o|so|a|dll|exe|class|pyc|orig|tmp)$|(^|/)\.grok-write-|(^|/)\.scratch[^/]*/|^perl/(blib/|pm_to_blib|MYMETA\.)|^python/build/|(^|/)obj/)'
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  tracked=$(git ls-files)
+else
+  # A copy without git: its own file list, without the build folder target/.
+  tracked=$(find . -type f -not -path './target/*' -not -path './.git/*' | sed 's|^\./||')
+fi
+bad=$(printf '%s\n' "$tracked" | grep -E "$scratch_re" || true)
+if [ -n "$bad" ]; then fail "tracked scratch, build or object file (git rm it and ignore it): $bad"; fi
+
 step "user pages: plain words, footer and banned text"
 python3 tools/check_pages.py --self-test
 python3 tools/check_pages.py
