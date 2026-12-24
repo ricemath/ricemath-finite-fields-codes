@@ -8,3 +8,4 @@
 - Done: go/README.md (3 sentences), docs/perl.md (1 sentence). No release-checklist edit needed for the old-way sentence? See next line.
 - Running tools/gate.sh in background (log in the tasks output, not committed).
 - Last line (before stop): gate result pending.
+- 2026-12-24T07:04:41Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: .git-msg/demand-e2c64fc81b9f439591bbfe8848ae8e7a.txt, .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/perl.md, docs/release-checklist-0.1.md, docs/worker-notes/demand-e2c64fc81b9f439591bbfe8848ae8e7a.md, go/README.md.
