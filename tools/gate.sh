@@ -88,6 +88,23 @@ for line in text.splitlines():
 assert text.count("publish:") == 1
 MAVEN_YML
 
+step "nuget.yml publishes only on a v* tag from the environment nuget, pins every action and calls no workflow of another repository"
+python3 -I - <<'NUGET_YML'
+import re
+from pathlib import Path
+text = Path(".github/workflows/nuget.yml").read_text(encoding="utf-8")
+assert "tags: ['v*']" in text and text.count("push:") == 1
+assert text.count("refs/tags/v") == 1 and "environment: nuget" in text and text.count("publish:") == 1
+assert "secrets.NUGET_API_KEY" in text and "Nothing was published" in text and "already on NuGet" in text
+for line in text.splitlines():
+    match = re.search(r"uses:\s*(\S+)", line)
+    if match:
+        assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", match.group(1)), line
+        assert not match.group(1).startswith("ricemath/") and ".yml@" not in match.group(1), line
+for rid in ("linux-x64", "linux-arm64", "osx-x64", "osx-arm64", "win-x64"):
+    assert f"rid: {rid}" in text, rid
+NUGET_YML
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
@@ -570,6 +587,38 @@ dotnet build csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj --no-increment
 dotnet format csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj --verify-no-changes --no-restore
 RICEMATH_FINITE_FIELDS_CODES_LIB="$PWD/target/release/libricemath_finite_fields_codes_capi.so" \
   dotnet run --no-build -c Release --project csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj -- "$PWD"
+
+step "C#: pack the NuGet package for this platform, check its metadata and run the replay from it (target/nuget)"
+CS_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+case "$(uname -m)" in x86_64) CS_RID=linux-x64 ;; aarch64) CS_RID=linux-arm64 ;; *) echo "no NuGet runtime folder for $(uname -m)"; exit 1 ;; esac
+rm -rf target/nuget target/nuget-native target/csharp/RiceMath.FiniteFieldsCodes.Tests-package
+mkdir -p target/nuget "target/nuget-native/$CS_RID/native"
+cp target/release/libricemath_finite_fields_codes_capi.so "target/nuget-native/$CS_RID/native/"
+dotnet pack csharp/src/RiceMath.FiniteFieldsCodes.csproj -c Release -o target/nuget
+python3 -I - "$CS_VERSION" "$CS_RID" <<'NUGET_PACKAGE'
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+version, rid = sys.argv[1], sys.argv[2]
+package = Path(f"target/nuget/RiceMath.FiniteFieldsCodes.{version}.nupkg")
+assert package.is_file(), f"{package} was not built"
+with zipfile.ZipFile(package) as archive:
+    names = archive.namelist()
+    spec = archive.read("RiceMath.FiniteFieldsCodes.nuspec").decode("utf-8")
+assert f"runtimes/{rid}/native/libricemath_finite_fields_codes_capi.so" in names, names
+assert "README.md" in names and "lib/net10.0/RiceMath.FiniteFieldsCodes.dll" in names, names
+assert "lib/net10.0/RiceMath.FiniteFieldsCodes.xml" in names, "XML documentation is missing"
+assert "<id>RiceMath.FiniteFieldsCodes</id>" in spec and f"<version>{version}</version>" in spec
+assert "<license type=\"expression\">MIT OR Apache-2.0</license>" in spec
+assert "<readme>README.md</readme>" in spec and "<repository " in spec and "<projectUrl>https://ricemath.com/</projectUrl>" in spec
+assert not re.search(r"<dependency ", spec), "the package has a dependency"
+NUGET_PACKAGE
+dotnet restore csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj -p:FromPackage=true "-p:PackageVersion=$CS_VERSION" -p:RestoreSources="$PWD/target/nuget"
+dotnet build csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj --no-restore --no-incremental -c Release -p:FromPackage=true "-p:PackageVersion=$CS_VERSION"
+env -u RICEMATH_FINITE_FIELDS_CODES_LIB \
+  dotnet run --no-build -c Release --project csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj -p:FromPackage=true "-p:PackageVersion=$CS_VERSION" -- "$PWD"
 
 step "R: install the package over the C library and run testthat (r/)"
 rm -rf target/r

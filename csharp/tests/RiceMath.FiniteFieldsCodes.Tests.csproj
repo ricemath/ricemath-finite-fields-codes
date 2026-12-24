@@ -4,7 +4,10 @@
     <AssemblyName>RiceMath.FiniteFieldsCodes.Tests</AssemblyName>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(FromPackage)' != 'true'">
     <ProjectReference Include="../src/RiceMath.FiniteFieldsCodes.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(FromPackage)' == 'true'">
+    <PackageReference Include="RiceMath.FiniteFieldsCodes" Version="$(PackageVersion)" />
   </ItemGroup>
 </Project>
