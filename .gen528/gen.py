@@ -322,6 +322,19 @@ EX = {
         "out := make([]uint64, 8)\nerr := fc.Macwilliams(2, 7, 4, "
         "[]uint64{1, 0, 0, 7, 7, 0, 0, 1}, out)\nfmt.Println(out, err)"
     ),
+    "ntt": (
+        "f, _ := fc.NewFp(17)\ndata := []uint32{1, 2, 3, 4}\nerr := fc.Ntt(f, data, 4)\n"
+        "fmt.Println(data, err)"
+    ),
+    "intt": (
+        "f, _ := fc.NewFp(17)\ndata := []uint32{10, 7, 15, 6}\nerr := fc.Intt(f, data, 4)\n"
+        "fmt.Println(data, err)"
+    ),
+    "convolve_mod": (
+        "f, _ := fc.NewFp(17)\nout := make([]uint32, 4)\nscratch := make([]uint32, 4)\n"
+        "n, err := fc.ConvolveMod(f, []uint32{1, 6}, []uint32{16, 4, 9}, out, scratch)\n"
+        "fmt.Println(out[:n], err)"
+    ),
 }
 
 KIND = [

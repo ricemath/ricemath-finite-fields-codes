@@ -93,8 +93,9 @@ assert namespace['gomap']('factor') == ('factor', None, 'NewFactor')
 assert namespace['input_items']('plain text; `x`, a value.') == {'x': 'a value'}
 writes = {key: value.replace(str(Path.cwd()), '<ROOT>') for key, value in writes.items()}
 digest = hashlib.sha256(json.dumps(writes, sort_keys=True).encode()).hexdigest()
-assert digest == '435c21176d0cd5c12f6b3a4547f165a92feb22ee946495fea7ab9452d5ef548d', digest
-assert not set(namespace['final']) & {'ntt_root', 'ntt', 'intt', 'convolve_mod', 'convolve_cyclic_mod'}
+assert digest == 'dceed2234c674e28d80e1997c58e1b5d6cb45d4c00860482ece9dfa36cbdba0b', digest
+assert not set(namespace['final']) & {'ntt_root', 'convolve_cyclic_mod'}
+assert {'ntt', 'intt', 'convolve_mod'} <= set(namespace['final'])
 ";
 
 const LIVE_CHECK: &str = r"
