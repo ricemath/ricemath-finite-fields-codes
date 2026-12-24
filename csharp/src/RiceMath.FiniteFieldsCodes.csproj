@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.FiniteFieldsCodes</AssemblyName>
+    <RootNamespace>RiceMath.FiniteFieldsCodes</RootNamespace>
+    <Version>0.1.2</Version>
+    <Description>Finite fields and error-correcting codes over the ricemath C library.</Description>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RiceMath.FiniteFieldsCodes.Tests" />
+  </ItemGroup>
+</Project>

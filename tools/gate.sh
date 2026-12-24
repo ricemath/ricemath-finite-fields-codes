@@ -23,7 +23,7 @@ require_target() {
 }
 
 # Prerequisites fail before any build, so a missing tool or target cannot pass.
-for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports \
+for tool in c++ cargo cc clang-tidy cobc cppcheck dotnet fpm g++ gcc gfortran go gofumpt goimports \
   golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic \
   perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -564,6 +564,12 @@ assert "```java\n" + example + "```" in text, "Java example source differs from 
 expected = text.split("Output:\n\n```text\n", 1)[1].split("```", 1)[0]
 assert Path("target/java/example-actual.txt").read_text(encoding="utf-8") == expected
 JAVA_PAGE
+
+step "C#: build without a package source, format check and tests (csharp/)"
+dotnet build csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj --no-incremental -c Release
+dotnet format csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_FINITE_FIELDS_CODES_LIB="$PWD/target/release/libricemath_finite_fields_codes_capi.so" \
+  dotnet run --no-build -c Release --project csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj -- "$PWD"
 
 step "R: install the package over the C library and run testthat (r/)"
 rm -rf target/r
