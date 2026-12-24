@@ -3052,7 +3052,7 @@ Nothing yet.
 
 ### 0.1.1 (2026-12-08)
 
-- The module version is 0.1.1. The module is in this repository and in no package registry.
+- Install the module from CPAN with `cpanm Math::RiceMath::FiniteFieldsCodes`. The module version is 0.1.2. The module is also in this repository, where you can build it from a checkout.
 
 ### 0.1.0 (2026-12-08)
 
