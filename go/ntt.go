@@ -144,7 +144,8 @@ func ConvolveMod(f Fp, a, b, out, scratch []uint32) (int, error) {
 		return 0, &OverflowError{Reason: "product length does not fit"}
 	}
 	n := 1 << bits.Len(uint(m-1))
-	if _, err := nttCheckLength(f, n, "n"); err != nil {
+	n64, err := nttCheckLength(f, n, "n")
+	if err != nil {
 		return 0, &InvalidInputError{Name: "n", Reason: "transform length must divide p - 1"}
 	}
 	if err := checkRoom("out", out, n); err != nil {
@@ -172,7 +173,7 @@ func ConvolveMod(f Fp, a, b, out, scratch []uint32) (int, error) {
 		return 0, err
 	}
 	nttTransform(f, x, inverse)
-	scale, err := f.Inv(narrow(uint64(n)))
+	scale, err := f.Inv(narrow(n64))
 	if err != nil {
 		return 0, err
 	}
