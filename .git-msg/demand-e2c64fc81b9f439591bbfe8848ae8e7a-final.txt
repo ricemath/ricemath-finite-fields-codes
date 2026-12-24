@@ -1,3 +1,0 @@
-FFCODES-RELEASE-WORKFLOW-AND-REGISTRY-TEXT: record gate status in worker notes
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
