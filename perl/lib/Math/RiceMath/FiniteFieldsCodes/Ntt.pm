@@ -46,7 +46,7 @@ sub _pow {
     my ( $acc, $sq ) = ( 1 % $p, $sqase % $p );
     while ( $exp > 0 ) {
         $acc = $acc * $sq % $p if $exp & 1;
-        $sq   = $sq * $sq % $p;
+        $sq  = $sq * $sq % $p;
         $exp >>= 1;
     }
     return $acc;
@@ -151,6 +151,7 @@ sub convolve_mod {
     $n <<= 1 while $n < $m;
     eval { _length( $p, $n, 'n' ); 1 }
         or _invalid( 'n', 'transform length must divide p - 1' );
+
     for my $pair ( [ 'out', $out ], [ 'scratch', $scratch ] ) {
         ( $ERROR . 'BufferTooSmall' )->throw( name => $pair->[0], needed => $n )
             if @{ $pair->[1] } < $n;
