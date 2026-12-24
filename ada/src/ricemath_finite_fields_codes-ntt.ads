@@ -3,6 +3,7 @@ with Ricemath_Finite_Fields_Codes.Poly;
 --  The number-theoretic transform in GF (p): exact integer arithmetic only,
 --  with 64-bit intermediate products of two 32-bit values, so no value is
 --  rounded and no float type is used.
+
 package Ricemath_Finite_Fields_Codes.Ntt
   with SPARK_Mode => Off  --  Loops over caller buffers; checked by tests.
 is
@@ -11,17 +12,11 @@ is
    --  Root is a primitive n-th root of unity. Errors: Invalid_Input data (bad
    --  length or a value not below p); Invalid_Input root (not of order n).
    procedure Ntt
-     (F      : Fp;
-      Data   : in out Poly.Vector;
-      Root   : U32;
-      Status : out Error);
+     (F : Fp; Data : in out Poly.Vector; Root : U32; Status : out Error);
 
    --  Undo Ntt in place. Give the same Root. Inputs and errors as for Ntt.
    procedure Intt
-     (F      : Fp;
-      Data   : in out Poly.Vector;
-      Root   : U32;
-      Status : out Error);
+     (F : Fp; Data : in out Poly.Vector; Root : U32; Status : out Error);
 
    --  Output (0 .. Length - 1) is the product of the polynomials A and B, with
    --  Length = A'Length + B'Length - 1. Output and Scratch need room for n

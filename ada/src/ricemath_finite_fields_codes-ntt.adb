@@ -12,13 +12,9 @@ is
    is (N > 0 and then (U32 (N) and U32 (N - 1)) = 0);
 
    procedure Check_Data
-     (F      : Fp;
-      Name   : String;
-      Data   : Poly.Vector;
-      Status : out Error);
+     (F : Fp; Name : String; Data : Poly.Vector; Status : out Error);
 
-   procedure Check_Root
-     (F : Fp; N : Natural; Root : U32; Status : out Error);
+   procedure Check_Root (F : Fp; N : Natural; Root : U32; Status : out Error);
 
    procedure Transform (F : Fp; Data : in out Poly.Vector; Root : U32);
 
@@ -27,11 +23,7 @@ is
 
    --  Checks length (a power of two that divides p - 1) and the values.
    procedure Check_Data
-     (F      : Fp;
-      Name   : String;
-      Data   : Poly.Vector;
-      Status : out Error)
-   is
+     (F : Fp; Name : String; Data : Poly.Vector; Status : out Error) is
    begin
       Status := (Kind => Ok);
       if not Is_Power_Of_Two (Data'Length)
@@ -48,13 +40,14 @@ is
       end loop;
    end Check_Data;
 
-   procedure Check_Root
-     (F : Fp; N : Natural; Root : U32; Status : out Error) is
+   procedure Check_Root (F : Fp; N : Natural; Root : U32; Status : out Error)
+   is
    begin
       Status := (Kind => Ok);
       if Root >= F.P then
          Status := Invalid ("root", "must be below the modulus");
-      elsif (if N = 1 then Root /= 1
+      elsif (if N = 1
+             then Root /= 1
              else Fld.Pow (F, Root, U64 (N / 2)) /= Fld.Neg (F, 1))
       then
          Status := Invalid ("root", "is not a primitive root of unity");
@@ -138,10 +131,7 @@ is
    end Inverse_Run;
 
    procedure Ntt
-     (F      : Fp;
-      Data   : in out Poly.Vector;
-      Root   : U32;
-      Status : out Error) is
+     (F : Fp; Data : in out Poly.Vector; Root : U32; Status : out Error) is
    begin
       Check_Data (F, "data", Data, Status);
       if Status.Kind /= Ok then
@@ -154,10 +144,7 @@ is
    end Ntt;
 
    procedure Intt
-     (F      : Fp;
-      Data   : in out Poly.Vector;
-      Root   : U32;
-      Status : out Error) is
+     (F : Fp; Data : in out Poly.Vector; Root : U32; Status : out Error) is
    begin
       Check_Data (F, "data", Data, Status);
       if Status.Kind /= Ok then
