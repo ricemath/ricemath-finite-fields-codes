@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.FiniteFieldsCodes</AssemblyName>
+    <RootNamespace>RiceMath.FiniteFieldsCodes</RootNamespace>
+    <Version>0.1.2</Version>
+    <Description>Finite fields and error-correcting codes over the ricemath C library.</Description>
+    <PackageId>RiceMath.FiniteFieldsCodes</PackageId>
+    <Authors>RiceMath</Authors>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-finite-fields-codes</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>finite-fields;error-correcting-codes;reed-solomon;native</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NativeStage Condition="'$(NativeStage)' == ''">$(MSBuildThisFileDirectory)../../target/nuget-native</NativeStage>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(NativeStage)/**/*" Pack="true" PackagePath="runtimes/" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RiceMath.FiniteFieldsCodes.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <ProjectFolder>$(MSBuildProjectName)</ProjectFolder>
+    <ProjectFolder Condition="'$(FromPackage)' == 'true'">$(MSBuildProjectName)-package</ProjectFolder>
+  </PropertyGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../target/csharp/$(ProjectFolder)/bin/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../target/csharp/$(ProjectFolder)/obj/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+</Project>
