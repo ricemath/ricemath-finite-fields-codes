@@ -1,0 +1,9 @@
+FFCODES-RELEASE-WORKFLOW-AND-REGISTRY-TEXT: trusted publishing and package availability text
+
+- release.yml: light check (no full gate, no stored token), crates.io trusted
+  publishing from environment crates-io with id-token: write in publish-crate only.
+- gate-prerequisites.mjs: release tests and mutation checks follow the new contract.
+- go/README.md, docs/go.md, docs/perl.md: say the Go and CPAN packages are published,
+  with the install command first.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
