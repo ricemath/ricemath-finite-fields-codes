@@ -108,12 +108,17 @@ func Intt(f Fp, data []uint32, root uint32) error {
 	if err = nttCheckRoot(f, n, root); err != nil {
 		return err
 	}
+	return nttInverse(f, data, root, n)
+}
+
+// nttInverse applies the transform with the inverse of root, then divides every entry by n.
+func nttInverse(f Fp, data []uint32, root uint32, n uint64) error {
 	inverse, err := f.Inv(root)
 	if err != nil {
 		return err
 	}
 	nttTransform(f, data, inverse)
-	scale, err := f.Inv(narrow(uint64(n)))
+	scale, err := f.Inv(narrow(n))
 	if err != nil {
 		return err
 	}
@@ -168,17 +173,8 @@ func ConvolveMod(f Fp, a, b, out, scratch []uint32) (int, error) {
 	for i := range x {
 		x[i] = f.Mul(x[i], y[i])
 	}
-	inverse, err := f.Inv(root)
-	if err != nil {
+	if err = nttInverse(f, x, root, n64); err != nil {
 		return 0, err
-	}
-	nttTransform(f, x, inverse)
-	scale, err := f.Inv(narrow(n64))
-	if err != nil {
-		return 0, err
-	}
-	for i, v := range x {
-		x[i] = f.Mul(v, scale)
 	}
 	return m, nil
 }
