@@ -54,11 +54,6 @@ def read_text(path, *args, **kwargs):
     relative = str(path.absolute().relative_to(Path.cwd()))
     if relative in SAMPLES:
         return original_read(Path(SAMPLES[relative]), *args, **kwargs)
-    if relative == 'go/README.md' and relative not in writes:
-        # The pinned digest is for the earlier page that skipped the transforms.
-        return original_read(path, *args, **kwargs).replace(
-            'Not in this language: Fp::new, ExtField::new, ntt_root, convolve_cyclic_mod',
-            'Not in this language: Fp::new, ExtField::new, ntt_root, ntt, intt, convolve_mod, convolve_cyclic_mod')
     return writes[relative] if relative in writes else original_read(path, *args, **kwargs)
 
 def write_text(path, data, **kwargs):
