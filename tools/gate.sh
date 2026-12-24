@@ -595,7 +595,7 @@ assert "README.md" in names and "lib/net10.0/RiceMath.FiniteFieldsCodes.dll" in 
 assert "lib/net10.0/RiceMath.FiniteFieldsCodes.xml" in names, "XML documentation is missing"
 assert "<id>RiceMath.FiniteFieldsCodes</id>" in spec and f"<version>{version}</version>" in spec
 assert "<license type=\"expression\">MIT OR Apache-2.0</license>" in spec
-assert "<readme>README.md</readme>" in spec and "<repository " in spec and "<projectUrl>https://ricemath.com</projectUrl>" in spec
+assert "<readme>README.md</readme>" in spec and "<repository " in spec and "<projectUrl>https://ricemath.com/</projectUrl>" in spec
 assert not re.search(r"<dependency ", spec), "the package has a dependency"
 NUGET_PACKAGE
 dotnet restore csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj -p:FromPackage=true "-p:PackageVersion=$CS_VERSION" -p:RestoreSources="$PWD/target/nuget"
