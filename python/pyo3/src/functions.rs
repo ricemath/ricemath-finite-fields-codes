@@ -408,11 +408,7 @@ fn intt(
 /// Root of unity of order `n` for the transform over GF(p).
 #[pyfunction]
 #[pyo3(pass_module)]
-fn ntt_root(
-    module: &Bound<'_, PyModule>,
-    field: &Bound<'_, PyAny>,
-    n: usize,
-) -> PyResult<u32> {
+fn ntt_root(module: &Bound<'_, PyModule>, field: &Bound<'_, PyAny>, n: usize) -> PyResult<u32> {
     const P: &[&str] = &["field", "n", "out"];
     let field = field_of(module, field, P)?;
     module
