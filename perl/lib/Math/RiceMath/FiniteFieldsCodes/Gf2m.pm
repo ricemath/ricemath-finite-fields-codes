@@ -240,7 +240,7 @@ sub _coefficient {
     return $v;
 }
 
-sub _decode {
+sub _decode {    ## no critic (Subroutines::ProhibitManyArgs) -- internal, shared signature
     my ( $f, $n, $first, $word, $erasures, $parity ) = @_;
     my $s = _syndromes( $f, $parity, $first, $word );
     return ( [ @{$word} ], 0 ) if !grep {$_} @{$s};

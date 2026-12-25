@@ -1,6 +1,8 @@
 package main;
+## no critic (Modules::ProhibitExcessMainComplexity, ControlStructures::ProhibitCascadingIfElse) -- table-driven replay
 use strict;
 use warnings;
+use Carp qw(croak);
 use Test2::V0;
 use FindBin qw($Bin);
 use File::Spec;
@@ -10,9 +12,9 @@ my $root = File::Spec->catdir( $Bin, '..', '..' );
 
 sub slurp {
     my ($path) = @_;
-    open my $handle, '<', $path or die "Cannot open $path: $!";
+    open my $handle, '<', $path or croak "Cannot open $path: $!";
     my @lines = <$handle>;
-    close $handle or die "Cannot close $path: $!";
+    close $handle or croak "Cannot close $path: $!";
     chomp @lines;
     return @lines;
 }
@@ -115,3 +117,4 @@ my @missing = grep { !$seen{$_}++ && !$have{$_} && !$reason{$_} }
     map { m{rm_finitefieldscodes_(\w+)\(}xms ? $1 : () } slurp($header);
 is( \@missing, [], 'each C function is in Perl or has a reason' );
 done_testing;
+1;
