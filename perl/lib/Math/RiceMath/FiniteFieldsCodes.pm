@@ -28,10 +28,12 @@ use Math::RiceMath::FiniteFieldsCodes::Sqfree
     qw(squarefree_factorization distinct_degree_factorization);
 use Math::RiceMath::FiniteFieldsCodes::Factor  qw(equal_degree_factorization factor);
 use Math::RiceMath::FiniteFieldsCodes::Weights qw(weight_distribution krawtchouk macwilliams);
+use Math::RiceMath::FiniteFieldsCodes::Ntt     qw(ntt intt convolve_mod);
 our @EXPORT_OK = (
     @Math::RiceMath::FiniteFieldsCodes::Sqfree::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Factor::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Weights::EXPORT_OK,
+    @Math::RiceMath::FiniteFieldsCodes::Ntt::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Field::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Poly::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Bch::EXPORT_OK,
@@ -2913,6 +2915,128 @@ This example prints:
     1,0,0,1
 
 Method: It applies the MacWilliams transform with Krawtchouk numbers.
+
+=head2 ntt
+
+Summary: Turns a list of numbers into its transform, in place.
+
+Call form:
+
+    ntt($field, \@data, $root)
+
+Inputs, domains and limits:
+
+C<< field >>: Type: Math::RiceMath::FiniteFieldsCodes::Fp object. Unit: none. Meaning: The prime field. Limits: see the meaning.
+
+C<< data >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: n values, n a power of two that divides p - 1. Limits: see the meaning.
+
+C<< root >>: Type: integer. Unit: a field number (below p). Meaning: A primitive n-th root of unity. Limits: see the meaning.
+
+Result: The call returns C<< undef >>. C<< data >> holds the transform.
+
+Errors thrown:
+
+C<< InvalidInput >>: The length is not a power of two or does not divide p - 1; a value is not a plain integer below p (a float is rejected, never rounded); or root does not have order n. The name is data or root.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes qw(ntt);
+
+    my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(17);
+    my @data = (1, 2, 3, 4);
+    ntt($f, \@data, 4);
+    print join(q{,}, @data), "\n";
+
+This example prints:
+
+    10,7,15,6
+
+Method: It reorders the list by reversed bits, then combines pairs in log n rounds, with 64-bit integer products.
+
+=head2 intt
+
+Summary: Undoes the forward transform and gives back the original list.
+
+Call form:
+
+    intt($field, \@data, $root)
+
+Inputs, domains and limits:
+
+C<< field >>: Type: Math::RiceMath::FiniteFieldsCodes::Fp object. Unit: none. Meaning: The prime field. Limits: see the meaning.
+
+C<< data >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: n values, n a power of two that divides p - 1. Limits: see the meaning.
+
+C<< root >>: Type: integer. Unit: a field number (below p). Meaning: The same root as for the forward transform. Limits: see the meaning.
+
+Result: The call returns C<< undef >>. C<< data >> holds the inverse transform.
+
+Errors thrown:
+
+C<< InvalidInput >>: As for ntt: the name is data or root.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes qw(intt);
+
+    my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(17);
+    my @data = (10, 7, 15, 6);
+    intt($f, \@data, 4);
+    print join(q{,}, @data), "\n";
+
+This example prints:
+
+    1,2,3,4
+
+Method: It runs the forward steps with the inverse root, then multiplies by the inverse of n.
+
+=head2 convolve_mod
+
+Summary: Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+
+Call form:
+
+    convolve_mod($field, \@a, \@b, \@out, \@scratch)
+
+Inputs, domains and limits:
+
+C<< field >>: Type: Math::RiceMath::FiniteFieldsCodes::Fp object. Unit: none. Meaning: The prime field. Limits: see the meaning.
+
+C<< a >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: Not empty. Limits: see the meaning.
+
+C<< b >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: Not empty. Limits: see the meaning.
+
+C<< out >>: Type: array reference. Unit: field numbers (below p). Meaning: Room for n values, n the power of two at or above len(a) + len(b) - 1. Limits: see the meaning.
+
+C<< scratch >>: Type: array reference. Unit: field numbers (below p). Meaning: Room for n values. Limits: see the meaning.
+
+Result: The integer len(a) + len(b) - 1. The product coefficients are in C<< out >>.
+
+Errors thrown:
+
+C<< InvalidInput >>: a or b is empty or holds a value that is not a plain integer below p; or n does not divide p - 1 (name n). BufferTooSmall names out or scratch.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes qw(convolve_mod);
+
+    my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(17);
+    my @out     = (0) x 4;
+    my @scratch = (0) x 4;
+    my $len = convolve_mod($f, [1, 6], [16, 4, 9], \@out, \@scratch);
+    print join(q{,}, @out[0 .. $len - 1]), "\n";
+
+This example prints:
+
+    16,15,16,3
+
+Method: It pads both lists with zeros to n, transforms them, multiplies entry by entry, and transforms back.
 
 =head1 ERRORS
 

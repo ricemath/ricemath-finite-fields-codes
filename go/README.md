@@ -87,7 +87,9 @@ The index below links to the section of each function. The examples in the secti
 
 Go has no module for polynomials or for the field types, so the heading of a section shows the group, for example `poly.Add` and `Fp.Add`. The **Call** line shows the real Go name. `poly.Add` is called as `finitefieldscodes.Add`, and `Fp.New` is called as `finitefieldscodes.NewFp`.
 
-Not in this language: Fp::new, ExtField::new, ntt_root, ntt, intt, convolve_mod, convolve_cyclic_mod
+Not in this language: Fp::new, ExtField::new, ntt_root, convolve_cyclic_mod
+
+Reason: `ntt_root` and `convolve_cyclic_mod` are not ported to Go in this release; pass a root that you know to `Ntt`.
 
 `Fp::new` and `ExtField::new` are `NewFp` and `NewExtField` in Go. They have the sections `Fp.New` and `ExtField.New`.
 
@@ -173,6 +175,9 @@ Not in this language: Fp::new, ExtField::new, ntt_root, ntt, intt, convolve_mod,
 | [`weight_distribution`](#weight_distribution) | Counts how many codewords have each number of non-zero symbols. |
 | [`krawtchouk`](#krawtchouk) | Computes a number that you need to move between a code and its dual code. |
 | [`macwilliams`](#macwilliams) | Gives the weight counts of the dual code when you know the weight counts of the code. |
+| [`Ntt`](#ntt) | Turns a list of numbers into its transform, in place. |
+| [`Intt`](#intt) | Undoes the forward transform and gives back the original list. |
+| [`ConvolveMod`](#convolvemod) | Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists. |
 
 ### `Fp.New`
 
@@ -3024,6 +3029,88 @@ fmt.Println(out, err)
 
 - **Method:** It applies the MacWilliams transform with Krawtchouk numbers.
 
+
+### `Ntt`
+
+- **In plain words:** Turns a list of numbers into its transform, in place.
+
+- **Call:** `func Ntt(f Fp, data []uint32, root uint32) error`
+
+- **Inputs:** `f`, a field; `data`, `n` values below `p`, `n` a power of two that divides `p - 1` (a plain number, no unit); `root`, a primitive `n`-th root of unity.
+
+- **Result:** `data` holds the transform. Every value is exact: the products use 64-bit integers and a `uint32` input cannot be rounded.
+
+- **Errors:** The length is not a power of two or does not divide `p - 1`, a value is not below `p`, or `root` does not have order `n`. The error is `*InvalidInputError` with the name `data` or `root`.
+
+- **Example:**
+
+```go
+f, _ := fc.NewFp(17)
+data := []uint32{1, 2, 3, 4}
+err := fc.Ntt(f, data, 4)
+fmt.Println(data, err)
+```
+
+```text
+[10 7 15 6] <nil>
+```
+
+- **Method:** It uses the radix-2 transform.
+
+### `Intt`
+
+- **In plain words:** Undoes the forward transform and gives back the original list.
+
+- **Call:** `func Intt(f Fp, data []uint32, root uint32) error`
+
+- **Inputs:** `f`, a field; `data`, `n` values below `p`; `root`, the same root as for the forward transform.
+
+- **Result:** `data` holds the inverse transform. Every value is exact.
+
+- **Errors:** As for `Ntt`: `*InvalidInputError` with the name `data` or `root`.
+
+- **Example:**
+
+```go
+f, _ := fc.NewFp(17)
+data := []uint32{10, 7, 15, 6}
+err := fc.Intt(f, data, 4)
+fmt.Println(data, err)
+```
+
+```text
+[1 2 3 4] <nil>
+```
+
+- **Method:** It uses the radix-2 transform.
+
+### `ConvolveMod`
+
+- **In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+
+- **Call:** `func ConvolveMod(f Fp, a, b, out, scratch []uint32) (int, error)`
+
+- **Inputs:** `f`, a field; `a` and `b`, non-empty lists of values below `p`; `out` and `scratch`, slices with room for `n` values, `n` the power of two at or above `len(a) + len(b) - 1`.
+
+- **Result:** The length `len(a) + len(b) - 1`. The product is at the start of `out`. Every value is exact.
+
+- **Errors:** `*InvalidInputError` with the name `a`, `b` or `n` (`n` does not divide `p - 1`); `*BufferTooSmallError` with the name `out` or `scratch`.
+
+- **Example:**
+
+```go
+f, _ := fc.NewFp(17)
+out := make([]uint32, 4)
+scratch := make([]uint32, 4)
+n, err := fc.ConvolveMod(f, []uint32{1, 6}, []uint32{16, 4, 9}, out, scratch)
+fmt.Println(out[:n], err)
+```
+
+```text
+[16 15 16 3] <nil>
+```
+
+- **Method:** It uses the transform, a product of entries, and the inverse transform.
 
 ## Errors
 

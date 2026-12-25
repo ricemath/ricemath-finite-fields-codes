@@ -925,6 +925,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 The number-theoretic transform is the Fourier transform in a prime field. It gives exact whole-number results, so you can multiply long polynomials without rounding. The length `n` must be a power of two that divides `p - 1`. Every function works in buffers that you give it and allocates nothing.
 
+Go, Ada and Perl have their own native code for [ntt](#ntt), [intt](#intt) and [convolve_mod](#convolve_mod). It gives the same exact results as the Rust code, and it does not call C or WebAssembly. These three languages do not have [ntt_root](#ntt_root) or [convolve_cyclic_mod](#convolve_cyclic_mod) yet.
+
 ### ntt_root
 
 **In plain words:** Finds a number that you can use as the root for a transform of a given length.
