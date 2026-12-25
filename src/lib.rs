@@ -68,6 +68,7 @@ pub mod ntt;
 pub mod reed_muller;
 pub mod reed_solomon;
 pub mod rs_decode;
+pub mod rs_gf2m;
 pub mod sqfree;
 pub mod weights;
 
@@ -94,6 +95,10 @@ pub use irreducible::{
 pub use reed_muller::{rm_decode, rm_dimension, rm_encode, rm_generator};
 pub use reed_solomon::{rs_encode, rs_generator, rs_syndromes};
 pub use rs_decode::rs_decode;
+pub use rs_gf2m::{
+    Gf2m, rs2m_decode, rs2m_decode_bytes, rs2m_encode, rs2m_encode_bytes, rs2m_generator,
+    rs2m_syndromes, rs2m_syndromes_bytes,
+};
 pub use sqfree::{distinct_degree_factorization, squarefree_factorization};
 pub use weights::{krawtchouk, macwilliams, weight_distribution};
 
