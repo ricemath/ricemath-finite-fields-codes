@@ -42,6 +42,10 @@ Run the example from the repository root:
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_finite_fields_codes_wasm.wasm
 ```
 
+## Reed-Solomon over GF(2^m)
+
+The functions of the Rust module `rs_gf2m` (13 functions, see the [functions page](pages/functions.md)) are not in this module yet. The module calls its functions by number, and the numbers 0 to 59 are fixed by the fixture replay; the new numbers need the replay rows, the type checks and the Excel wrapper to change together, which is the next step. Go and Ada have the functions now.
+
 ## Rules
 
 - Use one module instance per thread. The module has one set of buffers and is not thread safe.

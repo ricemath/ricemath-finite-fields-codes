@@ -1686,6 +1686,10 @@ Each section has a title that is the function name in the library. The line **Ca
 
 - **Method:** It uses the transform and the inverse transform with exact whole-number arithmetic.
 
+## Reed-Solomon over GF(2^m)
+
+The functions of the Rust module `rs_gf2m` are not in the Excel add-in yet. The add-in calls the WebAssembly module, which does not have them yet; they come with that module. Go and Ada have them now.
+
 ## Errors
 
 | Failure | Excel cell | Hover message |
