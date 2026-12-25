@@ -68,6 +68,7 @@ pub mod ntt;
 pub mod reed_muller;
 pub mod reed_solomon;
 pub mod rs_decode;
+pub mod rs_gf2m;
 pub mod sqfree;
 pub mod weights;
 

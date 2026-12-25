@@ -81,9 +81,10 @@ Cuts of this slice (2026-12-01), each a decision the owner can change:
 5. `weight_distribution` enumerates `p^k <= 2^24` messages; no Gray-code or dual-side speed-ups.
 6. `first_irreducible` and `first_primitive` search in a fixed order (design point C7); no Conway
    polynomials (that table is data with its own terms).
-7. Later, not in 0.1: the D8 items listed above; GF(2^m) Reed-Solomon; Goppa, Golay and
+7. Later, not in 0.1: the D8 items listed above; Goppa, Golay and
    quadratic-residue code constructors; the linear-programming bound; LDPC and convolutional codes;
-   the platform matrix. Present in the tree (added after this cut was first written): erasure
+   the platform matrix. Present in the tree (added after this cut was first written): Reed-Solomon over GF(2^m)
+   (`src/rs_gf2m.rs`), erasure
    decoding (`src/rs_decode.rs::rs_decode_erasures`), the C ABI (`capi/`) and the Python binding
    (`python/`), and the other language ports that the rows below name.
 
