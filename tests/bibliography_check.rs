@@ -111,7 +111,9 @@ fn unread_ref_without_gap_line_fails() {
 fn unknown_name_in_src_fails() {
     let root = sample("noname");
     edit(&root, "docs/bibliography/functions.toml", |t| {
-        format!("{t}\n[\"ghost\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#plus_one\"\n")
+        format!(
+            "{t}\n[\"ghost\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#plus_one\"\n"
+        )
     });
     fails_with(&root, "ghost: not found in src/");
 }
@@ -175,9 +177,13 @@ fn written_file_that_differs_fails_and_write_repairs_it() {
 #[test]
 fn spec_citation_may_not_claim_more_than_the_register() {
     let root = sample("spec");
-    edit(&root, "spec/m.yaml", |t| t.replace("read: none", "read: direct"));
+    edit(&root, "spec/m.yaml", |t| {
+        t.replace("read: none", "read: direct")
+    });
     fails_with(&root, "m.yaml: citation of brent1973 says read: direct");
     let root = sample("spec2");
-    edit(&root, "spec/m.yaml", |t| t.replace("brent1973", "nobody1900"));
+    edit(&root, "spec/m.yaml", |t| {
+        t.replace("brent1973", "nobody1900")
+    });
     fails_with(&root, "citation work nobody1900 is not in works.toml");
 }
