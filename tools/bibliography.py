@@ -392,7 +392,7 @@ def references_block(indent: str, e: Table, works: Table) -> list[str]:
     else:
         block.append(f"{indent}/// - Method: `{e.get('method', '')}`.")
     block.extend(
-        f"{indent}/// - {r.get('role')}: {label(works[r['work']])}, "
+        f"{indent}/// - {r.get('role')}: `{label(works[r['work']])}`, "
         f"locator {r.get('locator')}, {read_words(r)}."
         for r in e.get("refs", [])
         if r.get("work") in works
