@@ -3936,6 +3936,21 @@ The supported targets are:
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
 
+- `aarch64-pc-windows-msvc`
+
+The archives of two targets also come in builds for a fixed processor level:
+
+| Archive name ends with | Target | Processor | Use |
+| --- | --- | --- | --- |
+| `<target>` (no level) | all 6 targets | any processor of the target | Normal archive. Recommended. |
+| `<target>-x86-64-v3` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | x86-64-v3 (AVX2, BMI2, FMA) | Only if your processor has the level. |
+| `<target>-x86-64-v4` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | x86-64-v4 (AVX-512) | Only if your processor has the level. |
+
+The level builds are made with `-C target-feature=-fma`, so that no fused multiply-add can change a result bit. Each was replayed against the baseline results. If a build machine has no x86-64-v4 processor, the release text says `<target> x86-64-v4: built and not run`.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end marks each level with `(supported)`.
+A program stops on a processor below the level of its archive. When you are not sure, use the normal archive.
+
 Each release has a file `SHA256SUMS.txt`.
 Download it into the same folder as the archives.
 Then run `sha256sum -c SHA256SUMS.txt`.
