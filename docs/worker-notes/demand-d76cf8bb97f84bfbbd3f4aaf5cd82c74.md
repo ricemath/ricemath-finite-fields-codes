@@ -1,3 +1,0 @@
-- Plan: change matlab/tests/run_tests.m so a file with fewer passes than tests prints name + counts and reruns verbose. Keep return value. Verify by running the octave test step only.
-- Edited run_tests.m; ran runner under octave directly (gate step not run in full).
-- Done: run_tests.m prints FAILED line and reruns verbose; RET unchanged (17 on this offline checkout). Committing.
