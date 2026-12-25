@@ -127,6 +127,6 @@ static unsigned gf2m_replay(HMODULE library, const char *path) {
         bad += d;
     }
     if (fclose(file) != 0 || row_count == 0) { ++bad; }
-    printf("XLL gf2m replay: %u row_count, %u differences\n", row_count, bad);
+    printf("XLL gf2m replay: %u rows, %u differences\n", row_count, bad);
     return bad;
 }
