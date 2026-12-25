@@ -97,6 +97,7 @@ The table is the index. Each name links to its section. Polynomial coefficients 
 | `rm_finitefieldscodes_bch_encode` | [`bch_encode(m, prim, t, message)`](#bch_encode) | `m, prim, t, message` | uint64 array |
 | `rm_finitefieldscodes_bch_generator` | [`bch_generator(m, prim, t)`](#bch_generator) | `m, prim, t` | uint64 array |
 | `rm_finitefieldscodes_bch_syndromes` | [`bch_syndromes(m, prim, t, word)`](#bch_syndromes) | `m, prim, t, word` | uint32 column |
+| `rm_finitefieldscodes_convolve_cyclic_mod` | [`convolve_cyclic_mod(field, a, b)`](#convolve_cyclic_mod) | `field, a, b` | uint32 column |
 | `rm_finitefieldscodes_convolve_mod` | [`convolve_mod(field, a, b)`](#convolve_mod) | `field, a, b` | uint32 column |
 | `rm_finitefieldscodes_count_irreducible` | [`count_irreducible(field, m)`](#count_irreducible) | `field, m` | struct: `lo`, `hi` |
 | `rm_finitefieldscodes_count_primitive` | [`count_primitive(field, m)`](#count_primitive) | `field, m` | uint64 array |
@@ -122,6 +123,7 @@ The table is the index. Each name links to its section. Polynomial coefficients 
 | `rm_finitefieldscodes_macwilliams` | [`macwilliams(q, n, k, a)`](#macwilliams) | `q, n, k, a` | uint64 column |
 | `rm_finitefieldscodes_order_of_x` | [`order_of_x(field, f)`](#order_of_x) | `field, f` | uint64 array |
 | `rm_finitefieldscodes_plotkin_bound` | [`plotkin_bound(n, d)`](#plotkin_bound) | `n, d` | struct: `lo`, `hi` |
+| `rm_finitefieldscodes_ntt_root` | [`ntt_root(field, n)`](#ntt_root) | `field, n` | uint32 scalar |
 | `rm_finitefieldscodes_ntt` | [`ntt(field, data, root)`](#ntt) | `field, data, root` | uint32 column |
 | `rm_finitefieldscodes_poly_add` | [`poly_add(field, a, b)`](#poly_add) | `field, a, b` | uint32 column |
 | `rm_finitefieldscodes_poly_degree` | [`poly_degree(a)`](#poly_degree) | `a` | struct: `out`, `found` |
@@ -154,7 +156,7 @@ The table is the index. Each name links to its section. Polynomial coefficients 
 | `rm_finitefieldscodes_version` | [`version()`](#version) | `none` | character vector |
 | `rm_finitefieldscodes_weight_distribution` | [`weight_distribution(field, n, k, generator)`](#weight_distribution) | `field, n, k, generator` | uint64 column |
 
-Not in this language: `Fp::new`, `Fp::modulus`, `Fp::reduce`, `Fp::add`, `Fp::sub`, `Fp::neg`, `Fp::mul`, `Fp::pow`, `Fp::inv`, `Fp::div`, `Fp::order`, `Fp::primitive_root`, `ExtField::new`, `ExtField::add`, `ExtField::sub`, `ExtField::mul`, `ExtField::inv`, `ExtField::pow`, `ExtField::frobenius`, `ExtField::trace`, `ExtField::norm`, `ExtField::min_poly`, `ExtField::order`, `ntt_root`, `convolve_cyclic_mod`
+Not in this language: `Fp::new`, `Fp::modulus`, `Fp::reduce`, `Fp::add`, `Fp::sub`, `Fp::neg`, `Fp::mul`, `Fp::pow`, `Fp::inv`, `Fp::div`, `Fp::order`, `Fp::primitive_root`, `ExtField::new`, `ExtField::add`, `ExtField::sub`, `ExtField::mul`, `ExtField::inv`, `ExtField::pow`, `ExtField::frobenius`, `ExtField::trace`, `ExtField::norm`, `ExtField::min_poly`, `ExtField::order`
 
 Reed-Solomon over GF(2^m) is not in MATLAB and Octave yet: `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode`, `rs2m_encode_bytes`, `rs2m_syndromes_bytes`, `rs2m_decode_bytes`. The C library has these functions. A later task adds the MATLAB and Octave functions. Until then, use the C library page.
 
@@ -252,6 +254,24 @@ There is no single-precision form: all results are exact whole numbers.
 - **Result:** Type: uint32 column. The values.
 - **Errors:** It fails when: The code is not valid, the word is too large. The identifier is `ricemath:finitefieldscodes:<kind>`, for example `invalid_input`; see [Errors](#errors). Correct the argument that is outside its limit.
 - **Method:** It puts the powers of the root into the word polynomial.
+
+### `convolve_cyclic_mod`
+
+- **In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
+
+- **Call:** `ricemath.finitefieldscodes.convolve_cyclic_mod(field, a, b)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.convolve_cyclic_mod(field, a, b)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `field` | numeric scalar | none | the prime modulus `p` | a prime below 2^32 |
+  | `a` | numeric row or column vector | field elements | first list of values | values below `p`; the count is a power of two |
+  | `b` | numeric row or column vector | field elements | second list of values | values below `p`; same count as `a` |
+
+- **Result:** Type: uint32 column. The cyclic convolution, with the same count as `a`.
+- **Errors:** It fails when: An input is not valid, the modulus is not prime, a value is not below the modulus, or the length is not allowed. The identifier is `ricemath:finitefieldscodes:<kind>`, for example `invalid_input`; see [Errors](#errors). Correct the argument that is outside its limit.
+- **Method:** It uses the transform and the inverse transform with exact whole-number arithmetic.
+
 
 ### `convolve_mod`
 
@@ -715,6 +735,23 @@ is_prime(17) = 1
   - `hi`: uint64: the high 64 bits of the number (int64 for `krawtchouk`)
 - **Errors:** It fails when: An input is outside its range, or the bound does not hold for these values. The identifier is `ricemath:finitefieldscodes:<kind>`, for example `invalid_input`; see [Errors](#errors). Correct the argument that is outside its limit.
 - **Method:** It uses the Plotkin formula for `2d > n`.
+
+### `ntt_root`
+
+- **In plain words:** Finds a number that you can use as the root for a transform of a given length.
+
+- **Call:** `ricemath.finitefieldscodes.ntt_root(field, n)`; with a diagnostic: `[result, err] = ricemath.finitefieldscodes.ntt_root(field, n)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `field` | numeric scalar | none | the prime modulus `p` | a prime below 2^32 |
+  | `n` | numeric scalar | count | the order of the root | a power of two that divides `p - 1` |
+
+- **Result:** Type: uint32 scalar. A field element of order `n`.
+- **Errors:** It fails when: An input is not valid, the modulus is not prime, or no root of that order exists. The identifier is `ricemath:finitefieldscodes:<kind>`, for example `invalid_input`; see [Errors](#errors). Correct the argument that is outside its limit.
+- **Method:** It raises a primitive root of the field to the power `(p - 1) / n`, modulo the prime.
+
 
 ### `ntt`
 

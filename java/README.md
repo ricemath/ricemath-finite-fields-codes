@@ -1100,15 +1100,9 @@ String version()
 
 **Result:** The C library version as a Java string.
 
-Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, ntt_root, ntt, intt, convolve_mod, convolve_cyclic_mod
+Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order
 
-Unsupported C function: `ntt` — not in this language yet
-
-Unsupported C function: `intt` — not in this language yet
-
-Unsupported C function: `convolve_mod` — not in this language yet
-
-All other C header functions have Java methods.
+All other C header functions have Java methods, including `ntt`, `intt`, `convolveMod`, `nttRoot` and `convolveCyclicMod`.
 `errorKind` returns the kind enum; `errorKindName` returns its stable C spelling; `version` returns the library version.
 
 ## Release notes
@@ -1126,31 +1120,51 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Turns a list of numbers into its transform, in place.
 
-**Inputs:** None: this function is not in Java yet.
+**Inputs:** `int field`, the prime `p`; `int[] data`, values below `p` (the length is a power of two that divides `p - 1`); `int root`, a primitive root of unity of that order.
 
-**Result:** None.
+**Result:** An `int[]` of the same length as `data`.
 
-**It fails when:** Not in this language yet: a Java port row adds it.
+**It fails when:** `FiniteFieldsCodesException` with kind `INVALID_INPUT`: the length is not a power of two that divides `p - 1`, a value is not below `p`, or `root` has the wrong order.
 
 ### intt
 
 **In plain words:** Undoes the forward transform and gives back the original list.
 
-**Inputs:** None: this function is not in Java yet.
+**Inputs:** `int field`, the prime `p`; `int[] data`, the transformed values; `int root`, the same root that `ntt` used.
 
-**Result:** None.
+**Result:** An `int[]` of the same length as `data`.
 
-**It fails when:** Not in this language yet: a Java port row adds it.
+**It fails when:** `FiniteFieldsCodesException` with kind `INVALID_INPUT`: the length is not a power of two that divides `p - 1`, a value is not below `p`, or `root` has the wrong order.
 
 ### convolveMod
 
 **In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
 
-**Inputs:** None: this function is not in Java yet.
+**Inputs:** `int field`, the prime `p`; `int[] a` and `int[] b`, coefficients with the lowest first. The binding makes the work buffers.
 
-**Result:** None.
+**Result:** An `int[]` of length `a.length + b.length - 1`.
 
-**It fails when:** Not in this language yet: a Java port row adds it.
+**It fails when:** `FiniteFieldsCodesException` with kind `INVALID_INPUT`: a value is not below `p`, or the transform length does not divide `p - 1`.
+
+### nttRoot
+
+**In plain words:** Finds a number that you can use as the root for a transform of a given length.
+
+**Inputs:** `int field`, the prime `p`; `long n`, a power of two that divides `p - 1`.
+
+**Result:** An `int`, a primitive root of unity of order `n`.
+
+**It fails when:** `FiniteFieldsCodesException` with kind `INVALID_INPUT`: `n` is not a power of two that divides `p - 1`.
+
+### convolveCyclicMod
+
+**In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
+
+**Inputs:** `int field`, the prime `p`; `int[] a` and `int[] b`, the same power-of-two length. The binding makes the work buffers.
+
+**Result:** An `int[]` of length `a.length`.
+
+**It fails when:** `FiniteFieldsCodesException` with kind `INVALID_INPUT`: the lengths differ, the length is not a power of two that divides `p - 1`, or a value is not below `p`.
 
 ### gf2mAdd
 

@@ -122,5 +122,5 @@ fn page_lists_every_header_function_once() {
         let title = format!("\n### `{name}`\n");
         assert_eq!(page.matches(&title).count(), 1, "section for {name}");
     }
-    assert_eq!(count, 76, "the header has 76 functions");
+    assert_eq!(count, 78, "the header has 78 functions");
 }

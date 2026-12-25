@@ -906,7 +906,79 @@ code = ffc_rm1_decode_soft(m, soft, soft_len, out [, detail])
 
 **It fails when:** An input is out of range.
 
-Not in this language: `Fp::new`, `Fp::modulus`, `Fp::reduce`, `Fp::add`, `Fp::sub`, `Fp::neg`, `Fp::mul`, `Fp::pow`, `Fp::inv`, `Fp::div`, `Fp::order`, `Fp::primitive_root`, `ExtField::new`, `ExtField::add`, `ExtField::sub`, `ExtField::mul`, `ExtField::inv`, `ExtField::pow`, `ExtField::frobenius`, `ExtField::trace`, `ExtField::norm`, `ExtField::min_poly`, `ExtField::order`, `ntt_root`, `ntt`, `intt`, `convolve_mod`, `convolve_cyclic_mod`
+Not in this language: `Fp::new`, `Fp::modulus`, `Fp::reduce`, `Fp::add`, `Fp::sub`, `Fp::neg`, `Fp::mul`, `Fp::pow`, `Fp::inv`, `Fp::div`, `Fp::order`, `Fp::primitive_root`, `ExtField::new`, `ExtField::add`, `ExtField::sub`, `ExtField::mul`, `ExtField::inv`, `ExtField::pow`, `ExtField::frobenius`, `ExtField::trace`, `ExtField::norm`, `ExtField::min_poly`, `ExtField::order`
+
+## Number-theoretic transform
+
+### ntt
+
+**In plain words:** Turns a list of numbers into its transform, in place.
+
+```fortran
+code = ffc_ntt(field, data, data_len, root, out, out_cap, out_len [, detail])
+```
+
+**Inputs:** `field`, the prime `p`; `data`, values below `p` (the length is a power of two that divides `p - 1`); `root`, a primitive root of unity of that order; `out`, room for `len(data)` values.
+
+**Result:** `code` is 0 on success. The answer is in `out`; `out_len` is its length.
+
+**It fails when:** `field`, `root` or a value is out of range, or a buffer is too short.
+
+### intt
+
+**In plain words:** Undoes the forward transform and gives back the original list.
+
+```fortran
+code = ffc_intt(field, data, data_len, root, out, out_cap, out_len [, detail])
+```
+
+**Inputs:** As for `ntt`: the transformed values and the same `root`.
+
+**Result:** `code` is 0 on success. The answer is in `out`; `out_len` is its length.
+
+**It fails when:** `field`, `root` or a value is out of range, or a buffer is too short.
+
+### convolve_mod
+
+**In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+
+```fortran
+code = ffc_convolve_mod(field, a, a_len, b, b_len, out, out_cap, scratch, scratch_cap, out_len [, detail])
+```
+
+**Inputs:** `field`, the prime `p`; `a` and `b`, coefficients with the lowest first; `out` and `scratch`, each with room for the next power of two at or above the product length (`len(a) + len(b) - 1`). The answer has `len(a) + len(b) - 1` values.
+
+**Result:** `code` is 0 on success. The answer is in `out`; `out_len` is its length.
+
+**It fails when:** `field`, `root` or a value is out of range, or a buffer is too short.
+
+### ntt_root
+
+**In plain words:** Finds a number that you can use as the root for a transform of a given length.
+
+```fortran
+code = ffc_ntt_root(field, n, out [, detail])
+```
+
+**Inputs:** `field`, the prime `p`; `n`, the transform length, a power of two that divides `p - 1`.
+
+**Result:** `code` is 0 on success. `out` is a number below `p` whose order is `n`.
+
+**It fails when:** `n` is zero, is not a power of two, or does not divide `p - 1`.
+
+### convolve_cyclic_mod
+
+**In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
+
+```fortran
+code = ffc_convolve_cyclic_mod(field, a, a_len, b, b_len, out, out_cap, scratch, scratch_cap, out_len [, detail])
+```
+
+**Inputs:** `field`, the prime `p`; `a` and `b`, values below `p`, both of the length `n`, a power of two that divides `p - 1`; `out` and `scratch`, each with room for `n` values.
+
+**Result:** `code` is 0 on success. The answer is in `out`; `out_len` is `n`.
+
+**It fails when:** `field` or a value is out of range, the lengths differ, or a buffer is too short.
 
 Reed-Solomon over GF(2^m) is not in Fortran yet: `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode`, `rs2m_encode_bytes`, `rs2m_syndromes_bytes`, `rs2m_decode_bytes`. The C library has these functions. A later task adds the Fortran functions. Until then, use the C library page.
 

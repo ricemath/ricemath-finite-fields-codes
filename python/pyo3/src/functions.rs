@@ -15,7 +15,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyInt, PyList, PySlice};
 use ricemath_finite_fields_codes::{
-    BinaryDecoded, Error, Fp, bch, bounds, is_prime as core_is_prime, poly,
+    BinaryDecoded, Error, Fp, bch, bounds, is_prime as core_is_prime, ntt as core_ntt, poly,
 };
 
 /// Converts one integer argument to the C type `kind` of the ctypes layer, or raises
@@ -343,6 +343,158 @@ fn poly_pow_mod(
     Ok(n)
 }
 
+// ---- source module `ntt` ----
+
+/// Run `ntt` or `intt` into `out`; returns the length.
+fn transform_into(
+    module: &Bound<'_, PyModule>,
+    field: &Bound<'_, PyAny>,
+    data: &Bound<'_, PyAny>,
+    root: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+    inverse: bool,
+) -> PyResult<usize> {
+    const P: &[&str] = &[
+        "field", "data", "data_len", "root", "out", "out_cap", "out_len",
+    ];
+    let field = field_of(module, field, P)?;
+    let (data, root, mut o) = (u32_slice(data)?, u32_arg(root)?, out_buffer(out)?);
+    let n = data.len();
+    let result = module.py().detach(|| {
+        let Some(window) = o.get_mut(..n) else {
+            return Err(Error::BufferTooSmall {
+                name: "out",
+                needed: n,
+            });
+        };
+        window.copy_from_slice(&data);
+        if inverse {
+            core_ntt::intt(field, window, root)
+        } else {
+            core_ntt::ntt(field, window, root)
+        }
+    });
+    result.map_err(|e| fault(module, &e, P))?;
+    write_out(out, &o)?;
+    Ok(n)
+}
+
+/// Number-theoretic transform of `data` into `out`; returns the length.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn ntt(
+    module: &Bound<'_, PyModule>,
+    field: &Bound<'_, PyAny>,
+    data: &Bound<'_, PyAny>,
+    root: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<usize> {
+    transform_into(module, field, data, root, out, false)
+}
+
+/// Inverse number-theoretic transform of `data` into `out`; returns the length.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn intt(
+    module: &Bound<'_, PyModule>,
+    field: &Bound<'_, PyAny>,
+    data: &Bound<'_, PyAny>,
+    root: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<usize> {
+    transform_into(module, field, data, root, out, true)
+}
+
+/// Root of unity of order `n` for the transform over GF(p).
+#[pyfunction]
+#[pyo3(pass_module)]
+fn ntt_root(module: &Bound<'_, PyModule>, field: &Bound<'_, PyAny>, n: usize) -> PyResult<u32> {
+    const P: &[&str] = &["field", "n", "out"];
+    let field = field_of(module, field, P)?;
+    module
+        .py()
+        .detach(|| core_ntt::ntt_root(field, n))
+        .map_err(|e| fault(module, &e, P))
+}
+
+/// Cyclic convolution of `a` and `b` over GF(p); returns the length.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn convolve_cyclic_mod(
+    module: &Bound<'_, PyModule>,
+    field: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    b: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+    scratch: &Bound<'_, PyAny>,
+) -> PyResult<usize> {
+    const P: &[&str] = &[
+        "field",
+        "a",
+        "a_len",
+        "b",
+        "b_len",
+        "out",
+        "out_cap",
+        "scratch",
+        "scratch_cap",
+        "out_len",
+    ];
+    let field = field_of(module, field, P)?;
+    let (a, b, mut o, mut s) = (
+        u32_slice(a)?,
+        u32_slice(b)?,
+        out_buffer(out)?,
+        out_buffer(scratch)?,
+    );
+    module
+        .py()
+        .detach(|| core_ntt::convolve_cyclic_mod(field, &a, &b, &mut o, &mut s))
+        .map_err(|e| fault(module, &e, P))?;
+    write_out(out, &o)?;
+    write_out(scratch, &s)?;
+    Ok(a.len())
+}
+
+/// Exact product of `a` and `b` over GF(p); returns the product length.
+#[pyfunction]
+#[pyo3(pass_module)]
+fn convolve_mod(
+    module: &Bound<'_, PyModule>,
+    field: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    b: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+    scratch: &Bound<'_, PyAny>,
+) -> PyResult<usize> {
+    const P: &[&str] = &[
+        "field",
+        "a",
+        "a_len",
+        "b",
+        "b_len",
+        "out",
+        "out_cap",
+        "scratch",
+        "scratch_cap",
+        "out_len",
+    ];
+    let field = field_of(module, field, P)?;
+    let (a, b, mut o, mut s) = (
+        u32_slice(a)?,
+        u32_slice(b)?,
+        out_buffer(out)?,
+        out_buffer(scratch)?,
+    );
+    let n = module
+        .py()
+        .detach(|| core_ntt::convolve_mod(field, &a, &b, &mut o, &mut s))
+        .map_err(|e| fault(module, &e, P))?;
+    write_out(out, &o)?;
+    write_out(scratch, &s)?;
+    Ok(n)
+}
+
 // ---- source modules `bch` and `bch_decode` ----
 
 /// The C parameters of a BCH function with a scalar result.
@@ -562,6 +714,11 @@ pub(crate) fn add_all(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(poly_eval, module)?)?;
     module.add_function(wrap_pyfunction!(poly_mul_mod, module)?)?;
     module.add_function(wrap_pyfunction!(poly_pow_mod, module)?)?;
+    module.add_function(wrap_pyfunction!(ntt, module)?)?;
+    module.add_function(wrap_pyfunction!(intt, module)?)?;
+    module.add_function(wrap_pyfunction!(convolve_mod, module)?)?;
+    module.add_function(wrap_pyfunction!(ntt_root, module)?)?;
+    module.add_function(wrap_pyfunction!(convolve_cyclic_mod, module)?)?;
     module.add_function(wrap_pyfunction!(bch_generator, module)?)?;
     module.add_function(wrap_pyfunction!(bch_dimension, module)?)?;
     module.add_function(wrap_pyfunction!(bch_encode, module)?)?;

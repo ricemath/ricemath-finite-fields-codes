@@ -1048,6 +1048,95 @@ public final class FiniteFieldsCodes {
         return ((MemorySegment) result).reinterpret(4096).getString(0);
     }
 
+    /** Number-theoretic transform of data over GF(p) with a primitive root of unity.
+     * @param field the prime modulus p
+     * @param data values below p; the length is a power of two that divides p - 1
+     * @param root a primitive root of unity of order data.length
+     * @return int[] transform, the same length as data
+     */
+    public static int[] ntt(int field, int[] data, int root) {
+        return transform("ntt", field, data, root);
+    }
+
+    /** Inverse number-theoretic transform of data over GF(p).
+     * @param field the prime modulus p
+     * @param data values below p; the length is a power of two that divides p - 1
+     * @param root the same primitive root of unity that ntt used
+     * @return int[] original list, the same length as data
+     */
+    public static int[] intt(int field, int[] data, int root) {
+        return transform("intt", field, data, root);
+    }
+
+    private static int[] transform(String name, int field, int[] data, int root) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment dataBuffer = Native.ints(arena, data);
+            MemorySegment out = arena.allocate(Math.max(1L, data.length) * 4, 8);
+            MemorySegment out_len = arena.allocate(8, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke(name, FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS), field, dataBuffer, (long) data.length, root, out, (long) data.length, out_len, detail);
+            Native.check(result, detail);
+            return out.asSlice(0, (out_len.get(JAVA_LONG, 0)) * 4).toArray(JAVA_INT);
+        }
+    }
+
+    /** Exact product of two polynomials over GF(p) by the transform.
+     * @param field the prime modulus p
+     * @param a raw integer values; lowest coefficient first
+     * @param b raw integer values; lowest coefficient first
+     * @return int[] coefficients of the product, length a.length + b.length - 1
+     */
+    public static int[] convolveMod(int field, int[] a, int[] b) {
+        long size = 1L << (64 - Long.numberOfLeadingZeros(Math.max(0L, (long) a.length + b.length - 2)));
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment aBuffer = Native.ints(arena, a);
+            MemorySegment bBuffer = Native.ints(arena, b);
+            MemorySegment out = arena.allocate(size * 4, 8);
+            MemorySegment scratch = arena.allocate(size * 4, 8);
+            MemorySegment out_len = arena.allocate(8, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke("convolve_mod", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS), field, aBuffer, (long) a.length, bBuffer, (long) b.length, out, size, scratch, size, out_len, detail);
+            Native.check(result, detail);
+            return out.asSlice(0, (out_len.get(JAVA_LONG, 0)) * 4).toArray(JAVA_INT);
+        }
+    }
+
+    /** Root of unity of order n for the transform over GF(p).
+     * @param field the prime modulus p
+     * @param n a power of two that divides p - 1
+     * @return int a primitive root of unity of order n
+     */
+    public static int nttRoot(int field, long n) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke("ntt_root", FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_LONG, ADDRESS, ADDRESS), field, n, out, detail);
+            Native.check(result, detail);
+            return out.get(JAVA_INT, 0);
+        }
+    }
+
+    /** Cyclic convolution of two equal-length power-of-two sequences over GF(p).
+     * @param field the prime modulus p
+     * @param a raw integer values; the length is a power of two
+     * @param b raw integer values; the same length as a
+     * @return int[] cyclic product, the same length as a
+     */
+    public static int[] convolveCyclicMod(int field, int[] a, int[] b) {
+        long size = Math.max(1L, a.length);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment aBuffer = Native.ints(arena, a);
+            MemorySegment bBuffer = Native.ints(arena, b);
+            MemorySegment out = arena.allocate(size * 4, 8);
+            MemorySegment scratch = arena.allocate(size * 4, 8);
+            MemorySegment out_len = arena.allocate(8, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke("convolve_cyclic_mod", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS), field, aBuffer, (long) a.length, bBuffer, (long) b.length, out, size, scratch, size, out_len, detail);
+            Native.check(result, detail);
+            return out.asSlice(0, (out_len.get(JAVA_LONG, 0)) * 4).toArray(JAVA_INT);
+        }
+    }
+
     private static Factor[] factors(MemorySegment out, long count) {
         Factor[] result = new Factor[Math.toIntExact(count)];
         for (int i = 0; i < result.length; i++) {

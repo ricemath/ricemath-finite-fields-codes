@@ -924,6 +924,45 @@ static mxArray *call_convolve_mod(const mxArray **args, RmFinitefieldscodesError
     }
     return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
 }
+static mxArray *call_ntt_root(const mxArray **args, RmFinitefieldscodesErrorDetail *detail) {
+    const mwSize count = element_count(args[0]);
+    mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(args[0]), mxGetDimensions(args[0]), mxUINT32_CLASS, mxREAL);
+    for (mwIndex index = 0; index < count; ++index) {
+        uint32_t out;
+        const uint32_t field = (uint32_t)input_integer(args[0], (size_t)index, 4294967296.0, 0);
+        const size_t n = (size_t)input_integer(args[1], (size_t)index, ((double)SIZE_MAX + 1.0), 0);
+        if (rm_finitefieldscodes_ntt_root(field, n, &out, detail) != 0) {
+            mxDestroyArray(result);
+            return mxCreateDoubleMatrix(0, 0, mxREAL);
+        }
+        memcpy((char *)mxGetData(result) + (size_t)index * sizeof(out), &out, sizeof(out));
+    }
+    return result;
+}
+static mxArray *call_convolve_cyclic_mod(const mxArray **args, RmFinitefieldscodesErrorDetail *detail) {
+    check_scalar(args[0]);
+    const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
+    const size_t a_len = (size_t)element_count(args[1]);
+    uint32_t *a = mxCalloc(a_len + 1, sizeof(*a));
+    for (size_t i = 0; i < a_len; ++i) {
+        a[i] = (uint32_t)input_integer(args[1], i, 4294967296.0, 0);
+    }
+    const size_t b_len = (size_t)element_count(args[2]);
+    uint32_t *b = mxCalloc(b_len + 1, sizeof(*b));
+    for (size_t i = 0; i < b_len; ++i) {
+        b[i] = (uint32_t)input_integer(args[2], i, 4294967296.0, 0);
+    }
+    uint32_t out[65] = {0};
+    uint32_t scratch[65] = {0};
+    size_t out_len = {0};
+    const int32_t status = rm_finitefieldscodes_convolve_cyclic_mod(field, a, a_len, b, b_len, out, 65, scratch, 65, &out_len, detail);
+    mxFree(a);
+    mxFree(b);
+    if (status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return column(out, out_len, mxUINT32_CLASS, sizeof(*out));
+}
 static mxArray *call_poly_add(const mxArray **args, RmFinitefieldscodesErrorDetail *detail) {
     check_scalar(args[0]);
     const uint32_t field = (uint32_t)input_integer(args[0], 0, 4294967296.0, 0);
@@ -1178,6 +1217,8 @@ static const Entry entries[] = {
     {"ntt", 3, 1, call_ntt},
     {"intt", 3, 1, call_intt},
     {"convolve_mod", 3, 1, call_convolve_mod},
+    {"ntt_root", 2, 0, call_ntt_root},
+    {"convolve_cyclic_mod", 3, 1, call_convolve_cyclic_mod},
     {"poly_add", 3, 1, call_poly_add},
     {"poly_sub", 3, 1, call_poly_sub},
     {"poly_mul", 3, 1, call_poly_mul},
