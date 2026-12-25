@@ -2659,7 +2659,7 @@ Printed:
 
 ```text
 {
-  errors: 0,
+  errors: 1,
   codeword: [
     237, 140, 1, 97, 1,
       2,   3, 4,  5
