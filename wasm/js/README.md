@@ -2650,7 +2650,7 @@ Printed:
 **Example:**
 
 ```js
-const w = m.f64.rs2mEncodeBytes(8, 285, 9, 5, 0, [1, 2, 3, 4, 5]);
+const w = [...m.f64.rs2mEncodeBytes(8, 285, 9, 5, 0, [1, 2, 3, 4, 5])];
 w[6] ^= 1;
 console.log(m.f64.rs2mDecodeBytes(8, 285, 9, 5, 0, w, []));
 ```
