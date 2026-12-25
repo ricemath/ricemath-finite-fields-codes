@@ -1918,49 +1918,78 @@ print(ff.griesmer_length(2, 4, 3))
 
 - **Method:** It sums `d` divided by `q^i`, rounded up, for `i` from 0 to `k` - 1.
 
-## Number-theoretic transform
-
 ### `ntt`
 
-**In plain words:** Turns a list of numbers into its transform, in place.
+- **In plain words:** Turns a list of numbers into its transform, in place.
+
+- **Call:** `ntt(field: int, data: Sequence[int], root: int, out: MutableSequence[int]) -> int`
+- **Inputs:** `field`, the prime `p`; `data`, values below `p` (the length is a power of two that divides `p - 1`); `root`, a primitive root of unity of that order; `out`, a list with room for `len(data)` values.
+- **Result:** `int`, a count: the length of the answer, written to the first places of `out`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a value is not below `field`, the length does not divide `field - 1`, or `root` has the wrong order.
+  - `BufferTooSmallError` (also a `ValueError`): `out` or `scratch` is too short.
+- **Example:**
 
 ```python
-ntt(field, data, root, out) -> int
+out = [0] * 4
+length = ff.ntt(17, [1, 2, 3, 4], 4, out)
+print(out[:length])
 ```
 
-**Inputs:** `field`, the prime `p`; `data`, values below `p` (the length is a power of two that divides `p - 1`); `root`, a primitive root of unity of that order; `out`, room for `len(data)` values.
+```text
+[10, 7, 15, 6]
+```
 
-**Result:** `int`, a count: the length of the answer, written to the first places of `out`.
-
-**It fails when:** `InvalidInputError`: a value is not below `field`, or the length does not divide `field - 1`, or `root` has the wrong order. `BufferTooSmallError`: `out` or `scratch` is too short.
+- **Method:** It runs the number-theoretic transform: a fast Fourier transform with whole numbers mod `p`.
 
 ### `intt`
 
-**In plain words:** Undoes the forward transform and gives back the original list.
+- **In plain words:** Undoes the forward transform and gives back the original list.
+
+- **Call:** `intt(field: int, data: Sequence[int], root: int, out: MutableSequence[int]) -> int`
+- **Inputs:** As for `ntt`: the transformed values and the same `root`.
+- **Result:** `int`, a count: the length of the answer, written to the first places of `out`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a value is not below `field`, the length does not divide `field - 1`, or `root` has the wrong order.
+  - `BufferTooSmallError` (also a `ValueError`): `out` or `scratch` is too short.
+- **Example:**
 
 ```python
-intt(field, data, root, out) -> int
+out = [0] * 4
+length = ff.intt(17, [10, 7, 15, 6], 4, out)
+print(out[:length])
 ```
 
-**Inputs:** As for `ntt`: the transformed values and the same `root`.
+```text
+[1, 2, 3, 4]
+```
 
-**Result:** `int`, a count: the length of the answer, written to the first places of `out`.
-
-**It fails when:** `InvalidInputError`: a value is not below `field`, or the length does not divide `field - 1`, or `root` has the wrong order. `BufferTooSmallError`: `out` or `scratch` is too short.
+- **Method:** It runs the transform with the inverse root, then divides by the length.
 
 ### `convolve_mod`
 
-**In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+- **In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+
+- **Call:** `convolve_mod(field: int, a: Sequence[int], b: Sequence[int], out: MutableSequence[int], scratch: MutableSequence[int]) -> int`
+- **Inputs:** `field`, the prime `p`; `a` and `b`, coefficients with the lowest first; `out` and `scratch`, lists that each hold the next power of two at or above `len(a) + len(b) - 1` values.
+- **Result:** `int`, a count: the length of the answer, written to the first places of `out`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a value is not below `field`, the length does not divide `field - 1`, or `root` has the wrong order.
+  - `BufferTooSmallError` (also a `ValueError`): `out` or `scratch` is too short.
+- **Example:**
 
 ```python
-convolve_mod(field, a, b, out, scratch) -> int
+out = [0] * 4
+scratch = [0] * 4
+length = ff.convolve_mod(17, [1, 2], [3, 4], out, scratch)
+print(out[:length])
 ```
 
-**Inputs:** `field`, the prime `p`; `a` and `b`, coefficients with the lowest first; `out` and `scratch`, each with room for the next power of two at or above the product length (`len(a) + len(b) - 1`). The answer has `len(a) + len(b) - 1` values.
+```text
+[3, 10, 8]
+```
 
-**Result:** `int`, a count: the length of the answer, written to the first places of `out`.
-
-**It fails when:** `InvalidInputError`: a value is not below `field`, or the length does not divide `field - 1`, or `root` has the wrong order. `BufferTooSmallError`: `out` or `scratch` is too short.
+- **Method:** It transforms both lists, multiplies them place by place and transforms back.
 
 ## Errors
 
