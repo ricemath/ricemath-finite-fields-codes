@@ -56,6 +56,10 @@ intt <- function(field, data, root) .finish(.Call(C_intt, field, data, root))
 #' @export
 convolve_mod <- function(field, a, b) .finish(.Call(C_convolve_mod, field, a, b))
 #' @export
+ntt_root <- function(field, n) .finish(.Call(C_ntt_root, field, n))
+#' @export
+convolve_cyclic_mod <- function(field, a, b) .finish(.Call(C_convolve_cyclic_mod, field, a, b))
+#' @export
 poly_pow_mod <- function(field, a, e, m) .finish(.Call(C_poly_pow_mod, field, a, e, m))
 #' @export
 is_irreducible <- function(field, f) .finish(.Call(C_is_irreducible, field, f))

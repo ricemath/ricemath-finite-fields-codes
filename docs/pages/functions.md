@@ -925,9 +925,9 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 The number-theoretic transform is the Fourier transform in a prime field. It gives exact whole-number results, so you can multiply long polynomials without rounding. The length `n` must be a power of two that divides `p - 1`. Every function works in buffers that you give it and allocates nothing.
 
-Python, Fortran and Java call the C library for [ntt](#ntt), [intt](#intt), [convolve_mod](#convolve_mod), [ntt_root](#ntt_root) and [convolve_cyclic_mod](#convolve_cyclic_mod) (Java: `ntt`, `intt`, `convolveMod`, `nttRoot`, `convolveCyclicMod`).
+Python, Fortran, R and Java call the C library for [ntt](#ntt), [intt](#intt), [convolve_mod](#convolve_mod), [ntt_root](#ntt_root) and [convolve_cyclic_mod](#convolve_cyclic_mod) (Java: `ntt`, `intt`, `convolveMod`, `nttRoot`, `convolveCyclicMod`; R: `ntt`, `intt`, `convolve_mod`, `ntt_root`, `convolve_cyclic_mod`).
 
-Go, Ada and Perl have their own native code for [ntt](#ntt), [intt](#intt) and [convolve_mod](#convolve_mod). Perl also has [ntt_root](#ntt_root) and [convolve_cyclic_mod](#convolve_cyclic_mod). It gives the same exact results as the Rust code, and it does not call C or WebAssembly. Go and Ada do not have [ntt_root](#ntt_root) or [convolve_cyclic_mod](#convolve_cyclic_mod) yet. R calls the C library for [ntt](#ntt), [intt](#intt) and [convolve_mod](#convolve_mod); it does not have [ntt_root](#ntt_root) or [convolve_cyclic_mod](#convolve_cyclic_mod), because the C library has no call for them. In R a number above 2^53 must be written as text of digits, or the call stops with an error that names the 2^53 limit.
+Go, Ada and Perl have their own native code for [ntt](#ntt), [intt](#intt) and [convolve_mod](#convolve_mod). Perl also has [ntt_root](#ntt_root) and [convolve_cyclic_mod](#convolve_cyclic_mod). It gives the same exact results as the Rust code, and it does not call C or WebAssembly. Go and Ada do not have [ntt_root](#ntt_root) or [convolve_cyclic_mod](#convolve_cyclic_mod) yet. In R a number above 2^53 must be written as text of digits, or the call stops with an error that names the 2^53 limit.
 
 ### ntt_root
 

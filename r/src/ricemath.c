@@ -647,6 +647,25 @@ SEXP C_convolve_mod(SEXP field, SEXP a, SEXP b)
     return mk_u32v(out, len > cap ? cap : len);
 }
 
+SEXP C_ntt_root(SEXP field, SEXP n)
+{
+    DET; uint32_t out = 0;
+    CHECK(F(ntt_root)(U32(field), SZ(n), &out, &d));
+    return mk_u32(out);
+}
+
+SEXP C_convolve_cyclic_mod(SEXP field, SEXP a, SEXP b)
+{
+    DET; size_t na; size_t nb; size_t len = 0;
+    uint32_t *av = u32v(a, &na);
+    uint32_t *bv = u32v(b, &nb);
+    size_t cap = na > 0 ? na : 1;
+    uint32_t *out = (uint32_t *)R_alloc(cap, sizeof(uint32_t));
+    uint32_t *scratch = (uint32_t *)R_alloc(cap, sizeof(uint32_t));
+    CHECK(F(convolve_cyclic_mod)(U32(field), av, na, bv, nb, out, cap, scratch, cap, &len, &d));
+    return mk_u32v(out, len > cap ? cap : len);
+}
+
 SEXP C_first_irreducible(SEXP field, SEXP m)
 {
     DET; size_t len = 0;
@@ -1005,7 +1024,7 @@ static const R_CallMethodDef calls[] = {
     CALLDEF(rm_generator, 2), CALLDEF(poly_unary, 3), CALLDEF(poly_scale, 3), CALLDEF(poly_add, 3),
     CALLDEF(poly_sub, 3), CALLDEF(poly_mul, 3), CALLDEF(poly_rem, 3), CALLDEF(poly_gcd, 3),
     CALLDEF(poly_div_rem, 3), CALLDEF(poly_mul_mod, 4), CALLDEF(poly_pow_mod, 4), CALLDEF(ntt, 3), CALLDEF(intt, 3),
-    CALLDEF(convolve_mod, 3), CALLDEF(first_irreducible, 2),
+    CALLDEF(convolve_mod, 3), CALLDEF(ntt_root, 2), CALLDEF(convolve_cyclic_mod, 3), CALLDEF(first_irreducible, 2),
     CALLDEF(first_primitive, 2), CALLDEF(rs_generator, 4), CALLDEF(rs_encode, 5), CALLDEF(rs_syndromes, 5),
     CALLDEF(rs_decode, 5), CALLDEF(rs_decode_erasures, 6), CALLDEF(squarefree_factorization, 2),
     CALLDEF(distinct_degree_factorization, 2), CALLDEF(factor, 2), CALLDEF(equal_degree_factorization, 3),

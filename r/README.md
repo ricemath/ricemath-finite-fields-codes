@@ -279,6 +279,34 @@ The C library has no call for the field types, the extension fields, `ntt_root` 
 
 **Example:** `convolve_mod(17, c(1, 2), c(3, 4, 5))` gives `3 10 13 10`.
 
+### ntt_root
+
+**In plain words:** Finds a root of unity of order `n` in GF(p). Use it as the `root` of `ntt` and `intt`.
+
+**Call:** `ntt_root(field, n)`
+
+**Inputs:** `field`; `n`, a power of two that divides `p - 1`.
+
+**Result:** one number below `p`.
+
+**It fails when:** `n` is not a power of two, `n` does not divide `p - 1`, or a number is above 2^53 and not given as text.
+
+**Example:** `ntt_root(17, 4)` gives a number `r` with `r^4 = 1 (mod 17)` and `r^2` not equal to 1.
+
+### convolve_cyclic_mod
+
+**In plain words:** Multiplies two polynomials mod a prime and wraps the product at length `n`, so the result has the same length as the inputs.
+
+**Call:** `convolve_cyclic_mod(field, a, b)`
+
+**Inputs:** `field`; `a` and `b`, vectors of numbers below `p` with the same length `n`. `n` must be a power of two that divides `p - 1`.
+
+**Result:** a vector of `n` numbers.
+
+**It fails when:** the lengths differ, `n` is not a power of two that divides `p - 1`, a value is not below `p`, or a number is above 2^53 and not given as text.
+
+**Example:** `convolve_cyclic_mod(17, c(1, 2, 0, 0), c(3, 4, 0, 0))` gives `3 10 8 0`.
+
 ### factor
 
 **In plain words:** Splits a polynomial into its irreducible parts, with the number of times each part occurs. It answers the question: what is this polynomial made of?

@@ -19,6 +19,8 @@
 \alias{ntt}
 \alias{intt}
 \alias{convolve_mod}
+\alias{ntt_root}
+\alias{convolve_cyclic_mod}
 \alias{is_irreducible}
 \alias{is_primitive}
 \alias{order_of_x}

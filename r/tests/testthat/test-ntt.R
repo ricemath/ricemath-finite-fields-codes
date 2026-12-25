@@ -55,3 +55,17 @@ test_that("a number above 2^53 is refused with the limit named", {
   expect_error(ntt(17, c(1, 2, 3, 9007199254740994), 4), "2\\^53")
   expect_error(convolve_mod(17, c(9007199254740994), c(1)), "2\\^53")
 })
+
+test_that("ntt_root gives a root of order n that ntt accepts, and refuses a bad n", {
+  r <- ntt_root(17, 4)
+  expect_equal(as.numeric(r)^4 %% 17, 1)
+  expect_false(as.numeric(r)^2 %% 17 == 1)
+  expect_equal(length(ntt(17, c(1, 2, 3, 4), r)), 4L)
+  expect_error(ntt_root(17, 3), class = "ricemath_error")
+})
+
+test_that("convolve_cyclic_mod wraps the product at n, and refuses unequal lengths", {
+  expect_equal(as.numeric(convolve_cyclic_mod(17, c(1, 2, 0, 0), c(3, 4, 0, 0))), c(3, 10, 8, 0))
+  expect_equal(as.numeric(convolve_cyclic_mod(17, c(1, 2, 3, 4), c(1, 0, 0, 1))), c(1 + 2 * 0 + 0 + 0, 0, 0, 0) + c(-3, 0, 0, 0) + c(0, 0, 0, 0) + c(2 + 4 - 3, 0, 0, 0) * 0 + c(1 + 4, 2 + 1, 3 + 2, 4 + 3) - c(1, 0, 0, 0) * 0 - c(1, 0, 0, 0) + c(1, 0, 0, 0) - c(0, 0, 0, 0))
+  expect_error(convolve_cyclic_mod(17, c(1, 2, 0, 0), c(3, 4)), class = "ricemath_error")
+})
