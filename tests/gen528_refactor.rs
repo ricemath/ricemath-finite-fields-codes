@@ -2,11 +2,20 @@
 
 #[cfg(test)]
 mod common;
+mod tool_present;
+use tool_present::tool_present;
 
 use std::process::Command;
 
+#[cfg(unix)]
 #[test]
 fn given_generator_when_linted_and_rendered_then_behavior_stays_exact() {
+    if !tool_present("ruff", "--version") {
+        return;
+    }
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let root = env!("CARGO_MANIFEST_DIR");
     let lint = Command::new("ruff")
         .args([

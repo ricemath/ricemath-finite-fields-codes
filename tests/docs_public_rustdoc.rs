@@ -2,6 +2,8 @@
 
 #[cfg(test)]
 mod common;
+mod tool_present;
+use tool_present::tool_present;
 
 use std::{fs, path::Path};
 
@@ -76,6 +78,9 @@ fn related_calls_and_methods() {
 #[test]
 #[ignore = "requires live Wikipedia access; the project gate runs offline"]
 fn verify_wikipedia_reading_links() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // A live check is separate because the offline gate must never reach the network.
     let script = r"
 from concurrent.futures import ThreadPoolExecutor
