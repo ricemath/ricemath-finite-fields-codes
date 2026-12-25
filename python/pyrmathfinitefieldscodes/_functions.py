@@ -10,7 +10,7 @@ from ._native import LIB, PROTOTYPES, TYPES, ErrorDetail
 from ._types import FUNCTIONS, BinaryDecoded, Factor, QrGenerators
 
 __all__ = list(FUNCTIONS)
-TRANSFORMS = ("ntt", "intt", "convolve_mod")  # one trailing out_len after the buffers
+TRANSFORMS = ("ntt", "intt", "convolve_mod", "convolve_cyclic_mod")  # one trailing out_len after the buffers
 _RECORDS = {"BinaryDecoded": BinaryDecoded, "QrGenerators": QrGenerators}
 
 
