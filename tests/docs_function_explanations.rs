@@ -2,6 +2,8 @@
 
 #[cfg(test)]
 mod common;
+mod tool_present;
+use tool_present::tool_present;
 
 const PAGE: &str = include_str!("../docs/pages/functions.md");
 
@@ -34,8 +36,12 @@ fn preserve_function_facts() {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn synchronize_necessary_corrections() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let output = std::process::Command::new("python3")
         .args(["-I", "tools/check_pages.py"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
