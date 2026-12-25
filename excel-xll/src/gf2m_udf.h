@@ -25,9 +25,8 @@ static int gf_list(XLOPER12 *input, uint16_t *symbols, uint8_t *bytes, size_t *l
     }
     *len = n; return 1;
 }
-static XLOPER12 *gf_emit16(const uint16_t *values, size_t n, size_t skip) {
+static XLOPER12 *gf_emit16(const uint16_t *values, size_t n) {
     double data[GF_CAP + 1] = {0}; size_t count = 0;
-    if (skip == 1) { data[count++] = (double)values[0]; values += 1; n -= 1; }
     for (size_t i = 0; i < n && count < GF_CAP; ++i) { data[count++] = (double)values[i]; }
     return emit_values(0, data, count);
 }
@@ -75,7 +74,7 @@ GF_DECL(xll_rs2m_generator(double m, double poly, double parity, double first_ro
     if (!(gf_field(m, poly, &mv, &pv) && gf_size(parity, &parity_v) && gf_size(first_root, &root))) { return finish(1, 0); }
     int32_t code = rm_finitefieldscodes_rs2m_generator(mv, pv, parity_v, root, out, GF_CAP, &written, NULL);
     if (code != 0) { return finish(code, 0); }
-    return gf_emit16(out, written < GF_CAP ? written : GF_CAP, 0);
+    return gf_emit16(out, written < GF_CAP ? written : GF_CAP);
 }
 GF_DECL(xll_rs2m_encode(double m, double poly, double n, double k, double first_root, XLOPER12 *message)) {
     size_t mv = 0; uint32_t pv = 0; size_t nv = 0; size_t kv = 0; size_t root = 0; uint16_t in[GF_CAP] = {0}; size_t in_len = 0;
@@ -84,7 +83,7 @@ GF_DECL(xll_rs2m_encode(double m, double poly, double n, double k, double first_
           gf_list(message, in, NULL, &in_len, 65536))) { return finish(1, 0); }
     int32_t code = rm_finitefieldscodes_rs2m_encode(mv, pv, nv, kv, root, in, in_len, out, GF_CAP, scratch, 2 * GF_CAP + 1, NULL);
     if (code != 0) { return finish(code, 0); }
-    return gf_emit16(out, nv < GF_CAP ? nv : GF_CAP, 0);
+    return gf_emit16(out, nv < GF_CAP ? nv : GF_CAP);
 }
 GF_DECL(xll_rs2m_syndromes(double m, double poly, double n, double k, double first_root, XLOPER12 *word_cells)) {
     size_t mv = 0; uint32_t pv = 0; size_t nv = 0; size_t kv = 0; size_t root = 0; uint16_t in[GF_CAP] = {0}; size_t in_len = 0;
@@ -93,7 +92,7 @@ GF_DECL(xll_rs2m_syndromes(double m, double poly, double n, double k, double fir
           gf_list(word_cells, in, NULL, &in_len, 65536))) { return finish(1, 0); }
     int32_t code = rm_finitefieldscodes_rs2m_syndromes(mv, pv, nv, kv, root, in, in_len, out, GF_CAP, NULL);
     if (code != 0) { return finish(code, 0); }
-    return gf_emit16(out, nv > kv && nv - kv < GF_CAP ? nv - kv : 0, 0);
+    return gf_emit16(out, nv > kv && nv - kv < GF_CAP ? nv - kv : 0);
 }
 /* The first cell is the count of corrected symbols, then the n symbols of the codeword. */
 GF_DECL(xll_rs2m_decode(double m, double poly, double n, double k, double first_root, XLOPER12 *word_cells, XLOPER12 *erasure_cells)) {
@@ -104,7 +103,7 @@ GF_DECL(xll_rs2m_decode(double m, double poly, double n, double k, double first_
     int32_t code = rm_finitefieldscodes_rs2m_decode(mv, pv, nv, kv, root, in, in_len, erasures, erasure_len, out + 1, GF_CAP, scratch, 8 * (GF_CAP + 1), &errors, NULL);
     if (code != 0) { return finish(code, 0); }
     out[0] = (uint16_t)(errors < 65535 ? errors : 65535);
-    return gf_emit16(out, 1 + (nv < GF_CAP ? nv : GF_CAP), 0);
+    return gf_emit16(out, 1 + (nv < GF_CAP ? nv : GF_CAP));
 }
 GF_DECL(xll_rs2m_encode_bytes(double m, double poly, double n, double k, double first_root, XLOPER12 *message)) {
     size_t mv = 0; uint32_t pv = 0; size_t nv = 0; size_t kv = 0; size_t root = 0; uint8_t in[GF_CAP] = {0}; size_t in_len = 0;
@@ -124,7 +123,7 @@ GF_DECL(xll_rs2m_syndromes_bytes(double m, double poly, double n, double k, doub
           gf_list(word_cells, NULL, in, &in_len, 256))) { return finish(1, 0); }
     int32_t code = rm_finitefieldscodes_rs2m_syndromes_bytes(mv, pv, nv, kv, root, in, in_len, out, GF_CAP, NULL);
     if (code != 0) { return finish(code, 0); }
-    return gf_emit16(out, nv > kv && nv - kv < GF_CAP ? nv - kv : 0, 0);
+    return gf_emit16(out, nv > kv && nv - kv < GF_CAP ? nv - kv : 0);
 }
 GF_DECL(xll_rs2m_decode_bytes(double m, double poly, double n, double k, double first_root, XLOPER12 *word_cells, XLOPER12 *erasure_cells)) {
     size_t mv = 0; uint32_t pv = 0; size_t nv = 0; size_t kv = 0; size_t root = 0; uint8_t in[GF_CAP] = {0}; size_t in_len = 0;
