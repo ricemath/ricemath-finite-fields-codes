@@ -181,7 +181,7 @@ fn m8_random_mixes_and_overload() -> Res {
             let mut code = vec![0_u8; n];
             rs2m_encode_bytes(f, n, k, fr, &msg, &mut code, &mut scratch)?;
             for v in 0..=parity / 2 + 1 {
-                for e in 0..=parity + 1 - 2 * v.min(parity / 2 + 1) {
+                for e in 0..=(parity + 1).saturating_sub(2 * v) {
                     let mut places: Vec<usize> = Vec::new();
                     while places.len() < v + e {
                         let p = (lcg(&mut state) as usize) % n;
