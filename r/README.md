@@ -91,7 +91,7 @@ Each section gives the call, the inputs, and the result. The first argument `fie
 
 Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, ntt_root, convolve_cyclic_mod
 
-Reed-Solomon over GF(2^m) is not in R yet: `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode`, `rs2m_encode_bytes`, `rs2m_syndromes_bytes`, `rs2m_decode_bytes`. The C library has these functions. A later task adds the R functions. Until then, use the C library page.
+Reed-Solomon over GF(2^m) is in R: see the section "Reed-Solomon codes over GF(2^m)" below. The functions take the field as `m` and `poly`, not as one `field` prime.
 
 The C library has no call for the field types, the extension fields, `ntt_root` and `convolve_cyclic_mod` yet, so the R package has none. For a field, give the prime to the polynomial functions, for example `poly_eval(7, c(1, 1), 5)`.
 
@@ -568,6 +568,166 @@ The C library has no call for the field types, the extension fields, `ntt_root` 
 **Inputs:** `field`; `n`; `k`; `alpha`; `word`; `erasures`, the places that are known to be wrong (counted from 0).
 
 **Result:** a list with `out` and `errors`.
+
+## Reed-Solomon codes over GF(2^m)
+
+These functions use a field of `2^m` symbols that a number `poly` defines (for example `m = 8`, `poly = 285`). A condition of class `ricemath_error` reports a bad input, as for the other functions.
+
+### gf2m_add
+
+**In plain words:** Adds two symbols of GF(2^m). The sum is the bitwise exclusive or.
+
+**Call:** `gf2m_add(m, poly, a, b)`
+
+**Inputs:** `m`, the field degree (1 to 16); `poly`, the field polynomial as a number; `a` and `b`, symbols below `2^m`.
+
+**Result:** the sum, one number.
+
+**It fails when:** `poly` or a symbol is not valid.
+
+### gf2m_mul
+
+**In plain words:** Multiplies two symbols of GF(2^m) modulo the field polynomial.
+
+**Call:** `gf2m_mul(m, poly, a, b)`
+
+**Inputs:** `m`; `poly`; `a` and `b`, symbols.
+
+**Result:** the product, one number.
+
+**It fails when:** `poly` or a symbol is not valid.
+
+### gf2m_pow
+
+**In plain words:** Raises a symbol of GF(2^m) to a power.
+
+**Call:** `gf2m_pow(m, poly, a, e)`
+
+**Inputs:** `m`; `poly`; `a`, a symbol; `e`, the exponent (a number, or text for more than 2^53).
+
+**Result:** the power, one number.
+
+**It fails when:** `poly` or `a` is not valid.
+
+### gf2m_inv
+
+**In plain words:** Gives the inverse of a non-zero symbol of GF(2^m).
+
+**Call:** `gf2m_inv(m, poly, a)`
+
+**Inputs:** `m`; `poly`; `a`, a symbol.
+
+**Result:** the inverse, one number.
+
+**It fails when:** `a` is zero, or `poly` or `a` is not valid.
+
+### gf2m_fill_tables
+
+**In plain words:** Makes the exponent table and the logarithm table of GF(2^m).
+
+**Call:** `gf2m_fill_tables(m, poly)`
+
+**Inputs:** `m`; `poly`.
+
+**Result:** a list with `exp` and `log`, each of `2^m` numbers.
+
+**It fails when:** `m` or `poly` is not valid.
+
+### gf2m_mul_tables
+
+**In plain words:** Multiplies two symbols with the tables of `gf2m_fill_tables`.
+
+**Call:** `gf2m_mul_tables(m, poly, exp, log, a, b)`
+
+**Inputs:** `m`; `poly`; `exp` and `log`, the tables; `a` and `b`, symbols.
+
+**Result:** the product, one number.
+
+**It fails when:** A table is too short, or a symbol is not valid.
+
+### rs2m_generator
+
+**In plain words:** Gives the generator polynomial of a Reed-Solomon code over GF(2^m), lowest power first.
+
+**Call:** `rs2m_generator(m, poly, parity, first_root)`
+
+**Inputs:** `m`; `poly`; `parity`, the number of check symbols `n - k`; `first_root`, the exponent of the first root.
+
+**Result:** the coefficients, `parity + 1` numbers.
+
+**It fails when:** The field or the code is not valid.
+
+### rs2m_encode
+
+**In plain words:** Turns a message into a Reed-Solomon codeword over GF(2^m). The check symbols come first.
+
+**Call:** `rs2m_encode(m, poly, n, k, first_root, message)`
+
+**Inputs:** `m`; `poly`; `n`; `k`; `first_root`; `message`, a vector of `k` symbols.
+
+**Result:** the codeword, a vector of `n` symbols.
+
+**It fails when:** The code is not valid, or the message has not `k` symbols below `2^m`.
+
+### rs2m_syndromes
+
+**In plain words:** Computes the `n - k` check values of a word over GF(2^m). They are all zero when the word has no damage.
+
+**Call:** `rs2m_syndromes(m, poly, n, k, first_root, word)`
+
+**Inputs:** `m`; `poly`; `n`; `k`; `first_root`; `word`, a vector of `n` symbols.
+
+**Result:** a vector of `n - k` numbers.
+
+**It fails when:** The code or the word is not valid.
+
+### rs2m_decode
+
+**In plain words:** Corrects errors and known erasures of a Reed-Solomon word over GF(2^m).
+
+**Call:** `rs2m_decode(m, poly, n, k, first_root, word, erasures = numeric(0))`
+
+**Inputs:** `m`; `poly`; `n`; `k`; `first_root`; `word`, `n` symbols; `erasures`, the erased places (from 0).
+
+**Result:** a list with `out`, the corrected word, and `errors`, the count of corrected symbols.
+
+**It fails when:** The code is not valid, a place is not below `n`, or the word has too many errors (`decoding_failure`).
+
+### rs2m_encode_bytes
+
+**In plain words:** Reed-Solomon encoding on bytes over GF(2^8). The check symbols come first.
+
+**Call:** `rs2m_encode_bytes(m, poly, n, k, first_root, message)`
+
+**Inputs:** `m` = 8; `poly`; `n`; `k`; `first_root`; `message`, `k` numbers from 0 to 255.
+
+**Result:** the codeword, `n` numbers from 0 to 255.
+
+**It fails when:** The field is not GF(2^8), or the code or message is not valid.
+
+### rs2m_syndromes_bytes
+
+**In plain words:** Computes the `n - k` check values of a byte word over GF(2^8).
+
+**Call:** `rs2m_syndromes_bytes(m, poly, n, k, first_root, word)`
+
+**Inputs:** `m` = 8; `poly`; `n`; `k`; `first_root`; `word`, `n` bytes.
+
+**Result:** a vector of `n - k` numbers.
+
+**It fails when:** The field is not GF(2^8), or the code or word is not valid.
+
+### rs2m_decode_bytes
+
+**In plain words:** Corrects errors and known erasures of a byte word over GF(2^8).
+
+**Call:** `rs2m_decode_bytes(m, poly, n, k, first_root, word, erasures = numeric(0))`
+
+**Inputs:** `m` = 8; `poly`; `n`; `k`; `first_root`; `word`, `n` bytes; `erasures`, the erased places.
+
+**Result:** a list with `out`, the corrected bytes, and `errors`, the count of corrected symbols.
+
+**It fails when:** The code is not valid, a place is not below `n`, or the word has too many errors (`decoding_failure`).
 
 ## Reed-Muller codes
 
