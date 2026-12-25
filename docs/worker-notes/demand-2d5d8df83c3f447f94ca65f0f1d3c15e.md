@@ -1,0 +1,1 @@
+- Plan: strip 'Status: implemented.' and 'Row X writes' from src/rs_gf2m.rs doc comments; grep other copies; add tools/check_user_text.py + self-test + gate.sh step; run focused tests only.
