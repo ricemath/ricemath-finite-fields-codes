@@ -13,7 +13,7 @@ pub const RM_FINITEFIELDSCODES_WASM_BAD_CALL: i32 = 100;
 const MAX_ARGS: usize = 16_777_216;
 macro_rules! names { ($($n:literal),*) => {
     /// Function names indexed by call number.
-    pub const FUNCTION_NAMES: [&CStr; 60] = [$($n),*];
+    pub const FUNCTION_NAMES: [&CStr; 62] = [$($n),*];
 }; }
 names! {
     c"is_prime", c"rs_generator", c"rs_encode", c"rs_syndromes", c"rs_decode",
@@ -27,7 +27,7 @@ names! {
     c"hamming_syndrome", c"hamming_decode", c"extended_hamming_encode", c"extended_hamming_decode", c"is_irreducible",
     c"order_of_x", c"is_primitive", c"first_irreducible", c"first_primitive", c"count_irreducible",
     c"count_primitive", c"rm_dimension", c"rm_generator", c"rm_encode", c"rm_decode",
-    c"rm1_decode_ml", c"rm1_decode_soft", c"ntt", c"intt", c"convolve_mod"
+    c"rm1_decode_ml", c"rm1_decode_soft", c"ntt", c"intt", c"convolve_mod", c"ntt_root", c"convolve_cyclic_mod"
 }
 /// Why a call gave no result.
 #[derive(Debug)]
@@ -262,6 +262,8 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
         57: "field,p data data_len root out out_cap out_len"; [p:u32(), root:u32(), data:poly(None)] => poly(transform_into(&mut o, &data, |w| ntt::ntt(Fp::new(p)?, w, root)));
         58: "field,p data data_len root out out_cap out_len"; [p:u32(), root:u32(), data:poly(None)] => poly(transform_into(&mut o, &data, |w| ntt::intt(Fp::new(p)?, w, root)));
         59: "field,p a a_len b b_len out out_cap scratch scratch_cap out_len"; [p:u32(), na:len(), a:poly(Some(na)), b:poly(None)] => poly(ntt::convolve_mod(lift(Fp::new(p), "field,p")?, &a, &b, &mut o, &mut r));
+        60: "field,p n out"; [p:u32(), n:len()] => scalar(ntt::ntt_root(lift(Fp::new(p), "field,p")?, n));
+        61: "field,p a a_len b b_len out out_cap scratch scratch_cap out_len"; [p:u32(), na:len(), a:poly(Some(na)), b:poly(None)] => poly(ntt::convolve_cyclic_mod(lift(Fp::new(p), "field,p")?, &a, &b, &mut o, &mut r).map(|()| a.len()));
     }
 }
 #[derive(Default)]
@@ -600,6 +602,6 @@ mod tests {
             .map(|s| src.matches(s).count())
             .sum();
         assert_eq!(exports, FUNCTION_NAMES.len());
-        assert_eq!(rm_finitefieldscodes_wasm_function_count(), 60);
+        assert_eq!(rm_finitefieldscodes_wasm_function_count(), 62);
     }
 }
