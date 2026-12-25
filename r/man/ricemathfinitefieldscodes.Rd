@@ -16,6 +16,9 @@
 \alias{poly_derivative}
 \alias{poly_mul_mod}
 \alias{poly_pow_mod}
+\alias{ntt}
+\alias{intt}
+\alias{convolve_mod}
 \alias{is_irreducible}
 \alias{is_primitive}
 \alias{order_of_x}

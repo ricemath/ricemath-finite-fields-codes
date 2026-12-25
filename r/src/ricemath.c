@@ -806,7 +806,7 @@ static const R_CallMethodDef calls[] = {
     CALLDEF(rm_generator, 2), CALLDEF(poly_unary, 3), CALLDEF(poly_scale, 3), CALLDEF(poly_add, 3),
     CALLDEF(poly_sub, 3), CALLDEF(poly_mul, 3), CALLDEF(poly_rem, 3), CALLDEF(poly_gcd, 3),
     CALLDEF(poly_div_rem, 3), CALLDEF(poly_mul_mod, 4), CALLDEF(poly_pow_mod, 4), CALLDEF(ntt, 3), CALLDEF(intt, 3),
-    CALLDEF(convolve_mod, 3),CALLDEF(first_irreducible, 2),
+    CALLDEF(convolve_mod, 3), CALLDEF(first_irreducible, 2),
     CALLDEF(first_primitive, 2), CALLDEF(rs_generator, 4), CALLDEF(rs_encode, 5), CALLDEF(rs_syndromes, 5),
     CALLDEF(rs_decode, 5), CALLDEF(rs_decode_erasures, 6), CALLDEF(squarefree_factorization, 2),
     CALLDEF(distinct_degree_factorization, 2), CALLDEF(factor, 2), CALLDEF(equal_degree_factorization, 3),
