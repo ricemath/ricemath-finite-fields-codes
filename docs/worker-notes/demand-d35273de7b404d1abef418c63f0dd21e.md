@@ -4,3 +4,4 @@ Plan: cobol/tools/gen_gf2m_cases.py (from tests/data/rs_gf2m.tsv) + cobol/tests/
 COBOL gf2m.cob + gen_gf2m_cases.py written, compiles; building capi lib to run.
 COBOL replay passes 1631 rows. Next: README sections, coverage check, gate step, functions.md, CHANGELOG; then XLL.
 COBOL done: README, coverage check, gate step. Next docs/functions.md + CHANGELOG, then XLL.
+XLL deferred (large shape machinery, time). Doing docs/functions.md + CHANGELOG for COBOL.
