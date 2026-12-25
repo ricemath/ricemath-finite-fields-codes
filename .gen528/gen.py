@@ -561,7 +561,7 @@ for key in final:
                             sent,
                             typ,
                             "Cause: " + fails.rstrip(".") + "."
-                            if len(el) == 0
+                            if not el
                             else "Cause: see above.",
                             sent,
                             fix,
@@ -662,7 +662,7 @@ text = text.replace("@@QS2CODE@@", code2.rstrip("\n")).replace(
     "@@QS2OUT@@", (r2.stdout + r2.stderr).rstrip("\n")
 )
 text = text.replace("@@INDEX@@", "\n".join(idx))
-sec, last = [], None
+sec = []
 sec.extend(p for _g, p in parts)
 body = "\n".join(sec)
 for i in range(len(snips)):
