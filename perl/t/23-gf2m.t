@@ -1,5 +1,4 @@
-package main;
-## no critic (Modules::ProhibitExcessMainComplexity, ControlStructures::ProhibitCascadingIfElse) -- table-driven replay
+package main;  ## no critic (Modules::ProhibitExcessMainComplexity, ControlStructures::ProhibitCascadingIfElse)
 use strict;
 use warnings;
 use Carp qw(croak);
