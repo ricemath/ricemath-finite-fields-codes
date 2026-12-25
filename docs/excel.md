@@ -1694,11 +1694,6 @@ Each section has a title that is the function name in the library. The line **Ca
 
 - **Method:** It uses the transform and the inverse transform with exact whole-number arithmetic.
 
-<<<<<<< HEAD
-## Reed-Solomon over GF(2^m)
-
-The functions of the Rust module `rs_gf2m` are not in the Excel add-in yet. The WebAssembly module has them now (call numbers 60 to 72), but the add-in has no cell function for them yet: each cell function needs an entry in the function list, the generated metadata, the page section and the tests, which is the next step. Go, Ada and WebAssembly have them now.
-=======
 ### `ntt_root`
 
 - **In plain words:** Finds a number that you can use as the root for a transform of a given length.
@@ -1910,7 +1905,6 @@ The functions of the Rust module `rs_gf2m` are not in the Excel add-in yet. The 
 ```
 
 - **Method:** It adds the two logarithms and reads the exponent table.
->>>>>>> 6944e0cfbf3f55d526c280a274bbadd7fc2bc1b9
 
 ## Errors
 

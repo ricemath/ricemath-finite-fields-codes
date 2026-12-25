@@ -99,6 +99,8 @@ const TABLE = [
   ["ntt", "ntt", "field root data...", "list"],
   ["intt", "intt", "field root data...", "list"],
   ["convolveMod", "convolve_mod", "field #a a... b...", "list"],
+  ["nttRoot", "ntt_root", "field n", "u32"],
+  ["convolveCyclicMod", "convolve_cyclic_mod", "field #a a... b...", "list"],
   ["gf2mAdd", "gf2m_add", "m polynomial a b", "u32"],
   ["gf2mMul", "gf2m_mul", "m polynomial a b", "u32"],
   ["gf2mPow", "gf2m_pow", "m polynomial a e:q", "u32"],

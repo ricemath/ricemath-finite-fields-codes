@@ -95,6 +95,8 @@ export interface Functions {
   ntt(field: number, root: number, data: ArrayLike<number>): Poly;
   intt(field: number, root: number, data: ArrayLike<number>): Poly;
   convolveMod(field: number, a: ArrayLike<number>, b: ArrayLike<number>): Poly;
+  nttRoot(field: number, n: number): number;
+  convolveCyclicMod(field: number, a: ArrayLike<number>, b: ArrayLike<number>): Poly;
   gf2mAdd(m: number, polynomial: number, a: number, b: number): number;
   gf2mMul(m: number, polynomial: number, a: number, b: number): number;
   gf2mPow(m: number, polynomial: number, a: number, e: U64): number;
