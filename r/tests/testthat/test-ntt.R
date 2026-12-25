@@ -9,6 +9,10 @@ ntt_rows <- function() {
   strsplit(lines, "\t", fixed = TRUE)[-1L]
 }
 
+result_text <- function(res, out) paste0("out=[", paste(sprintf("%.0f", res), collapse = ","), "]")
+
+squash <- function(s) gsub("[^a-z]", "", tolower(s))
+
 ntt_args <- function(text) {
   parts <- strsplit(text, ";", fixed = TRUE)[[1]]
   vals <- lapply(parts, function(p) {
