@@ -1177,3 +1177,133 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** None.
 
 **It fails when:** Not in this language yet: a Java port row adds it.
+
+### gf2mAdd
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_add` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### gf2mMul
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_mul` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### gf2mPow
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_pow` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### gf2mInv
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_inv` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### gf2mFillTables
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_fill_tables` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### gf2mMulTables
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_mul_tables` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### rs2mGenerator
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_generator` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### rs2mEncode
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_encode` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### rs2mSyndromes
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_syndromes` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### rs2mDecode
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_decode` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### rs2mEncodeBytes
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_encode_bytes` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### rs2mSyndromesBytes
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_syndromes_bytes` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### rs2mDecodeBytes
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_decode_bytes` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
