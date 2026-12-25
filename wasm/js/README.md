@@ -563,7 +563,7 @@ Printed:
 | `m` | `number` | bits | The degree of the field GF(2^m). | From 1 to 16. |
 | `polynomial` | `number` | bit mask | The reducing polynomial, with bit `m` set. | A whole number below 2^(m+1). |
 
-**Result:** `number[]`. The 2^m values of the exponent table, then the 2^m values of the logarithm table.
+**Result:** An object `{ exp, log }`. `exp` holds the powers of `x` (2^m - 1 values). `log` holds the logarithms (2^m values).
 
 **Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `m` or `polynomial` is not valid, or when `polynomial` is not primitive.
 
@@ -576,11 +576,16 @@ console.log(m.f64.gf2mFillTables(3, 0b1011));
 Printed:
 
 ```text
-[
-  1, 2, 4, 3, 6, 7,
-  5, 0, 0, 0, 1, 3,
-  2, 6, 4, 5
-]
+{
+  exp: [
+    1, 2, 4, 3,
+    6, 7, 5
+  ],
+  log: [
+    0, 0, 1, 3,
+    2, 6, 4, 5
+  ]
+}
 ```
 
 **Method:** It steps through the powers of `x`, which must be primitive.
@@ -599,7 +604,7 @@ Printed:
 | `polynomial` | `number` | bit mask | The reducing polynomial, with bit `m` set. | A whole number below 2^(m+1). |
 | `a` | `number` | field element | The first element. | Below 2^m. |
 | `b` | `number` | field element | The second element. | Below 2^m. |
-| `exp` | `number[]` | table | The exponent table. | 2^m values. |
+| `exp` | `number[]` | table | The exponent table. | 2^m - 1 values. |
 | `log` | `number[]` | table | The logarithm table. | 2^m values. |
 
 **Result:** `number`. The product.
@@ -610,7 +615,7 @@ Printed:
 
 ```js
 const t = m.f64.gf2mFillTables(3, 0b1011);
-console.log(m.f64.gf2mMulTables(3, 0b1011, 5, 3, t.slice(0, 8), t.slice(8)));
+console.log(m.f64.gf2mMulTables(3, 0b1011, 5, 3, t.exp, t.log));
 ```
 
 Printed:
