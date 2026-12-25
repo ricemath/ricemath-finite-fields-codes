@@ -975,7 +975,72 @@ K : constant Weights.Int128_Result := Weights.Krawtchouk (2, 7, 3, 1);
 Weights.Macwilliams (2, 7, 4, A, Dual, Status);
 ```
 
-Not in this language: ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, order_of_x, is_primitive, first_irreducible, first_primitive, hamming_encode, hamming_syndrome, hamming_decode, extended_hamming_encode, extended_hamming_decode, sphere_volume, singleton_bound, hamming_bound, gilbert_varshamov_bound, plotkin_bound, griesmer_length, ntt_root, ntt, intt, convolve_mod, convolve_cyclic_mod
+### ntt
+
+**In plain words:** Turns a list of numbers into its transform, in place.
+
+**Ada call:** `Ricemath_Finite_Fields_Codes.Ntt.Ntt (F : Fp; Data : in out Poly.Vector; Root : U32; Status : out Error)`
+
+**Inputs:** `f`, a field; `data`, `n` values below `p` (unitless), `n` a power of two that divides `p - 1`; `root`, a primitive `n`-th root of unity.
+
+**Result:** `data` holds the transform. Every value is exact: the products use 64-bit integers.
+
+**It fails when:** The length is not a power of two or does not divide `p - 1`, a value is not below `p`, or `root` does not have order `n`. The `Status` is `Invalid_Input` with the name `data` or `root`.
+
+**Units and errors:** the inputs and results are whole numbers below `p` (unitless). The error kind is in the `Status` of the result; no value is rounded.
+
+**Example:** for `p = 17` and `root = 4`.
+
+```ada
+Data : Poly.Vector := [1, 2, 3, 4];
+Ntt.Ntt (F, Data, 4, Status);  --  Data is [10, 7, 15, 6]
+```
+
+### intt
+
+**In plain words:** Undoes the forward transform and gives back the original list.
+
+**Ada call:** `Ricemath_Finite_Fields_Codes.Ntt.Intt (F : Fp; Data : in out Poly.Vector; Root : U32; Status : out Error)`
+
+**Inputs:** `f`, a field; `data`, `n` values below `p` (unitless); `root`, the same root as for the forward transform.
+
+**Result:** `data` holds the inverse transform. Every value is exact.
+
+**It fails when:** As for `Ntt`: `Invalid_Input` with the name `data` or `root`.
+
+**Units and errors:** the inputs and results are whole numbers below `p` (unitless). The error kind is in the `Status` of the result; no value is rounded.
+
+**Example:** for `p = 17` and `root = 4`.
+
+```ada
+Data : Poly.Vector := [10, 7, 15, 6];
+Ntt.Intt (F, Data, 4, Status);  --  Data is [1, 2, 3, 4]
+```
+
+### convolve_mod
+
+**In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+
+**Ada call:** `Ricemath_Finite_Fields_Codes.Ntt.Convolve_Mod (F : Fp; A, B : Poly.Vector; Output, Scratch : in out Poly.Vector; Length : out Natural; Status : out Error)`
+
+**Inputs:** `f`, a field; `a` and `b`, non-empty lists of values below `p`; `output` and `scratch`, buffers with room for `n` values, `n` the power of two at or above `a'Length + b'Length - 1`.
+
+**Result:** `length`, the number `a'Length + b'Length - 1`. The product is at the start of `output`. Every value is exact.
+
+**It fails when:** An input is empty or has a value not below `p` (name `a` or `b`), `n` does not divide `p - 1` (name `n`), or `output` or `scratch` is too short (`Buffer_Too_Small`).
+
+**Units and errors:** the inputs and results are whole numbers below `p` (unitless). The error kind is in the `Status` of the result; no value is rounded.
+
+**Example:** for `p = 17` and `root = 4`.
+
+```ada
+Ntt.Convolve_Mod (F, [1, 6], [16, 4, 9], Output, Scratch, Length, Status);
+--  Length is 4 and Output (0 .. 3) is [16, 15, 16, 3]
+```
+
+Not in this language: ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, order_of_x, is_primitive, first_irreducible, first_primitive, hamming_encode, hamming_syndrome, hamming_decode, extended_hamming_encode, extended_hamming_decode, sphere_volume, singleton_bound, hamming_bound, gilbert_varshamov_bound, plotkin_bound, griesmer_length, ntt_root, convolve_cyclic_mod
+
+Reason: `ntt_root` and `convolve_cyclic_mod` are not ported to Ada in this release; pass a root that you know to `Ntt`.
 
 ## Example
 

@@ -26,6 +26,8 @@ t/16-reed_muller.t
 lib/Math/RiceMath/FiniteFieldsCodes/Sqfree.pm
 lib/Math/RiceMath/FiniteFieldsCodes/Factor.pm
 lib/Math/RiceMath/FiniteFieldsCodes/Weights.pm
+lib/Math/RiceMath/FiniteFieldsCodes/Ntt.pm
+t/18-ntt.t
 t/17-sqfree.t
 examples/example.pl
 t/20-docs.t
