@@ -13,10 +13,7 @@ with Ricemath_Finite_Fields_Codes.Poly;
 
 package body More_Tests is
    package Fld renames Ricemath_Finite_Fields_Codes.Field;
-   use type Bounds.U128;
    use type U32;
-   use type U64;
-   use type Poly.Vector;
 
    function Trim (S : String) return String
    is (Ada.Strings.Fixed.Trim (S, Ada.Strings.Left));
@@ -258,7 +255,8 @@ package body More_Tests is
       Replay_Rows (More, "ntt::convolve_cyclic_mod", 10);
       --  Given an invalid input, the error names the argument.
       Assert
-        (Bounds.Hamming_Bound (1, 7, 3).Status = Invalid ("q", "must be at least 2"),
+        (Error_Text (Bounds.Hamming_Bound (1, 7, 3).Status)
+         = "InvalidInput:q",
          "q below 2");
       Assert
         (Bounds.Sphere_Volume (2, 3, 4).Status.Kind = Invalid_Input,
