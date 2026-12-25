@@ -1251,7 +1251,11 @@ Reed-Solomon functions work on lists of symbols. Each symbol is a number below t
 
 **Method:** It finds the error locator with the Berlekamp-Massey method, and finds the error values with the Forney method.
 
-### Gf2m
+## Reed-Solomon over GF(2^m) (Rust only)
+
+These functions are in the Rust module `rs_gf2m` and are not at the crate root. The other languages get them in later tasks. Each section has the same labels as the sections above.
+
+#### Gf2m
 
 **In plain words:** The field with `2^m` elements (`m` from 2 to 16), for example the 256 elements of bytes. Its methods are `new`, `add`, `mul`, `pow`, `inv`, `fill_tables` and `mul_tables`.
 
@@ -1276,7 +1280,7 @@ assert_eq!(f.mul(2, 0x80), Ok(0x1D));
 assert_eq!(f.add(3, 5), Ok(6));
 ```
 
-### rs2m_generator
+#### rs2m_generator
 
 **In plain words:** Builds the generator polynomial of a Reed-Solomon code over `GF(2^m)`.
 
@@ -1302,7 +1306,7 @@ assert_eq!(rs2m_generator(f, 2, 1, &mut g), Ok(3));
 assert_eq!(g, [8, 6, 1]);
 ```
 
-### rs2m_encode
+#### rs2m_encode
 
 **In plain words:** Turns `k` message symbols into a code word of `n` symbols over `GF(2^m)`, with check symbols in front.
 
@@ -1328,7 +1332,7 @@ rs2m_encode(f, 15, 11, 1, &[1; 11], &mut c, &mut s).unwrap();
 assert_eq!(&c[4..], &[1; 11]);
 ```
 
-### rs2m_encode_bytes
+#### rs2m_encode_bytes
 
 **In plain words:** The byte version of [rs2m_encode](#rs2m_encode), for the field with 256 elements.
 
@@ -1354,7 +1358,7 @@ rs2m_encode_bytes(f, 255, 239, 0, &[7; 239], &mut c, &mut s).unwrap();
 assert_eq!(&c[16..20], &[7; 4]);
 ```
 
-### rs2m_syndromes
+#### rs2m_syndromes
 
 **In plain words:** Computes the check values `S_i = word(a^(first_root + i))` of a word over `GF(2^m)`.
 
@@ -1380,7 +1384,7 @@ rs2m_syndromes(f, 15, 11, 0, &[0; 15], &mut s).unwrap();
 assert_eq!(s, [0; 4]);
 ```
 
-### rs2m_syndromes_bytes
+#### rs2m_syndromes_bytes
 
 **In plain words:** The byte version of [rs2m_syndromes](#rs2m_syndromes), for the field with 256 elements.
 
@@ -1406,7 +1410,7 @@ rs2m_syndromes_bytes(f, 255, 239, 1, &[0; 255], &mut s).unwrap();
 assert_eq!(s, [0; 16]);
 ```
 
-### rs2m_decode
+#### rs2m_decode
 
 **In plain words:** Repairs a word over `GF(2^m)` that has `v` wrong symbols at unknown places and `e` erased places, when `2v + e` is at most `n - k`.
 
@@ -1436,7 +1440,7 @@ assert_eq!(rs2m_decode(f, 15, 11, 1, &w, &[], &mut out, &mut s), Ok(1));
 assert_eq!(out, c);
 ```
 
-### rs2m_decode_bytes
+#### rs2m_decode_bytes
 
 **In plain words:** The byte version of [rs2m_decode](#rs2m_decode), for the field with 256 elements.
 
