@@ -44,7 +44,8 @@ is
 
    function Encode (R : U32; Message : U64) return U64;
    function Encode (R : U32; Message : U64) return U64 is
-      N      : constant U32 := Interfaces.Shift_Left (U32 (1), Natural (R)) - 1;
+      N      : constant U32 :=
+        Interfaces.Shift_Left (U32 (1), Natural (R)) - 1;
       Word   : U64 := 0;
       Source : U32 := 0;
       Parity_Position : U32 := 1;
@@ -80,7 +81,8 @@ is
 
    function Extract (R : U32; Word : U64) return U64;
    function Extract (R : U32; Word : U64) return U64 is
-      N      : constant U32 := Interfaces.Shift_Left (U32 (1), Natural (R)) - 1;
+      N      : constant U32 :=
+        Interfaces.Shift_Left (U32 (1), Natural (R)) - 1;
       Result : U64 := 0;
       Target : U32 := 0;
    begin
@@ -110,7 +112,8 @@ is
       end;
    end Hamming_Syndrome;
 
-   function Extended_Hamming_Encode (R : U32; Message : U64) return Word_Result
+   function Extended_Hamming_Encode
+     (R : U32; Message : U64) return Word_Result
    is
    begin
       if not Valid_R (R) then
@@ -131,7 +134,8 @@ is
       end;
    end Extended_Hamming_Encode;
 
-   function Extended_Hamming_Decode (R : U32; Word : U64) return Decoded_Result
+   function Extended_Hamming_Decode
+     (R : U32; Word : U64) return Decoded_Result
    is
    begin
       if not Valid_R (R) then

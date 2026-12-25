@@ -1,6 +1,8 @@
 package body Ricemath_Finite_Fields_Codes.Bounds
   with SPARK_Mode => Off
 is
+   use type U32;
+   use type U64;
    use type U128;
 
    Max : constant U128 := U128'Last;
@@ -199,7 +201,8 @@ is
       elsif D mod 2 = 1 and then N2 = 2 * D2 + 1 then
          return (Value => 4 * D2 + 4, Status => (Kind => Ok));
       else
-         return Fail (No_Value_Error ("Plotkin bound condition does not hold"));
+         return
+           Fail (No_Value_Error ("Plotkin bound condition does not hold"));
       end if;
       return (Value => 2 * (Numerator / Denominator), Status => (Kind => Ok));
    end Plotkin_Bound;

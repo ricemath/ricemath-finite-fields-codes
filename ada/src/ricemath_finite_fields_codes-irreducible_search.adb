@@ -5,12 +5,12 @@ package body Ricemath_Finite_Fields_Codes.Irreducible_Search
 is
    use type U32;
    use type U64;
-   use type Poly.Vector;
 
    Overflow_Text : constant String := "p^m - 1 exceeds u64";
 
    --  p**M - 1 in a U64, or False when it does not fit.
-   procedure Group_Size (F : Fp; M : Natural; Size : out U64; Fits : out Boolean);
+   procedure Group_Size
+     (F : Fp; M : Natural; Size : out U64; Fits : out Boolean);
    procedure Group_Size
      (F : Fp; M : Natural; Size : out U64; Fits : out Boolean)
    is
@@ -71,8 +71,10 @@ is
       Factor (Size, List, Count);
       for I in 1 .. Count loop
          while E mod List (I) = 0 loop
-            Poly.Pow_Mod (F, [0, 1], E / List (I), Modulus, Result, Len, Status);
-            exit when Status.Kind /= Ok or else Len /= 1 or else Result (0) /= 1;
+            Poly.Pow_Mod
+              (F, [0, 1], E / List (I), Modulus, Result, Len, Status);
+            exit when
+              Status.Kind /= Ok or else Len /= 1 or else Result (0) /= 1;
             E := E / List (I);
          end loop;
       end loop;
@@ -131,7 +133,8 @@ is
                         Status := R.Status;
                         return;
                      end if;
-                     if R.Value and then (not Primitive or else Has_Order (F, C, Size))
+                     if R.Value
+                       and then (not Primitive or else Has_Order (F, C, Size))
                      then
                         for J in Output'Range loop
                            Output (J) :=
