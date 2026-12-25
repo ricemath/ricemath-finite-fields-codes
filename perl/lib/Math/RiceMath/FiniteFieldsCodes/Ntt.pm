@@ -187,7 +187,6 @@ sub convolve_cyclic_mod {
     _invalid( 'b', 'length must equal the length of a' ) if @{$b} != $n;
     _values( 'a', $p, $a );
     _values( 'b', $p, $b );
-
     for my $pair ( [ 'out', $out ], [ 'scratch', $scratch ] ) {
         ( $ERROR . 'BufferTooSmall' )->throw( name => $pair->[0], needed => $n )
             if @{ $pair->[1] } < $n;
