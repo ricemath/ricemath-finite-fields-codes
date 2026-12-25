@@ -19,12 +19,15 @@ formula: "Rabin: x^(p^n) = x mod f and gcd(x^(p^(n/q)) - x, f) = 1 for each prim
 range_note: "f of degree 1..=MAX_DEGREE, coefficients below p (else InvalidInput f); m in 1..=MAX_DEGREE (InvalidInput m); counts: m in 1..=MAX_DEGREE checked first; count_irreducible requires p^m and intermediate sums in u128; count_primitive requires p^m - 1 in u64 (Overflow)"
 citations:
   - source: "Lidl, R. and Niederreiter, H., Finite Fields (book; not read in the seed session)"
+    work: lidl1997
     locator: "missing"
     read: none
   - source: "von zur Gathen, J. and Gerhard, J., Modern Computer Algebra (book; not read in the seed session)"
+    work: gathen2013
     locator: "missing"
     read: none
   - source: "Rabin, M. O., Probabilistic algorithms in finite fields (paper, 1980; not read in the seed session)"
+    work: rabin1980
     locator: "missing"
     read: none
   - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"

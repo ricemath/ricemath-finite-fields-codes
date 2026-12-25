@@ -106,6 +106,9 @@ impl ExtField {
     /// checks whether the quotient is a field.
     ///
     /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Quotient_ring).
+    ///
+    /// # References
+    /// - Method: `docs/methods/ext.md#extfieldnew`.
     pub fn new(field: Fp, modulus: &[u32]) -> Result<Self, Error> {
         if modulus.iter().any(|&c| c >= field.modulus()) {
             return Err(invalid("modulus", "each coefficient must be below p"));
@@ -154,6 +157,9 @@ impl ExtField {
     /// [`Self::new`] selects the modulus; [`Self::add`] writes an element of this length.
     ///
     /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Quotient_ring).
+    ///
+    /// # References
+    /// - Method: `docs/methods/ext.md#extfielddegree`.
     #[must_use]
     pub const fn degree(&self) -> usize {
         self.m
@@ -202,6 +208,9 @@ impl ExtField {
     /// [`Self::sub`] subtracts; [`Self::mul`] multiplies modulo the modulus.
     ///
     /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Quotient_ring).
+    ///
+    /// # References
+    /// - Method: `docs/methods/ext.md#extfieldadd`.
     pub fn add(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
@@ -245,6 +254,9 @@ impl ExtField {
     /// [`Self::add`] adds; [`Self::mul`] multiplies modulo the modulus.
     ///
     /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Quotient_ring).
+    ///
+    /// # References
+    /// - Method: `docs/methods/ext.md#extfieldsub`.
     pub fn sub(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
@@ -289,6 +301,9 @@ impl ExtField {
     /// [`Self::pow`] raises to an integer power; [`Self::inv`] finds a multiplicative inverse.
     ///
     /// Reading aid: [Polynomial quotient rings](https://en.wikipedia.org/wiki/Quotient_ring).
+    ///
+    /// # References
+    /// - Method: `docs/methods/ext.md#extfieldmul`.
     pub fn mul(&self, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         check_room("out", out, self.m)?;
@@ -335,6 +350,10 @@ impl ExtField {
     /// for elements that cannot be inverted.
     ///
     /// Reading aid: [Extended Euclidean algorithm](https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm).
+    ///
+    /// # References
+    /// - Method: `docs/methods/ext.md#extfieldinv`.
+    /// - algorithm: `von zur Gathen and Gerhard 2013`, locator missing, not read.
     pub fn inv(&self, a: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let a = self.check("a", a)?;
         check_room("out", out, self.m)?;
@@ -391,6 +410,9 @@ impl ExtField {
     /// [`Self::frobenius`] specializes to exponent `p`; [`Self::inv`] inverts a unit.
     ///
     /// Reading aid: [Exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring).
+    ///
+    /// # References
+    /// - Method: `docs/methods/ext.md#extfieldpow`.
     pub fn pow(&self, a: &[u32], e: u64, out: &mut [u32]) -> Result<(), Error> {
         let a = self.check("a", a)?;
         check_room("out", out, self.m)?;
@@ -435,6 +457,9 @@ impl ExtField {
     /// [`Self::pow`] accepts any `u64` exponent; [`Self::trace`] returns a base-field scalar.
     ///
     /// Reading aid: [Frobenius map](https://en.wikipedia.org/wiki/Frobenius_endomorphism).
+    ///
+    /// # References
+    /// - Method: `docs/methods/ext.md#extfieldfrobenius`.
     pub fn frobenius(&self, a: &[u32], out: &mut [u32]) -> Result<(), Error> {
         self.pow(a, u64::from(self.field.modulus()), out)
     }
@@ -491,6 +516,10 @@ impl ExtField {
     /// [`Self::norm`] computes the determinant instead; [`Self::frobenius`] computes `a^p`.
     ///
     /// Reading aid: [Field trace](https://en.wikipedia.org/wiki/Field_trace).
+    ///
+    /// # References
+    /// - Method: `docs/methods/ext.md#extfieldtrace`.
+    /// - formula: `Lidl and Niederreiter 1997`, locator missing, not read.
     pub fn trace(&self, a: &[u32]) -> Result<u32, Error> {
         let a = self.check("a", a)?;
         let mut sum = 0;
@@ -535,6 +564,10 @@ impl ExtField {
     /// with nonzero norm.
     ///
     /// Reading aid: [Field norm](https://en.wikipedia.org/wiki/Field_norm).
+    ///
+    /// # References
+    /// - Method: `docs/methods/ext.md#extfieldnorm`.
+    /// - formula: `Lidl and Niederreiter 1997`, locator missing, not read.
     pub fn norm(&self, a: &[u32]) -> Result<u32, Error> {
         let a = self.check("a", a)?;
         let mut rows = self.matrix(&a)?;
@@ -585,6 +618,10 @@ impl ExtField {
     /// [`Self::order`] computes the multiplicative order; [`Self::pow`] evaluates powers.
     ///
     /// Reading aid: [Minimal polynomials](https://en.wikipedia.org/wiki/Minimal_polynomial_(field_theory)).
+    ///
+    /// # References
+    /// - Method: `docs/methods/ext.md#extfieldmin_poly`.
+    /// - algorithm: `Lidl and Niederreiter 1997`, locator missing, not read.
     pub fn min_poly(&self, a: &[u32], out: &mut [u32]) -> Result<usize, Error> {
         let a = self.check("a", a)?;
         check_room("out", out, self.m + 1)?;
@@ -656,6 +693,10 @@ impl ExtField {
     /// [`Self::min_poly`] gives an annihilating polynomial; [`Self::pow`] computes powers.
     ///
     /// Reading aid: [Multiplicative order](https://en.wikipedia.org/wiki/Multiplicative_order).
+    ///
+    /// # References
+    /// - Method: `docs/methods/ext.md#extfieldorder`.
+    /// - algorithm: `Lidl and Niederreiter 1997`, locator missing, not read.
     pub fn order(&self, a: &[u32]) -> Result<u64, Error> {
         let a = self.check("a", a)?;
         let overflow = Error::Overflow {

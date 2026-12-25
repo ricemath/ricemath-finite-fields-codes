@@ -172,6 +172,11 @@ pub(crate) fn check_code(m: u32, prim: u32, t: u32) -> Result<(u32, u64), Error>
 /// - [`rs_generator`](crate::rs_generator): the generator of a Reed-Solomon code over GF(p).
 ///
 /// Reading aid: [BCH codes](https://en.wikipedia.org/wiki/BCH_code).
+///
+/// # References
+/// - Method: `docs/methods/bch.md#bch_generator`.
+/// - formula: `MacWilliams and Sloane 1977`, locator missing, not read.
+/// - see-also: `Lidl and Niederreiter 1997`, locator missing, not read.
 pub fn bch_generator(m: u32, prim: u32, t: u32) -> Result<u64, Error> {
     check_code(m, prim, t).map(|(_, g)| g)
 }
@@ -206,6 +211,9 @@ pub fn bch_generator(m: u32, prim: u32, t: u32) -> Result<u64, Error> {
 /// - [`rm_dimension`](crate::rm_dimension): the dimension of a Reed-Muller code.
 ///
 /// Reading aid: [BCH codes](https://en.wikipedia.org/wiki/BCH_code).
+///
+/// # References
+/// - Method: `docs/methods/bch.md#bch_dimension`.
 pub fn bch_dimension(m: u32, prim: u32, t: u32) -> Result<u32, Error> {
     let (n, g) = check_code(m, prim, t)?;
     Ok(n - g.ilog2())
@@ -245,6 +253,10 @@ pub fn bch_dimension(m: u32, prim: u32, t: u32) -> Result<u32, Error> {
 /// - [`hamming_encode`](crate::hamming_encode): a single-error-correcting binary code.
 ///
 /// Reading aid: [BCH codes](https://en.wikipedia.org/wiki/BCH_code).
+///
+/// # References
+/// - Method: `docs/methods/bch.md#bch_encode`.
+/// - see-also: `MacWilliams and Sloane 1977`, locator missing, not read.
 pub fn bch_encode(m: u32, prim: u32, t: u32, message: u64) -> Result<u64, Error> {
     let (n, g) = check_code(m, prim, t)?;
     let degree = g.ilog2();
@@ -290,6 +302,9 @@ pub fn bch_encode(m: u32, prim: u32, t: u32, message: u64) -> Result<u64, Error>
 /// - [`rs_syndromes`](crate::rs_syndromes): the syndromes of a Reed-Solomon word over GF(p).
 ///
 /// Reading aid: [BCH codes](https://en.wikipedia.org/wiki/BCH_code).
+///
+/// # References
+/// - Method: `docs/methods/bch.md#bch_syndromes`.
 pub fn bch_syndromes(m: u32, prim: u32, t: u32, word: u64, out: &mut [u32]) -> Result<(), Error> {
     let (n, _) = check_code(m, prim, t)?;
     if word >= 1_u64 << n {
@@ -338,6 +353,10 @@ fn binary_rem(mut a: u64, b: u64) -> u64 {
 /// [`cyclic_encode`] encodes with either returned generator.
 ///
 /// Reading aid: [Quadratic-residue codes](https://en.wikipedia.org/wiki/Quadratic_residue_code).
+///
+/// # References
+/// - Method: `docs/methods/bch.md#qr_generators`.
+/// - formula: `MacWilliams and Sloane 1977`, locator missing, not read.
 pub fn qr_generators(n: u32) -> Result<(u64, u64), Error> {
     if !(7..=63).contains(&n) || !matches!(n % 8, 1 | 7) || !crate::field::is_prime(n) {
         return Err(invalid(
@@ -397,6 +416,9 @@ pub fn qr_generators(n: u32) -> Result<(u64, u64), Error> {
 /// [`qr_generators`] and [`bch_generator`] construct suitable generator masks.
 ///
 /// Reading aid: [Cyclic codes](https://en.wikipedia.org/wiki/Cyclic_code).
+///
+/// # References
+/// - Method: `docs/methods/bch.md#cyclic_encode`.
 pub fn cyclic_encode(n: u32, g: u64, message: u64) -> Result<u64, Error> {
     if !(2..=63).contains(&n) {
         return Err(invalid("n", "must be in 2..=63"));

@@ -108,6 +108,11 @@ fn locator(syndromes: &[u32], n: u32, prim: u32, m: u32) -> Result<([u32; 65], u
 /// - [`rs_decode`](crate::rs_decode()): corrects symbol errors of a Reed-Solomon code.
 ///
 /// Reading aid: [BCH decoding](https://en.wikipedia.org/wiki/BCH_code).
+///
+/// # References
+/// - Method: `docs/methods/bch_decode.md#bch_decode`.
+/// - algorithm: `Massey 1969`, locator missing, not read.
+/// - see-also: `Bose and Ray-Chaudhuri 1960`, locator missing, not read.
 pub fn bch_decode(m: u32, prim: u32, t: u32, word: u64) -> Result<BinaryDecoded, Error> {
     let (n, generator) = check_code(m, prim, t)?;
     if word >= 1_u64 << n {

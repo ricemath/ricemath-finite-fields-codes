@@ -57,6 +57,9 @@ fi
 bad=$(printf '%s\n' "$tracked" | grep -E "$scratch_re" || true)
 if [ -n "$bad" ]; then fail "tracked scratch, build or object file (git rm it and ignore it): $bad"; fi
 
+step "bibliography register: functions, methods, sources and written files"
+python3 -I tools/bibliography.py --check
+
 step "user pages: plain words, footer and banned text"
 python3 tools/check_pages.py --self-test
 python3 tools/check_pages.py

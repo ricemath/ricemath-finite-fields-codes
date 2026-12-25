@@ -13,9 +13,11 @@ formula: "Lambda from the 2t syndromes by Berlekamp-Massey over GF(2^m); the err
 range_note: "as bch_syndromes; no codeword within t: DecodingFailure"
 citations:
   - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
+    work: macwilliams1977
     locator: "missing"
     read: none
   - source: "Massey, J. L., Shift-register synthesis and BCH decoding (paper, 1969; not read in the seed session)"
+    work: massey1969
     locator: "missing"
     read: none
   - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"

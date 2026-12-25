@@ -17,9 +17,11 @@ formula: "parity bits at the power-of-two positions; syndrome = XOR of the posit
 range_note: "r in 2..=6 (else InvalidInput r); message below 2^k (InvalidInput message); word below 2^n (InvalidInput word); a double error of the extended code: DecodingFailure"
 citations:
   - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
+    work: macwilliams1977
     locator: "missing"
     read: none
   - source: "Hamming, R. W., Error detecting and error correcting codes (paper, 1950; not read in the seed session)"
+    work: hamming1950
     locator: "missing"
     read: none
   - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"

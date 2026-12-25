@@ -15,6 +15,7 @@ formula: "A_w = number of messages with codeword weight w; K_j(x) = sum_s (-1)^s
 range_note: "n in 1..=64, k in 1..=n, p^k <= 2^24 (else InvalidInput n or k), generator k n entries below p; q >= 2, j, x <= n <= 64; a not a distribution of a linear code: InvalidInput a; an i128 or u64 overflow: Overflow"
 citations:
   - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
+    work: macwilliams1977
     locator: "missing"
     read: none
   - source: "MacWilliams, F. J., A theorem on the distribution of weights in a systematic code (paper, 1963; not read in the seed session)"
