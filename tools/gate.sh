@@ -877,7 +877,19 @@ ada_run() { # tool, then its arguments; prints one skip line when the tool is mi
 GPR=ricemath_finite_fields_codes.gpr
 ada_run gprbuild -p -q -P $GPR
 ada_run gnatformat --check -P $GPR
-ada_run gnatcheck -q -P $GPR -rules -from=gnatcheck.rules
+# gnatcheck -q prints nothing on a finding; its findings are only in gnatcheck.out (object folder).
+GNATCHECK_OUT="$RICEMATH_ADA_OBJ/obj/gnatcheck.out"
+if [ -d "$(dirname "$GNATCHECK_OUT")" ]; then : > "$GNATCHECK_OUT"; fi # empty any old file (no external rm: the gate PATH may lack it)
+if ! ada_run gnatcheck -q -P $GPR -rules -from=gnatcheck.rules; then
+  if [ -f "$GNATCHECK_OUT" ] && grep -E '[^[:space:]]+:[0-9]+:[0-9]+' "$GNATCHECK_OUT" >/dev/null; then
+    grep -E '[^[:space:]]+:[0-9]+:[0-9]+' "$GNATCHECK_OUT"
+  else
+    echo "gnatcheck failed with no finding that names a file, a line and a column"
+    echo "looked for: $GNATCHECK_OUT"
+    if [ -f "$GNATCHECK_OUT" ]; then cat "$GNATCHECK_OUT"; fi
+  fi
+  exit 1
+fi
 # One prover job for each core: a serial proof does not end in the gate time budget.
 ada_run gnatprove -P $GPR --level=2 --mode=silver -j0 -q
 if command -v gprbuild >/dev/null 2>&1 && [ -n "$ADA_AUNIT" ]; then
