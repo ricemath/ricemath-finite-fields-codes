@@ -831,6 +831,7 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_finitefieldscodes.xll target/xll/fixture_results.tsv tests/fixtures tests/data/rs_gf2m.tsv
+python3 -I excel-xll/tests/check_coverage.py capi/include/ricemath_finitefieldscodes.h excel-xll docs/excel-xll.md
 
 step "COBOL: cases from the fixtures, build over the C library, replay and extra checks (cobol/)"
 mkdir -p target/cobol
