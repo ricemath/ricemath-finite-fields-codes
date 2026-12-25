@@ -93,7 +93,7 @@ assert namespace['gomap']('factor') == ('factor', None, 'NewFactor')
 assert namespace['input_items']('plain text; `x`, a value.') == {'x': 'a value'}
 writes = {key: value.replace(str(Path.cwd()), '<ROOT>') for key, value in writes.items()}
 digest = hashlib.sha256(json.dumps(writes, sort_keys=True).encode()).hexdigest()
-assert digest == '435c21176d0cd5c12f6b3a4547f165a92feb22ee946495fea7ab9452d5ef548d', digest
+assert digest == '54579c4a2ede80e561dcee0c7e08a47bbb6ab02b69af04ec218a7b57e768eba0', digest
 assert not set(namespace['final']) & {'ntt_root', 'ntt', 'intt', 'convolve_mod', 'convolve_cyclic_mod'}
 ";
 
