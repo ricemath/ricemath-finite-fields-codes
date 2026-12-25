@@ -87,9 +87,9 @@ The index below links to the section of each function. The examples in the secti
 
 Go has no module for polynomials or for the field types, so the heading of a section shows the group, for example `poly.Add` and `Fp.Add`. The **Call** line shows the real Go name. `poly.Add` is called as `finitefieldscodes.Add`, and `Fp.New` is called as `finitefieldscodes.NewFp`.
 
-Not in this language: Fp::new, ExtField::new, ntt_root, convolve_cyclic_mod
+Not in this language: Fp::new, ExtField::new, ntt_root
 
-Reason: `ntt_root` and `convolve_cyclic_mod` are not ported to Go in this release; pass a root that you know to `Ntt`.
+Reason: `ntt_root` is not public in Go; pass a root that you know to `Ntt`.
 
 `Fp::new` and `ExtField::new` are `NewFp` and `NewExtField` in Go. They have the sections `Fp.New` and `ExtField.New`.
 
@@ -178,6 +178,7 @@ Reason: `ntt_root` and `convolve_cyclic_mod` are not ported to Go in this releas
 | [`Ntt`](#ntt) | Turns a list of numbers into its transform, in place. |
 | [`Intt`](#intt) | Undoes the forward transform and gives back the original list. |
 | [`ConvolveMod`](#convolvemod) | Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists. |
+| [`ConvolveCyclicMod`](#convolvecyclicmod) | Multiplies two lists of the same length, where the powers that pass the end wrap round to the start. |
 
 ### `Fp.New`
 
@@ -3108,6 +3109,34 @@ fmt.Println(out[:n], err)
 
 ```text
 [16 15 16 3] <nil>
+```
+
+- **Method:** It uses the transform, a product of entries, and the inverse transform.
+
+### `ConvolveCyclicMod`
+
+- **In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
+
+- **Call:** `func ConvolveCyclicMod(f Fp, a, b, out, scratch []uint32) error`
+
+- **Inputs:** `f`, a field; `a` and `b`, lists of the same length `n`, a power of two that divides `p - 1`, with values below `p`; `out` and `scratch`, slices with room for `n` values.
+
+- **Result:** The result is in the first `n` values of `out`. The function finds the root itself. Every value is exact.
+
+- **Errors:** `*InvalidInputError` with the name `a` or `b`; `*BufferTooSmallError` with the name `out` or `scratch`.
+
+- **Example:**
+
+```go
+f, _ := fc.NewFp(17)
+out := make([]uint32, 2)
+scratch := make([]uint32, 2)
+err := fc.ConvolveCyclicMod(f, []uint32{1, 2}, []uint32{3, 4}, out, scratch)
+fmt.Println(out, err)
+```
+
+```text
+[11 10] <nil>
 ```
 
 - **Method:** It uses the transform, a product of entries, and the inverse transform.

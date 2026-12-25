@@ -68,6 +68,14 @@ const bindings = {
   NTT: functions.ntt,
   INTT: functions.intt,
   CONVOLVE_MOD: functions.convolve_mod,
+  NTT_ROOT: functions.ntt_root,
+  CONVOLVE_CYCLIC_MOD: functions.convolve_cyclic_mod,
+  GF2M_ADD: functions.gf2m_add,
+  GF2M_MUL: functions.gf2m_mul,
+  GF2M_POW: functions.gf2m_pow,
+  GF2M_INV: functions.gf2m_inv,
+  GF2M_FILL_TABLES: functions.gf2m_fill_tables,
+  GF2M_MUL_TABLES: functions.gf2m_mul_tables,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./finite_fields_codes.wasm", import.meta.url));

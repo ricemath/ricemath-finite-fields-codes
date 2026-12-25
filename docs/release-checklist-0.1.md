@@ -55,7 +55,7 @@ owner checks as described in `PLAN.md`.
 The Rust test `tests::version_is_set` in `src/lib.rs` proves the following criteria in both modes:
 
 - Given the release documents, when the README rows are compared with the validation report,
-  then all 69 fixture functions have matching value and error counts.
+  then all 81 fixture functions have matching value and error counts.
 - Given the package metadata, when the version fields are inspected, then they are `0.1.0` and
   the publication guard is still present.
 - Given this checklist, when the required owner commands and recorded package result are read,

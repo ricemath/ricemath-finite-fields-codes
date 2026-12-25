@@ -8,6 +8,7 @@ with Replay_Fns;
 with Poly_Bch_Tests;
 with Bch_Decode_Tests;
 with Irreducible_Tests;
+with More_Tests;
 with Reed_Tests;
 with Factor_Tests;
 with AUnit.Assertions;
@@ -401,6 +402,8 @@ procedure Test_Runner is
         (T, Factor_Tests.Run'Access, "Square-free, factor and weights");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Ntt_Tests.Run'Access, "Number-theoretic transform fixtures");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, More_Tests.Run'Access, "Bounds, Hamming, first polynomials");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Poly_Bch_Tests.Run'Access, "Polynomial and BCH fixtures");
       AUnit.Test_Cases.Registration.Register_Routine

@@ -859,7 +859,7 @@ awk '
 diff -u target/cobol/example-expected.txt target/cobol/example-actual.txt
 
 step "Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit tests (ada/)"
-node --test ada/tests/gate.test.mjs
+node --test ada/tests/gate.test.mjs ada/tests/coverage.test.mjs
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/obj"
 # Find AUnit: the project path first, then the Alire build folder.
@@ -876,7 +876,7 @@ ada_run gprbuild -p -q -P $GPR
 ada_run gnatformat --check -P $GPR
 # gnatcheck -q prints nothing on a finding; its findings are only in gnatcheck.out (object folder).
 GNATCHECK_OUT="$RICEMATH_ADA_OBJ/obj/gnatcheck.out"
-rm -f "$GNATCHECK_OUT"
+if [ -d "$(dirname "$GNATCHECK_OUT")" ]; then : > "$GNATCHECK_OUT"; fi # empty any old file (no external rm: the gate PATH may lack it)
 if ! ada_run gnatcheck -q -P $GPR -rules -from=gnatcheck.rules; then
   if [ -f "$GNATCHECK_OUT" ] && grep -E '[^[:space:]]+:[0-9]+:[0-9]+' "$GNATCHECK_OUT" >/dev/null; then
     grep -E '[^[:space:]]+:[0-9]+:[0-9]+' "$GNATCHECK_OUT"

@@ -21,7 +21,7 @@ const FILES: [&str; 8] = [
 
 /// Argument slots by function name, in call order: `n` u32, `n:q` u64, `#n` length of list `n`,
 /// `n...` list of u32, `n...q` list of u64, `n...s` list of signed 32-bit values.
-const LAYOUTS: [(&str, &str); 62] = [
+const LAYOUTS: [(&str, &str); 68] = [
     ("is_prime", "n"),
     ("rs_generator", "p n k alpha"),
     ("rs_encode", "p n k alpha message..."),
@@ -87,6 +87,12 @@ const LAYOUTS: [(&str, &str); 62] = [
     ("convolve_mod", "p #a a... b..."),
     ("ntt_root", "p n"),
     ("convolve_cyclic_mod", "p #a a... b..."),
+    ("gf2m_add", "m polynomial a b"),
+    ("gf2m_mul", "m polynomial a b"),
+    ("gf2m_pow", "m polynomial a e:q"),
+    ("gf2m_inv", "m polynomial a"),
+    ("gf2m_fill_tables", "m polynomial"),
+    ("gf2m_mul_tables", "m polynomial a b #exp exp... log..."),
 ];
 
 type Fail<T> = Result<T, String>;

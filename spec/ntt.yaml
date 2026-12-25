@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ntt
+module: ntt
+status: implemented
+row: NTT
+functions: [ntt_root, ntt, intt, convolve_cyclic_mod, convolve_mod]
+no_rows: [ntt_root, ntt, intt, convolve_cyclic_mod, convolve_mod]
+signatures: |
+  pub fn ntt_root(field: Fp, n: usize) -> Result<u32, Error>
+  pub fn ntt(field: Fp, data: &mut [u32], root: u32) -> Result<(), Error>
+  pub fn intt(field: Fp, data: &mut [u32], root: u32) -> Result<(), Error>
+  pub fn convolve_cyclic_mod(field: Fp, a: &[u32], b: &[u32], out: &mut [u32], scratch: &mut [u32]) -> Result<(), Error>
+  pub fn convolve_mod(field: Fp, a: &[u32], b: &[u32], out: &mut [u32], scratch: &mut [u32]) -> Result<usize, Error>
+summary: "the number-theoretic transform in GF(p) and exact convolution through it"
+fixture: values.tsv ntt
+formula: "A[k] = sum over j of a[j] w^(j k) mod p for a primitive n-th root w; the inverse uses w^-1 and the factor n^-1; the product of two sequences is the inverse transform of the product of the transforms"
+range_note: "n a power of two that divides p - 1 (else InvalidInput); root of order exactly n; elements below p; convolve_mod needs a padded power-of-two length that divides p - 1"
+citations:
+  - source: "Number-theoretic transform (discrete Fourier transform over a finite field; general knowledge, no source text was read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "exact Python integers written by tools/oracle/gen_ntt.py and gen_ntt_more.py (rows in tests/data/ntt.tsv and ntt_more.tsv)"
+    test: tests/ntt_fixture.rs
+  - route: S
+    what: "the defining sum and the direct product, computed in the test without the transform"
+    test: tests/ntt.rs
+  - route: P
+    what: "the inverse transform returns the input; the length and root checks"
+    test: tests/ntt.rs
+types: [exact integers: u32 elements, usize lengths]
+# The rows of these functions are in tests/data/ntt.tsv and tests/data/ntt_more.tsv, not in values.tsv.

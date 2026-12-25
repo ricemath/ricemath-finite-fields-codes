@@ -121,7 +121,7 @@ mod tests {
                 .take_while(|line| line.starts_with('|'))
                 .filter(|line| line.starts_with("| `"))
         };
-        assert_eq!(rows().count(), 69);
+        assert_eq!(rows().count(), 81);
         let mut functions = 0;
         for entry in report.trim().trim_start_matches('{').split("},\"") {
             let Some((name, data)) = entry.split_once("\": {") else {
@@ -141,7 +141,7 @@ mod tests {
             }
             functions += 1;
         }
-        assert_eq!(functions, 69);
+        assert_eq!(functions, 81);
 
         // Given the checklist, when inspected, then owner commands and evidence exist.
         let checklist = include_str!("../docs/release-checklist-0.1.md");
