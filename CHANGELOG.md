@@ -4,6 +4,7 @@
 
 - C release: new archives for Windows on ARM64 and for the processor levels x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
 - New Rust module `ntt`: the number-theoretic transform `ntt` and `intt`, the root finder `ntt_root`, and the exact convolutions `convolve_mod` (linear) and `convolve_cyclic_mod`, in a prime field, with caller buffers and no allocation.
+- New R user page `r/README.md`: install, a complete example with its real output, how to read an error, and each function with its inputs and result. The field types, extension fields and transforms are named there as not in R.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 
