@@ -1253,6 +1253,225 @@ Reed-Solomon functions work on lists of symbols. Each symbol is a number below t
 
 **Method:** It finds the error locator with the Berlekamp-Massey method, and finds the error values with the Forney method.
 
+## Reed-Solomon over GF(2^m) (Rust only)
+
+These functions are in the Rust module `rs_gf2m` and are not at the crate root. The other languages get them in later tasks. Each section has the same labels as the sections above.
+
+#### Gf2m
+
+**In plain words:** The field with `2^m` elements (`m` from 2 to 16), for example the 256 elements of bytes. Its methods are `new`, `add`, `mul`, `pow`, `inv`, `fill_tables` and `mul_tables`.
+
+**More detail:** `Gf2m::new(m, polynomial)` checks that `x` is a primitive element of the field made by the reduction polynomial (its order is `2^m - 1`). For bytes the usual polynomial is `0x11D`. Addition is XOR. The methods work without tables; `fill_tables` fills two caller lists (powers and logarithms) and `mul_tables` uses them for speed.
+
+**How it fits:** Pass the field to [rs2m_generator](#rs2m_generator), [rs2m_encode](#rs2m_encode) and [rs2m_decode](#rs2m_decode).
+
+**Inputs:** `m`, 2 to 16; `polynomial`, with bit `m` set and constant term 1; elements `a` and `b` below `2^m`; `e`, a power; `exp`, `2^m - 1` places; `log`, `2^m` places.
+
+**Result:** A field value, or an element, or a power or inverse. `inv` of 0 has no result.
+
+**It fails when:** `m` is outside 2 to 16, the polynomial has the wrong shape or `x` is not primitive for it, an element is not below `2^m`, the inverse of 0 is asked, or a table is too short.
+
+**Method:** It tests that `x` has order `2^m - 1` by `x^((2^m - 1)/q) != 1` for each prime `q` that divides `2^m - 1`; products are shift-and-add with reduction.
+
+**Example:**
+
+```rust
+use ricemath_finite_fields_codes::rs_gf2m::Gf2m;
+let f = Gf2m::new(8, 0x11D).unwrap();
+assert_eq!(f.mul(2, 0x80), Ok(0x1D));
+assert_eq!(f.add(3, 5), Ok(6));
+```
+
+#### rs2m_generator
+
+**In plain words:** Builds the generator polynomial of a Reed-Solomon code over `GF(2^m)`.
+
+**More detail:** `g(x)` is the product of `(x + a^(first_root + i))` for `i` from 0 to `parity - 1`, with `a = x`. Symbols are numbers below `2^m`. A word has the lowest power first: the last entry of the slice is the highest power. A systematic word has the `n - k` check symbols first and then the `k` message symbols. These functions live in `ricemath_finite_fields_codes::rs_gf2m`; the field is a `Gf2m` value.
+
+**How it fits:** Use it to inspect the code that [rs2m_encode](#rs2m_encode) uses.
+
+**Inputs:** A field; `parity`, 1 to `2^m - 2`; `first_root`, 0 to `2^m - 2` (usually 0 or 1); `out`, at least `parity + 1` places.
+
+**Result:** `parity + 1`, the number of coefficients written, lowest first. The last one is 1.
+
+**It fails when:** `parity` or `first_root` is out of range, or `out` is too short.
+
+**Method:** It multiplies the linear factors one by one.
+
+**Example:**
+
+```rust
+use ricemath_finite_fields_codes::rs_gf2m::{Gf2m, rs2m_generator};
+let f = Gf2m::new(4, 0x13).unwrap();
+let mut g = [0; 3];
+assert_eq!(rs2m_generator(f, 2, 1, &mut g), Ok(3));
+assert_eq!(g, [8, 6, 1]);
+```
+
+#### rs2m_encode
+
+**In plain words:** Turns `k` message symbols into a code word of `n` symbols over `GF(2^m)`, with check symbols in front.
+
+**More detail:** The check symbols are the remainder of `message(x) * x^(n-k)` divided by `g(x)`. Shorter codes (`n` below `2^m - 1`) are allowed. Symbols are numbers below `2^m`. A word has the lowest power first: the last entry of the slice is the highest power. A systematic word has the `n - k` check symbols first and then the `k` message symbols. These functions live in `ricemath_finite_fields_codes::rs_gf2m`; the field is a `Gf2m` value.
+
+**How it fits:** Use [rs2m_syndromes](#rs2m_syndromes) to test the word and [rs2m_decode](#rs2m_decode) to repair it.
+
+**Inputs:** A field; `n`, 2 to `2^m - 1`; `k`, 1 to `n - 1`; `first_root`; `message`, `k` symbols; `out`, at least `n` places; `scratch`, at least `2 * (n - k) + 1` places.
+
+**Result:** The code word is in `out`; places after `n` are 0.
+
+**It fails when:** A number is out of range, the message has the wrong length or a symbol is not below `2^m`, or `out` or `scratch` is too short.
+
+**Method:** Division by `g(x)` with a shift register.
+
+**Example:**
+
+```rust
+use ricemath_finite_fields_codes::rs_gf2m::{Gf2m, rs2m_encode};
+let f = Gf2m::new(4, 0x13).unwrap();
+let (mut c, mut s) = ([0; 15], [0; 9]);
+rs2m_encode(f, 15, 11, 1, &[1; 11], &mut c, &mut s).unwrap();
+assert_eq!(&c[4..], &[1; 11]);
+```
+
+#### rs2m_encode_bytes
+
+**In plain words:** The byte version of [rs2m_encode](#rs2m_encode), for the field with 256 elements.
+
+**More detail:** Same layout, with `u8` symbols. The `scratch` list is still `u16`.
+
+**How it fits:** Use [rs2m_decode_bytes](#rs2m_decode_bytes) to repair the word.
+
+**Inputs:** As `rs2m_encode`, with `message` and `out` as bytes. The field must have `m = 8`.
+
+**Result:** The code word is in `out`.
+
+**It fails when:** As `rs2m_encode`, or the field does not have `m = 8`.
+
+**Method:** As `rs2m_encode`.
+
+**Example:**
+
+```rust
+use ricemath_finite_fields_codes::rs_gf2m::{Gf2m, rs2m_encode_bytes};
+let f = Gf2m::new(8, 0x11D).unwrap();
+let (mut c, mut s) = ([0_u8; 255], [0_u16; 33]);
+rs2m_encode_bytes(f, 255, 239, 0, &[7; 239], &mut c, &mut s).unwrap();
+assert_eq!(&c[16..20], &[7; 4]);
+```
+
+#### rs2m_syndromes
+
+**In plain words:** Computes the check values `S_i = word(a^(first_root + i))` of a word over `GF(2^m)`.
+
+**More detail:** A code word has all values 0. Symbols are numbers below `2^m`. A word has the lowest power first: the last entry of the slice is the highest power. A systematic word has the `n - k` check symbols first and then the `k` message symbols. These functions live in `ricemath_finite_fields_codes::rs_gf2m`; the field is a `Gf2m` value.
+
+**How it fits:** Use it after [rs2m_encode](#rs2m_encode), or to see why [rs2m_decode](#rs2m_decode) fails.
+
+**Inputs:** A field; `n`; `k`; `first_root`; `word`, `n` symbols below `2^m`; `out`, at least `n - k` places.
+
+**Result:** The `n - k` values are in `out`; places after them are 0.
+
+**It fails when:** A number is out of range, the word has the wrong length or a symbol is not below `2^m`, or `out` is too short.
+
+**Method:** Horner's rule at each root.
+
+**Example:**
+
+```rust
+use ricemath_finite_fields_codes::rs_gf2m::{Gf2m, rs2m_syndromes};
+let f = Gf2m::new(4, 0x13).unwrap();
+let mut s = [0; 4];
+rs2m_syndromes(f, 15, 11, 0, &[0; 15], &mut s).unwrap();
+assert_eq!(s, [0; 4]);
+```
+
+#### rs2m_syndromes_bytes
+
+**In plain words:** The byte version of [rs2m_syndromes](#rs2m_syndromes), for the field with 256 elements.
+
+**More detail:** The word has `u8` symbols; the values are `u16`.
+
+**How it fits:** Use it with [rs2m_encode_bytes](#rs2m_encode_bytes).
+
+**Inputs:** As `rs2m_syndromes`, with `word` as bytes. The field must have `m = 8`.
+
+**Result:** The values are in `out`.
+
+**It fails when:** As `rs2m_syndromes`, or the field does not have `m = 8`.
+
+**Method:** As `rs2m_syndromes`.
+
+**Example:**
+
+```rust
+use ricemath_finite_fields_codes::rs_gf2m::{Gf2m, rs2m_syndromes_bytes};
+let f = Gf2m::new(8, 0x11D).unwrap();
+let mut s = [9; 16];
+rs2m_syndromes_bytes(f, 255, 239, 1, &[0; 255], &mut s).unwrap();
+assert_eq!(s, [0; 16]);
+```
+
+#### rs2m_decode
+
+**In plain words:** Repairs a word over `GF(2^m)` that has `v` wrong symbols at unknown places and `e` erased places, when `2v + e` is at most `n - k`.
+
+**More detail:** The output is the code word, and the return value counts the changed symbols. It uses an erasure locator, Berlekamp-Massey, a root search over the used places, Forney's formula with the factor `X^(1 - first_root)`, and a last check that all check values of the result are 0. If no code word is in reach it returns a decoding failure, and `out` and `word` are not changed. Symbols are numbers below `2^m`. A word has the lowest power first: the last entry of the slice is the highest power. A systematic word has the `n - k` check symbols first and then the `k` message symbols. These functions live in `ricemath_finite_fields_codes::rs_gf2m`; the field is a `Gf2m` value.
+
+**How it fits:** Use [rs2m_encode](#rs2m_encode) to prepare words.
+
+**Inputs:** A field; `n`; `k`; `first_root`; `word`, `n` symbols; `erasures`, distinct places below `n`, at most `n - k`; `out`, at least `n` places; `scratch`, at least `8 * (n - k + 1)` places.
+
+**Result:** The number of changed symbols. The repaired word is in `out`.
+
+**It fails when:** An input is out of range, a place is repeated, a list is too short, or the word is not decodable (a decoding failure).
+
+**Method:** Berlekamp-Massey seeded with the erasure locator, then a root search and Forney's formula.
+
+**Example:**
+
+```rust
+use ricemath_finite_fields_codes::rs_gf2m::{Gf2m, rs2m_decode, rs2m_encode};
+let f = Gf2m::new(4, 0x13).unwrap();
+let (mut c, mut s) = ([0; 15], [0; 40]);
+rs2m_encode(f, 15, 11, 1, &[3; 11], &mut c, &mut s).unwrap();
+let mut w = c;
+w[2] ^= 5;
+let mut out = [0; 15];
+assert_eq!(rs2m_decode(f, 15, 11, 1, &w, &[], &mut out, &mut s), Ok(1));
+assert_eq!(out, c);
+```
+
+#### rs2m_decode_bytes
+
+**In plain words:** The byte version of [rs2m_decode](#rs2m_decode), for the field with 256 elements.
+
+**More detail:** The word and the result have `u8` symbols. The `scratch` list is `u16` and needs `8 * (n - k + 1)` places.
+
+**How it fits:** Use it with [rs2m_encode_bytes](#rs2m_encode_bytes).
+
+**Inputs:** As `rs2m_decode`, with `word` and `out` as bytes. The field must have `m = 8`.
+
+**Result:** The number of changed symbols. The repaired word is in `out`.
+
+**It fails when:** As `rs2m_decode`, or the field does not have `m = 8`.
+
+**Method:** As `rs2m_decode`.
+
+**Example:**
+
+```rust
+use ricemath_finite_fields_codes::rs_gf2m::{Gf2m, rs2m_decode_bytes, rs2m_encode_bytes};
+let f = Gf2m::new(8, 0x11D).unwrap();
+let (mut c, mut s) = ([0_u8; 255], [0_u16; 136]);
+rs2m_encode_bytes(f, 255, 239, 0, &[7; 239], &mut c, &mut s).unwrap();
+let mut w = c;
+w[100] ^= 0x55;
+let mut out = [0_u8; 255];
+assert_eq!(rs2m_decode_bytes(f, 255, 239, 0, &w, &[], &mut out, &mut s), Ok(1));
+assert_eq!(out, c);
+```
+
 ## Reed-Muller codes
 
 Reed-Muller functions work on binary words. The parameter `m` is from 1 to 6, and `r` is from 0 to `m`.
