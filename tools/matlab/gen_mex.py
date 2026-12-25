@@ -70,8 +70,12 @@ def slice_binding(
             if kind in SYMBOL_KINDS and buffered:
                 # Symbol buffers: 2^16 entries; the decoder scratch needs 8(n-k+1) entries.
                 capacity = 524296 if key == "scratch" else 65536
-                lines.append(f"    static {kind} {key}[{capacity}];")
-                lines.append(f"    memset({key}, 0, sizeof({key}));")
+                lines.extend(
+                    (
+                        f"    static {kind} {key}[{capacity}];",
+                        f"    memset({key}, 0, sizeof({key}));",
+                    )
+                )
             elif kind.endswith("Factor"):
                 lines.append(f"    {kind} *{key} = mxCalloc({capacity}, sizeof(*{key}));")
             else:
