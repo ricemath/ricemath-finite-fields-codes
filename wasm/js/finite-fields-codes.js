@@ -148,7 +148,7 @@ const shape = {
   degree: (r) => freeze({ degree: r.f(0), found: r.f(1) !== 0 }),
   generators: (r) => freeze({ g1: r.u(0), g2: r.u(1) }),
   decoded: (r) => freeze({ codeword: r.u(0), message: r.u(1), errors: r.f(2) }),
-  tables: (r) => freeze({ exp: r.fs(0, r.n / 2), log: r.fs(r.n / 2, r.n / 2) }),
+  tables: (r) => freeze({ exp: r.fs(1, r.f(0)), log: r.fs(1 + r.f(0), r.n - 1 - r.f(0)) }),
   rsDecoded: (r) => freeze({ errors: r.f(0), codeword: r.fs(1, r.n - 1) }),
   divRem: (r) => {
     const q = r.f(0);

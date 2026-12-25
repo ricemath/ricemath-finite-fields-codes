@@ -181,11 +181,13 @@ fn errors_then(errors: usize, word: Vec<f64>) -> Vec<f64> {
     out.extend(word);
     out
 }
+// The result is the length of `exp` (`2^m - 1`), then `exp`, then `log` (`2^m` entries).
 fn tables(f: rs_gf2m::Gf2m) -> Result<Vec<f64>, Error> {
     let mut exp = vec![0_u16; f.order()];
-    let mut log = vec![0_u16; f.order()];
+    let mut log = vec![0_u16; f.order() + 1];
     f.fill_tables(&mut exp, &mut log)?;
-    let mut out = slots16(&exp);
+    let mut out = vec![f64::from(u32::try_from(exp.len()).unwrap_or(0))];
+    out.extend(slots16(&exp));
     out.extend(slots16(&log));
     Ok(out)
 }

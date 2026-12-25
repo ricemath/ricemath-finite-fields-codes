@@ -28,6 +28,11 @@ for (const line of rows) {
   try {
     if (kind === "mul") {
       if (f.gf2mMul(M, P, Number(a), Number(b)) !== Number(out)) note(line, "mul");
+      if (M <= 8) {
+        const t = f.gf2mFillTables(M, P);
+        if (t.exp.length !== (1 << M) - 1 || t.log.length !== 1 << M) note(line, "table sizes");
+        if (f.gf2mMulTables(M, P, Number(a), Number(b), t.exp, t.log) !== Number(out)) note(line, "mul tables");
+      }
       if (f.gf2mAdd(M, P, Number(a), Number(b)) !== (Number(a) ^ Number(b))) note(line, "add");
     } else if (kind === "inv") {
       if (f.gf2mInv(M, P, Number(a)) !== Number(out)) note(line, "inv");
