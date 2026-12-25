@@ -241,7 +241,7 @@ ALLOWED = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
-PREFIXES = ("src/", "tests/", "examples/")
+PREFIXES = ("src/", "tests/", "examples/", "benches/")
 # Extra paths of the Cargo.toml include list; src/lib.rs reads each (docs/release-checklist-0.1.md).
 EXTRA = ("docs/validation-report.json", "docs/release-checklist-0.1.md")
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
@@ -285,6 +285,10 @@ if size > LIMIT:
     fail(f"archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
+
+step "crates.io package: every named bench, test and example file is packed (standard-library check)"
+python3 -I tools/check_package_files.py --self-test
+cargo package --list --allow-dirty --offline | python3 -I tools/check_package_files.py
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
