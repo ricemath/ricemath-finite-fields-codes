@@ -1079,6 +1079,88 @@ string Version()
 
 **Result:** The C library version as a string.
 
+### Ntt
+
+```csharp
+uint[] Ntt(uint field, ReadOnlySpan<uint> data, uint root)
+```
+
+**In plain words:** Gives the number-theoretic transform of a list of values: the same sum as the discrete Fourier transform, but in a prime field, so the values stay exact whole numbers.
+
+**Inputs:** `field`, the prime `p`; `data`, values below `p`, with a length that is a power of two; `root`, a root of unity whose order equals that length (see `NttRoot`).
+
+**Result:** The transformed values, with the same length as `data`.
+
+**It fails when:** `field` is not a prime, a value is not below `p`, the length is not a power of two, or `root` does not have an order equal to the length. The exception has the kind `ErrorKind.InvalidInput`.
+
+**Method:** The fast transform with exact integer arithmetic.
+
+C# returns the result; no output buffer or capacity argument is needed.
+
+### Intt
+
+```csharp
+uint[] Intt(uint field, ReadOnlySpan<uint> data, uint root)
+```
+
+**In plain words:** Undoes `Ntt`: gives back the list of values from its transform.
+
+**Inputs:** As for `Ntt`: the transformed values and the same `root`.
+
+**Result:** The original values, with the same length as `data`.
+
+**It fails when:** As for `Ntt`.
+
+**Method:** The transform with the inverse root, then a division by the length.
+
+### ConvolveMod
+
+```csharp
+uint[] ConvolveMod(uint field, ReadOnlySpan<uint> a, ReadOnlySpan<uint> b)
+```
+
+**In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+
+**Inputs:** `field`, the prime `p`; `a` and `b`, coefficients with the lowest power first, each below `p`.
+
+**Result:** The `a.Length + b.Length - 1` coefficients of the product.
+
+**It fails when:** `field` is not a prime, a value is not below `p`, or the product is longer than the field allows. The exception has the kind `ErrorKind.InvalidInput`.
+
+**Method:** The transform, a product of the values one by one, and the inverse transform.
+
+### NttRoot
+
+```csharp
+uint NttRoot(uint field, ulong n)
+```
+
+**In plain words:** Gives a root of unity of order `n` in a prime field, for `Ntt` and `Intt`.
+
+**Inputs:** `field`, the prime `p`; `n`, a power of two that divides `p - 1`.
+
+**Result:** An element of the field whose order is `n`.
+
+**It fails when:** `field` is not a prime or `n` is not a power of two that divides `p - 1`.
+
+**Method:** A power of a generator of the multiplicative group.
+
+### ConvolveCyclicMod
+
+```csharp
+uint[] ConvolveCyclicMod(uint field, ReadOnlySpan<uint> a, ReadOnlySpan<uint> b)
+```
+
+**In plain words:** Multiplies two lists of the same length as polynomials mod `x^n - 1`: the cyclic convolution, with exact values in a prime field.
+
+**Inputs:** `field`, the prime `p`; `a` and `b`, values below `p`, both of the length `n`, a power of two that divides `p - 1`.
+
+**Result:** `n` values.
+
+**It fails when:** `field` or a value is out of range, or the lengths differ or are not allowed.
+
+**Method:** The transform, a product of the values one by one, and the inverse transform.
+
 **GF(2^m), Reed-Solomon over GF(2^m) and the transform.** These 18 methods of `FieldsAndCodes` call the functions of the same name in the C library. The field of 2^m elements is given by `m` and `polynomial`. A symbol is a `ushort` (a byte for the byte versions). Each method returns its result and needs no buffer or capacity argument. A bad input throws `FiniteFieldsCodesException`; its `Kind` is `ErrorKind.InvalidInput`, `ErrorKind.NoInverse` or `ErrorKind.DecodingFailure`, and its `Field` names the argument. Erasure positions start at 0.
 
 | C function | C# method | Result |
