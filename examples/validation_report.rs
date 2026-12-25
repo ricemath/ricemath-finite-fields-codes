@@ -1,5 +1,10 @@
 //! Deterministic exact fixture validation, grouped by function and oracle routes.
-use ricemath_finite_fields_codes::{self as ff, Error, ExtField, Factor, Fp, poly};
+use core::fmt::Write as _;
+use ricemath_finite_fields_codes::rs_gf2m::{
+    Gf2m, rs2m_decode, rs2m_decode_bytes, rs2m_encode, rs2m_encode_bytes, rs2m_generator,
+    rs2m_syndromes, rs2m_syndromes_bytes,
+};
+use ricemath_finite_fields_codes::{self as ff, Error, ExtField, Factor, Fp, ntt, poly};
 use std::collections::BTreeMap;
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -356,6 +361,37 @@ fn bounds(r: &Row, name: &str) -> Result<String, Error> {
     }
 }
 
+fn transform(r: &Row, name: &str) -> Result<String, Error> {
+    let f = r.field()?;
+    if name == "ntt_root" {
+        return ntt::ntt_root(f, r.usize("n")?).map(|w| out_list(&[w]));
+    }
+    if name == "convolve_mod" || name == "convolve_cyclic_mod" {
+        let (a, b) = (r.list("a")?, r.list("b")?);
+        let n = if name == "convolve_mod" {
+            (a.len() + b.len()).next_power_of_two()
+        } else {
+            a.len()
+        };
+        let (mut out, mut scratch) = (vec![0; n], vec![0; n]);
+        if name == "convolve_mod" {
+            let m = ntt::convolve_mod(f, &a, &b, &mut out, &mut scratch)?;
+            out.truncate(m);
+        } else {
+            ntt::convolve_cyclic_mod(f, &a, &b, &mut out, &mut scratch)?;
+        }
+        return Ok(out_list(&out));
+    }
+    let mut data = r.list("data")?;
+    let root = r.u32("root")?;
+    match name {
+        "ntt" => ntt::ntt(f, &mut data, root)?,
+        "intt" => ntt::intt(f, &mut data, root)?,
+        _ => return Err(unknown()),
+    }
+    Ok(out_list(&data))
+}
+
 fn unknown() -> Error {
     Error::InvalidInput {
         name: "function",
@@ -384,6 +420,7 @@ fn evaluate(r: &Row) -> Result<String, Error> {
         ("bch" | "bch_decode", _) => bch(r, name),
         ("reed_solomon" | "rs_decode", _) => reed_solomon(r, name),
         ("weights", _) => enumerator(r, name),
+        ("ntt", _) => transform(r, name),
         ("bounds", "griesmer_length") => {
             ff::griesmer_length(r.u32("q")?, r.u32("k")?, r.u64("d")?).map(value)
         }
@@ -400,39 +437,171 @@ struct Counts {
     routes: BTreeMap<String, usize>,
 }
 
+fn tally(report: &mut BTreeMap<String, Counts>, name: &str, route: &str, is_error: bool, ok: bool) {
+    let c = report.entry(name.to_owned()).or_default();
+    if is_error {
+        c.errors += 1;
+    } else {
+        c.values += 1;
+    }
+    *c.routes.entry(route.to_owned()).or_default() += 1;
+    if !ok {
+        c.failed += 1;
+    }
+}
+
+fn symbols(text: &str) -> Vec<u16> {
+    if text == "-" {
+        return Vec::new();
+    }
+    text.split(',')
+        .map(|x| x.parse().unwrap_or(u16::MAX))
+        .collect()
+}
+
+fn bytes(symbols: &[u16]) -> Vec<u8> {
+    symbols
+        .iter()
+        .map(|&x| u8::try_from(x).unwrap_or(0))
+        .collect()
+}
+
+/// The first `len` entries of `got` equal `want`.
+fn same(got: &[u16], len: usize, want: &[u16]) -> bool {
+    prefix(got, len).is_ok_and(|head| head == want)
+}
+
+/// One row of `tests/data/rs_gf2m.tsv`: the results are (function, is error row, matches).
+fn gf2m_row(line: &str) -> Result<Vec<(&'static str, bool, bool)>, Error> {
+    let columns: Vec<&str> = line.split('\t').collect();
+    let [kind, m, poly, fr, n, k, a, b, result] = columns.as_slice() else {
+        return Err(invalid_fixture());
+    };
+    if !matches!(*kind, "gen" | "enc" | "syn" | "dec") {
+        return Ok(Vec::new());
+    }
+    let f = Gf2m::new(parse(m)?, parse(poly)?)?;
+    let (fr, n, k): (usize, usize, usize) = (parse(fr)?, parse(n)?, parse(k)?);
+    let parity = n.checked_sub(k).ok_or_else(invalid_fixture)?;
+    let want = symbols(result);
+    let word = symbols(a);
+    let eight = f.m() == 8;
+    let mut out = vec![9_u16; 300];
+    let mut scratch = vec![0_u16; 8 * (parity + 1) + 4];
+    let mut res = Vec::new();
+    match *kind {
+        "gen" => {
+            let ok = rs2m_generator(f, parity, fr, &mut out)
+                .is_ok_and(|len| same(&out, len, &want) && len == want.len());
+            res.push(("rs2m_generator", false, ok));
+        }
+        "enc" => {
+            let ok = rs2m_encode(f, n, k, fr, &word, &mut out, &mut scratch).is_ok()
+                && same(&out, n, &want);
+            res.push(("rs2m_encode", false, ok));
+            if eight {
+                let mut out8 = vec![0_u8; n];
+                let ok = rs2m_encode_bytes(f, n, k, fr, &bytes(&word), &mut out8, &mut scratch)
+                    .is_ok()
+                    && out8 == bytes(&want);
+                res.push(("rs2m_encode_bytes", false, ok));
+            }
+        }
+        "syn" => {
+            let ok =
+                rs2m_syndromes(f, n, k, fr, &word, &mut out).is_ok() && same(&out, parity, &want);
+            res.push(("rs2m_syndromes", false, ok));
+            if eight {
+                let mut out16 = vec![9_u16; parity];
+                let ok = rs2m_syndromes_bytes(f, n, k, fr, &bytes(&word), &mut out16).is_ok()
+                    && out16 == want;
+                res.push(("rs2m_syndromes_bytes", false, ok));
+            }
+        }
+        _ => {
+            let erasures: Vec<usize> = symbols(b).iter().map(|&x| usize::from(x)).collect();
+            let got = rs2m_decode(f, n, k, fr, &word, &erasures, &mut out, &mut scratch);
+            let fail = *result == "FAIL";
+            let ok = if fail {
+                got == Err(Error::DecodingFailure)
+            } else {
+                got.is_ok() && same(&out, n, &want)
+            };
+            res.push(("rs2m_decode", fail, ok));
+            if eight {
+                let mut out8 = vec![0_u8; n];
+                let got8 = rs2m_decode_bytes(
+                    f,
+                    n,
+                    k,
+                    fr,
+                    &bytes(&word),
+                    &erasures,
+                    &mut out8,
+                    &mut scratch,
+                );
+                let ok = got8 == got && (fail || out8 == bytes(&want));
+                res.push(("rs2m_decode_bytes", fail, ok));
+            }
+        }
+    }
+    Ok(res)
+}
+
 fn main() -> Result<ExitCode, Box<dyn core::error::Error>> {
     let mut report: BTreeMap<String, Counts> = BTreeMap::new();
     let mut failures = Vec::new();
-    let text = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/fixtures/values.tsv"
-    ))?;
-    for r in parse_rows(&text)? {
-        let c = report.entry(r.function.clone()).or_default();
-        if r.error == "-" {
-            c.values += 1;
-        } else {
-            c.errors += 1;
+    for file in [
+        "tests/fixtures/values.tsv",
+        "tests/data/ntt.tsv",
+        "tests/data/ntt_more.tsv",
+    ] {
+        let text = std::fs::read_to_string(format!("{}/{file}", env!("CARGO_MANIFEST_DIR")))?;
+        for r in parse_rows(&text)? {
+            let c = report.entry(r.function.clone()).or_default();
+            if r.error == "-" {
+                c.values += 1;
+            } else {
+                c.errors += 1;
+            }
+            *c.routes.entry(r.routes.clone()).or_default() += 1;
+            let got = match evaluate(&r) {
+                Ok(text) => ("-".to_owned(), text),
+                Err(e) => (error_text(&e), "-".to_owned()),
+            };
+            if got != (r.error.clone(), r.out.clone()) {
+                c.failed += 1;
+                failures.push(format!(
+                    "{} [{}] args {:?}: want ({}, {}), got ({}, {})",
+                    r.function, r.case, r.args, r.error, r.out, got.0, got.1
+                ));
+            }
         }
-        *c.routes.entry(r.routes.clone()).or_default() += 1;
-        let got = match evaluate(&r) {
-            Ok(text) => ("-".to_owned(), text),
-            Err(e) => (error_text(&e), "-".to_owned()),
-        };
-        if got != (r.error.clone(), r.out.clone()) {
-            c.failed += 1;
-            failures.push(format!(
-                "{} [{}] args {:?}: want ({}, {}), got ({}, {})",
-                r.function, r.case, r.args, r.error, r.out, got.0, got.1
-            ));
+    }
+    let gf2m = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/data/rs_gf2m.tsv"
+    ))?;
+    for line in gf2m
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("kind"))
+    {
+        for (name, is_error, ok) in gf2m_row(line)? {
+            tally(&mut report, &format!("rs_gf2m::{name}"), "D", is_error, ok);
+            if !ok {
+                failures.push(format!("rs_gf2m::{name}: row differs: {line}"));
+            }
         }
     }
     let mut stdout = io::stdout().lock();
     write!(stdout, "{{")?;
     for (i, (name, c)) in report.iter().enumerate() {
-        let routes = ["O", "O,S", "O,S,X", "O,X"]
+        let mut routes = ["O", "O,S", "O,S,X", "O,X"]
             .map(|route| format!("\"{route}\": {}", c.routes.get(route).copied().unwrap_or(0)))
             .join(", ");
+        if let Some(d) = c.routes.get("D") {
+            write!(routes, ", \"D\": {d}")?;
+        }
         let comma = if i + 1 == report.len() { "" } else { "," };
         write!(
             stdout,
@@ -445,7 +614,7 @@ fn main() -> Result<ExitCode, Box<dyn core::error::Error>> {
     for failure in &failures {
         writeln!(stderr, "{failure}")?;
     }
-    Ok(if failures.is_empty() && report.len() == 69 {
+    Ok(if failures.is_empty() && report.len() == 81 {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE

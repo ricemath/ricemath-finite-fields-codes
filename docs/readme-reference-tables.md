@@ -7,7 +7,7 @@ This page holds the tables that were in the README of `ricemath-finite-fields-co
 The counts and fixture routes come from [the validation report](validation-report.json).
 The ranges and methods come from `spec/*.yaml`. Names are the fixture identifiers: `field` methods
 belong to `Fp`, and `ext` methods belong to `ExtField`. The routes are: O = definitions, S =
-independent search or formula, X = sympy values. Each module also has property tests (route P).
+independent search or formula, X = sympy values, D = data files of the module tests. Each module also has property tests (route P).
 The table lists only routes with nonzero row counts, error rows included. Every comparison is exact.
 
 | Function | What it gives | Stated range | Value rows | Error rows | Fixture routes |
@@ -55,6 +55,11 @@ The table lists only routes with nonzero row counts, error rows included. Every 
 | `irreducible::is_irreducible` | Rabin irreducibility test | [Polynomial degree 1..=64, coefficients below p](../spec/irreducible.yaml) | 66 | 4 | O; O,S,X; O,X |
 | `irreducible::is_primitive` | Primitive polynomial test | [Polynomial degree 1..=64, coefficients below p; p^degree - 1 must fit u64](../spec/irreducible.yaml) | 66 | 4 | O; O,S,X; O,X |
 | `irreducible::order_of_x` | Order of x modulo a polynomial | [Polynomial degree 1..=64, coefficients below p; irreducible with nonzero constant coefficient; p^degree - 1 must fit u64](../spec/irreducible.yaml) | 24 | 46 | O; O,S,X; O,X |
+| `ntt::convolve_cyclic_mod` | Cyclic convolution modulo p | [n a power of two that divides p - 1 (else InvalidInput); root of order exactly n; elements below p](../spec/ntt.yaml) | 68 | 4 | D |
+| `ntt::convolve_mod` | Convolution modulo p | [n a power of two that divides p - 1 (else InvalidInput); root of order exactly n; elements below p](../spec/ntt.yaml) | 24 | 6 | D |
+| `ntt::intt` | Inverse number-theoretic transform | [n a power of two that divides p - 1 (else InvalidInput); root of order exactly n; elements below p](../spec/ntt.yaml) | 85 | 5 | D |
+| `ntt::ntt` | Number-theoretic transform | [n a power of two that divides p - 1 (else InvalidInput); root of order exactly n; elements below p](../spec/ntt.yaml) | 85 | 8 | D |
+| `ntt::ntt_root` | Root of unity of order n | [n a power of two that divides p - 1 (else InvalidInput); root of order exactly n; elements below p](../spec/ntt.yaml) | 17 | 4 | D |
 | `poly::add` | Sum | [Coefficients below p, input degree <= 64; caller output buffers](../spec/poly.yaml) | 50 | 2 | O; O,X |
 | `poly::degree` | Polynomial degree | [Any coefficient slice; trailing zeros ignored; zero polynomial gives None](../spec/poly.yaml) | 6 | 0 | O,S |
 | `poly::derivative` | Formal derivative | [Coefficients below p, input degree <= 64; caller output buffers](../spec/poly.yaml) | 50 | 0 | O,X |
@@ -76,13 +81,20 @@ The table lists only routes with nonzero row counts, error rows included. Every 
 | `reed_solomon::rs_generator` | Reed-Solomon generator polynomial | [Prime field; n divides p - 1; n in 2..=64, k in 1..n, alpha of order exactly n (else InvalidInput n, k or alpha); message k and word n entries below p](../spec/reed_solomon.yaml) | 9 | 7 | O; O,S |
 | `reed_solomon::rs_syndromes` | Reed-Solomon syndromes | [Prime field; n divides p - 1; n in 2..=64, k in 1..n, alpha of order exactly n (else InvalidInput n, k or alpha); message k and word n entries below p](../spec/reed_solomon.yaml) | 123 | 1 | O; O,S |
 | `rs_decode::rs_decode` | Bounded-distance Reed-Solomon correction | [Prime field; n divides p - 1; n in 2..=64, k in 1..n, alpha of order n; as rs_syndromes; no codeword within floor((n - k)/2): DecodingFailure](../spec/rs_decode.yaml) | 80 | 44 | O; O,S |
+| `rs_gf2m::rs2m_decode` | Reed-Solomon decoding over GF(2^m) | [2 <= m <= 16; n < 2^m; k < n; erasure positions distinct and below n; the byte forms need m = 8; no codeword within reach: DecodingFailure](../spec/rs_gf2m.yaml) | 781 | 491 | D |
+| `rs_gf2m::rs2m_decode_bytes` | Byte-form Reed-Solomon decoding | [2 <= m <= 16; n < 2^m; k < n; erasure positions distinct and below n; the byte forms need m = 8; no codeword within reach: DecodingFailure](../spec/rs_gf2m.yaml) | 210 | 0 | D |
+| `rs_gf2m::rs2m_encode` | Systematic Reed-Solomon codeword over GF(2^m) | [2 <= m <= 16; n < 2^m; k < n; erasure positions distinct and below n; the byte forms need m = 8; no codeword within reach: DecodingFailure](../spec/rs_gf2m.yaml) | 42 | 0 | D |
+| `rs_gf2m::rs2m_encode_bytes` | Byte-form Reed-Solomon codeword | [2 <= m <= 16; n < 2^m; k < n; erasure positions distinct and below n; the byte forms need m = 8; no codeword within reach: DecodingFailure](../spec/rs_gf2m.yaml) | 15 | 0 | D |
+| `rs_gf2m::rs2m_generator` | Reed-Solomon generator over GF(2^m) | [2 <= m <= 16; n < 2^m; k < n; erasure positions distinct and below n; the byte forms need m = 8; no codeword within reach: DecodingFailure](../spec/rs_gf2m.yaml) | 18 | 0 | D |
+| `rs_gf2m::rs2m_syndromes` | Reed-Solomon syndromes over GF(2^m) | [2 <= m <= 16; n < 2^m; k < n; erasure positions distinct and below n; the byte forms need m = 8; no codeword within reach: DecodingFailure](../spec/rs_gf2m.yaml) | 42 | 0 | D |
+| `rs_gf2m::rs2m_syndromes_bytes` | Byte-form Reed-Solomon syndromes | [2 <= m <= 16; n < 2^m; k < n; erasure positions distinct and below n; the byte forms need m = 8; no codeword within reach: DecodingFailure](../spec/rs_gf2m.yaml) | 15 | 0 | D |
 | `sqfree::distinct_degree_factorization` | Factors grouped by irreducible degree | [f not zero, degree at most MAX_DEGREE, coefficients below p (else InvalidInput f); distinct-degree: f square-free (InvalidInput f); a short out: BufferTooSmall](../spec/sqfree.yaml) | 29 | 3 | O; O,S,X; O,X |
 | `sqfree::squarefree_factorization` | Square-free factors and multiplicities | [f not zero, degree at most MAX_DEGREE, coefficients below p (else InvalidInput f); distinct-degree: f square-free (InvalidInput f); a short out: BufferTooSmall](../spec/sqfree.yaml) | 29 | 2 | O; O,S,X; O,X |
 | `weights::krawtchouk` | Krawtchouk polynomial value | [q >= 2; j, x <= n <= 64; i128 overflow checked](../spec/weights.yaml) | 6 | 8 | O; O,S |
 | `weights::macwilliams` | Dual weight distribution | [q >= 2, n <= 64; a has n+1 entries and is a linear-code distribution of size q^k; overflow checked](../spec/weights.yaml) | 7 | 7 | O; O,S; O,S,X |
 | `weights::weight_distribution` | Enumerated linear-code weight distribution | [n in 1..=64, k in 1..=n, p^k <= 2^24; k*n generator entries below p](../spec/weights.yaml) | 8 | 7 | O; O,S |
 
-Total: 69 fixture functions, 3359 value rows and 396 error rows; no failed rows.
+Total: 81 fixture functions, 4761 value rows and 914 error rows; no failed rows.
 `Fp::modulus`, `Fp::reduce`, and `ExtField::degree` are accessors without fixture rows;
 properties cover them in the module tests. Caller buffers must have the required output capacity.
 
