@@ -99,6 +99,9 @@ rm1_decode_soft:m soft...s
         Run("replay", () => Replay(Path.Combine(root, "target/python/fixture_results.tsv")));
         Run("coverage", () => Coverage(Path.Combine(root, "capi/include/ricemath_finitefieldscodes.h"), Path.Combine(root, "csharp/README.md")));
         Run("errors", Errors);
+        Run("gf2m_rs2m", () => BinaryTests.Gf2mRs2m(Path.Combine(root, "tests/data/rs_gf2m.tsv")));
+        Run("ntt", () => BinaryTests.Ntt(Path.Combine(root, "tests/data/ntt.tsv")));
+        Run("binary_coverage", () => BinaryTests.CoverageNamesTheMissingFunction(root));
         Run("threads", Threads);
         Run("loader", Loader);
         Console.WriteLine(failures == 0 ? "C# tests: all passed" : $"C# tests: {failures} failed");
@@ -119,7 +122,7 @@ rm1_decode_soft:m soft...s
         }
     }
 
-    private static void Require(bool condition, string message)
+    internal static void Require(bool condition, string message)
     {
         if (!condition)
         {
@@ -364,7 +367,7 @@ rm1_decode_soft:m soft...s
         Console.WriteLine($"C# replay: {count} rows, {seen.Count} functions, exact bits");
     }
 
-    private static void Coverage(string header, string readme)
+    internal static void Coverage(string header, string readme)
     {
         var names = Regex.Matches(File.ReadAllText(header), @"rm_finitefieldscodes_(\w+)\(").Select(m => m.Groups[1].Value).Distinct().ToList();
         var line = File.ReadAllLines(readme).Single(l => l.StartsWith("Not called from C#:", StringComparison.Ordinal));
