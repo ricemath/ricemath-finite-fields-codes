@@ -361,11 +361,19 @@ fn transform_into(
     let (data, root, mut o) = (u32_slice(data)?, u32_arg(root)?, out_buffer(out)?);
     let n = data.len();
     let result = module.py().detach(|| {
-        if o.len() < n {
+        let Some(window) = o.get_mut(..n) else {
             return Err(Error::BufferTooSmall {
                 name: "out",
                 needed: n,
             });
+        };
+        window.copy_from_slice(&data);
+        if inverse {
+            core_ntt::intt(field, window, root)
+        } else {
+            core_ntt::ntt(field, window, root)
+        }
+    });
         }
         o[..n].copy_from_slice(&data);
         if inverse {
