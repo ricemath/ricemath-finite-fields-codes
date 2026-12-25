@@ -1085,7 +1085,7 @@ string Version()
 uint[] Ntt(uint field, ReadOnlySpan<uint> data, uint root)
 ```
 
-**In plain words:** Gives the number-theoretic transform of a list of values: the same sum as the discrete Fourier transform, but in a prime field, so the values stay exact whole numbers.
+**In plain words:** Turns a list of numbers into its transform, in place.
 
 **Inputs:** `field`, the prime `p`; `data`, values below `p`, with a length that is a power of two; `root`, a root of unity whose order equals that length (see `NttRoot`).
 
@@ -1103,7 +1103,7 @@ C# returns the result; no output buffer or capacity argument is needed.
 uint[] Intt(uint field, ReadOnlySpan<uint> data, uint root)
 ```
 
-**In plain words:** Undoes `Ntt`: gives back the list of values from its transform.
+**In plain words:** Undoes the forward transform and gives back the original list.
 
 **Inputs:** As for `Ntt`: the transformed values and the same `root`.
 
@@ -1135,7 +1135,7 @@ uint[] ConvolveMod(uint field, ReadOnlySpan<uint> a, ReadOnlySpan<uint> b)
 uint NttRoot(uint field, ulong n)
 ```
 
-**In plain words:** Gives a root of unity of order `n` in a prime field, for `Ntt` and `Intt`.
+**In plain words:** Finds a number that you can use as the root for a transform of a given length.
 
 **Inputs:** `field`, the prime `p`; `n`, a power of two that divides `p - 1`.
 
@@ -1151,7 +1151,7 @@ uint NttRoot(uint field, ulong n)
 uint[] ConvolveCyclicMod(uint field, ReadOnlySpan<uint> a, ReadOnlySpan<uint> b)
 ```
 
-**In plain words:** Multiplies two lists of the same length as polynomials mod `x^n - 1`: the cyclic convolution, with exact values in a prime field.
+**In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
 
 **Inputs:** `field`, the prime `p`; `a` and `b`, values below `p`, both of the length `n`, a power of two that divides `p - 1`.
 
