@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Kevin J. Rice
+# Copyright (c) 2026 Kevin J. Rice  # noqa: INP001
 """Given the transform fixtures, ntt, intt and convolve_mod replay to the fixture result."""
 
 import re
