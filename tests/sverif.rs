@@ -155,6 +155,12 @@ fn spec_inventory() -> Vec<String> {
             .lines()
             .find_map(|l| l.strip_prefix("functions: "))
             .unwrap();
+        // A spec whose `no_rows` is its whole `functions` list has no values.tsv rows (ntt, rs_gf2m:
+        // checked by their own fixtures in tests/data); the fresh-point replay does not cover it.
+        let no_rows = text.lines().find_map(|l| l.strip_prefix("no_rows: "));
+        if no_rows == Some(list) {
+            continue;
+        }
         for f in list.trim().trim_matches(['[', ']']).split(',') {
             names.push(format!("{module}::{}", f.trim()));
         }
