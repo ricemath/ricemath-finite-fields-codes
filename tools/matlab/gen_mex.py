@@ -15,7 +15,10 @@ TYPES = {
     "int64_t": "mxINT64_CLASS",
     "int32_t": "mxINT32_CLASS",
     "size_t": "mxUINT64_CLASS",
+    "uint16_t": "mxUINT16_CLASS",
+    "uint8_t": "mxUINT8_CLASS",
 }
+SYMBOL_KINDS = ("uint16_t", "uint8_t")
 
 
 def slice_binding(
@@ -64,7 +67,12 @@ def slice_binding(
             outputs.append((kind, key, buffered))
             # C API degree limits: products need 129 coefficients, other outputs at most 65.
             capacity = 129 if name == "poly_mul" else 65
-            if kind.endswith("Factor"):
+            if kind in SYMBOL_KINDS:
+                # Symbol buffers: 2^16 entries; the decoder scratch needs 8(n-k+1) entries.
+                capacity = 524296 if key == "scratch" else 65536
+                lines.append(f"    static {kind} {key}[{capacity}];")
+                lines.append(f"    memset({key}, 0, sizeof({key}));")
+            elif kind.endswith("Factor"):
                 lines.append(f"    {kind} *{key} = mxCalloc({capacity}, sizeof(*{key}));")
             else:
                 lines.append(
@@ -109,6 +117,13 @@ def slice_output(
         "weight_distribution": "n + 1",
         "macwilliams": "n + 1",
         "bch_syndromes": "(size_t)t * 2",
+        "gf2m_fill_tables": "((size_t)1 << m)",
+        "rs2m_encode": "n",
+        "rs2m_encode_bytes": "n",
+        "rs2m_syndromes": "n - k",
+        "rs2m_syndromes_bytes": "n - k",
+        "rs2m_decode": "n",
+        "rs2m_decode_bytes": "n",
     }
     for kind, key, buffered in outputs:
         if key.endswith("_len") or key == "scratch":
@@ -149,6 +164,8 @@ def limit(kind: str) -> str:
     return {
         "uint32_t": "4294967296.0",
         "int32_t": "2147483648.0",
+        "uint16_t": "65536.0",
+        "uint8_t": "256.0",
         "uint64_t": "18446744073709551616.0",
         "size_t": "((double)SIZE_MAX + 1.0)",
     }[kind]
@@ -166,10 +183,6 @@ def generate() -> tuple[dict[str, str], list[str]]:
     pattern = rf"int32_t {PREFIX}(\w+)\((.*?)\); /\* (.*?) \*/"
     for name, declaration, help_text in re.findall(pattern, header):
         if name == "error_kind":
-            continue
-        if name.startswith(("gf2m_", "rs2m_")):
-            # 16-bit and 8-bit symbol buffers have no MATLAB binding yet.
-            skipped.append(name)
             continue
         params = [part.strip().rsplit(" ", 1) for part in declaration.split(",")]
         if (
@@ -240,6 +253,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
         for index, (kind, key) in enumerate(inputs):
             limit = {
                 "uint32_t": "4294967296.0",
+                "uint16_t": "65536.0",
                 "uint64_t": "18446744073709551616.0",
                 "size_t": "((double)SIZE_MAX + 1.0)",
             }[kind]
