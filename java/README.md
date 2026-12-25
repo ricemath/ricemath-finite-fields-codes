@@ -1100,9 +1100,9 @@ String version()
 
 **Result:** The C library version as a Java string.
 
-Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, ntt_root, convolve_cyclic_mod
+Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order
 
-All other C header functions have Java methods, including `ntt`, `intt` and `convolveMod`.
+All other C header functions have Java methods, including `ntt`, `intt`, `convolveMod`, `nttRoot` and `convolveCyclicMod`.
 `errorKind` returns the kind enum; `errorKindName` returns its stable C spelling; `version` returns the library version.
 
 ## Release notes
@@ -1145,3 +1145,23 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** An `int[]` of length `a.length + b.length - 1`.
 
 **It fails when:** `FiniteFieldsCodesException` with kind `INVALID_INPUT`: a value is not below `p`, or the transform length does not divide `p - 1`.
+
+### nttRoot
+
+**In plain words:** Finds a root of unity of order `n` for the transform.
+
+**Inputs:** `int field`, the prime `p`; `long n`, a power of two that divides `p - 1`.
+
+**Result:** An `int`, a primitive root of unity of order `n`.
+
+**It fails when:** `FiniteFieldsCodesException` with kind `INVALID_INPUT`: `n` is not a power of two that divides `p - 1`.
+
+### convolveCyclicMod
+
+**In plain words:** Multiplies two lists of equal length and wraps the product round, mod a prime.
+
+**Inputs:** `int field`, the prime `p`; `int[] a` and `int[] b`, the same power-of-two length. The binding makes the work buffers.
+
+**Result:** An `int[]` of length `a.length`.
+
+**It fails when:** `FiniteFieldsCodesException` with kind `INVALID_INPUT`: the lengths differ, the length is not a power of two that divides `p - 1`, or a value is not below `p`.
