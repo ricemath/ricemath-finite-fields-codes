@@ -101,7 +101,7 @@ sub gf2m_fill_tables {
     return;
 }
 
-sub gf2m_mul_tables {  ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
+sub gf2m_mul_tables {    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
     my ( $m, $poly, $exp, $log, $x, $y ) = @_;
     my $f = _field( $m, $poly );
     ( $x, $y ) = ( _symbol( $f, 'a', $x ), _symbol( $f, 'b', $y ) );
@@ -185,7 +185,7 @@ sub _syndromes {
     return [ map { _horner( $f, $word, _alpha( $f, $first + $_ ) ) } 0 .. $parity - 1 ];
 }
 
-sub rs2m_syndromes {   ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
+sub rs2m_syndromes {    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
     my ( $m, $poly, $n, $k, $first, $word, $out ) = @_;
     my $f = _field( $m, $poly );
     ( $n, $k, $first, my $parity ) = _code( $f, $n, $k, $first );
@@ -299,22 +299,19 @@ sub _byte_field {
     return $f;
 }
 
-sub rs2m_encode_bytes
-{    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
+sub rs2m_encode_bytes {    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
     my @v = @_;
     _byte_field( @v[ 0, 1 ] );
     return rs2m_encode(@v);
 }
 
-sub rs2m_syndromes_bytes
-{    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
+sub rs2m_syndromes_bytes {    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
     my @v = @_;
     _byte_field( @v[ 0, 1 ] );
     return rs2m_syndromes(@v);
 }
 
-sub rs2m_decode_bytes
-{    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
+sub rs2m_decode_bytes {    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
     my @v = @_;
     _byte_field( @v[ 0, 1 ] );
     return rs2m_decode(@v);
