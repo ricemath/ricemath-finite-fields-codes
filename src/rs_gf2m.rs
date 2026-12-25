@@ -76,6 +76,7 @@ fn put(s: &mut [u16], i: usize, v: u16) {
 
 impl Gf2m {
     /// Builds the field with `2^m` elements and checks that `x` is a primitive element.
+    /// Use it with the other methods of the field `Gf2m` in this module.
     ///
     /// `m` is in `2..=16`. `polynomial` has bit `m` set, no higher bit, and constant term 1; for
     /// `m = 8` the usual choice is `0x11D` (`x^8 + x^4 + x^3 + x^2 + 1`). The order of `x` must
@@ -102,6 +103,7 @@ impl Gf2m {
     /// # See also
     ///
     /// [`rs2m_generator`] and [`rs2m_encode`].
+    /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
     pub fn new(m: usize, polynomial: u32) -> Result<Self, Error> {
         if !(2..=16).contains(&m) {
             return Err(invalid("m", "must be in 2..=16"));
@@ -133,6 +135,7 @@ impl Gf2m {
     }
 
     /// The number `m` of bits of an element.
+    /// Use it with the other methods of the field `Gf2m` in this module.
     ///
     /// # Usage
     ///
@@ -149,12 +152,14 @@ impl Gf2m {
     /// # See also
     ///
     /// [`Gf2m::new`].
+    /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
     #[must_use]
     pub const fn m(self) -> usize {
         self.m as usize
     }
 
     /// The reduction polynomial with its top bit.
+    /// Use it with the other methods of the field `Gf2m` in this module.
     ///
     /// # Usage
     ///
@@ -171,12 +176,14 @@ impl Gf2m {
     /// # See also
     ///
     /// [`Gf2m::new`].
+    /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
     #[must_use]
     pub const fn polynomial(self) -> u32 {
         self.polynomial
     }
 
     /// The order `2^m - 1` of the multiplicative group, the longest code length.
+    /// Use it with the other methods of the field `Gf2m` in this module.
     ///
     /// # Usage
     ///
@@ -193,6 +200,7 @@ impl Gf2m {
     /// # See also
     ///
     /// [`Gf2m::new`].
+    /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
     #[must_use]
     pub const fn order(self) -> usize {
         (1_usize << self.m) - 1
@@ -207,6 +215,7 @@ impl Gf2m {
     }
 
     /// Sum of two elements (XOR).
+    /// Use it with the other methods of the field `Gf2m` in this module.
     ///
     ///
     /// # Usage
@@ -228,6 +237,7 @@ impl Gf2m {
     /// # See also
     ///
     /// [`Gf2m::new`].
+    /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
     pub fn add(self, a: u16, b: u16) -> Result<u16, Error> {
         self.check("a", a)?;
         self.check("b", b)?;
@@ -235,6 +245,7 @@ impl Gf2m {
     }
 
     /// Product of two elements, without tables.
+    /// Use it with the other methods of the field `Gf2m` in this module.
     ///
     ///
     /// # Usage
@@ -256,6 +267,7 @@ impl Gf2m {
     /// # See also
     ///
     /// [`Gf2m::new`].
+    /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
     pub fn mul(self, a: u16, b: u16) -> Result<u16, Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         Ok(self.mulu(a, b))
@@ -267,6 +279,7 @@ impl Gf2m {
     }
 
     /// `a^e`, with `0^0 = 1`.
+    /// Use it with the other methods of the field `Gf2m` in this module.
     ///
     ///
     /// # Usage
@@ -289,12 +302,14 @@ impl Gf2m {
     /// # See also
     ///
     /// [`Gf2m::new`].
+    /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
     pub fn pow(self, a: u16, e: u64) -> Result<u16, Error> {
         let a = self.check("a", a)?;
         Ok(u16::try_from(pow_raw(self.m, self.polynomial, a, e)).unwrap_or(0))
     }
 
     /// The inverse `a^(2^m - 2)` of a nonzero element.
+    /// Use it with the other methods of the field `Gf2m` in this module.
     ///
     ///
     /// # Usage
@@ -317,6 +332,7 @@ impl Gf2m {
     /// # See also
     ///
     /// [`Gf2m::new`].
+    /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
     pub fn inv(self, a: u16) -> Result<u16, Error> {
         if self.check("a", a)? == 0 {
             return Err(Error::NoInverse);
@@ -331,6 +347,7 @@ impl Gf2m {
 
     /// Fills the tables for speed: `exp[i] = alpha^i` for `i` in `0..2^m - 1` and
     /// `log[a]` with `exp[log[a]] = a` for nonzero `a` (`log[0]` is 0).
+    /// Use it with the other methods of the field `Gf2m` in this module.
     ///
     ///
     /// # Usage
@@ -354,6 +371,7 @@ impl Gf2m {
     /// # See also
     ///
     /// [`Gf2m::new`].
+    /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
     pub fn fill_tables(self, exp: &mut [u16], log: &mut [u16]) -> Result<(), Error> {
         let n = self.order();
         check_room("exp", exp, n)?;
@@ -370,6 +388,7 @@ impl Gf2m {
     }
 
     /// Product of two elements by the tables of [`Gf2m::fill_tables`].
+    /// Use it with the other methods of the field `Gf2m` in this module.
     ///
     ///
     /// # Usage
@@ -394,6 +413,7 @@ impl Gf2m {
     /// # See also
     ///
     /// [`Gf2m::new`].
+    /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
     pub fn mul_tables(self, exp: &[u16], log: &[u16], a: u16, b: u16) -> Result<u16, Error> {
         self.check("a", a)?;
         self.check("b", b)?;
@@ -455,6 +475,7 @@ fn generator_into(field: Gf2m, parity: usize, first_root: usize, g: &mut [u16]) 
 }
 
 /// Builds the generator polynomial `g(x) = prod_{i=0..parity-1} (x - alpha^(first_root + i))`.
+/// Use it for Reed-Solomon codes over the fields with `2^m` elements, for example bytes.
 ///
 /// Writes the `parity + 1` coefficients, lowest first (the last is 1), sets the entries of `out`
 /// after them to zero and returns `parity + 1`. `parity` is in `1..2^m - 1`; `first_root` is in
@@ -484,6 +505,7 @@ fn generator_into(field: Gf2m, parity: usize, first_root: usize, g: &mut [u16]) 
 /// # See also
 ///
 /// [`rs2m_encode`].
+/// Reading aid: [Reed-Solomon error correction](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
 pub fn rs2m_generator(
     field: Gf2m,
     parity: usize,
@@ -534,6 +556,7 @@ fn encode_work(
 }
 
 /// Systematic Reed-Solomon encoder over `GF(2^m)`.
+/// Use it for Reed-Solomon codes over the fields with `2^m` elements, for example bytes.
 ///
 /// Writes the `n` symbols of `c(x) = m(x) x^(n-k) + (m(x) x^(n-k) mod g(x))` to `out`: the
 /// `n - k` parity symbols first, then the `k` message symbols (`message[0]` is the lowest
@@ -565,6 +588,7 @@ fn encode_work(
 /// # See also
 ///
 /// [`rs2m_syndromes`] and [`rs2m_decode`].
+/// Reading aid: [Reed-Solomon error correction](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
 pub fn rs2m_encode(
     field: Gf2m,
     n: usize,
@@ -592,6 +616,7 @@ pub fn rs2m_encode(
 }
 
 /// Byte version of [`rs2m_encode`] for the field with `m = 8`.
+/// Use it for Reed-Solomon codes over the fields with `2^m` elements, for example bytes.
 ///
 /// Same layout, with `u8` symbols; `scratch` is still `u16` and needs `2 * (n - k) + 1` entries.
 ///
@@ -617,6 +642,7 @@ pub fn rs2m_encode(
 /// # See also
 ///
 /// [`rs2m_decode_bytes`].
+/// Reading aid: [Reed-Solomon error correction](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
 pub fn rs2m_encode_bytes(
     field: Gf2m,
     n: usize,
@@ -673,6 +699,7 @@ fn syndromes_into(
 }
 
 /// Syndromes `S_i = c(alpha^(first_root + i))` for `i` in `0..n - k`.
+/// Use it for Reed-Solomon codes over the fields with `2^m` elements, for example bytes.
 ///
 /// `word` has exactly `n` symbols below `2^m` (`word[0]` is the lowest power). Writes `n - k`
 /// values to `out` and sets the rest to zero. A code word has all syndromes 0.
@@ -702,6 +729,7 @@ fn syndromes_into(
 /// # See also
 ///
 /// [`rs2m_encode`].
+/// Reading aid: [Reed-Solomon error correction](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
 pub fn rs2m_syndromes(
     field: Gf2m,
     n: usize,
@@ -722,6 +750,7 @@ pub fn rs2m_syndromes(
 }
 
 /// Byte version of [`rs2m_syndromes`] for the field with `m = 8`.
+/// Use it for Reed-Solomon codes over the fields with `2^m` elements, for example bytes.
 ///
 ///
 /// # Usage
@@ -745,6 +774,7 @@ pub fn rs2m_syndromes(
 /// # See also
 ///
 /// [`rs2m_encode_bytes`].
+/// Reading aid: [Reed-Solomon error correction](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
 pub fn rs2m_syndromes_bytes(
     field: Gf2m,
     n: usize,
@@ -980,6 +1010,7 @@ fn check_erasures(n: usize, parity: usize, erasures: &[usize]) -> Result<(), Err
 }
 
 /// Decodes a word with errors and erasures over `GF(2^m)`.
+/// Use it for Reed-Solomon codes over the fields with `2^m` elements, for example bytes.
 ///
 /// Corrects `v` errors at unknown places and `e` erasures (known places, any symbol value) when
 /// `2 v + e <= n - k`. Writes the corrected code word (`n` symbols, same order as
@@ -1021,6 +1052,7 @@ fn check_erasures(n: usize, parity: usize, erasures: &[usize]) -> Result<(), Err
 /// # See also
 ///
 /// [`rs2m_encode`].
+/// Reading aid: [Reed-Solomon error correction](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
 pub fn rs2m_decode(
     field: Gf2m,
     n: usize,
@@ -1071,6 +1103,7 @@ fn corrections(scratch: &[u16], size: usize) -> (&[u16], &[u16]) {
 }
 
 /// Byte version of [`rs2m_decode`] for the field with `m = 8`.
+/// Use it for Reed-Solomon codes over the fields with `2^m` elements, for example bytes.
 ///
 /// Same rules, with `u8` symbols in `word` and `out`; `scratch` is `u16` and needs
 /// `8 * (n - k + 1)` entries.
@@ -1101,6 +1134,7 @@ fn corrections(scratch: &[u16], size: usize) -> (&[u16], &[u16]) {
 /// # See also
 ///
 /// [`rs2m_encode_bytes`].
+/// Reading aid: [Reed-Solomon error correction](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
 pub fn rs2m_decode_bytes(
     field: Gf2m,
     n: usize,
