@@ -3,8 +3,7 @@
 //! syndromes. Words and binary polynomials are bit masks in a `u64` (bit `i`: coordinate `i`,
 //! or the coefficient of `x^i`).
 //!
-//! Status: implemented. Row `BINARY-BCH-GENERATOR-AND-ENCODE` writes this module and its test file
-//! `tests/bch.rs`, and sets `status: implemented` in `spec/bch.yaml`.
+//! The specification is in `spec/bch.yaml` and the tests are in `tests/bch.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the routes):
 //!

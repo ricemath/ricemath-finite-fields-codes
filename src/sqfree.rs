@@ -1,8 +1,7 @@
 //! The square-free factorization and the distinct-degree factorization of a polynomial over
 //! GF(p): the first two stages of factoring.
 //!
-//! Status: implemented. Row `SQUARE-FREE-AND-DISTINCT-DEGREE` writes this module and its test
-//! file `tests/sqfree.rs`, and sets `status: implemented` in `spec/sqfree.yaml`.
+//! The specification is in `spec/sqfree.yaml` and the tests are in `tests/sqfree.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the routes):
 //!
