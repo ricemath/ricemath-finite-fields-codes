@@ -2,8 +2,8 @@ package finitefieldscodes
 
 import (
 	"bytes"
-	"fmt"
 	"errors"
+	"fmt"
 	"os"
 	"slices"
 	"strconv"

@@ -1086,6 +1086,21 @@ error: invalid input p: must be a prime
 
 The last line is the error case: `New_Fp (4)` fails, because 4 is not a prime.
 
+## Reed-Solomon over GF(2^m)
+
+These functions are in the package `Ricemath_Finite_Fields_Codes.Rs_Gf2m`. The field is the record `Gf2m` from `New_Gf2m (M, Polynomial)`. Symbols are `Symbol` (16 bits) or `Byte` (the byte versions need `M = 8`). Each call returns a `Status` of type `Error`, as in the other units; there is no `scratch` argument. The plain call is `Encode`, then `Decode`. The test unit `ada/tests/src/rs_gf2m_tests.adb` replays `tests/data/rs_gf2m.tsv` exactly and tests invalid input; `Decode` gives `Status.Kind = Decoding_Failure` when no code word is in reach.
+
+| Rust (`rs_gf2m::`) | Ada | Result |
+|---|---|---|
+| `Gf2m::new` | `New_Gf2m` | `Field_Result` |
+| `Gf2m::order` | `Order` | number (`m` and `polynomial` are the record fields) |
+| `Gf2m::add`, `mul`, `pow`, `inv` | `Add`, `Mul`, `Pow`, `Inv` | `Symbol_Result`; `No_Inverse` for 0 |
+| `Gf2m::fill_tables`, `mul_tables` | `Fill_Tables`, `Mul_Tables` | tables; `Symbol_Result` |
+| `rs2m_generator` | `Generator` | coefficient count in `Length` |
+| `rs2m_encode`, `rs2m_encode_bytes` | `Encode`, `Encode_Bytes` | word, parity first |
+| `rs2m_syndromes`, `rs2m_syndromes_bytes` | `Syndromes`, `Syndromes_Bytes` | `N - K` syndromes |
+| `rs2m_decode`, `rs2m_decode_bytes` | `Decode`, `Decode_Bytes` | word; `Changed` count |
+
 ## Release notes
 
 - 0.1.1: the first Ada port. It has fields, polynomials, BCH, Reed-Solomon and Reed-Muller codes, factoring and weight functions.

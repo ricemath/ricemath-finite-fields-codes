@@ -1253,9 +1253,9 @@ Reed-Solomon functions work on lists of symbols. Each symbol is a number below t
 
 **Method:** It finds the error locator with the Berlekamp-Massey method, and finds the error values with the Forney method.
 
-## Reed-Solomon over GF(2^m) (Rust and C)
+## Reed-Solomon over GF(2^m) (Rust, C, Go and Ada)
 
-These functions are in the Rust module `rs_gf2m` and are not at the crate root. The C library has them now, as `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode` and the three byte versions; see the [C page](../c-api.md). The field is passed as the two arguments `m` and `polynomial`, and symbols are `uint16_t` (`uint8_t` for bytes). There is no `float` version, as the crate has no float type. The other languages get them in later tasks. Each section has the same labels as the sections above.
+These functions are in the Rust module `rs_gf2m` and are not at the crate root. The C library has them now, as `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode` and the three byte versions; see the [C page](../c-api.md). The field is passed as the two arguments `m` and `polynomial`, and symbols are `uint16_t` (`uint8_t` for bytes). There is no `float` version, as the crate has no float type. Go (`go/rs_gf2m.go`) and Ada (`Rs_Gf2m`) have all 13 functions as native ports, named on the [Go page](../go.md) and the [Ada page](../ada.md); they have no `scratch` argument. WebAssembly and the Excel add-in do not have them yet; their pages list them as not in this language. The other languages get them in later tasks. Each section has the same labels as the sections above.
 
 #### Gf2m
 
