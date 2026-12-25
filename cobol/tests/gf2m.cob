@@ -486,6 +486,20 @@ EXTRA-CHECKS.
         BY REFERENCE NERR RM-ERROR-DETAIL
         RETURNING RC
     PERFORM EXPECT-ERROR
+    *> rs_decode_erasures (prime field) with n = 1000 is invalid: the call and its status.
+    MOVE 1000 TO N-SZ
+    MOVE 3 TO POLY
+    INITIALIZE RM-ERROR-DETAIL
+    CALL STATIC "rm_finitefieldscodes_rs_decode_erasures"
+        USING BY VALUE POLY N-SZ K-SZ POLY
+        BY REFERENCE A16-TAB BY VALUE A-LEN
+        BY REFERENCE ER-TAB BY VALUE B-LEN
+        BY REFERENCE O16-TAB BY VALUE CAP
+        BY REFERENCE NERR RM-ERROR-DETAIL
+        RETURNING RC
+    PERFORM EXPECT-ERROR
+    MOVE 15 TO N-SZ
+    MOVE 19 TO POLY
     INITIALIZE RM-ERROR-DETAIL
     CALL STATIC "rm_finitefieldscodes_rs2m_generator"
         USING BY VALUE M-SZ POLY PAR FR-SZ

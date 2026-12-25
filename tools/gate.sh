@@ -840,6 +840,12 @@ COBOL_OUTPUT=$(cobc -x -free -I cobol/copy -j=target/cobol/cases.txt -o target/c
   target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm)
 printf '%s\n' "$COBOL_OUTPUT"
 grep -q 'COBOL REPLAY OK' <<< "$COBOL_OUTPUT"
+python3 -I cobol/tools/check_coverage.py capi/include/ricemath_finitefieldscodes.h cobol
+python3 -I cobol/tools/gen_gf2m_cases.py tests/data/rs_gf2m.tsv target/cobol/gf2m_cases.txt
+GF2M_OUTPUT=$(cobc -x -free -I cobol/copy -j=target/cobol/gf2m_cases.txt -o target/cobol/gf2m cobol/tests/gf2m.cob \
+  target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm)
+printf '%s\n' "$GF2M_OUTPUT"
+grep -q 'COBOL GF2M REPLAY OK' <<< "$GF2M_OUTPUT"
 step "COBOL: example of cobol/README.md, output as in the page"
 cobc -x -free -I cobol/copy -j -o target/cobol/example cobol/examples/example.cob \
   target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm > target/cobol/example-actual.txt
