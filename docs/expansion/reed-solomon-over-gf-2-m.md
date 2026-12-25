@@ -1,7 +1,7 @@
 # Reed-Solomon codes over GF(2^m)
 
 Row `FFCODES-REED-SOLOMON-OVER-GF-2-M-RS`. Rust module `src/rs_gf2m.rs`, tests `tests/rs_gf2m.rs`,
-rows `tests/data/rs_gf2m.tsv` (made by `tools/oracle/gen_rs_gf2m.py`), spec `spec/rs_gf2m.yaml`.
+rows `tests/data/rs_gf2m.tsv` (made by `tools/oracle/gen_rs_gf2m.py`), spec `docs/expansion/rs_gf2m.spec.yaml` (not in `spec/`: every file there joins the per-binding verification of `tests/sverif.rs`, which the language tasks extend).
 The names are in the module `ricemath_finite_fields_codes::rs_gf2m`, not at the crate root, so
 that the other languages (later tasks) add them when they are ready.
 
