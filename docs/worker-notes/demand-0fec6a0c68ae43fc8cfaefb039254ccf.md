@@ -8,3 +8,4 @@ R done: C wrappers, R fns, test-gf2m.R pass (2088). Note: C rs2m_* needs zeroed 
 Perl: wrote Gf2m.pm + export; next perl test t/23-gf2m.t, docs, MANIFEST
 Perl code+test t/23-gf2m.t pass, critic+tidy clean. Next: POD head2, docs/perl.md, functions.md, CHANGELOG, gate check for perl README
 - 2026-12-25T14:01:37Z launcher: no commit for 60 s; 759 s elapsed. Files changed so far: CHANGELOG.md, docs/pages/functions.md, docs/perl.md, docs/worker-notes/demand-0fec6a0c68ae43fc8cfaefb039254ccf.md, java/README.md, java/src/main/java/com/ricemath/finitefieldscodes/FiniteFieldsCodes.java, java/src/main/java/com/ricemath/finitefieldscodes/Native.java, java/src/test/java/Gf2mReplayTest.java, perl/MANIFEST, perl/lib/Math/RiceMath/FiniteFieldsCodes.pm, perl/lib/Math/RiceMath/FiniteFieldsCodes/Gf2m.pm, perl/t/23-gf2m.t.
+All three languages done and committed; final checks run: prove perl/t, R testthat, Java Gf2mReplayTest+BindingTest, cargo docs tests, check_pages.
