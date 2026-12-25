@@ -1068,8 +1068,7 @@ static mxArray *call_gf2m_mul_tables(const mxArray **args, RmFinitefieldscodesEr
     const uint16_t a = (uint16_t)input_integer(args[4], 0, 65536.0, 0);
     check_scalar(args[5]);
     const uint16_t b = (uint16_t)input_integer(args[5], 0, 65536.0, 0);
-    static uint16_t out[65536];
-    memset(out, 0, sizeof(out));
+    uint16_t out = {0};
     const int32_t status = rm_finitefieldscodes_gf2m_mul_tables(m, polynomial, exp, exp_len, log, log_len, a, b, &out, detail);
     mxFree(exp);
     mxFree(log);

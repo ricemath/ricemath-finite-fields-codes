@@ -67,7 +67,7 @@ def slice_binding(
             outputs.append((kind, key, buffered))
             # C API degree limits: products need 129 coefficients, other outputs at most 65.
             capacity = 129 if name == "poly_mul" else 65
-            if kind in SYMBOL_KINDS:
+            if kind in SYMBOL_KINDS and buffered:
                 # Symbol buffers: 2^16 entries; the decoder scratch needs 8(n-k+1) entries.
                 capacity = 524296 if key == "scratch" else 65536
                 lines.append(f"    static {kind} {key}[{capacity}];")
