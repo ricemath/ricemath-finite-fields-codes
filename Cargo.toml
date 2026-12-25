@@ -10,7 +10,7 @@ keywords = ["finite-field", "galois-field", "reed-solomon", "bch", "error-correc
 categories = ["mathematics", "algorithms", "encoding", "no-std"]
 repository = "https://github.com/ricemath/ricemath-finite-fields-codes"
 include = [
-    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     # Extra paths: read by the unit test `version_is_set` of src/lib.rs (include_str!).
