@@ -1108,6 +1108,32 @@ Unsupported C function: `intt` — not in this language yet
 
 Unsupported C function: `convolve_mod` — not in this language yet
 
+Unsupported C function: `gf2m_add` — not in this language yet
+
+Unsupported C function: `gf2m_mul` — not in this language yet
+
+Unsupported C function: `gf2m_pow` — not in this language yet
+
+Unsupported C function: `gf2m_inv` — not in this language yet
+
+Unsupported C function: `gf2m_fill_tables` — not in this language yet
+
+Unsupported C function: `gf2m_mul_tables` — not in this language yet
+
+Unsupported C function: `rs2m_generator` — not in this language yet
+
+Unsupported C function: `rs2m_encode` — not in this language yet
+
+Unsupported C function: `rs2m_syndromes` — not in this language yet
+
+Unsupported C function: `rs2m_decode` — not in this language yet
+
+Unsupported C function: `rs2m_encode_bytes` — not in this language yet
+
+Unsupported C function: `rs2m_syndromes_bytes` — not in this language yet
+
+Unsupported C function: `rs2m_decode_bytes` — not in this language yet
+
 All other C header functions have Java methods.
 `errorKind` returns the kind enum; `errorKindName` returns its stable C spelling; `version` returns the library version.
 
