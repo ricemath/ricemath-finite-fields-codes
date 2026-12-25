@@ -188,8 +188,7 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
     if args.len() > MAX_ARGS {
         return Err(Fault::BadCall("too many values"));
     }
-    let mut c = Cur(args.iter());
-    let (mut o, mut r) = ([0; 129], [0; 129]);
+    let (mut c, mut o, mut r) = (Cur(args.iter()), [0; 129], [0; 129]);
     macro_rules! routes {
         ($($id:literal: $names:literal; [$($arg:ident: $reader:ident($($p:expr),*)),*] => $kind:ident($expr:expr);)*) => {
             match function { $($id => {
