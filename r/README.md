@@ -281,7 +281,7 @@ The C library has no call for the field types, the extension fields, `ntt_root` 
 
 ### ntt_root
 
-**In plain words:** Finds a root of unity of order `n` in GF(p). Use it as the `root` of `ntt` and `intt`.
+**In plain words:** Finds a number that you can use as the root for a transform of a given length.
 
 **Call:** `ntt_root(field, n)`
 
@@ -295,7 +295,7 @@ The C library has no call for the field types, the extension fields, `ntt_root` 
 
 ### convolve_cyclic_mod
 
-**In plain words:** Multiplies two polynomials mod a prime and wraps the product at length `n`, so the result has the same length as the inputs.
+**In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
 
 **Call:** `convolve_cyclic_mod(field, a, b)`
 
