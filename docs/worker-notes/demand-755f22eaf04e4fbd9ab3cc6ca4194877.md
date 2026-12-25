@@ -1,1 +1,2 @@
 Plan: gate exited 3 in the MATLAB step (Octave mkoctfile, Cargo.toml not found). Find the cause, check whether Python NTT work is complete, fix, run gate.
+- 2026-12-25T09:50:22Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-755f22eaf04e4fbd9ab3cc6ca4194877.md.
