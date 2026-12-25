@@ -127,13 +127,25 @@ fn transform_into(
     Ok(data.len())
 }
 // Symbols of GF(2^m) are 16 bits: a list value above 65535 is a bad call.
-fn symbols(v: &[u32]) -> Result<Vec<u16>, Fault> {
-    v.iter().map(|&x| u16::try_from(x).map_err(|_| BAD)).collect()
+fn symbols(name: &'static str, v: &[u32]) -> Result<Vec<u16>, Error> {
+    v.iter()
+        .map(|&x| {
+            u16::try_from(x).map_err(|_| Error::InvalidInput {
+                name,
+                reason: "symbol above 65535",
+            })
+        })
+        .collect()
 }
 // The exponent table, then the logarithm table, of GF(2^m).
 fn tables_result(m: usize, polynomial: u32) -> Result<Vec<f64>, Error> {
     let f = Gf2m::new(m, polynomial)?;
-    let n = 1_usize.checked_shl(u32::try_from(m).map_err(|_| Error::Overflow)?).ok_or(Error::Overflow)?;
+    let overflow = || Error::Overflow {
+        reason: "table length does not fit",
+    };
+    let n = 1_usize
+        .checked_shl(u32::try_from(m).map_err(|_| overflow())?)
+        .ok_or_else(overflow)?;
     let (mut exp, mut log) = (vec![0_u16; n], vec![0_u16; n]);
     f.fill_tables(&mut exp, &mut log)?;
     Ok(exp.iter().chain(log.iter()).map(|&x| f64::from(x)).collect())
@@ -284,7 +296,7 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
         64: "m polynomial a e out"; [m:len(), pl:u32(), a:u16(), e:u64()] => scalar(Gf2m::new(m, pl).and_then(|f| f.pow(a, e)).map(u32::from));
         65: "m polynomial a out"; [m:len(), pl:u32(), a:u16()] => scalar(Gf2m::new(m, pl).and_then(|f| f.inv(a)).map(u32::from));
         66: "m polynomial exp exp_cap log log_cap"; [m:len(), pl:u32()] => scalar(tables_result(m, pl));
-        67: "m polynomial exp exp_len log log_len a b out"; [m:len(), pl:u32(), a:u16(), b:u16(), ne:len(), exp:poly(Some(ne)), log:poly(None)] => scalar(Gf2m::new(m, pl).and_then(|f| f.mul_tables(&symbols(&exp)?, &symbols(&log)?, a, b)).map(u32::from));
+        67: "m polynomial exp exp_len log log_len a b out"; [m:len(), pl:u32(), a:u16(), b:u16(), ne:len(), exp:poly(Some(ne)), log:poly(None)] => scalar(Gf2m::new(m, pl).and_then(|f| f.mul_tables(&symbols("exp", &exp)?, &symbols("log", &log)?, a, b)).map(u32::from));
     }
 }
 #[derive(Default)]
