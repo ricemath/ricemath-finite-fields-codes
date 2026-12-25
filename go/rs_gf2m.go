@@ -1,5 +1,7 @@
 package finitefieldscodes
 
+import "math"
+
 // Reed-Solomon codes over the fields with 2^m elements (m in 2..16), for example bytes.
 // A word has n symbols c_0..c_(n-1), the coefficients of c(x); the highest power is the last
 // entry. A systematic word has the n-k parity symbols first, then the k message symbols.
@@ -84,7 +86,7 @@ func (f Gf2m) check(name string, a uint16) error {
 	return nil
 }
 
-func (f Gf2m) mulu(a, b uint32) uint16 { return uint16(gf2mMulRaw(f.m, f.poly, a, b)) }
+func (f Gf2m) mulu(a, b uint32) uint16 { return gf2mU16(gf2mMulRaw(f.m, f.poly, a, b)) }
 
 // Add returns the sum (XOR) of two elements. Errors: InvalidInputError for a or b not below 2^m.
 func (f Gf2m) Add(a, b uint16) (uint16, error) {
@@ -113,7 +115,7 @@ func (f Gf2m) Pow(a uint16, e uint64) (uint16, error) {
 	if err := f.check("a", a); err != nil {
 		return 0, err
 	}
-	return uint16(gf2mPowRaw(f.m, f.poly, uint32(a), e)), nil
+	return gf2mU16(gf2mPowRaw(f.m, f.poly, uint32(a), e)), nil
 }
 
 // Inv returns the inverse of a nonzero element. Errors: InvalidInputError for a not below 2^m,
@@ -203,7 +205,7 @@ func (f Gf2m) generator(parity, firstRoot int) []uint16 {
 	g := make([]uint16, parity+1)
 	g[0] = 1
 	for i := range parity {
-		root := f.alpha(uint64(firstRoot + i))
+		root := f.alpha(gf2mU64(firstRoot + i))
 		for j := i + 1; j >= 0; j-- {
 			var low uint16
 			if j > 0 {
@@ -290,7 +292,7 @@ func Rs2mEncodeBytes(field Gf2m, n, k, firstRoot int, message, out []byte) error
 	r := field.parity(parity, k, firstRoot, func(i int) uint16 { return uint16(message[i]) })
 	clear(out)
 	for i, v := range r {
-		out[i] = byte(v)
+		out[i] = gf2mU8(v)
 	}
 	copy(out[parity:], message)
 	return nil
@@ -298,7 +300,7 @@ func Rs2mEncodeBytes(field Gf2m, n, k, firstRoot int, message, out []byte) error
 
 func (f Gf2m) syndromes(n, firstRoot int, word func(int) uint16, out []uint16) {
 	for i := range out {
-		x := f.alpha(uint64(firstRoot + i))
+		x := f.alpha(gf2mU64(firstRoot + i))
 		var acc uint16
 		for j := n - 1; j >= 0; j-- {
 			acc = f.mulu(uint32(acc), x) ^ word(j)
@@ -360,7 +362,7 @@ func (f Gf2m) verify(firstRoot int, s, pos, val []uint16) bool {
 	term := make([]uint16, len(pos))
 	for j := range pos {
 		x := f.alpha(uint64(pos[j]))
-		term[j] = f.mulu(gf2mPowRaw(f.m, f.poly, x, uint64(firstRoot)), uint32(val[j]))
+		term[j] = f.mulu(gf2mPowRaw(f.m, f.poly, x, gf2mU64(firstRoot)), uint32(val[j]))
 	}
 	for _, expected := range s[:len(s)-1] {
 		acc := expected
@@ -380,7 +382,7 @@ func (f Gf2m) locate(parity int, s []uint16, erasures []int) ([]uint16, int, err
 	lam := make([]uint16, size)
 	lam[0] = 1
 	for fi, e := range erasures {
-		x := f.alpha(uint64(e))
+		x := f.alpha(gf2mU64(e))
 		for j := fi + 1; j >= 1; j-- {
 			lam[j] ^= f.mulu(x, uint32(lam[j-1]))
 		}
@@ -458,14 +460,7 @@ func (f Gf2m) decode(n, parity, firstRoot int, word func(int) uint16, erasures [
 	if err != nil {
 		return nil, nil, err
 	}
-	omega := make([]uint16, parity)
-	for i := range parity {
-		var acc uint16
-		for j := 0; j <= min(i, length); j++ {
-			acc ^= f.mulu(uint32(lam[j]), uint32(s[i-j]))
-		}
-		omega[i] = acc
-	}
+	omega := f.omega(parity, length, lam, s)
 	deriv := make([]uint16, parity+1)
 	for j := range deriv {
 		if j%2 == 0 && j+1 < len(lam) {
@@ -473,9 +468,9 @@ func (f Gf2m) decode(n, parity, firstRoot int, word func(int) uint16, erasures [
 		}
 	}
 	order := f.Order()
-	exponent := uint64((order + 1 - firstRoot%order) % order)
+	exponent := gf2mU64((order + 1 - firstRoot%order) % order)
 	for i := range n {
-		invX := f.alpha(uint64((order - i%order) % order))
+		invX := f.alpha(gf2mU64((order - i%order) % order))
 		if f.eval(lam, invX) != 0 {
 			continue
 		}
@@ -491,7 +486,7 @@ func (f Gf2m) decode(n, parity, firstRoot int, word func(int) uint16, erasures [
 			return nil, nil, e
 		}
 		ratio := f.mulu(uint32(f.eval(omega, invX)), uint32(invDen))
-		scale := gf2mPowRaw(f.m, f.poly, f.alpha(uint64(i)), exponent)
+		scale := gf2mPowRaw(f.m, f.poly, f.alpha(gf2mU64(i)), exponent)
 		pos = append(pos, uint16(i))
 		val = append(val, f.mulu(scale, uint32(ratio)))
 	}
@@ -566,7 +561,44 @@ func Rs2mDecodeBytes(field Gf2m, n, k, firstRoot int, word []byte, erasures []in
 		if val[i] != 0 {
 			changed++
 		}
-		out[p] = word[p] ^ byte(val[i])
+		out[p] = word[p] ^ gf2mU8(val[i])
 	}
 	return changed, nil
+}
+
+// gf2mU16 narrows a field value; values are below 2^16 by construction, larger ones are cut.
+func gf2mU16(x uint32) uint16 {
+	if x > math.MaxUint16 {
+		x &= math.MaxUint16
+	}
+	return uint16(x)
+}
+
+// gf2mU8 narrows a symbol of a byte field; larger values are cut.
+func gf2mU8(x uint16) byte {
+	if x > math.MaxUint8 {
+		x &= math.MaxUint8
+	}
+	return byte(x)
+}
+
+// gf2mU64 widens a non-negative int; a negative one gives 0.
+func gf2mU64(x int) uint64 {
+	if x < 0 {
+		return 0
+	}
+	return uint64(x)
+}
+
+// omega returns the error evaluator polynomial, lam * s modulo x^parity.
+func (f Gf2m) omega(parity, length int, lam, s []uint16) []uint16 {
+	omega := make([]uint16, parity)
+	for i := range parity {
+		var acc uint16
+		for j := 0; j <= min(i, length); j++ {
+			acc ^= f.mulu(uint32(lam[j]), uint32(s[i-j]))
+		}
+		omega[i] = acc
+	}
+	return omega
 }
