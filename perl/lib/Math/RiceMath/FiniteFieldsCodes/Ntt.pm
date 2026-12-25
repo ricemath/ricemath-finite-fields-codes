@@ -6,7 +6,7 @@ use Exporter qw(import);
 use Math::RiceMath::FiniteFieldsCodes::Error;
 
 our $VERSION   = 'v0.1.2';
-our @EXPORT_OK = qw(ntt intt convolve_mod);
+our @EXPORT_OK = qw(ntt intt convolve_mod ntt_root convolve_cyclic_mod);
 
 my $ERROR = 'Math::RiceMath::FiniteFieldsCodes::Error::';
 
@@ -168,6 +168,41 @@ sub convolve_mod {
     return $m;
 }
 
+sub ntt_root {
+    my ( $field, $n ) = @_;
+    _exact();
+    my $p = $field->modulus;
+    eval { _length( $p, $n, 'n' ); 1 }
+        or _invalid( 'n', 'must be a power of two that divides p - 1' );
+    return _pow( $p, _primitive_root($p), ( $p - 1 ) / $n );
+}
+
+sub convolve_cyclic_mod {
+    my ( $field, $a, $b, $out, $scratch ) = @_;
+    _exact();
+    my $p = $field->modulus;
+    my $n = @{$a};
+    eval { _length( $p, $n, 'a' ); 1 }
+        or _invalid( 'a', 'length must be a power of two that divides p - 1' );
+    _invalid( 'b', 'length must equal the length of a' ) if @{$b} != $n;
+    _values( 'a', $p, $a );
+    _values( 'b', $p, $b );
+    for my $pair ( [ 'out', $out ], [ 'scratch', $scratch ] ) {
+        ( $ERROR . 'BufferTooSmall' )->throw( name => $pair->[0], needed => $n )
+            if @{ $pair->[1] } < $n;
+    }
+    my $root = ntt_root( $field, $n );
+    my @x    = @{$a};
+    my @y    = @{$b};
+    _transform( $p, \@x, $root );
+    _transform( $p, \@y, $root );
+    $x[$_] = $x[$_] * $y[$_] % $p for 0 .. $n - 1;
+    _inverse_scaled( $p, \@x, $root );
+    @{$out}[ 0 .. $n - 1 ]     = @x;
+    @{$scratch}[ 0 .. $n - 1 ] = @y;
+    return $n;
+}
+
 1;
 
 __END__
@@ -211,6 +246,19 @@ polynomials to C<@out> and returns its length C<len(a) + len(b) - 1>. C<@out> an
 C<@scratch> need room for C<n> values, C<n> the power of two at or above that
 length. Throws C<InvalidInput> named C<a>, C<b> or C<n>, or C<BufferTooSmall>
 named C<out> or C<scratch>.
+
+=head2 ntt_root
+
+C<ntt_root($field, $n)> returns a primitive C<n>-th root of unity mod C<p>, a field
+element. C<$n> is a power of two that divides C<p - 1>. Throws C<InvalidInput> named C<n>.
+
+=head2 convolve_cyclic_mod
+
+C<convolve_cyclic_mod($field, \@a, \@b, \@out, \@scratch)> writes the cyclic
+convolution of two sequences of equal length C<n> to C<@out> and returns C<n>.
+C<n> is a power of two that divides C<p - 1>. C<@out> and C<@scratch> need room for
+C<n> values. Throws C<InvalidInput> named C<a> or C<b>, or C<BufferTooSmall> named
+C<out> or C<scratch>.
 
 =head1 AUTHOR
 
