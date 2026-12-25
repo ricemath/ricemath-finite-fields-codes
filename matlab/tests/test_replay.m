@@ -113,7 +113,7 @@ function names = native_names()
              'order_of_x', 'is_primitive', 'first_irreducible', 'first_primitive', ...
              'count_irreducible', 'count_primitive', 'rm_dimension', 'rm_generator', ...
              'rm_encode', 'rm_decode', 'rm1_decode_ml', 'rm1_decode_soft', 'ntt', 'intt', ...
-             'convolve_mod'};
+             'convolve_mod', 'ntt_root', 'convolve_cyclic_mod'};
     bound = ricemath_finitefieldscodes_mex('functions');
     assert(sort([names, {'version'}])', sort(bound));
 end
@@ -150,7 +150,7 @@ function args = replay_args(id, v)
         args = [num2cell(v(1:3)), {v(4:end)}];
     elseif id == 13
         args = {v};
-    elseif any(id == [14:18, 22, 59])
+    elseif any(id == [14:18, 22, 59, 61])
         count = v(2);
         args = {v(1), v(3:2 + count), v(3 + count:end)};
     elseif any(id == [21, 23, 57, 58])

@@ -124,7 +124,7 @@ Some functions write their answer into a list that you supply. The name of that 
 
 The package has no `_f32` form of any function: all results are exact integers.
 
-Not in this language: `Fp::new`, `Fp::modulus`, `Fp::reduce`, `Fp::add`, `Fp::sub`, `Fp::neg`, `Fp::mul`, `Fp::pow`, `Fp::inv`, `Fp::div`, `Fp::order`, `Fp::primitive_root`, `ExtField::new`, `ExtField::add`, `ExtField::sub`, `ExtField::mul`, `ExtField::inv`, `ExtField::pow`, `ExtField::frobenius`, `ExtField::trace`, `ExtField::norm`, `ExtField::min_poly`, `ExtField::order`, `ntt_root`, `ntt`, `intt`, `convolve_mod`, `convolve_cyclic_mod`.
+Not in this language: `Fp::new`, `Fp::modulus`, `Fp::reduce`, `Fp::add`, `Fp::sub`, `Fp::neg`, `Fp::mul`, `Fp::pow`, `Fp::inv`, `Fp::div`, `Fp::order`, `Fp::primitive_root`, `ExtField::new`, `ExtField::add`, `ExtField::sub`, `ExtField::mul`, `ExtField::inv`, `ExtField::pow`, `ExtField::frobenius`, `ExtField::trace`, `ExtField::norm`, `ExtField::min_poly`, `ExtField::order`, `ntt_root`, `convolve_cyclic_mod`.
 
 Reed-Solomon over GF(2^m) is not in Python yet: `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode`, `rs2m_encode_bytes`, `rs2m_syndromes_bytes`, `rs2m_decode_bytes`. The C library has these functions. A later task adds the Python functions. Until then, use the C library page.
 
@@ -1927,6 +1927,125 @@ print(ff.griesmer_length(2, 4, 3))
 ```
 
 - **Method:** It sums `d` divided by `q^i`, rounded up, for `i` from 0 to `k` - 1.
+
+### `ntt`
+
+- **In plain words:** Turns a list of numbers into its transform, in place.
+
+- **Call:** `ntt(field: int, data: Sequence[int], root: int, out: MutableSequence[int]) -> int`
+- **Inputs:** `field`, the prime `p`; `data`, values below `p` (the length is a power of two that divides `p - 1`); `root`, a primitive root of unity of that order; `out`, a list with room for `len(data)` values.
+- **Result:** `int`, a count: the length of the answer, written to the first places of `out`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a value is not below `field`, the length does not divide `field - 1`, or `root` has the wrong order.
+  - `BufferTooSmallError` (also a `ValueError`): `out` or `scratch` is too short.
+- **Example:**
+
+```python
+out = [0] * 4
+length = ff.ntt(17, [1, 2, 3, 4], 4, out)
+print(out[:length])
+```
+
+```text
+[10, 7, 15, 6]
+```
+
+- **Method:** It runs the number-theoretic transform: a fast Fourier transform with whole numbers mod `p`.
+
+### `intt`
+
+- **In plain words:** Undoes the forward transform and gives back the original list.
+
+- **Call:** `intt(field: int, data: Sequence[int], root: int, out: MutableSequence[int]) -> int`
+- **Inputs:** As for `ntt`: the transformed values and the same `root`.
+- **Result:** `int`, a count: the length of the answer, written to the first places of `out`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a value is not below `field`, the length does not divide `field - 1`, or `root` has the wrong order.
+  - `BufferTooSmallError` (also a `ValueError`): `out` or `scratch` is too short.
+- **Example:**
+
+```python
+out = [0] * 4
+length = ff.intt(17, [10, 7, 15, 6], 4, out)
+print(out[:length])
+```
+
+```text
+[1, 2, 3, 4]
+```
+
+- **Method:** It runs the transform with the inverse root, then divides by the length.
+
+### `convolve_mod`
+
+- **In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+
+- **Call:** `convolve_mod(field: int, a: Sequence[int], b: Sequence[int], out: MutableSequence[int], scratch: MutableSequence[int]) -> int`
+- **Inputs:** `field`, the prime `p`; `a` and `b`, coefficients with the lowest first; `out` and `scratch`, lists that each hold the next power of two at or above `len(a) + len(b) - 1` values.
+- **Result:** `int`, a count: the length of the answer, written to the first places of `out`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a value is not below `field`, the length does not divide `field - 1`, or `root` has the wrong order.
+  - `BufferTooSmallError` (also a `ValueError`): `out` or `scratch` is too short.
+- **Example:**
+
+```python
+out = [0] * 4
+scratch = [0] * 4
+length = ff.convolve_mod(17, [1, 2], [3, 4], out, scratch)
+print(out[:length])
+```
+
+```text
+[3, 10, 8]
+```
+
+- **Method:** It transforms both lists, multiplies them place by place and transforms back.
+
+### `ntt_root`
+
+- **In plain words:** Finds a number that you can use as the root for a transform of a given length.
+
+- **Call:** `ntt_root(field: int, n: int) -> int`
+- **Inputs:** `field`, the prime `p`; `n`, the transform length, a power of two that divides `p - 1`.
+- **Result:** `int`, a number below `p` whose order is `n`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is zero, is not a power of two, or does not divide `field - 1`.
+- **Example:**
+
+```python
+print(ff.ntt_root(17, 4))
+```
+
+```text
+13
+```
+
+- **Method:** It raises the smallest primitive root to the power `(p - 1) / n`.
+
+### `convolve_cyclic_mod`
+
+- **In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
+
+- **Call:** `convolve_cyclic_mod(field: int, a: Sequence[int], b: Sequence[int], out: MutableSequence[int], scratch: MutableSequence[int]) -> int`
+- **Inputs:** `field`, the prime `p`; `a` and `b`, lists of the same length `n`, a power of two that divides `p - 1`; `out` and `scratch`, lists that each hold at least `n` values.
+- **Result:** `int`, a count: the length `n`, written to the first places of `out`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a value is not below `field`, the lengths differ, or the length does not divide `field - 1`.
+  - `BufferTooSmallError` (also a `ValueError`): `out` or `scratch` is too short.
+- **Example:**
+
+```python
+out = [0] * 2
+scratch = [0] * 2
+length = ff.convolve_cyclic_mod(17, [1, 2], [3, 4], out, scratch)
+print(out[:length])
+```
+
+```text
+[11, 10]
+```
+
+- **Method:** It transforms both lists, multiplies them place by place and transforms back.
 
 ## Errors
 

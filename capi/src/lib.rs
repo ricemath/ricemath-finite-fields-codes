@@ -867,6 +867,21 @@ export!("Exact product of two polynomials over GF(p) by the transform; `out` and
     // SAFETY: out_len was checked and is writable.
     unsafe { count(out_len, ntt::convolve_mod(field, a, b, o, s), params) }
 });
+export!("Root of unity of order `n` for the transform over GF(p); `out` is a field element.", rm_finitefieldscodes_ntt_root,
+    (field: u32, n: usize, out: out_u32), |params| {
+    let field = fp(field, params)?;
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, ntt::ntt_root(field, n).map_err(|e| fault_of(&e, params))) }
+});
+export!("Cyclic convolution of two equal-length power-of-two sequences over GF(p); `out` and `scratch` each need `a_len` values; `out_len` is `a_len` (a count).", rm_finitefieldscodes_convolve_cyclic_mod,
+    (field: u32, a: in_u32, a_len: usize, b: in_u32, b_len: usize,
+     out: buf, out_cap: usize, scratch: buf, scratch_cap: usize, out_len: out_usize), |params| {
+    let field = fp(field, params)?;
+    let (a, b, o, s) = (ins(a, a_len), ins(b, b_len), outs(out, out_cap), outs(scratch, scratch_cap));
+    let result = ntt::convolve_cyclic_mod(field, a, b, o, s).map(|()| a.len());
+    // SAFETY: out_len was checked and is writable.
+    unsafe { count(out_len, result, params) }
+});
 // Gf2m exports: the field is the pair (m, polynomial); symbols are `uint16_t`, byte symbols `uint8_t`.
 fn gf(m: usize, polynomial: u32, params: &[&[&str]]) -> Result<rs_gf2m::Gf2m, Fault> {
     rs_gf2m::Gf2m::new(m, polynomial).map_err(|e| fault_of(&e, params))

@@ -332,6 +332,87 @@ module ricemath_finite_fields_codes
             integer(c_int32_t) :: code
         end function ffc_poly_mul_mod
 
+        !> Number-theoretic transform of data over GF(p) with a primitive root of unity; out_len is the length n.
+        function ffc_ntt(field, data, data_len, root, out, out_cap, out_len, detail)&
+            result(code) bind(c, name="rm_finitefieldscodes_ntt")
+            import :: c_int32_t, c_size_t, ffc_error_detail
+            integer(c_int32_t), value :: field
+            integer(c_int32_t), intent(in) :: data(*)
+            integer(c_size_t), value :: data_len
+            integer(c_int32_t), value :: root
+            integer(c_int32_t), intent(inout) :: out(*)
+            integer(c_size_t), value :: out_cap
+            integer(c_size_t), intent(inout) :: out_len
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_ntt
+
+        !> Inverse number-theoretic transform of data over GF(p); out_len is the length n.
+        function ffc_intt(field, data, data_len, root, out, out_cap, out_len, detail)&
+            result(code) bind(c, name="rm_finitefieldscodes_intt")
+            import :: c_int32_t, c_size_t, ffc_error_detail
+            integer(c_int32_t), value :: field
+            integer(c_int32_t), intent(in) :: data(*)
+            integer(c_size_t), value :: data_len
+            integer(c_int32_t), value :: root
+            integer(c_int32_t), intent(inout) :: out(*)
+            integer(c_size_t), value :: out_cap
+            integer(c_size_t), intent(inout) :: out_len
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_intt
+
+        !> Exact product of a and b over GF(p) by the transform; out and scratch each need the
+        !> next power of two at or above the product length; out_len is the product length.
+        function ffc_convolve_mod(field, a, a_len, b, b_len, out, out_cap, scratch,&
+            scratch_cap, out_len, detail) result(code)&
+            bind(c, name="rm_finitefieldscodes_convolve_mod")
+            import :: c_int32_t, c_size_t, ffc_error_detail
+            integer(c_int32_t), value :: field
+            integer(c_int32_t), intent(in) :: a(*)
+            integer(c_size_t), value :: a_len
+            integer(c_int32_t), intent(in) :: b(*)
+            integer(c_size_t), value :: b_len
+            integer(c_int32_t), intent(inout) :: out(*)
+            integer(c_size_t), value :: out_cap
+            integer(c_int32_t), intent(inout) :: scratch(*)
+            integer(c_size_t), value :: scratch_cap
+            integer(c_size_t), intent(inout) :: out_len
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_convolve_mod
+
+        !> Root of unity of order n for the transform over GF(p); out is a field element.
+        function ffc_ntt_root(field, n, out, detail) result(code) bind(c,&
+            name="rm_finitefieldscodes_ntt_root")
+            import :: c_int32_t, c_size_t, ffc_error_detail
+            integer(c_int32_t), value :: field
+            integer(c_size_t), value :: n
+            integer(c_int32_t), intent(inout) :: out
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_ntt_root
+
+        !> Cyclic convolution of a and b over GF(p); out and scratch each need a_len values;
+        !> out_len is a_len.
+        function ffc_convolve_cyclic_mod(field, a, a_len, b, b_len, out, out_cap, scratch,&
+            scratch_cap, out_len, detail) result(code)&
+            bind(c, name="rm_finitefieldscodes_convolve_cyclic_mod")
+            import :: c_int32_t, c_size_t, ffc_error_detail
+            integer(c_int32_t), value :: field
+            integer(c_int32_t), intent(in) :: a(*)
+            integer(c_size_t), value :: a_len
+            integer(c_int32_t), intent(in) :: b(*)
+            integer(c_size_t), value :: b_len
+            integer(c_int32_t), intent(inout) :: out(*)
+            integer(c_size_t), value :: out_cap
+            integer(c_int32_t), intent(inout) :: scratch(*)
+            integer(c_size_t), value :: scratch_cap
+            integer(c_size_t), intent(inout) :: out_len
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_convolve_cyclic_mod
+
         !> Power a^e modulo m over GF(p); out_len is the trimmed length.
         function ffc_poly_pow_mod(field, a, a_len, e, m, m_len, out, out_cap, out_len,&
             detail) result(code) bind(c, name="rm_finitefieldscodes_poly_pow_mod")
