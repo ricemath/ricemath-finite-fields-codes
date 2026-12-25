@@ -1,4 +1,5 @@
 //! Deterministic exact fixture validation, grouped by function and oracle routes.
+use core::fmt::Write as _;
 use ricemath_finite_fields_codes::rs_gf2m::{
     Gf2m, rs2m_decode, rs2m_decode_bytes, rs2m_encode, rs2m_encode_bytes, rs2m_generator,
     rs2m_syndromes, rs2m_syndromes_bytes,
@@ -465,31 +466,38 @@ fn bytes(symbols: &[u16]) -> Vec<u8> {
         .collect()
 }
 
+/// The first `len` entries of `got` equal `want`.
+fn same(got: &[u16], len: usize, want: &[u16]) -> bool {
+    prefix(got, len).is_ok_and(|head| head == want)
+}
+
 /// One row of `tests/data/rs_gf2m.tsv`: the results are (function, is error row, matches).
 fn gf2m_row(line: &str) -> Result<Vec<(&'static str, bool, bool)>, Error> {
-    let c: Vec<&str> = line.split('\t').collect();
-    if c.len() != 9 {
+    let columns: Vec<&str> = line.split('\t').collect();
+    let [kind, m, poly, fr, n, k, a, b, result] = columns.as_slice() else {
         return Err(invalid_fixture());
-    }
-    if !matches!(c[0], "gen" | "enc" | "syn" | "dec") {
+    };
+    if !matches!(*kind, "gen" | "enc" | "syn" | "dec") {
         return Ok(Vec::new());
     }
-    let f = Gf2m::new(parse(c[1])?, parse(c[2])?)?;
-    let (fr, n, k): (usize, usize, usize) = (parse(c[3])?, parse(c[4])?, parse(c[5])?);
-    let want = symbols(c[8]);
+    let f = Gf2m::new(parse(m)?, parse(poly)?)?;
+    let (fr, n, k): (usize, usize, usize) = (parse(fr)?, parse(n)?, parse(k)?);
+    let parity = n.checked_sub(k).ok_or_else(invalid_fixture)?;
+    let want = symbols(result);
+    let word = symbols(a);
     let eight = f.m() == 8;
     let mut out = vec![9_u16; 300];
-    let mut scratch = vec![0_u16; 8 * (n.saturating_sub(k) + 1) + 4];
+    let mut scratch = vec![0_u16; 8 * (parity + 1) + 4];
     let mut res = Vec::new();
-    match c[0] {
+    match *kind {
         "gen" => {
-            let ok = rs2m_generator(f, n - k, fr, &mut out).is_ok_and(|len| out[..len] == want[..]);
+            let ok = rs2m_generator(f, parity, fr, &mut out)
+                .is_ok_and(|len| same(&out, len, &want) && len == want.len());
             res.push(("rs2m_generator", false, ok));
         }
         "enc" => {
-            let word = symbols(c[6]);
             let ok = rs2m_encode(f, n, k, fr, &word, &mut out, &mut scratch).is_ok()
-                && out[..n] == want[..];
+                && same(&out, n, &want);
             res.push(("rs2m_encode", false, ok));
             if eight {
                 let mut out8 = vec![0_u8; n];
@@ -500,27 +508,24 @@ fn gf2m_row(line: &str) -> Result<Vec<(&'static str, bool, bool)>, Error> {
             }
         }
         "syn" => {
-            let word = symbols(c[6]);
             let ok =
-                rs2m_syndromes(f, n, k, fr, &word, &mut out).is_ok() && out[..n - k] == want[..];
+                rs2m_syndromes(f, n, k, fr, &word, &mut out).is_ok() && same(&out, parity, &want);
             res.push(("rs2m_syndromes", false, ok));
             if eight {
-                let mut out16 = vec![9_u16; n - k];
+                let mut out16 = vec![9_u16; parity];
                 let ok = rs2m_syndromes_bytes(f, n, k, fr, &bytes(&word), &mut out16).is_ok()
                     && out16 == want;
                 res.push(("rs2m_syndromes_bytes", false, ok));
             }
         }
         _ => {
-            let word = symbols(c[6]);
-            let erasures: Vec<usize> = symbols(c[7]).iter().map(|&x| usize::from(x)).collect();
-            let mut scratch = vec![0_u16; 8 * (n - k + 1)];
+            let erasures: Vec<usize> = symbols(b).iter().map(|&x| usize::from(x)).collect();
             let got = rs2m_decode(f, n, k, fr, &word, &erasures, &mut out, &mut scratch);
-            let fail = c[8] == "FAIL";
+            let fail = *result == "FAIL";
             let ok = if fail {
                 got == Err(Error::DecodingFailure)
             } else {
-                got.is_ok() && out[..n] == want[..]
+                got.is_ok() && same(&out, n, &want)
             };
             res.push(("rs2m_decode", fail, ok));
             if eight {
@@ -595,7 +600,7 @@ fn main() -> Result<ExitCode, Box<dyn core::error::Error>> {
             .map(|route| format!("\"{route}\": {}", c.routes.get(route).copied().unwrap_or(0)))
             .join(", ");
         if let Some(d) = c.routes.get("D") {
-            routes.push_str(&format!(", \"D\": {d}"));
+            write!(routes, ", \"D\": {d}")?;
         }
         let comma = if i + 1 == report.len() { "" } else { "," };
         write!(
