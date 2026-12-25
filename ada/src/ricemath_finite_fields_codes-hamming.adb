@@ -44,10 +44,10 @@ is
 
    function Encode (R : U32; Message : U64) return U64;
    function Encode (R : U32; Message : U64) return U64 is
-      N      : constant U32 :=
+      N               : constant U32 :=
         Interfaces.Shift_Left (U32 (1), Natural (R)) - 1;
-      Word   : U64 := 0;
-      Source : U32 := 0;
+      Word            : U64 := 0;
+      Source          : U32 := 0;
       Parity_Position : U32 := 1;
    begin
       for Position in 1 .. N loop
@@ -112,8 +112,7 @@ is
       end;
    end Hamming_Syndrome;
 
-   function Extended_Hamming_Encode
-     (R : U32; Message : U64) return Word_Result
+   function Extended_Hamming_Encode (R : U32; Message : U64) return Word_Result
    is
    begin
       if not Valid_R (R) then
@@ -129,13 +128,13 @@ is
             return (0, Invalid ("message", "out of range"));
          end if;
          Word := Encode (R, Message);
-         return (Word or Interfaces.Shift_Left (Parity (Word), Natural (N)),
-                 (Kind => Ok));
+         return
+           (Word or Interfaces.Shift_Left (Parity (Word), Natural (N)),
+            (Kind => Ok));
       end;
    end Extended_Hamming_Encode;
 
-   function Extended_Hamming_Decode
-     (R : U32; Word : U64) return Decoded_Result
+   function Extended_Hamming_Decode (R : U32; Word : U64) return Decoded_Result
    is
    begin
       if not Valid_R (R) then

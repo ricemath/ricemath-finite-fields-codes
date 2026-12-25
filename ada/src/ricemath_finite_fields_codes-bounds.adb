@@ -30,14 +30,10 @@ is
    end Mul_Checked;
 
    function Invalid_Q (Q : U32) return Error
-   is (if Q < 2
-       then Invalid ("q", "must be at least 2")
-       else (Kind => Ok));
+   is (if Q < 2 then Invalid ("q", "must be at least 2") else (Kind => Ok));
 
    function Invalid_N (N : U32) return Error
-   is (if N = 0
-       then Invalid ("n", "must be at least 1")
-       else (Kind => Ok));
+   is (if N = 0 then Invalid ("n", "must be at least 1") else (Kind => Ok));
 
    function Invalid_D (N, D : U32) return Error
    is (if D = 0 or else D > N
@@ -175,17 +171,18 @@ is
          end if;
          return
            (Value  =>
-              Words.Value / Volume.Value
+              Words.Value
+              / Volume.Value
               + (if Words.Value mod Volume.Value /= 0 then 1 else 0),
             Status => (Kind => Ok));
       end;
    end Gilbert_Varshamov_Bound;
 
    function Plotkin_Bound (N, D : U32) return Count_Result is
-      E : constant Error := Check (2, N, D);
+      E                      : constant Error := Check (2, N, D);
       Numerator, Denominator : U128;
-      N2 : constant U128 := U128 (N);
-      D2 : constant U128 := U128 (D);
+      N2                     : constant U128 := U128 (N);
+      D2                     : constant U128 := U128 (D);
    begin
       if E.Kind /= Ok then
          return Fail (E);

@@ -245,8 +245,7 @@ is
       N : constant Natural := A'Length;
    begin
       Status := (Kind => Ok);
-      if not Is_Power_Of_Two (N) or else (U64 (F.P) - 1) mod U64 (N) /= 0
-      then
+      if not Is_Power_Of_Two (N) or else (U64 (F.P) - 1) mod U64 (N) /= 0 then
          Status := Invalid ("a", "length must divide p - 1, a power of two");
          return;
       elsif B'Length /= N then

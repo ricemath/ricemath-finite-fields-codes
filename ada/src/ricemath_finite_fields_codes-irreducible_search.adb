@@ -1,3 +1,4 @@
+with Interfaces;
 with Ricemath_Finite_Fields_Codes.Irreducible;
 
 package body Ricemath_Finite_Fields_Codes.Irreducible_Search
@@ -5,6 +6,7 @@ package body Ricemath_Finite_Fields_Codes.Irreducible_Search
 is
    use type U32;
    use type U64;
+   use type Interfaces.Unsigned_128;
 
    Overflow_Text : constant String := "p^m - 1 exceeds u64";
 
@@ -14,25 +16,30 @@ is
    procedure Group_Size
      (F : Fp; M : Natural; Size : out U64; Fits : out Boolean)
    is
-      Power : U64 := 1;
+      Power : Interfaces.Unsigned_128 := 1;
    begin
       Size := 0;
       Fits := True;
       for I in 1 .. M loop
-         if Power > U64'Last / U64 (F.P) then
+         if Power
+           > Interfaces.Unsigned_128'Last / Interfaces.Unsigned_128 (F.P)
+         then
             Fits := False;
             return;
          end if;
-         Power := Power * U64 (F.P);
+         Power := Power * Interfaces.Unsigned_128 (F.P);
       end loop;
-      Size := Power - 1;
+      if Power - 1 > Interfaces.Unsigned_128 (U64'Last) then
+         Fits := False;
+         return;
+      end if;
+      Size := U64 (Power - 1);
    end Group_Size;
 
    --  The distinct prime factors of N, by trial division.
    type Factor_List is array (1 .. 16) of U64;
 
-   procedure Factor
-     (N : U64; List : out Factor_List; Count : out Natural);
+   procedure Factor (N : U64; List : out Factor_List; Count : out Natural);
    procedure Factor (N : U64; List : out Factor_List; Count : out Natural) is
       Rest : U64 := N;
       D    : U64 := 2;
@@ -139,7 +146,8 @@ is
                         for J in Output'Range loop
                            Output (J) :=
                              (if J - Output'First <= M
-                              then C (J - Output'First) else 0);
+                              then C (J - Output'First)
+                              else 0);
                         end loop;
                         Len := M + 1;
                         return;
