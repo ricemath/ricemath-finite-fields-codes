@@ -366,6 +366,7 @@ def main(argv):
             return 1
         for path, text in files.items():
             if not path.exists() or path.read_text(encoding="utf-8") != text:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
         return 0
     for path, text in files.items():
