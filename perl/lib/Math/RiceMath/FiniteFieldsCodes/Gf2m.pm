@@ -50,45 +50,45 @@ sub _symbol {
 }
 
 sub _times {
-    my ( $f, $a, $b ) = @_;
-    return 0 if !$a || !$b;
-    return $f->{exp}[ $f->{log}[$a] + $f->{log}[$b] ];
+    my ( $f, $sa, $sb ) = @_;
+    return 0 if !$sa || !$sb;
+    return $f->{exp}[ $f->{log}[$sa] + $f->{log}[$sb] ];
 }
 
 sub _alpha { my ( $f, $e ) = @_; return $f->{exp}[ $e % $f->{order} ] }
 
 sub gf2m_add {
-    my ( $m, $poly, $a, $b ) = @_;
+    my ( $m, $poly, $sa, $sb ) = @_;
     my $f = _field( $m, $poly );
-    return _symbol( $f, 'a', $a ) ^ _symbol( $f, 'b', $b );
+    return _symbol( $f, 'a', $sa ) ^ _symbol( $f, 'b', $sb );
 }
 
 sub gf2m_mul {
-    my ( $m, $poly, $a, $b ) = @_;
+    my ( $m, $poly, $sa, $sb ) = @_;
     my $f = _field( $m, $poly );
-    return _times( $f, _symbol( $f, 'a', $a ), _symbol( $f, 'b', $b ) );
+    return _times( $f, _symbol( $f, 'a', $sa ), _symbol( $f, 'b', $sb ) );
 }
 
 sub gf2m_pow {
-    my ( $m, $poly, $a, $e ) = @_;
+    my ( $m, $poly, $sa, $e ) = @_;
     my $f = _field( $m, $poly );
-    $a = _symbol( $f, 'a', $a );
-    $e = _whole( 'e', $e, 18_446_744_073_709_551_615 );
+    $sa = _symbol( $f, 'a', $sa );
+    $e  = _whole( 'e', $e, 18_446_744_073_709_551_615 );
     return 1 if !$e;
-    return 0 if !$a;
-    return $f->{exp}[ ( $f->{log}[$a] * ( $e % $f->{order} ) ) % $f->{order} ];
+    return 0 if !$sa;
+    return $f->{exp}[ ( $f->{log}[$sa] * ( $e % $f->{order} ) ) % $f->{order} ];
 }
 
 sub _inverse {
-    my ( $f, $a ) = @_;
-    return Math::RiceMath::FiniteFieldsCodes::Error::NoInverse->throw if !$a;
-    return $f->{exp}[ $f->{order} - $f->{log}[$a] ];
+    my ( $f, $sa ) = @_;
+    return Math::RiceMath::FiniteFieldsCodes::Error::NoInverse->throw if !$sa;
+    return $f->{exp}[ $f->{order} - $f->{log}[$sa] ];
 }
 
 sub gf2m_inv {
-    my ( $m, $poly, $a ) = @_;
+    my ( $m, $poly, $sa ) = @_;
     my $f = _field( $m, $poly );
-    return _inverse( $f, _symbol( $f, 'a', $a ) );
+    return _inverse( $f, _symbol( $f, 'a', $sa ) );
 }
 
 sub gf2m_fill_tables {
@@ -101,13 +101,13 @@ sub gf2m_fill_tables {
     return;
 }
 
-sub gf2m_mul_tables {
-    my ( $m, $poly, $exp, $log, $a, $b ) = @_;
+sub gf2m_mul_tables {  ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
+    my ( $m, $poly, $exp, $log, $x, $y ) = @_;
     my $f = _field( $m, $poly );
-    ( $a, $b ) = ( _symbol( $f, 'a', $a ), _symbol( $f, 'b', $b ) );
+    ( $x, $y ) = ( _symbol( $f, 'a', $x ), _symbol( $f, 'b', $y ) );
     $invalid->('exp') if @{$exp} < $f->{order} || @{$log} <= $f->{order};
-    return 0          if !$a                   || !$b;
-    return $exp->[ ( $log->[$a] + $log->[$b] ) % $f->{order} ];
+    return 0          if !$x                   || !$y;
+    return $exp->[ ( $log->[$x] + $log->[$y] ) % $f->{order} ];
 }
 
 sub _code {
@@ -173,16 +173,16 @@ sub rs2m_encode {    ## no critic (Subroutines::ProhibitManyArgs) -- shared publ
     return;
 }
 
+sub _horner {
+    my ( $f, $poly, $x ) = @_;
+    my $v = 0;
+    $v = _times( $f, $v, $x ) ^ $_ for reverse @{$poly};
+    return $v;
+}
+
 sub _syndromes {
     my ( $f, $parity, $first, $word ) = @_;
-    return [
-        map {
-            my $x = _alpha( $f, $first + $_ );
-            my $v = 0;
-            $v = _times( $f, $v, $x ) ^ $_ for reverse @{$word};
-            $v
-        } 0 .. $parity - 1
-    ];
+    return [ map { _horner( $f, $word, _alpha( $f, $first + $_ ) ) } 0 .. $parity - 1 ];
 }
 
 sub rs2m_syndromes {   ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
@@ -232,6 +232,14 @@ sub _eval {
 }
 
 # Corrected word and the number of changed symbols; dies with DecodingFailure when none is in reach.
+sub _coefficient {
+    my ( $f, $lambda, $s, $i ) = @_;
+    my $v = 0;
+    $v ^= _times( $f, $lambda->[$_], $s->[ $i - $_ ] )
+        for 0 .. ( $i < $#{$lambda} ? $i : $#{$lambda} );
+    return $v;
+}
+
 sub _decode {
     my ( $f, $n, $first, $word, $erasures, $parity ) = @_;
     my $s = _syndromes( $f, $parity, $first, $word );
@@ -245,14 +253,8 @@ sub _decode {
         @gamma = @next;
     }
     my $lambda = _locator( $f, $s, \@gamma );
-    my @omega  = map {
-        my $i = $_;
-        my $v = 0;
-        $v ^= _times( $f, $lambda->[$_], $s->[ $i - $_ ] )
-            for 0 .. ( $i < $#{$lambda} ? $i : $#{$lambda} );
-        $v
-    } 0 .. $parity - 1;
-    my @out = @{$word};
+    my @omega  = map { _coefficient( $f, $lambda, $s, $_ ) } 0 .. $parity - 1;
+    my @out    = @{$word};
     my ( $roots, $changed ) = ( 0, 0 );
     for my $j ( 0 .. $n - 1 ) {
         my $xinv = _alpha( $f, $f->{order} - ( $j % $f->{order} ) );
