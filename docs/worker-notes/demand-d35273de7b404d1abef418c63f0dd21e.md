@@ -2,3 +2,4 @@ Start: read AGENTS.md, inspect excel-xll/ and cobol/ for the 13 gf2m/rs2m functi
 Mapped: XLL replay driven by wasm fixture_results ids 0..61; gf2m data in tests/data/rs_gf2m.tsv. Checking cobol next.
 Plan: cobol/tools/gen_gf2m_cases.py (from tests/data/rs_gf2m.tsv) + cobol/tests/gf2m.cob covering all 13 fns; then XLL.
 COBOL gf2m.cob + gen_gf2m_cases.py written, compiles; building capi lib to run.
+COBOL replay passes 1631 rows. Next: README sections, coverage check, gate step, functions.md, CHANGELOG; then XLL.
