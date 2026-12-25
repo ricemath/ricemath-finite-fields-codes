@@ -211,6 +211,17 @@ macro_rules! encode {
         $v.emit($o)
     };
 }
+macro_rules! routes {
+    ($function:ident, $c:ident, $out:ident, $o:ident, $r:ident; $($id:literal: $names:literal; [$($arg:ident: $reader:ident($($p:expr),*)),*] => $kind:ident($expr:expr);)*) => {
+        match $function { $($id => {
+            $(let $arg = $c.$reader($($p),*)?;)*
+            if !$c.0.as_slice().is_empty() { return Err(Fault::BadCall("too many values")); }
+            let value = lift($expr, $names)?;
+            encode!($kind, value, $out, $o, $r);
+            Ok(())
+        },)* _ => Err(Fault::BadCall("unknown function number")) }
+    };
+}
 /// Call a function number, replacing `out` with its result slots.
 ///
 /// # Errors
@@ -220,19 +231,12 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
     if args.len() > MAX_ARGS {
         return Err(Fault::BadCall("too many values"));
     }
-    let (mut c, mut o, mut r) = (Cur(args.iter()), [0; 129], [0; 129]);
-    macro_rules! routes {
-        ($($id:literal: $names:literal; [$($arg:ident: $reader:ident($($p:expr),*)),*] => $kind:ident($expr:expr);)*) => {
-            match function { $($id => {
-                $(let $arg = c.$reader($($p),*)?;)*
-                if !c.0.as_slice().is_empty() { return Err(Fault::BadCall("too many values")); }
-                let value = lift($expr, $names)?;
-                encode!($kind, value, out, o, r);
-                Ok(())
-            },)* _ => Err(Fault::BadCall("unknown function number")) }
-        };
+    if function >= 62 {
+        return call_gf2m(function, args, out);
     }
+    let (mut c, mut o, mut r) = (Cur(args.iter()), [0; 129], [0; 129]);
     routes! {
+        function, c, out, o, r;
         0: "n"; [n:u32()] => scalar(Ok(u32::from(is_prime(n))));
         1: "field,p n k alpha out out_cap out_len"; [p:u32(), n:len(), k:len(), alpha:u32()] => poly(reed_solomon::rs_generator(lift(Fp::new(p), "field,p")?, n, k, alpha, &mut o));
         2: "field,p n k alpha message message_len out out_cap"; [p:u32(), n:len(), k:len(), alpha:u32(), message:poly(None)] => poly(reed_solomon::rs_encode(lift(Fp::new(p), "field,p")?, n, k, alpha, &message, &mut o).map(|()| n));
@@ -295,6 +299,14 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
         59: "field,p a a_len b b_len out out_cap scratch scratch_cap out_len"; [p:u32(), na:len(), a:poly(Some(na)), b:poly(None)] => poly(ntt::convolve_mod(lift(Fp::new(p), "field,p")?, &a, &b, &mut o, &mut r));
         60: "field,p n out"; [p:u32(), n:len()] => scalar(ntt::ntt_root(lift(Fp::new(p), "field,p")?, n));
         61: "field,p a a_len b b_len out out_cap scratch scratch_cap out_len"; [p:u32(), na:len(), a:poly(Some(na)), b:poly(None)] => poly(ntt::convolve_cyclic_mod(lift(Fp::new(p), "field,p")?, &a, &b, &mut o, &mut r).map(|()| a.len()));
+    }
+}
+/// The GF(2^m) function numbers, called by [`call`].
+fn call_gf2m(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let mut c = Cur(args.iter());
+    let (_o, _r) = ([0_u64; 0], [0_u64; 0]);
+    routes! {
+        function, c, out, _o, _r;
         62: "m polynomial a b out"; [m:len(), pl:u32(), a:u16(), b:u16()] => scalar(Gf2m::new(m, pl).and_then(|f| f.add(a, b)).map(u32::from));
         63: "m polynomial a b out"; [m:len(), pl:u32(), a:u16(), b:u16()] => scalar(Gf2m::new(m, pl).and_then(|f| f.mul(a, b)).map(u32::from));
         64: "m polynomial a e out"; [m:len(), pl:u32(), a:u16(), e:u64()] => scalar(Gf2m::new(m, pl).and_then(|f| f.pow(a, e)).map(u32::from));
