@@ -157,8 +157,24 @@ Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::ne
 | [`ntt`](#ntt) | `rm_finitefieldscodes_ntt` | field, data, data_len, root |
 | [`intt`](#intt) | `rm_finitefieldscodes_intt` | field, data, data_len, root |
 | [`convolve_mod`](#convolve_mod) | `rm_finitefieldscodes_convolve_mod` | field, a, a_len, b, b_len |
+<<<<<<< HEAD
 | [`ntt_root`](#ntt_root) | `rm_finitefieldscodes_ntt_root` | field, n |
 | [`convolve_cyclic_mod`](#convolve_cyclic_mod) | `rm_finitefieldscodes_convolve_cyclic_mod` | field, a, a_len, b, b_len |
+=======
+| [`gf2m_add`](#gf2m_add) | `rm_finitefieldscodes_gf2m_add` | m, polynomial, a, b, out |
+| [`gf2m_mul`](#gf2m_mul) | `rm_finitefieldscodes_gf2m_mul` | m, polynomial, a, b, out |
+| [`gf2m_pow`](#gf2m_pow) | `rm_finitefieldscodes_gf2m_pow` | m, polynomial, a, e, out |
+| [`gf2m_inv`](#gf2m_inv) | `rm_finitefieldscodes_gf2m_inv` | m, polynomial, a, out, detail |
+| [`gf2m_fill_tables`](#gf2m_fill_tables) | `rm_finitefieldscodes_gf2m_fill_tables` | m, polynomial, exp, exp_cap, log |
+| [`gf2m_mul_tables`](#gf2m_mul_tables) | `rm_finitefieldscodes_gf2m_mul_tables` | m, polynomial, exp, exp_len, log |
+| [`rs2m_generator`](#rs2m_generator) | `rm_finitefieldscodes_rs2m_generator` | m, polynomial, parity, first_root, out |
+| [`rs2m_encode`](#rs2m_encode) | `rm_finitefieldscodes_rs2m_encode` | m, polynomial, n, k, first_root |
+| [`rs2m_syndromes`](#rs2m_syndromes) | `rm_finitefieldscodes_rs2m_syndromes` | m, polynomial, n, k, first_root |
+| [`rs2m_decode`](#rs2m_decode) | `rm_finitefieldscodes_rs2m_decode` | m, polynomial, n, k, first_root |
+| [`rs2m_encode_bytes`](#rs2m_encode_bytes) | `rm_finitefieldscodes_rs2m_encode_bytes` | m, polynomial, n, k, first_root |
+| [`rs2m_syndromes_bytes`](#rs2m_syndromes_bytes) | `rm_finitefieldscodes_rs2m_syndromes_bytes` | m, polynomial, n, k, first_root |
+| [`rs2m_decode_bytes`](#rs2m_decode_bytes) | `rm_finitefieldscodes_rs2m_decode_bytes` | m, polynomial, n, k, first_root |
+>>>>>>> 048831d29c234d03e0bcf535a907e69d804486d9
 | [`poly_add`](#poly_add) | `rm_finitefieldscodes_poly_add` | field, a, a_len, b, b_len |
 | [`poly_sub`](#poly_sub) | `rm_finitefieldscodes_poly_sub` | field, a, a_len, b, b_len |
 | [`poly_mul`](#poly_mul) | `rm_finitefieldscodes_poly_mul` | field, a, a_len, b, b_len |
@@ -3134,6 +3150,7 @@ Printed result:
 
 - **Method:** It transforms both lists with a root of unity, multiplies them point by point and transforms back. The result is exact.
 
+<<<<<<< HEAD
 ### `ntt_root`
 
 - **In plain words:** Finds a number that you can use as the root for a transform of a given length.
@@ -3162,6 +3179,40 @@ int32_t rm_finitefieldscodes_ntt_root(
 - **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
   - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): `n` is zero, is not a power of two, or does not divide `p - 1`. Correct the argument that `detail->field` names.
   - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): `out` is NULL. Pass a valid pointer.
+=======
+### `gf2m_add`
+
+- **In plain words:** Adds two symbols of GF(2^m). The sum is the bitwise exclusive or.
+
+- **Call:** `rm_finitefieldscodes_gf2m_add`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_gf2m_add(
+    size_t m,
+    uint32_t polynomial,
+    uint16_t a,
+    uint16_t b,
+    uint16_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** The field (m and polynomial) and two symbols.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `size_t` | none | Bit width of a symbol: the field has 2^m elements. | 2 to 16 (8 for the bytes functions). |
+| `polynomial` | `uint32_t` | none | Field polynomial as a bit mask, including the top bit. | Irreducible of degree m; x must be primitive for the codes. |
+| `a` | `uint16_t` | none | A field symbol. | Below 2^m. |
+| `b` | `uint16_t` | none | A field symbol. | Below 2^m. |
+| `out` | `uint16_t *` | symbols | Result. | Not NULL. The caller owns it. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The call returns an `int32_t` status code: 0 means success. The sum of the two symbols. Write to these only after you check that the code is 0. This function has no `float` version: the crate has no float type.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): Symbols that are not below 2^m, or an invalid field. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+>>>>>>> 048831d29c234d03e0bcf535a907e69d804486d9
 
 - **Example:**
 
@@ -3170,10 +3221,17 @@ int32_t rm_finitefieldscodes_ntt_root(
 #include <stdio.h>
 
 int main(void) {
+<<<<<<< HEAD
     uint32_t root = 0;
     int32_t code = rm_finitefieldscodes_ntt_root(17, 4, &root, NULL);
     if (code != 0) { return 1; }
     printf("%u\n", root);
+=======
+    uint16_t r = 0;
+    int32_t code = rm_finitefieldscodes_gf2m_add(4, 19, 7, 9, &r, NULL);
+    if (code != 0) { return 1; }
+    printf("%u\n", (unsigned)r);
+>>>>>>> 048831d29c234d03e0bcf535a907e69d804486d9
     return 0;
 }
 ```
@@ -3181,6 +3239,7 @@ int main(void) {
 Printed result:
 
 ```text
+<<<<<<< HEAD
 13
 ```
 
@@ -3203,10 +3262,323 @@ int32_t rm_finitefieldscodes_convolve_cyclic_mod(
     size_t out_cap,
     uint32_t *scratch,
     size_t scratch_cap,
+=======
+14
+```
+
+- **Method:** It adds each bit without carry.
+
+### `gf2m_mul`
+
+- **In plain words:** Multiplies two symbols of GF(2^m) modulo the field polynomial.
+
+- **Call:** `rm_finitefieldscodes_gf2m_mul`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_gf2m_mul(
+    size_t m,
+    uint32_t polynomial,
+    uint16_t a,
+    uint16_t b,
+    uint16_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** The field and two symbols.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `size_t` | none | Bit width of a symbol: the field has 2^m elements. | 2 to 16 (8 for the bytes functions). |
+| `polynomial` | `uint32_t` | none | Field polynomial as a bit mask, including the top bit. | Irreducible of degree m; x must be primitive for the codes. |
+| `a` | `uint16_t` | none | A field symbol. | Below 2^m. |
+| `b` | `uint16_t` | none | A field symbol. | Below 2^m. |
+| `out` | `uint16_t *` | symbols | Result. | Not NULL. The caller owns it. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The call returns an `int32_t` status code: 0 means success. The product symbol. Write to these only after you check that the code is 0. This function has no `float` version: the crate has no float type.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): Symbols that are not below 2^m, or an invalid field. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint16_t r = 0;
+    int32_t code = rm_finitefieldscodes_gf2m_mul(4, 19, 7, 9, &r, NULL);
+    if (code != 0) { return 1; }
+    printf("%u\n", (unsigned)r);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+10
+```
+
+- **Method:** It multiplies as polynomials over GF(2) and reduces modulo the field polynomial.
+
+### `gf2m_pow`
+
+- **In plain words:** Raises a symbol of GF(2^m) to an integer power.
+
+- **Call:** `rm_finitefieldscodes_gf2m_pow`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_gf2m_pow(
+    size_t m,
+    uint32_t polynomial,
+    uint16_t a,
+    uint64_t e,
+    uint16_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** The field, a symbol and an exponent.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `size_t` | none | Bit width of a symbol: the field has 2^m elements. | 2 to 16 (8 for the bytes functions). |
+| `polynomial` | `uint32_t` | none | Field polynomial as a bit mask, including the top bit. | Irreducible of degree m; x must be primitive for the codes. |
+| `a` | `uint16_t` | none | A field symbol. | Below 2^m. |
+| `e` | `uint64_t` | none | The exponent. | Any value. |
+| `out` | `uint16_t *` | symbols | Result. | Not NULL. The caller owns it. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The call returns an `int32_t` status code: 0 means success. The power as a symbol. Write to these only after you check that the code is 0. This function has no `float` version: the crate has no float type.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): A symbol that is not below 2^m, or an invalid field. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint16_t r = 0;
+    int32_t code = rm_finitefieldscodes_gf2m_pow(4, 19, 2, 5, &r, NULL);
+    if (code != 0) { return 1; }
+    printf("%u\n", (unsigned)r);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+6
+```
+
+- **Method:** It squares and multiplies.
+
+### `gf2m_inv`
+
+- **In plain words:** Finds the inverse of a non-zero symbol of GF(2^m).
+
+- **Call:** `rm_finitefieldscodes_gf2m_inv`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_gf2m_inv(
+    size_t m,
+    uint32_t polynomial,
+    uint16_t a,
+    uint16_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** The field and a symbol.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `size_t` | none | Bit width of a symbol: the field has 2^m elements. | 2 to 16 (8 for the bytes functions). |
+| `polynomial` | `uint32_t` | none | Field polynomial as a bit mask, including the top bit. | Irreducible of degree m; x must be primitive for the codes. |
+| `a` | `uint16_t` | none | A field symbol. | Below 2^m. |
+| `out` | `uint16_t *` | symbols | Result. | Not NULL. The caller owns it. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The call returns an `int32_t` status code: 0 means success. The inverse symbol. Write to these only after you check that the code is 0. This function has no `float` version: the crate has no float type.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): The symbol is not below 2^m, or the field is invalid. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NO_INVERSE` (kind 3): the symbol is zero and has no inverse.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint16_t r = 0;
+    int32_t code = rm_finitefieldscodes_gf2m_inv(4, 19, 7, &r, NULL);
+    if (code != 0) { return 1; }
+    printf("%u\n", (unsigned)r);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+6
+```
+
+- **Method:** It raises the symbol to the power 2^m - 2.
+
+### `gf2m_fill_tables`
+
+- **In plain words:** Fills the exponent and logarithm tables of GF(2^m). The tables make a faster product.
+
+- **Call:** `rm_finitefieldscodes_gf2m_fill_tables`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_gf2m_fill_tables(
+    size_t m,
+    uint32_t polynomial,
+    uint16_t *exp,
+    size_t exp_cap,
+    uint16_t *log,
+    size_t log_cap,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** The field and two tables of at least 2^m entries.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `size_t` | none | Bit width of a symbol: the field has 2^m elements. | 2 to 16 (8 for the bytes functions). |
+| `polynomial` | `uint32_t` | none | Field polynomial as a bit mask, including the top bit. | Irreducible of degree m; x must be primitive for the codes. |
+| `exp` | `uint16_t *` | symbols | Exponent table. | Not NULL. The caller owns it. |
+| `exp_cap` | `size_t` | elements | Number of elements that `exp` can hold. | At least 2^m. |
+| `log` | `uint16_t *` | symbols | Logarithm table. | Not NULL. The caller owns it. |
+| `log_cap` | `size_t` | elements | Number of elements that `log` can hold. | At least 2^m. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The call returns an `int32_t` status code: 0 means success. The tables are written. Use them with `gf2m_mul_tables`. Write to these only after you check that the code is 0. This function has no `float` version: the crate has no float type.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): The field is invalid or x is not primitive for it. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): a capacity is too small. `detail->reason` gives the size that is needed.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint16_t exp[16], log[16];
+    int32_t code = rm_finitefieldscodes_gf2m_fill_tables(4, 19, exp, 16, log, 16, NULL);
+    if (code != 0) { return 1; }
+    printf("%u %u %u\n", (unsigned)exp[1], (unsigned)exp[4], (unsigned)log[7]);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+2 3 10
+```
+
+- **Method:** It multiplies by x again and again and records each power.
+
+### `gf2m_mul_tables`
+
+- **In plain words:** Multiplies two symbols of GF(2^m) with the tables of `gf2m_fill_tables`.
+
+- **Call:** `rm_finitefieldscodes_gf2m_mul_tables`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_gf2m_mul_tables(
+    size_t m,
+    uint32_t polynomial,
+    const uint16_t *exp,
+    size_t exp_len,
+    const uint16_t *log,
+    size_t log_len,
+    uint16_t a,
+    uint16_t b,
+    uint16_t *out,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** The field, both tables, and two symbols.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `size_t` | none | Bit width of a symbol: the field has 2^m elements. | 2 to 16 (8 for the bytes functions). |
+| `polynomial` | `uint32_t` | none | Field polynomial as a bit mask, including the top bit. | Irreducible of degree m; x must be primitive for the codes. |
+| `exp` | `const uint16_t *` | symbols | Exponent table. | Not NULL. Not NULL, even if empty. |
+| `exp_len` | `size_t` | elements | Number of elements of `exp`. | Must match the real array. |
+| `log` | `const uint16_t *` | symbols | Logarithm table. | Not NULL. Not NULL, even if empty. |
+| `log_len` | `size_t` | elements | Number of elements of `log`. | Must match the real array. |
+| `a` | `uint16_t` | none | A field symbol. | Below 2^m. |
+| `b` | `uint16_t` | none | A field symbol. | Below 2^m. |
+| `out` | `uint16_t *` | symbols | Result. | Not NULL. The caller owns it. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The call returns an `int32_t` status code: 0 means success. The product symbol. Write to these only after you check that the code is 0. This function has no `float` version: the crate has no float type.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): Tables that are too short, or symbols that are not below 2^m. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    uint16_t exp[16], log[16], r = 0;
+    if (rm_finitefieldscodes_gf2m_fill_tables(4, 19, exp, 16, log, 16, NULL) != 0) { return 1; }
+    int32_t code = rm_finitefieldscodes_gf2m_mul_tables(4, 19, exp, 16, log, 16, 7, 9, &r, NULL);
+    if (code != 0) { return 1; }
+    printf("%u\n", (unsigned)r);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+10
+```
+
+- **Method:** It adds the logarithms and reads the exponent table.
+
+### `rs2m_generator`
+
+- **In plain words:** Writes the generator polynomial of a Reed-Solomon code over GF(2^m).
+
+- **Call:** `rm_finitefieldscodes_rs2m_generator`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rs2m_generator(
+    size_t m,
+    uint32_t polynomial,
+    size_t parity,
+    size_t first_root,
+    uint16_t *out,
+    size_t out_cap,
+>>>>>>> 048831d29c234d03e0bcf535a907e69d804486d9
     size_t *out_len,
     RmFinitefieldscodesErrorDetail *detail);
 ```
 
+<<<<<<< HEAD
 - **Inputs:** A field; `a` and `b`, lists of the same length, a power of two that divides `p - 1`; `out` and `scratch`, lists that each hold at least `a_len` values.
 
 | Name | Type | Unit | Meaning | Limits |
@@ -3229,6 +3601,27 @@ int32_t rm_finitefieldscodes_convolve_cyclic_mod(
   - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): the lengths differ, a value is not below `field`, or the length does not divide `p - 1`. Correct the argument that `detail->field` names.
   - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): `out_cap` or `scratch_cap` is below `a_len`. `detail->reason` gives the size that is needed.
   - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. Pass a valid pointer.
+=======
+- **Inputs:** The field, the parity count and the first root exponent.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `size_t` | none | Bit width of a symbol: the field has 2^m elements. | 2 to 16 (8 for the bytes functions). |
+| `polynomial` | `uint32_t` | none | Field polynomial as a bit mask, including the top bit. | Irreducible of degree m; x must be primitive for the codes. |
+| `parity` | `size_t` | symbols | Number of parity symbols, n - k. | 1 to 2^m - 2. |
+| `first_root` | `size_t` | none | Exponent of the first root of the generator. | Below 2^m - 1. |
+| `out` | `uint16_t *` | symbols | Result. | Not NULL. The caller owns it. |
+| `out_cap` | `size_t` | elements | Number of elements that `out` can hold. | Large enough for the result. |
+| `out_len` | `size_t *` | elements | Receives the count of values written. | Not NULL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The call returns an `int32_t` status code: 0 means success. The coefficients, lowest power first, and their count. Write to these only after you check that the code is 0. This function has no `float` version: the crate has no float type.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): A parity count or first root that is out of range. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): a capacity is too small. `detail->reason` gives the size that is needed.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+>>>>>>> 048831d29c234d03e0bcf535a907e69d804486d9
 
 - **Example:**
 
@@ -3237,6 +3630,7 @@ int32_t rm_finitefieldscodes_convolve_cyclic_mod(
 #include <stdio.h>
 
 int main(void) {
+<<<<<<< HEAD
     const uint32_t a[2] = {1, 2};
     const uint32_t b[2] = {3, 4};
     uint32_t out[2] = {0, 0};
@@ -3245,6 +3639,14 @@ int main(void) {
     int32_t code = rm_finitefieldscodes_convolve_cyclic_mod(17, a, 2, b, 2, out, 2, scratch, 2, &len, NULL);
     if (code != 0) { return 1; }
     printf("%u %u (%zu values)\n", out[0], out[1], len);
+=======
+    uint16_t out[8];
+    size_t len = 0;
+    int32_t code = rm_finitefieldscodes_rs2m_generator(4, 19, 4, 0, out, 8, &len, NULL);
+    if (code != 0) { return 1; }
+    for (size_t i = 0; i < len; i++) { printf("%s%u", i ? " " : "", (unsigned)out[i]); }
+    printf(" (%zu values)\n", len);
+>>>>>>> 048831d29c234d03e0bcf535a907e69d804486d9
     return 0;
 }
 ```
@@ -3252,10 +3654,453 @@ int main(void) {
 Printed result:
 
 ```text
+<<<<<<< HEAD
 11 10 (2 values)
 ```
 
 - **Method:** It transforms both lists, multiplies them point by point and transforms back. The result is exact.
+=======
+12 1 3 15 1 (5 values)
+```
+
+- **Method:** It multiplies the factors (x - a^(first_root + i)).
+
+### `rs2m_encode`
+
+- **In plain words:** Encodes a message as a systematic Reed-Solomon word over GF(2^m). The parity symbols come first, then the message.
+
+- **Call:** `rm_finitefieldscodes_rs2m_encode`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rs2m_encode(
+    size_t m,
+    uint32_t polynomial,
+    size_t n,
+    size_t k,
+    size_t first_root,
+    const uint16_t *message,
+    size_t message_len,
+    uint16_t *out,
+    size_t out_cap,
+    uint16_t *scratch,
+    size_t scratch_cap,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** The field, n, k, the first root exponent, k message symbols, an `out` for n symbols and a `scratch` of 2(n-k)+1 entries.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `size_t` | none | Bit width of a symbol: the field has 2^m elements. | 2 to 16 (8 for the bytes functions). |
+| `polynomial` | `uint32_t` | none | Field polynomial as a bit mask, including the top bit. | Irreducible of degree m; x must be primitive for the codes. |
+| `n` | `size_t` | symbols | Code length. | At most 2^m - 1. |
+| `k` | `size_t` | symbols | Message length. | Below n. |
+| `first_root` | `size_t` | none | Exponent of the first root of the generator. | Below 2^m - 1. |
+| `message` | `const uint16_t *` | symbols | Message symbols. | Not NULL. Not NULL, even if empty. |
+| `message_len` | `size_t` | elements | Number of elements in `message`. | Must be k. |
+| `out` | `uint16_t *` | symbols | Result. | Not NULL. The caller owns it. |
+| `out_cap` | `size_t` | elements | Number of elements that `out` can hold. | Large enough for the result. |
+| `scratch` | `uint16_t *` | symbols | Work space. | Not NULL. The caller owns it. |
+| `scratch_cap` | `size_t` | elements | Number of elements that `scratch` can hold. | 2(n-k)+1 for encoding, 8(n-k+1) for decoding. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The call returns an `int32_t` status code: 0 means success. The word of n symbols in `out`. Write to these only after you check that the code is 0. This function has no `float` version: the crate has no float type.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): A bad code size, a message of the wrong length or a symbol that is not below 2^m. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): a capacity is too small. `detail->reason` gives the size that is needed.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint16_t msg[11] = {7, 14, 14, 2, 8, 14, 8, 11, 5, 14, 2};
+    uint16_t out[15], scratch[9] = {0};
+    int32_t code = rm_finitefieldscodes_rs2m_encode(4, 19, 15, 11, 0, msg, 11, out, 15, scratch, 9, NULL);
+    if (code != 0) { return 1; }
+    for (int i = 0; i < 15; i++) { printf("%s%u", i ? " " : "", (unsigned)out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+4 3 10 4 7 14 14 2 8 14 8 11 5 14 2
+```
+
+- **Method:** It divides the shifted message by the generator and keeps the remainder as parity.
+
+### `rs2m_syndromes`
+
+- **In plain words:** Computes the n-k syndromes of a word. All syndromes are zero for a code word.
+
+- **Call:** `rm_finitefieldscodes_rs2m_syndromes`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rs2m_syndromes(
+    size_t m,
+    uint32_t polynomial,
+    size_t n,
+    size_t k,
+    size_t first_root,
+    const uint16_t *word,
+    size_t word_len,
+    uint16_t *out,
+    size_t out_cap,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** The field, n, k, the first root exponent and a word of n symbols.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `size_t` | none | Bit width of a symbol: the field has 2^m elements. | 2 to 16 (8 for the bytes functions). |
+| `polynomial` | `uint32_t` | none | Field polynomial as a bit mask, including the top bit. | Irreducible of degree m; x must be primitive for the codes. |
+| `n` | `size_t` | symbols | Code length. | At most 2^m - 1. |
+| `k` | `size_t` | symbols | Message length. | Below n. |
+| `first_root` | `size_t` | none | Exponent of the first root of the generator. | Below 2^m - 1. |
+| `word` | `const uint16_t *` | symbols | Received word, `word[i]` is the coefficient of x^i. | Not NULL. Not NULL, even if empty. |
+| `word_len` | `size_t` | elements | Number of elements in `word`. | Must be n. |
+| `out` | `uint16_t *` | symbols | Result. | Not NULL. The caller owns it. |
+| `out_cap` | `size_t` | elements | Number of elements that `out` can hold. | Large enough for the result. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The call returns an `int32_t` status code: 0 means success. The n-k syndromes in `out`. Write to these only after you check that the code is 0. This function has no `float` version: the crate has no float type.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): A bad code size, a word of the wrong length or a symbol that is not below 2^m. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): a capacity is too small. `detail->reason` gives the size that is needed.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint16_t word[15] = {4, 3, 10, 4, 7, 14, 14, 2, 8, 11, 8, 11, 15, 14, 2};
+    uint16_t out[4];
+    int32_t code = rm_finitefieldscodes_rs2m_syndromes(4, 19, 15, 11, 0, word, 15, out, 4, NULL);
+    if (code != 0) { return 1; }
+    printf("%u %u %u %u\n", (unsigned)out[0], (unsigned)out[1], (unsigned)out[2], (unsigned)out[3]);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+15 8 6 7
+```
+
+- **Method:** It evaluates the word at each root of the generator.
+
+### `rs2m_decode`
+
+- **In plain words:** Corrects a received word over GF(2^m). You may name positions that are known to be bad (erasures).
+
+- **Call:** `rm_finitefieldscodes_rs2m_decode`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rs2m_decode(
+    size_t m,
+    uint32_t polynomial,
+    size_t n,
+    size_t k,
+    size_t first_root,
+    const uint16_t *word,
+    size_t word_len,
+    const size_t *erasures,
+    size_t erasures_len,
+    uint16_t *out,
+    size_t out_cap,
+    uint16_t *scratch,
+    size_t scratch_cap,
+    size_t *out_errors,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** The field, n, k, the first root exponent, the word, the erasure positions, an `out` for n symbols and a `scratch` of 8(n-k+1) entries.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `size_t` | none | Bit width of a symbol: the field has 2^m elements. | 2 to 16 (8 for the bytes functions). |
+| `polynomial` | `uint32_t` | none | Field polynomial as a bit mask, including the top bit. | Irreducible of degree m; x must be primitive for the codes. |
+| `n` | `size_t` | symbols | Code length. | At most 2^m - 1. |
+| `k` | `size_t` | symbols | Message length. | Below n. |
+| `first_root` | `size_t` | none | Exponent of the first root of the generator. | Below 2^m - 1. |
+| `word` | `const uint16_t *` | symbols | Received word, `word[i]` is the coefficient of x^i. | Not NULL. Not NULL, even if empty. |
+| `word_len` | `size_t` | elements | Number of elements in `word`. | Must be n. |
+| `erasures` | `const size_t *` | positions | Known bad positions in the word. | Not NULL, even if empty. No duplicates. At most n - k. |
+| `erasures_len` | `size_t` | elements | Number of elements in `erasures`. | Must match the real array. |
+| `out` | `uint16_t *` | symbols | Result. | Not NULL. The caller owns it. |
+| `out_cap` | `size_t` | elements | Number of elements that `out` can hold. | Large enough for the result. |
+| `scratch` | `uint16_t *` | symbols | Work space. | Not NULL. The caller owns it. |
+| `scratch_cap` | `size_t` | elements | Number of elements that `scratch` can hold. | 2(n-k)+1 for encoding, 8(n-k+1) for decoding. |
+| `out_errors` | `size_t *` | elements | Receives the count of corrected symbols. | Not NULL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The call returns an `int32_t` status code: 0 means success. The corrected word in `out` and the count of corrected symbols in `out_errors`. Write to these only after you check that the code is 0. This function has no `float` version: the crate has no float type.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): A bad code size, a word of the wrong length, or bad erasure positions. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): a capacity is too small. `detail->reason` gives the size that is needed.
+  - `RM_FINITEFIELDSCODES_DECODING_FAILURE` (kind 6): no code word is within the correction radius. `out` is not changed.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint16_t word[15] = {4, 3, 10, 6, 7, 14, 14, 2, 8, 14, 8, 11, 14, 14, 2};
+    const size_t er[2] = {3, 12};
+    uint16_t out[15], scratch[40] = {0};
+    size_t fixed = 0;
+    int32_t code = rm_finitefieldscodes_rs2m_decode(4, 19, 15, 11, 0, word, 15, er, 2, out, 15, scratch, 40, &fixed, NULL);
+    if (code != 0) { return 1; }
+    for (int i = 0; i < 15; i++) { printf("%s%u", i ? " " : "", (unsigned)out[i]); }
+    printf(" (%zu fixed)\n", fixed);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+4 3 10 4 7 14 14 2 8 14 8 11 5 14 2 (2 fixed)
+```
+
+- **Method:** It finds the error locator and the error values from the syndromes, then fixes the symbols.
+
+### `rs2m_encode_bytes`
+
+- **In plain words:** Encodes bytes as a systematic Reed-Solomon word over GF(2^8). The parity comes first.
+
+- **Call:** `rm_finitefieldscodes_rs2m_encode_bytes`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rs2m_encode_bytes(
+    size_t m,
+    uint32_t polynomial,
+    size_t n,
+    size_t k,
+    size_t first_root,
+    const uint8_t *message,
+    size_t message_len,
+    uint8_t *out,
+    size_t out_cap,
+    uint16_t *scratch,
+    size_t scratch_cap,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** The field (m is 8), n, k, the first root exponent, k message bytes, an `out` for n bytes and a `scratch` of 2(n-k)+1 entries.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `size_t` | none | Bit width of a symbol: the field has 2^m elements. | 2 to 16 (8 for the bytes functions). |
+| `polynomial` | `uint32_t` | none | Field polynomial as a bit mask, including the top bit. | Irreducible of degree m; x must be primitive for the codes. |
+| `n` | `size_t` | symbols | Code length. | At most 2^m - 1. |
+| `k` | `size_t` | symbols | Message length. | Below n. |
+| `first_root` | `size_t` | none | Exponent of the first root of the generator. | Below 2^m - 1. |
+| `message` | `const uint8_t *` | none | Message symbols. | Not NULL. Not NULL, even if empty. |
+| `message_len` | `size_t` | elements | Number of elements in `message`. | Must be k. |
+| `out` | `uint8_t *` | none | Result. | Not NULL. The caller owns it. |
+| `out_cap` | `size_t` | elements | Number of elements that `out` can hold. | Large enough for the result. |
+| `scratch` | `uint16_t *` | symbols | Work space. | Not NULL. The caller owns it. |
+| `scratch_cap` | `size_t` | elements | Number of elements that `scratch` can hold. | 2(n-k)+1 for encoding, 8(n-k+1) for decoding. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The call returns an `int32_t` status code: 0 means success. The word of n bytes in `out`. Write to these only after you check that the code is 0. This function has no `float` version: the crate has no float type.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): m is not 8, or a bad code size or message length. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): a capacity is too small. `detail->reason` gives the size that is needed.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint8_t msg[5] = {1, 2, 3, 4, 5};
+    uint8_t out[9];
+    uint16_t scratch[9] = {0};
+    int32_t code = rm_finitefieldscodes_rs2m_encode_bytes(8, 285, 9, 5, 0, msg, 5, out, 9, scratch, 9, NULL);
+    if (code != 0) { return 1; }
+    for (int i = 0; i < 9; i++) { printf("%s%u", i ? " " : "", (unsigned)out[i]); }
+    printf("\n");
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+237 140 1 97 1 2 3 4 5
+```
+
+- **Method:** It is `rs2m_encode` with byte symbols.
+
+### `rs2m_syndromes_bytes`
+
+- **In plain words:** Computes the n-k syndromes of a byte word over GF(2^8).
+
+- **Call:** `rm_finitefieldscodes_rs2m_syndromes_bytes`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rs2m_syndromes_bytes(
+    size_t m,
+    uint32_t polynomial,
+    size_t n,
+    size_t k,
+    size_t first_root,
+    const uint8_t *word,
+    size_t word_len,
+    uint16_t *out,
+    size_t out_cap,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** The field (m is 8), n, k, the first root exponent and a word of n bytes.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `size_t` | none | Bit width of a symbol: the field has 2^m elements. | 2 to 16 (8 for the bytes functions). |
+| `polynomial` | `uint32_t` | none | Field polynomial as a bit mask, including the top bit. | Irreducible of degree m; x must be primitive for the codes. |
+| `n` | `size_t` | symbols | Code length. | At most 2^m - 1. |
+| `k` | `size_t` | symbols | Message length. | Below n. |
+| `first_root` | `size_t` | none | Exponent of the first root of the generator. | Below 2^m - 1. |
+| `word` | `const uint8_t *` | none | Received word, `word[i]` is the coefficient of x^i. | Not NULL. Not NULL, even if empty. |
+| `word_len` | `size_t` | elements | Number of elements in `word`. | Must be n. |
+| `out` | `uint16_t *` | symbols | Result. | Not NULL. The caller owns it. |
+| `out_cap` | `size_t` | elements | Number of elements that `out` can hold. | Large enough for the result. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The call returns an `int32_t` status code: 0 means success. The n-k syndromes in `out`. Write to these only after you check that the code is 0. This function has no `float` version: the crate has no float type.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): m is not 8, or a bad code size or word length. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): a capacity is too small. `detail->reason` gives the size that is needed.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint8_t word[9] = {0, 0, 0, 0, 1, 2, 3, 4, 5};
+    uint16_t out[4];
+    int32_t code = rm_finitefieldscodes_rs2m_syndromes_bytes(8, 285, 9, 5, 0, word, 9, out, 4, NULL);
+    if (code != 0) { return 1; }
+    printf("%u %u %u %u\n", (unsigned)out[0], (unsigned)out[1], (unsigned)out[2], (unsigned)out[3]);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+1 195 146 182
+```
+
+- **Method:** It is `rs2m_syndromes` with byte symbols.
+
+### `rs2m_decode_bytes`
+
+- **In plain words:** Corrects a received byte word over GF(2^8). You may name erasure positions.
+
+- **Call:** `rm_finitefieldscodes_rs2m_decode_bytes`, from `ricemath_finitefieldscodes.h`:
+
+```c
+int32_t rm_finitefieldscodes_rs2m_decode_bytes(
+    size_t m,
+    uint32_t polynomial,
+    size_t n,
+    size_t k,
+    size_t first_root,
+    const uint8_t *word,
+    size_t word_len,
+    const size_t *erasures,
+    size_t erasures_len,
+    uint8_t *out,
+    size_t out_cap,
+    uint16_t *scratch,
+    size_t scratch_cap,
+    size_t *out_errors,
+    RmFinitefieldscodesErrorDetail *detail);
+```
+
+- **Inputs:** The field (m is 8), n, k, the first root exponent, the word, the erasure positions, an `out` for n bytes and a `scratch` of 8(n-k+1) entries.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `size_t` | none | Bit width of a symbol: the field has 2^m elements. | 2 to 16 (8 for the bytes functions). |
+| `polynomial` | `uint32_t` | none | Field polynomial as a bit mask, including the top bit. | Irreducible of degree m; x must be primitive for the codes. |
+| `n` | `size_t` | symbols | Code length. | At most 2^m - 1. |
+| `k` | `size_t` | symbols | Message length. | Below n. |
+| `first_root` | `size_t` | none | Exponent of the first root of the generator. | Below 2^m - 1. |
+| `word` | `const uint8_t *` | none | Received word, `word[i]` is the coefficient of x^i. | Not NULL. Not NULL, even if empty. |
+| `word_len` | `size_t` | elements | Number of elements in `word`. | Must be n. |
+| `erasures` | `const size_t *` | positions | Known bad positions in the word. | Not NULL, even if empty. No duplicates. At most n - k. |
+| `erasures_len` | `size_t` | elements | Number of elements in `erasures`. | Must match the real array. |
+| `out` | `uint8_t *` | none | Result. | Not NULL. The caller owns it. |
+| `out_cap` | `size_t` | elements | Number of elements that `out` can hold. | Large enough for the result. |
+| `scratch` | `uint16_t *` | symbols | Work space. | Not NULL. The caller owns it. |
+| `scratch_cap` | `size_t` | elements | Number of elements that `scratch` can hold. | 2(n-k)+1 for encoding, 8(n-k+1) for decoding. |
+| `out_errors` | `size_t *` | elements | Receives the count of corrected symbols. | Not NULL. |
+| `detail` | `RmFinitefieldscodesErrorDetail *` | none | Optional error detail. | May be NULL. Else a caller-owned object that is not one of the outputs. |
+
+- **Result:** The call returns an `int32_t` status code: 0 means success. The corrected bytes in `out` and the count of corrected symbols in `out_errors`. Write to these only after you check that the code is 0. This function has no `float` version: the crate has no float type.
+
+- **Errors:** Each error is a status code that you read with `rm_finitefieldscodes_error_kind`.
+  - `RM_FINITEFIELDSCODES_INVALID_INPUT` (kind 1): m is not 8, or a bad code size, word length or erasure positions. Correct the argument that `detail->field` names.
+  - `RM_FINITEFIELDSCODES_BUFFER_TOO_SMALL` (kind 2): a capacity is too small. `detail->reason` gives the size that is needed.
+  - `RM_FINITEFIELDSCODES_DECODING_FAILURE` (kind 6): no code word is within the correction radius. `out` is not changed.
+  - `RM_FINITEFIELDSCODES_NULL_POINTER` (kind 7): a required pointer is NULL. The position part of the code and `detail->field` name it. Pass a valid pointer.
+
+- **Example:**
+
+```c
+#include "ricemath_finitefieldscodes.h"
+#include <stdio.h>
+
+int main(void) {
+    const uint8_t word[9] = {7, 0, 0, 0, 0, 0, 0, 0, 0};
+    const size_t er[1] = {0};
+    uint8_t out[9];
+    uint16_t scratch[40] = {0};
+    size_t fixed = 0;
+    int32_t code = rm_finitefieldscodes_rs2m_decode_bytes(8, 285, 9, 5, 0, word, 9, er, 1, out, 9, scratch, 40, &fixed, NULL);
+    if (code != 0) { return 1; }
+    for (int i = 0; i < 9; i++) { printf("%s%u", i ? " " : "", (unsigned)out[i]); }
+    printf(" (%zu fixed)\n", fixed);
+    return 0;
+}
+```
+
+Printed result:
+
+```text
+0 0 0 0 0 0 0 0 0 (1 fixed)
+```
+
+- **Method:** It is `rs2m_decode` with byte symbols.
+>>>>>>> 048831d29c234d03e0bcf535a907e69d804486d9
 
 ### `poly_add`
 

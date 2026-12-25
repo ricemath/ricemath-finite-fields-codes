@@ -185,6 +185,8 @@ Every function takes plain Perl values. A polynomial is an array reference of co
 
 Not in this language: `Fp->reduce`, `Fp->add`, `Fp->sub`, `Fp->neg`, `Fp->mul`, `Fp->pow`, `Fp->inv`, `Fp->div`, `Fp->order`, `Fp->primitive_root`, `ntt_root`, `convolve_cyclic_mod`
 
+Reed-Solomon over GF(2^m) is not in Perl yet: `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode`, `rs2m_encode_bytes`, `rs2m_syndromes_bytes`, `rs2m_decode_bytes`. The C library has these functions. A later task adds the Perl functions. Until then, use the C library page.
+
 Reason: `convolve_cyclic_mod` is not ported to Perl in this release. `ntt_root` is not ported because the Perl field class has no primitive-root helper inside the exported API; pass a root that you know, as in the examples.
 
 

@@ -1073,7 +1073,11 @@ string Version()
 
 Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, ntt_root, ntt, intt, convolve_mod, convolve_cyclic_mod
 
+<<<<<<< HEAD
 Not called from C#: `error_kind`, `error_kind_name`, `ntt`, `intt`, `convolve_mod`, `ntt_root`, `convolve_cyclic_mod`. The kind of an error is the `ErrorKind` enum of the exception, so a status code never reaches your code. The transform functions take a prime field and a root of unity and are not wrapped yet; use another language page for them.
+=======
+Not called from C#: `error_kind`, `error_kind_name`, `ntt`, `intt`, `convolve_mod`, `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode`, `rs2m_encode_bytes`, `rs2m_syndromes_bytes`, `rs2m_decode_bytes`. The kind of an error is the `ErrorKind` enum of the exception, so a status code never reaches your code. The three transform functions take a prime field and a root of unity and are not wrapped yet, and the 13 Reed-Solomon functions over GF(2^m) (`gf2m_*`, `rs2m_*`) are not wrapped yet; use the page of the C library for them.
+>>>>>>> 048831d29c234d03e0bcf535a907e69d804486d9
 
 ## Release notes
 

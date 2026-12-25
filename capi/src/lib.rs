@@ -5,7 +5,7 @@ extern crate std;
 use core::ffi::c_char;
 use ricemath_finite_fields_codes::{
     BinaryDecoded, Error, Factor, Fp, bch, bch_decode, bounds, factor, hamming, irreducible, ntt,
-    poly, reed_muller, reed_solomon, rs_decode, sqfree, weights,
+    poly, reed_muller, reed_solomon, rs_decode, rs_gf2m, sqfree, weights,
 };
 #[cfg(test)]
 use std::{format, string::ToString, vec::Vec};
@@ -220,6 +220,7 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmFinitefieldscodesErro
 /// `void *ctx`. An enum without data is an `int32_t` code.
 macro_rules! abi {
     (u32) => { u32 };
+    (u16) => { u16 };
     (u64) => { u64 };
     (usize) => { usize };
     (out_u32) => { *mut u32 };
@@ -237,6 +238,11 @@ macro_rules! abi {
     (out_factor) => { *mut RmFinitefieldscodesFactor };
     (out_i128) => { *mut RmFinitefieldscodesI128 };
     (out_dec) => { *mut RmFinitefieldscodesBinaryDecoded };
+    (out_u16) => { *mut u16 };
+    (in_u16) => { *const u16 };
+    (buf_u16) => { *mut u16 };
+    (in_u8) => { *const u8 };
+    (buf_u8) => { *mut u8 };
 }
 /// A 128-bit unsigned value as two 64-bit halves (`value = hi * 2^64 + lo`).
 #[repr(C)]
@@ -323,6 +329,9 @@ impl From<Factor> for RmFinitefieldscodesFactor {
     }
 }
 macro_rules! null {
+    ($p:ident, u16) => {
+        false
+    };
     ($p:ident, u32) => {
         false
     };
@@ -872,6 +881,103 @@ export!("Cyclic convolution of two equal-length power-of-two sequences over GF(p
     let result = ntt::convolve_cyclic_mod(field, a, b, o, s).map(|()| a.len());
     // SAFETY: out_len was checked and is writable.
     unsafe { count(out_len, result, params) }
+});
+// Gf2m exports: the field is the pair (m, polynomial); symbols are `uint16_t`, byte symbols `uint8_t`.
+fn gf(m: usize, polynomial: u32, params: &[&[&str]]) -> Result<rs_gf2m::Gf2m, Fault> {
+    rs_gf2m::Gf2m::new(m, polynomial).map_err(|e| fault_of(&e, params))
+}
+fn ins16<'a>(p: *const u16, n: usize) -> &'a [u16] {
+    // SAFETY: `run` checked p; the C contract guarantees n readable aligned elements.
+    unsafe { core::slice::from_raw_parts(p, n) }
+}
+fn outs16<'a>(p: *mut u16, n: usize) -> &'a mut [u16] {
+    // SAFETY: `run` checked p; the C contract guarantees n writable aligned elements.
+    unsafe { core::slice::from_raw_parts_mut(p, n) }
+}
+fn ins8<'a>(p: *const u8, n: usize) -> &'a [u8] {
+    // SAFETY: `run` checked p; the C contract guarantees n readable elements.
+    unsafe { core::slice::from_raw_parts(p, n) }
+}
+fn outs8<'a>(p: *mut u8, n: usize) -> &'a mut [u8] {
+    // SAFETY: `run` checked p; the C contract guarantees n writable elements.
+    unsafe { core::slice::from_raw_parts_mut(p, n) }
+}
+fn ins_sz<'a>(p: *const usize, n: usize) -> &'a [usize] {
+    // SAFETY: `run` checked p; the C contract guarantees n readable aligned elements.
+    unsafe { core::slice::from_raw_parts(p, n) }
+}
+export!("Sum of two symbols of GF(2^m) (bitwise exclusive or); `out` is a symbol.", rm_finitefieldscodes_gf2m_add,
+    (m: usize, polynomial: u32, a: u16, b: u16, out: out_u16), |params| {
+    let f = gf(m, polynomial, params)?;
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, core_ok(f.add(a, b), params)) }
+});
+export!("Product of two symbols of GF(2^m) modulo the field polynomial; `out` is a symbol.", rm_finitefieldscodes_gf2m_mul,
+    (m: usize, polynomial: u32, a: u16, b: u16, out: out_u16), |params| {
+    let f = gf(m, polynomial, params)?;
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, core_ok(f.mul(a, b), params)) }
+});
+export!("Power `a^e` in GF(2^m); `out` is a symbol.", rm_finitefieldscodes_gf2m_pow,
+    (m: usize, polynomial: u32, a: u16, e: u64, out: out_u16), |params| {
+    let f = gf(m, polynomial, params)?;
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, core_ok(f.pow(a, e), params)) }
+});
+export!("Inverse of a non-zero symbol of GF(2^m); `out` is a symbol.", rm_finitefieldscodes_gf2m_inv,
+    (m: usize, polynomial: u32, a: u16, out: out_u16), |params| {
+    let f = gf(m, polynomial, params)?;
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, core_ok(f.inv(a), params)) }
+});
+export!("Fill the exponent and logarithm tables of GF(2^m); each table needs 2^m entries.", rm_finitefieldscodes_gf2m_fill_tables,
+    (m: usize, polynomial: u32, exp: buf_u16, exp_cap: usize, log: buf_u16, log_cap: usize), |params| {
+    let f = gf(m, polynomial, params)?;
+    core_ok(f.fill_tables(outs16(exp, exp_cap), outs16(log, log_cap)), params)
+});
+export!("Product of two symbols by the tables of `gf2m_fill_tables`; `out` is a symbol.", rm_finitefieldscodes_gf2m_mul_tables,
+    (m: usize, polynomial: u32, exp: in_u16, exp_len: usize, log: in_u16, log_len: usize, a: u16, b: u16, out: out_u16), |params| {
+    let f = gf(m, polynomial, params)?;
+    // SAFETY: run checked out and the caller guarantees writable storage.
+    unsafe { put(out, core_ok(f.mul_tables(ins16(exp, exp_len), ins16(log, log_len), a, b), params)) }
+});
+export!("Generator polynomial of a Reed-Solomon code over GF(2^m), lowest power first; `out_len` is the coefficient count.", rm_finitefieldscodes_rs2m_generator,
+    (m: usize, polynomial: u32, parity: usize, first_root: usize, out: buf_u16, out_cap: usize, out_len: out_usize), |params| {
+    let f = gf(m, polynomial, params)?;
+    // SAFETY: run checked the writable count.
+    unsafe { count(out_len, rs_gf2m::rs2m_generator(f, parity, first_root, outs16(out, out_cap)), params) }
+});
+export!("Systematic Reed-Solomon encoding over GF(2^m); the word has n symbols, parity first; `scratch` needs 2(n-k)+1 entries.", rm_finitefieldscodes_rs2m_encode,
+    (m: usize, polynomial: u32, n: usize, k: usize, first_root: usize, message: in_u16, message_len: usize, out: buf_u16, out_cap: usize, scratch: buf_u16, scratch_cap: usize), |params| {
+    let f = gf(m, polynomial, params)?;
+    core_ok(rs_gf2m::rs2m_encode(f, n, k, first_root, ins16(message, message_len), outs16(out, out_cap), outs16(scratch, scratch_cap)), params)
+});
+export!("The n-k syndromes of a word over GF(2^m).", rm_finitefieldscodes_rs2m_syndromes,
+    (m: usize, polynomial: u32, n: usize, k: usize, first_root: usize, word: in_u16, word_len: usize, out: buf_u16, out_cap: usize), |params| {
+    let f = gf(m, polynomial, params)?;
+    core_ok(rs_gf2m::rs2m_syndromes(f, n, k, first_root, ins16(word, word_len), outs16(out, out_cap)), params)
+});
+export!("Reed-Solomon decoding over GF(2^m) with errors and known erasure positions; `scratch` needs 8(n-k+1) entries; `out_errors` counts corrected symbols.", rm_finitefieldscodes_rs2m_decode,
+    (m: usize, polynomial: u32, n: usize, k: usize, first_root: usize, word: in_u16, word_len: usize, erasures: in_usize, erasures_len: usize, out: buf_u16, out_cap: usize, scratch: buf_u16, scratch_cap: usize, out_errors: out_usize), |params| {
+    let f = gf(m, polynomial, params)?;
+    // SAFETY: run checked the writable error count.
+    unsafe { count(out_errors, rs_gf2m::rs2m_decode(f, n, k, first_root, ins16(word, word_len), ins_sz(erasures, erasures_len), outs16(out, out_cap), outs16(scratch, scratch_cap)), params) }
+});
+export!("Systematic Reed-Solomon encoding over GF(2^8) on bytes; `scratch` needs 2(n-k)+1 entries.", rm_finitefieldscodes_rs2m_encode_bytes,
+    (m: usize, polynomial: u32, n: usize, k: usize, first_root: usize, message: in_u8, message_len: usize, out: buf_u8, out_cap: usize, scratch: buf_u16, scratch_cap: usize), |params| {
+    let f = gf(m, polynomial, params)?;
+    core_ok(rs_gf2m::rs2m_encode_bytes(f, n, k, first_root, ins8(message, message_len), outs8(out, out_cap), outs16(scratch, scratch_cap)), params)
+});
+export!("The n-k syndromes of a byte word over GF(2^8).", rm_finitefieldscodes_rs2m_syndromes_bytes,
+    (m: usize, polynomial: u32, n: usize, k: usize, first_root: usize, word: in_u8, word_len: usize, out: buf_u16, out_cap: usize), |params| {
+    let f = gf(m, polynomial, params)?;
+    core_ok(rs_gf2m::rs2m_syndromes_bytes(f, n, k, first_root, ins8(word, word_len), outs16(out, out_cap)), params)
+});
+export!("Reed-Solomon decoding on bytes over GF(2^8) with erasure positions; `scratch` needs 8(n-k+1) entries; `out_errors` counts corrected symbols.", rm_finitefieldscodes_rs2m_decode_bytes,
+    (m: usize, polynomial: u32, n: usize, k: usize, first_root: usize, word: in_u8, word_len: usize, erasures: in_usize, erasures_len: usize, out: buf_u8, out_cap: usize, scratch: buf_u16, scratch_cap: usize, out_errors: out_usize), |params| {
+    let f = gf(m, polynomial, params)?;
+    // SAFETY: run checked the writable error count.
+    unsafe { count(out_errors, rs_gf2m::rs2m_decode_bytes(f, n, k, first_root, ins8(word, word_len), ins_sz(erasures, erasures_len), outs8(out, out_cap), outs16(scratch, scratch_cap)), params) }
 });
 #[cfg(test)]
 mod bch_tests {
