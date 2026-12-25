@@ -52,6 +52,22 @@ public final class NttReplayTest {
             count++;
         }
         if (count == 0) throw new AssertionError("No rows");
+        // Given p = 17, when nttRoot and convolveCyclicMod run, then the root has order 4 and the product wraps.
+        long root = Integer.toUnsignedLong(FiniteFieldsCodes.nttRoot(17, 4));
+        long square = root * root % 17;
+        if (square * square % 17 != 1 || square == 1) throw new AssertionError("nttRoot order");
+        try {
+            FiniteFieldsCodes.nttRoot(17, 3);
+            throw new AssertionError("nttRoot accepted 3");
+        } catch (FiniteFieldsCodesException expected) {
+            // the error is the expected outcome
+        }
+        int[] cyc = FiniteFieldsCodes.convolveCyclicMod(17, new int[] {1, 2, 3, 4}, new int[] {5, 6, 7, 8});
+        long[] want = new long[4];
+        int[] x = {1, 2, 3, 4};
+        int[] y = {5, 6, 7, 8};
+        for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) want[(i + j) % 4] += (long) x[i] * y[j];
+        for (int i = 0; i < 4; i++) if (cyc[i] != want[i] % 17) throw new AssertionError("cyclic convolution differs");
         System.out.println("Java ntt replay: " + count + " rows");
     }
 }
