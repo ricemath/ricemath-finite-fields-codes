@@ -128,4 +128,59 @@ is
       Output     : in out Byte_Vector;
       Changed    : out Natural;
       Status     : out Error);
+
+private
+
+   --  Helpers of the body, declared here so that each body has a spec.
+   function Check_Symbols
+     (F : Gf2m; Name : String; S : Symbol_Vector) return Error;
+
+   function Generator_Of
+     (F : Gf2m; Parity, First_Root : Natural) return Symbol_Vector;
+
+   function Encode_Word
+     (F          : Gf2m;
+      N, K       : Natural;
+      First_Root : Natural;
+      Message    : Symbol_Vector) return Symbol_Vector;
+
+   function Syndromes_Of
+     (F          : Gf2m;
+      N          : Natural;
+      First_Root : Natural;
+      Parity     : Natural;
+      Word       : Symbol_Vector) return Symbol_Vector;
+
+   procedure Syndromes_Core
+     (F          : Gf2m;
+      N, K       : Natural;
+      First_Root : Natural;
+      Word       : Symbol_Vector;
+      Output     : in out Symbol_Vector;
+      Status     : out Error);
+
+   function Eval (F : Gf2m; P : Symbol_Vector; X : U32) return Symbol;
+
+   function Check_Erasures
+     (N, Parity : Natural; Erasures : Position_Vector) return Error;
+
+   procedure Decode_Core
+     (F          : Gf2m;
+      N, K       : Natural;
+      First_Root : Natural;
+      Word       : Symbol_Vector;
+      Erasures   : Position_Vector;
+      Pos, Val   : out Symbol_Vector;
+      Count      : out Natural;
+      Status     : out Error);
+
+   procedure Decode_Common
+     (F          : Gf2m;
+      N, K       : Natural;
+      First_Root : Natural;
+      Word       : Symbol_Vector;
+      Erasures   : Position_Vector;
+      Result     : out Symbol_Vector;
+      Changed    : out Natural;
+      Status     : out Error);
 end Ricemath_Finite_Fields_Codes.Rs_Gf2m;
