@@ -162,7 +162,7 @@ pub fn ntt_root(field: Fp, n: usize) -> Result<u32, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/ntt.md#ntt`.
-/// - algorithm: Cooley and Tukey 1965, locator missing, not read.
+/// - algorithm: `Cooley and Tukey 1965`, locator missing, not read.
 pub fn ntt(field: Fp, data: &mut [u32], root: u32) -> Result<(), Error> {
     let n = check_length(field, data.len())?;
     check_values(field, "data", data)?;
@@ -202,8 +202,8 @@ pub fn ntt(field: Fp, data: &mut [u32], root: u32) -> Result<(), Error> {
 ///
 /// # References
 /// - Method: `docs/methods/ntt.md#intt`.
-/// - see-also: Cooley and Tukey 1965, locator missing, not read.
-/// - formula: Lidl and Niederreiter 1997, locator missing, not read.
+/// - see-also: `Cooley and Tukey 1965`, locator missing, not read.
+/// - formula: `Lidl and Niederreiter 1997`, locator missing, not read.
 pub fn intt(field: Fp, data: &mut [u32], root: u32) -> Result<(), Error> {
     let n = check_length(field, data.len())?;
     check_values(field, "data", data)?;
@@ -281,7 +281,7 @@ fn convolve_into(
 ///
 /// # References
 /// - Method: `docs/methods/ntt.md#convolve_cyclic_mod`.
-/// - formula: von zur Gathen and Gerhard 2013, locator missing, not read.
+/// - formula: `von zur Gathen and Gerhard 2013`, locator missing, not read.
 pub fn convolve_cyclic_mod(
     field: Fp,
     a: &[u32],
@@ -339,7 +339,7 @@ pub fn convolve_cyclic_mod(
 ///
 /// # References
 /// - Method: `docs/methods/ntt.md#convolve_mod`.
-/// - formula: von zur Gathen and Gerhard 2013, locator missing, not read.
+/// - formula: `von zur Gathen and Gerhard 2013`, locator missing, not read.
 pub fn convolve_mod(
     field: Fp,
     a: &[u32],

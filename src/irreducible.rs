@@ -131,8 +131,8 @@ fn order(field: Fp, f: &Buf, mut e: u64) -> Result<u64, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/irreducible.md#is_irreducible`.
-/// - algorithm: Rabin 1980, locator missing, not read.
-/// - see-also: von zur Gathen and Gerhard 2013, locator missing, not read.
+/// - algorithm: `Rabin 1980`, locator missing, not read.
+/// - see-also: `von zur Gathen and Gerhard 2013`, locator missing, not read.
 pub fn is_irreducible(field: Fp, f: &[u32]) -> Result<bool, Error> {
     rabin(field, &checked_f(field, f)?)
 }
@@ -172,7 +172,7 @@ pub fn is_irreducible(field: Fp, f: &[u32]) -> Result<bool, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/irreducible.md#order_of_x`.
-/// - algorithm: Lidl and Niederreiter 1997, locator missing, not read.
+/// - algorithm: `Lidl and Niederreiter 1997`, locator missing, not read.
 pub fn order_of_x(field: Fp, f: &[u32]) -> Result<u64, Error> {
     let f = checked_f(field, f)?;
     if f.coeff(0) == 0 || !rabin(field, &f)? {
@@ -373,7 +373,7 @@ pub fn first_primitive(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Er
 ///
 /// # References
 /// - Method: `docs/methods/irreducible.md#count_irreducible`.
-/// - formula: Lidl and Niederreiter 1997, locator missing, not read.
+/// - formula: `Lidl and Niederreiter 1997`, locator missing, not read.
 pub fn count_irreducible(field: Fp, m: usize) -> Result<u128, Error> {
     if !(1..=MAX_DEGREE).contains(&m) {
         return Err(invalid("m", "must be in 1..=MAX_DEGREE"));
@@ -441,7 +441,7 @@ pub fn count_irreducible(field: Fp, m: usize) -> Result<u128, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/irreducible.md#count_primitive`.
-/// - formula: Lidl and Niederreiter 1997, locator missing, not read.
+/// - formula: `Lidl and Niederreiter 1997`, locator missing, not read.
 pub fn count_primitive(field: Fp, m: usize) -> Result<u64, Error> {
     if !(1..=MAX_DEGREE).contains(&m) {
         return Err(invalid("m", "must be in 1..=MAX_DEGREE"));

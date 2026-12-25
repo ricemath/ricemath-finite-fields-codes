@@ -178,7 +178,7 @@ pub fn sphere_volume(q: u32, n: u32, r: u32) -> Result<u128, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/bounds.md#singleton_bound`.
-/// - formula: Singleton 1964, locator missing, not read.
+/// - formula: `Singleton 1964`, locator missing, not read.
 pub fn singleton_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
     invalid_q(q)?;
     invalid_n(n)?;
@@ -220,8 +220,8 @@ pub fn singleton_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/bounds.md#hamming_bound`.
-/// - formula: Hamming 1950, locator missing, not read.
-/// - see-also: MacWilliams and Sloane 1977, locator missing, not read.
+/// - formula: `Hamming 1950`, locator missing, not read.
+/// - see-also: `MacWilliams and Sloane 1977`, locator missing, not read.
 pub fn hamming_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
     invalid_q(q)?;
     invalid_n(n)?;
@@ -261,7 +261,7 @@ pub fn hamming_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/bounds.md#gilbert_varshamov_bound`.
-/// - formula: Gilbert 1952, locator missing, not read.
+/// - formula: `Gilbert 1952`, locator missing, not read.
 pub fn gilbert_varshamov_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
     invalid_q(q)?;
     invalid_n(n)?;
@@ -303,7 +303,7 @@ pub fn gilbert_varshamov_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/bounds.md#plotkin_bound`.
-/// - formula: Plotkin 1960, locator missing, not read.
+/// - formula: `Plotkin 1960`, locator missing, not read.
 pub fn plotkin_bound(n: u32, d: u32) -> Result<u128, Error> {
     invalid_n(n)?;
     invalid_d(n, d)?;
@@ -358,7 +358,7 @@ pub fn plotkin_bound(n: u32, d: u32) -> Result<u128, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/bounds.md#griesmer_length`.
-/// - formula: Griesmer 1960, locator missing, not read.
+/// - formula: `Griesmer 1960`, locator missing, not read.
 pub fn griesmer_length(q: u32, k: u32, d: u64) -> Result<u64, Error> {
     invalid_q(q)?;
     if k == 0 {

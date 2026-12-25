@@ -175,8 +175,8 @@ pub(crate) fn check_code(m: u32, prim: u32, t: u32) -> Result<(u32, u64), Error>
 ///
 /// # References
 /// - Method: `docs/methods/bch.md#bch_generator`.
-/// - formula: MacWilliams and Sloane 1977, locator missing, not read.
-/// - see-also: Lidl and Niederreiter 1997, locator missing, not read.
+/// - formula: `MacWilliams and Sloane 1977`, locator missing, not read.
+/// - see-also: `Lidl and Niederreiter 1997`, locator missing, not read.
 pub fn bch_generator(m: u32, prim: u32, t: u32) -> Result<u64, Error> {
     check_code(m, prim, t).map(|(_, g)| g)
 }
@@ -256,7 +256,7 @@ pub fn bch_dimension(m: u32, prim: u32, t: u32) -> Result<u32, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/bch.md#bch_encode`.
-/// - see-also: MacWilliams and Sloane 1977, locator missing, not read.
+/// - see-also: `MacWilliams and Sloane 1977`, locator missing, not read.
 pub fn bch_encode(m: u32, prim: u32, t: u32, message: u64) -> Result<u64, Error> {
     let (n, g) = check_code(m, prim, t)?;
     let degree = g.ilog2();
@@ -356,7 +356,7 @@ fn binary_rem(mut a: u64, b: u64) -> u64 {
 ///
 /// # References
 /// - Method: `docs/methods/bch.md#qr_generators`.
-/// - formula: MacWilliams and Sloane 1977, locator missing, not read.
+/// - formula: `MacWilliams and Sloane 1977`, locator missing, not read.
 pub fn qr_generators(n: u32) -> Result<(u64, u64), Error> {
     if !(7..=63).contains(&n) || !matches!(n % 8, 1 | 7) || !crate::field::is_prime(n) {
         return Err(invalid(

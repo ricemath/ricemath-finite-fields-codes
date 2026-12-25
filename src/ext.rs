@@ -353,7 +353,7 @@ impl ExtField {
     ///
     /// # References
     /// - Method: `docs/methods/ext.md#extfieldinv`.
-    /// - algorithm: von zur Gathen and Gerhard 2013, locator missing, not read.
+    /// - algorithm: `von zur Gathen and Gerhard 2013`, locator missing, not read.
     pub fn inv(&self, a: &[u32], out: &mut [u32]) -> Result<(), Error> {
         let a = self.check("a", a)?;
         check_room("out", out, self.m)?;
@@ -519,7 +519,7 @@ impl ExtField {
     ///
     /// # References
     /// - Method: `docs/methods/ext.md#extfieldtrace`.
-    /// - formula: Lidl and Niederreiter 1997, locator missing, not read.
+    /// - formula: `Lidl and Niederreiter 1997`, locator missing, not read.
     pub fn trace(&self, a: &[u32]) -> Result<u32, Error> {
         let a = self.check("a", a)?;
         let mut sum = 0;
@@ -567,7 +567,7 @@ impl ExtField {
     ///
     /// # References
     /// - Method: `docs/methods/ext.md#extfieldnorm`.
-    /// - formula: Lidl and Niederreiter 1997, locator missing, not read.
+    /// - formula: `Lidl and Niederreiter 1997`, locator missing, not read.
     pub fn norm(&self, a: &[u32]) -> Result<u32, Error> {
         let a = self.check("a", a)?;
         let mut rows = self.matrix(&a)?;
@@ -621,7 +621,7 @@ impl ExtField {
     ///
     /// # References
     /// - Method: `docs/methods/ext.md#extfieldmin_poly`.
-    /// - algorithm: Lidl and Niederreiter 1997, locator missing, not read.
+    /// - algorithm: `Lidl and Niederreiter 1997`, locator missing, not read.
     pub fn min_poly(&self, a: &[u32], out: &mut [u32]) -> Result<usize, Error> {
         let a = self.check("a", a)?;
         check_room("out", out, self.m + 1)?;
@@ -696,7 +696,7 @@ impl ExtField {
     ///
     /// # References
     /// - Method: `docs/methods/ext.md#extfieldorder`.
-    /// - algorithm: Lidl and Niederreiter 1997, locator missing, not read.
+    /// - algorithm: `Lidl and Niederreiter 1997`, locator missing, not read.
     pub fn order(&self, a: &[u32]) -> Result<u64, Error> {
         let a = self.check("a", a)?;
         let overflow = Error::Overflow {

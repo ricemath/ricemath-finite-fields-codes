@@ -274,7 +274,7 @@ impl Fp {
     ///
     /// # References
     /// - Method: `docs/methods/field.md#fppow`.
-    /// - algorithm: Montgomery 1985, locator missing, not read.
+    /// - algorithm: `Montgomery 1985`, locator missing, not read.
     #[must_use]
     pub fn pow(self, a: u32, e: u64) -> u32 {
         if self.p & 1 == 1 {
@@ -315,7 +315,7 @@ impl Fp {
     ///
     /// # References
     /// - Method: `docs/methods/field.md#fpinv`.
-    /// - formula: Lidl and Niederreiter 1997, locator missing, not read.
+    /// - formula: `Lidl and Niederreiter 1997`, locator missing, not read.
     pub fn inv(self, a: u32) -> Result<u32, Error> {
         let a = self.reduce(u64::from(a));
         if a == 0 {
@@ -392,7 +392,7 @@ impl Fp {
     ///
     /// # References
     /// - Method: `docs/methods/field.md#fporder`.
-    /// - algorithm: Lidl and Niederreiter 1997, locator missing, not read.
+    /// - algorithm: `Lidl and Niederreiter 1997`, locator missing, not read.
     pub fn order(self, a: u32) -> Result<u64, Error> {
         let a = self.reduce(u64::from(a));
         if a == 0 {
@@ -484,7 +484,7 @@ pub(crate) const MAX_PRIME_FACTORS: usize = 15;
 ///
 /// # References
 /// - Method: `docs/methods/field.md#is_prime`.
-/// - see-also: Lidl and Niederreiter 1997, locator missing, not read.
+/// - see-also: `Lidl and Niederreiter 1997`, locator missing, not read.
 #[must_use]
 pub fn is_prime(n: u32) -> bool {
     is_prime_u64(u64::from(n))

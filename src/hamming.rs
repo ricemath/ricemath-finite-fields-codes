@@ -131,7 +131,7 @@ fn extract_message(r: u32, word: u64) -> u64 {
 ///
 /// # References
 /// - Method: `docs/methods/hamming.md#hamming_encode`.
-/// - algorithm: Hamming 1950, locator missing, not read.
+/// - algorithm: `Hamming 1950`, locator missing, not read.
 pub fn hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
     valid_r(r)?;
     let (_, k, _) = dimensions(r);
@@ -214,7 +214,7 @@ pub fn hamming_syndrome(r: u32, word: u64) -> Result<u32, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/hamming.md#hamming_decode`.
-/// - algorithm: Hamming 1950, locator missing, not read.
+/// - algorithm: `Hamming 1950`, locator missing, not read.
 pub fn hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error> {
     let syndrome = hamming_syndrome(r, word)?;
     let corrected = if syndrome == 0 {
@@ -256,8 +256,8 @@ pub fn hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/hamming.md#extended_hamming_encode`.
-/// - see-also: Hamming 1950, locator missing, not read.
-/// - algorithm: MacWilliams and Sloane 1977, locator missing, not read.
+/// - see-also: `Hamming 1950`, locator missing, not read.
+/// - algorithm: `MacWilliams and Sloane 1977`, locator missing, not read.
 pub fn extended_hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
     valid_r(r)?;
     let (_, k, _) = dimensions(r);
@@ -298,7 +298,7 @@ pub fn extended_hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
 ///
 /// # References
 /// - Method: `docs/methods/hamming.md#extended_hamming_decode`.
-/// - algorithm: MacWilliams and Sloane 1977, locator missing, not read.
+/// - algorithm: `MacWilliams and Sloane 1977`, locator missing, not read.
 pub fn extended_hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error> {
     valid_r(r)?;
     let (n, _, total) = dimensions(r);
