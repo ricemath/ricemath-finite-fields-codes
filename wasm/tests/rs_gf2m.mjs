@@ -90,7 +90,7 @@ refuses("message too short", STATUS.INVALID_INPUT, () => f.rs2mEncode(8, 285, 25
 refuses("byte above 255", STATUS.BAD_CALL, () => f.rs2mEncodeBytes(8, 285, 15, 11, 0, new Array(11).fill(256)));
 refuses("duplicate erasures", STATUS.INVALID_INPUT, () => f.rs2mDecode(4, 19, 15, 11, 0, new Array(15).fill(0), [1, 1]));
 refuses("too many errors", STATUS.DECODING_FAILURE, () =>
-  f.rs2mDecode(2, 7, 3, 1, 0, [0, 1, 0], []),
+  f.rs2mDecode(2, 7, 3, 1, 0, [0, 1, 0], [2]),
 );
 
 if (problems.length > 0) {
