@@ -1,8 +1,7 @@
-"""Render go/README.md: the Go reference and examples from the shared function documentation.
-
-Inputs: .gen528/head.md, .gen528/tail.md, .gen528/qs2.go and the Go example programs.
-Guarded by tests/gen528_refactor.rs (cargo test --test gen528_refactor).
-"""
+# Makes the Go documentation page (docs/pages/functions.md rendered for Go) from
+# .gen528/head.md, .gen528/tail.md and the example programs in EX below.
+# Guarded by tests/gen528_refactor.rs (lint, sample digest, one example per function).
+"""Render the Go reference and examples from the shared function documentation."""
 
 import asyncio
 import importlib
@@ -321,11 +320,6 @@ EX = {
         "1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1}\nerr "
         ":= fc.WeightDistribution(f, 7, 4, gen, out)\nfmt.Println(out, err)"
     ),
-    "krawtchouk": "v, err := fc.Krawtchouk(2, 7, 2, 3)\nfmt.Println(v, err)",
-    "macwilliams": (
-        "out := make([]uint64, 8)\nerr := fc.Macwilliams(2, 7, 4, "
-        "[]uint64{1, 0, 0, 7, 7, 0, 0, 1}, out)\nfmt.Println(out, err)"
-    ),
     "ntt": (
         "f, _ := fc.NewFp(17)\ndata := []uint32{1, 2, 3, 4}\n"
         "err := fc.Ntt(f, data, 4)\nfmt.Println(data, err)"
@@ -335,9 +329,14 @@ EX = {
         "err := fc.Intt(f, data, 4)\nfmt.Println(data, err)"
     ),
     "convolve_mod": (
-        "f, _ := fc.NewFp(17)\nout := make([]uint32, 4)\nscratch := make([]uint32, 4)\n"
-        "n, err := fc.ConvolveMod(f, []uint32{1, 2}, []uint32{3, 4, 5}, out, scratch)\n"
-        "fmt.Println(out[:n], err)"
+        "f, _ := fc.NewFp(17)\na := []uint32{1, 2}\nb := []uint32{3, 4, 5}\n"
+        "out := make([]uint32, 4)\nscratch := make([]uint32, 4)\n"
+        "n, err := fc.ConvolveMod(f, a, b, out, scratch)\nfmt.Println(out[:n], err)"
+    ),
+    "krawtchouk": "v, err := fc.Krawtchouk(2, 7, 2, 3)\nfmt.Println(v, err)",
+    "macwilliams": (
+        "out := make([]uint64, 8)\nerr := fc.Macwilliams(2, 7, 4, "
+        "[]uint64{1, 0, 0, 7, 7, 0, 0, 1}, out)\nfmt.Println(out, err)"
     ),
 }
 
@@ -562,7 +561,7 @@ for key in final:
                             sent,
                             typ,
                             "Cause: " + fails.rstrip(".") + "."
-                            if not el
+                            if len(el) == 0
                             else "Cause: see above.",
                             sent,
                             fix,
@@ -663,7 +662,7 @@ text = text.replace("@@QS2CODE@@", code2.rstrip("\n")).replace(
     "@@QS2OUT@@", (r2.stdout + r2.stderr).rstrip("\n")
 )
 text = text.replace("@@INDEX@@", "\n".join(idx))
-sec = []
+sec, last = [], None
 sec.extend(p for _g, p in parts)
 body = "\n".join(sec)
 for i in range(len(snips)):
