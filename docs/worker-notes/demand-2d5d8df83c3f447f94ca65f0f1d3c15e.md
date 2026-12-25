@@ -1,3 +1,0 @@
-- Plan: strip 'Status: implemented.' and 'Row X writes' from src/rs_gf2m.rs doc comments; grep other copies; add tools/check_user_text.py + self-test + gate.sh step; run focused tests only.
-- Done: src headers, tool+gate step, rs spec citation. Next: cargo check/test rs_gf2m (comments only), commit.
-- Tests rs_gf2m+field pass (13). Committing.
