@@ -8,12 +8,13 @@ program replay
     integer, parameter :: cap = 512
     character(len=8192) :: line, path
     character(len=:), allocatable :: fname, args, want_error, want, got, got_error
-    integer :: unit, io, rows, failures, status
+    integer :: unit, io, rows, failures, status, pass
 
     rows = 0
     failures = 0
     call get_environment_variable("RICEMATH_FFC_FIXTURES", path, status=status)
     if (status /= 0) path = "../tests/fixtures/values.tsv"
+    do pass = 1, 2
     open (newunit=unit, file=trim(path), status="old", action="read")
     do
         read (unit, "(a)", iostat=io) line
@@ -35,6 +36,9 @@ program replay
         end if
     end do
     close (unit)
+    ! The second pass replays the transform fixtures, which sit beside the fixtures folder.
+    path = path(1:index(path, "fixtures/", back=.true.) - 1) // "data/ntt.tsv"
+    end do
     print "(a, i0, a, i0)", "replay: rows ", rows, ", failures ", failures
     if (failures > 0 .or. rows < 2000) error stop "replay failed"
     call check_c_results()
@@ -289,6 +293,24 @@ contains
             call list("a", a, an)
             call list("m", m, mn)
             code = ffc_poly_pow_mod(u32("p"), a, an, u64("e"), m, mn, o, total, on, d)
+            got = "out=" // join(o(1:on))
+        case ("ntt", "intt")
+            call list("data", a, an)
+            total = an
+            if (name == "ntt") then
+                code = ffc_ntt(u32("p"), a, an, u32("root"), o, total, on, d)
+            else
+                code = ffc_intt(u32("p"), a, an, u32("root"), o, total, on, d)
+            end if
+            got = "out=" // join(o(1:on))
+        case ("convolve_mod")
+            call list("a", a, an)
+            call list("b", b, bn)
+            total = 1
+            do while (total < an + bn - 1)
+                total = total * 2
+            end do
+            code = ffc_convolve_mod(u32("p"), a, an, b, bn, o, total, o2, total, on, d)
             got = "out=" // join(o(1:on))
         case ("is_irreducible", "is_primitive")
             call list("f", a, an)
