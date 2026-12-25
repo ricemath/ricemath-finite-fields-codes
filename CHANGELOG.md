@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gate: when the Ada step `gnatcheck` fails, the gate prints each finding of `gnatcheck.out` (file, line, column and rule), or the output and the path it looked for; an old `gnatcheck.out` is deleted before the step.
 - Excel XLL: the 13 functions `gf2m_*` and `rs2m_*` are now UDFs (`FFCODES.GF2M_ADD` to `FFCODES.RS2M_DECODE_BYTES`), with a replay test of `tests/data/rs_gf2m.tsv`, an invalid-input test and a coverage check of the C header, `excel-xll/tests/check_coverage.py`. None of the 13 needs a callback, so none is left out.
 - COBOL: the 13 functions `gf2m_*` and `rs2m_*` have a page section each and a replay test, `cobol/tests/gf2m.cob`, of `tests/data/rs_gf2m.tsv` (cases made by `cobol/tools/gen_gf2m_cases.py`), with invalid-input and null-pointer checks; `cobol/tools/check_coverage.py` (in the gate) fails when a function of the C header has no page section or no `CALL STATIC`. The Excel XLL does not have these 13 functions yet.
 - C#, Fortran and MATLAB: the 13 functions `gf2m_*` and `rs2m_*` are now in each language; C# also has `ntt`, `intt`, `convolve_mod`, `ntt_root` and `convolve_cyclic_mod`. Each folder has a replay test of `tests/data/rs_gf2m.tsv` (C#: also `tests/data/ntt.tsv`), an invalid-input test and a coverage test of the C header. `tools/matlab/gen_mex.py` now binds 16-bit and 8-bit symbol buffers.
