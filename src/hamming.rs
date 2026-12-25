@@ -1,8 +1,7 @@
 //! Binary Hamming codes `[2^r - 1, 2^r - 1 - r, 3]` and the extended Hamming codes
 //! `[2^r, 2^r - 1 - r, 4]`, `r = 2..=6`, with words in a `u64`.
 //!
-//! Status: implemented. Row `HAMMING-CODES` writes this module and its test file
-//! `tests/hamming.rs`, and sets `status: implemented` in `spec/hamming.yaml`.
+//! The specification is in `spec/hamming.yaml` and the tests are in `tests/hamming.rs`.
 //!
 //! Functions:
 //!

@@ -1,7 +1,6 @@
 //! The extension field `GF(p^m) = GF(p)[x] / (f)` for a monic modulus `f` of degree `m`.
 //!
-//! Status: implemented. Row `EXT-FIELD-GF-P-M-ARITHMETIC` writes this module and its test file
-//! `tests/ext.rs`, and sets `status: implemented` in `spec/ext.yaml`.
+//! The specification is in `spec/ext.yaml` and the tests are in `tests/ext.rs`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the routes):
 //!
