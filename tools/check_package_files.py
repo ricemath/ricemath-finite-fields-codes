@@ -4,24 +4,25 @@ Every named [[bench]], [[test]] and [[example]] entry of Cargo.toml must have it
 printed by `cargo package --list --allow-dirty --offline`. Without this, a source package can hold a
 Cargo.toml that names a bench whose file is not packed, and a build from it stops.
 
-Standard library only (tomllib). `--self-test` takes "/benches/**" out of a copy of the include list
+Standard library only (tomllib). The packed list comes on stdin, from
+`cargo package --list --allow-dirty --offline` (see tools/gate.sh).
+`--self-test` takes "/benches/**" out of a copy of the include list
 and checks that the check then fails.
 """
 
 import fnmatch
 import os
 import pathlib
-import shutil
-import subprocess
 import sys
 import tomllib
+from typing import NoReturn
 
 KINDS = {"bench": "benches", "test": "tests", "example": "examples"}
 SKIP_DIRS = {".git", "target"}
 BENCH_GLOB = "/benches/**"
 
 
-def fail(message: str) -> None:
+def fail(message: str) -> NoReturn:
     """Print the failure to stderr and exit with status 1."""
     print(f"package files: {message}", file=sys.stderr)
     sys.exit(1)
@@ -76,20 +77,6 @@ def load_manifest(path: str = "Cargo.toml") -> dict:
         return tomllib.load(handle)
 
 
-def cargo_packed_list() -> list[str]:
-    """Return the file list of `cargo package --list --allow-dirty --offline`."""
-    cargo = shutil.which("cargo")
-    if cargo is None:
-        fail("cargo is not installed")
-    result = subprocess.run(
-        [cargo, "package", "--list", "--allow-dirty", "--offline"],
-        capture_output=True, text=True, check=False,
-    )
-    if result.returncode != 0:
-        fail(f"cargo package --list failed with exit {result.returncode}: {result.stderr.strip()}")
-    return [line.strip() for line in result.stdout.splitlines() if line.strip()]
-
-
 def self_test() -> None:
     """Check the real include list, then check that a list without /benches/** fails."""
     manifest = load_manifest()
@@ -107,7 +94,10 @@ def self_test() -> None:
     missing = missing_files(targets, packed_from_include(broken, files))
     if not any(kind == "bench" for kind, _, _ in missing):
         fail("self-test: the check did not fail without /benches/**")
-    print(f"package files: self-test ok, without /benches/** {len(missing)} named files are missing")
+    print(
+        f"package files: self-test ok, without /benches/** "
+        f"{len(missing)} named files are missing"
+    )
 
 
 def main() -> None:
@@ -116,7 +106,8 @@ def main() -> None:
         self_test()
         return
     targets = named_targets(load_manifest())
-    missing = missing_files(targets, cargo_packed_list())
+    packed = [line.strip() for line in sys.stdin if line.strip()]
+    missing = missing_files(targets, packed)
     if missing:
         fail(f"named files missing from the package: {missing}")
     print(f"package files: {len(targets)} named bench, test and example files are packed")

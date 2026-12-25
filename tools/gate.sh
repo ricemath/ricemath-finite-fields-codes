@@ -288,7 +288,7 @@ PY
 
 step "crates.io package: every named bench, test and example file is packed (standard-library check)"
 python3 -I tools/check_package_files.py --self-test
-python3 -I tools/check_package_files.py
+cargo package --list --allow-dirty --offline | python3 -I tools/check_package_files.py
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
