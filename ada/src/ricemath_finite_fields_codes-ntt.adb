@@ -234,4 +234,60 @@ is
          Length := M;
       end;
    end Convolve_Mod;
+
+   procedure Convolve_Cyclic_Mod
+     (F       : Fp;
+      A, B    : Poly.Vector;
+      Output  : in out Poly.Vector;
+      Scratch : in out Poly.Vector;
+      Status  : out Error)
+   is
+      N : constant Natural := A'Length;
+   begin
+      Status := (Kind => Ok);
+      if not Is_Power_Of_Two (N) or else (U64 (F.P) - 1) mod U64 (N) /= 0
+      then
+         Status := Invalid ("a", "length must divide p - 1, a power of two");
+         return;
+      elsif B'Length /= N then
+         Status := Invalid ("b", "length must equal the length of a");
+         return;
+      elsif (for some X of A => X >= F.P) then
+         Status := Invalid ("a", "every value must be below the modulus");
+         return;
+      elsif (for some X of B => X >= F.P) then
+         Status := Invalid ("b", "every value must be below the modulus");
+         return;
+      elsif Output'Length < N then
+         Status := Buffer_Too_Small_Error ("out", Count (N));
+         return;
+      elsif Scratch'Length < N then
+         Status := Buffer_Too_Small_Error ("scratch", Count (N));
+         return;
+      end if;
+      declare
+         Root : constant U32 :=
+           Fld.Pow (F, Fld.Primitive_Root (F), (U64 (F.P) - 1) / U64 (N));
+         X    : Poly.Vector (0 .. N - 1) := [others => 0];
+         Y    : Poly.Vector (0 .. N - 1) := [others => 0];
+      begin
+         for I in 0 .. N - 1 loop
+            X (I) := A (A'First + I);
+            Y (I) := B (B'First + I);
+         end loop;
+         Transform (F, X, Root);
+         Transform (F, Y, Root);
+         for I in X'Range loop
+            X (I) := Fld.Mul (F, X (I), Y (I));
+         end loop;
+         Inverse_Run (F, X, Root, Status);
+         if Status.Kind /= Ok then
+            return;
+         end if;
+         for I in 0 .. N - 1 loop
+            Output (Output'First + I) := X (I);
+            Scratch (Scratch'First + I) := Y (I);
+         end loop;
+      end;
+   end Convolve_Cyclic_Mod;
 end Ricemath_Finite_Fields_Codes.Ntt;
