@@ -46,7 +46,7 @@ fn generated_rows() -> Res {
             c[4].parse::<usize>()?,
             c[5].parse::<usize>()?,
         );
-        let mut out = vec![9_u16; 70_000];
+        let mut out = vec![9_u16; 300];
         let mut scratch = vec![0_u16; 8 * (n.saturating_sub(k) + 1) + 4];
         match c[0] {
             "mul" => {

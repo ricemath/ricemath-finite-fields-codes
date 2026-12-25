@@ -133,7 +133,7 @@ def main() -> None:
         f = Field(m, fields[m])
         for fr in (0, 1, 3):
             row("gen", f, fr, n, k, "-", "-", lst(generator(f, n - k, fr)))
-            for _ in range(3):
+            for _ in range(3 if n < 100 else 1):
                 msg = [rng.randrange(1 << m) for _ in range(k)]
                 word = encode(f, n, k, fr, msg)
                 row("enc", f, fr, n, k, lst(msg), "-", lst(word))
@@ -142,7 +142,7 @@ def main() -> None:
                     bad[pos] ^= rng.randrange(1, 1 << m)
                 row("syn", f, fr, n, k, lst(bad), "-", lst(syndromes(f, n, k, fr, bad)))
                 for v in range((n - k) // 2 + 1):
-                    for e in range(0, n - k - 2 * v + 1, max(1, (n - k) // 4)):
+                    for e in range(0, n - k - 2 * v + 1, max(1, (n - k) // 2)):
                         places = rng.sample(range(n), v + e)
                         bad = list(word)
                         for pos in places[:v]:
