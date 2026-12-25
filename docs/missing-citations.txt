@@ -1,0 +1,78 @@
+ExtField::inv	no source was read: gathen2013 have read = none
+ExtField::min_poly	no source was read: lidl1997 have read = none
+ExtField::norm	no source was read: lidl1997 have read = none
+ExtField::order	no source was read: lidl1997 have read = none
+ExtField::trace	no source was read: lidl1997 have read = none
+Factor::poly	next part
+Fp::inv	no source was read: lidl1997 have read = none
+Fp::order	no source was read: lidl1997 have read = none
+Fp::pow	no source was read: montgomery1985 have read = none
+Gf2m::add	next part
+Gf2m::fill_tables	next part
+Gf2m::inv	next part
+Gf2m::m	next part
+Gf2m::mul	next part
+Gf2m::mul_tables	next part
+Gf2m::new	next part
+Gf2m::order	next part
+Gf2m::polynomial	next part
+Gf2m::pow	next part
+add	next part
+bch_decode	no source was read: massey1969, bose1960 have read = none
+bch_generator	no source was read: macwilliams1977, lidl1997 have read = none
+convolve_cyclic_mod	no source was read: gathen2013 have read = none
+convolve_mod	no source was read: gathen2013 have read = none
+count_irreducible	no source was read: lidl1997 have read = none
+count_primitive	no source was read: lidl1997 have read = none
+degree	next part
+derivative	next part
+distinct_degree_factorization	next part
+div_rem	next part
+equal_degree_factorization	no source was read: cantor1981, gathen2013 have read = none
+eval	next part
+extended_hamming_decode	no source was read: macwilliams1977 have read = none
+extended_hamming_encode	no source was read: hamming1950, macwilliams1977 have read = none
+factor	no source was read: gathen2013, cantor1981 have read = none
+gcd	next part
+gilbert_varshamov_bound	no source was read: gilbert1952 have read = none
+griesmer_length	no source was read: griesmer1960 have read = none
+hamming_bound	no source was read: hamming1950, macwilliams1977 have read = none
+hamming_decode	no source was read: hamming1950 have read = none
+hamming_encode	no source was read: hamming1950 have read = none
+intt	no source was read: cooley1965, lidl1997 have read = none
+is_irreducible	no source was read: rabin1980, gathen2013 have read = none
+is_prime	no source was read: lidl1997 have read = none
+krawtchouk	next part
+macwilliams	next part
+monic	next part
+mul	next part
+mul_mod	next part
+ntt	no source was read: cooley1965 have read = none
+order_of_x	no source was read: lidl1997 have read = none
+plotkin_bound	no source was read: plotkin1960 have read = none
+pow_mod	next part
+qr_generators	no source was read: macwilliams1977 have read = none
+rem	next part
+rm1_decode_ml	next part
+rm1_decode_soft	next part
+rm_decode	next part
+rm_dimension	next part
+rm_encode	next part
+rm_generator	next part
+rs2m_decode	next part
+rs2m_decode_bytes	next part
+rs2m_encode	next part
+rs2m_encode_bytes	next part
+rs2m_generator	next part
+rs2m_syndromes	next part
+rs2m_syndromes_bytes	next part
+rs_decode	next part
+rs_decode_erasures	next part
+rs_encode	next part
+rs_generator	next part
+rs_syndromes	next part
+scale	next part
+singleton_bound	no source was read: singleton1964 have read = none
+squarefree_factorization	next part
+sub	next part
+weight_distribution	next part
