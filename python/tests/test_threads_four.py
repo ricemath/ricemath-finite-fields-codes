@@ -2,26 +2,17 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Four threads return the same bits as one thread; the import keeps a disabled GIL disabled."""
 
-import subprocess
-import sys
+import multiprocessing
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 
+from gil_probe import probe
 from test_replay import read_rows
 from test_threads import outcome
 
 same = unittest.TestCase().assertEqual
 THREADS = 4
 ACCEPTED = bool(THREADS)
-CHECK = (
-    "import sys\n"
-    "before = getattr(sys, '_is_gil_enabled', None)\n"
-    "if before is None or before():\n"
-    "    print('skip')\n"
-    "    raise SystemExit(0)\n"
-    "import pyrmathfinitefieldscodes\n"
-    "print('kept' if not sys._is_gil_enabled() else 'enabled')\n"
-)
 
 
 def test_four_threads_equal_one_thread() -> None:
@@ -35,13 +26,7 @@ def test_four_threads_equal_one_thread() -> None:
 
 def test_import_keeps_the_gil_disabled() -> None:
     """Given the GIL is disabled before the import, then it is still disabled after it."""
-    # A free-threaded build starts with the GIL off; a build with the GIL skips the check.
-    done = subprocess.run(
-        [sys.executable, "-c", CHECK],
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=30,
-    )
-    same(done.returncode, 0)
-    same(done.stdout.strip() in ("skip", "kept"), ACCEPTED)
+    # A fresh interpreter, so that the package is not yet imported. A build with the GIL skips.
+    with multiprocessing.get_context("spawn").Pool(1) as pool:
+        state = pool.apply(probe)
+    same(state in ("skip", "kept"), ACCEPTED, state)

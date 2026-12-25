@@ -28,7 +28,7 @@ def render(functions: list[str]) -> str:
     lines = [
         "// Copyright (c) 2026 Kevin J. Rice",
         "// Made by tools/gen_keep.py from the C header. Do not edit by hand.",
-        "//! A pointer to every exported C function, so that the linker keeps the exports in the module file.",
+        "//! A pointer to every exported C function, so that the linker keeps the exports.",
         "",
         "use core::sync::atomic::AtomicPtr;",
         "",
@@ -52,7 +52,8 @@ def main(argv: list[str]) -> int:
         current = TARGET.read_text(encoding="utf-8") if TARGET.is_file() else ""
         if current != text:
             missing = [n for n in functions if f"{CRATE}::{n} as" not in current]
-            sys.stderr.write(f"gen_keep: {TARGET} is not current; missing: {missing or 'none (text differs)'}\n")
+            what = missing or "none (text differs)"
+            sys.stderr.write(f"gen_keep: {TARGET} is not current; missing: {what}\n")
             return 1
         return 0
     TARGET.write_text(text, encoding="utf-8")

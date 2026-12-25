@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Kevin J. Rice
 // Made by tools/gen_keep.py from the C header. Do not edit by hand.
-//! A pointer to every exported C function, so that the linker keeps the exports in the module file.
+//! A pointer to every exported C function, so that the linker keeps the exports.
 
 use core::sync::atomic::AtomicPtr;
 
