@@ -1991,6 +1991,52 @@ print(out[:length])
 
 - **Method:** It transforms both lists, multiplies them place by place and transforms back.
 
+### `ntt_root`
+
+- **In plain words:** Finds a number that you can use as the root for a transform of a given length.
+
+- **Call:** `ntt_root(field: int, n: int) -> int`
+- **Inputs:** `field`, the prime `p`; `n`, the transform length, a power of two that divides `p - 1`.
+- **Result:** `int`, a number below `p` whose order is `n`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `n` is zero, is not a power of two, or does not divide `field - 1`.
+- **Example:**
+
+```python
+print(ff.ntt_root(17, 4))
+```
+
+```text
+13
+```
+
+- **Method:** It raises the smallest primitive root to the power `(p - 1) / n`.
+
+### `convolve_cyclic_mod`
+
+- **In plain words:** Multiplies two lists of equal length with wrap-around, mod a prime. Place `k` of the answer sums the products of the places that add to `k` modulo the length.
+
+- **Call:** `convolve_cyclic_mod(field: int, a: Sequence[int], b: Sequence[int], out: MutableSequence[int], scratch: MutableSequence[int]) -> int`
+- **Inputs:** `field`, the prime `p`; `a` and `b`, lists of the same length `n`, a power of two that divides `p - 1`; `out` and `scratch`, lists that each hold at least `n` values.
+- **Result:** `int`, a count: the length `n`, written to the first places of `out`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): a value is not below `field`, the lengths differ, or the length does not divide `field - 1`.
+  - `BufferTooSmallError` (also a `ValueError`): `out` or `scratch` is too short.
+- **Example:**
+
+```python
+out = [0] * 2
+scratch = [0] * 2
+length = ff.convolve_cyclic_mod(17, [1, 2], [3, 4], out, scratch)
+print(out[:length])
+```
+
+```text
+[11, 10]
+```
+
+- **Method:** It transforms both lists, multiplies them place by place and transforms back.
+
 ## Errors
 
 A failed call raises a subclass of `FiniteFieldsCodesError`. Each subclass also has a built-in base class, so `except ValueError` and `except ArithmeticError` work.

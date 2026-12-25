@@ -108,6 +108,8 @@ buffer functions; `(q_len, r_len)` for `poly_div_rem`.
 | `ntt` | `rm_finitefieldscodes_ntt` | length, fills `out` |
 | `intt` | `rm_finitefieldscodes_intt` | length, fills `out` |
 | `convolve_mod` | `rm_finitefieldscodes_convolve_mod` | length, fills `out` and `scratch` |
+| `ntt_root` | `rm_finitefieldscodes_ntt_root` | `int` |
+| `convolve_cyclic_mod` | `rm_finitefieldscodes_convolve_cyclic_mod` | length, fills `out` and `scratch` |
 | `bch_generator` | `rm_finitefieldscodes_bch_generator` | `int` |
 | `bch_dimension` | `rm_finitefieldscodes_bch_dimension` | `int` |
 | `bch_encode` | `rm_finitefieldscodes_bch_encode` | `int` |
