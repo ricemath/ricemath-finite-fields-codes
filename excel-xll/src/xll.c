@@ -46,20 +46,23 @@ static int slice(XLOPER12 *input, void *data, size_t *len, char kind) {
     int ok = coerced.xltype == xltypeMulti && coerced.val.array.rows >= 0 && coerced.val.array.columns >= 0;
     size_t count = ok ? (size_t)coerced.val.array.rows * (size_t)coerced.val.array.columns : 0;
     ok = ok && count <= 512 && (count == 0 || coerced.val.array.lparray != NULL);
+    size_t kept = 0;
     for (size_t i = 0; ok && i < count; ++i) {
         const XLOPER12 *cell = &coerced.val.array.lparray[i]; uint64_t v = 0;
+        if (kind == 'e' && cell->xltype == xltypeNil) { continue; }  /* a blank cell is no erasure */
         if (cell->xltype != xltypeNum) { ok = 0; break; }
         double number = cell->val.num;
-        if (kind == 'v') { ((uint64_t *)data)[i] = word(number); }
-        else if (kind == 's') { ok = signed_cell(number, &((int32_t *)data)[i]);
+        if (kind == 'v') { ((uint64_t *)data)[kept] = word(number); }
+        else if (kind == 's') { ok = signed_cell(number, &((int32_t *)data)[kept]);
         } else {
             ok = integer(number, 4294967296.0, &v);
-            if (kind == 'e') { ((size_t *)data)[i] = (size_t)v; } else { ((uint32_t *)data)[i] = (uint32_t)v; }
+            if (kind == 'e') { ((size_t *)data)[kept] = (size_t)v; } else { ((uint32_t *)data)[kept] = (uint32_t)v; }
         }
+        ++kept;
     }
     XLOPER12 *free_args[] = {&coerced};
     if (Excel12v(xlFree, NULL, 1, free_args) != xlretSuccess) { ok = 0; }
-    *len = count; return ok;
+    *len = kept; return ok;
 }
 static XLOPER12 *run_u_u(int32_t (*function)(uint32_t, uint32_t *, RmFinitefieldscodesErrorDetail *), double a) {
     uint64_t av = 0; uint32_t out = {0}; if (!(integer(a, 4294967296.0, &av))) { return finish(1, 0); }
@@ -205,14 +208,15 @@ static XLOPER12 *run_uz_u(int32_t (*function)(uint32_t, size_t, uint32_t *, RmFi
     uint64_t av = 0; uint64_t bv = 0; uint32_t out = {0}; if (!(integer(a, 4294967296.0, &av) && integer(b, 4294967296.0, &bv))) { return finish(1, 0); }
     int32_t code = function((uint32_t)av, (size_t)bv, &out, NULL); if (code != 0) { return finish(code, 0); } double data[512] = {0}; size_t n = 0; data[n++] = (double)out; return emit_values(0, data, n); }
 #define WRAP_uz_u(name) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a, double b); XLOPER12 *WINAPI xll_##name(double a, double b) { return run_uz_u(rm_finitefieldscodes_##name, a, b); }
+#include "gf2m_udf.h"
 #define UDF(name, id, shape, inputs, type, help, params, ...) WRAP_##shape(name)
 #include "udf_list.h"
 #undef UDF
 static int register_row(XLOPER12 *module, const char *const *texts, int arity) {
-    XLOPER12 values[16] = {0}; XLOPER12 *args[16] = {0}; XLOPER12 registered = {0};
-    XCHAR strings[15][256] = {{0}};
+    XLOPER12 values[17] = {0}; XLOPER12 *args[17] = {0}; XLOPER12 registered = {0};
+    XCHAR strings[16][256] = {{0}};
     args[0] = module;
-    for (size_t i = 0; i < 15; ++i) {
+    for (size_t i = 0; i < 16; ++i) {
         size_t len = strlen(texts[i]);
         if (len > 255) { return 0; }
         strings[i][0] = (XCHAR)len;
@@ -229,8 +233,8 @@ int WINAPI xlAutoOpen(void) {
     memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     XLOPER12 module = {0}; int ok = 1;
     if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
-#define UDF(name, id, shape, inputs, type, help, params, h1, h2, h3, h4, h5, h6) { \
-    const char *const texts[] = {("xll_" #name), type, ("FFCODES." #id), params, "", "ricemath ffcodes", "", "", help, h1, h2, h3, h4, h5, h6}; \
+#define UDF(name, id, shape, inputs, type, help, params, h1, h2, h3, h4, h5, h6, h7) { \
+    const char *const texts[] = {("xll_" #name), type, ("FFCODES." #id), params, "", "ricemath ffcodes", "", "", help, h1, h2, h3, h4, h5, h6, h7}; \
     ok &= register_row(&module, texts, (int)(sizeof(type) - 3)); \
 }
 #include "udf_list.h"

@@ -24,10 +24,10 @@ static int equals(const XLOPER12 *value, const char *text) {
     return 1;
 }
 struct Registration { const char *procedure; const char *type; const char *name;
-    const char *params; const char *help; const char *arg_help[6]; int arity; };
+    const char *params; const char *help; const char *arg_help[7]; int arity; };
 static const struct Registration rows[] = {
-#define UDF(name, id, shape, inputs, type, help, params, h1, h2, h3, h4, h5, h6) \
-    {("xll_" #name), type, ("FFCODES." #id), params, help, {h1, h2, h3, h4, h5, h6}, (int)(sizeof(type) - 3)},
+#define UDF(name, id, shape, inputs, type, help, params, h1, h2, h3, h4, h5, h6, h7) \
+    {("xll_" #name), type, ("FFCODES." #id), params, help, {h1, h2, h3, h4, h5, h6, h7}, (int)(sizeof(type) - 3)},
 #include "udf_list.h"
 #undef UDF
 };
