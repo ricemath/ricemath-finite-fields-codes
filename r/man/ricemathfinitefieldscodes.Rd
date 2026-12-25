@@ -32,6 +32,19 @@
 \alias{poly_factor}
 \alias{rs_generator}
 \alias{rs_encode}
+\alias{gf2m_add}
+\alias{gf2m_mul}
+\alias{gf2m_pow}
+\alias{gf2m_inv}
+\alias{gf2m_fill_tables}
+\alias{gf2m_mul_tables}
+\alias{rs2m_generator}
+\alias{rs2m_encode}
+\alias{rs2m_syndromes}
+\alias{rs2m_decode}
+\alias{rs2m_encode_bytes}
+\alias{rs2m_syndromes_bytes}
+\alias{rs2m_decode_bytes}
 \alias{rs_syndromes}
 \alias{rs_decode}
 \alias{rs_decode_erasures}
@@ -72,6 +85,7 @@ C library of this project. Whole numbers of 64 bits and more are text of decimal
 is_prime(n)
 poly_add(field, a, b)
 rs_encode(field, n, k, alpha, message)
+rs2m_encode(m, poly, n, k, first_root, message)
 hamming_encode(r, message)
 library_version()
 }
