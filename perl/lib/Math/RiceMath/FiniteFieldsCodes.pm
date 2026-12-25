@@ -3041,6 +3041,188 @@ This example prints:
 
 Method: It pads both lists with zeros to n, transforms them, multiplies entry by entry, and transforms back.
 
+=head2 gf2m_add
+
+Summary: Adds two symbols of GF(2^m). The sum is the bitwise exclusive or.
+
+Call form:
+
+    gf2m_add($m, $poly, $a, $b)
+
+Inputs, domains and limits: C<< m >>, C<< poly >>; C<< a >> and C<< b >>, symbols below C<< 2^m >>.
+
+Result: The sum, one integer.
+
+Errors thrown: C<< m >>, C<< poly >> or a symbol is not valid (C<< InvalidInput >>).
+
+=head2 gf2m_mul
+
+Summary: Multiplies two symbols of GF(2^m) modulo the field polynomial.
+
+Call form:
+
+    gf2m_mul($m, $poly, $a, $b)
+
+Inputs, domains and limits: C<< m >>, C<< poly >>; C<< a >> and C<< b >>, symbols below C<< 2^m >>.
+
+Result: The product, one integer.
+
+Errors thrown: C<< m >>, C<< poly >> or a symbol is not valid (C<< InvalidInput >>).
+
+=head2 gf2m_pow
+
+Summary: Raises a symbol of GF(2^m) to a power.
+
+Call form:
+
+    gf2m_pow($m, $poly, $a, $e)
+
+Inputs, domains and limits: C<< m >>, C<< poly >>; C<< a >>, a symbol; C<< e >>, the exponent (0 to 2^64-1).
+
+Result: The power, one integer.
+
+Errors thrown: C<< m >>, C<< poly >>, C<< a >> or C<< e >> is not valid (C<< InvalidInput >>).
+
+=head2 gf2m_inv
+
+Summary: Gives the inverse of a non-zero symbol of GF(2^m).
+
+Call form:
+
+    gf2m_inv($m, $poly, $a)
+
+Inputs, domains and limits: C<< m >>, C<< poly >>; C<< a >>, a symbol.
+
+Result: The inverse, one integer.
+
+Errors thrown: C<< a >> is zero (C<< NoInverse >>), or an input is not valid (C<< InvalidInput >>).
+
+=head2 gf2m_fill_tables
+
+Summary: Makes the exponent table and the logarithm table of GF(2^m).
+
+Call form:
+
+    gf2m_fill_tables($m, $poly, \@exp, \@log)
+
+Inputs, domains and limits: C<< m >>, C<< poly >>; C<< exp >>, a list of C<< 2^m - 1 >> places; C<< log >>, a list of C<< 2^m >> places.
+
+Result: The tables, written to C<< exp >> and C<< log >>. The call returns C<< undef >>.
+
+Errors thrown: A list is too short (C<< BufferTooSmall >>), or C<< m >> or C<< poly >> is not valid (C<< InvalidInput >>).
+
+=head2 gf2m_mul_tables
+
+Summary: Multiplies two symbols with the tables of C<< gf2m_fill_tables >>.
+
+Call form:
+
+    gf2m_mul_tables($m, $poly, \@exp, \@log, $a, $b)
+
+Inputs, domains and limits: C<< m >>, C<< poly >>; the two tables; C<< a >> and C<< b >>, symbols.
+
+Result: The product, one integer.
+
+Errors thrown: A table is too short, or an input is not valid (C<< InvalidInput >>).
+
+=head2 rs2m_generator
+
+Summary: Gives the generator polynomial of a Reed-Solomon code over GF(2^m), lowest power first.
+
+Call form:
+
+    rs2m_generator($m, $poly, $parity, $first_root, \@out)
+
+Inputs, domains and limits: C<< m >>, C<< poly >>; C<< parity >>, the number of check symbols C<< n - k >>; C<< first_root >>, the exponent of the first root; C<< out >>, a list of C<< parity + 1 >> places.
+
+Result: The coefficients, written to C<< out >>. The call returns their count, C<< parity + 1 >>.
+
+Errors thrown: The field or the code is not valid (C<< InvalidInput >>), or C<< out >> is too short (C<< BufferTooSmall >>).
+
+=head2 rs2m_encode
+
+Summary: Turns a message into a Reed-Solomon codeword over GF(2^m). The check symbols come first.
+
+Call form:
+
+    rs2m_encode($m, $poly, $n, $k, $first_root, \@message, \@out)
+
+Inputs, domains and limits: C<< m >>, C<< poly >>, C<< n >>, C<< k >>, C<< first_root >>; C<< message >>, C<< k >> symbols; C<< out >>, a list of C<< n >> places.
+
+Result: The codeword, written to C<< out >>. The call returns C<< undef >>.
+
+Errors thrown: The code or the message is not valid (C<< InvalidInput >>), or C<< out >> is too short (C<< BufferTooSmall >>).
+
+=head2 rs2m_syndromes
+
+Summary: Computes the C<< n - k >> check values of a word over GF(2^m). They are all zero when the word has no damage.
+
+Call form:
+
+    rs2m_syndromes($m, $poly, $n, $k, $first_root, \@word, \@out)
+
+Inputs, domains and limits: C<< m >>, C<< poly >>, C<< n >>, C<< k >>, C<< first_root >>; C<< word >>, C<< n >> symbols; C<< out >>, a list of C<< n - k >> places.
+
+Result: The values, written to C<< out >>. The call returns C<< undef >>.
+
+Errors thrown: The code or the word is not valid (C<< InvalidInput >>), or C<< out >> is too short (C<< BufferTooSmall >>).
+
+=head2 rs2m_decode
+
+Summary: Corrects errors and known erasures of a Reed-Solomon word over GF(2^m).
+
+Call form:
+
+    rs2m_decode($m, $poly, $n, $k, $first_root, \@word, \@erasures, \@out)
+
+Inputs, domains and limits: C<< m >>, C<< poly >>, C<< n >>, C<< k >>, C<< first_root >>; C<< word >>, C<< n >> symbols; C<< erasures >>, the erased places (each below C<< n >>, at most C<< n - k >>); C<< out >>, a list of C<< n >> places.
+
+Result: The corrected word, written to C<< out >>. The call returns the number of symbols that changed.
+
+Errors thrown: The input is not valid (C<< InvalidInput >>), C<< out >> is too short (C<< BufferTooSmall >>), or the word has too many errors (C<< DecodingFailure >>).
+
+=head2 rs2m_encode_bytes
+
+Summary: The byte version of C<< rs2m_encode >>, for the field with 256 elements.
+
+Call form:
+
+    rs2m_encode_bytes($m, $poly, $n, $k, $first_root, \@message, \@out)
+
+Inputs, domains and limits: As C<< rs2m_encode >>, with C<< m >> = 8 and byte values 0 to 255.
+
+Result: As C<< rs2m_encode >>.
+
+Errors thrown: As C<< rs2m_encode >>, or C<< m >> is not 8 (C<< InvalidInput >>).
+
+=head2 rs2m_syndromes_bytes
+
+Summary: The byte version of C<< rs2m_syndromes >>, for the field with 256 elements.
+
+Call form:
+
+    rs2m_syndromes_bytes($m, $poly, $n, $k, $first_root, \@word, \@out)
+
+Inputs, domains and limits: As C<< rs2m_syndromes >>, with C<< m >> = 8 and byte values.
+
+Result: As C<< rs2m_syndromes >>.
+
+Errors thrown: As C<< rs2m_syndromes >>, or C<< m >> is not 8 (C<< InvalidInput >>).
+
+=head2 rs2m_decode_bytes
+
+Summary: The byte version of C<< rs2m_decode >>, for the field with 256 elements.
+
+Call form:
+
+    rs2m_decode_bytes($m, $poly, $n, $k, $first_root, \@word, \@erasures, \@out)
+
+Inputs, domains and limits: As C<< rs2m_decode >>, with C<< m >> = 8 and byte values.
+
+Result: As C<< rs2m_decode >>.
+
+Errors thrown: As C<< rs2m_decode >>, or C<< m >> is not 8 (C<< InvalidInput >>).
+
 =head1 ERRORS
 
 A call throws an object.
