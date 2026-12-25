@@ -12,6 +12,7 @@
 - New R user page `r/README.md`: install, a complete example with its real output, how to read an error, and each function with its inputs and result. The field types, extension fields and transforms are named there as not in R.
 - R: new functions `ntt`, `intt`, `convolve_mod`, `ntt_root` and `convolve_cyclic_mod` over the C library. A number above 2^53 must be text of digits; the error names that limit.
 - Python, Fortran and Java: new functions `ntt`, `intt`, `convolve_mod`, `ntt_root` and `convolve_cyclic_mod` (Java: `nttRoot`, `convolveCyclicMod`) over the C library, with tests in `python/tests/test_ntt_replay.py`, `fortran/test/replay.f90` and `NttReplayTest`, which replay `tests/data/ntt.tsv`.
+- COBOL and Excel XLL: new functions `ntt`, `intt`, `convolve_mod`, `ntt_root` and `convolve_cyclic_mod` over the C library, with a replay of `tests/data/ntt.tsv` and `tests/data/ntt_more.tsv` (`cobol/tests/replay.cob`, the XLL harness) and the user pages `cobol/README.md` and `docs/excel-xll.md`. MATLAB, Octave and the Excel add-in already had the five functions.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 

@@ -12,7 +12,7 @@
 #include <wchar.h>
 
 static unsigned registrations, failures;
-static unsigned seen[44];
+static unsigned seen[49];
 static void check(int condition) { if (!condition) { ++failures; } }
 static int equals(const XLOPER12 *value, const char *text) {
     size_t len = strlen(text);
@@ -97,10 +97,10 @@ int main(int argc, char **argv) {
     FARPROC address = symbol(library, "xlAutoOpen");
     memcpy((void *)&open_addin, (const void *)&address, sizeof(open_addin));
     if (open_addin == NULL || open_addin() != 1) { return 2; }
-    check(registrations == 44);
+    check(registrations == 49);
     slice_cases(library); failures += replay(library, argv[2]);
     failures += docs_check(library);
-    for (size_t i = 0; i < 44; ++i) { check(seen[i] == 1); }
+    for (size_t i = 0; i < 49; ++i) { check(seen[i] == 1); }
     XLOPER12 *(WINAPI *prime)(double) = NULL;
     address = symbol(library, "xll_is_prime"); memcpy((void *)&prime, (const void *)&address, sizeof(prime));
     if (prime == NULL) { return 2; }

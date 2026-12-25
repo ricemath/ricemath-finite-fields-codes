@@ -830,7 +830,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 
 step "COBOL: cases from the fixtures, build over the C library, replay and extra checks (cobol/)"
 mkdir -p target/cobol
-python3 -I cobol/tools/gen_cases.py tests/fixtures/values.tsv target/cobol/cases.txt
+python3 -I cobol/tools/gen_cases.py tests/fixtures/values.tsv target/cobol/cases.txt tests/data/ntt.tsv tests/data/ntt_more.tsv
 cargo build --offline --locked $J --release -p ricemath-finite-fields-codes-capi
 COBOL_OUTPUT=$(cobc -x -free -I cobol/copy -j=target/cobol/cases.txt -o target/cobol/replay cobol/tests/replay.cob \
   target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm)
