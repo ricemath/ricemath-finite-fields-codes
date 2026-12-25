@@ -345,7 +345,7 @@ Printed:
 
 ### `nttRoot`
 
-**In plain words:** Gives the primitive root of unity of order `n` that the transforms of this package use.
+**In plain words:** Finds a number that you can use as the root for a transform of a given length.
 
 **Call:** `m.f64.nttRoot(field, n)`
 
@@ -376,7 +376,7 @@ Printed:
 
 ### `convolveCyclicMod`
 
-**In plain words:** Multiplies two polynomials mod a prime and mod `x^n - 1`. The result wraps round, so it has the length of the inputs.
+**In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
 
 **Call:** `m.f64.convolveCyclicMod(field, a, b)`
 
