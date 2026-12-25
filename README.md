@@ -3403,6 +3403,10 @@ The code is written new from the mathematical definitions. No code of another li
 
 The books and papers that the methods come from are named in [PROVENANCE.md](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/PROVENANCE.md), with a table that says for each source whether the authors read it. For most of them the table says `none`: the authors did not read them.
 
+<!-- bibliography:begin -->
+Sources and methods: 26 of 104 public functions are complete in the [bibliography](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/bibliography.md); 78 are still gaps.
+<!-- bibliography:end -->
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/CHANGELOG.md).

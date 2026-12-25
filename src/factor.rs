@@ -203,6 +203,11 @@ fn write(parts: &mut [Factor], out: &mut [Factor]) -> Result<usize, Error> {
 /// [`crate::sqfree::distinct_degree_factorization`] groups factors by degree.
 ///
 /// Reading aid: [Finite-field polynomial factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields).
+///
+/// # References
+/// - Method: `docs/methods/factor.md#equal_degree_factorization`.
+/// - algorithm: Cantor and Zassenhaus 1981, locator missing, not read.
+/// - see-also: von zur Gathen and Gerhard 2013, locator missing, not read.
 pub fn equal_degree_factorization(
     field: Fp,
     f: &[u32],
@@ -263,6 +268,11 @@ pub fn equal_degree_factorization(
 /// [`crate::sqfree::squarefree_factorization`] separates multiplicities.
 ///
 /// Reading aid: [Finite-field polynomial factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields).
+///
+/// # References
+/// - Method: `docs/methods/factor.md#factor`.
+/// - algorithm: von zur Gathen and Gerhard 2013, locator missing, not read.
+/// - algorithm: Cantor and Zassenhaus 1981, locator missing, not read.
 pub fn factor(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error> {
     let f = check_nonzero("f", field, f)?;
     let mut squarefree = [Factor::EMPTY; PART_CAPACITY];

@@ -334,7 +334,7 @@ def rewrite_readme(root, src, funcs, gaps):
         return {p: text}
     total, covered, done, ngap = counts(src, funcs, gaps, root)
     block = (f"{BEGIN}\nSources and methods: {done} of {total} public functions are complete in the "
-             f"[bibliography](docs/pages/bibliography.md); {ngap} are still gaps.\n{END}")
+             f"[bibliography](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/bibliography.md); {ngap} are still gaps.\n{END}")
     new = re.sub(re.escape(BEGIN) + ".*?" + re.escape(END), lambda _: block, text, flags=re.S)
     return {p: new}
 

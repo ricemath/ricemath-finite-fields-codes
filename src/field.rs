@@ -47,6 +47,9 @@ impl Fp {
     /// - [`ExtField`](crate::ExtField): the extension field GF(p^m).
     ///
     /// Reading aid: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/field.md#fpnew`.
     pub fn new(p: u32) -> Result<Self, Error> {
         if is_prime(p) {
             Ok(Self { p })
@@ -78,6 +81,9 @@ impl Fp {
     /// - [`Fp::reduce`]: a value modulo `p`.
     ///
     /// Reading aid: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/field.md#fpmodulus`.
     #[must_use]
     pub const fn modulus(self) -> u32 {
         self.p
@@ -107,6 +113,9 @@ impl Fp {
     /// - [`Fp::neg`]: the additive inverse of an element.
     ///
     /// Reading aid: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/field.md#fpreduce`.
     #[must_use]
     pub fn reduce(self, a: u64) -> u32 {
         narrow(a % u64::from(self.p))
@@ -136,6 +145,9 @@ impl Fp {
     /// - [`Fp::mul`]: the field product.
     ///
     /// Reading aid: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/field.md#fpadd`.
     #[must_use]
     pub fn add(self, a: u32, b: u32) -> u32 {
         self.reduce(u64::from(a) + u64::from(b))
@@ -164,6 +176,9 @@ impl Fp {
     /// - [`Fp::neg`]: subtraction from 0.
     ///
     /// Reading aid: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/field.md#fpsub`.
     #[must_use]
     pub fn sub(self, a: u32, b: u32) -> u32 {
         let p = u64::from(self.p);
@@ -193,6 +208,9 @@ impl Fp {
     /// - [`Fp::inv`]: the multiplicative inverse.
     ///
     /// Reading aid: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/field.md#fpneg`.
     #[must_use]
     pub fn neg(self, a: u32) -> u32 {
         self.sub(0, a)
@@ -221,6 +239,9 @@ impl Fp {
     /// - [`Fp::pow`]: a power of one element.
     ///
     /// Reading aid: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/field.md#fpmul`.
     #[must_use]
     pub fn mul(self, a: u32, b: u32) -> u32 {
         self.reduce(u64::from(a) * u64::from(b))
@@ -250,6 +271,10 @@ impl Fp {
     /// - [`Fp::inv`]: the power `a^(p-2)`.
     ///
     /// Reading aid: [Exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring).
+    ///
+    /// # References
+    /// - Method: `docs/methods/field.md#fppow`.
+    /// - algorithm: Montgomery 1985, locator missing, not read.
     #[must_use]
     pub fn pow(self, a: u32, e: u64) -> u32 {
         if self.p & 1 == 1 {
@@ -287,6 +312,10 @@ impl Fp {
     /// - [`Fp::neg`]: the additive inverse.
     ///
     /// Reading aid: [Fermat’s little theorem](https://en.wikipedia.org/wiki/Fermat%27s_little_theorem).
+    ///
+    /// # References
+    /// - Method: `docs/methods/field.md#fpinv`.
+    /// - formula: Lidl and Niederreiter 1997, locator missing, not read.
     pub fn inv(self, a: u32) -> Result<u32, Error> {
         let a = self.reduce(u64::from(a));
         if a == 0 {
@@ -324,6 +353,9 @@ impl Fp {
     /// - [`Fp::inv`]: the inverse of the divisor alone.
     ///
     /// Reading aid: [Modular arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/field.md#fpdiv`.
     pub fn div(self, a: u32, b: u32) -> Result<u32, Error> {
         Ok(self.mul(a, self.inv(b)?))
     }
@@ -357,6 +389,10 @@ impl Fp {
     /// - [`order_of_x`](crate::order_of_x): the polynomial counterpart.
     ///
     /// Reading aid: [Multiplicative order](https://en.wikipedia.org/wiki/Multiplicative_order).
+    ///
+    /// # References
+    /// - Method: `docs/methods/field.md#fporder`.
+    /// - algorithm: Lidl and Niederreiter 1997, locator missing, not read.
     pub fn order(self, a: u32) -> Result<u64, Error> {
         let a = self.reduce(u64::from(a));
         if a == 0 {
@@ -403,6 +439,9 @@ impl Fp {
     /// - [`first_primitive`](crate::first_primitive): a primitive polynomial over GF(p).
     ///
     /// Reading aid: [Primitive roots](https://en.wikipedia.org/wiki/Primitive_root_modulo_n).
+    ///
+    /// # References
+    /// - Method: `docs/methods/field.md#fpprimitive_root`.
     #[must_use]
     pub fn primitive_root(self) -> u32 {
         let target = u64::from(self.p) - 1;
@@ -442,6 +481,10 @@ pub(crate) const MAX_PRIME_FACTORS: usize = 15;
 /// - [`is_irreducible`](crate::is_irreducible): the polynomial counterpart.
 ///
 /// Reading aid: [Miller-Rabin primality test](https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test).
+///
+/// # References
+/// - Method: `docs/methods/field.md#is_prime`.
+/// - see-also: Lidl and Niederreiter 1997, locator missing, not read.
 #[must_use]
 pub fn is_prime(n: u32) -> bool {
     is_prime_u64(u64::from(n))

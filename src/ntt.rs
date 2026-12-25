@@ -118,6 +118,9 @@ fn transform(field: Fp, data: &mut [u32], n: u64, root: u32) {
 /// - [`Fp::primitive_root`]: the generator this function starts from.
 ///
 /// Reading aid: [Discrete Fourier transform over a finite field](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring).
+///
+/// # References
+/// - Method: `docs/methods/ntt.md#ntt_root`.
 pub fn ntt_root(field: Fp, n: usize) -> Result<u32, Error> {
     let n64 = check_length(field, n)
         .map_err(|_| invalid("n", "must be a power of two that divides p - 1"))?;
@@ -156,6 +159,10 @@ pub fn ntt_root(field: Fp, n: usize) -> Result<u32, Error> {
 /// - [`ntt_root`]: finds the root.
 ///
 /// Reading aid: [Discrete Fourier transform over a finite field](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring).
+///
+/// # References
+/// - Method: `docs/methods/ntt.md#ntt`.
+/// - algorithm: Cooley and Tukey 1965, locator missing, not read.
 pub fn ntt(field: Fp, data: &mut [u32], root: u32) -> Result<(), Error> {
     let n = check_length(field, data.len())?;
     check_values(field, "data", data)?;
@@ -192,6 +199,11 @@ pub fn ntt(field: Fp, data: &mut [u32], root: u32) -> Result<(), Error> {
 /// - [`ntt`]: the forward transform.
 ///
 /// Reading aid: [Discrete Fourier transform over a finite field](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring).
+///
+/// # References
+/// - Method: `docs/methods/ntt.md#intt`.
+/// - see-also: Cooley and Tukey 1965, locator missing, not read.
+/// - formula: Lidl and Niederreiter 1997, locator missing, not read.
 pub fn intt(field: Fp, data: &mut [u32], root: u32) -> Result<(), Error> {
     let n = check_length(field, data.len())?;
     check_values(field, "data", data)?;
@@ -266,6 +278,10 @@ fn convolve_into(
 /// - [`convolve_mod`]: the linear convolution.
 ///
 /// Reading aid: [Discrete Fourier transform over a finite field](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring).
+///
+/// # References
+/// - Method: `docs/methods/ntt.md#convolve_cyclic_mod`.
+/// - formula: von zur Gathen and Gerhard 2013, locator missing, not read.
 pub fn convolve_cyclic_mod(
     field: Fp,
     a: &[u32],
@@ -320,6 +336,10 @@ pub fn convolve_cyclic_mod(
 /// - [`poly::mul`](crate::poly::mul): the product of polynomials by the direct method.
 ///
 /// Reading aid: [Discrete Fourier transform over a finite field](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring).
+///
+/// # References
+/// - Method: `docs/methods/ntt.md#convolve_mod`.
+/// - formula: von zur Gathen and Gerhard 2013, locator missing, not read.
 pub fn convolve_mod(
     field: Fp,
     a: &[u32],
