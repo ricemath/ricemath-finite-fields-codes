@@ -115,7 +115,11 @@ function names = native_names()
              'rm_encode', 'rm_decode', 'rm1_decode_ml', 'rm1_decode_soft', 'ntt', 'intt', ...
              'convolve_mod', 'ntt_root', 'convolve_cyclic_mod'};
     bound = ricemath_finitefieldscodes_mex('functions');
-    assert(sort([names, {'version'}])', sort(bound));
+    % The GF(2^m) and Reed-Solomon functions are replayed by test_gf2m_rs2m.m, not by the producer.
+    extra = {'gf2m_add', 'gf2m_mul', 'gf2m_pow', 'gf2m_inv', 'gf2m_fill_tables', ...
+             'gf2m_mul_tables', 'rs2m_generator', 'rs2m_encode', 'rs2m_syndromes', ...
+             'rs2m_decode', 'rs2m_encode_bytes', 'rs2m_syndromes_bytes', 'rs2m_decode_bytes'};
+    assert(sort([names, extra, {'version'}])', sort(bound));
 end
 
 %!test
