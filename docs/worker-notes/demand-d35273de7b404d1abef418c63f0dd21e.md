@@ -5,3 +5,4 @@ COBOL gf2m.cob + gen_gf2m_cases.py written, compiles; building capi lib to run.
 COBOL replay passes 1631 rows. Next: README sections, coverage check, gate step, functions.md, CHANGELOG; then XLL.
 COBOL done: README, coverage check, gate step. Next docs/functions.md + CHANGELOG, then XLL.
 XLL deferred (large shape machinery, time). Doing docs/functions.md + CHANGELOG for COBOL.
+Final: COBOL complete and committed (replay 1631 rows ok, coverage ok, check_pages ok). XLL 13 functions NOT written (new UDF shapes + replay ids need own run). Whole gate not run.
