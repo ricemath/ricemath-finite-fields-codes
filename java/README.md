@@ -8,7 +8,31 @@ All mathematical results are integers. There is no rounding tolerance.
 
 ## Install
 
-Add one dependency. The jar holds the C library for each platform, so you install no C library.
+The package is not on Maven Central yet. Until then, build it from the source.
+
+Use a 64-bit JDK 22 or later. There is no third-party Java dependency.
+Build the C shared library and compile the Java source from the
+[Java directory](https://github.com/ricemath/ricemath-finite-fields-codes/tree/main/java):
+
+```sh
+cargo build --offline --locked -j 2 --release -p ricemath-finite-fields-codes-capi
+mkdir -p target/java/classes
+javac --release 22 -d target/java/classes java/src/main/java/com/ricemath/finitefieldscodes/*.java
+jar --create --file target/java/finite-fields-codes.jar -C target/java/classes .
+```
+
+Put the jar on your class path. Set `ricemath.finite-fields-codes.lib` to the full path of
+`libricemath_finite_fields_codes_capi.so` on Linux,
+`libricemath_finite_fields_codes_capi.dylib` on macOS, or
+`ricemath_finite_fields_codes_capi.dll` on Windows.
+The loader uses that property first, then `RICEMATH_FINITE_FIELDS_CODES_LIB`, then
+`/native/<file name>` inside the jar, then `java.library.path` and the system library path.
+An explicit property or environment setting must load successfully; it does not silently fall back.
+A missing-library error names the property and expected file name.
+
+### Later: Maven Central
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -31,28 +55,6 @@ The loader reads `native/<os>-<arch>/<file>` from the jar, writes it to a privat
 and removes it at exit. On another platform the error names the platform and the property
 `ricemath.finite-fields-codes.lib`; set that property to your own build of the library.
 Run Java with `--enable-native-access=ALL-UNNAMED`.
-
-### Build from source
-
-Use a 64-bit JDK 22 or later. There is no third-party Java dependency.
-Build the C shared library and compile the Java source from the
-[Java directory](https://github.com/ricemath/ricemath-finite-fields-codes/tree/main/java):
-
-```sh
-cargo build --offline --locked -j 2 --release -p ricemath-finite-fields-codes-capi
-mkdir -p target/java/classes
-javac --release 22 -d target/java/classes java/src/main/java/com/ricemath/finitefieldscodes/*.java
-jar --create --file target/java/finite-fields-codes.jar -C target/java/classes .
-```
-
-Put the jar on your class path. Set `ricemath.finite-fields-codes.lib` to the full path of
-`libricemath_finite_fields_codes_capi.so` on Linux,
-`libricemath_finite_fields_codes_capi.dylib` on macOS, or
-`ricemath_finite_fields_codes_capi.dll` on Windows.
-The loader uses that property first, then `RICEMATH_FINITE_FIELDS_CODES_LIB`, then
-`/native/<file name>` inside the jar, then `java.library.path` and the system library path.
-An explicit property or environment setting must load successfully; it does not silently fall back.
-A missing-library error names the property and expected file name.
 
 ## Example
 
