@@ -1,6 +1,8 @@
 """Turn the rows of tests/fixtures/values.tsv into plain number lines for the COBOL replay program.
 
-Usage: python3 -I cobol/tools/gen_cases.py <values.tsv> <cases.txt>
+Usage: python3 -I cobol/tools/gen_cases.py <values.tsv> <cases.txt> [<more.tsv> ...]
+
+The optional files have the same columns (the number theoretic transform files of tests/data).
 
 Each output line is: C function name, expected kind (0 = success), then the numbers of the
 arguments in order (a list is its length followed by its items), then, for a success row, the
@@ -33,6 +35,8 @@ def c_name(fixture: str) -> str | None:
     module, name = fixture.split("::")
     if module == "poly":
         return "poly_" + name
+    if module == "ntt":
+        return name
     if module in ("ext", "field") and name != "is_prime":
         return None
     return name
@@ -70,6 +74,8 @@ def expected(name: str, text: str) -> list[int]:
     """Return the expected result numbers of a success row."""
     pairs = parse_pairs(text)
     out: list[int] = []
+    if name == "ntt_root":
+        return [int(pairs[0][1][1:-1])]
     for key, value in pairs:
         if name == "poly_degree":
             out += [0, 0] if value == "none" else [1, int(value)]
@@ -82,20 +88,40 @@ def expected(name: str, text: str) -> list[int]:
     return out
 
 
+NTT_ORDER = {
+    "ntt": ("p", "data", "root"),
+    "intt": ("p", "data", "root"),
+    "ntt_root": ("p", "n"),
+}
+
+
+def arguments(name: str, text: str) -> list[int]:
+    """Return the argument numbers in the order of the C function."""
+    pairs = parse_pairs(text)
+    if name in NTT_ORDER:
+        by_key = dict(pairs)
+        pairs = [(k, by_key[k]) for k in NTT_ORDER[name]]
+    args: list[int] = []
+    for _, value in pairs:
+        args += parse_value(value)
+    return args
+
+
 def main() -> None:
     """Write the cases file."""
     source, target = sys.argv[1], sys.argv[2]
     lines: list[str] = []
-    for row in Path(source).read_text(encoding="utf-8").splitlines():
-        if row.startswith(("#", "function\t")):
+    rows: list[str] = []
+    for path in [source, *sys.argv[3:]]:
+        rows += Path(path).read_text(encoding="utf-8").splitlines()
+    for row in rows:
+        if row.startswith(("#", "function\t")) or not row:
             continue
         fields = row.split("\t")
         name = c_name(fields[0])
         if name is None:
             continue
-        args: list[int] = []
-        for _, value in parse_pairs(fields[2]):
-            args += parse_value(value)
+        args = arguments(name, fields[2])
         kind_text = fields[3]
         kind = 0 if kind_text == "-" else KINDS[kind_text.split(":")[0]]
         numbers = args if kind else args + expected(name, fields[4])
