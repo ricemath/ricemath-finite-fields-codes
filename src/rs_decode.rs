@@ -1,9 +1,7 @@
 //! The bounded-distance decoder of the Reed-Solomon codes over GF(p) of the module
 //! `reed_solomon`: Berlekamp-Massey, Chien search and Forney's formula.
 //!
-//! Status: implemented. Row `REED-SOLOMON-DECODE` writes this module and its test file
-//! `tests/rs_decode.rs`, and sets `status: implemented` in `spec/rs_decode.yaml`. It needs the
-//! module `reed_solomon` (its row is a dependency).
+//! The specification is in `spec/rs_decode.yaml` and the tests are in `tests/rs_decode.rs`.
 //!
 //! Function to write (keep the signature exactly; the spec file holds the routes):
 //!

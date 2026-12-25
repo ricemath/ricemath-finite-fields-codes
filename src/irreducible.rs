@@ -1,8 +1,7 @@
 //! Irreducible and primitive polynomials over GF(p): the tests, the order of `x`, and the
 //! first such polynomial of a degree.
 //!
-//! Status: implemented. Row `IRREDUCIBLE-AND-PRIMITIVE-TESTS` writes this module and its test file
-//! `tests/irreducible.rs`, and sets `status: implemented` in `spec/irreducible.yaml`.
+//! The specification is in `spec/irreducible.yaml` and the tests are in `tests/irreducible.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the routes):
 //!

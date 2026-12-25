@@ -1,6 +1,6 @@
 //! The prime field GF(p) for a prime `p < 2^32`, and the integer helpers of the crate.
 //!
-//! Status: implemented (seed). An element is a `u32`; every method reduces its element
+//! An element is a `u32`; every method reduces its element
 //! arguments modulo `p` first, so any `u32` is a valid element argument, and every result is
 //! in `0..p`. Products are formed in `u64`, so no step overflows (design point C3).
 //!

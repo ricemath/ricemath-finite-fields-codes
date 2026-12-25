@@ -28,10 +28,10 @@ fixture: values.tsv rs_gf2m
 formula: "g = prod_{i=0}^{parity-1} (x - a^(first_root+i)), a = x; parity = m(x) x^parity mod g; S_i = w(a^(first_root+i)); Gamma = prod (1 + X_j x); Berlekamp-Massey seeded with Gamma; Omega = S Lambda mod x^parity; e_j = X_j^(1-first_root) Omega(X_j^-1) / Lambda'(X_j^-1); syndromes of the result must be 0"
 range_note: "m in 2..=16; polynomial with bit m set, constant term 1 and x primitive; n in 2..=2^m - 1, k in 1..n, first_root in 0..2^m - 1; correct iff 2v + e <= n - k, else DecodingFailure; byte functions need m = 8. Rows are in tests/data/rs_gf2m.tsv"
 citations:
-  - source: "The equations of the task text FFCODES-REED-SOLOMON-OVER-GF-2-M-RS (generator, syndromes, erasure locator, Berlekamp-Massey, Forney with the factor X^(1 - first_root))"
+  - source: "The equations of the work notes of this module (generator, syndromes, erasure locator, Berlekamp-Massey, Forney with the factor X^(1 - first_root))"
     locator: "task text, work items 1a to 1c"
     read: via
-    via: "this task FFCODES-REED-SOLOMON-OVER-GF-2-M-RS, which quotes the equations"
+    via: "the work notes of this module, which quote the equations"
 validation:
   - route: O
     what: "exact Python integers with its own log table field, polynomial long division and direct evaluation (tools/oracle/gen_rs_gf2m.py, rows in tests/data/rs_gf2m.tsv)"
