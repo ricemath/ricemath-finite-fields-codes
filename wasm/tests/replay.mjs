@@ -73,7 +73,8 @@ for (const line of lines) {
   }
 }
 if (end !== `END ${rows}`) problems.push(`row count ${rows} differs from "${end}"`);
-for (let i = 0; i < m.functionNames.length; i += 1) {
+// Numbers from 60 are the rs_gf2m functions: their rows are another file, replayed by rs_gf2m.mjs.
+for (let i = 0; i < Math.min(m.functionNames.length, 60); i += 1) {
   if (!seen.has(i)) problems.push(`function number ${i} (${m.functionNames[i]}) has no line`);
 }
 

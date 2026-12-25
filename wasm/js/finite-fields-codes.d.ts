@@ -29,6 +29,7 @@ export type Degree = Readonly<{ degree: number; found: boolean }>;
 export type Generators = Readonly<{ g1: bigint; g2: bigint }>;
 export type BinaryDecoded = Readonly<{ codeword: bigint; message: bigint; errors: number }>;
 export type RsDecoded = Readonly<{ errors: number; codeword: Poly }>;
+export type Gf2mTables = Readonly<{ exp: Poly; log: Poly }>;
 export type DivRem = Readonly<{ quotient: Poly; remainder: Poly }>;
 export type FactorEntry = Readonly<{ multiplicity: number; len: number; coeffs: Poly }>;
 
@@ -94,6 +95,19 @@ export interface Functions {
   ntt(field: number, root: number, data: ArrayLike<number>): Poly;
   intt(field: number, root: number, data: ArrayLike<number>): Poly;
   convolveMod(field: number, a: ArrayLike<number>, b: ArrayLike<number>): Poly;
+  gf2mAdd(m: number, polynomial: number, a: number, b: number): number;
+  gf2mMul(m: number, polynomial: number, a: number, b: number): number;
+  gf2mPow(m: number, polynomial: number, a: number, e: U64): number;
+  gf2mInv(m: number, polynomial: number, a: number): number;
+  gf2mFillTables(m: number, polynomial: number): Gf2mTables;
+  gf2mMulTables(m: number, polynomial: number, a: number, b: number, exp: ArrayLike<number>, log: ArrayLike<number>): number;
+  rs2mGenerator(m: number, polynomial: number, parity: number, firstRoot: number): Poly;
+  rs2mEncode(m: number, polynomial: number, n: number, k: number, firstRoot: number, message: ArrayLike<number>): Poly;
+  rs2mSyndromes(m: number, polynomial: number, n: number, k: number, firstRoot: number, word: ArrayLike<number>): Poly;
+  rs2mDecode(m: number, polynomial: number, n: number, k: number, firstRoot: number, word: ArrayLike<number>, erasures: ArrayLike<number>): RsDecoded;
+  rs2mEncodeBytes(m: number, polynomial: number, n: number, k: number, firstRoot: number, message: ArrayLike<number>): Poly;
+  rs2mSyndromesBytes(m: number, polynomial: number, n: number, k: number, firstRoot: number, word: ArrayLike<number>): Poly;
+  rs2mDecodeBytes(m: number, polynomial: number, n: number, k: number, firstRoot: number, word: ArrayLike<number>, erasures: ArrayLike<number>): RsDecoded;
 }
 
 export interface Module {
