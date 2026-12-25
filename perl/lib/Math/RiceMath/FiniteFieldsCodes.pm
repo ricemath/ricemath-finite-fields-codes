@@ -30,7 +30,7 @@ use Math::RiceMath::FiniteFieldsCodes::Sqfree
     qw(squarefree_factorization distinct_degree_factorization);
 use Math::RiceMath::FiniteFieldsCodes::Factor  qw(equal_degree_factorization factor);
 use Math::RiceMath::FiniteFieldsCodes::Weights qw(weight_distribution krawtchouk macwilliams);
-use Math::RiceMath::FiniteFieldsCodes::Ntt     qw(ntt intt convolve_mod ntt_root convolve_cyclic_mod);
+use Math::RiceMath::FiniteFieldsCodes::Ntt qw(ntt intt convolve_mod ntt_root convolve_cyclic_mod);
 our @EXPORT_OK = (
     @Math::RiceMath::FiniteFieldsCodes::Sqfree::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Factor::EXPORT_OK,
