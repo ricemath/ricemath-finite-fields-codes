@@ -62,7 +62,7 @@ class Field:
 
     def mul(self, a: int, b: int) -> int:
         """Product of two elements."""
-        return 0 if a == 0 or b == 0 else self.exp[self.log[a] + self.log[b]]
+        return 0 if 0 in (a, b) else self.exp[self.log[a] + self.log[b]]
 
     def inv(self, a: int) -> int:
         """Inverse of a nonzero element."""
@@ -99,12 +99,12 @@ def encode(c: Code, msg: list[int]) -> list[int]:
     """Systematic code word: parity first, by long division."""
     parity = c.n - c.k
     g = generator(c)
-    rem = [0] * parity + list(msg)
+    rem = [0] * parity + msg.copy()
     for i in range(c.n - 1, parity - 1, -1):
         if rem[i]:
             for j, gj in enumerate(g):
                 rem[i - parity + j] ^= c.f.mul(rem[i], gj)
-    return rem[:parity] + list(msg)
+    return rem[:parity] + msg.copy()
 
 
 def syndromes(c: Code, word: list[int]) -> list[int]:
@@ -138,8 +138,10 @@ def field_rows(rng: Rng) -> list[str]:
         for _ in range(12):
             a, b = rng.randrange(1 << m), rng.randrange(1, 1 << m)
             e = rng.randrange(1 << 20)
-            rows.append(line("mul", c, (str(a), str(b), str(c.f.mul(a, b)))))
-            rows.append(line("inv", c, (str(b), "-", str(c.f.inv(b)))))
+            rows.extend((
+                line("mul", c, (str(a), str(b), str(c.f.mul(a, b)))),
+                line("inv", c, (str(b), "-", str(c.f.inv(b)))),
+            ))
             rows.append(line("pow", c, (str(a), str(e), str(c.f.pw(a, e)))))
     for m, poly, ok in (
         (8, 0x11D, 1),
@@ -166,7 +168,7 @@ def damage(rng: Rng, c: Code, word: list[int], count: tuple[int, int]) -> list[s
     """Return a decoding row with (errors, erasures) put on random places."""
     v, e = count
     places = rng.sample(range(c.n), v + e)
-    bad = list(word)
+    bad = word.copy()
     for pos in places[:v]:
         bad[pos] ^= rng.randrange(1, 1 << c.f.m)
     for pos in places[v:]:
@@ -193,7 +195,7 @@ def code_rows(rng: Rng) -> list[str]:
                 msg = [rng.randrange(1 << m) for _ in range(k)]
                 word = encode(c, msg)
                 rows.append(line("enc", c, (lst(msg), "-", lst(word))))
-                bad = list(word)
+                bad = word.copy()
                 for pos in rng.sample(range(n), 2):
                     bad[pos] ^= rng.randrange(1, 1 << m)
                 rows.append(line("syn", c, (lst(bad), "-", lst(syndromes(c, bad)))))
