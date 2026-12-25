@@ -37,3 +37,4 @@ Plan: gate exited 3 in the MATLAB step (Octave mkoctfile, Cargo.toml not found).
 - 2026-12-25T10:25:54Z launcher: no commit for 60 s; 2223 s elapsed. Files changed so far: docs/worker-notes/demand-755f22eaf04e4fbd9ab3cc6ca4194877.md, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts.
 - 2026-12-25T10:26:55Z launcher: no commit for 60 s; 2283 s elapsed. Files changed so far: docs/worker-notes/demand-755f22eaf04e4fbd9ab3cc6ca4194877.md, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts.
 - 2026-12-25T10:27:56Z launcher: no commit for 60 s; 2345 s elapsed. Files changed so far: docs/worker-notes/demand-755f22eaf04e4fbd9ab3cc6ca4194877.md, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts.
+- 2026-12-25T10:27:56Z launcher: about 60 s to the time limit of 40 minutes; 2345 s elapsed. Files changed so far: docs/worker-notes/demand-755f22eaf04e4fbd9ab3cc6ca4194877.md, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts.
