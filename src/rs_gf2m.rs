@@ -14,7 +14,7 @@
 //! `k` message symbols after them. The generator is
 //! `g(x) = prod_{i=0..parity-1} (x - alpha^(first_root + i))`, lowest coefficient first, and the
 //! syndromes are `S_i = c(alpha^(first_root + i))`. Lengths: `n` in `2..=N`, so shortened
-//! codes (`n < N`) are allowed. No function allocates; the caller gives the work memory.
+//! codes (`n < N`) are allowed. No function allocates; the caller gives the scratch memory.
 //!
 //! Method (from the equations only): the parity is the remainder of `m(x) x^parity` modulo
 //! `g(x)`. The decoder builds the erasure locator `Gamma(x) = prod (1 + X_j x)` with
@@ -125,23 +125,23 @@ impl Gf2m {
 
     /// The number `m` of bits of an element.
     #[must_use]
-    pub const fn m(&self) -> usize {
+    pub const fn m(self) -> usize {
         self.m as usize
     }
 
     /// The reduction polynomial with its top bit.
     #[must_use]
-    pub const fn polynomial(&self) -> u32 {
+    pub const fn polynomial(self) -> u32 {
         self.polynomial
     }
 
     /// The order `2^m - 1` of the multiplicative group, the longest code length.
     #[must_use]
-    pub const fn order(&self) -> usize {
+    pub const fn order(self) -> usize {
         (1_usize << self.m) - 1
     }
 
-    fn check(&self, name: &'static str, a: u16) -> Result<u32, Error> {
+    fn check(self, name: &'static str, a: u16) -> Result<u32, Error> {
         if u32::from(a) >> self.m == 0 {
             Ok(u32::from(a))
         } else {
@@ -162,7 +162,7 @@ impl Gf2m {
     /// let f = Gf2m::new(4, 0x13).unwrap();
     /// assert_eq!(f.add(0b1010, 0b0110), Ok(0b1100));
     /// ```
-    pub fn add(&self, a: u16, b: u16) -> Result<u16, Error> {
+    pub fn add(self, a: u16, b: u16) -> Result<u16, Error> {
         self.check("a", a)?;
         self.check("b", b)?;
         Ok(a ^ b)
@@ -181,13 +181,13 @@ impl Gf2m {
     /// let f = Gf2m::new(8, 0x11D).unwrap();
     /// assert_eq!(f.mul(3, 7), Ok(9));
     /// ```
-    pub fn mul(&self, a: u16, b: u16) -> Result<u16, Error> {
+    pub fn mul(self, a: u16, b: u16) -> Result<u16, Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         Ok(self.mulu(a, b))
     }
 
     /// Product of two checked elements.
-    fn mulu(&self, a: u32, b: u32) -> u16 {
+    fn mulu(self, a: u32, b: u32) -> u16 {
         u16::try_from(mul_raw(self.m, self.polynomial, a, b)).unwrap_or(0)
     }
 
@@ -205,7 +205,7 @@ impl Gf2m {
     /// assert_eq!(f.pow(2, 8), Ok(0x1D));
     /// assert_eq!(f.pow(2, 255), Ok(1));
     /// ```
-    pub fn pow(&self, a: u16, e: u64) -> Result<u16, Error> {
+    pub fn pow(self, a: u16, e: u64) -> Result<u16, Error> {
         let a = self.check("a", a)?;
         Ok(u16::try_from(pow_raw(self.m, self.polynomial, a, e)).unwrap_or(0))
     }
@@ -224,7 +224,7 @@ impl Gf2m {
     /// let i = f.inv(0x53).unwrap();
     /// assert_eq!(f.mul(0x53, i), Ok(1));
     /// ```
-    pub fn inv(&self, a: u16) -> Result<u16, Error> {
+    pub fn inv(self, a: u16) -> Result<u16, Error> {
         if self.check("a", a)? == 0 {
             return Err(Error::NoInverse);
         }
@@ -232,7 +232,7 @@ impl Gf2m {
     }
 
     /// `alpha^e` for the exponent `e` taken modulo `2^m - 1`.
-    fn alpha(&self, e: u64) -> u32 {
+    fn alpha(self, e: u64) -> u32 {
         pow_raw(self.m, self.polynomial, 2, e % ((1_u64 << self.m) - 1))
     }
 
@@ -252,7 +252,7 @@ impl Gf2m {
     /// f.fill_tables(&mut exp, &mut log).unwrap();
     /// assert_eq!((exp[4], log[3]), (3, 4));
     /// ```
-    pub fn fill_tables(&self, exp: &mut [u16], log: &mut [u16]) -> Result<(), Error> {
+    pub fn fill_tables(self, exp: &mut [u16], log: &mut [u16]) -> Result<(), Error> {
         let n = self.order();
         check_room("exp", exp, n)?;
         check_room("log", log, n + 1)?;
@@ -283,7 +283,7 @@ impl Gf2m {
     /// f.fill_tables(&mut exp, &mut log).unwrap();
     /// assert_eq!(f.mul_tables(&exp, &log, 3, 7), f.mul(3, 7));
     /// ```
-    pub fn mul_tables(&self, exp: &[u16], log: &[u16], a: u16, b: u16) -> Result<u16, Error> {
+    pub fn mul_tables(self, exp: &[u16], log: &[u16], a: u16, b: u16) -> Result<u16, Error> {
         self.check("a", a)?;
         self.check("b", b)?;
         let n = self.order();
@@ -299,7 +299,7 @@ impl Gf2m {
 }
 
 /// Checks `n`, `k` and `first_root` of a code; gives the number of parity symbols.
-fn check_code(field: &Gf2m, n: usize, k: usize, first_root: usize) -> Result<usize, Error> {
+fn check_code(field: Gf2m, n: usize, k: usize, first_root: usize) -> Result<usize, Error> {
     if !(2..=field.order()).contains(&n) {
         return Err(invalid("n", "must be in 2..=2^m - 1"));
     }
@@ -313,7 +313,7 @@ fn check_code(field: &Gf2m, n: usize, k: usize, first_root: usize) -> Result<usi
 }
 
 /// Checks that the symbols of `s` are below `2^m`.
-fn check_symbols(field: &Gf2m, name: &'static str, s: &[u16]) -> Result<(), Error> {
+fn check_symbols(field: Gf2m, name: &'static str, s: &[u16]) -> Result<(), Error> {
     if s.iter().all(|&x| u32::from(x) >> field.m == 0) {
         Ok(())
     } else {
@@ -322,7 +322,7 @@ fn check_symbols(field: &Gf2m, name: &'static str, s: &[u16]) -> Result<(), Erro
 }
 
 /// Checks that `field` is the field of bytes (m = 8).
-fn check_bytes(field: &Gf2m) -> Result<(), Error> {
+fn check_bytes(field: Gf2m) -> Result<(), Error> {
     if field.m == 8 {
         Ok(())
     } else {
@@ -331,7 +331,7 @@ fn check_bytes(field: &Gf2m) -> Result<(), Error> {
 }
 
 /// Writes `g` (lowest coefficient first, monic) into `g[..=parity]` (entries after are zero).
-fn generator_into(field: &Gf2m, parity: usize, first_root: usize, g: &mut [u16]) {
+fn generator_into(field: Gf2m, parity: usize, first_root: usize, g: &mut [u16]) {
     g.fill(0);
     put(g, 0, 1);
     for i in 0..parity {
@@ -362,11 +362,11 @@ fn generator_into(field: &Gf2m, parity: usize, first_root: usize, g: &mut [u16])
 /// let f = Gf2m::new(4, 0x13).unwrap();
 /// let mut g = [0; 3];
 /// // (x + 2)(x + 4) = x^2 + 6x + 8
-/// assert_eq!(rs2m_generator(&f, 2, 1, &mut g), Ok(3));
+/// assert_eq!(rs2m_generator(f, 2, 1, &mut g), Ok(3));
 /// assert_eq!(g, [8, 6, 1]);
 /// ```
 pub fn rs2m_generator(
-    field: &Gf2m,
+    field: Gf2m,
     parity: usize,
     first_root: usize,
     out: &mut [u16],
@@ -384,7 +384,7 @@ pub fn rs2m_generator(
 
 /// Parity of a message: the remainder of `m(x) x^parity` modulo `g`, left in `r[..parity]`.
 fn parity_into(
-    field: &Gf2m,
+    field: Gf2m,
     parity: usize,
     k: usize,
     message: impl Fn(usize) -> u16,
@@ -403,14 +403,14 @@ fn parity_into(
 
 /// Work memory entries that [`rs2m_encode`] and [`rs2m_encode_bytes`] need: `2 * parity + 1`.
 fn encode_work(
-    field: &Gf2m,
+    field: Gf2m,
     n: usize,
     k: usize,
     first_root: usize,
-    work: &mut [u16],
+    scratch: &mut [u16],
 ) -> Result<usize, Error> {
     let parity = check_code(field, n, k, first_root)?;
-    check_room("work", work, 2 * parity + 1)?;
+    check_room("scratch", scratch, 2 * parity + 1)?;
     Ok(parity)
 }
 
@@ -420,31 +420,31 @@ fn encode_work(
 /// `n - k` parity symbols first, then the `k` message symbols (`message[0]` is the lowest
 /// power). Entries of `out` after `n` are set to zero. `n` is in `2..=2^m - 1`, `k` in `1..n`,
 /// `first_root` in `0..2^m - 1`, `message` has exactly `k` symbols below `2^m`, `out` at
-/// least `n` entries, `work` at least `2 * (n - k) + 1` entries.
+/// least `n` entries, `scratch` at least `2 * (n - k) + 1` entries.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `n`, `k`, `first_root` or `message`; [`Error::BufferTooSmall`]
-/// for `out` or `work`.
+/// for `out` or `scratch`.
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_finite_fields_codes::rs_gf2m::{Gf2m, rs2m_encode, rs2m_syndromes};
 /// let f = Gf2m::new(4, 0x13).unwrap();
-/// let (mut c, mut work, mut s) = ([0; 15], [0; 5], [9; 4]);
-/// rs2m_encode(&f, 15, 11, 1, &[1; 11], &mut c, &mut work).unwrap();
-/// rs2m_syndromes(&f, 15, 11, 1, &c, &mut s).unwrap();
+/// let (mut c, mut scratch, mut s) = ([0; 15], [0; 5], [9; 4]);
+/// rs2m_encode(f, 15, 11, 1, &[1; 11], &mut c, &mut scratch).unwrap();
+/// rs2m_syndromes(f, 15, 11, 1, &c, &mut s).unwrap();
 /// assert_eq!(s, [0; 4]);
 /// ```
 pub fn rs2m_encode(
-    field: &Gf2m,
+    field: Gf2m,
     n: usize,
     k: usize,
     first_root: usize,
     message: &[u16],
     out: &mut [u16],
-    work: &mut [u16],
+    scratch: &mut [u16],
 ) -> Result<(), Error> {
     let parity = check_code(field, n, k, first_root)?;
     if message.len() != k {
@@ -452,8 +452,8 @@ pub fn rs2m_encode(
     }
     check_symbols(field, "message", message)?;
     check_room("out", out, n)?;
-    encode_work(field, n, k, first_root, work)?;
-    let (g, r) = work.split_at_mut(parity + 1);
+    encode_work(field, n, k, first_root, scratch)?;
+    let (g, r) = scratch.split_at_mut(parity + 1);
     generator_into(field, parity, first_root, g);
     parity_into(field, parity, k, |i| at(message, i), g, r);
     out.fill(0);
@@ -465,7 +465,7 @@ pub fn rs2m_encode(
 
 /// Byte version of [`rs2m_encode`] for the field with `m = 8`.
 ///
-/// Same layout, with `u8` symbols; `work` is still `u16` and needs `2 * (n - k) + 1` entries.
+/// Same layout, with `u8` symbols; `scratch` is still `u16` and needs `2 * (n - k) + 1` entries.
 ///
 /// # Errors
 ///
@@ -476,18 +476,18 @@ pub fn rs2m_encode(
 /// ```
 /// use ricemath_finite_fields_codes::rs_gf2m::{Gf2m, rs2m_encode_bytes};
 /// let f = Gf2m::new(8, 0x11D).unwrap();
-/// let (mut c, mut work) = ([0_u8; 255], [0_u16; 33]);
-/// rs2m_encode_bytes(&f, 255, 239, 0, &[7; 239], &mut c, &mut work).unwrap();
+/// let (mut c, mut scratch) = ([0_u8; 255], [0_u16; 33]);
+/// rs2m_encode_bytes(f, 255, 239, 0, &[7; 239], &mut c, &mut scratch).unwrap();
 /// assert_eq!(&c[16..20], &[7; 4]);
 /// ```
 pub fn rs2m_encode_bytes(
-    field: &Gf2m,
+    field: Gf2m,
     n: usize,
     k: usize,
     first_root: usize,
     message: &[u8],
     out: &mut [u8],
-    work: &mut [u16],
+    scratch: &mut [u16],
 ) -> Result<(), Error> {
     check_bytes(field)?;
     let parity = check_code(field, n, k, first_root)?;
@@ -495,8 +495,8 @@ pub fn rs2m_encode_bytes(
         return Err(invalid("message", "must have exactly k symbols"));
     }
     check_room("out", out, n)?;
-    encode_work(field, n, k, first_root, work)?;
-    let (g, r) = work.split_at_mut(parity + 1);
+    encode_work(field, n, k, first_root, scratch)?;
+    let (g, r) = scratch.split_at_mut(parity + 1);
     generator_into(field, parity, first_root, g);
     parity_into(
         field,
@@ -516,7 +516,7 @@ pub fn rs2m_encode_bytes(
 
 /// Syndromes `S_i = word(alpha^(first_root + i))` of `parity` terms into `out`.
 fn syndromes_into(
-    field: &Gf2m,
+    field: Gf2m,
     n: usize,
     first_root: usize,
     word: impl Fn(usize) -> u16,
@@ -550,11 +550,11 @@ fn syndromes_into(
 /// let mut s = [0; 4];
 /// let mut w = [0; 15];
 /// w[0] = 1; // a constant error 1: every syndrome is 1
-/// rs2m_syndromes(&f, 15, 11, 0, &w, &mut s).unwrap();
+/// rs2m_syndromes(f, 15, 11, 0, &w, &mut s).unwrap();
 /// assert_eq!(s, [1; 4]);
 /// ```
 pub fn rs2m_syndromes(
-    field: &Gf2m,
+    field: Gf2m,
     n: usize,
     k: usize,
     first_root: usize,
@@ -584,11 +584,11 @@ pub fn rs2m_syndromes(
 /// use ricemath_finite_fields_codes::rs_gf2m::{Gf2m, rs2m_syndromes_bytes};
 /// let f = Gf2m::new(8, 0x11D).unwrap();
 /// let mut s = [9; 16];
-/// rs2m_syndromes_bytes(&f, 255, 239, 1, &[0; 255], &mut s).unwrap();
+/// rs2m_syndromes_bytes(f, 255, 239, 1, &[0; 255], &mut s).unwrap();
 /// assert_eq!(s, [0; 16]);
 /// ```
 pub fn rs2m_syndromes_bytes(
-    field: &Gf2m,
+    field: Gf2m,
     n: usize,
     k: usize,
     first_root: usize,
@@ -613,7 +613,7 @@ pub fn rs2m_syndromes_bytes(
 }
 
 /// Evaluates the polynomial `p` (lowest first) at `x`.
-fn eval(field: &Gf2m, p: &[u16], x: u32) -> u16 {
+fn eval(field: Gf2m, p: &[u16], x: u32) -> u16 {
     p.iter()
         .rev()
         .fold(0, |acc, &c| field.mulu(u32::from(acc), x) ^ c)
@@ -625,26 +625,26 @@ fn take<'a>(w: &mut &'a mut [u16], n: usize) -> Result<&'a mut [u16], Error> {
     let (a, b) = whole
         .split_at_mut_checked(n)
         .ok_or(Error::BufferTooSmall {
-            name: "work",
+            name: "scratch",
             needed: n,
         })?;
     *w = b;
     Ok(a)
 }
 
-/// Decoder core: finds the corrections `(position, value)` and leaves them in the work memory
+/// Decoder core: finds the corrections `(position, value)` and leaves them in the scratch memory
 /// (chunks 5 and 6 of `parity + 1` entries). Returns their number.
 fn decode_core(
-    field: &Gf2m,
+    field: Gf2m,
     n: usize,
     parity: usize,
     first_root: usize,
     word: impl Fn(usize) -> u16,
     erasures: &[usize],
-    work: &mut [u16],
+    scratch: &mut [u16],
 ) -> Result<usize, Error> {
     let size = parity + 1;
-    let mut rest = work;
+    let mut rest = scratch;
     let s = take(&mut rest, size)?;
     let lam = take(&mut rest, size)?;
     let prev = take(&mut rest, size)?;
@@ -786,36 +786,36 @@ fn check_erasures(n: usize, parity: usize, erasures: &[usize]) -> Result<(), Err
 ///
 /// Arguments: `n` in `2..=2^m - 1`; `k` in `1..n`; `first_root` in `0..2^m - 1`; `word` exactly
 /// `n` symbols below `2^m`; `erasures` distinct places below `n`, at most `n - k`; `out` at
-/// least `n` entries; `work` at least `8 * (n - k + 1)` entries.
+/// least `n` entries; `scratch` at least `8 * (n - k + 1)` entries.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `n`, `k`, `first_root`, `word` or `erasures`;
-/// [`Error::BufferTooSmall`] for `out` or `work`; [`Error::DecodingFailure`] as above.
+/// [`Error::BufferTooSmall`] for `out` or `scratch`; [`Error::DecodingFailure`] as above.
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_finite_fields_codes::rs_gf2m::{Gf2m, rs2m_decode, rs2m_encode};
 /// let f = Gf2m::new(4, 0x13).unwrap();
-/// let (mut c, mut work) = ([0; 15], [0; 40]);
-/// rs2m_encode(&f, 15, 11, 1, &[3; 11], &mut c, &mut work).unwrap();
+/// let (mut c, mut scratch) = ([0; 15], [0; 40]);
+/// rs2m_encode(f, 15, 11, 1, &[3; 11], &mut c, &mut scratch).unwrap();
 /// let mut word = c;
 /// word[2] ^= 5; // an error
 /// word[9] = 0; // an erasure at place 9
 /// let mut out = [0; 15];
-/// assert_eq!(rs2m_decode(&f, 15, 11, 1, &word, &[9], &mut out, &mut work), Ok(2));
+/// assert_eq!(rs2m_decode(f, 15, 11, 1, &word, &[9], &mut out, &mut scratch), Ok(2));
 /// assert_eq!(out, c);
 /// ```
 pub fn rs2m_decode(
-    field: &Gf2m,
+    field: Gf2m,
     n: usize,
     k: usize,
     first_root: usize,
     word: &[u16],
     erasures: &[usize],
     out: &mut [u16],
-    work: &mut [u16],
+    scratch: &mut [u16],
 ) -> Result<usize, Error> {
     let parity = check_code(field, n, k, first_root)?;
     if word.len() != n {
@@ -824,13 +824,13 @@ pub fn rs2m_decode(
     check_symbols(field, "word", word)?;
     check_erasures(n, parity, erasures)?;
     check_room("out", out, n)?;
-    check_room("work", work, 8 * (parity + 1))?;
-    let count = decode_core(field, n, parity, first_root, |j| at(word, j), erasures, work)?;
+    check_room("scratch", scratch, 8 * (parity + 1))?;
+    let count = decode_core(field, n, parity, first_root, |j| at(word, j), erasures, scratch)?;
     out.fill(0);
     for (o, &w) in out.iter_mut().zip(word) {
         *o = w;
     }
-    let (pos, val) = corrections(work, parity + 1);
+    let (pos, val) = corrections(scratch, parity + 1);
     let mut changed = 0;
     for (&p, &v) in pos.iter().zip(val).take(count) {
         if v != 0 {
@@ -842,15 +842,15 @@ pub fn rs2m_decode(
 }
 
 /// The correction places and values left by `decode_core`.
-fn corrections(work: &[u16], size: usize) -> (&[u16], &[u16]) {
-    let tail = work.get(5 * size..).unwrap_or(&[]);
+fn corrections(scratch: &[u16], size: usize) -> (&[u16], &[u16]) {
+    let tail = scratch.get(5 * size..).unwrap_or(&[]);
     let (pos, rest) = tail.split_at_checked(size).unwrap_or((&[], &[]));
     (pos, rest.get(..size).unwrap_or(&[]))
 }
 
 /// Byte version of [`rs2m_decode`] for the field with `m = 8`.
 ///
-/// Same rules, with `u8` symbols in `word` and `out`; `work` is `u16` and needs
+/// Same rules, with `u8` symbols in `word` and `out`; `scratch` is `u16` and needs
 /// `8 * (n - k + 1)` entries.
 ///
 /// # Errors
@@ -862,23 +862,23 @@ fn corrections(work: &[u16], size: usize) -> (&[u16], &[u16]) {
 /// ```
 /// use ricemath_finite_fields_codes::rs_gf2m::{Gf2m, rs2m_decode_bytes, rs2m_encode_bytes};
 /// let f = Gf2m::new(8, 0x11D).unwrap();
-/// let (mut c, mut work) = ([0_u8; 255], [0_u16; 136]);
-/// rs2m_encode_bytes(&f, 255, 239, 0, &[7; 239], &mut c, &mut work).unwrap();
+/// let (mut c, mut scratch) = ([0_u8; 255], [0_u16; 136]);
+/// rs2m_encode_bytes(f, 255, 239, 0, &[7; 239], &mut c, &mut scratch).unwrap();
 /// let mut word = c;
 /// word[100] ^= 0x55;
 /// let mut out = [0_u8; 255];
-/// assert_eq!(rs2m_decode_bytes(&f, 255, 239, 0, &word, &[], &mut out, &mut work), Ok(1));
+/// assert_eq!(rs2m_decode_bytes(f, 255, 239, 0, &word, &[], &mut out, &mut scratch), Ok(1));
 /// assert_eq!(out, c);
 /// ```
 pub fn rs2m_decode_bytes(
-    field: &Gf2m,
+    field: Gf2m,
     n: usize,
     k: usize,
     first_root: usize,
     word: &[u8],
     erasures: &[usize],
     out: &mut [u8],
-    work: &mut [u16],
+    scratch: &mut [u16],
 ) -> Result<usize, Error> {
     check_bytes(field)?;
     let parity = check_code(field, n, k, first_root)?;
@@ -887,14 +887,14 @@ pub fn rs2m_decode_bytes(
     }
     check_erasures(n, parity, erasures)?;
     check_room("out", out, n)?;
-    check_room("work", work, 8 * (parity + 1))?;
+    check_room("scratch", scratch, 8 * (parity + 1))?;
     let byte = |j: usize| word.get(j).map_or(0, |&b| u16::from(b));
-    let count = decode_core(field, n, parity, first_root, byte, erasures, work)?;
+    let count = decode_core(field, n, parity, first_root, byte, erasures, scratch)?;
     out.fill(0);
     for (o, &w) in out.iter_mut().zip(word) {
         *o = w;
     }
-    let (pos, val) = corrections(work, parity + 1);
+    let (pos, val) = corrections(scratch, parity + 1);
     let mut changed = 0;
     for (&p, &v) in pos.iter().zip(val).take(count) {
         if v != 0 {
