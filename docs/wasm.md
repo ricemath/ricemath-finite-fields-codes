@@ -166,6 +166,12 @@ comparison preserves integer patterns carried in NaN slots. At most 20 differenc
 are printed on failure. A passing run prints `types check:` and
 `wasm replay: 2950 fixture rows with equal bits`.
 
+## Limits of the number theoretic transform
+
+- Every value is an integer below the modulus of the field (a 32-bit prime). An integer above 2^53, and 2^53 itself, is never rounded: the call throws `FiniteFieldsCodesError` (`invalid_input`). Pass large values as `BigInt` or `Number`; both are rejected the same way.
+- The length of a transform is a power of two that divides `p - 1`. For `convolveMod`, `a.length + b.length - 1` is rounded up to a power of two, and that length must divide `p - 1`. Two lists that are each short enough can together be too long: the call throws. Inputs at exactly the limit succeed.
+- `tools/gate.sh` runs `wasm/tests/ntt-precision.mjs` and `wasm/tests/ntt-limits.mjs`; the gate fails when one fails.
+
 ## Example
 
 Source: [wasm/js/example.mjs](../wasm/js/example.mjs) (Node, standard library only).

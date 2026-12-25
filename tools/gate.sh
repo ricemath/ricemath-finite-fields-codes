@@ -525,6 +525,10 @@ cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --e
 node wasm/tests/replay.mjs target/wasm/finite_fields_codes.wasm target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
 
+step "WebAssembly: number theoretic transform precision above 2^53 and combined size limits"
+node wasm/tests/ntt-precision.mjs target/wasm/finite_fields_codes.wasm
+node wasm/tests/ntt-limits.mjs target/wasm/finite_fields_codes.wasm
+
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '
   $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
