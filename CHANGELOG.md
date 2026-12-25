@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Package: the crate include list now holds `/benches/**`, so the source package has every `[[bench]]` file; `tools/check_package_files.py` (in the gate) fails when a named bench, test or example is not packed.
+
 - Python: the workflow `wheels.yml` builds a source package (it needs no built C library) and wheels for free-threaded Python 3.14t; both are artifacts named `extra-...` and are not published.
 - New Rust module `rs_gf2m`: Reed-Solomon codes over the fields with 2^m elements (m 2 to 16, bytes with m = 8): the field `Gf2m`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes` and an errors-and-erasures decoder `rs2m_decode`, with byte versions.
 - C library: 13 new exports for the `rs_gf2m` functions (`gf2m_*`, `rs2m_*`), with a replay test of the reference file; the other languages follow.
