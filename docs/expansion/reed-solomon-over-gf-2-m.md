@@ -50,3 +50,9 @@ failure or a code word.
 - Table-based encode and decode: `fill_tables` and `mul_tables` give a faster product, but the
   codec itself uses the table-free product so that it needs no caller memory beyond `scratch`.
 - Duplicate-free check of `erasures` costs `O(f^2)`; `f` is at most `n - k`.
+
+## Languages that have the functions now
+
+- Rust: all functions.
+- C (`capi/`, header `ricemath_finitefieldscodes.h`): all 13 functions, named `gf2m_*` and `rs2m_*`. The field is the pair `m`, `polynomial`. Tests: `capi/tests/rs2m_replay.rs` replays `tests/data/rs_gf2m.tsv` and tests invalid input.
+- C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL: not yet. Their pages list the functions as not in this language until a later task adds them.
