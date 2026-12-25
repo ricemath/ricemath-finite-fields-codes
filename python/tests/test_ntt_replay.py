@@ -1,12 +1,11 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
-"""Given the transform fixtures, ntt, intt and convolve_mod replay to the fixture text or error kind."""
+"""Given the transform fixtures, ntt, intt and convolve_mod replay to the fixture result."""
 
 import re
+import unittest
 from pathlib import Path
 
 import pyrmathfinitefieldscodes as api
-import pytest
 
 DATA = Path(__file__).resolve().parents[2] / "tests/data/ntt.tsv"
 ROWS = [
@@ -42,14 +41,25 @@ def call(name: str, a: dict) -> list[int]:
     return out[:count]
 
 
-@pytest.mark.parametrize("row", ROWS, ids=lambda r: f"{r[0]}-{r[1]}")
-def test_ntt_fixture_row(row: list[str]) -> None:
-    """Each row gives the fixture result, or an error of the fixture kind."""
-    name = row[0].removeprefix("ntt::")
-    args = parse(row[2])
-    if row[3] != "-":
-        with pytest.raises(api.FiniteFieldsCodesError) as caught:
-            call(name, args)
-        assert squash(caught.value.kind_name) == squash(row[3].split(":")[0])
-        return
-    assert "out=[" + ",".join(map(str, call(name, args))) + "]" == row[4]
+class NttReplay(unittest.TestCase):
+    """Replay every row of the transform fixture."""
+
+    def test_ntt_fixture_rows(self) -> None:
+        """Each row gives the fixture result, or an error of the fixture kind."""
+        for row in ROWS:
+            with self.subTest(row=f"{row[0]}-{row[1]}"):
+                name = row[0].removeprefix("ntt::")
+                args = parse(row[2])
+                if row[3] != "-":
+                    with self.assertRaises(api.FiniteFieldsCodesError) as caught:
+                        call(name, args)
+                    self.assertEqual(
+                        squash(caught.exception.kind_name), squash(row[3].split(":")[0])
+                    )
+                else:
+                    text = "out=[" + ",".join(map(str, call(name, args))) + "]"
+                    self.assertEqual(text, row[4])
+
+
+if __name__ == "__main__":
+    unittest.main()
