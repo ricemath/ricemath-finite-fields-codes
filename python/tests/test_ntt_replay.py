@@ -1,4 +1,5 @@
-# Copyright (c) 2026 Kevin J. Rice  # noqa: INP001
+#!/usr/bin/env python3
+# Copyright (c) 2026 Kevin J. Rice
 """Given the transform fixtures, ntt, intt and convolve_mod replay to the fixture result."""
 
 import re
