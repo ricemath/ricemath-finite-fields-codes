@@ -1102,8 +1102,6 @@ String version()
 
 Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order
 
-All other C header functions have Java methods, including `ntt`, `intt`, `convolveMod`, `nttRoot` and `convolveCyclicMod`.
-
 Unsupported C function: `gf2m_add` — not in this language yet
 
 Unsupported C function: `gf2m_mul` — not in this language yet
@@ -1130,6 +1128,7 @@ Unsupported C function: `rs2m_syndromes_bytes` — not in this language yet
 
 Unsupported C function: `rs2m_decode_bytes` — not in this language yet
 
+All other C header functions have Java methods, including `ntt`, `intt`, `convolveMod`, `nttRoot` and `convolveCyclicMod`.
 `errorKind` returns the kind enum; `errorKindName` returns its stable C spelling; `version` returns the library version.
 
 ## Release notes
