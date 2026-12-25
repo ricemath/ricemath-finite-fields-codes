@@ -1079,7 +1079,32 @@ string Version()
 
 **Result:** The C library version as a string.
 
-Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, ntt_root, ntt, intt, convolve_mod, convolve_cyclic_mod
+**GF(2^m), Reed-Solomon over GF(2^m) and the transform.** These 18 methods of `FieldsAndCodes` call the functions of the same name in the C library. The field of 2^m elements is given by `m` and `polynomial`. A symbol is a `ushort` (a byte for the byte versions). Each method returns its result and needs no buffer or capacity argument. A bad input throws `FiniteFieldsCodesException`; its `Kind` is `ErrorKind.InvalidInput`, `ErrorKind.NoInverse` or `ErrorKind.DecodingFailure`, and its `Field` names the argument. Erasure positions start at 0.
+
+| C function | C# method | Result |
+|---|---|---|
+| `gf2m_add` | `ushort Gf2mAdd(ulong m, uint polynomial, ushort a, ushort b)` | the sum |
+| `gf2m_mul` | `ushort Gf2mMul(ulong m, uint polynomial, ushort a, ushort b)` | the product |
+| `gf2m_pow` | `ushort Gf2mPow(ulong m, uint polynomial, ushort a, ulong e)` | `a` to the power `e` |
+| `gf2m_inv` | `ushort Gf2mInv(ulong m, uint polynomial, ushort a)` | the inverse; fails for 0 |
+| `gf2m_fill_tables` | `Gf2mTables Gf2mFillTables(ulong m, uint polynomial)` | `Exp` and `Log`, each with 2^m entries |
+| `gf2m_mul_tables` | `ushort Gf2mMulTables(ulong m, uint polynomial, ReadOnlySpan<ushort> exp, ReadOnlySpan<ushort> log, ushort a, ushort b)` | the product by the tables |
+| `rs2m_generator` | `ushort[] Rs2mGenerator(ulong m, uint polynomial, ulong parity, ulong firstRoot)` | the generator, lowest power first |
+| `rs2m_encode` | `ushort[] Rs2mEncode(ulong m, uint polynomial, ulong n, ulong k, ulong firstRoot, ReadOnlySpan<ushort> message)` | the codeword, parity first |
+| `rs2m_syndromes` | `ushort[] Rs2mSyndromes(ulong m, uint polynomial, ulong n, ulong k, ulong firstRoot, ReadOnlySpan<ushort> word)` | the `n - k` syndromes |
+| `rs2m_decode` | `DecodedSymbols16 Rs2mDecode(ulong m, uint polynomial, ulong n, ulong k, ulong firstRoot, ReadOnlySpan<ushort> word, ReadOnlySpan<nuint> erasures)` | `Symbols` and `Errors` |
+| `rs2m_encode_bytes` | `byte[] Rs2mEncodeBytes(..., ReadOnlySpan<byte> message)` | the codeword as bytes (`m` = 8) |
+| `rs2m_syndromes_bytes` | `ushort[] Rs2mSyndromesBytes(..., ReadOnlySpan<byte> word)` | the syndromes (`m` = 8) |
+| `rs2m_decode_bytes` | `DecodedBytes Rs2mDecodeBytes(..., ReadOnlySpan<byte> word, ReadOnlySpan<nuint> erasures)` | `Bytes` and `Errors` (`m` = 8) |
+| `ntt` | `uint[] Ntt(uint field, ReadOnlySpan<uint> data, uint root)` | the transform; the length is a power of two |
+| `intt` | `uint[] Intt(uint field, ReadOnlySpan<uint> data, uint root)` | the inverse transform |
+| `convolve_mod` | `uint[] ConvolveMod(uint field, ReadOnlySpan<uint> a, ReadOnlySpan<uint> b)` | the exact product of two polynomials mod `field` |
+| `ntt_root` | `uint NttRoot(uint field, ulong n)` | a root of unity of order `n` |
+| `convolve_cyclic_mod` | `uint[] ConvolveCyclicMod(uint field, ReadOnlySpan<uint> a, ReadOnlySpan<uint> b)` | the cyclic convolution |
+
+The program `csharp/tests` replays `tests/data/rs_gf2m.tsv` and `tests/data/ntt.tsv`, gives invalid inputs, and reads the C header: it fails and names a function that has no C# method.
+
+Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order
 
 Not called from C#: `error_kind`, `error_kind_name`. The kind of an error is the `ErrorKind` enum of the exception, so a status code never reaches your code.
 
