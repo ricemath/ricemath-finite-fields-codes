@@ -30,7 +30,7 @@ func gf2mList(t *testing.T, s string) []uint16 {
 func gf2mBytes(s []uint16) []byte {
 	b := make([]byte, len(s))
 	for i, v := range s {
-		b[i] = byte(v)
+		b[i] = byte(v & 0xFF)
 	}
 	return b
 }
@@ -42,6 +42,120 @@ func gf2mAtoi(t *testing.T, s string) int {
 		t.Fatal(err)
 	}
 	return v
+}
+
+type gf2mRow struct {
+	t        *testing.T
+	line     string
+	c        []string
+	f        Gf2m
+	fr, n, k int
+}
+
+func gf2mUint(t *testing.T, s string, bits int) uint64 {
+	t.Helper()
+	v, err := strconv.ParseUint(s, 10, bits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return v
+}
+
+func (r gf2mRow) arith() {
+	var got uint16
+	var e error
+	a := uint16(gf2mUint(r.t, r.c[6], 16))
+	switch r.c[0] {
+	case "mul":
+		got, e = r.f.Mul(a, uint16(gf2mUint(r.t, r.c[7], 16)))
+	case "inv":
+		got, e = r.f.Inv(a)
+	default:
+		got, e = r.f.Pow(a, gf2mUint(r.t, r.c[7], 64))
+	}
+	if e != nil || strconv.Itoa(int(got)) != r.c[8] {
+		r.t.Fatalf("%s: got %d %v", r.line, got, e)
+	}
+}
+
+func (r gf2mRow) gen() {
+	out := make([]uint16, r.n-r.k+1)
+	l, e := Rs2mGenerator(r.f, r.n-r.k, r.fr, out)
+	if e != nil || l != r.n-r.k+1 || !slices.Equal(out, gf2mList(r.t, r.c[8])) {
+		r.t.Fatalf("%s: %v %v", r.line, out, e)
+	}
+}
+
+func (r gf2mRow) enc() {
+	out := make([]uint16, r.n)
+	want := gf2mList(r.t, r.c[8])
+	msg := gf2mList(r.t, r.c[6])
+	if e := Rs2mEncode(r.f, r.n, r.k, r.fr, msg, out); e != nil || !slices.Equal(out, want) {
+		r.t.Fatalf("%s: %v %v", r.line, out, e)
+	}
+	if r.f.M() == 8 {
+		o8 := make([]byte, r.n)
+		if e := Rs2mEncodeBytes(r.f, r.n, r.k, r.fr, gf2mBytes(msg), o8); e != nil || !slices.Equal(o8, gf2mBytes(want)) {
+			r.t.Fatalf("%s: bytes %v", r.line, e)
+		}
+	}
+}
+
+func (r gf2mRow) syn() {
+	out := make([]uint16, r.n-r.k)
+	word := gf2mList(r.t, r.c[6])
+	if e := Rs2mSyndromes(r.f, r.n, r.k, r.fr, word, out); e != nil || !slices.Equal(out, gf2mList(r.t, r.c[8])) {
+		r.t.Fatalf("%s: %v %v", r.line, out, e)
+	}
+	if r.f.M() == 8 {
+		o2 := make([]uint16, r.n-r.k)
+		if e := Rs2mSyndromesBytes(r.f, r.n, r.k, r.fr, gf2mBytes(word), o2); e != nil || !slices.Equal(o2, out) {
+			r.t.Fatalf("%s: bytes %v", r.line, e)
+		}
+	}
+}
+
+func (r gf2mRow) dec() {
+	word := gf2mList(r.t, r.c[6])
+	var erasures []int
+	for _, v := range gf2mList(r.t, r.c[7]) {
+		erasures = append(erasures, int(v))
+	}
+	out := make([]uint16, r.n)
+	got, e := Rs2mDecode(r.f, r.n, r.k, r.fr, word, erasures, out)
+	if r.c[8] == "FAIL" {
+		if !errors.Is(e, ErrDecodingFailure) {
+			r.t.Fatalf("%s: want failure, got %v", r.line, e)
+		}
+		return
+	}
+	if e != nil || !slices.Equal(out, gf2mList(r.t, r.c[8])) {
+		r.t.Fatalf("%s: %v %v", r.line, out, e)
+	}
+	if r.f.M() == 8 {
+		o8 := make([]byte, r.n)
+		g8, e8 := Rs2mDecodeBytes(r.f, r.n, r.k, r.fr, gf2mBytes(word), erasures, o8)
+		if e8 != nil || g8 != got || !slices.Equal(o8, gf2mBytes(out)) {
+			r.t.Fatalf("%s: bytes %v", r.line, e8)
+		}
+	}
+}
+
+func (r gf2mRow) run() {
+	switch r.c[0] {
+	case "mul", "inv", "pow":
+		r.arith()
+	case "gen":
+		r.gen()
+	case "enc":
+		r.enc()
+	case "syn":
+		r.syn()
+	case "dec":
+		r.dec()
+	default:
+		r.t.Fatalf("unknown kind %s", r.c[0])
+	}
 }
 
 // TestRs2mReplaysTheReferenceRows replays tests/data/rs_gf2m.tsv (exact, no tolerance).
@@ -60,7 +174,7 @@ func TestRs2mReplaysTheReferenceRows(t *testing.T) {
 			t.Fatalf("bad row %q", line)
 		}
 		rows++
-		f, ferr := NewGf2m(gf2mAtoi(t, c[1]), uint32(gf2mAtoi(t, c[2])))
+		f, ferr := NewGf2m(gf2mAtoi(t, c[1]), uint32(gf2mUint(t, c[2], 32)))
 		if c[0] == "prim" {
 			if (ferr == nil) != (c[8] == "1") {
 				t.Fatalf("%s", line)
@@ -70,80 +184,7 @@ func TestRs2mReplaysTheReferenceRows(t *testing.T) {
 		if ferr != nil {
 			t.Fatal(ferr)
 		}
-		fr, n, k := gf2mAtoi(t, c[3]), gf2mAtoi(t, c[4]), gf2mAtoi(t, c[5])
-		switch c[0] {
-		case "mul", "inv", "pow":
-			var got uint16
-			var e error
-			switch c[0] {
-			case "mul":
-				got, e = f.Mul(uint16(gf2mAtoi(t, c[6])), uint16(gf2mAtoi(t, c[7])))
-			case "inv":
-				got, e = f.Inv(uint16(gf2mAtoi(t, c[6])))
-			default:
-				e64, _ := strconv.ParseUint(c[7], 10, 64)
-				got, e = f.Pow(uint16(gf2mAtoi(t, c[6])), e64)
-			}
-			if e != nil || strconv.Itoa(int(got)) != c[8] {
-				t.Fatalf("%s: got %d %v", line, got, e)
-			}
-		case "gen":
-			out := make([]uint16, n-k+1)
-			if l, e := Rs2mGenerator(f, n-k, fr, out); e != nil || l != n-k+1 || !slices.Equal(out, gf2mList(t, c[8])) {
-				t.Fatalf("%s: %v %v", line, out, e)
-			}
-		case "enc":
-			out := make([]uint16, n)
-			want := gf2mList(t, c[8])
-			msg := gf2mList(t, c[6])
-			if e := Rs2mEncode(f, n, k, fr, msg, out); e != nil || !slices.Equal(out, want) {
-				t.Fatalf("%s: %v %v", line, out, e)
-			}
-			if f.M() == 8 {
-				o8 := make([]byte, n)
-				if e := Rs2mEncodeBytes(f, n, k, fr, gf2mBytes(msg), o8); e != nil || !slices.Equal(o8, gf2mBytes(want)) {
-					t.Fatalf("%s: bytes %v", line, e)
-				}
-			}
-		case "syn":
-			out := make([]uint16, n-k)
-			word := gf2mList(t, c[6])
-			if e := Rs2mSyndromes(f, n, k, fr, word, out); e != nil || !slices.Equal(out, gf2mList(t, c[8])) {
-				t.Fatalf("%s: %v %v", line, out, e)
-			}
-			if f.M() == 8 {
-				o2 := make([]uint16, n-k)
-				if e := Rs2mSyndromesBytes(f, n, k, fr, gf2mBytes(word), o2); e != nil || !slices.Equal(o2, out) {
-					t.Fatalf("%s: bytes %v", line, e)
-				}
-			}
-		case "dec":
-			word := gf2mList(t, c[6])
-			var erasures []int
-			for _, v := range gf2mList(t, c[7]) {
-				erasures = append(erasures, int(v))
-			}
-			out := make([]uint16, n)
-			got, e := Rs2mDecode(f, n, k, fr, word, erasures, out)
-			if c[8] == "FAIL" {
-				if !errors.Is(e, ErrDecodingFailure) {
-					t.Fatalf("%s: want failure, got %v", line, e)
-				}
-				continue
-			}
-			if e != nil || !slices.Equal(out, gf2mList(t, c[8])) {
-				t.Fatalf("%s: %v %v", line, out, e)
-			}
-			if f.M() == 8 {
-				o8 := make([]byte, n)
-				g8, e8 := Rs2mDecodeBytes(f, n, k, fr, gf2mBytes(word), erasures, o8)
-				if e8 != nil || g8 != got || !slices.Equal(o8, gf2mBytes(out)) {
-					t.Fatalf("%s: bytes %v", line, e8)
-				}
-			}
-		default:
-			t.Fatalf("unknown kind %s", c[0])
-		}
+		gf2mRow{t, line, c, f, gf2mAtoi(t, c[3]), gf2mAtoi(t, c[4]), gf2mAtoi(t, c[5])}.run()
 	}
 	if rows < 1600 {
 		t.Fatalf("only %d rows", rows)
