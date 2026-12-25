@@ -546,7 +546,7 @@ text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
 for job in ("sdist", "freethreaded"):
     if not re.search(rf"^  {job}:\s*$", text, re.MULTILINE):
         raise SystemExit(f"wheels.yml: job {job} is missing")
-names = re.findall(r"^\s+name:\s*(extra-\S+|wheels-\S+)\s*$", text, re.MULTILINE)
+names = re.findall(r"^\s+name:\s*(extra-.+|wheels-.+?)\s*$", text, re.MULTILINE)
 if not any(n.startswith("extra-sdist") for n in names) or not any(n.startswith("extra-freethreaded-") for n in names):
     raise SystemExit("wheels.yml: the artifacts of sdist and freethreaded must start with extra-")
 PY_EXTRA
