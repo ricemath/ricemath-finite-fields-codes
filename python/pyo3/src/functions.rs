@@ -15,7 +15,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyInt, PyList, PySlice};
 use ricemath_finite_fields_codes::{
-    BinaryDecoded, Error, Fp, bch, bounds, is_prime as core_is_prime, ntt, poly,
+    BinaryDecoded, Error, Fp, bch, bounds, is_prime as core_is_prime, ntt as core_ntt, poly,
 };
 
 /// Converts one integer argument to the C type `kind` of the ctypes layer, or raises
@@ -369,9 +369,9 @@ fn transform_into(
         }
         o[..n].copy_from_slice(&data);
         if inverse {
-            ntt::intt(field, &mut o[..n], root)
+            core_ntt::intt(field, &mut o[..n], root)
         } else {
-            ntt::ntt(field, &mut o[..n], root)
+            core_ntt::ntt(field, &mut o[..n], root)
         }
     });
     result.map_err(|e| fault(module, &e, P))?;
@@ -417,7 +417,7 @@ fn ntt_root(
     let field = field_of(module, field, P)?;
     module
         .py()
-        .detach(|| ntt::ntt_root(field, n))
+        .detach(|| core_ntt::ntt_root(field, n))
         .map_err(|e| fault(module, &e, P))
 }
 
@@ -453,7 +453,7 @@ fn convolve_cyclic_mod(
     );
     module
         .py()
-        .detach(|| ntt::convolve_cyclic_mod(field, &a, &b, &mut o, &mut s))
+        .detach(|| core_ntt::convolve_cyclic_mod(field, &a, &b, &mut o, &mut s))
         .map_err(|e| fault(module, &e, P))?;
     write_out(out, &o)?;
     write_out(scratch, &s)?;
@@ -492,7 +492,7 @@ fn convolve_mod(
     );
     let n = module
         .py()
-        .detach(|| ntt::convolve_mod(field, &a, &b, &mut o, &mut s))
+        .detach(|| core_ntt::convolve_mod(field, &a, &b, &mut o, &mut s))
         .map_err(|e| fault(module, &e, P))?;
     write_out(out, &o)?;
     write_out(scratch, &s)?;
