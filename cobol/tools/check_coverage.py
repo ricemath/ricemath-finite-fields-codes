@@ -6,7 +6,7 @@ A function is covered when `cobol/README.md` has a section `### `name`` and a pr
 `tests/` or `examples/` calls it with CALL STATIC. EXCEPTIONS maps a name to its reason.
 """
 
-import re
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -16,9 +16,12 @@ EXCEPTIONS: dict[str, str] = {}
 
 
 def header_names(header: Path) -> list[str]:
-    """Return the function names of the header without the prefix."""
-    text = header.read_text(encoding="utf-8")
-    return sorted(set(re.findall(r"\b" + PREFIX + r"(\w+)\(", text)))
+    """Return the function names of the header without the prefix (shared with the XLL check)."""
+    path = Path(__file__).resolve().parents[2] / "excel-xll" / "tests" / "check_coverage.py"
+    spec = importlib.util.spec_from_file_location("xll_check_coverage", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.header_names(header)
 
 
 def main() -> int:
