@@ -100,10 +100,18 @@ All numeric cells use double precision only. There is no single precision (`f32`
 | `=FFCODES.NTT` | [`ntt`](#ntt) |
 | `=FFCODES.INTT` | [`intt`](#intt) |
 | `=FFCODES.CONVOLVE_MOD` | [`convolve_mod`](#convolvemod) |
+| `=FFCODES.NTT_ROOT` | [`ntt_root`](#nttroot) |
+| `=FFCODES.CONVOLVE_CYCLIC_MOD` | [`convolve_cyclic_mod`](#convolvecyclicmod) |
+| `=FFCODES.GF2M_ADD` | [`gf2m_add`](#gf2madd) |
+| `=FFCODES.GF2M_MUL` | [`gf2m_mul`](#gf2mmul) |
+| `=FFCODES.GF2M_POW` | [`gf2m_pow`](#gf2mpow) |
+| `=FFCODES.GF2M_INV` | [`gf2m_inv`](#gf2minv) |
+| `=FFCODES.GF2M_FILL_TABLES` | [`gf2m_fill_tables`](#gf2mfilltables) |
+| `=FFCODES.GF2M_MUL_TABLES` | [`gf2m_mul_tables`](#gf2mmultables) |
 
-Not in this language: `ExtField::add`, `ExtField::frobenius`, `ExtField::inv`, `ExtField::min_poly`, `ExtField::mul`, `ExtField::new`, `ExtField::norm`, `ExtField::order`, `ExtField::pow`, `ExtField::sub`, `ExtField::trace`, `Fp::add`, `Fp::div`, `Fp::inv`, `Fp::modulus`, `Fp::mul`, `Fp::neg`, `Fp::new`, `Fp::order`, `Fp::pow`, `Fp::primitive_root`, `Fp::reduce`, `Fp::sub`, `ntt_root`, `ntt`, `intt`, `convolve_mod`, `convolve_cyclic_mod`
+Not in this language: `ExtField::add`, `ExtField::frobenius`, `ExtField::inv`, `ExtField::min_poly`, `ExtField::mul`, `ExtField::new`, `ExtField::norm`, `ExtField::order`, `ExtField::pow`, `ExtField::sub`, `ExtField::trace`, `Fp::add`, `Fp::div`, `Fp::inv`, `Fp::modulus`, `Fp::mul`, `Fp::neg`, `Fp::new`, `Fp::order`, `Fp::pow`, `Fp::primitive_root`, `Fp::reduce`, `Fp::sub`
 
-Reed-Solomon over GF(2^m) is not in Excel yet: `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode`, `rs2m_encode_bytes`, `rs2m_syndromes_bytes`, `rs2m_decode_bytes`. The C library has these functions. A later task adds the Excel functions. Until then, use the C library page.
+Reed-Solomon codes over GF(2^m) are not in Excel yet: `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode`, `rs2m_encode_bytes`, `rs2m_syndromes_bytes`, `rs2m_decode_bytes`. The C library has these functions. A function with a byte list needs a wasm form that is not written yet. Use the C library page for them.
 
 Each section has a title that is the function name in the library. The line **Call** gives the Excel formula. Arguments appear in Excel order. A range is a block of cells. Ranges flatten row by row. The first coefficient of a polynomial is the constant coefficient.
 
@@ -1685,6 +1693,218 @@ Each section has a title that is the function name in the library. The line **Ca
 ```
 
 - **Method:** It uses the transform and the inverse transform with exact whole-number arithmetic.
+
+### `ntt_root`
+
+- **In plain words:** Finds a root of unity for the transform.
+
+- **Call:** `=FFCODES.NTT_ROOT(field, n)`, in the namespace `FFCODES`. In the Rust page this function is `ntt::ntt_root`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | number | none (whole number) | Prime modulus | integer 2..4294967295 |
+| `n` | number | none (whole number) | Transform length | power of two that divides field-1 |
+
+- **Result:** One integer, a root of unity of order `n`, 0..field-1.
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example no inverse, an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: The modulus is not prime, or the length is not a power of two that divides the modulus minus 1.
+- **Example:**
+
+```text
+=FFCODES.NTT_ROOT(17,4) | 13
+```
+
+- **Method:** It raises a primitive root of the field to the power (field-1)/n.
+
+### `convolve_cyclic_mod`
+
+- **In plain words:** Multiplies two lists of equal length with wrap-around, mod a prime.
+
+- **Call:** `=FFCODES.CONVOLVE_CYCLIC_MOD(field, a, b)`, in the namespace `FFCODES`. In the Rust page this function is `ntt::convolve_cyclic_mod`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | number | none (whole number) | Prime modulus | integer 2..4294967295 |
+| `a` | range of cells (numbers) | none (whole number) | First list of values | integers 0..field-1; the count is a power of two that divides field-1 |
+| `b` | range of cells (numbers) | none (whole number) | Second list of values | integers 0..field-1; the same count as `a` |
+
+- **Result:** A column with the cyclic convolution, the same count as `a`, integers 0..field-1. Excel returns a spill array (a block of cells that fills by itself); the layout is in [Number types](#number-types).
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example no inverse, an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: The modulus is not prime, a value is not below the modulus, the counts differ or the count is not allowed.
+- **Example:**
+
+```text
+=FFCODES.CONVOLVE_CYCLIC_MOD(17,{1;2},{3;4}) | 11; 10
+```
+
+- **Method:** It uses the transform, a product of entries, and the inverse transform.
+
+### `gf2m_add`
+
+- **In plain words:** Adds two symbols of the field with 2^m elements.
+
+- **Call:** `=FFCODES.GF2M_ADD(m, polynomial, a, b)`, in the namespace `FFCODES`. In the Rust page this function is `gf2m::Gf2m::add`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | number | none (whole number) | Field degree | integer 2..16 |
+| `polynomial` | number | none (whole number) | Field polynomial as a bit mask | integer of degree m, irreducible |
+| `a` | number | none (whole number) | Symbol | integer 0..2^m-1 |
+| `b` | number | none (whole number) | Symbol | integer 0..2^m-1 |
+
+- **Result:** One integer, the sum symbol.
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example no inverse, an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: The degree or the polynomial is not allowed, or a symbol is not below 2^m.
+- **Example:**
+
+```text
+=FFCODES.GF2M_ADD(4,19,7,9) | 14
+```
+
+- **Method:** It is the bitwise exclusive or of the two symbols.
+
+### `gf2m_mul`
+
+- **In plain words:** Multiplies two symbols of the field with 2^m elements.
+
+- **Call:** `=FFCODES.GF2M_MUL(m, polynomial, a, b)`, in the namespace `FFCODES`. In the Rust page this function is `gf2m::Gf2m::mul`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | number | none (whole number) | Field degree | integer 2..16 |
+| `polynomial` | number | none (whole number) | Field polynomial as a bit mask | integer of degree m, irreducible |
+| `a` | number | none (whole number) | Symbol | integer 0..2^m-1 |
+| `b` | number | none (whole number) | Symbol | integer 0..2^m-1 |
+
+- **Result:** One integer, the product symbol.
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example no inverse, an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: The degree or the polynomial is not allowed, or a symbol is not below 2^m.
+- **Example:**
+
+```text
+=FFCODES.GF2M_MUL(4,19,7,9) | 10
+```
+
+- **Method:** It multiplies the polynomials and reduces by the field polynomial.
+
+### `gf2m_pow`
+
+- **In plain words:** Raises a symbol to a power.
+
+- **Call:** `=FFCODES.GF2M_POW(m, polynomial, a, e)`, in the namespace `FFCODES`. In the Rust page this function is `gf2m::Gf2m::pow`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | number | none (whole number) | Field degree | integer 2..16 |
+| `polynomial` | number | none (whole number) | Field polynomial as a bit mask | integer of degree m, irreducible |
+| `a` | number | none (whole number) | Symbol | integer 0..2^m-1 |
+| `e` | number or text | none (whole number) | Exponent | integer 0..2^64-1; digit text above 2^53-1 |
+
+- **Result:** One integer, the power symbol.
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example no inverse, an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: The degree or the polynomial is not allowed, a symbol is not below 2^m, or the exponent is not an exact integer.
+- **Example:**
+
+```text
+=FFCODES.GF2M_POW(4,19,2,5) | 6
+```
+
+- **Method:** It squares and multiplies.
+
+### `gf2m_inv`
+
+- **In plain words:** Finds the inverse of a symbol.
+
+- **Call:** `=FFCODES.GF2M_INV(m, polynomial, a)`, in the namespace `FFCODES`. In the Rust page this function is `gf2m::Gf2m::inv`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | number | none (whole number) | Field degree | integer 2..16 |
+| `polynomial` | number | none (whole number) | Field polynomial as a bit mask | integer of degree m, irreducible |
+| `a` | number | none (whole number) | Symbol | integer 1..2^m-1 |
+
+- **Result:** One integer, the inverse symbol.
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example no inverse, an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: The degree or the polynomial is not allowed, or the symbol is 0 (no inverse).
+- **Example:**
+
+```text
+=FFCODES.GF2M_INV(4,19,7) | 6
+```
+
+- **Method:** It raises the symbol to the power 2^m-2.
+
+### `gf2m_fill_tables`
+
+- **In plain words:** Makes the exponent table and the logarithm table of the field.
+
+- **Call:** `=FFCODES.GF2M_FILL_TABLES(m, polynomial)`, in the namespace `FFCODES`. In the Rust page this function is `gf2m::Gf2m::fill_tables`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | number | none (whole number) | Field degree | integer 2..16 |
+| `polynomial` | number | none (whole number) | Field polynomial as a bit mask | integer of degree m, irreducible |
+
+- **Result:** A block of 2^m rows and 2 columns: the exponent table, then the logarithm table. Excel returns a spill array (a block of cells that fills by itself); the layout is in [Number types](#number-types).
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example no inverse, an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: The degree is not allowed, or the polynomial is not primitive.
+- **Example:**
+
+```text
+=FFCODES.GF2M_FILL_TABLES(2,7) | 1; 0; 2; 0; 3; 1; 0; 2
+```
+
+- **Method:** It runs through the powers of the symbol 2.
+
+### `gf2m_mul_tables`
+
+- **In plain words:** Multiplies two symbols with the tables of `GF2M_FILL_TABLES`.
+
+- **Call:** `=FFCODES.GF2M_MUL_TABLES(m, polynomial, exp, log, a, b)`, in the namespace `FFCODES`. In the Rust page this function is `gf2m::Gf2m::mul_tables`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | number | none (whole number) | Field degree | integer 2..16 |
+| `polynomial` | number | none (whole number) | Field polynomial as a bit mask | integer of degree m, irreducible |
+| `exp` | range of cells (numbers) | none (whole number) | Exponent table | 2^m integers; the first column of `GF2M_FILL_TABLES` |
+| `log` | range of cells (numbers) | none (whole number) | Logarithm table | 2^m integers; the second column of `GF2M_FILL_TABLES` |
+| `a` | number | none (whole number) | Symbol | integer 0..2^m-1 |
+| `b` | number | none (whole number) | Symbol | integer 0..2^m-1 |
+
+- **Result:** One integer, the product symbol.
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example no inverse, an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: A table is too short, a symbol is not below 2^m, or the degree or the polynomial is not allowed.
+- **Example:**
+
+```text
+=FFCODES.GF2M_MUL_TABLES(2,7,{1;2;3;1},{0;0;1;2},2,3) | 1
+```
+
+- **Method:** It adds the two logarithms and reads the exponent table.
 
 ## Errors
 
