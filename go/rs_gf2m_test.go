@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"slices"
 	"strconv"
@@ -61,13 +62,33 @@ func gf2mUint(t *testing.T, s string, bits int) uint64 {
 	return v
 }
 
+func gf2mParse16(t *testing.T, s string) uint16 {
+	t.Helper()
+	v := gf2mUint(t, s, 16)
+	if v > math.MaxUint16 {
+		t.Fatal(s)
+		return 0
+	}
+	return uint16(v)
+}
+
+func gf2mParse32(t *testing.T, s string) uint32 {
+	t.Helper()
+	v := gf2mUint(t, s, 32)
+	if v > math.MaxUint32 {
+		t.Fatal(s)
+		return 0
+	}
+	return uint32(v)
+}
+
 func (r gf2mRow) arith() {
 	var got uint16
 	var e error
-	a := uint16(gf2mUint(r.t, r.c[6], 16))
+	a := gf2mParse16(r.t, r.c[6])
 	switch r.c[0] {
 	case "mul":
-		got, e = r.f.Mul(a, uint16(gf2mUint(r.t, r.c[7], 16)))
+		got, e = r.f.Mul(a, gf2mParse16(r.t, r.c[7]))
 	case "inv":
 		got, e = r.f.Inv(a)
 	default:
@@ -117,8 +138,9 @@ func (r gf2mRow) syn() {
 
 func (r gf2mRow) dec() {
 	word := gf2mList(r.t, r.c[6])
-	var erasures []int
-	for _, v := range gf2mList(r.t, r.c[7]) {
+	list := gf2mList(r.t, r.c[7])
+	erasures := make([]int, 0, len(list))
+	for _, v := range list {
 		erasures = append(erasures, int(v))
 	}
 	out := make([]uint16, r.n)
@@ -174,7 +196,7 @@ func TestRs2mReplaysTheReferenceRows(t *testing.T) {
 			t.Fatalf("bad row %q", line)
 		}
 		rows++
-		f, ferr := NewGf2m(gf2mAtoi(t, c[1]), uint32(gf2mUint(t, c[2], 32)))
+		f, ferr := NewGf2m(gf2mAtoi(t, c[1]), gf2mParse32(t, c[2]))
 		if c[0] == "prim" {
 			if (ferr == nil) != (c[8] == "1") {
 				t.Fatalf("%s", line)
