@@ -5,8 +5,8 @@
 !> Fortran has no unsigned integers: a value that is unsigned in C is passed with the same bits.
 !> Positions in words (erasures) start at 0. Lists of coefficients start with the lowest power.
 module ricemath_finite_fields_codes
-    use, intrinsic :: iso_c_binding, only: c_char, c_double, c_f_pointer, c_int32_t, &
-        c_int64_t, c_null_char, c_ptr, c_size_t
+    use, intrinsic :: iso_c_binding, only: c_char, c_double, c_f_pointer, c_int16_t, &
+        c_int32_t, c_int64_t, c_int8_t, c_null_char, c_ptr, c_size_t
     implicit none
     private :: c_char, c_double, c_f_pointer, c_null_char, c_ptr, c_string, rm_error_kind_name, &
         rm_version, two32
@@ -923,6 +923,225 @@ module ricemath_finite_fields_codes
             import :: c_ptr
             type(c_ptr) :: text
         end function rm_version
+
+        !> Sum of two symbols of GF(2^m); symbols are 16-bit patterns (see ffc_from_unsigned16).
+        function ffc_gf2m_add(m, polynomial, a, b, out, detail) result(code) bind(c,&
+            name="rm_finitefieldscodes_gf2m_add")
+            import :: c_int16_t, c_int32_t, c_size_t, ffc_error_detail
+            integer(c_size_t), value :: m
+            integer(c_int32_t), value :: polynomial
+            integer(c_int16_t), value :: a
+            integer(c_int16_t), value :: b
+            integer(c_int16_t), intent(inout) :: out
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_gf2m_add
+
+        !> Product of two symbols of GF(2^m) modulo the field polynomial.
+        function ffc_gf2m_mul(m, polynomial, a, b, out, detail) result(code) bind(c,&
+            name="rm_finitefieldscodes_gf2m_mul")
+            import :: c_int16_t, c_int32_t, c_size_t, ffc_error_detail
+            integer(c_size_t), value :: m
+            integer(c_int32_t), value :: polynomial
+            integer(c_int16_t), value :: a
+            integer(c_int16_t), value :: b
+            integer(c_int16_t), intent(inout) :: out
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_gf2m_mul
+
+        !> Power a**e in GF(2^m); e is an unsigned 64-bit exponent (same bits).
+        function ffc_gf2m_pow(m, polynomial, a, e, out, detail) result(code) bind(c,&
+            name="rm_finitefieldscodes_gf2m_pow")
+            import :: c_int16_t, c_int32_t, c_int64_t, c_size_t, ffc_error_detail
+            integer(c_size_t), value :: m
+            integer(c_int32_t), value :: polynomial
+            integer(c_int16_t), value :: a
+            integer(c_int64_t), value :: e
+            integer(c_int16_t), intent(inout) :: out
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_gf2m_pow
+
+        !> Inverse of a non-zero symbol of GF(2^m).
+        function ffc_gf2m_inv(m, polynomial, a, out, detail) result(code) bind(c,&
+            name="rm_finitefieldscodes_gf2m_inv")
+            import :: c_int16_t, c_int32_t, c_size_t, ffc_error_detail
+            integer(c_size_t), value :: m
+            integer(c_int32_t), value :: polynomial
+            integer(c_int16_t), value :: a
+            integer(c_int16_t), intent(inout) :: out
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_gf2m_inv
+
+        !> Fill the exponent and logarithm tables of GF(2^m); each needs 2**m entries.
+        function ffc_gf2m_fill_tables(m, polynomial, exp, exp_cap, log, log_cap, detail)&
+            result(code) bind(c, name="rm_finitefieldscodes_gf2m_fill_tables")
+            import :: c_int16_t, c_int32_t, c_size_t, ffc_error_detail
+            integer(c_size_t), value :: m
+            integer(c_int32_t), value :: polynomial
+            integer(c_int16_t), intent(inout) :: exp(*)
+            integer(c_size_t), value :: exp_cap
+            integer(c_int16_t), intent(inout) :: log(*)
+            integer(c_size_t), value :: log_cap
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_gf2m_fill_tables
+
+        !> Product of two symbols by the tables of ffc_gf2m_fill_tables.
+        function ffc_gf2m_mul_tables(m, polynomial, exp, exp_len, log, log_len, a, b, out,&
+            detail) result(code) bind(c, name="rm_finitefieldscodes_gf2m_mul_tables")
+            import :: c_int16_t, c_int32_t, c_size_t, ffc_error_detail
+            integer(c_size_t), value :: m
+            integer(c_int32_t), value :: polynomial
+            integer(c_int16_t), intent(in) :: exp(*)
+            integer(c_size_t), value :: exp_len
+            integer(c_int16_t), intent(in) :: log(*)
+            integer(c_size_t), value :: log_len
+            integer(c_int16_t), value :: a
+            integer(c_int16_t), value :: b
+            integer(c_int16_t), intent(inout) :: out
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_gf2m_mul_tables
+
+        !> Generator polynomial of an RS code over GF(2^m), lowest power first.
+        function ffc_rs2m_generator(m, polynomial, parity, first_root, out, out_cap, out_len,&
+            detail) result(code) bind(c, name="rm_finitefieldscodes_rs2m_generator")
+            import :: c_int16_t, c_int32_t, c_size_t, ffc_error_detail
+            integer(c_size_t), value :: m
+            integer(c_int32_t), value :: polynomial
+            integer(c_size_t), value :: parity
+            integer(c_size_t), value :: first_root
+            integer(c_int16_t), intent(inout) :: out(*)
+            integer(c_size_t), value :: out_cap
+            integer(c_size_t), intent(inout) :: out_len
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_rs2m_generator
+
+        !> Systematic RS encoding over GF(2^m); parity first; scratch needs 2(n-k)+1 entries.
+        function ffc_rs2m_encode(m, polynomial, n, k, first_root, message, message_len, out,&
+            out_cap, scratch, scratch_cap, detail) result(code) bind(c,&
+            name="rm_finitefieldscodes_rs2m_encode")
+            import :: c_int16_t, c_int32_t, c_size_t, ffc_error_detail
+            integer(c_size_t), value :: m
+            integer(c_int32_t), value :: polynomial
+            integer(c_size_t), value :: n
+            integer(c_size_t), value :: k
+            integer(c_size_t), value :: first_root
+            integer(c_int16_t), intent(in) :: message(*)
+            integer(c_size_t), value :: message_len
+            integer(c_int16_t), intent(inout) :: out(*)
+            integer(c_size_t), value :: out_cap
+            integer(c_int16_t), intent(inout) :: scratch(*)
+            integer(c_size_t), value :: scratch_cap
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_rs2m_encode
+
+        !> The n-k syndromes of a word over GF(2^m).
+        function ffc_rs2m_syndromes(m, polynomial, n, k, first_root, word, word_len, out,&
+            out_cap, detail) result(code) bind(c, name="rm_finitefieldscodes_rs2m_syndromes")
+            import :: c_int16_t, c_int32_t, c_size_t, ffc_error_detail
+            integer(c_size_t), value :: m
+            integer(c_int32_t), value :: polynomial
+            integer(c_size_t), value :: n
+            integer(c_size_t), value :: k
+            integer(c_size_t), value :: first_root
+            integer(c_int16_t), intent(in) :: word(*)
+            integer(c_size_t), value :: word_len
+            integer(c_int16_t), intent(inout) :: out(*)
+            integer(c_size_t), value :: out_cap
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_rs2m_syndromes
+
+        !> RS decoding over GF(2^m) with errors and erasures (positions from 0);
+        !> scratch needs 8(n-k+1) entries; out_errors counts corrected symbols.
+        function ffc_rs2m_decode(m, polynomial, n, k, first_root, word, word_len, erasures,&
+            erasures_len, out, out_cap, scratch, scratch_cap, out_errors, detail) result(code)&
+            bind(c, name="rm_finitefieldscodes_rs2m_decode")
+            import :: c_int16_t, c_int32_t, c_size_t, ffc_error_detail
+            integer(c_size_t), value :: m
+            integer(c_int32_t), value :: polynomial
+            integer(c_size_t), value :: n
+            integer(c_size_t), value :: k
+            integer(c_size_t), value :: first_root
+            integer(c_int16_t), intent(in) :: word(*)
+            integer(c_size_t), value :: word_len
+            integer(c_size_t), intent(in) :: erasures(*)
+            integer(c_size_t), value :: erasures_len
+            integer(c_int16_t), intent(inout) :: out(*)
+            integer(c_size_t), value :: out_cap
+            integer(c_int16_t), intent(inout) :: scratch(*)
+            integer(c_size_t), value :: scratch_cap
+            integer(c_size_t), intent(inout) :: out_errors
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_rs2m_decode
+
+        !> Systematic RS encoding over GF(2^8) on bytes (8-bit patterns).
+        function ffc_rs2m_encode_bytes(m, polynomial, n, k, first_root, message, message_len,&
+            out, out_cap, scratch, scratch_cap, detail) result(code) bind(c,&
+            name="rm_finitefieldscodes_rs2m_encode_bytes")
+            import :: c_int16_t, c_int32_t, c_int8_t, c_size_t, ffc_error_detail
+            integer(c_size_t), value :: m
+            integer(c_int32_t), value :: polynomial
+            integer(c_size_t), value :: n
+            integer(c_size_t), value :: k
+            integer(c_size_t), value :: first_root
+            integer(c_int8_t), intent(in) :: message(*)
+            integer(c_size_t), value :: message_len
+            integer(c_int8_t), intent(inout) :: out(*)
+            integer(c_size_t), value :: out_cap
+            integer(c_int16_t), intent(inout) :: scratch(*)
+            integer(c_size_t), value :: scratch_cap
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_rs2m_encode_bytes
+
+        !> The n-k syndromes of a byte word over GF(2^8).
+        function ffc_rs2m_syndromes_bytes(m, polynomial, n, k, first_root, word, word_len, out,&
+            out_cap, detail) result(code) bind(c,&
+            name="rm_finitefieldscodes_rs2m_syndromes_bytes")
+            import :: c_int16_t, c_int32_t, c_int8_t, c_size_t, ffc_error_detail
+            integer(c_size_t), value :: m
+            integer(c_int32_t), value :: polynomial
+            integer(c_size_t), value :: n
+            integer(c_size_t), value :: k
+            integer(c_size_t), value :: first_root
+            integer(c_int8_t), intent(in) :: word(*)
+            integer(c_size_t), value :: word_len
+            integer(c_int16_t), intent(inout) :: out(*)
+            integer(c_size_t), value :: out_cap
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_rs2m_syndromes_bytes
+
+        !> RS decoding on bytes over GF(2^8) with erasures; scratch needs 8(n-k+1) entries.
+        function ffc_rs2m_decode_bytes(m, polynomial, n, k, first_root, word, word_len,&
+            erasures, erasures_len, out, out_cap, scratch, scratch_cap, out_errors, detail)&
+            result(code) bind(c, name="rm_finitefieldscodes_rs2m_decode_bytes")
+            import :: c_int16_t, c_int32_t, c_int8_t, c_size_t, ffc_error_detail
+            integer(c_size_t), value :: m
+            integer(c_int32_t), value :: polynomial
+            integer(c_size_t), value :: n
+            integer(c_size_t), value :: k
+            integer(c_size_t), value :: first_root
+            integer(c_int8_t), intent(in) :: word(*)
+            integer(c_size_t), value :: word_len
+            integer(c_size_t), intent(in) :: erasures(*)
+            integer(c_size_t), value :: erasures_len
+            integer(c_int8_t), intent(inout) :: out(*)
+            integer(c_size_t), value :: out_cap
+            integer(c_int16_t), intent(inout) :: scratch(*)
+            integer(c_size_t), value :: scratch_cap
+            integer(c_size_t), intent(inout) :: out_errors
+            type(ffc_error_detail), intent(inout), optional :: detail
+            integer(c_int32_t) :: code
+        end function ffc_rs2m_decode_bytes
     end interface
 
 contains
@@ -971,6 +1190,24 @@ contains
         integer(c_int64_t) :: value
         value = modulo(int(bits, c_int64_t), two32)
     end function ffc_to_unsigned
+
+    !> The 16-bit pattern of a symbol from 0 to 2**16 - 1.
+    elemental function ffc_from_unsigned16(value) result(bits)
+        integer(c_int32_t), intent(in) :: value
+        integer(c_int16_t) :: bits
+        if (value >= 32768) then
+            bits = int(value - 65536, c_int16_t)
+        else
+            bits = int(value, c_int16_t)
+        end if
+    end function ffc_from_unsigned16
+
+    !> The symbol from 0 to 2**16 - 1 that a 16-bit pattern stands for.
+    elemental function ffc_to_unsigned16(bits) result(value)
+        integer(c_int16_t), intent(in) :: bits
+        integer(c_int32_t) :: value
+        value = modulo(int(bits, c_int32_t), 65536_c_int32_t)
+    end function ffc_to_unsigned16
 
     !> The decimal text of a 128-bit unsigned value.
     function ffc_u128_string(value) result(text)
