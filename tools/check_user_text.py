@@ -73,7 +73,8 @@ def check_repo(root=ROOT):
                 check_line(f.relative_to(ROOT).as_posix(), num, text, problems)
         for f in sorted((ROOT / "spec").glob("*.yaml")):
             for num, text in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-                m = re.match(r"\s*(?:- )?(%s):\s*(.*)" % "|".join(CITE_KEYS), text)
+                keys = "|".join(CITE_KEYS)
+                m = re.match(rf"\s*(?:- )?({keys}):\s*(.*)", text)
                 if m:
                     check_line(f.relative_to(ROOT).as_posix(), num, m.group(2), problems)
         for f in sorted((ROOT / "src").rglob("*.rs")):

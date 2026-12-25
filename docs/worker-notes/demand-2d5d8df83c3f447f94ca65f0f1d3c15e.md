@@ -1,0 +1,2 @@
+- lint fix: UP031 percent format at tools/check_user_text.py:76 -> format specifier. Then ruff check that file, run self-test.
+- edited line 76 to rf-string; next: ruff + self-test
