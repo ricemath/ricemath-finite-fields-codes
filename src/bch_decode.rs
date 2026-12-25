@@ -1,9 +1,7 @@
 //! The bounded-distance decoder of the binary BCH codes of the module `bch`: Berlekamp-Massey
 //! over GF(2^m) and Chien search.
 //!
-//! Status: implemented. Row `BINARY-BCH-DECODE` writes this module and its test file
-//! `tests/bch_decode.rs`, and sets `status: implemented` in `spec/bch_decode.yaml`. It needs
-//! the module `bch` (its row is a dependency).
+//! The specification is in `spec/bch_decode.yaml` and the tests are in `tests/bch_decode.rs`.
 //!
 //! Function to write (keep the signature exactly; the spec file holds the routes):
 //!

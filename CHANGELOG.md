@@ -3,15 +3,15 @@
 ## Unreleased
 
 - WebAssembly and JavaScript: the gate has two new checks of the number theoretic transform, `wasm/tests/ntt-precision.mjs` (an integer above 2^53 is rejected with an error, never changed silently) and `wasm/tests/ntt-limits.mjs` (the combined size limit of the inputs: reject above it, succeed at it).
+- R, Perl and Java: the 13 functions `gf2m_*` and `rs2m_*` (fields of 2^m elements and Reed-Solomon codes over them) are now in each language, with a replay test of `tests/data/rs_gf2m.tsv` and a coverage test of the C header.
 - Package: the crate include list now holds `/benches/**`, so the source package has every `[[bench]]` file; `tools/check_package_files.py` (in the gate) fails when a named bench, test or example is not packed.
-
 - Python: the workflow `wheels.yml` builds a source package (it needs no built C library) and wheels for free-threaded Python 3.14t; both are artifacts named `extra-...` and are not published.
 - New Rust module `rs_gf2m`: Reed-Solomon codes over the fields with 2^m elements (m 2 to 16, bytes with m = 8): the field `Gf2m`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes` and an errors-and-erasures decoder `rs2m_decode`, with byte versions.
 - C library: 13 new exports for the `rs_gf2m` functions (`gf2m_*`, `rs2m_*`), with a replay test of the reference file; the other languages follow.
 - C release: new archives for Windows on ARM64 and for the processor levels x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
 - New Rust module `ntt`: the number-theoretic transform `ntt` and `intt`, the root finder `ntt_root`, and the exact convolutions `convolve_mod` (linear) and `convolve_cyclic_mod`, in a prime field, with caller buffers and no allocation.
 - New R user page `r/README.md`: install, a complete example with its real output, how to read an error, and each function with its inputs and result. The field types, extension fields and transforms are named there as not in R.
-- R: new functions `ntt`, `intt` and `convolve_mod` over the C library. A number above 2^53 must be text of digits; the error names that limit.
+- R: new functions `ntt`, `intt`, `convolve_mod`, `ntt_root` and `convolve_cyclic_mod` over the C library. A number above 2^53 must be text of digits; the error names that limit.
 - Python, Fortran and Java: new functions `ntt`, `intt`, `convolve_mod`, `ntt_root` and `convolve_cyclic_mod` (Java: `nttRoot`, `convolveCyclicMod`) over the C library, with tests in `python/tests/test_ntt_replay.py`, `fortran/test/replay.f90` and `NttReplayTest`, which replay `tests/data/ntt.tsv`.
 - COBOL and Excel XLL: new functions `ntt`, `intt`, `convolve_mod`, `ntt_root` and `convolve_cyclic_mod` over the C library, with a replay of `tests/data/ntt.tsv` and `tests/data/ntt_more.tsv` (`cobol/tests/replay.cob`, the XLL harness) and the user pages `cobol/README.md` and `docs/excel-xll.md`. MATLAB, Octave and the Excel add-in already had the five functions.
 

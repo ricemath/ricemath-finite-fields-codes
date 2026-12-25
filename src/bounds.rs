@@ -2,8 +2,7 @@
 //! alphabet of `q` symbols, the Hamming-sphere volume, and the Griesmer bound on the length of
 //! a linear code.
 //!
-//! Status: implemented. Row `CODE-SIZE-BOUNDS` writes this module and its test file
-//! `tests/bounds.rs`, and sets `status: implemented` in `spec/bounds.yaml`.
+//! The specification is in `spec/bounds.yaml` and the tests are in `tests/bounds.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the routes):
 //!

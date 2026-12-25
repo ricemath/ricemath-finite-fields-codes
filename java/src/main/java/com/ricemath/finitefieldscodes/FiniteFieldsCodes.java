@@ -44,6 +44,11 @@ public final class FiniteFieldsCodes {
      * @param errors errors result value
      */
     public record DecodedSymbols(int[] symbols, long errors) { }
+    /** Copied C result of a byte decode.
+     * @param bytes corrected word
+     * @param errors count of corrected symbols
+     */
+    public record DecodedBytes(byte[] bytes, long errors) { }
     /** Copied C result; integer fields retain their unsigned bit patterns.
      * @param value value result value
      * @param found found result value
@@ -1140,5 +1145,269 @@ public final class FiniteFieldsCodes {
                 entry.asSlice(16, entry.get(JAVA_LONG, 8) * 4).toArray(JAVA_INT));
         }
         return result;
+    }
+
+    /** Sum of two symbols of GF(2^m) (bitwise exclusive or); the result is a symbol.
+     * @param m extension degree of the field GF(2^m), 1 to 16
+     * @param polynomial field polynomial as a bit mask, with bit m set
+     * @param a symbol, 0 to 65535
+     * @param b symbol, 0 to 65535
+     * @return int the sum
+     */
+    public static int gf2mAdd(long m, int polynomial, int a, int b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke("gf2m_add", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_INT, JAVA_SHORT, JAVA_SHORT, ADDRESS, ADDRESS), m, polynomial, Native.symbol(a), Native.symbol(b), out, detail);
+            Native.check(result, detail);
+            return out.get(JAVA_SHORT, 0) & 0xFFFF;
+        }
+    }
+
+    /** Product of two symbols of GF(2^m) modulo the field polynomial; the result is a symbol.
+     * @param m extension degree of the field GF(2^m), 1 to 16
+     * @param polynomial field polynomial as a bit mask, with bit m set
+     * @param a symbol, 0 to 65535
+     * @param b symbol, 0 to 65535
+     * @return int the product
+     */
+    public static int gf2mMul(long m, int polynomial, int a, int b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke("gf2m_mul", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_INT, JAVA_SHORT, JAVA_SHORT, ADDRESS, ADDRESS), m, polynomial, Native.symbol(a), Native.symbol(b), out, detail);
+            Native.check(result, detail);
+            return out.get(JAVA_SHORT, 0) & 0xFFFF;
+        }
+    }
+
+    /** Power a^e in GF(2^m); the result is a symbol.
+     * @param m extension degree of the field GF(2^m), 1 to 16
+     * @param polynomial field polynomial as a bit mask, with bit m set
+     * @param a symbol, 0 to 65535
+     * @param e exponent, read as an unsigned 64-bit integer
+     * @return int the power
+     */
+    public static int gf2mPow(long m, int polynomial, int a, long e) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke("gf2m_pow", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_INT, JAVA_SHORT, JAVA_LONG, ADDRESS, ADDRESS), m, polynomial, Native.symbol(a), e, out, detail);
+            Native.check(result, detail);
+            return out.get(JAVA_SHORT, 0) & 0xFFFF;
+        }
+    }
+
+    /** Inverse of a non-zero symbol of GF(2^m); the result is a symbol.
+     * @param m extension degree of the field GF(2^m), 1 to 16
+     * @param polynomial field polynomial as a bit mask, with bit m set
+     * @param a symbol, 0 to 65535
+     * @return int the inverse
+     */
+    public static int gf2mInv(long m, int polynomial, int a) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke("gf2m_inv", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_INT, JAVA_SHORT, ADDRESS, ADDRESS), m, polynomial, Native.symbol(a), out, detail);
+            Native.check(result, detail);
+            return out.get(JAVA_SHORT, 0) & 0xFFFF;
+        }
+    }
+
+    /** Exponent and logarithm tables of GF(2^m); each table has 2^m entries.
+     * @param m extension degree of the field GF(2^m), 1 to 16
+     * @param polynomial field polynomial as a bit mask, with bit m set
+     * @return int[][] two arrays: the exponent table, then the logarithm table
+     */
+    public static int[][] gf2mFillTables(long m, int polynomial) {
+        long size = m >= 1 && m <= 16 ? 1L << m : 0L;
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment exp = arena.allocate(Math.max(1L, size) * 2, 2);
+            MemorySegment log = arena.allocate(Math.max(1L, size) * 2, 2);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke("gf2m_fill_tables", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS), m, polynomial, exp, size, log, size, detail);
+            Native.check(result, detail);
+            return new int[][] {Native.readSymbols(exp, size), Native.readSymbols(log, size)};
+        }
+    }
+
+    /** Product of two symbols by the tables of gf2mFillTables; the result is a symbol.
+     * @param m extension degree of the field GF(2^m), 1 to 16
+     * @param polynomial field polynomial as a bit mask, with bit m set
+     * @param exp exponent table
+     * @param log logarithm table
+     * @param a symbol, 0 to 65535
+     * @param b symbol, 0 to 65535
+     * @return int the product
+     */
+    public static int gf2mMulTables(long m, int polynomial, int[] exp, int[] log, int a, int b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment expBuffer = Native.symbols(arena, exp);
+            MemorySegment logBuffer = Native.symbols(arena, log);
+            MemorySegment out = arena.allocate(8, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke("gf2m_mul_tables", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, JAVA_SHORT, JAVA_SHORT, ADDRESS, ADDRESS), m, polynomial, expBuffer, (long) exp.length, logBuffer, (long) log.length, Native.symbol(a), Native.symbol(b), out, detail);
+            Native.check(result, detail);
+            return out.get(JAVA_SHORT, 0) & 0xFFFF;
+        }
+    }
+
+    /** Generator polynomial of a Reed-Solomon code over GF(2^m), lowest power first.
+     * @param m extension degree of the field GF(2^m), 1 to 16
+     * @param polynomial field polynomial as a bit mask, with bit m set
+     * @param parity number of check symbols, n - k
+     * @param firstRoot exponent of the first root
+     * @return int[] the coefficients
+     */
+    public static int[] rs2mGenerator(long m, int polynomial, long parity, long firstRoot) {
+        try (Arena arena = Arena.ofConfined()) {
+            long cap = Native.cap(parity + 1);
+            MemorySegment out = arena.allocate(Math.max(1L, cap) * 2, 2);
+            MemorySegment outLen = arena.allocate(8, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke("rs2m_generator", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_INT, JAVA_LONG, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS), m, polynomial, parity, firstRoot, out, cap, outLen, detail);
+            Native.check(result, detail);
+            return Native.readSymbols(out, outLen.get(JAVA_LONG, 0));
+        }
+    }
+
+    /** Systematic Reed-Solomon encoding over GF(2^m); the word has n symbols, check symbols first.
+     * @param m extension degree of the field GF(2^m), 1 to 16
+     * @param polynomial field polynomial as a bit mask, with bit m set
+     * @param n code length
+     * @param k message length
+     * @param firstRoot exponent of the first root
+     * @param message k symbols
+     * @return int[] the n-symbol word
+     */
+    public static int[] rs2mEncode(long m, int polynomial, long n, long k, long firstRoot, int[] message) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment messageBuffer = Native.symbols(arena, message);
+            long cap = Native.cap(n);
+            long scratchCap = Native.cap(2 * (n - k) + 1);
+            MemorySegment out = arena.allocate(Math.max(1L, cap) * 2, 2);
+            MemorySegment scratch = arena.allocate(Math.max(1L, scratchCap) * 2, 2);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke("rs2m_encode", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_INT, JAVA_LONG, JAVA_LONG, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS), m, polynomial, n, k, firstRoot, messageBuffer, (long) message.length, out, cap, scratch, scratchCap, detail);
+            Native.check(result, detail);
+            return Native.readSymbols(out, n);
+        }
+    }
+
+    /** The n - k syndromes of a word over GF(2^m).
+     * @param m extension degree of the field GF(2^m), 1 to 16
+     * @param polynomial field polynomial as a bit mask, with bit m set
+     * @param n code length
+     * @param k message length
+     * @param firstRoot exponent of the first root
+     * @param word n symbols
+     * @return int[] the syndromes
+     */
+    public static int[] rs2mSyndromes(long m, int polynomial, long n, long k, long firstRoot, int[] word) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment wordBuffer = Native.symbols(arena, word);
+            long cap = Native.cap(n - k);
+            MemorySegment out = arena.allocate(Math.max(1L, cap) * 2, 2);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke("rs2m_syndromes", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_INT, JAVA_LONG, JAVA_LONG, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS), m, polynomial, n, k, firstRoot, wordBuffer, (long) word.length, out, cap, detail);
+            Native.check(result, detail);
+            return Native.readSymbols(out, n - k);
+        }
+    }
+
+    /** Reed-Solomon decoding over GF(2^m) with errors and known erasure positions.
+     * @param m extension degree of the field GF(2^m), 1 to 16
+     * @param polynomial field polynomial as a bit mask, with bit m set
+     * @param n code length
+     * @param k message length
+     * @param firstRoot exponent of the first root
+     * @param word n symbols
+     * @param erasures erased places, each below n
+     * @return DecodedSymbols the corrected word and the count of corrected symbols
+     */
+    public static DecodedSymbols rs2mDecode(long m, int polynomial, long n, long k, long firstRoot, int[] word, long[] erasures) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment wordBuffer = Native.symbols(arena, word);
+            MemorySegment erasureBuffer = Native.longs(arena, erasures);
+            long cap = Native.cap(n);
+            long scratchCap = Native.cap(8 * (n - k + 1));
+            MemorySegment out = arena.allocate(Math.max(1L, cap) * 2, 2);
+            MemorySegment scratch = arena.allocate(Math.max(1L, scratchCap) * 2, 2);
+            MemorySegment errors = arena.allocate(8, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke("rs2m_decode", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_INT, JAVA_LONG, JAVA_LONG, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS), m, polynomial, n, k, firstRoot, wordBuffer, (long) word.length, erasureBuffer, (long) erasures.length, out, cap, scratch, scratchCap, errors, detail);
+            Native.check(result, detail);
+            return new DecodedSymbols(Native.readSymbols(out, n), errors.get(JAVA_LONG, 0));
+        }
+    }
+
+    /** Systematic Reed-Solomon encoding over GF(2^8) on bytes; check symbols first.
+     * @param m extension degree of the field GF(2^m), 1 to 16
+     * @param polynomial field polynomial as a bit mask, with bit m set
+     * @param n code length
+     * @param k message length
+     * @param firstRoot exponent of the first root
+     * @param message k bytes
+     * @return byte[] the n-byte word
+     */
+    public static byte[] rs2mEncodeBytes(long m, int polynomial, long n, long k, long firstRoot, byte[] message) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment messageBuffer = Native.bytes(arena, message);
+            long cap = Native.cap(n);
+            long scratchCap = Native.cap(2 * (n - k) + 1);
+            MemorySegment out = arena.allocate(Math.max(1L, cap), 1);
+            MemorySegment scratch = arena.allocate(Math.max(1L, scratchCap) * 2, 2);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke("rs2m_encode_bytes", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_INT, JAVA_LONG, JAVA_LONG, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS), m, polynomial, n, k, firstRoot, messageBuffer, (long) message.length, out, cap, scratch, scratchCap, detail);
+            Native.check(result, detail);
+            return out.asSlice(0, n).toArray(JAVA_BYTE);
+        }
+    }
+
+    /** The n - k syndromes of a byte word over GF(2^8).
+     * @param m extension degree of the field GF(2^m), 1 to 16
+     * @param polynomial field polynomial as a bit mask, with bit m set
+     * @param n code length
+     * @param k message length
+     * @param firstRoot exponent of the first root
+     * @param word n bytes
+     * @return int[] the syndromes
+     */
+    public static int[] rs2mSyndromesBytes(long m, int polynomial, long n, long k, long firstRoot, byte[] word) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment wordBuffer = Native.bytes(arena, word);
+            long cap = Native.cap(n - k);
+            MemorySegment out = arena.allocate(Math.max(1L, cap) * 2, 2);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke("rs2m_syndromes_bytes", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_INT, JAVA_LONG, JAVA_LONG, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS), m, polynomial, n, k, firstRoot, wordBuffer, (long) word.length, out, cap, detail);
+            Native.check(result, detail);
+            return Native.readSymbols(out, n - k);
+        }
+    }
+
+    /** Reed-Solomon decoding on bytes over GF(2^8) with erasure positions.
+     * @param m extension degree of the field GF(2^m), 1 to 16
+     * @param polynomial field polynomial as a bit mask, with bit m set
+     * @param n code length
+     * @param k message length
+     * @param firstRoot exponent of the first root
+     * @param word n bytes
+     * @param erasures erased places, each below n
+     * @return DecodedBytes the corrected word and the count of corrected symbols
+     */
+    public static DecodedBytes rs2mDecodeBytes(long m, int polynomial, long n, long k, long firstRoot, byte[] word, long[] erasures) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment wordBuffer = Native.bytes(arena, word);
+            MemorySegment erasureBuffer = Native.longs(arena, erasures);
+            long cap = Native.cap(n);
+            long scratchCap = Native.cap(8 * (n - k + 1));
+            MemorySegment out = arena.allocate(Math.max(1L, cap), 1);
+            MemorySegment scratch = arena.allocate(Math.max(1L, scratchCap) * 2, 2);
+            MemorySegment errors = arena.allocate(8, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            Object result = Native.invoke("rs2m_decode_bytes", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_INT, JAVA_LONG, JAVA_LONG, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS), m, polynomial, n, k, firstRoot, wordBuffer, (long) word.length, erasureBuffer, (long) erasures.length, out, cap, scratch, scratchCap, errors, detail);
+            Native.check(result, detail);
+            return new DecodedBytes(out.asSlice(0, n).toArray(JAVA_BYTE), errors.get(JAVA_LONG, 0));
+        }
     }
 }
