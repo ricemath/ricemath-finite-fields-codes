@@ -98,6 +98,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-finite-fields-codes",
+ "ricemath-finite-fields-codes-capi",
 ]
 
 [[package]]
@@ -112,6 +113,13 @@ dependencies = [
 [[package]]
 name = "ricemath-finite-fields-codes"
 version = "0.1.2"
+
+[[package]]
+name = "ricemath-finite-fields-codes-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-finite-fields-codes",
+]
 
 [[package]]
 name = "syn"

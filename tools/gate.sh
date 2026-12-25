@@ -536,6 +536,46 @@ step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
 
+step "Python: source package, keep.rs and free-threaded feature"
+python3 -I tools/gen_keep.py --check
+python3 -I - <<'PY_EXTRA'
+import re
+from pathlib import Path
+
+text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+for job in ("sdist", "freethreaded"):
+    if not re.search(rf"^  {job}:\s*$", text, re.MULTILINE):
+        raise SystemExit(f"wheels.yml: job {job} is missing")
+names = re.findall(r"^\s+name:\s*(extra-.+|wheels-.+?)\s*$", text, re.MULTILINE)
+if not any(n.startswith("extra-sdist") for n in names) or not any(n.startswith("extra-freethreaded-") for n in names):
+    raise SystemExit("wheels.yml: the artifacts of sdist and freethreaded must start with extra-")
+PY_EXTRA
+mkdir -p target/sdist-out
+(cd python && maturin sdist --out ../target/sdist-out)
+python3 -I - target/sdist-out <<'PY_SDIST'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
+if not archives:
+    raise SystemExit("no source package")
+with tarfile.open(archives[-1]) as tar:
+    names = tar.getnames()
+rel = {n.split("/", 1)[1] for n in names if "/" in n}
+for need in ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs",
+             "python/pyo3/src/keep.rs", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if need not in rel:
+        raise SystemExit(f"source package lacks {need}")
+bad = [n for n in rel if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if bad:
+    raise SystemExit(f"source package holds built files: {bad}")
+PY_SDIST
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results -- --before 57 > target/python/fixture_results.tsv
+bash tools/python/sdist_install_check.sh target/sdist-out "$PWD/target/python/fixture_results.tsv"
+(cd python/pyo3 && cargo check --offline --no-default-features --features free-threaded)
+
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results -- --before 57 > target/python/fixture_results.tsv

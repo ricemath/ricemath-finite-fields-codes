@@ -171,3 +171,9 @@ For a source checkout, see [python-install.md](python-install.md).
 The test `python/tests/test_replay.py` replays the Rust fixture results through the package.
 Each value equals the Rust value bit for bit.
 Each error has the same status and the same field name.
+
+## Source package and free-threaded wheels
+
+The source package holds the Rust sources and builds the pyo3 module on the machine of the user; the module file keeps the C exports, so no separate C library is needed.
+Free-threaded Python 3.14t cannot use the abi3 wheels, so the workflow builds its own wheels with `--no-default-features --features free-threaded`; the module then declares that it does not need the GIL.
+Both are uploaded as artifacts with names that start with `extra-`; the publish job takes only `wheels-*`.
