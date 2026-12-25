@@ -71,5 +71,5 @@ def test_convolve_cyclic_mod_wraps() -> None:
     out, scratch = [0] * 4, [0] * 4
     count = api.convolve_cyclic_mod(p, a, b, out, scratch)
     want = [sum(a[i] * b[(k - i) % 4] for i in range(4)) % p for k in range(4)]
-    if count != 4 or out != want:
+    if count != len(a) or out != want:
         pytest.fail(f"got {out}, want {want}")
