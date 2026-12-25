@@ -8,7 +8,6 @@ package body Rs_Gf2m_Tests is
    use type U32;
    use type U64;
    use type Symbol;
-   use type Byte;
 
    --  Items of "a,b,c" ("-" is empty).
    function Items (S : String) return Natural;
@@ -58,7 +57,9 @@ package body Rs_Gf2m_Tests is
    function Same (A : Symbol_Vector; B : Byte_Vector) return Boolean is
    begin
       return A'Length = B'Length
-        and then (for all I in A'Range => A (I) = Symbol (B (B'First + I - A'First)));
+        and then
+          (for all I in A'Range =>
+             A (I) = Symbol (B (B'First + I - A'First)));
    end Same;
 
    procedure Replay_Row
@@ -97,7 +98,7 @@ package body Rs_Gf2m_Tests is
                     "generator status" & Row'Image);
             Assert (Out_V (0 .. Length - 1) = Symbols (Want),
                     "generator row" & Row'Image);
-            Assert (for all I in Length .. Out_V'Last => Out_V (I) = 0,
+            Assert ((for all I in Length .. Out_V'Last => Out_V (I) = 0),
                     "generator tail" & Row'Image);
          end;
       elsif Kind = "enc" then
@@ -141,7 +142,7 @@ package body Rs_Gf2m_Tests is
             if Want = "FAIL" then
                Assert (Status.Kind = Decoding_Failure,
                        "decode failure row" & Row'Image);
-               Assert (for all X of Out_V => X = 9,
+               Assert ((for all X of Out_V => X = 9),
                        "failure leaves out alone" & Row'Image);
             else
                Assert (Status.Kind = Ok and then Out_V = Symbols (Want),
@@ -152,42 +153,14 @@ package body Rs_Gf2m_Tests is
                  (F, N, K, FR, Bytes (Col ("a")), Positions (Col ("b")),
                   Out_B, Got, Status);
                Assert
-                 (Status.Kind = (if Want = "FAIL" then Decoding_Failure else Ok)
+                 (Status.Kind
+                  = (if Want = "FAIL" then Decoding_Failure else Ok)
                   and then Got = Changed,
                   "decode bytes row" & Row'Image);
             end if;
          end;
       end if;
    end Replay_Row;
-
-   procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      Data : constant Fixture_Reader.Table :=
-        Fixture_Reader.Read ("tests/data/rs_gf2m.tsv");
-      Rows : Natural := 0;
-   begin
-      for Row in 1 .. Natural (Data.Rows.Length) loop
-         declare
-            Kind  : constant String := Fixture_Reader.Field (Data, Row, "kind");
-            Built : constant Field_Result :=
-              New_Gf2m
-                (Natural'Value (Fixture_Reader.Field (Data, Row, "m")),
-                 U32'Value (Fixture_Reader.Field (Data, Row, "poly")));
-         begin
-            Rows := Rows + 1;
-            if Kind = "prim" then
-               Assert
-                 ((Built.Status.Kind = Ok)
-                  = (Fixture_Reader.Field (Data, Row, "out") = "1"),
-                  "primitive row" & Row'Image);
-            else
-               Assert (Built.Status.Kind = Ok, "field" & Row'Image);
-               Replay_Row (Data, Row, Built.Value);
-            end if;
-         end;
-      end loop;
-      Assert (Rows >= 1600, "all rows replayed");
-   end Run;
 
    --  One invalid input of each check.
    procedure Run_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -218,10 +191,34 @@ package body Rs_Gf2m_Tests is
       Assert (Status.Kind = Invalid_Input, "duplicate erasure");
    end Run_Invalid;
 
-   procedure Run_All (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Run_All (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      Data : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read ("tests/data/rs_gf2m.tsv");
+      Rows : Natural := 0;
    begin
-      Run (T);
+      for Row in 1 .. Natural (Data.Rows.Length) loop
+         declare
+            Kind  : constant String :=
+              Fixture_Reader.Field (Data, Row, "kind");
+            Built : constant Field_Result :=
+              New_Gf2m
+                (Natural'Value (Fixture_Reader.Field (Data, Row, "m")),
+                 U32'Value (Fixture_Reader.Field (Data, Row, "poly")));
+         begin
+            Rows := Rows + 1;
+            if Kind = "prim" then
+               Assert
+                 ((Built.Status.Kind = Ok)
+                  = (Fixture_Reader.Field (Data, Row, "out") = "1"),
+                  "primitive row" & Row'Image);
+            else
+               Assert (Built.Status.Kind = Ok, "field" & Row'Image);
+               Replay_Row (Data, Row, Built.Value);
+            end if;
+         end;
+      end loop;
+      Assert (Rows >= 1600, "all rows replayed");
       Run_Invalid (T);
-   end Run_All;
+   end Run;
+
 end Rs_Gf2m_Tests;
