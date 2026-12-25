@@ -19,7 +19,7 @@ internal static class BinaryTests
         var count = 0;
         foreach (var line in File.ReadAllLines(path))
         {
-            if (line.StartsWith('#') || line.StartsWith("kind", StringComparison.Ordinal))
+            if (line.StartsWith('#') || line.StartsWith("kind", StringComparison.Ordinal) || line.StartsWith("prim\t", StringComparison.Ordinal))
             {
                 continue;
             }
@@ -122,13 +122,24 @@ internal static class BinaryTests
             var name = c[0][(c[0].IndexOf(':') + 2)..];
             var values = Words(c[2]);
             var field = uint.Parse(values[0]);
-            var got = name switch
+            Func<uint[]> call = name switch
             {
-                "ntt" => FieldsAndCodes.Ntt(field, List(values[2]), uint.Parse(values[1])),
-                "intt" => FieldsAndCodes.Intt(field, List(values[2]), uint.Parse(values[1])),
-                _ => FieldsAndCodes.ConvolveMod(field, List(values[1]), List(values[2])),
+                "ntt" => () => FieldsAndCodes.Ntt(field, List(values[2]), uint.Parse(values[1])),
+                "intt" => () => FieldsAndCodes.Intt(field, List(values[2]), uint.Parse(values[1])),
+                _ => () => FieldsAndCodes.ConvolveMod(field, List(values[1]), List(values[2])),
             };
-            Program.Require($"out=[{Join(got)}]" == c[4], $"{name}: expected {c[4]}, got {Join(got)}: {line}");
+            if (c[3] != "-")
+            {
+                var expected = c[3].Split(':');
+                var error = Program.Assert<FiniteFieldsCodesException>(() => call());
+                Program.Require(error.Kind.ToString() == expected[0] && error.Field == expected[1], $"{name}: expected {c[3]}, got {error.Kind}:{error.Field}");
+            }
+            else
+            {
+                var got = call();
+                Program.Require($"out=[{Join(got)}]" == c[4], $"{name}: expected {c[4]}, got {Join(got)}: {line}");
+            }
+
             count++;
         }
 
