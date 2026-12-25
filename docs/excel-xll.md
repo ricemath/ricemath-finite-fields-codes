@@ -24,7 +24,7 @@ its wide-integer formulas into the XLL without adapting the bit representation.
 
 ## Functions
 
-The table lists all 44 registered UDFs in Excel argument order. All units are
+The table lists all 49 registered UDFs in Excel argument order. All units are
 counts, bits, symbols, or dimensionless integers; there are no physical units.
 The C names have the common prefix `rm_finitefieldscodes_`. See the
 [C API](c-api.md) for its output buffers and error-detail argument, which are
@@ -94,6 +94,11 @@ zero-based symbol indexes, unique and below n; correction obeys `2e + v <= n-k`.
 | `FFCODES.WEIGHT_DISTRIBUTION` | `field`: prime modulus; `n`: symbol length 1..64; `k`: dimension 0..n, field^k <=2^24; `generator`: k*n coefficients, row-major. | `rm_finitefieldscodes_weight_distribution` |
 | `FFCODES.KRAWTCHOUK` | `q`: u32 alphabet size >=2; `n`: u32 symbol length; `j,x`: u32 weights 0..n. | `rm_finitefieldscodes_krawtchouk` |
 | `FFCODES.MACWILLIAMS` | `q`: u32 alphabet size >=2; `n`: symbol length <=64; `k`: u32 code dimension <=n; `a`: n+1 W weight counts. | `rm_finitefieldscodes_macwilliams` |
+| `FFCODES.NTT` | `field`: prime modulus; `root`: primitive root of unity of order n; `data`: n values below the modulus, n a power of two that divides field-1 (n up to 512). | `rm_finitefieldscodes_ntt` |
+| `FFCODES.INTT` | `field`: prime modulus; `root`: the root of the forward transform; `data`: n values below the modulus, n a power of two that divides field-1 (n up to 512). | `rm_finitefieldscodes_intt` |
+| `FFCODES.CONVOLVE_MOD` | `field`: prime modulus; `a`, `b`: non-empty ranges of values below the modulus; the next power of two at or above len(a)+len(b)-1 divides field-1 and is at most 512. | `rm_finitefieldscodes_convolve_mod` |
+| `FFCODES.NTT_ROOT` | `field`: prime modulus; `n`: transform length, a power of two that divides field-1. | `rm_finitefieldscodes_ntt_root` |
+| `FFCODES.CONVOLVE_CYCLIC_MOD` | `field`: prime modulus; `a`, `b`: ranges of the same length n, a power of two that divides field-1 (n up to 512), values below the modulus. | `rm_finitefieldscodes_convolve_cyclic_mod` |
 
 Primality, irreducibility and primitivity tests return numeric 0 or 1.
 Dimensions and syndromes with u32 outputs return ordinary numbers. All u64
