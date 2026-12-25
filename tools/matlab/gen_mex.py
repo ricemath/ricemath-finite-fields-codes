@@ -167,6 +167,10 @@ def generate() -> tuple[dict[str, str], list[str]]:
     for name, declaration, help_text in re.findall(pattern, header):
         if name == "error_kind":
             continue
+        if name.startswith(("gf2m_", "rs2m_")):
+            # 16-bit and 8-bit symbol buffers have no MATLAB binding yet.
+            skipped.append(name)
+            continue
         params = [part.strip().rsplit(" ", 1) for part in declaration.split(",")]
         if (
             params[-1][1] != "*detail"
