@@ -1696,7 +1696,7 @@ Each section has a title that is the function name in the library. The line **Ca
 
 ### `ntt_root`
 
-- **In plain words:** Finds a root of unity for the transform.
+- **In plain words:** Finds a number that you can use as the root for a transform of a given length.
 
 - **Call:** `=FFCODES.NTT_ROOT(field, n)`, in the namespace `FFCODES`. In the Rust page this function is `ntt::ntt_root`.
 - **Inputs:**
@@ -1721,7 +1721,7 @@ Each section has a title that is the function name in the library. The line **Ca
 
 ### `convolve_cyclic_mod`
 
-- **In plain words:** Multiplies two lists of equal length with wrap-around, mod a prime.
+- **In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
 
 - **Call:** `=FFCODES.CONVOLVE_CYCLIC_MOD(field, a, b)`, in the namespace `FFCODES`. In the Rust page this function is `ntt::convolve_cyclic_mod`.
 - **Inputs:**

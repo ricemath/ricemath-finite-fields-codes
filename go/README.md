@@ -178,7 +178,7 @@ Reason: `ntt_root` is not public in Go; pass a root that you know to `Ntt`.
 | [`Ntt`](#ntt) | Turns a list of numbers into its transform, in place. |
 | [`Intt`](#intt) | Undoes the forward transform and gives back the original list. |
 | [`ConvolveMod`](#convolvemod) | Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists. |
-| [`ConvolveCyclicMod`](#convolvecyclicmod) | Multiplies two lists of equal length with wrap-around, mod a prime. |
+| [`ConvolveCyclicMod`](#convolvecyclicmod) | Multiplies two lists of the same length, where the powers that pass the end wrap round to the start. |
 
 ### `Fp.New`
 
@@ -3115,7 +3115,7 @@ fmt.Println(out[:n], err)
 
 ### `ConvolveCyclicMod`
 
-- **In plain words:** Multiplies two lists of equal length with wrap-around, mod a prime. Entry `k` of the result is the sum of `a[i] * b[j]` for `i + j = k` mod `n`.
+- **In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start. Entry `k` of the result is the sum of `a[i] * b[j]` for `i + j = k` mod `n`.
 
 - **Call:** `func ConvolveCyclicMod(f Fp, a, b, out, scratch []uint32) error`
 
