@@ -39,7 +39,7 @@ for my $line ( slurp($file) ) {
         $call->( 'gf2m_fill_tables', $m, $poly, \@exp, \@log );
         is( $call->( 'gf2m_mul_tables', $m, $poly, \@exp, \@log, $x, $y ), $want, $line );
     }
-    elsif ( $kind eq 'inv' ) { is( $call->( 'gf2m_inv', $m, $poly, $x ),     $want, $line ) }
+    elsif ( $kind eq 'inv' ) { is( $call->( 'gf2m_inv', $m, $poly, $x ), $want, $line ) }
     elsif ( $kind eq 'pow' ) { is( $call->( 'gf2m_pow', $m, $poly, $x, $y ), $want, $line ) }
     elsif ( $kind eq 'prim' ) {
         my $got = eval { $call->( 'gf2m_mul', $m, $poly, 1, 1 ); 1 } ? 1 : 0;
@@ -62,7 +62,8 @@ for my $line ( slurp($file) ) {
     elsif ( $kind eq 'dec' ) {
         for my $name ( $byte ? ( 'rs2m_decode', 'rs2m_decode_bytes' ) : ('rs2m_decode') ) {
             my @out = (0) x $n;
-            my $ok  = eval { $call->( $name, $m, $poly, $n, $k, $fr, list($x), list($y), \@out ); 1 };
+            my $ok
+                = eval { $call->( $name, $m, $poly, $n, $k, $fr, list($x), list($y), \@out ); 1 };
             if ( $want eq 'FAIL' ) {
                 isa_ok( $@, ["${api}::Error::DecodingFailure"], "$name $line" );
             }
@@ -78,24 +79,25 @@ my @out = (0) x 20;
 my $err = sub {
     my ( $class, $name, @args ) = @_;
     my $ok = eval { $call->( $name, @args ); 1 };
-    isa_ok( $@, ["${api}::Error::$class"], "$name @{[ join ',', map { ref $_ ? 'ref' : $_ } @args ]}" );
+    isa_ok( $@, ["${api}::Error::$class"],
+        "$name @{[ join ',', map { ref $_ ? 'ref' : $_ } @args ]}" );
     return;
 };
-$err->( 'NoInverse',     'gf2m_inv',        4, 19, 0 );
-$err->( 'InvalidInput',  'gf2m_add',        1, 19, 1,  1 );
-$err->( 'InvalidInput',  'gf2m_add',        4, 19, 16, 1 );
-$err->( 'InvalidInput',  'gf2m_mul',        4, 21, 1,  1 );
-$err->( 'BufferTooSmall', 'gf2m_fill_tables', 4, 19, [], [] );
-$err->( 'InvalidInput',  'gf2m_mul_tables', 4, 19, [ 1, 2 ], [ 1, 2 ], 1, 1 );
-$err->( 'InvalidInput',  'rs2m_generator',  4, 19, 15, 0, \@out );
-$err->( 'InvalidInput',  'rs2m_encode',     4, 19, 15, 11, 0, [ 1, 2, 3 ], \@out );
-$err->( 'InvalidInput',  'rs2m_syndromes',  4, 19, 11, 15, 0, [ (0) x 11 ], \@out );
-$err->( 'InvalidInput',  'rs2m_decode',     4, 19, 15, 11, 0, [ (0) x 15 ], [99], \@out );
-$err->( 'InvalidInput',  'rs2m_decode',     4, 19, 15, 11, 0, [ (0) x 15 ], [ 1, 1 ], \@out );
-$err->( 'InvalidInput',  'rs2m_encode_bytes', 4, 19, 15, 11, 0, [ (0) x 11 ], \@out );
-$err->( 'InvalidInput',  'rs2m_syndromes_bytes', 4, 19, 15, 11, 0, [ (0) x 15 ], \@out );
-$err->( 'InvalidInput',  'rs2m_decode_bytes', 4, 19, 15, 11, 0, [ (0) x 15 ], [], \@out );
-$err->( 'BufferTooSmall', 'rs2m_encode',    4, 19, 15, 11, 0, [ (0) x 11 ], [] );
+$err->( 'NoInverse',      'gf2m_inv',             4, 19, 0 );
+$err->( 'InvalidInput',   'gf2m_add',             1, 19, 1,        1 );
+$err->( 'InvalidInput',   'gf2m_add',             4, 19, 16,       1 );
+$err->( 'InvalidInput',   'gf2m_mul',             4, 21, 1,        1 );
+$err->( 'BufferTooSmall', 'gf2m_fill_tables',     4, 19, [],       [] );
+$err->( 'InvalidInput',   'gf2m_mul_tables',      4, 19, [ 1, 2 ], [ 1, 2 ], 1, 1 );
+$err->( 'InvalidInput',   'rs2m_generator',       4, 19, 15,       0,        \@out );
+$err->( 'InvalidInput',   'rs2m_encode',          4, 19, 15,       11, 0, [ 1, 2, 3 ],  \@out );
+$err->( 'InvalidInput',   'rs2m_syndromes',       4, 19, 11,       15, 0, [ (0) x 11 ], \@out );
+$err->( 'InvalidInput',   'rs2m_decode',          4, 19, 15, 11, 0, [ (0) x 15 ], [99],     \@out );
+$err->( 'InvalidInput',   'rs2m_decode',          4, 19, 15, 11, 0, [ (0) x 15 ], [ 1, 1 ], \@out );
+$err->( 'InvalidInput',   'rs2m_encode_bytes',    4, 19, 15, 11, 0, [ (0) x 11 ], \@out );
+$err->( 'InvalidInput',   'rs2m_syndromes_bytes', 4, 19, 15, 11, 0, [ (0) x 15 ], \@out );
+$err->( 'InvalidInput',   'rs2m_decode_bytes',    4, 19, 15, 11, 0, [ (0) x 15 ], [], \@out );
+$err->( 'BufferTooSmall', 'rs2m_encode',          4, 19, 15, 11, 0, [ (0) x 11 ], [] );
 
 # Coverage: every function of the C header is in Perl, or is named here with a reason.
 my $header = File::Spec->catfile( $root, 'capi', 'include', 'ricemath_finitefieldscodes.h' );

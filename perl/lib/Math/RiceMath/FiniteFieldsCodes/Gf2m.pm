@@ -9,8 +9,8 @@ our @EXPORT_OK = qw(
     rs2m_generator rs2m_encode rs2m_syndromes rs2m_decode
     rs2m_encode_bytes rs2m_syndromes_bytes rs2m_decode_bytes
 );
-my ( $invalid, $room, $write ) = map { Math::RiceMath::FiniteFieldsCodes::ReedSolomon->can($_) }
-    qw(invalid room write_out);
+my ( $invalid, $room, $write )
+    = map { Math::RiceMath::FiniteFieldsCodes::ReedSolomon->can($_) } qw(invalid room write_out);
 my %CACHE;
 
 sub _whole {
@@ -24,7 +24,7 @@ sub _field {
     my ( $m, $poly ) = @_;
     $m    = _whole( 'm',          $m,    16 );
     $poly = _whole( 'polynomial', $poly, 0xFFFFFFFF );
-    $invalid->('m') if $m < 2;
+    $invalid->('m')          if $m < 2;
     $invalid->('polynomial') if ( $poly >> $m ) != 1 || !( $poly & 1 );
     return $CACHE{"$m,$poly"} //= _build( $m, $poly );
 }
@@ -106,7 +106,7 @@ sub gf2m_mul_tables {
     my $f = _field( $m, $poly );
     ( $a, $b ) = ( _symbol( $f, 'a', $a ), _symbol( $f, 'b', $b ) );
     $invalid->('exp') if @{$exp} < $f->{order} || @{$log} <= $f->{order};
-    return 0 if !$a || !$b;
+    return 0          if !$a                   || !$b;
     return $exp->[ ( $log->[$a] + $log->[$b] ) % $f->{order} ];
 }
 
@@ -185,7 +185,7 @@ sub _syndromes {
     ];
 }
 
-sub rs2m_syndromes {    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
+sub rs2m_syndromes {   ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
     my ( $m, $poly, $n, $k, $first, $word, $out ) = @_;
     my $f = _field( $m, $poly );
     ( $n, $k, $first, my $parity ) = _code( $f, $n, $k, $first );
@@ -208,7 +208,8 @@ sub _locator {
         my @old   = map { $_ // 0 } @loc;
         my $scale = _times( $f, $d, _inverse( $f, $prior ) );
         for my $j ( 0 .. $#previous ) {
-            $loc[ $j + $shift ] = ( $loc[ $j + $shift ] // 0 ) ^ _times( $f, $scale, $previous[$j] );
+            $loc[ $j + $shift ]
+                = ( $loc[ $j + $shift ] // 0 ) ^ _times( $f, $scale, $previous[$j] );
         }
         if ( 2 * $length <= $i + $erased ) {
             ( $length, $prior, $shift ) = ( $i + 1 + $erased - $length, $d, 1 );
@@ -244,20 +245,28 @@ sub _decode {
         @gamma = @next;
     }
     my $lambda = _locator( $f, $s, \@gamma );
-    my @omega  = map { my $i = $_; my $v = 0; $v ^= _times( $f, $lambda->[$_], $s->[ $i - $_ ] ) for 0 .. ( $i < $#{$lambda} ? $i : $#{$lambda} ); $v } 0 .. $parity - 1;
-    my @out    = @{$word};
+    my @omega  = map {
+        my $i = $_;
+        my $v = 0;
+        $v ^= _times( $f, $lambda->[$_], $s->[ $i - $_ ] )
+            for 0 .. ( $i < $#{$lambda} ? $i : $#{$lambda} );
+        $v
+    } 0 .. $parity - 1;
+    my @out = @{$word};
     my ( $roots, $changed ) = ( 0, 0 );
     for my $j ( 0 .. $n - 1 ) {
         my $xinv = _alpha( $f, $f->{order} - ( $j % $f->{order} ) );
         next if _eval( $f, $lambda, $xinv );
         $roots++;
         my $deriv = 0;
-        for ( my $d = 1 ; $d <= $#{$lambda} ; $d += 2 ) {
-            $deriv ^= _times( $f, $lambda->[$d], _alpha( $f, $f->{order} - ( $j % $f->{order} ) * ( $d - 1 ) ) );
+        for ( my $d = 1; $d <= $#{$lambda}; $d += 2 ) {
+            $deriv ^= _times( $f, $lambda->[$d],
+                _alpha( $f, $f->{order} - ( $j % $f->{order} ) * ( $d - 1 ) ) );
         }
         _fail() if !$deriv;
         my $value = _times( $f, _eval( $f, \@omega, $xinv ), _inverse( $f, $deriv ) );
-        $value = _times( $f, $value, _alpha( $f, $j * ( 1 - $first ) + $f->{order} * $first ) ) if $value;
+        $value = _times( $f, $value, _alpha( $f, $j * ( 1 - $first ) + $f->{order} * $first ) )
+            if $value;
         $out[$j] ^= $value;
         $changed++ if $value;
     }
@@ -288,19 +297,22 @@ sub _byte_field {
     return $f;
 }
 
-sub rs2m_encode_bytes {    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
+sub rs2m_encode_bytes
+{    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
     my @v = @_;
     _byte_field( @v[ 0, 1 ] );
     return rs2m_encode(@v);
 }
 
-sub rs2m_syndromes_bytes {    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
+sub rs2m_syndromes_bytes
+{    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
     my @v = @_;
     _byte_field( @v[ 0, 1 ] );
     return rs2m_syndromes(@v);
 }
 
-sub rs2m_decode_bytes {    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
+sub rs2m_decode_bytes
+{    ## no critic (Subroutines::ProhibitManyArgs) -- shared public Rust signatures
     my @v = @_;
     _byte_field( @v[ 0, 1 ] );
     return rs2m_decode(@v);
