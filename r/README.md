@@ -89,9 +89,9 @@ All values are exact whole numbers. The package uses no rounding and no toleranc
 
 Each section gives the call, the inputs, and the result. The first argument `field` is the prime `p` of the number system. The page of the library for all languages is [functions.md](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/functions.md).
 
-Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, ntt_root, ntt, intt, convolve_mod, convolve_cyclic_mod
+Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, ntt_root, convolve_cyclic_mod
 
-The C library has no call for the field types, the extension fields and the transforms yet, so the R package has none. For a field, give the prime to the polynomial functions, for example `poly_eval(7, c(1, 1), 5)`.
+The C library has no call for the field types, the extension fields, `ntt_root` and `convolve_cyclic_mod` yet, so the R package has none. For a field, give the prime to the polynomial functions, for example `poly_eval(7, c(1, 1), 5)`.
 
 ## Numbers and polynomials
 
@@ -234,6 +234,48 @@ The C library has no call for the field types, the extension fields and the tran
 **Inputs:** `field`; `a`, a polynomial; `e`, the power (a whole number, zero or more); `m`, the modulus polynomial.
 
 **Result:** the remainder of `a` to the power `e` divided by `m`.
+
+### ntt
+
+**In plain words:** Turns a list of numbers into its transform, in place.
+
+**Call:** `ntt(field, data, root)`
+
+**Inputs:** `field`; `data`, `n` numbers below `p` (`n` is a power of two that divides `p - 1`); `root`, a number of order `n` in the field. Each number is a whole number up to 2^53, or text of digits for a larger value.
+
+**Result:** a vector of `n` numbers.
+
+**It fails when:** the length is not a power of two or does not divide `p - 1`, a value is not below `p`, `root` does not have order `n`, or a number is above 2^53 and not given as text.
+
+**Example:** `ntt(17, c(1, 2, 3, 4), 4)` gives `10 7 15 6`.
+
+### intt
+
+**In plain words:** Undoes the forward transform and gives back the original list.
+
+**Call:** `intt(field, data, root)`
+
+**Inputs:** the same as `ntt`; give the same `root`.
+
+**Result:** a vector of `n` numbers.
+
+**It fails when:** the same cases as `ntt`.
+
+**Example:** `intt(17, c(10, 7, 15, 6), 4)` gives `1 2 3 4`.
+
+### convolve_mod
+
+**In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+
+**Call:** `convolve_mod(field, a, b)`
+
+**Inputs:** `field`; `a` and `b`, non-empty vectors of numbers below `p`. The power of two at or above `length(a) + length(b) - 1` must divide `p - 1`.
+
+**Result:** a vector of `length(a) + length(b) - 1` numbers.
+
+**It fails when:** an input is empty, a value is not below `p`, the power of two does not divide `p - 1`, or a number is above 2^53 and not given as text.
+
+**Example:** `convolve_mod(17, c(1, 2), c(3, 4, 5))` gives `3 10 13 10`.
 
 ### factor
 
