@@ -556,7 +556,7 @@ fn encode_work(
 /// ```
 /// use ricemath_finite_fields_codes::rs_gf2m::{Gf2m, rs2m_encode, rs2m_syndromes};
 /// let f = Gf2m::new(4, 0x13).unwrap();
-/// let (mut c, mut scratch, mut s) = ([0; 15], [0; 5], [9; 4]);
+/// let (mut c, mut scratch, mut s) = ([0; 15], [0; 9], [9; 4]);
 /// rs2m_encode(f, 15, 11, 1, &[1; 11], &mut c, &mut scratch).unwrap();
 /// rs2m_syndromes(f, 15, 11, 1, &c, &mut s).unwrap();
 /// assert_eq!(s, [0; 4]);
