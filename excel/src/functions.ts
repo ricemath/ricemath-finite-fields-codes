@@ -511,3 +511,68 @@ export function convolve_mod(field: number, a: Range, b: Range): Range {
     return col(result, result.length);
   });
 }
+
+/** Find a primitive root of unity for the number-theoretic transform. @customfunction NTT_ROOT @param field Prime modulus, integer 2..4294967295. @param n Transform length, a power of two that divides field-1. @returns Integer root of unity of order n, 0..field-1. */
+export function ntt_root(field: number, n: number): number {
+  return call(() => engine().f64.nttRoot(u32(field, "field"), u32(n, "n")));
+}
+/** Convolve two equal-length sequences cyclically modulo a prime. @customfunction CONVOLVE_CYCLIC_MOD @param field Prime modulus, integer 2..4294967295. @param a Values, power-of-two count dividing field-1, integers 0..field-1. @param b Values, same count as a, integers 0..field-1. @returns Column of the cyclic convolution, same count as a, integers 0..field-1. */
+export function convolve_cyclic_mod(field: number, a: Range, b: Range): Range {
+  return call(() => {
+    const result = engine().f64.convolveCyclicMod(u32(field, "field"), list(a, "a"), list(b, "b"));
+    return col(result, result.length);
+  });
+}
+/** Add two symbols of GF(2^m). @customfunction GF2M_ADD @param m Field degree, integer 2..16. @param polynomial Field polynomial as a bit mask, integer. @param a Symbol, integer 0..2^m-1. @param b Symbol, integer 0..2^m-1. @returns Sum symbol, integer 0..2^m-1. */
+export function gf2m_add(m: number, polynomial: number, a: number, b: number): number {
+  return call(() =>
+    engine().f64.gf2mAdd(u32(m, "m"), u32(polynomial, "polynomial"), u32(a, "a"), u32(b, "b")),
+  );
+}
+/** Multiply two symbols of GF(2^m). @customfunction GF2M_MUL @param m Field degree, integer 2..16. @param polynomial Field polynomial as a bit mask, integer. @param a Symbol, integer 0..2^m-1. @param b Symbol, integer 0..2^m-1. @returns Product symbol, integer 0..2^m-1. */
+export function gf2m_mul(m: number, polynomial: number, a: number, b: number): number {
+  return call(() =>
+    engine().f64.gf2mMul(u32(m, "m"), u32(polynomial, "polynomial"), u32(a, "a"), u32(b, "b")),
+  );
+}
+/** Raise a symbol of GF(2^m) to a power. @customfunction GF2M_POW @param m Field degree, integer 2..16. @param polynomial Field polynomial as a bit mask, integer. @param a Symbol, integer 0..2^m-1. @param e Exponent, integer 0..2^64-1; digit text above 2^53-1. @returns Power symbol, integer 0..2^m-1. */
+export function gf2m_pow(m: number, polynomial: number, a: number, e: Cell): number {
+  return call(() =>
+    engine().f64.gf2mPow(u32(m, "m"), u32(polynomial, "polynomial"), u32(a, "a"), u64(e, "e")),
+  );
+}
+/** Invert a nonzero symbol of GF(2^m). @customfunction GF2M_INV @param m Field degree, integer 2..16. @param polynomial Field polynomial as a bit mask, integer. @param a Symbol, integer 1..2^m-1. @returns Inverse symbol, integer 1..2^m-1. */
+export function gf2m_inv(m: number, polynomial: number, a: number): number {
+  return call(() => engine().f64.gf2mInv(u32(m, "m"), u32(polynomial, "polynomial"), u32(a, "a")));
+}
+/** Make the exponent and logarithm tables of GF(2^m). @customfunction GF2M_FILL_TABLES @param m Field degree, integer 2..16. @param polynomial Field polynomial as a bit mask, integer. @returns Two columns of 2^m rows: exponent table, logarithm table, integers 0..2^m-1. */
+export function gf2m_fill_tables(m: number, polynomial: number): Range {
+  return call(() => {
+    const result = engine().f64.gf2mFillTables(u32(m, "m"), u32(polynomial, "polynomial"));
+    const half = result.length / 2;
+    return Array.from({ length: half }, (_, i): number[] => [
+      result[i] ?? 0,
+      result[half + i] ?? 0,
+    ]);
+  });
+}
+/** Multiply two symbols of GF(2^m) by the tables of GF2M_FILL_TABLES. @customfunction GF2M_MUL_TABLES @param m Field degree, integer 2..16. @param polynomial Field polynomial as a bit mask, integer. @param exp Exponent table, 2^m integers 0..2^m-1. @param log Logarithm table, 2^m integers 0..2^m-1. @param a Symbol, integer 0..2^m-1. @param b Symbol, integer 0..2^m-1. @returns Product symbol, integer 0..2^m-1. */
+export function gf2m_mul_tables(
+  m: number,
+  polynomial: number,
+  exp: Range,
+  log: Range,
+  a: number,
+  b: number,
+): number {
+  return call(() =>
+    engine().f64.gf2mMulTables(
+      u32(m, "m"),
+      u32(polynomial, "polynomial"),
+      u32(a, "a"),
+      u32(b, "b"),
+      list(exp, "exp"),
+      list(log, "log"),
+    ),
+  );
+}
