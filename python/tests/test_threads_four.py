@@ -36,7 +36,7 @@ def test_four_threads_equal_one_thread() -> None:
 def test_import_keeps_the_gil_disabled() -> None:
     """Given the GIL is disabled before the import, then it is still disabled after it."""
     # A free-threaded build starts with the GIL off; a build with the GIL skips the check.
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         [sys.executable, "-c", CHECK],
         capture_output=True,
         text=True,
