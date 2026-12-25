@@ -39,6 +39,14 @@ static XLOPER12 *emit_values(int32_t code, const double *data, size_t n) {
 static int signed_cell(double value, int32_t *out) {
     if (!(value >= -2147483648.0 && value < 2147483648.0)) { return 0; } *out = (int32_t)value; return (double)*out == value;
 }
+static int store_cell(double number, void *data, size_t at, char kind) {
+    uint64_t v = 0;
+    if (kind == 'v') { ((uint64_t *)data)[at] = word(number); return 1; }
+    if (kind == 's') { return signed_cell(number, &((int32_t *)data)[at]); }
+    if (!integer(number, 4294967296.0, &v)) { return 0; }
+    if (kind == 'e') { ((size_t *)data)[at] = (size_t)v; } else { ((uint32_t *)data)[at] = (uint32_t)v; }
+    return 1;
+}
 static int slice(XLOPER12 *input, void *data, size_t *len, char kind) {
     XLOPER12 coerced = {0}; XLOPER12 type = {0}; type.xltype = xltypeInt; type.val.w = xltypeMulti;
     XLOPER12 *args[] = {input, &type};
@@ -48,16 +56,9 @@ static int slice(XLOPER12 *input, void *data, size_t *len, char kind) {
     ok = ok && count <= 512 && (count == 0 || coerced.val.array.lparray != NULL);
     size_t kept = 0;
     for (size_t i = 0; ok && i < count; ++i) {
-        const XLOPER12 *cell = &coerced.val.array.lparray[i]; uint64_t v = 0;
+        const XLOPER12 *cell = &coerced.val.array.lparray[i];
         if (kind == 'e' && cell->xltype == xltypeNil) { continue; }  /* a blank cell is no erasure */
-        if (cell->xltype != xltypeNum) { ok = 0; break; }
-        double number = cell->val.num;
-        if (kind == 'v') { ((uint64_t *)data)[kept] = word(number); }
-        else if (kind == 's') { ok = signed_cell(number, &((int32_t *)data)[kept]);
-        } else {
-            ok = integer(number, 4294967296.0, &v);
-            if (kind == 'e') { ((size_t *)data)[kept] = (size_t)v; } else { ((uint32_t *)data)[kept] = (uint32_t)v; }
-        }
+        ok = cell->xltype == xltypeNum && store_cell(cell->val.num, data, kept, kind);
         ++kept;
     }
     XLOPER12 *free_args[] = {&coerced};

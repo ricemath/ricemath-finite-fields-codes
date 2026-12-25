@@ -3,7 +3,7 @@
    An invalid input gives #NUM!, other C errors give #VALUE!, as for the other UDFs. */
 #define WRAP_g(name)
 #define GF_DECL(signature) __declspec(dllexport) XLOPER12 *WINAPI signature; XLOPER12 *WINAPI signature
-#define GF_CAP 512u
+#define GF_CAP ((size_t)512)
 static int gf_field(double m, double poly, size_t *mv, uint32_t *pv) {
     uint64_t a = 0; uint64_t b = 0;
     if (!(integer(m, 4294967296.0, &a) && integer(poly, 4294967296.0, &b))) { return 0; }
@@ -56,7 +56,7 @@ GF_DECL(xll_gf2m_fill_tables(double m, double poly)) {
     if (!gf_field(m, poly, &mv, &pv)) { return finish(1, 0); }
     int32_t code = rm_finitefieldscodes_gf2m_fill_tables(mv, pv, exp_table, 256, log_table, 256, NULL);
     if (code != 0) { return finish(code, 0); }
-    double data[GF_CAP] = {0}; size_t size = (size_t)1 << mv, count = 0;
+    double data[GF_CAP] = {0}; size_t size = (size_t)1 << mv; size_t count = 0;
     for (size_t i = 0; i < size; ++i) { data[count++] = (double)exp_table[i]; }
     for (size_t i = 0; i < size; ++i) { data[count++] = (double)log_table[i]; }
     return emit_values(0, data, count);
