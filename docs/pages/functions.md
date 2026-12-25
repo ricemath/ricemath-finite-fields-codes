@@ -931,6 +931,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **Method:** It uses the derivative and the gcd, and takes the p-th root when needed.
 
+**Sources:** von zur Gathen and Gerhard 2013 (not read). Method: `docs/methods/sqfree.md#squarefree_factorization`. Still a gap: no source was read for it.
+
 ### distinct_degree_factorization
 
 **In plain words:** Groups the factors of a polynomial by their degree. You need it as the second step of factoring.
@@ -946,6 +948,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 **It fails when:** `f` has a repeated factor, an input is not valid, or `out` is too short.
 
 **Method:** It takes the gcd of `f` with `x` to the power `p^d` minus `x`, for each degree `d`.
+
+**Sources:** von zur Gathen and Gerhard 2013 (not read). Method: `docs/methods/sqfree.md#distinct_degree_factorization`. Still a gap: no source was read for it.
 
 ### equal_degree_factorization
 
@@ -1301,6 +1305,8 @@ Reed-Solomon functions work on lists of symbols. Each symbol is a number below t
 
 **Method:** It multiplies the factors `x` minus a power of `alpha`.
 
+**Sources:** no outside source needed. Method: `docs/methods/reed_solomon.md#rs_generator`. Complete.
+
 ### rs_encode
 
 **In plain words:** Turns a message into a Reed-Solomon codeword. The check symbols come first, then the message.
@@ -1316,6 +1322,8 @@ Reed-Solomon functions work on lists of symbols. Each symbol is a number below t
 **It fails when:** The code is not valid, a symbol is not below `p`, or `out` is too short.
 
 **Method:** It divides the shifted message by the generator and subtracts the remainder.
+
+**Sources:** no outside source needed. Method: `docs/methods/reed_solomon.md#rs_encode`. Complete.
 
 ### rs_syndromes
 
@@ -1333,6 +1341,8 @@ Reed-Solomon functions work on lists of symbols. Each symbol is a number below t
 
 **Method:** It puts the powers of `alpha` into the word polynomial.
 
+**Sources:** no outside source needed. Method: `docs/methods/reed_solomon.md#rs_syndromes`. Complete.
+
 ### rs_decode
 
 **In plain words:** Repairs a received word that has up to `(n - k) / 2` wrong symbols.
@@ -1348,6 +1358,8 @@ Reed-Solomon functions work on lists of symbols. Each symbol is a number below t
 **It fails when:** The code is not valid, the word is not valid, `out` is too short, or there are too many wrong symbols (a decoding failure).
 
 **Method:** It finds the error locator with the Berlekamp-Massey method, and finds the error values with the Forney method.
+
+**Sources:** Massey 1969 (not read). Method: `docs/methods/rs_decode.md#rs_decode`. Still a gap: no source was read for it.
 
 ## Reed-Solomon over GF(2^m) (Rust, C, R, Perl, Java, C#, Fortran and MATLAB)
 
@@ -1368,6 +1380,8 @@ These functions are in the Rust module `rs_gf2m` and are not at the crate root. 
 **It fails when:** `m` is outside 2 to 16, the polynomial has the wrong shape or `x` is not primitive for it, an element is not below `2^m`, the inverse of 0 is asked, or a table is too short.
 
 **Method:** It tests that `x` has order `2^m - 1` by `x^((2^m - 1)/q) != 1` for each prime `q` that divides `2^m - 1`; products are shift-and-add with reduction.
+
+**Sources:** Massey 1969 (not read). Method: `docs/methods/rs_decode.md#rs_decode`. Still a gap: no source was read for it.
 
 **Example:**
 
@@ -1393,6 +1407,8 @@ assert_eq!(f.add(3, 5), Ok(6));
 **It fails when:** `parity` or `first_root` is out of range, or `out` is too short.
 
 **Method:** It multiplies the linear factors one by one.
+
+**Sources:** Massey 1969 (not read). Method: `docs/methods/rs_decode.md#rs_decode`. Still a gap: no source was read for it.
 
 **Example:**
 
@@ -1420,6 +1436,8 @@ assert_eq!(g, [8, 6, 1]);
 
 **Method:** Division by `g(x)` with a shift register.
 
+**Sources:** Massey 1969 (not read). Method: `docs/methods/rs_decode.md#rs_decode`. Still a gap: no source was read for it.
+
 **Example:**
 
 ```rust
@@ -1445,6 +1463,8 @@ assert_eq!(&c[4..], &[1; 11]);
 **It fails when:** As `rs2m_encode`, or the field does not have `m = 8`.
 
 **Method:** As `rs2m_encode`.
+
+**Sources:** Massey 1969 (not read). Method: `docs/methods/rs_decode.md#rs_decode`. Still a gap: no source was read for it.
 
 **Example:**
 
@@ -1472,6 +1492,8 @@ assert_eq!(&c[16..20], &[7; 4]);
 
 **Method:** Horner's rule at each root.
 
+**Sources:** Massey 1969 (not read). Method: `docs/methods/rs_decode.md#rs_decode`. Still a gap: no source was read for it.
+
 **Example:**
 
 ```rust
@@ -1498,6 +1520,8 @@ assert_eq!(s, [0; 4]);
 
 **Method:** As `rs2m_syndromes`.
 
+**Sources:** Massey 1969 (not read). Method: `docs/methods/rs_decode.md#rs_decode`. Still a gap: no source was read for it.
+
 **Example:**
 
 ```rust
@@ -1523,6 +1547,8 @@ assert_eq!(s, [0; 16]);
 **It fails when:** An input is out of range, a place is repeated, a list is too short, or the word is not decodable (a decoding failure).
 
 **Method:** Berlekamp-Massey seeded with the erasure locator, then a root search and Forney's formula.
+
+**Sources:** Massey 1969 (not read). Method: `docs/methods/rs_decode.md#rs_decode`. Still a gap: no source was read for it.
 
 **Example:**
 
@@ -1553,6 +1579,8 @@ assert_eq!(out, c);
 **It fails when:** As `rs2m_decode`, or the field does not have `m = 8`.
 
 **Method:** As `rs2m_decode`.
+
+**Sources:** Massey 1969 (not read). Method: `docs/methods/rs_decode.md#rs_decode`. Still a gap: no source was read for it.
 
 **Example:**
 
@@ -1588,6 +1616,8 @@ Reed-Muller functions work on binary words. The parameter `m` is from 1 to 6, an
 
 **Method:** It adds the binomial numbers of `m` choose `i`, for `i` from 0 to `r`.
 
+**Sources:** no outside source needed. Method: `docs/methods/reed_muller.md#rm_dimension`. Complete.
+
 ### rm_generator
 
 **In plain words:** Gives the rows that make up the code. Any sum of rows is a codeword.
@@ -1603,6 +1633,8 @@ Reed-Muller functions work on binary words. The parameter `m` is from 1 to 6, an
 **It fails when:** `r` or `m` is outside its range, or `rows` is too short.
 
 **Method:** It makes one row for each product of at most `r` variables.
+
+**Sources:** no outside source needed. Method: `docs/methods/reed_muller.md#rm_generator`. Complete.
 
 ### rm_encode
 
@@ -1620,6 +1652,8 @@ Reed-Muller functions work on binary words. The parameter `m` is from 1 to 6, an
 
 **Method:** It adds the rows of the generator that the message bits select.
 
+**Sources:** no outside source needed. Method: `docs/methods/reed_muller.md#rm_encode`. Complete.
+
 ### rm_decode
 
 **In plain words:** Repairs a received word that has some wrong bits, and gives back the message.
@@ -1635,6 +1669,8 @@ Reed-Muller functions work on binary words. The parameter `m` is from 1 to 6, an
 **It fails when:** `r` or `m` is outside its range, the word is too large, or there are too many wrong bits (a decoding failure).
 
 **Method:** It uses majority votes, one level after the other.
+
+**Sources:** MacWilliams and Sloane 1977 (not read). Method: `docs/methods/reed_muller.md#rm_decode`. Still a gap: no source was read for it.
 
 ## Bounds on codes
 
@@ -1766,6 +1802,8 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 
 **Method:** It makes every codeword from the generator rows and counts its weight.
 
+**Sources:** no outside source needed. Method: `docs/methods/weights.md#weight_distribution`. Complete.
+
 ### krawtchouk
 
 **In plain words:** Computes a number that you need to move between a code and its dual code.
@@ -1782,6 +1820,8 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 
 **Method:** It sums products of binomial numbers with signs.
 
+**Sources:** no outside source needed. Method: `docs/methods/weights.md#krawtchouk`. Complete.
+
 ### macwilliams
 
 **In plain words:** Gives the weight counts of the dual code when you know the weight counts of the code.
@@ -1797,6 +1837,8 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 **It fails when:** An input is outside its range, `a` is not a valid count list, or `out` is too short.
 
 **Method:** It applies the MacWilliams transform with Krawtchouk numbers.
+
+**Sources:** MacWilliams and Sloane 1977 (not read). Method: `docs/methods/weights.md#macwilliams`. Still a gap: no source was read for it.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

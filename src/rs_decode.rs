@@ -122,6 +122,10 @@ fn locator(
 /// [`crate::reed_solomon::rs_syndromes`] computes their syndrome values.
 ///
 /// Reading aid: [Reed-Solomon decoding](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
+///
+/// # References
+/// - Method: `docs/methods/rs_decode.md#rs_decode`.
+/// - algorithm: `Massey 1969`, locator missing, not read.
 pub fn rs_decode(
     field: Fp,
     n: usize,
@@ -166,6 +170,10 @@ pub fn rs_decode(
 /// [`rs_decode`], [`crate::reed_solomon::rs_encode`].
 ///
 /// Reading aid: [Reed-Solomon decoding](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
+///
+/// # References
+/// - Method: `docs/methods/rs_decode.md#rs_decode_erasures`.
+/// - algorithm: `Massey 1969`, locator missing, not read.
 pub fn rs_decode_erasures(
     field: Fp,
     n: usize,

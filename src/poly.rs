@@ -141,6 +141,9 @@ impl Buf {
 /// [`monic`] normalizes a nonzero polynomial; [`eval`] computes a value.
 ///
 /// Reading aid: [Polynomial arithmetic](https://en.wikipedia.org/wiki/Polynomial).
+///
+/// # References
+/// - Method: `docs/methods/poly.md#degree`.
 #[must_use]
 pub fn degree(a: &[u32]) -> Option<usize> {
     a.iter().rposition(|&c| c != 0)
@@ -345,6 +348,9 @@ pub(crate) fn eval_buf(field: Fp, a: &Buf, x: u32) -> u32 {
 /// [`sub`] subtracts; [`scale`] multiplies by a scalar.
 ///
 /// Reading aid: [Polynomial arithmetic](https://en.wikipedia.org/wiki/Polynomial).
+///
+/// # References
+/// - Method: `docs/methods/poly.md#add`.
 pub fn add(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let b = check_poly("b", field, b)?;
@@ -383,6 +389,9 @@ pub fn add(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 /// [`add`] adds; [`scale`] multiplies by a scalar.
 ///
 /// Reading aid: [Polynomial arithmetic](https://en.wikipedia.org/wiki/Polynomial).
+///
+/// # References
+/// - Method: `docs/methods/poly.md#sub`.
 pub fn sub(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let b = check_poly("b", field, b)?;
@@ -422,6 +431,9 @@ pub fn sub(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 /// [`mul`] multiplies polynomials; [`monic`] scales to leading coefficient one.
 ///
 /// Reading aid: [Polynomial arithmetic](https://en.wikipedia.org/wiki/Polynomial).
+///
+/// # References
+/// - Method: `docs/methods/poly.md#scale`.
 pub fn scale(field: Fp, a: &[u32], c: u32, out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     scale_buf(field, &a, field.reduce(u64::from(c))).write_to("out", out)
@@ -460,6 +472,9 @@ pub fn scale(field: Fp, a: &[u32], c: u32, out: &mut [u32]) -> Result<usize, Err
 /// [`mul_mod`] reduces the product; [`scale`] uses a scalar multiplier.
 ///
 /// Reading aid: [Polynomial arithmetic](https://en.wikipedia.org/wiki/Polynomial).
+///
+/// # References
+/// - Method: `docs/methods/poly.md#mul`.
 pub fn mul(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let b = check_poly("b", field, b)?;
@@ -501,6 +516,9 @@ pub fn mul(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 /// [`rem`] omits the quotient; [`gcd`] finds a monic common divisor.
 ///
 /// Reading aid: [Polynomial long division](https://en.wikipedia.org/wiki/Polynomial_long_division).
+///
+/// # References
+/// - Method: `docs/methods/poly.md#div_rem`.
 pub fn div_rem(
     field: Fp,
     a: &[u32],
@@ -548,6 +566,9 @@ pub fn div_rem(
 /// [`div_rem`] also returns the quotient; [`mul_mod`] multiplies before reducing.
 ///
 /// Reading aid: [Polynomial long division](https://en.wikipedia.org/wiki/Polynomial_long_division).
+///
+/// # References
+/// - Method: `docs/methods/poly.md#rem`.
 pub fn rem(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let b = check_nonzero("b", field, b)?;
@@ -588,6 +609,9 @@ pub fn rem(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 /// [`scale`] uses a chosen scalar; [`gcd`] returns a monic common divisor.
 ///
 /// Reading aid: [Polynomial arithmetic](https://en.wikipedia.org/wiki/Polynomial).
+///
+/// # References
+/// - Method: `docs/methods/poly.md#monic`.
 pub fn monic(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_nonzero("a", field, a)?;
     monic_buf(field, &a).write_to("out", out)
@@ -626,6 +650,10 @@ pub fn monic(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error> {
 /// [`div_rem`] divides polynomials; [`monic`] normalizes a single polynomial.
 ///
 /// Reading aid: [Polynomial Euclidean algorithm](https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor).
+///
+/// # References
+/// - Method: `docs/methods/poly.md#gcd`.
+/// - algorithm: `von zur Gathen and Gerhard 2013`, locator missing, not read.
 pub fn gcd(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let b = check_poly("b", field, b)?;
@@ -662,6 +690,9 @@ pub fn gcd(field: Fp, a: &[u32], b: &[u32], out: &mut [u32]) -> Result<usize, Er
 /// [`derivative`] returns derivative coefficients; [`rem`] reduces by a polynomial.
 ///
 /// Reading aid: [Horner’s method](https://en.wikipedia.org/wiki/Horner%27s_method).
+///
+/// # References
+/// - Method: `docs/methods/poly.md#eval`.
 pub fn eval(field: Fp, a: &[u32], x: u32) -> Result<u32, Error> {
     let a = check_poly("a", field, a)?;
     Ok(eval_buf(field, &a, field.reduce(u64::from(x))))
@@ -699,6 +730,9 @@ pub fn eval(field: Fp, a: &[u32], x: u32) -> Result<u32, Error> {
 /// [`eval`] evaluates at a point; [`degree`] finds the effective degree.
 ///
 /// Reading aid: [Formal derivatives](https://en.wikipedia.org/wiki/Formal_derivative).
+///
+/// # References
+/// - Method: `docs/methods/poly.md#derivative`.
 pub fn derivative(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     derivative_buf(field, &a).write_to("out", out)
@@ -737,6 +771,9 @@ pub fn derivative(field: Fp, a: &[u32], out: &mut [u32]) -> Result<usize, Error>
 /// [`mul`] keeps the full product; [`pow_mod`] computes a modular power.
 ///
 /// Reading aid: [Polynomial arithmetic](https://en.wikipedia.org/wiki/Polynomial).
+///
+/// # References
+/// - Method: `docs/methods/poly.md#mul_mod`.
 pub fn mul_mod(
     field: Fp,
     a: &[u32],
@@ -784,6 +821,10 @@ pub fn mul_mod(
 /// [`mul_mod`] multiplies two residues; [`crate::order_of_x`] finds an exponent giving one.
 ///
 /// Reading aid: [Exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring).
+///
+/// # References
+/// - Method: `docs/methods/poly.md#pow_mod`.
+/// - algorithm: `von zur Gathen and Gerhard 2013`, locator missing, not read.
 pub fn pow_mod(field: Fp, a: &[u32], e: u64, m: &[u32], out: &mut [u32]) -> Result<usize, Error> {
     let a = check_poly("a", field, a)?;
     let m = check_nonzero("m", field, m)?;

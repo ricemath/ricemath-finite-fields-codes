@@ -3,7 +3,7 @@
 This page lists the works that the methods of the library come from, and the functions that use each one.
 A work that nobody read is marked "not read". Its functions stay in the list of gaps until a source is read or a full derivation is written.
 
-Public functions: 104. With an entry: 57. Complete: 26. In the gap list: 78.
+Public functions: 104. With an entry: 104. Complete: 60. In the gap list: 44.
 
 ## Bose and Ray-Chaudhuri 1960
 
@@ -32,9 +32,13 @@ Key `gathen2013`. von zur Gathen, J., Gerhard, J.; (2013); Modern Computer Algeb
 - `ExtField::inv` (algorithm; locator missing; not read)
 - `convolve_cyclic_mod` (formula; locator missing; not read)
 - `convolve_mod` (formula; locator missing; not read)
+- `distinct_degree_factorization` (algorithm; locator missing; not read)
 - `equal_degree_factorization` (see-also; locator missing; not read)
 - `factor` (algorithm; locator missing; not read)
+- `gcd` (algorithm; locator missing; not read)
 - `is_irreducible` (see-also; locator missing; not read)
+- `pow_mod` (algorithm; locator missing; not read)
+- `squarefree_factorization` (algorithm; locator missing; not read)
 
 ## Gilbert 1952
 
@@ -67,6 +71,7 @@ Key `lidl1997`. Lidl, R., Niederreiter, H.; (1997); Finite Fields; Cambridge Uni
 - `ExtField::trace` (formula; locator missing; not read)
 - `Fp::inv` (formula; locator missing; not read)
 - `Fp::order` (algorithm; locator missing; not read)
+- `Gf2m::inv` (formula; locator missing; not read)
 - `bch_generator` (see-also; locator missing; not read)
 - `count_irreducible` (formula; locator missing; not read)
 - `count_primitive` (formula; locator missing; not read)
@@ -83,13 +88,20 @@ Key `macwilliams1977`. MacWilliams, F. J., Sloane, N. J. A.; (1977); The Theory 
 - `extended_hamming_decode` (algorithm; locator missing; not read)
 - `extended_hamming_encode` (algorithm; locator missing; not read)
 - `hamming_bound` (see-also; locator missing; not read)
+- `macwilliams` (formula; locator missing; not read)
 - `qr_generators` (formula; locator missing; not read)
+- `rm1_decode_ml` (algorithm; locator missing; not read)
+- `rm1_decode_soft` (algorithm; locator missing; not read)
+- `rm_decode` (algorithm; locator missing; not read)
 
 ## Massey 1969
 
 Key `massey1969`. Massey, J. L.; (1969); Shift-register synthesis and BCH decoding; IEEE Transactions on Information Theory; volume 15; issue 1; pages 122-127. Checked: no.
 
 - `bch_decode` (algorithm; locator missing; not read)
+- `rs2m_decode` (algorithm; locator missing; not read)
+- `rs_decode` (algorithm; locator missing; not read)
+- `rs_decode_erasures` (algorithm; locator missing; not read)
 
 ## Montgomery 1985
 
@@ -122,37 +134,22 @@ Key `singleton1964`. Singleton, R. C.; (1964); Maximum distance q-nary codes; IE
 - `ExtField::norm`: no source was read: lidl1997 have read = none
 - `ExtField::order`: no source was read: lidl1997 have read = none
 - `ExtField::trace`: no source was read: lidl1997 have read = none
-- `Factor::poly`: next part
 - `Fp::inv`: no source was read: lidl1997 have read = none
 - `Fp::order`: no source was read: lidl1997 have read = none
 - `Fp::pow`: no source was read: montgomery1985 have read = none
-- `Gf2m::add`: next part
-- `Gf2m::fill_tables`: next part
-- `Gf2m::inv`: next part
-- `Gf2m::m`: next part
-- `Gf2m::mul`: next part
-- `Gf2m::mul_tables`: next part
-- `Gf2m::new`: next part
-- `Gf2m::order`: next part
-- `Gf2m::polynomial`: next part
-- `Gf2m::pow`: next part
-- `add`: next part
+- `Gf2m::inv`: no source was read: lidl1997 have read = none
 - `bch_decode`: no source was read: massey1969, bose1960 have read = none
 - `bch_generator`: no source was read: macwilliams1977, lidl1997 have read = none
 - `convolve_cyclic_mod`: no source was read: gathen2013 have read = none
 - `convolve_mod`: no source was read: gathen2013 have read = none
 - `count_irreducible`: no source was read: lidl1997 have read = none
 - `count_primitive`: no source was read: lidl1997 have read = none
-- `degree`: next part
-- `derivative`: next part
-- `distinct_degree_factorization`: next part
-- `div_rem`: next part
+- `distinct_degree_factorization`: no source was read: gathen2013 have read = none
 - `equal_degree_factorization`: no source was read: cantor1981, gathen2013 have read = none
-- `eval`: next part
 - `extended_hamming_decode`: no source was read: macwilliams1977 have read = none
 - `extended_hamming_encode`: no source was read: hamming1950, macwilliams1977 have read = none
 - `factor`: no source was read: gathen2013, cantor1981 have read = none
-- `gcd`: next part
+- `gcd`: no source was read: gathen2013 have read = none
 - `gilbert_varshamov_bound`: no source was read: gilbert1952 have read = none
 - `griesmer_length`: no source was read: griesmer1960 have read = none
 - `hamming_bound`: no source was read: hamming1950, macwilliams1977 have read = none
@@ -161,37 +158,18 @@ Key `singleton1964`. Singleton, R. C.; (1964); Maximum distance q-nary codes; IE
 - `intt`: no source was read: cooley1965, lidl1997 have read = none
 - `is_irreducible`: no source was read: rabin1980, gathen2013 have read = none
 - `is_prime`: no source was read: lidl1997 have read = none
-- `krawtchouk`: next part
-- `macwilliams`: next part
-- `monic`: next part
-- `mul`: next part
-- `mul_mod`: next part
+- `macwilliams`: no source was read: macwilliams1977 have read = none
 - `ntt`: no source was read: cooley1965 have read = none
 - `order_of_x`: no source was read: lidl1997 have read = none
 - `plotkin_bound`: no source was read: plotkin1960 have read = none
-- `pow_mod`: next part
+- `pow_mod`: no source was read: gathen2013 have read = none
 - `qr_generators`: no source was read: macwilliams1977 have read = none
-- `rem`: next part
-- `rm1_decode_ml`: next part
-- `rm1_decode_soft`: next part
-- `rm_decode`: next part
-- `rm_dimension`: next part
-- `rm_encode`: next part
-- `rm_generator`: next part
-- `rs2m_decode`: next part
-- `rs2m_decode_bytes`: next part
-- `rs2m_encode`: next part
-- `rs2m_encode_bytes`: next part
-- `rs2m_generator`: next part
-- `rs2m_syndromes`: next part
-- `rs2m_syndromes_bytes`: next part
-- `rs_decode`: next part
-- `rs_decode_erasures`: next part
-- `rs_encode`: next part
-- `rs_generator`: next part
-- `rs_syndromes`: next part
-- `scale`: next part
+- `rm1_decode_ml`: no source was read: macwilliams1977 have read = none
+- `rm1_decode_soft`: no source was read: macwilliams1977 have read = none
+- `rm_decode`: no source was read: macwilliams1977 have read = none
+- `rs2m_decode`: no source was read: massey1969 have read = none
+- `rs2m_decode_bytes`: same as rs2m_decode, which is a gap
+- `rs_decode`: no source was read: massey1969 have read = none
+- `rs_decode_erasures`: no source was read: massey1969 have read = none
 - `singleton_bound`: no source was read: singleton1964 have read = none
-- `squarefree_factorization`: next part
-- `sub`: next part
-- `weight_distribution`: next part
+- `squarefree_factorization`: no source was read: gathen2013 have read = none
