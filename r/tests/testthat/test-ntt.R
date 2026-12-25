@@ -66,6 +66,6 @@ test_that("ntt_root gives a root of order n that ntt accepts, and refuses a bad 
 
 test_that("convolve_cyclic_mod wraps the product at n, and refuses unequal lengths", {
   expect_equal(as.numeric(convolve_cyclic_mod(17, c(1, 2, 0, 0), c(3, 4, 0, 0))), c(3, 10, 8, 0))
-  expect_equal(as.numeric(convolve_cyclic_mod(17, c(1, 2, 3, 4), c(1, 0, 0, 1))), c(1 + 2 * 0 + 0 + 0, 0, 0, 0) + c(-3, 0, 0, 0) + c(0, 0, 0, 0) + c(2 + 4 - 3, 0, 0, 0) * 0 + c(1 + 4, 2 + 1, 3 + 2, 4 + 3) - c(1, 0, 0, 0) * 0 - c(1, 0, 0, 0) + c(1, 0, 0, 0) - c(0, 0, 0, 0))
+  expect_equal(as.numeric(convolve_cyclic_mod(17, c(1, 2, 3, 4), c(1, 0, 0, 1))), c(3, 5, 7, 5))
   expect_error(convolve_cyclic_mod(17, c(1, 2, 0, 0), c(3, 4)), class = "ricemath_error")
 })
