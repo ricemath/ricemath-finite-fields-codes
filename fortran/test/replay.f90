@@ -8,12 +8,13 @@ program replay
     integer, parameter :: cap = 512
     character(len=8192) :: line, path
     character(len=:), allocatable :: fname, args, want_error, want, got, got_error
-    integer :: unit, io, rows, failures, status
+    integer :: unit, io, rows, failures, status, pass
 
     rows = 0
     failures = 0
     call get_environment_variable("RICEMATH_FFC_FIXTURES", path, status=status)
     if (status /= 0) path = "../tests/fixtures/values.tsv"
+    do pass = 1, 2
     open (newunit=unit, file=trim(path), status="old", action="read")
     do
         read (unit, "(a)", iostat=io) line
@@ -35,10 +36,14 @@ program replay
         end if
     end do
     close (unit)
+    ! The second pass replays the transform fixtures, which sit beside the fixtures folder.
+    path = path(1:index(path, "fixtures/", back=.true.) - 1) // "data/ntt.tsv"
+    end do
     print "(a, i0, a, i0)", "replay: rows ", rows, ", failures ", failures
     if (failures > 0 .or. rows < 2000) error stop "replay failed"
     call check_c_results()
     call check_errors()
+    call check_cyclic_and_root()
 
 contains
 
@@ -290,6 +295,24 @@ contains
             call list("m", m, mn)
             code = ffc_poly_pow_mod(u32("p"), a, an, u64("e"), m, mn, o, total, on, d)
             got = "out=" // join(o(1:on))
+        case ("ntt", "intt")
+            call list("data", a, an)
+            total = an
+            if (name == "ntt") then
+                code = ffc_ntt(u32("p"), a, an, u32("root"), o, total, on, d)
+            else
+                code = ffc_intt(u32("p"), a, an, u32("root"), o, total, on, d)
+            end if
+            got = "out=" // join(o(1:on))
+        case ("convolve_mod")
+            call list("a", a, an)
+            call list("b", b, bn)
+            total = 1
+            do while (total < an + bn - 1)
+                total = total * 2
+            end do
+            code = ffc_convolve_mod(u32("p"), a, an, b, bn, o, total, o2, total, on, d)
+            got = "out=" // join(o(1:on))
         case ("is_irreducible", "is_primitive")
             call list("f", a, an)
             if (name == "is_irreducible") then
@@ -488,4 +511,29 @@ contains
         if (ffc_error_kind_name(code) /= "buffer_too_small") error stop "wrong kind name"
         print "(a)", "replay: C results and rejected input agree"
     end subroutine check_errors
+    ! Given p = 17, when ntt_root and convolve_cyclic_mod run, then the root has order n and the
+    ! cyclic product equals the wrapped sum computed here.
+    subroutine check_cyclic_and_root()
+        integer(c_int32_t) :: root, code, a(4), b(4), o(4), s(4), want(4), k, i
+        integer(c_size_t) :: n
+        type(ffc_error_detail) :: d
+
+        code = ffc_ntt_root(17_c_int32_t, 4_c_size_t, root, d)
+        if (code /= 0) error stop "ntt_root failed"
+        if (modulo(root**4, 17) /= 1 .or. modulo(root**2, 17) == 1) error stop "wrong root order"
+        code = ffc_ntt_root(17_c_int32_t, 3_c_size_t, root, d)
+        if (code == 0) error stop "ntt_root accepted n = 3"
+        a = [1, 2, 3, 4]
+        b = [5, 6, 7, 8]
+        code = ffc_convolve_cyclic_mod(17_c_int32_t, a, 4_c_size_t, b, 4_c_size_t, o, 4_c_size_t, &
+            s, 4_c_size_t, n, d)
+        if (code /= 0 .or. n /= 4) error stop "cyclic convolution failed"
+        do k = 0, 3
+            want(k + 1) = 0
+            do i = 0, 3
+                want(k + 1) = modulo(want(k + 1) + a(i + 1) * b(modulo(k - i, 4) + 1), 17)
+            end do
+        end do
+        if (any(o /= want)) error stop "cyclic convolution differs"
+    end subroutine check_cyclic_and_root
 end program replay

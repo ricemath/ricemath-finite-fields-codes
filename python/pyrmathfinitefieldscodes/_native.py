@@ -36,7 +36,8 @@ griesmer_length|uuv*v;hamming_encode|uv*v;hamming_syndrome|uv*u;hamming_decode|u
 extended_hamming_encode|uv*v;extended_hamming_decode|uv*B;is_irreducible|u*us*i;order_of_x|u*us*v
 is_primitive|u*us*i;first_irreducible,first_primitive|us*us*s;count_irreducible|us*U
 count_primitive|us*v;rm_dimension|uu*u;rm_generator|uu*vs*s;rm_encode|uuv*v;rm_decode|uuv*B
-rm1_decode_ml|uv*B;rm1_decode_soft|u*is*B"""
+rm1_decode_ml|uv*B;rm1_decode_soft|u*is*B
+ntt,intt|u*usu*us*s;convolve_mod,convolve_cyclic_mod|u*us*us*us*us*s;ntt_root|us*u"""
 PROTOTYPES = tuple(
     (name, re.findall(r"\*?[a-zA-Z]", kinds) + detail)
     for line in EXPORTS.strip().replace("\n", ";").split(";")

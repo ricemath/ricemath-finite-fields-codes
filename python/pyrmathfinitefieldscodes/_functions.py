@@ -10,6 +10,8 @@ from ._native import LIB, PROTOTYPES, TYPES, ErrorDetail
 from ._types import FUNCTIONS, BinaryDecoded, Factor, QrGenerators
 
 __all__ = list(FUNCTIONS)
+# One trailing out_len after the buffers.
+TRANSFORMS = ("ntt", "intt", "convolve_mod", "convolve_cyclic_mod")
 _RECORDS = {"BinaryDecoded": BinaryDecoded, "QrGenerators": QrGenerators}
 
 
@@ -59,7 +61,7 @@ def factory(name: str, parameters: str) -> Callable:
             if not kind.startswith("*"):
                 native.append(integer(value, kind))
                 continue
-            output = key in ("out", "q", "r", "rows")
+            output = key in ("out", "q", "r", "rows", "scratch")
             array = (TYPES[kind[1:]] * max(1, len(value)))()
             if not output:
                 array[: len(value)] = [integer(x, kind[1:]) for x in value]
@@ -69,6 +71,9 @@ def factory(name: str, parameters: str) -> Callable:
                 if name.startswith("poly_"):
                     storage[key + "_len"] = ctypes.c_size_t()
                     native.append(ctypes.byref(storage[key + "_len"]))
+        if name in TRANSFORMS:
+            storage["out_len"] = ctypes.c_size_t()
+            native.append(ctypes.byref(storage["out_len"]))
         outputs = ("count",) if buffers else ("out", "found")
         for key in outputs[: len(kinds) - len(native) - 1]:
             storage[key] = TYPES[kinds[len(native)][1:]]()

@@ -59,5 +59,7 @@ rs_syndromes:field n k alpha word out;rs_decode:field n k alpha word out
 rs_decode_erasures:field n k alpha word erasures out;squarefree_factorization:field f out
 distinct_degree_factorization:field f out;equal_degree_factorization:field f d out
 factor:field f out;weight_distribution:field n k generator out;krawtchouk:q n j x
-macwilliams:q n k a out"""
+macwilliams:q n k a out
+ntt:field data root out;intt:field data root out;convolve_mod:field a b out scratch
+convolve_cyclic_mod:field a b out scratch;ntt_root:field n"""
 FUNCTIONS = dict(line.split(":") for line in CALLS.strip().replace("\n", ";").split(";"))
