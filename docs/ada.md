@@ -1044,7 +1044,7 @@ Ntt.Convolve_Mod (F, [1, 6], [16, 4, 9], Output, Scratch, Length, Status);
 
 ### convolve_cyclic_mod
 
-**In plain words:** Multiplies two lists of the same length, mod a prime, and wraps the result round to the same length. Index `i + j` is taken mod `n`.
+**In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
 
 **Ada call:** `Ricemath_Finite_Fields_Codes.Ntt.Convolve_Cyclic_Mod (F : Fp; A, B : Poly.Vector; Output, Scratch : in out Poly.Vector; Status : out Error)`
 
@@ -1065,7 +1065,7 @@ Ntt.Convolve_Cyclic_Mod (F, [1, 2, 3, 4], [1, 1, 1, 1], Output, Scratch, Status)
 
 ### first_irreducible
 
-**In plain words:** Finds the first monic polynomial of a given degree that cannot be split. Use it to build an extension field.
+**In plain words:** Finds the first irreducible polynomial of a given degree. You need it when you want some modulus and you do not mind which.
 
 **Ada call:** `Ricemath_Finite_Fields_Codes.Irreducible_Search.First_Irreducible (F : Fp; M : Natural; Output : in out Poly.Vector; Len : out Natural; Status : out Error)`
 
@@ -1086,7 +1086,7 @@ Irreducible_Search.First_Irreducible (F, 2, Output, Len, Status);
 
 ### first_primitive
 
-**In plain words:** Finds the first monic polynomial of a given degree whose root `x` makes every non-zero element of the extension field.
+**In plain words:** Finds the first primitive polynomial of a given degree.
 
 **Ada call:** `Ricemath_Finite_Fields_Codes.Irreducible_Search.First_Primitive (F : Fp; M : Natural; Output : in out Poly.Vector; Len : out Natural; Status : out Error)`
 
@@ -1107,7 +1107,7 @@ Irreducible_Search.First_Primitive (F, 8, Output, Len, Status);
 
 ### hamming_syndrome
 
-**In plain words:** Gives the syndrome of a binary Hamming word. The syndrome is the position of a single wrong bit, or 0.
+**In plain words:** Computes a check number for a received word. A zero means no error was found. Any other number is the place of the wrong bit.
 
 **Ada call:** `Ricemath_Finite_Fields_Codes.Hamming.Hamming_Syndrome (R : U32; Word : U64) return Syndrome_Result`
 
@@ -1128,7 +1128,7 @@ S : constant Hamming.Syndrome_Result := Hamming.Hamming_Syndrome (2, 4);
 
 ### extended_hamming_encode
 
-**In plain words:** Adds a parity bit for the whole word to a Hamming codeword, so a double error can be seen.
+**In plain words:** Like the Hamming encoder, but it adds one more check bit. The receiver can then also see that two bits are wrong.
 
 **Ada call:** `Ricemath_Finite_Fields_Codes.Hamming.Extended_Hamming_Encode (R : U32; Message : U64) return Word_Result`
 
@@ -1149,7 +1149,7 @@ W : constant Hamming.Word_Result := Hamming.Extended_Hamming_Encode (2, 1);
 
 ### extended_hamming_decode
 
-**In plain words:** Corrects one wrong bit of an extended Hamming word and finds two wrong bits.
+**In plain words:** Repairs one wrong bit and reports when two bits are wrong, which it cannot repair.
 
 **Ada call:** `Ricemath_Finite_Fields_Codes.Hamming.Extended_Hamming_Decode (R : U32; Word : U64) return Decoded_Result`
 
@@ -1170,7 +1170,7 @@ D : constant Hamming.Decoded_Result := Hamming.Extended_Hamming_Decode (2, 4);
 
 ### sphere_volume
 
-**In plain words:** Counts the words within a given Hamming distance of one word.
+**In plain words:** Counts the words that differ from a given word in at most `r` places.
 
 **Ada call:** `Ricemath_Finite_Fields_Codes.Bounds.Sphere_Volume (Q, N, R : U32) return Count_Result`
 
@@ -1191,7 +1191,7 @@ V : constant Bounds.Count_Result := Bounds.Sphere_Volume (2, 7, 1);
 
 ### singleton_bound
 
-**In plain words:** Gives an upper limit on the number of codewords of a code: `q**(n - d + 1)`.
+**In plain words:** Tells you the most codewords that a code of a given length and distance can have, by a simple rule.
 
 **Ada call:** `Ricemath_Finite_Fields_Codes.Bounds.Singleton_Bound (Q, N, D : U32) return Count_Result`
 
@@ -1212,7 +1212,7 @@ V : constant Bounds.Count_Result := Bounds.Singleton_Bound (2, 7, 3);
 
 ### hamming_bound
 
-**In plain words:** Gives an upper limit on the number of codewords from the size of the Hamming spheres.
+**In plain words:** Tells you the most codewords that a code can have if the spheres around the codewords must not overlap.
 
 **Ada call:** `Ricemath_Finite_Fields_Codes.Bounds.Hamming_Bound (Q, N, D : U32) return Count_Result`
 
@@ -1233,7 +1233,7 @@ V : constant Bounds.Count_Result := Bounds.Hamming_Bound (2, 7, 3);
 
 ### gilbert_varshamov_bound
 
-**In plain words:** Gives a lower limit: a code with this many codewords exists.
+**In plain words:** Tells you how many codewords a code can surely have. A code of this size always exists.
 
 **Ada call:** `Ricemath_Finite_Fields_Codes.Bounds.Gilbert_Varshamov_Bound (Q, N, D : U32) return Count_Result`
 
@@ -1254,7 +1254,7 @@ V : constant Bounds.Count_Result := Bounds.Gilbert_Varshamov_Bound (2, 7, 3);
 
 ### plotkin_bound
 
-**In plain words:** Gives an upper limit on the number of binary codewords when the distance `d` is large for the length `n`.
+**In plain words:** Tells you the most codewords of a binary code when the distance is large.
 
 **Ada call:** `Ricemath_Finite_Fields_Codes.Bounds.Plotkin_Bound (N, D : U32) return Count_Result`
 
@@ -1275,7 +1275,7 @@ V : constant Bounds.Count_Result := Bounds.Plotkin_Bound (7, 4);
 
 ### griesmer_length
 
-**In plain words:** Gives the shortest length a linear code can have for a dimension and a distance.
+**In plain words:** Tells you the shortest length that a code with `k` message symbols and distance `d` can have.
 
 **Ada call:** `Ricemath_Finite_Fields_Codes.Bounds.Griesmer_Length (Q, K : U32; D : U64) return Length_Result`
 
