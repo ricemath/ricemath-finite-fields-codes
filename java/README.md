@@ -8,7 +8,31 @@ All mathematical results are integers. There is no rounding tolerance.
 
 ## Install
 
-Add one dependency. The jar holds the C library for each platform, so you install no C library.
+The package is not on Maven Central yet. Until then, build it from the source.
+
+Use a 64-bit JDK 22 or later. There is no third-party Java dependency.
+Build the C shared library and compile the Java source from the
+[Java directory](https://github.com/ricemath/ricemath-finite-fields-codes/tree/main/java):
+
+```sh
+cargo build --offline --locked -j 2 --release -p ricemath-finite-fields-codes-capi
+mkdir -p target/java/classes
+javac --release 22 -d target/java/classes java/src/main/java/com/ricemath/finitefieldscodes/*.java
+jar --create --file target/java/finite-fields-codes.jar -C target/java/classes .
+```
+
+Put the jar on your class path. Set `ricemath.finite-fields-codes.lib` to the full path of
+`libricemath_finite_fields_codes_capi.so` on Linux,
+`libricemath_finite_fields_codes_capi.dylib` on macOS, or
+`ricemath_finite_fields_codes_capi.dll` on Windows.
+The loader uses that property first, then `RICEMATH_FINITE_FIELDS_CODES_LIB`, then
+`/native/<file name>` inside the jar, then `java.library.path` and the system library path.
+An explicit property or environment setting must load successfully; it does not silently fall back.
+A missing-library error names the property and expected file name.
+
+### Later: Maven Central
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -31,28 +55,6 @@ The loader reads `native/<os>-<arch>/<file>` from the jar, writes it to a privat
 and removes it at exit. On another platform the error names the platform and the property
 `ricemath.finite-fields-codes.lib`; set that property to your own build of the library.
 Run Java with `--enable-native-access=ALL-UNNAMED`.
-
-### Build from source
-
-Use a 64-bit JDK 22 or later. There is no third-party Java dependency.
-Build the C shared library and compile the Java source from the
-[Java directory](https://github.com/ricemath/ricemath-finite-fields-codes/tree/main/java):
-
-```sh
-cargo build --offline --locked -j 2 --release -p ricemath-finite-fields-codes-capi
-mkdir -p target/java/classes
-javac --release 22 -d target/java/classes java/src/main/java/com/ricemath/finitefieldscodes/*.java
-jar --create --file target/java/finite-fields-codes.jar -C target/java/classes .
-```
-
-Put the jar on your class path. Set `ricemath.finite-fields-codes.lib` to the full path of
-`libricemath_finite_fields_codes_capi.so` on Linux,
-`libricemath_finite_fields_codes_capi.dylib` on macOS, or
-`ricemath_finite_fields_codes_capi.dll` on Windows.
-The loader uses that property first, then `RICEMATH_FINITE_FIELDS_CODES_LIB`, then
-`/native/<file name>` inside the jar, then `java.library.path` and the system library path.
-An explicit property or environment setting must load successfully; it does not silently fall back.
-A missing-library error names the property and expected file name.
 
 ## Example
 
@@ -1102,32 +1104,6 @@ String version()
 
 Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order
 
-Unsupported C function: `gf2m_add` — not in this language yet
-
-Unsupported C function: `gf2m_mul` — not in this language yet
-
-Unsupported C function: `gf2m_pow` — not in this language yet
-
-Unsupported C function: `gf2m_inv` — not in this language yet
-
-Unsupported C function: `gf2m_fill_tables` — not in this language yet
-
-Unsupported C function: `gf2m_mul_tables` — not in this language yet
-
-Unsupported C function: `rs2m_generator` — not in this language yet
-
-Unsupported C function: `rs2m_encode` — not in this language yet
-
-Unsupported C function: `rs2m_syndromes` — not in this language yet
-
-Unsupported C function: `rs2m_decode` — not in this language yet
-
-Unsupported C function: `rs2m_encode_bytes` — not in this language yet
-
-Unsupported C function: `rs2m_syndromes_bytes` — not in this language yet
-
-Unsupported C function: `rs2m_decode_bytes` — not in this language yet
-
 All other C header functions have Java methods, including `ntt`, `intt`, `convolveMod`, `nttRoot` and `convolveCyclicMod`.
 `errorKind` returns the kind enum; `errorKindName` returns its stable C spelling; `version` returns the library version.
 
@@ -1194,130 +1170,182 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### gf2mAdd
 
-**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_add` of the C library. See the page of the C library.
+```java
+int gf2mAdd(long m, int polynomial, int a, int b)
+```
 
-**Inputs:** None: this function is not in Java yet.
+**In plain words:** Adds two symbols of GF(2^m). The sum is the bitwise exclusive or.
 
-**Result:** None.
+**Inputs:** A field (`m`, `polynomial`) and two symbols `a` and `b`, each 0 to 65535.
 
-**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+**Result:** The sum, an `int` symbol.
+
+**It fails when:** The field is not valid or a symbol is not below `2^m`. A symbol outside 0 to 65535 throws `IllegalArgumentException` before the call. The caller gets a `FiniteFieldsCodesException`.
 
 ### gf2mMul
 
-**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_mul` of the C library. See the page of the C library.
+```java
+int gf2mMul(long m, int polynomial, int a, int b)
+```
 
-**Inputs:** None: this function is not in Java yet.
+**In plain words:** Multiplies two symbols of GF(2^m) modulo the field polynomial.
 
-**Result:** None.
+**Inputs:** A field (`m`, `polynomial`) and two symbols `a` and `b`.
 
-**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+**Result:** The product, an `int` symbol.
+
+**It fails when:** The field is not valid or a symbol is not below `2^m`. The caller gets a `FiniteFieldsCodesException`.
 
 ### gf2mPow
 
-**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_pow` of the C library. See the page of the C library.
+```java
+int gf2mPow(long m, int polynomial, int a, long e)
+```
 
-**Inputs:** None: this function is not in Java yet.
+**In plain words:** Raises a symbol of GF(2^m) to a power `e`.
 
-**Result:** None.
+**Inputs:** A field, a symbol `a`, and the exponent `e` (read as unsigned 64-bit).
 
-**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+**Result:** The power, an `int` symbol.
+
+**It fails when:** The field is not valid or `a` is not below `2^m`. The caller gets a `FiniteFieldsCodesException`.
 
 ### gf2mInv
 
-**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_inv` of the C library. See the page of the C library.
+```java
+int gf2mInv(long m, int polynomial, int a)
+```
 
-**Inputs:** None: this function is not in Java yet.
+**In plain words:** Gives the inverse of a non-zero symbol of GF(2^m).
 
-**Result:** None.
+**Inputs:** A field and a symbol `a`.
 
-**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+**Result:** The inverse, an `int` symbol.
+
+**It fails when:** The field is not valid, or `a` is zero or not below `2^m`. The caller gets a `FiniteFieldsCodesException`.
 
 ### gf2mFillTables
 
-**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_fill_tables` of the C library. See the page of the C library.
+```java
+int[][] gf2mFillTables(long m, int polynomial)
+```
 
-**Inputs:** None: this function is not in Java yet.
+**In plain words:** Makes the exponent table and the logarithm table of GF(2^m).
 
-**Result:** None.
+**Inputs:** A field.
 
-**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+**Result:** Two arrays of `2^m` entries: the exponent table, then the logarithm table.
+
+**It fails when:** The field is not valid. The caller gets a `FiniteFieldsCodesException`.
 
 ### gf2mMulTables
 
-**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_mul_tables` of the C library. See the page of the C library.
+```java
+int gf2mMulTables(long m, int polynomial, int[] exp, int[] log, int a, int b)
+```
 
-**Inputs:** None: this function is not in Java yet.
+**In plain words:** Multiplies two symbols with the tables of `gf2mFillTables`.
 
-**Result:** None.
+**Inputs:** A field, the two tables, and two symbols.
 
-**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+**Result:** The product, an `int` symbol.
+
+**It fails when:** The field is not valid or a table is too short. The caller gets a `FiniteFieldsCodesException`.
 
 ### rs2mGenerator
 
-**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_generator` of the C library. See the page of the C library.
+```java
+int[] rs2mGenerator(long m, int polynomial, long parity, long firstRoot)
+```
 
-**Inputs:** None: this function is not in Java yet.
+**In plain words:** Gives the generator polynomial of a Reed-Solomon code over GF(2^m), lowest power first.
 
-**Result:** None.
+**Inputs:** A field, the number of check symbols `parity`, and the exponent `firstRoot` of the first root.
 
-**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+**Result:** The coefficients, `parity + 1` symbols.
+
+**It fails when:** The field or the code is not valid. The caller gets a `FiniteFieldsCodesException`.
 
 ### rs2mEncode
 
-**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_encode` of the C library. See the page of the C library.
+```java
+int[] rs2mEncode(long m, int polynomial, long n, long k, long firstRoot, int[] message)
+```
 
-**Inputs:** None: this function is not in Java yet.
+**In plain words:** Turns a message into a Reed-Solomon codeword over GF(2^m). The check symbols come first.
 
-**Result:** None.
+**Inputs:** A field, `n`, `k`, `firstRoot` and a `message` of `k` symbols.
 
-**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+**Result:** The codeword, `n` symbols.
+
+**It fails when:** The code is not valid or the message has not `k` symbols below `2^m`. The caller gets a `FiniteFieldsCodesException`.
 
 ### rs2mSyndromes
 
-**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_syndromes` of the C library. See the page of the C library.
+```java
+int[] rs2mSyndromes(long m, int polynomial, long n, long k, long firstRoot, int[] word)
+```
 
-**Inputs:** None: this function is not in Java yet.
+**In plain words:** Gives the `n - k` syndromes of a word over GF(2^m). All zero means a codeword.
 
-**Result:** None.
+**Inputs:** A field, `n`, `k`, `firstRoot` and a `word` of `n` symbols.
 
-**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+**Result:** The `n - k` syndromes.
+
+**It fails when:** The code is not valid or the word has not `n` symbols below `2^m`. The caller gets a `FiniteFieldsCodesException`.
 
 ### rs2mDecode
 
-**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_decode` of the C library. See the page of the C library.
+```java
+DecodedSymbols rs2mDecode(long m, int polynomial, long n, long k, long firstRoot, int[] word, long[] erasures)
+```
 
-**Inputs:** None: this function is not in Java yet.
+**In plain words:** Corrects errors and known erasures of a Reed-Solomon word over GF(2^m).
 
-**Result:** None.
+**Inputs:** A field, `n`, `k`, `firstRoot`, a `word` of `n` symbols and the erasure places.
 
-**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+**Result:** A `DecodedSymbols` record with the corrected word and the count of corrected symbols.
+
+**It fails when:** The code is not valid, an erasure place is not below `n`, or the word has too many errors (decoding failure). The caller gets a `FiniteFieldsCodesException`.
 
 ### rs2mEncodeBytes
 
-**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_encode_bytes` of the C library. See the page of the C library.
+```java
+byte[] rs2mEncodeBytes(long m, int polynomial, long n, long k, long firstRoot, byte[] message)
+```
 
-**Inputs:** None: this function is not in Java yet.
+**In plain words:** Reed-Solomon encoding on bytes over GF(2^8). The check symbols come first.
 
-**Result:** None.
+**Inputs:** A field with `m` = 8, `n`, `k`, `firstRoot` and `k` bytes.
 
-**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+**Result:** The codeword, `n` bytes.
+
+**It fails when:** The field is not GF(2^8), the code is not valid, or the message has not `k` bytes. The caller gets a `FiniteFieldsCodesException`.
 
 ### rs2mSyndromesBytes
 
-**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_syndromes_bytes` of the C library. See the page of the C library.
+```java
+int[] rs2mSyndromesBytes(long m, int polynomial, long n, long k, long firstRoot, byte[] word)
+```
 
-**Inputs:** None: this function is not in Java yet.
+**In plain words:** Gives the `n - k` syndromes of a byte word over GF(2^8).
 
-**Result:** None.
+**Inputs:** A field with `m` = 8, `n`, `k`, `firstRoot` and `n` bytes.
 
-**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+**Result:** The `n - k` syndromes.
+
+**It fails when:** The field is not GF(2^8) or the code or word is not valid. The caller gets a `FiniteFieldsCodesException`.
 
 ### rs2mDecodeBytes
 
-**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_decode_bytes` of the C library. See the page of the C library.
+```java
+DecodedBytes rs2mDecodeBytes(long m, int polynomial, long n, long k, long firstRoot, byte[] word, long[] erasures)
+```
 
-**Inputs:** None: this function is not in Java yet.
+**In plain words:** Corrects errors and known erasures of a byte word over GF(2^8).
 
-**Result:** None.
+**Inputs:** A field with `m` = 8, `n`, `k`, `firstRoot`, `n` bytes and the erasure places.
 
-**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+**Result:** A `DecodedBytes` record with the corrected bytes and the count of corrected symbols.
+
+**It fails when:** The code is not valid, an erasure place is not below `n`, or the word has too many errors (decoding failure). The caller gets a `FiniteFieldsCodesException`.

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Ada: 12 new functions, native code with no C call: `Ntt.Convolve_Cyclic_Mod`, the new package `Bounds` (`Sphere_Volume`, `Singleton_Bound`, `Hamming_Bound`, `Gilbert_Varshamov_Bound`, `Plotkin_Bound`, `Griesmer_Length`), the new package `Hamming` (`Hamming_Syndrome`, `Extended_Hamming_Encode`, `Extended_Hamming_Decode`) and the new package `Irreducible_Search` (`First_Irreducible`, `First_Primitive`). A replay test of `tests/fixtures/values.tsv` and `tests/data/ntt_more.tsv` covers them, and `ada/tests/coverage.test.mjs` fails when a function of the C header is neither in the Ada folder nor named on the Ada page.
+- Go: new function `ConvolveCyclicMod`. Excel: new functions `NTT_ROOT`, `CONVOLVE_CYCLIC_MOD` and `GF2M_ADD`, `GF2M_MUL`, `GF2M_POW`, `GF2M_INV`, `GF2M_FILL_TABLES`, `GF2M_MUL_TABLES` (the WebAssembly module and the JavaScript package have them too). C# already had `ntt_root` and `convolve_cyclic_mod`. The Ada functions are not written yet.
+- Excel XLL: the 13 functions `gf2m_*` and `rs2m_*` are now UDFs (`FFCODES.GF2M_ADD` to `FFCODES.RS2M_DECODE_BYTES`), with a replay test of `tests/data/rs_gf2m.tsv`, an invalid-input test and a coverage check of the C header, `excel-xll/tests/check_coverage.py`. None of the 13 needs a callback, so none is left out.
+- COBOL: the 13 functions `gf2m_*` and `rs2m_*` have a page section each and a replay test, `cobol/tests/gf2m.cob`, of `tests/data/rs_gf2m.tsv` (cases made by `cobol/tools/gen_gf2m_cases.py`), with invalid-input and null-pointer checks; `cobol/tools/check_coverage.py` (in the gate) fails when a function of the C header has no page section or no `CALL STATIC`. The Excel XLL does not have these 13 functions yet.
+- C#, Fortran and MATLAB: the 13 functions `gf2m_*` and `rs2m_*` are now in each language; C# also has `ntt`, `intt`, `convolve_mod`, `ntt_root` and `convolve_cyclic_mod`. Each folder has a replay test of `tests/data/rs_gf2m.tsv` (C#: also `tests/data/ntt.tsv`), an invalid-input test and a coverage test of the C header. `tools/matlab/gen_mex.py` now binds 16-bit and 8-bit symbol buffers.
+- WebAssembly and JavaScript: the gate has two new checks of the number theoretic transform, `wasm/tests/ntt-precision.mjs` (an integer above 2^53 is rejected with an error, never changed silently) and `wasm/tests/ntt-limits.mjs` (the combined size limit of the inputs: reject above it, succeed at it).
+- R, Perl and Java: the 13 functions `gf2m_*` and `rs2m_*` (fields of 2^m elements and Reed-Solomon codes over them) are now in each language, with a replay test of `tests/data/rs_gf2m.tsv` and a coverage test of the C header.
+- Package: the crate include list now holds `/benches/**`, so the source package has every `[[bench]]` file; `tools/check_package_files.py` (in the gate) fails when a named bench, test or example is not packed.
 - Python: the workflow `wheels.yml` builds a source package (it needs no built C library) and wheels for free-threaded Python 3.14t; both are artifacts named `extra-...` and are not published.
 - WebAssembly and JavaScript: the 13 `rs_gf2m` functions (call numbers 60 to 72, `gf2mAdd` to `rs2mDecodeBytes`), with a replay test of the reference file.
 - Go and Ada: native ports of the `rs_gf2m` functions (Reed-Solomon over GF(2^m), with byte versions).
@@ -10,8 +18,9 @@
 - C release: new archives for Windows on ARM64 and for the processor levels x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
 - New Rust module `ntt`: the number-theoretic transform `ntt` and `intt`, the root finder `ntt_root`, and the exact convolutions `convolve_mod` (linear) and `convolve_cyclic_mod`, in a prime field, with caller buffers and no allocation.
 - New R user page `r/README.md`: install, a complete example with its real output, how to read an error, and each function with its inputs and result. The field types, extension fields and transforms are named there as not in R.
-- R: new functions `ntt`, `intt` and `convolve_mod` over the C library. A number above 2^53 must be text of digits; the error names that limit.
+- R: new functions `ntt`, `intt`, `convolve_mod`, `ntt_root` and `convolve_cyclic_mod` over the C library. A number above 2^53 must be text of digits; the error names that limit.
 - Python, Fortran and Java: new functions `ntt`, `intt`, `convolve_mod`, `ntt_root` and `convolve_cyclic_mod` (Java: `nttRoot`, `convolveCyclicMod`) over the C library, with tests in `python/tests/test_ntt_replay.py`, `fortran/test/replay.f90` and `NttReplayTest`, which replay `tests/data/ntt.tsv`.
+- COBOL and Excel XLL: new functions `ntt`, `intt`, `convolve_mod`, `ntt_root` and `convolve_cyclic_mod` over the C library, with a replay of `tests/data/ntt.tsv` and `tests/data/ntt_more.tsv` (`cobol/tests/replay.cob`, the XLL harness) and the user pages `cobol/README.md` and `docs/excel-xll.md`. MATLAB, Octave and the Excel add-in already had the five functions.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 

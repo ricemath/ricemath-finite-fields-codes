@@ -24,7 +24,7 @@ its wide-integer formulas into the XLL without adapting the bit representation.
 
 ## Functions
 
-The table lists all 44 registered UDFs in Excel argument order. All units are
+The table lists all 49 registered UDFs in Excel argument order. All units are
 counts, bits, symbols, or dimensionless integers; there are no physical units.
 The C names have the common prefix `rm_finitefieldscodes_`. See the
 [C API](c-api.md) for its output buffers and error-detail argument, which are
@@ -94,6 +94,24 @@ zero-based symbol indexes, unique and below n; correction obeys `2e + v <= n-k`.
 | `FFCODES.WEIGHT_DISTRIBUTION` | `field`: prime modulus; `n`: symbol length 1..64; `k`: dimension 0..n, field^k <=2^24; `generator`: k*n coefficients, row-major. | `rm_finitefieldscodes_weight_distribution` |
 | `FFCODES.KRAWTCHOUK` | `q`: u32 alphabet size >=2; `n`: u32 symbol length; `j,x`: u32 weights 0..n. | `rm_finitefieldscodes_krawtchouk` |
 | `FFCODES.MACWILLIAMS` | `q`: u32 alphabet size >=2; `n`: symbol length <=64; `k`: u32 code dimension <=n; `a`: n+1 W weight counts. | `rm_finitefieldscodes_macwilliams` |
+| `FFCODES.NTT` | `field`: prime modulus; `root`: primitive root of unity of order n; `data`: n values below the modulus, n a power of two that divides field-1 (n up to 512). | `rm_finitefieldscodes_ntt` |
+| `FFCODES.INTT` | `field`: prime modulus; `root`: the root of the forward transform; `data`: n values below the modulus, n a power of two that divides field-1 (n up to 512). | `rm_finitefieldscodes_intt` |
+| `FFCODES.CONVOLVE_MOD` | `field`: prime modulus; `a`, `b`: non-empty ranges of values below the modulus; the next power of two at or above len(a)+len(b)-1 divides field-1 and is at most 512. | `rm_finitefieldscodes_convolve_mod` |
+| `FFCODES.NTT_ROOT` | `field`: prime modulus; `n`: transform length, a power of two that divides field-1. | `rm_finitefieldscodes_ntt_root` |
+| `FFCODES.CONVOLVE_CYCLIC_MOD` | `field`: prime modulus; `a`, `b`: ranges of the same length n, a power of two that divides field-1 (n up to 512), values below the modulus. | `rm_finitefieldscodes_convolve_cyclic_mod` |
+| `FFCODES.GF2M_ADD` | `m`: field degree 2..16; `poly`: field polynomial as bits; `a,b`: symbols below 2^16. | `rm_finitefieldscodes_gf2m_add` |
+| `FFCODES.GF2M_MUL` | `m,poly`: field; `a,b`: symbols below 2^16. | `rm_finitefieldscodes_gf2m_mul` |
+| `FFCODES.GF2M_POW` | `m,poly`: field; `a`: symbol; `e`: W, the exponent. | `rm_finitefieldscodes_gf2m_pow` |
+| `FFCODES.GF2M_INV` | `m,poly`: field; `a`: non-zero symbol. | `rm_finitefieldscodes_gf2m_inv` |
+| `FFCODES.GF2M_FILL_TABLES` | `m`: field degree 2..8 (the result has 2^m exponent cells, then 2^m logarithm cells); `poly`: field polynomial. | `rm_finitefieldscodes_gf2m_fill_tables` |
+| `FFCODES.GF2M_MUL_TABLES` | `m,poly`: field; `exp`, `log`: the two halves of the result of GF2M_FILL_TABLES; `a,b`: symbols. | `rm_finitefieldscodes_gf2m_mul_tables` |
+| `FFCODES.RS2M_GENERATOR` | `m,poly`: field; `parity`: n-k; `first_root`: exponent of the first root. | `rm_finitefieldscodes_rs2m_generator` |
+| `FFCODES.RS2M_ENCODE` | `m,poly`: field; `n,k`: code length and dimension in symbols; `first_root`; `message`: k symbols. The result is n symbols, parity first. | `rm_finitefieldscodes_rs2m_encode` |
+| `FFCODES.RS2M_SYNDROMES` | `m,poly,n,k,first_root`: code; `word`: n symbols. The result is n-k symbols. | `rm_finitefieldscodes_rs2m_syndromes` |
+| `FFCODES.RS2M_DECODE` | `m,poly,n,k,first_root`: code; `word`: n symbols; `erasures`: zero-based positions, a blank cell is ignored. The result is the count of corrected symbols, then n symbols. | `rm_finitefieldscodes_rs2m_decode` |
+| `FFCODES.RS2M_ENCODE_BYTES` | As RS2M_ENCODE with m = 8; `message`: k bytes (cells below 256). | `rm_finitefieldscodes_rs2m_encode_bytes` |
+| `FFCODES.RS2M_SYNDROMES_BYTES` | As RS2M_SYNDROMES with m = 8; `word`: n bytes. | `rm_finitefieldscodes_rs2m_syndromes_bytes` |
+| `FFCODES.RS2M_DECODE_BYTES` | As RS2M_DECODE with m = 8; `word`: n bytes. The result is the count of corrected symbols, then n bytes. | `rm_finitefieldscodes_rs2m_decode_bytes` |
 
 Primality, irreducibility and primitivity tests return numeric 0 or 1.
 Dimensions and syndromes with u32 outputs return ordinary numbers. All u64
@@ -119,6 +137,12 @@ Excel error values are `xlerrValue = 15` and `xlerrNum = 36`; XLOPER12 tags
 used here are number 1, string 2, boolean 4, error 16, multi 64 and integer
 2048, with DLL-free flag 16384. No enum argument selects a code family;
 the UDF name selects it.
+
+For GF(2^m), `m` is 2..16 and `poly` is a primitive field polynomial including its
+leading bit (for example 285 for m = 8). A result of 1 to 512 cells is a row;
+the codes need n of 512 or less. The functions with a 64-bit argument or result
+use raw double bits, as above. All 13 `gf2m_*` and `rs2m_*` functions of the C
+library are here; none of them takes a callback.
 
 ## Errors
 

@@ -1,0 +1,390 @@
+# One table per public function. See README.md in this folder for the form.
+
+["ExtField::add"]
+kind = "definition"
+method = "docs/methods/ext.md#extfieldadd"
+note = "Coefficient-wise sum."
+
+["ExtField::frobenius"]
+kind = "definition"
+method = "docs/methods/ext.md#extfieldfrobenius"
+note = "The map a -> a^p."
+
+["ExtField::inv"]
+kind = "algorithm"
+method = "docs/methods/ext.md#extfieldinv"
+refs = [
+  { work = "gathen2013", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Extended Euclid on the modulus and a."
+
+["ExtField::min_poly"]
+kind = "algorithm"
+method = "docs/methods/ext.md#extfieldmin_poly"
+refs = [
+  { work = "lidl1997", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "First linear dependence among 1, a, a^2, ..., a^m by Gauss-Jordan elimination."
+
+["ExtField::mul"]
+kind = "definition"
+method = "docs/methods/ext.md#extfieldmul"
+note = "Polynomial product reduced modulo the field polynomial."
+
+["ExtField::new"]
+kind = "definition"
+method = "docs/methods/ext.md#extfieldnew"
+note = "Checks a monic modulus of degree 1..=32; irreducibility is not checked."
+
+["ExtField::norm"]
+kind = "textbook"
+method = "docs/methods/ext.md#extfieldnorm"
+refs = [
+  { work = "lidl1997", locator = "missing", read = "none", role = "formula" },
+]
+note = "Computed as the determinant of the matrix of multiplication by a."
+
+["ExtField::order"]
+kind = "algorithm"
+method = "docs/methods/ext.md#extfieldorder"
+refs = [
+  { work = "lidl1997", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Start at p^m - 1 and divide out each prime factor while a^(e/q) = 1."
+
+["ExtField::pow"]
+kind = "definition"
+method = "docs/methods/ext.md#extfieldpow"
+note = "Repeated product a^e reduced modulo the field polynomial."
+
+["ExtField::sub"]
+kind = "definition"
+method = "docs/methods/ext.md#extfieldsub"
+note = "Coefficient-wise difference."
+
+["ExtField::trace"]
+kind = "textbook"
+method = "docs/methods/ext.md#extfieldtrace"
+refs = [
+  { work = "lidl1997", locator = "missing", read = "none", role = "formula" },
+]
+note = "Computed as the trace of the matrix of multiplication by a."
+
+["Fp::add"]
+kind = "definition"
+method = "docs/methods/field.md#fpadd"
+note = "(a + b) mod p."
+
+["Fp::div"]
+kind = "definition"
+method = "docs/methods/field.md#fpdiv"
+note = "a times the inverse of b."
+
+["Fp::inv"]
+kind = "textbook"
+method = "docs/methods/field.md#fpinv"
+refs = [
+  { work = "lidl1997", locator = "missing", read = "none", role = "formula" },
+]
+note = "a^(p-2) mod p, by Fermat's little theorem."
+
+["Fp::mul"]
+kind = "definition"
+method = "docs/methods/field.md#fpmul"
+note = "(a * b) mod p."
+
+["Fp::neg"]
+kind = "definition"
+method = "docs/methods/field.md#fpneg"
+note = "(0 - a) mod p."
+
+["Fp::new"]
+kind = "definition"
+method = "docs/methods/field.md#fpnew"
+note = "Accepts p when is_prime(p) is true."
+
+["Fp::order"]
+kind = "algorithm"
+method = "docs/methods/field.md#fporder"
+refs = [
+  { work = "lidl1997", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Start at p - 1 and divide out each prime factor while a^(e/q) = 1."
+
+["Fp::pow"]
+kind = "algorithm"
+method = "docs/methods/field.md#fppow"
+refs = [
+  { work = "montgomery1985", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Square and multiply in Montgomery form for odd p; plain 128-bit products for p = 2."
+
+["Fp::primitive_root"]
+kind = "definition"
+method = "docs/methods/field.md#fpprimitive_root"
+note = "The smallest g in 1..p whose order is p - 1."
+
+["Fp::reduce"]
+kind = "definition"
+method = "docs/methods/field.md#fpreduce"
+note = "a mod p."
+
+["Fp::sub"]
+kind = "definition"
+method = "docs/methods/field.md#fpsub"
+note = "(a - b) mod p."
+
+["bch_decode"]
+kind = "algorithm"
+method = "docs/methods/bch_decode.md#bch_decode"
+refs = [
+  { work = "massey1969", locator = "missing", read = "none", role = "algorithm" },
+  { work = "bose1960", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Syndromes, Berlekamp-Massey locator, search over all n positions, recheck of the syndromes."
+
+["bch_dimension"]
+kind = "definition"
+method = "docs/methods/bch.md#bch_dimension"
+note = "k = n - deg g."
+
+["bch_encode"]
+kind = "derived"
+method = "docs/methods/bch.md#bch_encode"
+refs = [
+  { work = "macwilliams1977", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Systematic encoding by one polynomial remainder; derived in the method section."
+
+["bch_generator"]
+kind = "textbook"
+method = "docs/methods/bch.md#bch_generator"
+refs = [
+  { work = "macwilliams1977", locator = "missing", read = "none", role = "formula" },
+  { work = "lidl1997", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Product of the distinct minimal polynomials of alpha^1..alpha^2t, as the code builds it."
+
+["bch_syndromes"]
+kind = "definition"
+method = "docs/methods/bch.md#bch_syndromes"
+note = "S_j = word(alpha^j), the definition of a syndrome."
+
+["convolve_cyclic_mod"]
+kind = "textbook"
+method = "docs/methods/ntt.md#convolve_cyclic_mod"
+refs = [
+  { work = "gathen2013", locator = "missing", read = "none", role = "formula" },
+]
+note = "Convolution theorem: transform, multiply point by point, transform back."
+
+["convolve_mod"]
+kind = "textbook"
+method = "docs/methods/ntt.md#convolve_mod"
+refs = [
+  { work = "gathen2013", locator = "missing", read = "none", role = "formula" },
+]
+note = "The same, with zero padding to a power of two."
+
+["count_irreducible"]
+kind = "textbook"
+method = "docs/methods/irreducible.md#count_irreducible"
+refs = [
+  { work = "lidl1997", locator = "missing", read = "none", role = "formula" },
+]
+note = "(1/m) sum of mu(d) p^(m/d) over d dividing m."
+
+["count_primitive"]
+kind = "textbook"
+method = "docs/methods/irreducible.md#count_primitive"
+refs = [
+  { work = "lidl1997", locator = "missing", read = "none", role = "formula" },
+]
+note = "phi(p^m - 1) / m."
+
+["cyclic_encode"]
+kind = "derived"
+method = "docs/methods/bch.md#cyclic_encode"
+note = "Systematic cyclic encoding; derived in the method section."
+
+["equal_degree_factorization"]
+kind = "algorithm"
+method = "docs/methods/factor.md#equal_degree_factorization"
+refs = [
+  { work = "cantor1981", locator = "missing", read = "none", role = "algorithm" },
+  { work = "gathen2013", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Random trial split with the splitmix64 generator and gcd."
+
+["extended_hamming_decode"]
+kind = "algorithm"
+method = "docs/methods/hamming.md#extended_hamming_decode"
+refs = [
+  { work = "macwilliams1977", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Syndrome and overall parity decide: fix one bit, or fail on two."
+
+["extended_hamming_encode"]
+kind = "algorithm"
+method = "docs/methods/hamming.md#extended_hamming_encode"
+refs = [
+  { work = "hamming1950", locator = "missing", read = "none", role = "see-also" },
+  { work = "macwilliams1977", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Hamming word plus an overall parity bit at position 2^r."
+
+["factor"]
+kind = "algorithm"
+method = "docs/methods/factor.md#factor"
+refs = [
+  { work = "gathen2013", locator = "missing", read = "none", role = "algorithm" },
+  { work = "cantor1981", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Squarefree, distinct-degree, then equal-degree split."
+
+["first_irreducible"]
+kind = "definition"
+method = "docs/methods/irreducible.md#first_irreducible"
+note = "The first irreducible polynomial in the code's search order."
+
+["first_primitive"]
+kind = "definition"
+method = "docs/methods/irreducible.md#first_primitive"
+note = "The first primitive polynomial in the same order."
+
+["gilbert_varshamov_bound"]
+kind = "published"
+method = "docs/methods/bounds.md#gilbert_varshamov_bound"
+refs = [
+  { work = "gilbert1952", locator = "missing", read = "none", role = "formula" },
+]
+note = "ceil(q^n / V(n,d-1)); the Varshamov form is not claimed."
+
+["griesmer_length"]
+kind = "published"
+method = "docs/methods/bounds.md#griesmer_length"
+refs = [
+  { work = "griesmer1960", locator = "missing", read = "none", role = "formula" },
+]
+note = "Sum of ceil(d/q^i) for i = 0..k-1."
+
+["hamming_bound"]
+kind = "published"
+method = "docs/methods/bounds.md#hamming_bound"
+refs = [
+  { work = "hamming1950", locator = "missing", read = "none", role = "formula" },
+  { work = "macwilliams1977", locator = "missing", read = "none", role = "see-also" },
+]
+note = "floor(q^n / V(n,(d-1)/2))."
+
+["hamming_decode"]
+kind = "algorithm"
+method = "docs/methods/hamming.md#hamming_decode"
+refs = [
+  { work = "hamming1950", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "The syndrome is the position of the wrong bit."
+
+["hamming_encode"]
+kind = "algorithm"
+method = "docs/methods/hamming.md#hamming_encode"
+refs = [
+  { work = "hamming1950", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Data bits in non-power-of-two positions, parity at the powers of two."
+
+["hamming_syndrome"]
+kind = "definition"
+method = "docs/methods/hamming.md#hamming_syndrome"
+note = "XOR of the positions (1-based) of the set bits."
+
+["intt"]
+kind = "textbook"
+method = "docs/methods/ntt.md#intt"
+refs = [
+  { work = "cooley1965", locator = "missing", read = "none", role = "see-also" },
+  { work = "lidl1997", locator = "missing", read = "none", role = "formula" },
+]
+note = "The same transform with root^-1, then a scale by n^-1."
+
+["is_irreducible"]
+kind = "algorithm"
+method = "docs/methods/irreducible.md#is_irreducible"
+refs = [
+  { work = "rabin1980", locator = "missing", read = "none", role = "algorithm" },
+  { work = "gathen2013", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Rabin test with x^(p^k) tables."
+
+["is_prime"]
+kind = "algorithm"
+method = "docs/methods/field.md#is_prime"
+refs = [
+  { work = "lidl1997", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Small primes, then strong probable-prime tests with seven fixed bases; the bases are from the code and no source was read for them."
+
+["is_primitive"]
+kind = "definition"
+method = "docs/methods/irreducible.md#is_primitive"
+note = "f is irreducible, f(0) is nonzero and the order of x is p^m - 1."
+
+["ntt"]
+kind = "algorithm"
+method = "docs/methods/ntt.md#ntt"
+refs = [
+  { work = "cooley1965", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Iterative radix-2 transform with bit-reversal order."
+
+["ntt_root"]
+kind = "derived"
+method = "docs/methods/ntt.md#ntt_root"
+note = "g^((p-1)/n) for the primitive root g; derived in the method section."
+
+["order_of_x"]
+kind = "algorithm"
+method = "docs/methods/irreducible.md#order_of_x"
+refs = [
+  { work = "lidl1997", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Order of x modulo f, found by dividing out prime factors of p^m - 1."
+
+["plotkin_bound"]
+kind = "published"
+method = "docs/methods/bounds.md#plotkin_bound"
+refs = [
+  { work = "plotkin1960", locator = "missing", read = "none", role = "formula" },
+]
+note = "Four parameter cases as the code writes them."
+
+["qr_generators"]
+kind = "textbook"
+method = "docs/methods/bch.md#qr_generators"
+refs = [
+  { work = "macwilliams1977", locator = "missing", read = "none", role = "formula" },
+]
+note = "Idempotent and gcd route of the code; no source was read."
+
+["singleton_bound"]
+kind = "published"
+method = "docs/methods/bounds.md#singleton_bound"
+refs = [
+  { work = "singleton1964", locator = "missing", read = "none", role = "formula" },
+]
+note = "q^(n-d+1)."
+
+["sphere_volume"]
+kind = "definition"
+method = "docs/methods/bounds.md#sphere_volume"
+note = "Sum over i of C(n,i)(q-1)^i, the count of words in a Hamming ball."
+
+["ExtField::*"]
+kind = "definition"
+method = "docs/methods/ext.md#extfielddegree"
+note = "Accessor for the degree m."
+
+["Fp::*"]
+kind = "definition"
+method = "docs/methods/field.md#fpmodulus"
+note = "Accessor for the modulus p."

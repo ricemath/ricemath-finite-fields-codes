@@ -19,6 +19,7 @@ formula: "rows = evaluations of the monomials of degree <= r at the 2^m points; 
 range_note: "m in 1..=6 (else InvalidInput m), r in 0..=m (InvalidInput r); message below 2^k; word below 2^(2^m); a tie of the votes: DecodingFailure; ML always selects a nearest word, soft.len() = 2^m and abs(soft[j]) <= 2^20 (InvalidInput soft), positive favours zero; errors = distance to hard word (soft[j] < 0)"
 citations:
   - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
+    work: macwilliams1977
     locator: "missing"
     read: none
   - source: "Reed, I. S., A class of multiple-error-correcting codes and the decoding scheme (paper, 1954; not read in the seed session)"

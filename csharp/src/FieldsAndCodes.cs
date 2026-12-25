@@ -27,7 +27,7 @@ public readonly record struct DecodedSymbols(uint[] Symbols, ulong Errors);
 public readonly record struct Factor(uint Multiplicity, uint[] Coeffs);
 
 /// <summary>Finite-field and code functions. Each method calls the C library and returns exact integers.</summary>
-public static class FieldsAndCodes
+public static partial class FieldsAndCodes
 {
     /// <summary>The version text of the C library.</summary>
     public static string Version() => Marshal.PtrToStringUTF8(Native.Version()) ?? string.Empty;

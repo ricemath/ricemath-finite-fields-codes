@@ -57,9 +57,16 @@ fi
 bad=$(printf '%s\n' "$tracked" | grep -E "$scratch_re" || true)
 if [ -n "$bad" ]; then fail "tracked scratch, build or object file (git rm it and ignore it): $bad"; fi
 
+step "bibliography register: functions, methods, sources and written files"
+python3 -I tools/bibliography.py --check
+
 step "user pages: plain words, footer and banned text"
 python3 tools/check_pages.py --self-test
 python3 tools/check_pages.py
+
+step "user text: no plan row, no task name in pages, citations or doc comments; check and self-test"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 
 step "workflow actions are pinned by full commit hash"
 pin_re='^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]*[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+@[0-9a-fA-F]{40}[[:space:]]+#[[:space:]]*[^[:space:]]+[[:space:]]*$'
@@ -241,7 +248,7 @@ ALLOWED = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
-PREFIXES = ("src/", "tests/", "examples/")
+PREFIXES = ("src/", "tests/", "examples/", "benches/")
 # Extra paths of the Cargo.toml include list; src/lib.rs reads each (docs/release-checklist-0.1.md).
 EXTRA = ("docs/validation-report.json", "docs/release-checklist-0.1.md")
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
@@ -285,6 +292,10 @@ if size > LIMIT:
     fail(f"archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
+
+step "crates.io package: every named bench, test and example file is packed (standard-library check)"
+python3 -I tools/check_package_files.py --self-test
+cargo package --list --allow-dirty --offline | python3 -I tools/check_package_files.py
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -522,6 +533,10 @@ node wasm/tests/replay.mjs target/wasm/finite_fields_codes.wasm target/wasm/fixt
 node wasm/tests/rs_gf2m.mjs target/wasm/finite_fields_codes.wasm
 node --test wasm/tests/readme.mjs
 
+step "WebAssembly: number theoretic transform precision above 2^53 and combined size limits"
+node wasm/tests/ntt-precision.mjs target/wasm/finite_fields_codes.wasm
+node wasm/tests/ntt-limits.mjs target/wasm/finite_fields_codes.wasm
+
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '
   $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
@@ -590,6 +605,7 @@ JAVA_NATIVE=(-Dricemath.finite-fields-codes.lib="$PWD/target/release/libricemath
 java "${JAVA_NATIVE[@]}" BindingTest
 java "${JAVA_NATIVE[@]}" LoaderTest
 java "${JAVA_NATIVE[@]}" ReplayTest target/python/fixture_results.tsv
+java "${JAVA_NATIVE[@]}" Gf2mReplayTest
 java "${JAVA_NATIVE[@]}" NttReplayTest tests/data/ntt.tsv
 java "${JAVA_NATIVE[@]}" Example > target/java/example-actual.txt
 python3 -I - <<'JAVA_POM'
@@ -645,7 +661,7 @@ RICEMATH_FINITE_FIELDS_CODES_LIB="$PWD/target/release/libricemath_finite_fields_
 step "C#: pack the NuGet package for this platform, check its metadata and run the replay from it (target/nuget)"
 CS_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
 case "$(uname -m)" in x86_64) CS_RID=linux-x64 ;; aarch64) CS_RID=linux-arm64 ;; *) echo "no NuGet runtime folder for $(uname -m)"; exit 1 ;; esac
-rm -rf target/nuget target/nuget-native target/csharp/RiceMath.FiniteFieldsCodes.Tests-package
+rm -rf target/nuget target/nuget-native target/nuget-cache target/csharp/RiceMath.FiniteFieldsCodes.Tests-package
 mkdir -p target/nuget "target/nuget-native/$CS_RID/native"
 cp target/release/libricemath_finite_fields_codes_capi.so "target/nuget-native/$CS_RID/native/"
 dotnet pack csharp/src/RiceMath.FiniteFieldsCodes.csproj -c Release -o target/nuget
@@ -669,7 +685,7 @@ assert "<license type=\"expression\">MIT OR Apache-2.0</license>" in spec
 assert "<readme>README.md</readme>" in spec and "<repository " in spec and "<projectUrl>https://ricemath.com/</projectUrl>" in spec
 assert not re.search(r"<dependency ", spec), "the package has a dependency"
 NUGET_PACKAGE
-dotnet restore csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj -p:FromPackage=true "-p:PackageVersion=$CS_VERSION" -p:RestoreSources="$PWD/target/nuget"
+dotnet restore csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj -p:FromPackage=true "-p:PackageVersion=$CS_VERSION" -p:RestoreSources="$PWD/target/nuget" "-p:RestorePackagesPath=$PWD/target/nuget-cache"
 dotnet build csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj --no-restore --no-incremental -c Release -p:FromPackage=true "-p:PackageVersion=$CS_VERSION"
 env -u RICEMATH_FINITE_FIELDS_CODES_LIB \
   dotnet run --no-build -c Release --project csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj -p:FromPackage=true "-p:PackageVersion=$CS_VERSION" -- "$PWD"
@@ -818,16 +834,23 @@ clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_finitefieldscodes.xll target/xll/fixture_results.tsv tests/fixtures
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_finitefieldscodes.xll target/xll/fixture_results.tsv tests/fixtures tests/data/rs_gf2m.tsv
+python3 -I excel-xll/tests/check_coverage.py capi/include/ricemath_finitefieldscodes.h excel-xll docs/excel-xll.md
 
 step "COBOL: cases from the fixtures, build over the C library, replay and extra checks (cobol/)"
 mkdir -p target/cobol
-python3 -I cobol/tools/gen_cases.py tests/fixtures/values.tsv target/cobol/cases.txt
+python3 -I cobol/tools/gen_cases.py tests/fixtures/values.tsv target/cobol/cases.txt tests/data/ntt.tsv tests/data/ntt_more.tsv
 cargo build --offline --locked $J --release -p ricemath-finite-fields-codes-capi
 COBOL_OUTPUT=$(cobc -x -free -I cobol/copy -j=target/cobol/cases.txt -o target/cobol/replay cobol/tests/replay.cob \
   target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm)
 printf '%s\n' "$COBOL_OUTPUT"
 grep -q 'COBOL REPLAY OK' <<< "$COBOL_OUTPUT"
+python3 -I cobol/tools/check_coverage.py capi/include/ricemath_finitefieldscodes.h cobol
+python3 -I cobol/tools/gen_gf2m_cases.py tests/data/rs_gf2m.tsv target/cobol/gf2m_cases.txt
+GF2M_OUTPUT=$(cobc -x -free -I cobol/copy -j=target/cobol/gf2m_cases.txt -o target/cobol/gf2m cobol/tests/gf2m.cob \
+  target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm)
+printf '%s\n' "$GF2M_OUTPUT"
+grep -q 'COBOL GF2M REPLAY OK' <<< "$GF2M_OUTPUT"
 step "COBOL: example of cobol/README.md, output as in the page"
 cobc -x -free -I cobol/copy -j -o target/cobol/example cobol/examples/example.cob \
   target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm > target/cobol/example-actual.txt
@@ -840,7 +863,7 @@ awk '
 diff -u target/cobol/example-expected.txt target/cobol/example-actual.txt
 
 step "Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit tests (ada/)"
-node --test ada/tests/gate.test.mjs
+node --test ada/tests/gate.test.mjs ada/tests/coverage.test.mjs
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/obj"
 # Find AUnit: the project path first, then the Alire build folder.

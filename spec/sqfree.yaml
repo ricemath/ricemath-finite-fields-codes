@@ -14,6 +14,7 @@ formula: "square-free parts g_i with f = lead(f) prod g_i^i; distinct-degree par
 range_note: "f not zero, degree at most MAX_DEGREE, coefficients below p (else InvalidInput f); distinct-degree: f square-free (InvalidInput f); a short out: BufferTooSmall"
 citations:
   - source: "von zur Gathen, J. and Gerhard, J., Modern Computer Algebra (book; not read in the seed session)"
+    work: gathen2013
     locator: "missing"
     read: none
   - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"

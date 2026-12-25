@@ -1,7 +1,7 @@
 //! Dense polynomials over GF(p): sum, difference, scaling, product, division with remainder,
 //! monic greatest common divisor, value, derivative and arithmetic modulo a polynomial.
 //!
-//! Status: implemented (seed). A polynomial is a slice of coefficients, lowest degree first;
+//! A polynomial is a slice of coefficients, lowest degree first;
 //! trailing zeros are allowed and ignored, and the empty slice is the zero polynomial. Each
 //! coefficient must be below `p`, and the degree at most [`MAX_DEGREE`] (design point C3).
 //! Each function writes its result to the caller slice `out`, returns the result length `len`

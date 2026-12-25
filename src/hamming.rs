@@ -1,8 +1,7 @@
 //! Binary Hamming codes `[2^r - 1, 2^r - 1 - r, 3]` and the extended Hamming codes
 //! `[2^r, 2^r - 1 - r, 4]`, `r = 2..=6`, with words in a `u64`.
 //!
-//! Status: implemented. Row `HAMMING-CODES` writes this module and its test file
-//! `tests/hamming.rs`, and sets `status: implemented` in `spec/hamming.yaml`.
+//! The specification is in `spec/hamming.yaml` and the tests are in `tests/hamming.rs`.
 //!
 //! Functions:
 //!
@@ -129,6 +128,10 @@ fn extract_message(r: u32, word: u64) -> u64 {
 /// - [`extended_hamming_encode`]: adds an overall parity bit.
 ///
 /// Reading aid: [Hamming codes](https://en.wikipedia.org/wiki/Hamming_code).
+///
+/// # References
+/// - Method: `docs/methods/hamming.md#hamming_encode`.
+/// - algorithm: `Hamming 1950`, locator missing, not read.
 pub fn hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
     valid_r(r)?;
     let (_, k, _) = dimensions(r);
@@ -164,6 +167,9 @@ pub fn hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
 /// - [`rs_syndromes`](crate::rs_syndromes): the Reed-Solomon counterpart.
 ///
 /// Reading aid: [Hamming codes](https://en.wikipedia.org/wiki/Hamming_code).
+///
+/// # References
+/// - Method: `docs/methods/hamming.md#hamming_syndrome`.
 pub fn hamming_syndrome(r: u32, word: u64) -> Result<u32, Error> {
     valid_r(r)?;
     let (n, _, _) = dimensions(r);
@@ -205,6 +211,10 @@ pub fn hamming_syndrome(r: u32, word: u64) -> Result<u32, Error> {
 /// - [`extended_hamming_decode`]: also detects two errors.
 ///
 /// Reading aid: [Hamming codes](https://en.wikipedia.org/wiki/Hamming_code).
+///
+/// # References
+/// - Method: `docs/methods/hamming.md#hamming_decode`.
+/// - algorithm: `Hamming 1950`, locator missing, not read.
 pub fn hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error> {
     let syndrome = hamming_syndrome(r, word)?;
     let corrected = if syndrome == 0 {
@@ -243,6 +253,11 @@ pub fn hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error> {
 /// - [`hamming_encode`]: without the overall parity bit.
 ///
 /// Reading aid: [Hamming codes](https://en.wikipedia.org/wiki/Hamming_code).
+///
+/// # References
+/// - Method: `docs/methods/hamming.md#extended_hamming_encode`.
+/// - see-also: `Hamming 1950`, locator missing, not read.
+/// - algorithm: `MacWilliams and Sloane 1977`, locator missing, not read.
 pub fn extended_hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
     valid_r(r)?;
     let (_, k, _) = dimensions(r);
@@ -280,6 +295,10 @@ pub fn extended_hamming_encode(r: u32, message: u64) -> Result<u64, Error> {
 /// - [`hamming_decode`]: shorter words, no detection of two errors.
 ///
 /// Reading aid: [Hamming codes](https://en.wikipedia.org/wiki/Hamming_code).
+///
+/// # References
+/// - Method: `docs/methods/hamming.md#extended_hamming_decode`.
+/// - algorithm: `MacWilliams and Sloane 1977`, locator missing, not read.
 pub fn extended_hamming_decode(r: u32, word: u64) -> Result<BinaryDecoded, Error> {
     valid_r(r)?;
     let (n, _, total) = dimensions(r);

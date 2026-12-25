@@ -191,6 +191,8 @@ A zero syndrome alone does not prove that the received word is the one that was 
 
 **Method:** It tests `p` with a primality test and stores it.
 
+**Sources:** no outside source needed. Method: `docs/methods/field.md#fpnew`. Complete.
+
 ### Fp::modulus
 
 **In plain words:** Tells you the prime that the field wraps around at. You need it when you must loop over all numbers of the field.
@@ -206,6 +208,8 @@ A zero syndrome alone does not prove that the received word is the one that was 
 **It fails when:** It does not fail.
 
 **Method:** It returns the stored value.
+
+**Sources:** no outside source needed. Method: `docs/methods/field.md#fpmodulus`. Complete.
 
 ### Fp::reduce
 
@@ -223,6 +227,8 @@ A zero syndrome alone does not prove that the received word is the one that was 
 
 **Method:** It takes the remainder of `a` divided by `p`.
 
+**Sources:** no outside source needed. Method: `docs/methods/field.md#fpreduce`. Complete.
+
 ### Fp::add
 
 **In plain words:** Adds two numbers of the field. The answer wraps around at the prime.
@@ -238,6 +244,8 @@ A zero syndrome alone does not prove that the received word is the one that was 
 **It fails when:** It does not fail.
 
 **Method:** It adds with a wide integer and reduces the sum.
+
+**Sources:** no outside source needed. Method: `docs/methods/field.md#fpadd`. Complete.
 
 ### Fp::sub
 
@@ -255,6 +263,8 @@ A zero syndrome alone does not prove that the received word is the one that was 
 
 **Method:** It adds `p` to `a`, subtracts `b` and reduces the result.
 
+**Sources:** no outside source needed. Method: `docs/methods/field.md#fpsub`. Complete.
+
 ### Fp::neg
 
 **In plain words:** Gives the number that you add to the input to get zero.
@@ -270,6 +280,8 @@ A zero syndrome alone does not prove that the received word is the one that was 
 **It fails when:** It does not fail.
 
 **Method:** It returns `p` - `a`, or 0 when `a` is 0.
+
+**Sources:** no outside source needed. Method: `docs/methods/field.md#fpneg`. Complete.
 
 ### Fp::mul
 
@@ -287,6 +299,8 @@ A zero syndrome alone does not prove that the received word is the one that was 
 
 **Method:** It multiplies with a wide integer and reduces the product.
 
+**Sources:** no outside source needed. Method: `docs/methods/field.md#fpmul`. Complete.
+
 ### Fp::pow
 
 **In plain words:** Multiplies a number by itself many times, and keeps the answer in the field. You need it for large powers that you cannot do by hand.
@@ -302,6 +316,8 @@ A zero syndrome alone does not prove that the received word is the one that was 
 **It fails when:** It does not fail.
 
 **Method:** It uses repeated squaring. Odd primes use Montgomery multiplication for the repeated products; the even prime 2 uses ordinary modular multiplication. It uses a fixed number of temporary integers and no heap memory.
+
+**Sources:** Montgomery 1985 (not read). Method: `docs/methods/field.md#fppow`. Still a gap: no source was read for it.
 
 ### Fp::inv
 
@@ -319,6 +335,8 @@ A zero syndrome alone does not prove that the received word is the one that was 
 
 **Method:** It uses the extended Euclidean algorithm.
 
+**Sources:** Lidl and Niederreiter 1997 (not read). Method: `docs/methods/field.md#fpinv`. Still a gap: no source was read for it.
+
 ### Fp::div
 
 **In plain words:** Divides one number of the field by another. The answer is exact and it stays in the field.
@@ -334,6 +352,8 @@ A zero syndrome alone does not prove that the received word is the one that was 
 **It fails when:** `b` is 0.
 
 **Method:** It multiplies `a` by the inverse of `b`.
+
+**Sources:** no outside source needed. Method: `docs/methods/field.md#fpdiv`. Complete.
 
 ### Fp::order
 
@@ -351,6 +371,8 @@ A zero syndrome alone does not prove that the received word is the one that was 
 
 **Method:** It starts from `p` - 1 and removes each prime factor that it can.
 
+**Sources:** Lidl and Niederreiter 1997 (not read). Method: `docs/methods/field.md#fporder`. Still a gap: no source was read for it.
+
 ### Fp::primitive_root
 
 **In plain words:** Finds a number whose powers make every non-zero number of the field. You need it to build codes that use all the field.
@@ -367,6 +389,8 @@ A zero syndrome alone does not prove that the received word is the one that was 
 
 **Method:** It tests the candidates in order with the prime factors of `p` - 1.
 
+**Sources:** no outside source needed. Method: `docs/methods/field.md#fpprimitive_root`. Complete.
+
 ### is_prime
 
 **In plain words:** Tells you if a number is a prime. You need it before you make a field.
@@ -382,6 +406,8 @@ A zero syndrome alone does not prove that the received word is the one that was 
 **It fails when:** It does not fail.
 
 **Method:** It uses a fixed set of bases in the Miller-Rabin test, which is exact for all 32-bit numbers.
+
+**Sources:** Lidl and Niederreiter 1997 (not read). Method: `docs/methods/field.md#is_prime`. Still a gap: no source was read for it.
 
 ## Polynomials over a prime field
 
@@ -615,6 +641,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **Method:** It checks the polynomial and stores it.
 
+**Sources:** no outside source needed. Method: `docs/methods/ext.md#extfieldnew`. Complete.
+
 ### ExtField::add
 
 **In plain words:** Adds two elements of an extension field.
@@ -630,6 +658,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 **It fails when:** An input has a wrong length or a coefficient that is not below `p`, or `out` is too short.
 
 **Method:** It adds the coefficients one by one.
+
+**Sources:** no outside source needed. Method: `docs/methods/ext.md#extfieldadd`. Complete.
 
 ### ExtField::sub
 
@@ -647,6 +677,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **Method:** It subtracts the coefficients one by one.
 
+**Sources:** no outside source needed. Method: `docs/methods/ext.md#extfieldsub`. Complete.
+
 ### ExtField::mul
 
 **In plain words:** Multiplies two elements of an extension field.
@@ -662,6 +694,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 **It fails when:** An input has a wrong length or a coefficient that is not below `p`, or `out` is too short.
 
 **Method:** It multiplies the polynomials and takes the remainder by the modulus.
+
+**Sources:** no outside source needed. Method: `docs/methods/ext.md#extfieldmul`. Complete.
 
 ### ExtField::inv
 
@@ -679,6 +713,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **Method:** It uses the extended Euclidean algorithm for polynomials.
 
+**Sources:** von zur Gathen and Gerhard 2013 (not read). Method: `docs/methods/ext.md#extfieldinv`. Still a gap: no source was read for it.
+
 ### ExtField::pow
 
 **In plain words:** Multiplies an element by itself many times.
@@ -694,6 +730,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 **It fails when:** An input is not valid, or `out` is too short.
 
 **Method:** It uses repeated squaring.
+
+**Sources:** no outside source needed. Method: `docs/methods/ext.md#extfieldpow`. Complete.
 
 ### ExtField::frobenius
 
@@ -711,6 +749,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **Method:** It uses the power function with the exponent `p`.
 
+**Sources:** no outside source needed. Method: `docs/methods/ext.md#extfieldfrobenius`. Complete.
+
 ### ExtField::trace
 
 **In plain words:** Gives one number of the small field that sums up an element of the large field.
@@ -726,6 +766,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 **It fails when:** An input is not valid.
 
 **Method:** It adds the diagonal entries of the multiplication matrix. For an irreducible modulus, this equals adding the element and its images under the Frobenius map.
+
+**Sources:** Lidl and Niederreiter 1997 (not read). Method: `docs/methods/ext.md#extfieldtrace`. Still a gap: no source was read for it.
 
 ### ExtField::norm
 
@@ -743,6 +785,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **Method:** It computes the determinant of the multiplication matrix by Gaussian elimination. For an irreducible modulus, this equals multiplying the element by its images under the Frobenius map.
 
+**Sources:** Lidl and Niederreiter 1997 (not read). Method: `docs/methods/ext.md#extfieldnorm`. Still a gap: no source was read for it.
+
 ### ExtField::min_poly
 
 **In plain words:** Finds the smallest polynomial over the small field that has the element as a root. You need it to build BCH codes.
@@ -759,6 +803,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **Method:** It finds the first linear dependence among successive powers by Gaussian elimination. For an irreducible modulus, this equals multiplying the factors `x` minus each distinct conjugate of the element.
 
+**Sources:** Lidl and Niederreiter 1997 (not read). Method: `docs/methods/ext.md#extfieldmin_poly`. Still a gap: no source was read for it.
+
 ### ExtField::order
 
 **In plain words:** Tells you how many times you must multiply an element by itself to get 1.
@@ -774,6 +820,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 **It fails when:** `a` is zero, or an input is not valid.
 
 **Method:** It starts from the size of the group and removes each prime factor that it can.
+
+**Sources:** Lidl and Niederreiter 1997 (not read). Method: `docs/methods/ext.md#extfieldorder`. Still a gap: no source was read for it.
 
 ## Factoring and irreducible polynomials
 
@@ -793,6 +841,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **Method:** It uses the test of Rabin with powers of `x`.
 
+**Sources:** Rabin 1980 (not read), von zur Gathen and Gerhard 2013 (not read). Method: `docs/methods/irreducible.md#is_irreducible`. Still a gap: no source was read for it.
+
 ### order_of_x
 
 **In plain words:** Tells you how many times you must multiply `x` by itself, modulo a polynomial, to get 1.
@@ -808,6 +858,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 **It fails when:** An input is not valid, or `x` has no order modulo `f`.
 
 **Method:** It finds the order from the prime factors of the size of the group.
+
+**Sources:** Lidl and Niederreiter 1997 (not read). Method: `docs/methods/irreducible.md#order_of_x`. Still a gap: no source was read for it.
 
 ### is_primitive
 
@@ -825,6 +877,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **Method:** It tests if `f` is irreducible and if `x` has the largest possible order.
 
+**Sources:** no outside source needed. Method: `docs/methods/irreducible.md#is_primitive`. Complete.
+
 ### first_irreducible
 
 **In plain words:** Finds the first irreducible polynomial of a given degree. You need it when you want some modulus and you do not mind which.
@@ -841,6 +895,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **Method:** It tries monic polynomials in order and tests each one.
 
+**Sources:** no outside source needed. Method: `docs/methods/irreducible.md#first_irreducible`. Complete.
+
 ### first_primitive
 
 **In plain words:** Finds the first primitive polynomial of a given degree.
@@ -856,6 +912,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 **It fails when:** `m` is outside 1 to 64, or `out` is too short.
 
 **Method:** It tries monic polynomials in order and tests each one.
+
+**Sources:** no outside source needed. Method: `docs/methods/irreducible.md#first_primitive`. Complete.
 
 ### squarefree_factorization
 
@@ -905,6 +963,8 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **Method:** It uses the Cantor-Zassenhaus method with powers and gcds.
 
+**Sources:** Cantor and Zassenhaus 1981 (not read), von zur Gathen and Gerhard 2013 (not read). Method: `docs/methods/factor.md#equal_degree_factorization`. Still a gap: no source was read for it.
+
 ### factor
 
 **In plain words:** Splits a polynomial into its irreducible parts, with the number of times each part occurs. It answers the question: what is this polynomial made of?
@@ -921,13 +981,17 @@ An extension field element is a list of coefficients below `p`. The list has the
 
 **Method:** It runs the three steps in order: square-free, distinct-degree and equal-degree.
 
+**Sources:** von zur Gathen and Gerhard 2013 (not read), Cantor and Zassenhaus 1981 (not read). Method: `docs/methods/factor.md#factor`. Still a gap: no source was read for it.
+
 ## Number-theoretic transform
 
 The number-theoretic transform is the Fourier transform in a prime field. It gives exact whole-number results, so you can multiply long polynomials without rounding. The length `n` must be a power of two that divides `p - 1`. Every function works in buffers that you give it and allocates nothing.
 
-Python, Fortran and Java call the C library for [ntt](#ntt), [intt](#intt), [convolve_mod](#convolve_mod), [ntt_root](#ntt_root) and [convolve_cyclic_mod](#convolve_cyclic_mod) (Java: `ntt`, `intt`, `convolveMod`, `nttRoot`, `convolveCyclicMod`).
+Python, Fortran, R, Java and C# call the C library for [ntt](#ntt), [intt](#intt), [convolve_mod](#convolve_mod), [ntt_root](#ntt_root) and [convolve_cyclic_mod](#convolve_cyclic_mod) (Java: `ntt`, `intt`, `convolveMod`, `nttRoot`, `convolveCyclicMod`; C#: `Ntt`, `Intt`, `ConvolveMod`, `NttRoot`, `ConvolveCyclicMod`; R: `ntt`, `intt`, `convolve_mod`, `ntt_root`, `convolve_cyclic_mod`).
 
-Go, Ada and Perl have their own native code for [ntt](#ntt), [intt](#intt) and [convolve_mod](#convolve_mod). It gives the same exact results as the Rust code, and it does not call C or WebAssembly. These three languages do not have [ntt_root](#ntt_root) or [convolve_cyclic_mod](#convolve_cyclic_mod) yet. R calls the C library for [ntt](#ntt), [intt](#intt) and [convolve_mod](#convolve_mod); it does not have [ntt_root](#ntt_root) or [convolve_cyclic_mod](#convolve_cyclic_mod), because the C library has no call for them. In R a number above 2^53 must be written as text of digits, or the call stops with an error that names the 2^53 limit.
+COBOL calls the C library for all five (`CALL STATIC "rm_finitefieldscodes_ntt"` and so on). MATLAB, Octave, Excel and the Excel XLL have all five as well (in the XLL: `FFCODES.NTT`, `FFCODES.INTT`, `FFCODES.CONVOLVE_MOD`, `FFCODES.NTT_ROOT`, `FFCODES.CONVOLVE_CYCLIC_MOD`).
+
+Go, Ada and Perl have their own native code for [ntt](#ntt), [intt](#intt) and [convolve_mod](#convolve_mod). Perl, Go and Ada also have [convolve_cyclic_mod](#convolve_cyclic_mod); Perl also has [ntt_root](#ntt_root). It gives the same exact results as the Rust code, and it does not call C or WebAssembly. Go keeps the root finder private, so Go has no public [ntt_root](#ntt_root); pass a root that you know to `Ntt`. Ada does not have [ntt_root](#ntt_root): its transforms take a root from the caller, and its convolutions find their own root. In R a number above 2^53 must be written as text of digits, or the call stops with an error that names the 2^53 limit.
 
 ### ntt_root
 
@@ -944,6 +1008,8 @@ Go, Ada and Perl have their own native code for [ntt](#ntt), [intt](#intt) and [
 **It fails when:** `n` is zero, is not a power of two, or does not divide `p - 1`.
 
 **Method:** It raises the smallest primitive root to the power `(p - 1) / n`.
+
+**Sources:** no outside source needed. Method: `docs/methods/ntt.md#ntt_root`. Complete.
 
 **Example:** For `p = 17` and `n = 4` the result is 13.
 
@@ -963,6 +1029,8 @@ Go, Ada and Perl have their own native code for [ntt](#ntt), [intt](#intt) and [
 
 **Method:** It reorders the list by reversed bits, then combines pairs in `log n` rounds.
 
+**Sources:** Cooley and Tukey 1965 (not read). Method: `docs/methods/ntt.md#ntt`. Still a gap: no source was read for it.
+
 **Example:** For `p = 17`, `root = 4` and `data = [1, 2, 3, 4]` the result is `[10, 7, 15, 6]`.
 
 ### intt
@@ -980,6 +1048,8 @@ Go, Ada and Perl have their own native code for [ntt](#ntt), [intt](#intt) and [
 **It fails when:** The length is not a power of two or does not divide `p - 1`, a value is not below `p`, or `root` does not have order `n`.
 
 **Method:** It runs the forward steps with the inverse root, then multiplies by the inverse of `n`.
+
+**Sources:** Cooley and Tukey 1965 (not read), Lidl and Niederreiter 1997 (not read). Method: `docs/methods/ntt.md#intt`. Still a gap: no source was read for it.
 
 **Example:** For `p = 17`, `root = 4` and `data = [10, 7, 15, 6]` the result is `[1, 2, 3, 4]`.
 
@@ -999,6 +1069,8 @@ Go, Ada and Perl have their own native code for [ntt](#ntt), [intt](#intt) and [
 
 **Method:** It uses the transform, a product of entries, and the inverse transform.
 
+**Sources:** von zur Gathen and Gerhard 2013 (not read). Method: `docs/methods/ntt.md#convolve_mod`. Still a gap: no source was read for it.
+
 **Example:** For `p = 17`, `a = [1, 2]` and `b = [3, 4, 5]` the result is `[3, 10, 13, 10]`.
 
 ### convolve_cyclic_mod
@@ -1016,6 +1088,8 @@ Go, Ada and Perl have their own native code for [ntt](#ntt), [intt](#intt) and [
 **It fails when:** The length is not a power of two that divides `p - 1`, `b` has another length than `a`, a value is not below `p`, or a buffer is too short.
 
 **Method:** It uses the transform, a product of entries, and the inverse transform.
+
+**Sources:** von zur Gathen and Gerhard 2013 (not read). Method: `docs/methods/ntt.md#convolve_cyclic_mod`. Still a gap: no source was read for it.
 
 **Example:** For `p = 17`, `a = [1, 2]` and `b = [3, 4]` the result is `[11, 10]`.
 
@@ -1039,6 +1113,8 @@ All Hamming functions work on bit patterns that you pass as a whole number. Bit 
 
 **Method:** It places the data bits and sets each check bit to the parity of its group.
 
+**Sources:** Hamming 1950 (not read). Method: `docs/methods/hamming.md#hamming_encode`. Still a gap: no source was read for it.
+
 ### hamming_syndrome
 
 **In plain words:** Computes a check number for a received word. A zero means no error was found. Any other number is the place of the wrong bit.
@@ -1054,6 +1130,8 @@ All Hamming functions work on bit patterns that you pass as a whole number. Bit 
 **It fails when:** `r` is outside 2 to 6, or `word` has too many bits.
 
 **Method:** It adds, with exclusive or, the positions of all bits that are set.
+
+**Sources:** no outside source needed. Method: `docs/methods/hamming.md#hamming_syndrome`. Complete.
 
 ### hamming_decode
 
@@ -1071,6 +1149,8 @@ All Hamming functions work on bit patterns that you pass as a whole number. Bit 
 
 **Method:** It computes the syndrome and flips the bit that it points to.
 
+**Sources:** Hamming 1950 (not read). Method: `docs/methods/hamming.md#hamming_decode`. Still a gap: no source was read for it.
+
 ### extended_hamming_encode
 
 **In plain words:** Like the Hamming encoder, but it adds one more check bit. The receiver can then also see that two bits are wrong.
@@ -1087,6 +1167,8 @@ All Hamming functions work on bit patterns that you pass as a whole number. Bit 
 
 **Method:** It encodes with Hamming and adds an overall parity bit.
 
+**Sources:** Hamming 1950 (not read), MacWilliams and Sloane 1977 (not read). Method: `docs/methods/hamming.md#extended_hamming_encode`. Still a gap: no source was read for it.
+
 ### extended_hamming_decode
 
 **In plain words:** Repairs one wrong bit and reports when two bits are wrong, which it cannot repair.
@@ -1102,6 +1184,8 @@ All Hamming functions work on bit patterns that you pass as a whole number. Bit 
 **It fails when:** `r` is outside 2 to 6, `word` has too many bits, or two bits are wrong (a decoding failure).
 
 **Method:** It compares the syndrome with the overall parity.
+
+**Sources:** MacWilliams and Sloane 1977 (not read). Method: `docs/methods/hamming.md#extended_hamming_decode`. Still a gap: no source was read for it.
 
 ## BCH codes
 
@@ -1123,6 +1207,8 @@ BCH functions work on binary words. The length is `n = 2^m - 1`, and `m` is from
 
 **Method:** It multiplies the minimal polynomials of the first `2t` powers of the root.
 
+**Sources:** MacWilliams and Sloane 1977 (not read), Lidl and Niederreiter 1997 (not read). Method: `docs/methods/bch.md#bch_generator`. Still a gap: no source was read for it.
+
 ### bch_dimension
 
 **In plain words:** Tells you how many message bits one word of a BCH code holds.
@@ -1138,6 +1224,8 @@ BCH functions work on binary words. The length is `n = 2^m - 1`, and `m` is from
 **It fails when:** The code is not valid, as for the generator.
 
 **Method:** It subtracts the generator degree from `n`.
+
+**Sources:** no outside source needed. Method: `docs/methods/bch.md#bch_dimension`. Complete.
 
 ### bch_encode
 
@@ -1155,6 +1243,8 @@ BCH functions work on binary words. The length is `n = 2^m - 1`, and `m` is from
 
 **Method:** It shifts the message, divides by the generator and appends the remainder.
 
+**Sources:** MacWilliams and Sloane 1977 (not read). Method: `docs/methods/bch.md#bch_encode`. Complete.
+
 ### bch_syndromes
 
 **In plain words:** Computes the check values of a received word. They are all zero when the word is a codeword.
@@ -1171,6 +1261,8 @@ BCH functions work on binary words. The length is `n = 2^m - 1`, and `m` is from
 
 **Method:** It puts the powers of the root into the word polynomial.
 
+**Sources:** no outside source needed. Method: `docs/methods/bch.md#bch_syndromes`. Complete.
+
 ### bch_decode
 
 **In plain words:** Repairs a received word that has up to `t` wrong bits, and gives back the message.
@@ -1186,6 +1278,8 @@ BCH functions work on binary words. The length is `n = 2^m - 1`, and `m` is from
 **It fails when:** The code is not valid, the word is too large, or there are more than `t` wrong bits.
 
 **Method:** It finds the error positions from the syndromes and flips those bits.
+
+**Sources:** Massey 1969 (not read), Bose and Ray-Chaudhuri 1960 (not read). Method: `docs/methods/bch_decode.md#bch_decode`. Still a gap: no source was read for it.
 
 ## Reed-Solomon codes
 
@@ -1255,9 +1349,15 @@ Reed-Solomon functions work on lists of symbols. Each symbol is a number below t
 
 **Method:** It finds the error locator with the Berlekamp-Massey method, and finds the error values with the Forney method.
 
+<<<<<<< HEAD
 ## Reed-Solomon over GF(2^m) (Rust, C, Go, Ada and WebAssembly)
 
 These functions are in the Rust module `rs_gf2m` and are not at the crate root. The C library has them now, as `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode` and the three byte versions; see the [C page](../c-api.md). The field is passed as the two arguments `m` and `polynomial`, and symbols are `uint16_t` (`uint8_t` for bytes). There is no `float` version, as the crate has no float type. Go (`go/rs_gf2m.go`) and Ada (`Rs_Gf2m`) have all 13 functions as native ports, named on the [Go page](../go.md) and the [Ada page](../ada.md); they have no `scratch` argument. WebAssembly and JavaScript have them as `gf2mAdd`, `gf2mMul`, `gf2mPow`, `gf2mInv`, `gf2mFillTables`, `gf2mMulTables`, `rs2mGenerator`, `rs2mEncode`, `rs2mSyndromes`, `rs2mDecode` and the three byte versions, with no `scratch` argument; see the [WebAssembly page](../wasm.md). `gf2mFillTables` gives `exp` of `2^m - 1` and `log` of `2^m` symbols. The Excel add-in does not have them yet; its page says so. The other languages get them in later tasks. Each section has the same labels as the sections above.
+=======
+## Reed-Solomon over GF(2^m) (Rust, C, R, Perl, Java, C#, Fortran and MATLAB)
+
+These functions are in the Rust module `rs_gf2m` and are not at the crate root. The C library has them now, as `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode` and the three byte versions; see the [C page](../c-api.md). The field is passed as the two arguments `m` and `polynomial`, and symbols are `uint16_t` (`uint8_t` for bytes). There is no `float` version, as the crate has no float type. R, Perl and Java have all 13 functions: R and Perl by the same names (`gf2m_add`, `rs2m_encode` and so on; Perl in the module `Math::RiceMath::FiniteFieldsCodes::Gf2m`), Java as the methods `gf2mAdd`, `rs2mEncode` and so on; see the pages [R](../../r/README.md), [Perl](../perl.md) and [Java](../../java/README.md). C# has the methods `Gf2mAdd`, `Rs2mEncode` and so on, with the symbols as `ushort` (bytes as `byte`); see the [C# page](../../csharp/README.md). Fortran has `ffc_gf2m_add`, `ffc_rs2m_encode` and so on, with the symbols as `integer(c_int16_t)` that hold the same bits as the `uint16_t` of C (a symbol of 32768 or more is a negative number); see the [Fortran page](../../fortran/README.md). MATLAB and Octave have `gf2m_add`, `rs2m_encode` and so on in the package `ricemath.finitefieldscodes`, with `uint16` results; see the [MATLAB page](../matlab.md). COBOL has all 13 functions as `CALL STATIC "rm_finitefieldscodes_gf2m_add"` and so on, with the symbols as `BINARY-SHORT UNSIGNED` (bytes as `BINARY-CHAR UNSIGNED`) and the status as the `RETURNING` value; see the [COBOL page](../../cobol/README.md). The Excel XLL has all 13 functions as `FFCODES.GF2M_ADD`, `FFCODES.RS2M_ENCODE` and so on (a result of more than one value is a row of cells; `FFCODES.RS2M_DECODE` gives the count of corrected symbols first); see the [XLL page](../excel-xll.md). In those languages a bad input raises the error of the language, as for the other functions. The other languages get them in later tasks. Each section has the same labels as the sections above.
+>>>>>>> 6944e0cfbf3f55d526c280a274bbadd7fc2bc1b9
 
 #### Gf2m
 
@@ -1562,6 +1662,8 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 
 **Method:** It sums `n` choose `i` times `(q - 1)^i`, for `i` from 0 to `r`.
 
+**Sources:** no outside source needed. Method: `docs/methods/bounds.md#sphere_volume`. Complete.
+
 ### singleton_bound
 
 **In plain words:** Tells you the most codewords that a code of a given length and distance can have, by a simple rule.
@@ -1577,6 +1679,8 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 **It fails when:** An input is outside its range, or the result is too large.
 
 **Method:** It computes the power.
+
+**Sources:** Singleton 1964 (not read). Method: `docs/methods/bounds.md#singleton_bound`. Still a gap: no source was read for it.
 
 ### hamming_bound
 
@@ -1594,6 +1698,8 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 
 **Method:** It divides `q^n` by the sphere volume of radius `(d - 1) / 2`, rounded down.
 
+**Sources:** Hamming 1950 (not read), MacWilliams and Sloane 1977 (not read). Method: `docs/methods/bounds.md#hamming_bound`. Still a gap: no source was read for it.
+
 ### gilbert_varshamov_bound
 
 **In plain words:** Tells you how many codewords a code can surely have. A code of this size always exists.
@@ -1609,6 +1715,8 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 **It fails when:** An input is outside its range, or the result is too large.
 
 **Method:** It divides `q^n` by the sphere volume of radius `d - 1`, rounded up.
+
+**Sources:** Gilbert 1952 (not read). Method: `docs/methods/bounds.md#gilbert_varshamov_bound`. Still a gap: no source was read for it.
 
 ### plotkin_bound
 
@@ -1626,6 +1734,8 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 
 **Method:** It uses the Plotkin formula for `2d > n`.
 
+**Sources:** Plotkin 1960 (not read). Method: `docs/methods/bounds.md#plotkin_bound`. Still a gap: no source was read for it.
+
 ### griesmer_length
 
 **In plain words:** Tells you the shortest length that a code with `k` message symbols and distance `d` can have.
@@ -1641,6 +1751,8 @@ A bound tells you the best a code can do. The input `q` is the number of symbols
 **It fails when:** An input is outside its range, or the result is too large.
 
 **Method:** It sums `d` divided by `q^i`, rounded up, for `i` from 0 to `k` - 1.
+
+**Sources:** Griesmer 1960 (not read). Method: `docs/methods/bounds.md#griesmer_length`. Still a gap: no source was read for it.
 
 ## Weights and duals
 

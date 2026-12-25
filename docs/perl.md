@@ -162,6 +162,19 @@ Each function has its own section below. The table is an index: click a name to 
 | Reed-Solomon codes | [`rs_syndromes`](#rs_syndromes) | rs_syndromes |
 | Reed-Solomon codes | [`rs_decode`](#rs_decode) | rs_decode |
 | Reed-Solomon codes | [`rs_decode_erasures`](#rs_decode_erasures) | rs_decode_erasures |
+| Reed-Solomon codes over GF(2^m) | [`gf2m_add`](#gf2m_add) | gf2m_add |
+| Reed-Solomon codes over GF(2^m) | [`gf2m_mul`](#gf2m_mul) | gf2m_mul |
+| Reed-Solomon codes over GF(2^m) | [`gf2m_pow`](#gf2m_pow) | gf2m_pow |
+| Reed-Solomon codes over GF(2^m) | [`gf2m_inv`](#gf2m_inv) | gf2m_inv |
+| Reed-Solomon codes over GF(2^m) | [`gf2m_fill_tables`](#gf2m_fill_tables) | gf2m_fill_tables |
+| Reed-Solomon codes over GF(2^m) | [`gf2m_mul_tables`](#gf2m_mul_tables) | gf2m_mul_tables |
+| Reed-Solomon codes over GF(2^m) | [`rs2m_generator`](#rs2m_generator) | rs2m_generator |
+| Reed-Solomon codes over GF(2^m) | [`rs2m_encode`](#rs2m_encode) | rs2m_encode |
+| Reed-Solomon codes over GF(2^m) | [`rs2m_syndromes`](#rs2m_syndromes) | rs2m_syndromes |
+| Reed-Solomon codes over GF(2^m) | [`rs2m_decode`](#rs2m_decode) | rs2m_decode |
+| Reed-Solomon codes over GF(2^m) | [`rs2m_encode_bytes`](#rs2m_encode_bytes) | rs2m_encode_bytes |
+| Reed-Solomon codes over GF(2^m) | [`rs2m_syndromes_bytes`](#rs2m_syndromes_bytes) | rs2m_syndromes_bytes |
+| Reed-Solomon codes over GF(2^m) | [`rs2m_decode_bytes`](#rs2m_decode_bytes) | rs2m_decode_bytes |
 | Reed-Muller codes | [`rm_dimension`](#rm_dimension) | rm_dimension |
 | Reed-Muller codes | [`rm_generator`](#rm_generator) | rm_generator |
 | Reed-Muller codes | [`rm_encode`](#rm_encode) | rm_encode |
@@ -185,7 +198,7 @@ Every function takes plain Perl values. A polynomial is an array reference of co
 
 Not in this language: `Fp->reduce`, `Fp->add`, `Fp->sub`, `Fp->neg`, `Fp->mul`, `Fp->pow`, `Fp->inv`, `Fp->div`, `Fp->order`, `Fp->primitive_root`, `ntt_root`, `convolve_cyclic_mod`
 
-Reed-Solomon over GF(2^m) is not in Perl yet: `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode`, `rs2m_encode_bytes`, `rs2m_syndromes_bytes`, `rs2m_decode_bytes`. The C library has these functions. A later task adds the Perl functions. Until then, use the C library page.
+Reed-Solomon over GF(2^m) is in Perl: the functions `gf2m_*` and `rs2m_*` are in the module `Math::RiceMath::FiniteFieldsCodes::Gf2m`. They take the field as `m` and `poly`, not as one `Fp` object.
 
 Reason: `convolve_cyclic_mod` is not ported to Perl in this release. `ntt_root` is not ported because the Perl field class has no primitive-root helper inside the exported API; pass a root that you know, as in the examples.
 
@@ -1492,6 +1505,162 @@ print count_primitive( $f, 2 ), "\n";
 
 - **Method:** It uses the Euler totient of `p^m - 1`, divided by `m`.
 
+
+### `gf2m_add`
+
+- **In plain words:** Adds two symbols of GF(2^m). The sum is the bitwise exclusive or.
+
+- **Call:** `gf2m_add($m, $poly, $a, $b)`
+
+- **Inputs:** `m`, `poly`; `a` and `b`, symbols below `2^m`.
+
+- **Result:** The sum, one integer.
+
+- **Errors:** `m`, `poly` or a symbol is not valid (`InvalidInput`).
+
+### `gf2m_mul`
+
+- **In plain words:** Multiplies two symbols of GF(2^m) modulo the field polynomial.
+
+- **Call:** `gf2m_mul($m, $poly, $a, $b)`
+
+- **Inputs:** `m`, `poly`; `a` and `b`, symbols below `2^m`.
+
+- **Result:** The product, one integer.
+
+- **Errors:** `m`, `poly` or a symbol is not valid (`InvalidInput`).
+
+### `gf2m_pow`
+
+- **In plain words:** Raises a symbol of GF(2^m) to a power.
+
+- **Call:** `gf2m_pow($m, $poly, $a, $e)`
+
+- **Inputs:** `m`, `poly`; `a`, a symbol; `e`, the exponent (0 to 2^64-1).
+
+- **Result:** The power, one integer.
+
+- **Errors:** `m`, `poly`, `a` or `e` is not valid (`InvalidInput`).
+
+### `gf2m_inv`
+
+- **In plain words:** Gives the inverse of a non-zero symbol of GF(2^m).
+
+- **Call:** `gf2m_inv($m, $poly, $a)`
+
+- **Inputs:** `m`, `poly`; `a`, a symbol.
+
+- **Result:** The inverse, one integer.
+
+- **Errors:** `a` is zero (`NoInverse`), or an input is not valid (`InvalidInput`).
+
+### `gf2m_fill_tables`
+
+- **In plain words:** Makes the exponent table and the logarithm table of GF(2^m).
+
+- **Call:** `gf2m_fill_tables($m, $poly, \@exp, \@log)`
+
+- **Inputs:** `m`, `poly`; `exp`, a list of `2^m - 1` places; `log`, a list of `2^m` places.
+
+- **Result:** The tables, written to `exp` and `log`. The call returns `undef`.
+
+- **Errors:** A list is too short (`BufferTooSmall`), or `m` or `poly` is not valid (`InvalidInput`).
+
+### `gf2m_mul_tables`
+
+- **In plain words:** Multiplies two symbols with the tables of `gf2m_fill_tables`.
+
+- **Call:** `gf2m_mul_tables($m, $poly, \@exp, \@log, $a, $b)`
+
+- **Inputs:** `m`, `poly`; the two tables; `a` and `b`, symbols.
+
+- **Result:** The product, one integer.
+
+- **Errors:** A table is too short, or an input is not valid (`InvalidInput`).
+
+### `rs2m_generator`
+
+- **In plain words:** Gives the generator polynomial of a Reed-Solomon code over GF(2^m), lowest power first.
+
+- **Call:** `rs2m_generator($m, $poly, $parity, $first_root, \@out)`
+
+- **Inputs:** `m`, `poly`; `parity`, the number of check symbols `n - k`; `first_root`, the exponent of the first root; `out`, a list of `parity + 1` places.
+
+- **Result:** The coefficients, written to `out`. The call returns their count, `parity + 1`.
+
+- **Errors:** The field or the code is not valid (`InvalidInput`), or `out` is too short (`BufferTooSmall`).
+
+### `rs2m_encode`
+
+- **In plain words:** Turns a message into a Reed-Solomon codeword over GF(2^m). The check symbols come first.
+
+- **Call:** `rs2m_encode($m, $poly, $n, $k, $first_root, \@message, \@out)`
+
+- **Inputs:** `m`, `poly`, `n`, `k`, `first_root`; `message`, `k` symbols; `out`, a list of `n` places.
+
+- **Result:** The codeword, written to `out`. The call returns `undef`.
+
+- **Errors:** The code or the message is not valid (`InvalidInput`), or `out` is too short (`BufferTooSmall`).
+
+### `rs2m_syndromes`
+
+- **In plain words:** Computes the `n - k` check values of a word over GF(2^m). They are all zero when the word has no damage.
+
+- **Call:** `rs2m_syndromes($m, $poly, $n, $k, $first_root, \@word, \@out)`
+
+- **Inputs:** `m`, `poly`, `n`, `k`, `first_root`; `word`, `n` symbols; `out`, a list of `n - k` places.
+
+- **Result:** The values, written to `out`. The call returns `undef`.
+
+- **Errors:** The code or the word is not valid (`InvalidInput`), or `out` is too short (`BufferTooSmall`).
+
+### `rs2m_decode`
+
+- **In plain words:** Corrects errors and known erasures of a Reed-Solomon word over GF(2^m).
+
+- **Call:** `rs2m_decode($m, $poly, $n, $k, $first_root, \@word, \@erasures, \@out)`
+
+- **Inputs:** `m`, `poly`, `n`, `k`, `first_root`; `word`, `n` symbols; `erasures`, the erased places (each below `n`, at most `n - k`); `out`, a list of `n` places.
+
+- **Result:** The corrected word, written to `out`. The call returns the number of symbols that changed.
+
+- **Errors:** The input is not valid (`InvalidInput`), `out` is too short (`BufferTooSmall`), or the word has too many errors (`DecodingFailure`).
+
+### `rs2m_encode_bytes`
+
+- **In plain words:** The byte version of `rs2m_encode`, for the field with 256 elements.
+
+- **Call:** `rs2m_encode_bytes($m, $poly, $n, $k, $first_root, \@message, \@out)`
+
+- **Inputs:** As `rs2m_encode`, with `m` = 8 and byte values 0 to 255.
+
+- **Result:** As `rs2m_encode`.
+
+- **Errors:** As `rs2m_encode`, or `m` is not 8 (`InvalidInput`).
+
+### `rs2m_syndromes_bytes`
+
+- **In plain words:** The byte version of `rs2m_syndromes`, for the field with 256 elements.
+
+- **Call:** `rs2m_syndromes_bytes($m, $poly, $n, $k, $first_root, \@word, \@out)`
+
+- **Inputs:** As `rs2m_syndromes`, with `m` = 8 and byte values.
+
+- **Result:** As `rs2m_syndromes`.
+
+- **Errors:** As `rs2m_syndromes`, or `m` is not 8 (`InvalidInput`).
+
+### `rs2m_decode_bytes`
+
+- **In plain words:** The byte version of `rs2m_decode`, for the field with 256 elements.
+
+- **Call:** `rs2m_decode_bytes($m, $poly, $n, $k, $first_root, \@word, \@erasures, \@out)`
+
+- **Inputs:** As `rs2m_decode`, with `m` = 8 and byte values.
+
+- **Result:** As `rs2m_decode`.
+
+- **Errors:** As `rs2m_decode`, or `m` is not 8 (`InvalidInput`).
 
 ### `squarefree_factorization`
 

@@ -14,9 +14,11 @@ formula: "Lambda from the syndromes by Berlekamp-Massey; the error positions whe
 range_note: "as rs_syndromes; no codeword within floor((n - k)/2): DecodingFailure; rs_decode_erasures: distinct positions < n, f <= n-k, correct iff 2e+f <= n-k; counts changed symbols including erasures"
 citations:
   - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
+    work: macwilliams1977
     locator: "missing"
     read: none
   - source: "Massey, J. L., Shift-register synthesis and BCH decoding (paper, 1969; not read in the seed session)"
+    work: massey1969
     locator: "missing"
     read: none
   - source: "Forney, G. D., On decoding BCH codes (paper, 1965; not read in the seed session)"

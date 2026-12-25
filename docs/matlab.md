@@ -158,7 +158,23 @@ The table is the index. Each name links to its section. Polynomial coefficients 
 
 Not in this language: `Fp::new`, `Fp::modulus`, `Fp::reduce`, `Fp::add`, `Fp::sub`, `Fp::neg`, `Fp::mul`, `Fp::pow`, `Fp::inv`, `Fp::div`, `Fp::order`, `Fp::primitive_root`, `ExtField::new`, `ExtField::add`, `ExtField::sub`, `ExtField::mul`, `ExtField::inv`, `ExtField::pow`, `ExtField::frobenius`, `ExtField::trace`, `ExtField::norm`, `ExtField::min_poly`, `ExtField::order`
 
-Reed-Solomon over GF(2^m) is not in MATLAB and Octave yet: `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode`, `rs2m_encode_bytes`, `rs2m_syndromes_bytes`, `rs2m_decode_bytes`. The C library has these functions. A later task adds the MATLAB and Octave functions. Until then, use the C library page.
+Reed-Solomon over GF(2^m) is in MATLAB and Octave. The field is given by the two arguments `m` and `polynomial`. Symbols are whole numbers below 2^m. The functions return uint16 values (bytes versions: the word and the codeword are bytes, the syndromes are uint16). An input that is not valid gives the error `ricemath:finitefieldscodes:invalid_input`; a word that has too many errors gives `ricemath:finitefieldscodes:decoding_failure`; the inverse of zero is an error. With two output arguments, the second one holds the diagnostic, as for the other functions. The test `matlab/tests/test_gf2m_rs2m.m` replays `tests/data/rs_gf2m.tsv`.
+
+| C function | MATLAB and Octave call | Result |
+|---|---|---|
+| `rm_finitefieldscodes_gf2m_add` | `gf2m_add(m, polynomial, a, b)` | uint16 array: the sum |
+| `rm_finitefieldscodes_gf2m_mul` | `gf2m_mul(m, polynomial, a, b)` | uint16 array: the product |
+| `rm_finitefieldscodes_gf2m_pow` | `gf2m_pow(m, polynomial, a, e)` | uint16 array: `a^e` |
+| `rm_finitefieldscodes_gf2m_inv` | `gf2m_inv(m, polynomial, a)` | uint16 array: the inverse |
+| `rm_finitefieldscodes_gf2m_fill_tables` | `gf2m_fill_tables(m, polynomial)` | struct: `exp`, `log` (uint16 columns) |
+| `rm_finitefieldscodes_gf2m_mul_tables` | `gf2m_mul_tables(m, polynomial, exp, log, a, b)` | uint16: the product by the tables |
+| `rm_finitefieldscodes_rs2m_generator` | `rs2m_generator(m, polynomial, parity, first_root)` | uint16 column: the generator, lowest power first |
+| `rm_finitefieldscodes_rs2m_encode` | `rs2m_encode(m, polynomial, n, k, first_root, message)` | uint16 column: the codeword, parity first |
+| `rm_finitefieldscodes_rs2m_syndromes` | `rs2m_syndromes(m, polynomial, n, k, first_root, word)` | uint16 column: the `n - k` syndromes |
+| `rm_finitefieldscodes_rs2m_decode` | `rs2m_decode(m, polynomial, n, k, first_root, word, erasures)` | struct: `out`, `errors` |
+| `rm_finitefieldscodes_rs2m_encode_bytes` | `rs2m_encode_bytes(m, polynomial, n, k, first_root, message)` | uint8 column: the codeword |
+| `rm_finitefieldscodes_rs2m_syndromes_bytes` | `rs2m_syndromes_bytes(m, polynomial, n, k, first_root, word)` | uint16 column: the syndromes |
+| `rm_finitefieldscodes_rs2m_decode_bytes` | `rs2m_decode_bytes(m, polynomial, n, k, first_root, word, erasures)` | struct: `out` (uint8), `errors` |
 
 These functions work on single numbers in one prime or extension field. MATLAB and Octave give the array and polynomial functions instead.
 

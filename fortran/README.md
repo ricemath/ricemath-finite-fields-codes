@@ -980,7 +980,35 @@ code = ffc_convolve_cyclic_mod(field, a, a_len, b, b_len, out, out_cap, scratch,
 
 **It fails when:** `field` or a value is out of range, the lengths differ, or a buffer is too short.
 
-Reed-Solomon over GF(2^m) is not in Fortran yet: `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode`, `rs2m_encode_bytes`, `rs2m_syndromes_bytes`, `rs2m_decode_bytes`. The C library has these functions. A later task adds the Fortran functions. Until then, use the C library page.
+### Reed-Solomon over GF(2^m)
+
+The field is given by two arguments: `m` (an `integer(c_size_t)`) and `polynomial` (an `integer(c_int32_t)`). Fortran has no unsigned integer. A symbol is an `integer(c_int16_t)` with the same bits as the `uint16_t` of C (bytes: `integer(c_int8_t)`). A symbol of 32768 or more is a negative number. Use `ffc_from_unsigned16` and `ffc_to_unsigned16` to convert it. A symbol list may be an array; the length goes in a separate `_len` or `_cap` argument. Erasure positions start at 0 and are `integer(c_size_t)`. Every function returns `code`, 0 on success; the optional last argument `detail` holds the diagnostic. Use `ffc_error_kind(code)` to get the kind, for example `FFC_INVALID_INPUT`, `FFC_NO_INVERSE` or `FFC_DECODING_FAILURE`.
+
+```fortran
+code = ffc_gf2m_add(m, polynomial, a, b, out [, detail])
+code = ffc_gf2m_mul(m, polynomial, a, b, out [, detail])
+code = ffc_gf2m_pow(m, polynomial, a, e, out [, detail])
+code = ffc_gf2m_inv(m, polynomial, a, out [, detail])
+code = ffc_gf2m_fill_tables(m, polynomial, exp, exp_cap, log, log_cap [, detail])
+code = ffc_gf2m_mul_tables(m, polynomial, exp, exp_len, log, log_len, a, b, out [, detail])
+code = ffc_rs2m_generator(m, polynomial, parity, first_root, out, out_cap, out_len [, detail])
+code = ffc_rs2m_encode(m, polynomial, n, k, first_root, message, message_len, out, out_cap, scratch, scratch_cap [, detail])
+code = ffc_rs2m_syndromes(m, polynomial, n, k, first_root, word, word_len, out, out_cap [, detail])
+code = ffc_rs2m_decode(m, polynomial, n, k, first_root, word, word_len, erasures, erasures_len, out, out_cap, scratch, scratch_cap, out_errors [, detail])
+code = ffc_rs2m_encode_bytes(...)       ! as ffc_rs2m_encode, with message and out as bytes (m = 8)
+code = ffc_rs2m_syndromes_bytes(...)    ! as ffc_rs2m_syndromes, with word as bytes (m = 8)
+code = ffc_rs2m_decode_bytes(...)       ! as ffc_rs2m_decode, with word and out as bytes (m = 8)
+```
+
+**In plain words:** The arithmetic of the field with 2^m elements and Reed-Solomon codes over it: a codeword has `n` symbols, parity first, and `k` message symbols.
+
+**Inputs:** `m`, from 2 to 16; `polynomial`, the field polynomial as a bit pattern; symbols below 2^m. `fill_tables` needs `2**m` entries in each table. `scratch` needs `2*(n-k)+1` entries for encoding and `8*(n-k+1)` entries for decoding.
+
+**Result:** `code` is 0 on success. The answer is in `out`; `out_errors` counts the corrected symbols.
+
+**It fails when:** a symbol or an argument is out of range, a buffer is too short, the symbol to invert is 0 (`FFC_NO_INVERSE`), or the word has more errors than the code can correct (`FFC_DECODING_FAILURE`).
+
+The test `fortran/test/gf2m_rs2m.f90` replays `tests/data/rs_gf2m.tsv` and reads the C header: it fails and names a function that the module does not bind.
 
 ## Release notes
 

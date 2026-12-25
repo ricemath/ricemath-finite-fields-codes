@@ -1,8 +1,7 @@
 //! Irreducible and primitive polynomials over GF(p): the tests, the order of `x`, and the
 //! first such polynomial of a degree.
 //!
-//! Status: implemented. Row `IRREDUCIBLE-AND-PRIMITIVE-TESTS` writes this module and its test file
-//! `tests/irreducible.rs`, and sets `status: implemented` in `spec/irreducible.yaml`.
+//! The specification is in `spec/irreducible.yaml` and the tests are in `tests/irreducible.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the routes):
 //!
@@ -129,6 +128,11 @@ fn order(field: Fp, f: &Buf, mut e: u64) -> Result<u64, Error> {
 /// [`first_irreducible`] constructs a polynomial; [`is_primitive`] also tests the order of `x`.
 ///
 /// Reading aid: [Irreducible polynomials](https://en.wikipedia.org/wiki/Irreducible_polynomial).
+///
+/// # References
+/// - Method: `docs/methods/irreducible.md#is_irreducible`.
+/// - algorithm: `Rabin 1980`, locator missing, not read.
+/// - see-also: `von zur Gathen and Gerhard 2013`, locator missing, not read.
 pub fn is_irreducible(field: Fp, f: &[u32]) -> Result<bool, Error> {
     rabin(field, &checked_f(field, f)?)
 }
@@ -165,6 +169,10 @@ pub fn is_irreducible(field: Fp, f: &[u32]) -> Result<bool, Error> {
 /// [`is_primitive`] tests maximal order; [`is_irreducible`] checks irreducibility alone.
 ///
 /// Reading aid: [Multiplicative order](https://en.wikipedia.org/wiki/Multiplicative_order).
+///
+/// # References
+/// - Method: `docs/methods/irreducible.md#order_of_x`.
+/// - algorithm: `Lidl and Niederreiter 1997`, locator missing, not read.
 pub fn order_of_x(field: Fp, f: &[u32]) -> Result<u64, Error> {
     let f = checked_f(field, f)?;
     if f.coeff(0) == 0 || !rabin(field, &f)? {
@@ -209,6 +217,9 @@ pub fn order_of_x(field: Fp, f: &[u32]) -> Result<u64, Error> {
 /// [`order_of_x`] returns the order; [`first_primitive`] constructs a primitive polynomial.
 ///
 /// Reading aid: [Primitive polynomials](https://en.wikipedia.org/wiki/Primitive_polynomial_(field_theory)).
+///
+/// # References
+/// - Method: `docs/methods/irreducible.md#is_primitive`.
 pub fn is_primitive(field: Fp, f: &[u32]) -> Result<bool, Error> {
     let f = checked_f(field, f)?;
     if f.coeff(0) == 0 || !rabin(field, &f)? {
@@ -285,6 +296,9 @@ fn search(field: Fp, m: usize, out: &mut [u32], primitive: bool) -> Result<usize
 /// [`first_primitive`] also requires maximal order; [`is_irreducible`] tests an existing polynomial.
 ///
 /// Reading aid: [Irreducible polynomials](https://en.wikipedia.org/wiki/Irreducible_polynomial).
+///
+/// # References
+/// - Method: `docs/methods/irreducible.md#first_irreducible`.
 pub fn first_irreducible(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Error> {
     search(field, m, out, false)
 }
@@ -324,6 +338,9 @@ pub fn first_irreducible(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, 
 /// [`first_irreducible`] omits the order requirement; [`is_primitive`] tests an existing polynomial.
 ///
 /// Reading aid: [Primitive polynomials](https://en.wikipedia.org/wiki/Primitive_polynomial_(field_theory)).
+///
+/// # References
+/// - Method: `docs/methods/irreducible.md#first_primitive`.
 pub fn first_primitive(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Error> {
     search(field, m, out, true)
 }
@@ -353,6 +370,10 @@ pub fn first_primitive(field: Fp, m: usize, out: &mut [u32]) -> Result<usize, Er
 ///
 /// [`Error::InvalidInput`] for `m` outside `1..=MAX_DEGREE`;
 /// [`Error::Overflow`] if `p^m` or an intermediate sum exceeds `u128::MAX`.
+///
+/// # References
+/// - Method: `docs/methods/irreducible.md#count_irreducible`.
+/// - formula: `Lidl and Niederreiter 1997`, locator missing, not read.
 pub fn count_irreducible(field: Fp, m: usize) -> Result<u128, Error> {
     if !(1..=MAX_DEGREE).contains(&m) {
         return Err(invalid("m", "must be in 1..=MAX_DEGREE"));
@@ -417,6 +438,10 @@ pub fn count_irreducible(field: Fp, m: usize) -> Result<u128, Error> {
 ///
 /// [`Error::InvalidInput`] for `m` outside `1..=MAX_DEGREE`;
 /// [`Error::Overflow`] if `p^m - 1` exceeds `u64::MAX`.
+///
+/// # References
+/// - Method: `docs/methods/irreducible.md#count_primitive`.
+/// - formula: `Lidl and Niederreiter 1997`, locator missing, not read.
 pub fn count_primitive(field: Fp, m: usize) -> Result<u64, Error> {
     if !(1..=MAX_DEGREE).contains(&m) {
         return Err(invalid("m", "must be in 1..=MAX_DEGREE"));

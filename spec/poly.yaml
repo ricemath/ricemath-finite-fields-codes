@@ -25,6 +25,7 @@ formula: "schoolbook product; long division by the inverse of the leading coeffi
 range_note: "coefficients below p and degree at most MAX_DEGREE (else InvalidInput with the name); a zero divisor or modulus: InvalidInput b or m; a short output: BufferTooSmall"
 citations:
   - source: "von zur Gathen, J. and Gerhard, J., Modern Computer Algebra (book; not read in the seed session)"
+    work: gathen2013
     locator: "missing"
     read: none
   - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"

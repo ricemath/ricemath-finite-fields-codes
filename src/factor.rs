@@ -1,9 +1,7 @@
 //! The complete factorization of a polynomial over GF(p) into monic irreducible factors, and
 //! its last stage, the equal-degree factorization (Cantor-Zassenhaus).
 //!
-//! Status: implemented. Row `FACTOR-EQUAL-DEGREE-AND-FULL` writes this module and its test file
-//! `tests/factor.rs`, and sets `status: implemented` in `spec/factor.yaml`. It needs the module
-//! `sqfree` (its row is a dependency).
+//! The specification is in `spec/factor.yaml` and the tests are in `tests/factor.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the routes):
 //!
@@ -205,6 +203,11 @@ fn write(parts: &mut [Factor], out: &mut [Factor]) -> Result<usize, Error> {
 /// [`crate::sqfree::distinct_degree_factorization`] groups factors by degree.
 ///
 /// Reading aid: [Finite-field polynomial factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields).
+///
+/// # References
+/// - Method: `docs/methods/factor.md#equal_degree_factorization`.
+/// - algorithm: `Cantor and Zassenhaus 1981`, locator missing, not read.
+/// - see-also: `von zur Gathen and Gerhard 2013`, locator missing, not read.
 pub fn equal_degree_factorization(
     field: Fp,
     f: &[u32],
@@ -265,6 +268,11 @@ pub fn equal_degree_factorization(
 /// [`crate::sqfree::squarefree_factorization`] separates multiplicities.
 ///
 /// Reading aid: [Finite-field polynomial factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields).
+///
+/// # References
+/// - Method: `docs/methods/factor.md#factor`.
+/// - algorithm: `von zur Gathen and Gerhard 2013`, locator missing, not read.
+/// - algorithm: `Cantor and Zassenhaus 1981`, locator missing, not read.
 pub fn factor(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error> {
     let f = check_nonzero("f", field, f)?;
     let mut squarefree = [Factor::EMPTY; PART_CAPACITY];

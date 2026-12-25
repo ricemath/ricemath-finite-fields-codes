@@ -25,6 +25,7 @@ formula: "a + b, a - b, a b, a^e mod p; inverse a^(p-2); order: p - 1 with each 
 range_note: "p prime (else InvalidInput p); element arguments are any u32 (reduced mod p); inv, div of 0: NoInverse; order of 0: InvalidInput a"
 citations:
   - source: "Lidl, R. and Niederreiter, H., Finite Fields (book; not read in the seed session)"
+    work: lidl1997
     locator: "missing"
     read: none
   - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"

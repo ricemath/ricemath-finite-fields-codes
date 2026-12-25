@@ -356,6 +356,271 @@ Printed:
 
 **Method:** It transforms both lists, multiplies them point by point and transforms back.
 
+### `nttRoot`
+
+**In plain words:** Finds a number that you can use as the root for a transform of a given length.
+
+**Call:** `m.f64.nttRoot(field, n)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `n` | `number` | count | The order of the root. | A power of two that divides `p - 1`. |
+
+**Result:** `number`. The root, below `p`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `n` is not a power of two that divides `p - 1`.
+
+**Example:**
+
+```js
+console.log(m.f64.nttRoot(17, 4));
+```
+
+Printed:
+
+```text
+13
+```
+
+**Method:** It takes the fixed generator of the field and raises it to the power `(p - 1) / n`.
+
+### `convolveCyclicMod`
+
+**In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
+
+**Call:** `m.f64.convolveCyclicMod(field, a, b)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `field` | `number` | prime | The prime `p` of the field GF(p). | A prime from 2 to 4294967295. |
+| `a` | `number[]` | coefficients | A polynomial, lowest power first. | Its length is a power of two that divides `p - 1`. Each coefficient is below `p`. |
+| `b` | `number[]` | coefficients | A polynomial, lowest power first. | The same length as `a`. Each coefficient is below `p`. |
+
+**Result:** `number[]`. The cyclic convolution, with the length of `a`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when the length is not a power of two that divides `p - 1`, when `a` and `b` differ in length, or when a value is not below `p`.
+
+**Example:**
+
+```js
+console.log(m.f64.convolveCyclicMod(17, [1, 2, 3, 4], [1, 1, 0, 0]));
+```
+
+Printed:
+
+```text
+[ 5, 3, 5, 7 ]
+```
+
+**Method:** It transforms both lists, multiplies them point by point and transforms back.
+
+### `gf2mAdd`
+
+**In plain words:** Adds two elements of GF(2^m).
+
+**Call:** `m.f64.gf2mAdd(m, polynomial, a, b)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The degree of the field GF(2^m). | From 1 to 16. |
+| `polynomial` | `number` | bit mask | The reducing polynomial, with bit `m` set. | A whole number below 2^(m+1). |
+| `a` | `number` | field element | The first element. | Below 2^m. |
+| `b` | `number` | field element | The second element. | Below 2^m. |
+
+**Result:** `number`. The sum.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `m` or `polynomial` is not valid, or when an element is 2^m or more.
+
+**Example:**
+
+```js
+console.log(m.f64.gf2mAdd(3, 0b1011, 5, 3));
+```
+
+Printed:
+
+```text
+6
+```
+
+**Method:** It is the bit-wise exclusive or of the two values.
+
+### `gf2mMul`
+
+**In plain words:** Multiplies two elements of GF(2^m).
+
+**Call:** `m.f64.gf2mMul(m, polynomial, a, b)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The degree of the field GF(2^m). | From 1 to 16. |
+| `polynomial` | `number` | bit mask | The reducing polynomial, with bit `m` set. | A whole number below 2^(m+1). |
+| `a` | `number` | field element | The first element. | Below 2^m. |
+| `b` | `number` | field element | The second element. | Below 2^m. |
+
+**Result:** `number`. The product.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `m` or `polynomial` is not valid, or when an element is 2^m or more.
+
+**Example:**
+
+```js
+console.log(m.f64.gf2mMul(3, 0b1011, 5, 3));
+```
+
+Printed:
+
+```text
+4
+```
+
+**Method:** It multiplies the polynomials and reduces by `polynomial`.
+
+### `gf2mPow`
+
+**In plain words:** Raises an element of GF(2^m) to a power.
+
+**Call:** `m.f64.gf2mPow(m, polynomial, a, e)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The degree of the field GF(2^m). | From 1 to 16. |
+| `polynomial` | `number` | bit mask | The reducing polynomial, with bit `m` set. | A whole number below 2^(m+1). |
+| `a` | `number` | field element | The base. | Below 2^m. |
+| `e` | `number or bigint` | count | The exponent. | From 0 to 2^64 - 1. |
+
+**Result:** `number`. `a` to the power `e`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `m` or `polynomial` is not valid, or when `a` is 2^m or more.
+
+**Example:**
+
+```js
+console.log(m.f64.gf2mPow(3, 0b1011, 2, 5));
+```
+
+Printed:
+
+```text
+7
+```
+
+**Method:** It squares and multiplies.
+
+### `gf2mInv`
+
+**In plain words:** Gives the inverse of an element of GF(2^m).
+
+**Call:** `m.f64.gf2mInv(m, polynomial, a)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The degree of the field GF(2^m). | From 1 to 16. |
+| `polynomial` | `number` | bit mask | The reducing polynomial, with bit `m` set. | A whole number below 2^(m+1). |
+| `a` | `number` | field element | The element. | Below 2^m. |
+
+**Result:** `number`. The element `b` with `a * b = 1`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `m` or `polynomial` is not valid, or when `a` is zero or 2^m or more.
+
+**Example:**
+
+```js
+console.log(m.f64.gf2mInv(3, 0b1011, 5));
+```
+
+Printed:
+
+```text
+2
+```
+
+**Method:** It raises the element to the power 2^m - 2.
+
+### `gf2mFillTables`
+
+**In plain words:** Builds the exponent table and the logarithm table of GF(2^m).
+
+**Call:** `m.f64.gf2mFillTables(m, polynomial)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The degree of the field GF(2^m). | From 1 to 16. |
+| `polynomial` | `number` | bit mask | The reducing polynomial, with bit `m` set. | A whole number below 2^(m+1). |
+
+**Result:** `number[]`. The 2^m values of the exponent table, then the 2^m values of the logarithm table.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `m` or `polynomial` is not valid, or when `polynomial` is not primitive.
+
+**Example:**
+
+```js
+console.log(m.f64.gf2mFillTables(3, 0b1011));
+```
+
+Printed:
+
+```text
+[
+  1, 2, 4, 3, 6, 7,
+  5, 0, 0, 0, 1, 3,
+  2, 6, 4, 5
+]
+```
+
+**Method:** It steps through the powers of `x`, which must be primitive.
+
+### `gf2mMulTables`
+
+**In plain words:** Multiplies two elements of GF(2^m) with the tables of `gf2mFillTables`.
+
+**Call:** `m.f64.gf2mMulTables(m, polynomial, a, b, exp, log)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The degree of the field GF(2^m). | From 1 to 16. |
+| `polynomial` | `number` | bit mask | The reducing polynomial, with bit `m` set. | A whole number below 2^(m+1). |
+| `a` | `number` | field element | The first element. | Below 2^m. |
+| `b` | `number` | field element | The second element. | Below 2^m. |
+| `exp` | `number[]` | table | The exponent table. | 2^m values. |
+| `log` | `number[]` | table | The logarithm table. | 2^m values. |
+
+**Result:** `number`. The product.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `m` or `polynomial` is not valid, when a table has the wrong length, or when an element is 2^m or more.
+
+**Example:**
+
+```js
+const t = m.f64.gf2mFillTables(3, 0b1011);
+console.log(m.f64.gf2mMulTables(3, 0b1011, 5, 3, t.slice(0, 8), t.slice(8)));
+```
+
+Printed:
+
+```text
+4
+```
+
+**Method:** It adds the two logarithms and reads the exponent table.
+
 ### `polyAdd`
 
 **In plain words:** Adds two polynomials.

@@ -1,0 +1,45 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: rs_gf2m
+module: rs_gf2m
+status: implemented
+row: RS-GF2M
+functions: [rs2m_generator, rs2m_encode, rs2m_encode_bytes, rs2m_syndromes, rs2m_syndromes_bytes, rs2m_decode, rs2m_decode_bytes, new, m, polynomial, order, add, mul, pow, inv, fill_tables, mul_tables]
+no_rows: [rs2m_generator, rs2m_encode, rs2m_encode_bytes, rs2m_syndromes, rs2m_syndromes_bytes, rs2m_decode, rs2m_decode_bytes, new, m, polynomial, order, add, mul, pow, inv, fill_tables, mul_tables]
+signatures: |
+  pub fn rs2m_generator(field: Gf2m, parity: usize, first_root: usize, out: &mut [u16]) -> Result<usize, Error>
+  pub fn rs2m_encode(field: Gf2m, n: usize, k: usize, first_root: usize, message: &[u16], out: &mut [u16], scratch: &mut [u16]) -> Result<(), Error>
+  pub fn rs2m_encode_bytes(field: Gf2m, n: usize, k: usize, first_root: usize, message: &[u8], out: &mut [u8], scratch: &mut [u16]) -> Result<(), Error>
+  pub fn rs2m_syndromes(field: Gf2m, n: usize, k: usize, first_root: usize, word: &[u16], out: &mut [u16]) -> Result<(), Error>
+  pub fn rs2m_syndromes_bytes(field: Gf2m, n: usize, k: usize, first_root: usize, word: &[u8], out: &mut [u16]) -> Result<(), Error>
+  pub fn rs2m_decode(field: Gf2m, n: usize, k: usize, first_root: usize, word: &[u16], erasures: &[usize], out: &mut [u16], scratch: &mut [u16]) -> Result<usize, Error>
+  pub fn rs2m_decode_bytes(field: Gf2m, n: usize, k: usize, first_root: usize, word: &[u8], erasures: &[usize], out: &mut [u8], scratch: &mut [u16]) -> Result<usize, Error>
+  pub fn new(m: usize, polynomial: u32) -> Result<Self, Error>
+  pub const fn m(self) -> usize
+  pub const fn polynomial(self) -> u32
+  pub const fn order(self) -> usize
+  pub fn add(self, a: u16, b: u16) -> Result<u16, Error>
+  pub fn mul(self, a: u16, b: u16) -> Result<u16, Error>
+  pub fn pow(self, a: u16, e: u64) -> Result<u16, Error>
+  pub fn inv(self, a: u16) -> Result<u16, Error>
+  pub fn fill_tables(self, exp: &mut [u16], log: &mut [u16]) -> Result<(), Error>
+  pub fn mul_tables(self, exp: &[u16], log: &[u16], a: u16, b: u16) -> Result<u16, Error>
+summary: "Reed-Solomon codes over GF(2^m), m from 2 to 16: generator, systematic encoding, syndromes and errors-and-erasures decoding"
+fixture: values.tsv rs_gf2m
+formula: "g(x) = product of (x - alpha^(first_root + i)) for i below n - k; systematic codeword; syndromes S_i = r(alpha^(first_root + i)); decoding by Berlekamp-Massey, Chien search and Forney's formula, with erasures"
+range_note: "2 <= m <= 16; n < 2^m; k < n; erasure positions distinct and below n; the byte forms need m = 8; no codeword within reach: DecodingFailure"
+citations:
+  - source: "Reed-Solomon error correction (general knowledge, no source text was read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "rows written by tools/oracle/gen_rs_gf2m.py (tests/data/rs_gf2m.tsv): generator, encode, syndromes, decode with erasures"
+    test: tests/rs_gf2m.rs
+  - route: S
+    what: "exhaustive small error patterns on small codes"
+    test: tests/rs_gf2m.rs
+  - route: P
+    what: "random mixes of errors and erasures, and invalid inputs"
+    test: tests/rs_gf2m.rs
+types: [exact integers: u16 symbols, u8 bytes, usize lengths]
+# The rows of these functions are in tests/data/rs_gf2m.tsv, not in values.tsv.

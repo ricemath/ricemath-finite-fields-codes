@@ -1,0 +1,149 @@
+# One table per work, keyed by first author and year. "checked" says where the data were checked.
+# No work below was read for this library yet, so every ref to them has read = "none".
+
+[hamming1950]
+kind = "paper"
+authors = ["Hamming, R. W."]
+title = "Error detecting and error correcting codes"
+year = 1950
+container = "Bell System Technical Journal"
+volume = "29"
+issue = "2"
+pages = "147-160"
+checked = "no"
+
+[bose1960]
+kind = "paper"
+authors = ["Bose, R. C.", "Ray-Chaudhuri, D. K."]
+title = "On a class of error correcting binary group codes"
+year = 1960
+container = "Information and Control"
+volume = "3"
+issue = "1"
+pages = "68-79"
+checked = "no"
+
+[singleton1964]
+kind = "paper"
+authors = ["Singleton, R. C."]
+title = "Maximum distance q-nary codes"
+year = 1964
+container = "IEEE Transactions on Information Theory"
+volume = "10"
+issue = "2"
+pages = "116-118"
+checked = "no"
+
+[plotkin1960]
+kind = "paper"
+authors = ["Plotkin, M."]
+title = "Binary codes with specified minimum distance"
+year = 1960
+container = "IRE Transactions on Information Theory"
+volume = "6"
+issue = "4"
+pages = "445-450"
+checked = "no"
+
+[gilbert1952]
+kind = "paper"
+authors = ["Gilbert, E. N."]
+title = "A comparison of signalling alphabets"
+year = 1952
+container = "Bell System Technical Journal"
+volume = "31"
+issue = "3"
+pages = "504-522"
+checked = "no"
+
+[griesmer1960]
+kind = "paper"
+authors = ["Griesmer, J. H."]
+title = "A bound for error-correcting codes"
+year = 1960
+container = "IBM Journal of Research and Development"
+volume = "4"
+issue = "5"
+pages = "532-542"
+checked = "no"
+
+[massey1969]
+kind = "paper"
+authors = ["Massey, J. L."]
+title = "Shift-register synthesis and BCH decoding"
+year = 1969
+container = "IEEE Transactions on Information Theory"
+volume = "15"
+issue = "1"
+pages = "122-127"
+checked = "no"
+
+[rabin1980]
+kind = "paper"
+authors = ["Rabin, M. O."]
+title = "Probabilistic algorithms in finite fields"
+year = 1980
+container = "SIAM Journal on Computing"
+volume = "9"
+issue = "2"
+pages = "273-280"
+checked = "no"
+
+[cantor1981]
+kind = "paper"
+authors = ["Cantor, D. G.", "Zassenhaus, H."]
+title = "A new algorithm for factoring polynomials over finite fields"
+year = 1981
+container = "Mathematics of Computation"
+volume = "36"
+issue = "154"
+pages = "587-592"
+checked = "no"
+
+[cooley1965]
+kind = "paper"
+authors = ["Cooley, J. W.", "Tukey, J. W."]
+title = "An algorithm for the machine calculation of complex Fourier series"
+year = 1965
+container = "Mathematics of Computation"
+volume = "19"
+issue = "90"
+pages = "297-301"
+checked = "no"
+
+[montgomery1985]
+kind = "paper"
+authors = ["Montgomery, P. L."]
+title = "Modular multiplication without trial division"
+year = 1985
+container = "Mathematics of Computation"
+volume = "44"
+issue = "170"
+pages = "519-521"
+checked = "no"
+
+[lidl1997]
+kind = "book"
+authors = ["Lidl, R.", "Niederreiter, H."]
+title = "Finite Fields"
+year = 1997
+publisher = "Cambridge University Press"
+edition = "2"
+checked = "no"
+
+[macwilliams1977]
+kind = "book"
+authors = ["MacWilliams, F. J.", "Sloane, N. J. A."]
+title = "The Theory of Error-Correcting Codes"
+year = 1977
+publisher = "North-Holland"
+checked = "no"
+
+[gathen2013]
+kind = "book"
+authors = ["von zur Gathen, J.", "Gerhard, J."]
+title = "Modern Computer Algebra"
+year = 2013
+publisher = "Cambridge University Press"
+edition = "3"
+checked = "no"

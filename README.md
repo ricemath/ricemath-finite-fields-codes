@@ -34,7 +34,7 @@ The library has versions for other languages:
 - JavaScript and TypeScript: `npm install @ricemath/finite-fields-codes` (npm, release 0.1.1).
 - Perl: `cpanm Math::RiceMath::FiniteFieldsCodes`. See the [Perl install and usage guide](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/perl.md).
 - Go, C, MATLAB and Octave, and Excel: build from a checkout of the repository. Use the page of the language in the **Languages** line above.
-- Ada: use Alire (`alr with ricemath_finite_fields_codes`) or a clone. See the [Ada page](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/ada.md).
+- Ada: the package is not in the Alire index yet, so `alr with ricemath_finite_fields_codes` does not work alone. Use a copy of the repository. The [Ada page](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/ada.md) has the source steps.
 
 ## Quick start
 
@@ -3389,7 +3389,7 @@ The quick start shows two of these errors.
 
 ## Accuracy
 
-We compared the functions with other ways to get the same answers. [The validation report](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/validation-report.json) covers 69 functions with 3755 test rows: 3359 rows with a value and 396 rows with an error. It records 0 rows with a different answer. A test compares each result by equality: the largest error is 0, because every value is an exact integer.
+We compared the functions with other ways to get the same answers. [The validation report](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/validation-report.json) covers 81 functions with 5675 test rows: 4761 rows with a value and 914 rows with an error. It records 0 rows with a different answer. A test compares each result by equality: the largest error is 0, because every value is an exact integer.
 
 - The first way is the definition or the textbook method, written in Python integers.
 - The second way is another method, such as a brute-force search or linear algebra.
@@ -3402,6 +3402,10 @@ These tests show that the answers agree on these cases. They are not a proof for
 The code is written new from the mathematical definitions. No code of another library was copied. The methods are the standard ones: Rabin's test for irreducible polynomials, the Cantor-Zassenhaus method for factoring, Berlekamp-Massey, Chien search and Forney's formula for Reed-Solomon codes, and Reed's majority-logic decoder for Reed-Muller codes. For the values of the tests we used the Python standard library and sympy 1.14.0 (BSD-3-Clause licence).
 
 The books and papers that the methods come from are named in [PROVENANCE.md](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/PROVENANCE.md), with a table that says for each source whether the authors read it. For most of them the table says `none`: the authors did not read them.
+
+<!-- bibliography:begin -->
+Sources and methods: 26 of 104 public functions are complete in the [bibliography](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/bibliography.md); 78 are still gaps.
+<!-- bibliography:end -->
 
 ## Release notes
 
