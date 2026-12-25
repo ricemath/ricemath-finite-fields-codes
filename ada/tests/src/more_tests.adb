@@ -1,3 +1,4 @@
+with Ada.Text_IO;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with AUnit.Assertions;             use AUnit.Assertions;
@@ -218,7 +219,14 @@ package body More_Tests is
       elsif Name (Name'First .. Name'First + 6) = "hamming" then
          return Evaluate_Hamming (Name, Args);
       end if;
-      return Evaluate_First (Name, Args);
+      declare
+         R : constant String := Evaluate_First (Name, Args);
+      begin
+         if not Replay.Same_Value (Replay.Expected (Data, Row), R) then
+            Ada.Text_IO.Put_Line (Name & " " & Args & " got " & R);
+         end if;
+         return R;
+      end;
    end Evaluate;
 
    procedure Replay_Rows
