@@ -2110,7 +2110,7 @@ value must fit C type u
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/validation-report.json) covers 69 functions of the Rust core.
+The [validation report](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/validation-report.json) covers 81 functions of the Rust core.
 It has 3755 test cases: 3359 value cases and 396 error cases. It records 0 failed cases.
 The largest error is 0. A test compares each value by equality, and there is no tolerance, because every result is an exact integer.
 The expected values come from definitions in Python integers, from second methods and from sympy 1.14.0.

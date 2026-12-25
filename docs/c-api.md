@@ -4902,7 +4902,7 @@ The helper `rm_finitefieldscodes_error_kind_name(code)` gives the kind name. Its
 
 ## Accuracy
 
-All results are exact whole numbers. There is no rounding, so the largest error is 0. The [validation report](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/validation-report.json) covers 69 functions with 3755 test rows (3359 value rows and 396 error rows) and has 0 failed rows. Each row was compared by equality with a definition or textbook method in Python integers. Most rows were also compared with a second method, such as a brute-force search, and 1663 rows with sympy 1.14.0. These tests show agreement on these cases. They are not a proof for all inputs. Speed is not measured. The C library returns the same bits as the Rust library.
+All results are exact whole numbers. There is no rounding, so the largest error is 0. The [validation report](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/validation-report.json) covers 81 functions with 3755 test rows (3359 value rows and 396 error rows) and has 0 failed rows. Each row was compared by equality with a definition or textbook method in Python integers. Most rows were also compared with a second method, such as a brute-force search, and 1663 rows with sympy 1.14.0. These tests show agreement on these cases. They are not a proof for all inputs. Speed is not measured. The C library returns the same bits as the Rust library.
 
 ## Prebuilt archives
 

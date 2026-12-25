@@ -3389,7 +3389,7 @@ The quick start shows two of these errors.
 
 ## Accuracy
 
-We compared the functions with other ways to get the same answers. [The validation report](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/validation-report.json) covers 69 functions with 3755 test rows: 3359 rows with a value and 396 rows with an error. It records 0 rows with a different answer. A test compares each result by equality: the largest error is 0, because every value is an exact integer.
+We compared the functions with other ways to get the same answers. [The validation report](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/validation-report.json) covers 81 functions with 3755 test rows: 3359 rows with a value and 396 rows with an error. It records 0 rows with a different answer. A test compares each result by equality: the largest error is 0, because every value is an exact integer.
 
 - The first way is the definition or the textbook method, written in Python integers.
 - The second way is another method, such as a brute-force search or linear algebra.
