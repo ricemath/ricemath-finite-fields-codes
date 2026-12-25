@@ -8,22 +8,27 @@ All mathematical results are integers. There is no rounding tolerance.
 
 ## Install
 
-Add the NuGet package `RiceMath.FiniteFieldsCodes`. It targets `net10.0`, has no package dependency and holds the
-C library, so there is nothing else to install.
+The package is not on NuGet yet. Until then, build it from the source. These steps need the Rust toolchain and the .NET SDK for `net10.0`.
 
-```sh
-dotnet add package RiceMath.FiniteFieldsCodes
-```
+1. Build the C library from the root of a copy of this repository:
 
-The package holds the C library in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`,
-`osx-x64`, `osx-arm64` and `win-x64`. The platform `win-arm64` is not built (the C archives and the release
-workflow do not build it), so on Windows on ARM set the variable below to a library that you built.
+   ```sh
+   cargo build --release -p ricemath-finite-fields-codes-capi
+   ```
 
-To use the source instead of the package, add a reference to the project:
+2. Build the C# project:
 
-```sh
-dotnet add reference csharp/src/RiceMath.FiniteFieldsCodes.csproj
-```
+   ```sh
+   dotnet build csharp/src/RiceMath.FiniteFieldsCodes.csproj -c Release
+   ```
+
+3. Add a reference to the project in your own project:
+
+   ```sh
+   dotnet add reference csharp/src/RiceMath.FiniteFieldsCodes.csproj
+   ```
+
+4. Set the environment variable `RICEMATH_FINITE_FIELDS_CODES_LIB` to the full path of the C library that step 1 built (in `target/release/`).
 
 The assembly calls the C library `ricemath_finite_fields_codes_capi`. The loader looks for it in this order:
 
@@ -35,12 +40,15 @@ When none works, the error names the variable and the expected file name:
 `libricemath_finite_fields_codes_capi.so` on Linux, `libricemath_finite_fields_codes_capi.dylib` on macOS
 and `ricemath_finite_fields_codes_capi.dll` on Windows.
 
-### Build from source
+### Later: the NuGet package
+
+When the package is on NuGet, this command installs it:
 
 ```sh
-cargo build --release -p ricemath-finite-fields-codes-capi
-dotnet build csharp/src/RiceMath.FiniteFieldsCodes.csproj -c Release
+dotnet add package RiceMath.FiniteFieldsCodes
 ```
+
+The package targets `net10.0`, has no package dependency and holds the C library in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. The platform `win-arm64` is not built, so on Windows on ARM set the variable above to a library that you built.
 
 ## Example
 
