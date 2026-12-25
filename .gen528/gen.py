@@ -333,6 +333,11 @@ EX = {
         "out := make([]uint32, 4)\nscratch := make([]uint32, 4)\n"
         "n, err := fc.ConvolveMod(f, a, b, out, scratch)\nfmt.Println(out[:n], err)"
     ),
+    "convolve_cyclic_mod": (
+        "f, _ := fc.NewFp(17)\nout := make([]uint32, 2)\nscratch := make([]uint32, 2)\n"
+        "err := fc.ConvolveCyclicMod(f, []uint32{1, 2}, []uint32{3, 4}, out, scratch)\n"
+        "fmt.Println(out, err)"
+    ),
     "krawtchouk": "v, err := fc.Krawtchouk(2, 7, 2, 3)\nfmt.Println(v, err)",
     "macwilliams": (
         "out := make([]uint64, 8)\nerr := fc.Macwilliams(2, 7, 4, "

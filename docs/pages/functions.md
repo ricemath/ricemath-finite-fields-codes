@@ -929,7 +929,7 @@ Python, Fortran, R, Java and C# call the C library for [ntt](#ntt), [intt](#intt
 
 COBOL calls the C library for all five (`CALL STATIC "rm_finitefieldscodes_ntt"` and so on). MATLAB, Octave, Excel and the Excel XLL have all five as well (in the XLL: `FFCODES.NTT`, `FFCODES.INTT`, `FFCODES.CONVOLVE_MOD`, `FFCODES.NTT_ROOT`, `FFCODES.CONVOLVE_CYCLIC_MOD`).
 
-Go, Ada and Perl have their own native code for [ntt](#ntt), [intt](#intt) and [convolve_mod](#convolve_mod). Perl also has [ntt_root](#ntt_root) and [convolve_cyclic_mod](#convolve_cyclic_mod). It gives the same exact results as the Rust code, and it does not call C or WebAssembly. Go and Ada do not have [ntt_root](#ntt_root) or [convolve_cyclic_mod](#convolve_cyclic_mod) yet. In R a number above 2^53 must be written as text of digits, or the call stops with an error that names the 2^53 limit.
+Go, Ada and Perl have their own native code for [ntt](#ntt), [intt](#intt) and [convolve_mod](#convolve_mod). Perl, Go and Ada also have [convolve_cyclic_mod](#convolve_cyclic_mod); Perl also has [ntt_root](#ntt_root). It gives the same exact results as the Rust code, and it does not call C or WebAssembly. Go keeps the root finder private, so Go has no public [ntt_root](#ntt_root); pass a root that you know to `Ntt`. Ada does not have [ntt_root](#ntt_root): its transforms take a root from the caller, and its convolutions find their own root. In R a number above 2^53 must be written as text of digits, or the call stops with an error that names the 2^53 limit.
 
 ### ntt_root
 

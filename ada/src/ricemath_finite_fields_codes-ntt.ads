@@ -30,4 +30,18 @@ is
       Scratch : in out Poly.Vector;
       Length  : out Natural;
       Status  : out Error);
+
+   --  Output (0 .. N - 1) is the cyclic convolution of A and B mod p:
+   --  Output (K) is the sum of A (I) * B (J) for I + J = K mod N. A and B
+   --  both have N values below p, with N a power of two that divides p - 1.
+   --  Output and Scratch need room for N entries (the first N entries are
+   --  written). The root is found by the procedure. Errors: Invalid_Input a
+   --  (length), b (length differs from a, or a value not below p), a (a
+   --  value not below p); Buffer_Too_Small output, scratch.
+   procedure Convolve_Cyclic_Mod
+     (F       : Fp;
+      A, B    : Poly.Vector;
+      Output  : in out Poly.Vector;
+      Scratch : in out Poly.Vector;
+      Status  : out Error);
 end Ricemath_Finite_Fields_Codes.Ntt;

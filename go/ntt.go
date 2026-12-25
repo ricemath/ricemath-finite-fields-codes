@@ -178,3 +178,42 @@ func ConvolveMod(f Fp, a, b, out, scratch []uint32) (int, error) {
 	}
 	return m, nil
 }
+
+// ConvolveCyclicMod writes the cyclic convolution of a and b mod p to out: out[k] is the sum of a[i]*b[j] over i+j = k mod n (values unitless).
+// a and b both have length n, a power of two that divides p-1; out and scratch need room for n entries. The root is found by the function.
+// Errors: InvalidInputError named "a", "b" or "p"; BufferTooSmallError named "out" or "scratch". Every value is exact.
+func ConvolveCyclicMod(f Fp, a, b, out, scratch []uint32) error {
+	n := len(a)
+	n64, err := nttCheckLength(f, n, "a")
+	if err != nil {
+		return &InvalidInputError{Name: "a", Reason: "length must be a power of two that divides p - 1"}
+	}
+	if len(b) != n {
+		return &InvalidInputError{Name: "b", Reason: "length must equal the length of a"}
+	}
+	if err = nttCheckValues(f, "a", a); err != nil {
+		return err
+	}
+	if err = nttCheckValues(f, "b", b); err != nil {
+		return err
+	}
+	if err = checkRoom("out", out, n); err != nil {
+		return err
+	}
+	if err = checkRoom("scratch", scratch, n); err != nil {
+		return err
+	}
+	root, err := nttRoot(f, n)
+	if err != nil {
+		return err
+	}
+	x, y := out[:n], scratch[:n]
+	copy(x, a)
+	copy(y, b)
+	nttTransform(f, x, root)
+	nttTransform(f, y, root)
+	for i := range x {
+		x[i] = f.Mul(x[i], y[i])
+	}
+	return nttInverse(f, x, root, n64)
+}

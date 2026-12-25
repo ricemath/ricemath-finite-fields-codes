@@ -859,7 +859,7 @@ awk '
 diff -u target/cobol/example-expected.txt target/cobol/example-actual.txt
 
 step "Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit tests (ada/)"
-node --test ada/tests/gate.test.mjs
+node --test ada/tests/gate.test.mjs ada/tests/coverage.test.mjs
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/obj"
 # Find AUnit: the project path first, then the Alire build folder.

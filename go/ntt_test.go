@@ -1,6 +1,7 @@
 package finitefieldscodes
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"testing"
@@ -91,3 +92,39 @@ func TestNttPageExamples(t *testing.T) {
 }
 
 func sprint(v []uint32) string { return fmt.Sprint(v) }
+
+// TestConvolveCyclicModReplay replays the rows of tests/data/ntt_more.tsv.
+func TestConvolveCyclicModReplay(t *testing.T) {
+	table := must(fixture.Parse(repoFile(t, "tests/data/ntt_more.tsv")))
+	count := 0
+	for _, cols := range table.Rows {
+		r := row(cols)
+		if r[0] != "ntt::convolve_cyclic_mod" {
+			continue
+		}
+		count++
+		f, e := NewFp(r.u32("p"))
+		got, et := "-", "-"
+		if e == nil {
+			a, b := r.list("a"), r.list("b")
+			out, scratch := make([]uint32, 64), make([]uint32, 64)
+			if e = ConvolveCyclicMod(f, a, b, out, scratch); e == nil {
+				got = outList(out[:len(a)])
+			}
+		}
+		if e != nil {
+			et = errorText(e)
+		}
+		require(t, got == r[4] && et == r[3], []any{r, got, et})
+	}
+	require(t, count > 0, "no rows")
+}
+
+func TestConvolveCyclicModBuffers(t *testing.T) {
+	f := must(NewFp(17))
+	e := ConvolveCyclicMod(f, []uint32{1, 2}, []uint32{3, 4}, make([]uint32, 1), make([]uint32, 2))
+	var room *BufferTooSmallError
+	require(t, errors.As(e, &room) && room.Name == "out", e)
+	e = ConvolveCyclicMod(f, []uint32{1, 2}, []uint32{3, 4}, make([]uint32, 2), make([]uint32, 1))
+	require(t, errors.As(e, &room) && room.Name == "scratch", e)
+}

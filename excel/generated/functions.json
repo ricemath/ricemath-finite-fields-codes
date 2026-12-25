@@ -1841,6 +1841,262 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "NTT_ROOT",
+      "name": "NTT_ROOT",
+      "description": "Find a primitive root of unity for the number-theoretic transform.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Transform length, a power of two that divides field-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONVOLVE_CYCLIC_MOD",
+      "name": "CONVOLVE_CYCLIC_MOD",
+      "description": "Convolve two equal-length sequences cyclically modulo a prime.",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "Prime modulus, integer 2..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Values, power-of-two count dividing field-1, integers 0..field-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Values, same count as a, integers 0..field-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GF2M_ADD",
+      "name": "GF2M_ADD",
+      "description": "Add two symbols of GF(2^m).",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Field degree, integer 2..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "polynomial",
+          "description": "Field polynomial as a bit mask, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Symbol, integer 0..2^m-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Symbol, integer 0..2^m-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GF2M_MUL",
+      "name": "GF2M_MUL",
+      "description": "Multiply two symbols of GF(2^m).",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Field degree, integer 2..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "polynomial",
+          "description": "Field polynomial as a bit mask, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Symbol, integer 0..2^m-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Symbol, integer 0..2^m-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GF2M_POW",
+      "name": "GF2M_POW",
+      "description": "Raise a symbol of GF(2^m) to a power.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Field degree, integer 2..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "polynomial",
+          "description": "Field polynomial as a bit mask, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Symbol, integer 0..2^m-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Exponent, integer 0..2^64-1; digit text above 2^53-1.",
+          "type": "any",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GF2M_INV",
+      "name": "GF2M_INV",
+      "description": "Invert a nonzero symbol of GF(2^m).",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Field degree, integer 2..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "polynomial",
+          "description": "Field polynomial as a bit mask, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Symbol, integer 1..2^m-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GF2M_FILL_TABLES",
+      "name": "GF2M_FILL_TABLES",
+      "description": "Make the exponent and logarithm tables of GF(2^m).",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Field degree, integer 2..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "polynomial",
+          "description": "Field polynomial as a bit mask, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GF2M_MUL_TABLES",
+      "name": "GF2M_MUL_TABLES",
+      "description": "Multiply two symbols of GF(2^m) by the tables of GF2M_FILL_TABLES.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Field degree, integer 2..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "polynomial",
+          "description": "Field polynomial as a bit mask, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exp",
+          "description": "Exponent table, 2^m integers 0..2^m-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "log",
+          "description": "Logarithm table, 2^m integers 0..2^m-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Symbol, integer 0..2^m-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Symbol, integer 0..2^m-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }

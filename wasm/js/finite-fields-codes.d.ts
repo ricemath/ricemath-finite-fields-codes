@@ -94,6 +94,22 @@ export interface Functions {
   ntt(field: number, root: number, data: ArrayLike<number>): Poly;
   intt(field: number, root: number, data: ArrayLike<number>): Poly;
   convolveMod(field: number, a: ArrayLike<number>, b: ArrayLike<number>): Poly;
+  nttRoot(field: number, n: number): number;
+  convolveCyclicMod(field: number, a: ArrayLike<number>, b: ArrayLike<number>): Poly;
+  gf2mAdd(m: number, polynomial: number, a: number, b: number): number;
+  gf2mMul(m: number, polynomial: number, a: number, b: number): number;
+  gf2mPow(m: number, polynomial: number, a: number, e: U64): number;
+  gf2mInv(m: number, polynomial: number, a: number): number;
+  /** The exponent table (2^m values), then the logarithm table (2^m values). */
+  gf2mFillTables(m: number, polynomial: number): Poly;
+  gf2mMulTables(
+    m: number,
+    polynomial: number,
+    a: number,
+    b: number,
+    exp: ArrayLike<number>,
+    log: ArrayLike<number>,
+  ): number;
 }
 
 export interface Module {
