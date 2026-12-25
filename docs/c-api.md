@@ -3609,7 +3609,7 @@ int32_t rm_finitefieldscodes_rs2m_encode(
 
 int main(void) {
     const uint16_t msg[11] = {7, 14, 14, 2, 8, 14, 8, 11, 5, 14, 2};
-    uint16_t out[15], scratch[9];
+    uint16_t out[15], scratch[9] = {0};
     int32_t code = rm_finitefieldscodes_rs2m_encode(4, 19, 15, 11, 0, msg, 11, out, 15, scratch, 9, NULL);
     if (code != 0) { return 1; }
     for (int i = 0; i < 15; i++) { printf("%s%u", i ? " " : "", (unsigned)out[i]); }
@@ -3754,7 +3754,7 @@ int32_t rm_finitefieldscodes_rs2m_decode(
 int main(void) {
     const uint16_t word[15] = {4, 3, 10, 6, 7, 14, 14, 2, 8, 14, 8, 11, 14, 14, 2};
     const size_t er[2] = {3, 12};
-    uint16_t out[15], scratch[40];
+    uint16_t out[15], scratch[40] = {0};
     size_t fixed = 0;
     int32_t code = rm_finitefieldscodes_rs2m_decode(4, 19, 15, 11, 0, word, 15, er, 2, out, 15, scratch, 40, &fixed, NULL);
     if (code != 0) { return 1; }
@@ -3827,7 +3827,7 @@ int32_t rm_finitefieldscodes_rs2m_encode_bytes(
 int main(void) {
     const uint8_t msg[5] = {1, 2, 3, 4, 5};
     uint8_t out[9];
-    uint16_t scratch[9];
+    uint16_t scratch[9] = {0};
     int32_t code = rm_finitefieldscodes_rs2m_encode_bytes(8, 285, 9, 5, 0, msg, 5, out, 9, scratch, 9, NULL);
     if (code != 0) { return 1; }
     for (int i = 0; i < 9; i++) { printf("%s%u", i ? " " : "", (unsigned)out[i]); }
@@ -3973,7 +3973,7 @@ int main(void) {
     const uint8_t word[9] = {7, 0, 0, 0, 0, 0, 0, 0, 0};
     const size_t er[1] = {0};
     uint8_t out[9];
-    uint16_t scratch[40];
+    uint16_t scratch[40] = {0};
     size_t fixed = 0;
     int32_t code = rm_finitefieldscodes_rs2m_decode_bytes(8, 285, 9, 5, 0, word, 9, er, 1, out, 9, scratch, 40, &fixed, NULL);
     if (code != 0) { return 1; }
