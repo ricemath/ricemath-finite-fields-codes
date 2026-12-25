@@ -13,11 +13,7 @@ pub const RM_FINITEFIELDSCODES_WASM_BAD_CALL: i32 = 100;
 const MAX_ARGS: usize = 16_777_216;
 macro_rules! names { ($($n:literal),*) => {
     /// Function names indexed by call number.
-<<<<<<< HEAD
-    pub const FUNCTION_NAMES: [&CStr; 73] = [$($n),*];
-=======
-    pub const FUNCTION_NAMES: [&CStr; 62] = [$($n),*];
->>>>>>> 20680b10426e649a6c279e4c815cec8428085253
+    pub const FUNCTION_NAMES: [&CStr; 75] = [$($n),*];
 }; }
 names! {
     c"is_prime", c"rs_generator", c"rs_encode", c"rs_syndromes", c"rs_decode",
@@ -31,14 +27,10 @@ names! {
     c"hamming_syndrome", c"hamming_decode", c"extended_hamming_encode", c"extended_hamming_decode", c"is_irreducible",
     c"order_of_x", c"is_primitive", c"first_irreducible", c"first_primitive", c"count_irreducible",
     c"count_primitive", c"rm_dimension", c"rm_generator", c"rm_encode", c"rm_decode",
-<<<<<<< HEAD
-    c"rm1_decode_ml", c"rm1_decode_soft", c"ntt", c"intt", c"convolve_mod",
+    c"rm1_decode_ml", c"rm1_decode_soft", c"ntt", c"intt", c"convolve_mod", c"ntt_root", c"convolve_cyclic_mod",
     c"gf2m_add", c"gf2m_mul", c"gf2m_pow", c"gf2m_inv", c"gf2m_fill_tables",
     c"gf2m_mul_tables", c"rs2m_generator", c"rs2m_encode", c"rs2m_syndromes", c"rs2m_decode",
     c"rs2m_encode_bytes", c"rs2m_syndromes_bytes", c"rs2m_decode_bytes"
-=======
-    c"rm1_decode_ml", c"rm1_decode_soft", c"ntt", c"intt", c"convolve_mod", c"ntt_root", c"convolve_cyclic_mod"
->>>>>>> 20680b10426e649a6c279e4c815cec8428085253
 }
 /// Why a call gave no result.
 #[derive(Debug)]
@@ -249,47 +241,47 @@ macro_rules! routes {
         },)* _ => Err(Fault::BadCall("unknown function number")) }
     };
 }
-// The `rs_gf2m` functions (numbers 60 and up); the results are slot lists, so no buffer is shared.
+// The `rs_gf2m` functions (numbers 62 to 74); the results are slot lists, so no buffer is shared.
 fn call_gf2m(function: u32, mut c: Cur<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let (_o, _r): ([u32; 0], [u32; 0]) = ([], []);
     routes! { function, c, out, _o, _r;
-        60: "m,polynomial a b out"; [m:len(), p:u32(), a:sym(), b:sym()] => scalar(with_field(m, p, |f| f.add(a, b).map(u32::from)));
-        61: "m,polynomial a b out"; [m:len(), p:u32(), a:sym(), b:sym()] => scalar(with_field(m, p, |f| f.mul(a, b).map(u32::from)));
-        62: "m,polynomial a e out"; [m:len(), p:u32(), a:sym(), e:u64()] => scalar(with_field(m, p, |f| f.pow(a, e).map(u32::from)));
-        63: "m,polynomial a out"; [m:len(), p:u32(), a:sym()] => scalar(with_field(m, p, |f| f.inv(a).map(u32::from)));
-        64: "m,polynomial exp log"; [m:len(), p:u32()] => scalar(with_field(m, p, tables));
-        65: "m,polynomial a b exp,exp_len log,log_len out"; [m:len(), p:u32(), a:sym(), b:sym(), ne:len(), exp:syms(Some(ne)), log:syms(None)] => scalar(with_field(m, p, |f| f.mul_tables(&exp, &log, a, b).map(u32::from)));
-        66: "m,polynomial parity first_root out out_cap out_len"; [m:len(), p:u32(), parity:len(), first_root:len()] => scalar(with_field(m, p, |f| {
+        62: "m,polynomial a b out"; [m:len(), p:u32(), a:sym(), b:sym()] => scalar(with_field(m, p, |f| f.add(a, b).map(u32::from)));
+        63: "m,polynomial a b out"; [m:len(), p:u32(), a:sym(), b:sym()] => scalar(with_field(m, p, |f| f.mul(a, b).map(u32::from)));
+        64: "m,polynomial a e out"; [m:len(), p:u32(), a:sym(), e:u64()] => scalar(with_field(m, p, |f| f.pow(a, e).map(u32::from)));
+        65: "m,polynomial a out"; [m:len(), p:u32(), a:sym()] => scalar(with_field(m, p, |f| f.inv(a).map(u32::from)));
+        66: "m,polynomial exp log"; [m:len(), p:u32()] => scalar(with_field(m, p, tables));
+        67: "m,polynomial a b exp,exp_len log,log_len out"; [m:len(), p:u32(), a:sym(), b:sym(), ne:len(), exp:syms(Some(ne)), log:syms(None)] => scalar(with_field(m, p, |f| f.mul_tables(&exp, &log, a, b).map(u32::from)));
+        68: "m,polynomial parity first_root out out_cap out_len"; [m:len(), p:u32(), parity:len(), first_root:len()] => scalar(with_field(m, p, |f| {
             let mut g = vec![0_u16; cap(parity) + 1];
             let n = rs_gf2m::rs2m_generator(f, parity, first_root, &mut g)?;
             Ok(slots16(g.get(..n).unwrap_or_default()))
         }));
-        67: "m,polynomial n k first_root message,message_len out out_cap scratch scratch_cap"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), message:syms(None)] => scalar(with_field(m, p, |f| {
+        69: "m,polynomial n k first_root message,message_len out out_cap scratch scratch_cap"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), message:syms(None)] => scalar(with_field(m, p, |f| {
             let (mut w, mut s) = (vec![0_u16; cap(n)], vec![0_u16; 2 * cap(n - k.min(n)) + 1]);
             rs_gf2m::rs2m_encode(f, n, k, first_root, &message, &mut w, &mut s)?;
             Ok(slots16(&w))
         }));
-        68: "m,polynomial n k first_root word,word_len out out_cap"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), word:syms(None)] => scalar(with_field(m, p, |f| {
+        70: "m,polynomial n k first_root word,word_len out out_cap"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), word:syms(None)] => scalar(with_field(m, p, |f| {
             let mut o = vec![0_u16; cap(n - k.min(n))];
             rs_gf2m::rs2m_syndromes(f, n, k, first_root, &word, &mut o)?;
             Ok(slots16(&o))
         }));
-        69: "m,polynomial n k first_root word,word_len erasures,erasures_len out out_cap scratch scratch_cap out_errors"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), wn:len(), word:syms(Some(wn)), erasures:indices()] => scalar(with_field(m, p, |f| {
+        71: "m,polynomial n k first_root word,word_len erasures,erasures_len out out_cap scratch scratch_cap out_errors"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), wn:len(), word:syms(Some(wn)), erasures:indices()] => scalar(with_field(m, p, |f| {
             let (mut w, mut s) = (vec![0_u16; cap(n)], vec![0_u16; 8 * (cap(n - k.min(n)) + 1)]);
             let errors = rs_gf2m::rs2m_decode(f, n, k, first_root, &word, &erasures, &mut w, &mut s)?;
             Ok(errors_then(errors, slots16(&w)))
         }));
-        70: "m,polynomial n k first_root message,message_len out out_cap scratch scratch_cap"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), message:bytes(None)] => scalar(with_field(m, p, |f| {
+        72: "m,polynomial n k first_root message,message_len out out_cap scratch scratch_cap"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), message:bytes(None)] => scalar(with_field(m, p, |f| {
             let (mut w, mut s) = (vec![0_u8; cap(n)], vec![0_u16; 2 * cap(n - k.min(n)) + 1]);
             rs_gf2m::rs2m_encode_bytes(f, n, k, first_root, &message, &mut w, &mut s)?;
             Ok(slots8(&w))
         }));
-        71: "m,polynomial n k first_root word,word_len out out_cap"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), word:bytes(None)] => scalar(with_field(m, p, |f| {
+        73: "m,polynomial n k first_root word,word_len out out_cap"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), word:bytes(None)] => scalar(with_field(m, p, |f| {
             let mut o = vec![0_u16; cap(n - k.min(n))];
             rs_gf2m::rs2m_syndromes_bytes(f, n, k, first_root, &word, &mut o)?;
             Ok(slots16(&o))
         }));
-        72: "m,polynomial n k first_root word,word_len erasures,erasures_len out out_cap scratch scratch_cap out_errors"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), wn:len(), word:bytes(Some(wn)), erasures:indices()] => scalar(with_field(m, p, |f| {
+        74: "m,polynomial n k first_root word,word_len erasures,erasures_len out out_cap scratch scratch_cap out_errors"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), wn:len(), word:bytes(Some(wn)), erasures:indices()] => scalar(with_field(m, p, |f| {
             let (mut w, mut s) = (vec![0_u8; cap(n)], vec![0_u16; 8 * (cap(n - k.min(n)) + 1)]);
             let errors = rs_gf2m::rs2m_decode_bytes(f, n, k, first_root, &word, &erasures, &mut w, &mut s)?;
             Ok(errors_then(errors, slots8(&w)))
@@ -305,26 +297,9 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
     if args.len() > MAX_ARGS {
         return Err(Fault::BadCall("too many values"));
     }
-<<<<<<< HEAD
     let mut c = Cur(args.iter());
     let (mut o, mut r) = ([0; 129], [0; 129]);
-    if function >= 60 {
-        return call_gf2m(function, c, out);
-=======
-    let (mut c, mut o, mut r) = (Cur(args.iter()), [0; 129], [0; 129]);
-    macro_rules! routes {
-        ($($id:literal: $names:literal; [$($arg:ident: $reader:ident($($p:expr),*)),*] => $kind:ident($expr:expr);)*) => {
-            match function { $($id => {
-                $(let $arg = c.$reader($($p),*)?;)*
-                if !c.0.as_slice().is_empty() { return Err(Fault::BadCall("too many values")); }
-                let value = lift($expr, $names)?;
-                encode!($kind, value, out, o, r);
-                Ok(())
-            },)* _ => Err(Fault::BadCall("unknown function number")) }
-        };
->>>>>>> 20680b10426e649a6c279e4c815cec8428085253
-    }
-    if function >= 60 {
+    if (62..75).contains(&function) {
         return call_gf2m(function, c, out);
     }
     routes! { function, c, out, o, r;
@@ -727,18 +702,13 @@ mod tests {
             .iter()
             .map(|s| src.matches(s).count())
             .sum();
-        // The Gf2m and Reed-Solomon over GF(2^m) exports have the numbers from 60.
+        // The Gf2m and Reed-Solomon over GF(2^m) exports have the numbers from 62.
         let later: usize = ["rm_finitefieldscodes_gf2m_", "rm_finitefieldscodes_rs2m_"]
             .iter()
             .map(|s| src.matches(s).count())
             .sum();
-<<<<<<< HEAD
-        assert_eq!(exports - later, 60);
-        assert_eq!(FUNCTION_NAMES.len(), 73);
-        assert_eq!(rm_finitefieldscodes_wasm_function_count(), 73);
-=======
-        assert_eq!(exports - later, FUNCTION_NAMES.len());
-        assert_eq!(rm_finitefieldscodes_wasm_function_count(), 62);
->>>>>>> 20680b10426e649a6c279e4c815cec8428085253
+        assert_eq!(exports - later, 62);
+        assert_eq!(FUNCTION_NAMES.len(), 75);
+        assert_eq!(rm_finitefieldscodes_wasm_function_count(), 75);
     }
 }
