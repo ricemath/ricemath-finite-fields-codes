@@ -12,6 +12,7 @@ Use --self-test to test the checker.
 
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,7 +37,7 @@ def check_line(path: str, num: int, text: str, out: list[str]) -> None:
             out.append(f"{path}:{num}: {label}: {text.strip()}")
 
 
-def md_lines(path: Path):
+def md_lines(path: Path) -> Iterator[tuple[int, str]]:
     """Yield (number, text) for lines outside fenced code blocks."""
     fenced = False
     for num, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
