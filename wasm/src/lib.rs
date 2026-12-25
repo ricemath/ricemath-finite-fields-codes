@@ -2,7 +2,7 @@
 use core::{cell::RefCell, ffi::CStr};
 use ricemath_finite_fields_codes::{
     Error, Factor, Fp, bch, bch_decode, bounds, factor, hamming, irreducible, is_prime, ntt, poly,
-    reed_muller, reed_solomon, rs_decode, sqfree, weights,
+    reed_muller, reed_solomon, rs_decode, rs_gf2m, sqfree, weights,
 };
 use ricemath_finite_fields_codes_capi::{
     Fault as CFault, RmFinitefieldscodesErrorDetail as Detail, fault_of,
@@ -13,7 +13,7 @@ pub const RM_FINITEFIELDSCODES_WASM_BAD_CALL: i32 = 100;
 const MAX_ARGS: usize = 16_777_216;
 macro_rules! names { ($($n:literal),*) => {
     /// Function names indexed by call number.
-    pub const FUNCTION_NAMES: [&CStr; 60] = [$($n),*];
+    pub const FUNCTION_NAMES: [&CStr; 73] = [$($n),*];
 }; }
 names! {
     c"is_prime", c"rs_generator", c"rs_encode", c"rs_syndromes", c"rs_decode",
@@ -27,7 +27,10 @@ names! {
     c"hamming_syndrome", c"hamming_decode", c"extended_hamming_encode", c"extended_hamming_decode", c"is_irreducible",
     c"order_of_x", c"is_primitive", c"first_irreducible", c"first_primitive", c"count_irreducible",
     c"count_primitive", c"rm_dimension", c"rm_generator", c"rm_encode", c"rm_decode",
-    c"rm1_decode_ml", c"rm1_decode_soft", c"ntt", c"intt", c"convolve_mod"
+    c"rm1_decode_ml", c"rm1_decode_soft", c"ntt", c"intt", c"convolve_mod",
+    c"gf2m_add", c"gf2m_mul", c"gf2m_pow", c"gf2m_inv", c"gf2m_fill_tables",
+    c"gf2m_mul_tables", c"rs2m_generator", c"rs2m_encode", c"rs2m_syndromes", c"rs2m_decode",
+    c"rs2m_encode_bytes", c"rs2m_syndromes_bytes", c"rs2m_decode_bytes"
 }
 /// Why a call gave no result.
 #[derive(Debug)]
@@ -101,6 +104,21 @@ impl Cur<'_> {
             })
             .collect()
     }
+    fn sym(&mut self) -> Result<u16, Fault> {
+        u16::try_from(self.u32()?).map_err(|_| BAD)
+    }
+    fn syms(&mut self, n: Option<usize>) -> Result<Vec<u16>, Fault> {
+        self.poly(n)?
+            .into_iter()
+            .map(|x| u16::try_from(x).map_err(|_| BAD))
+            .collect()
+    }
+    fn bytes(&mut self, n: Option<usize>) -> Result<Vec<u8>, Fault> {
+        self.poly(n)?
+            .into_iter()
+            .map(|x| u8::try_from(x).map_err(|_| BAD))
+            .collect()
+    }
     fn poly(&mut self, n: Option<usize>) -> Result<Vec<u32>, Fault> {
         let tail = self.0.as_slice();
         let (h, t) = tail.split_at_checked(n.unwrap_or(tail.len())).ok_or(BAD)?;
@@ -139,6 +157,37 @@ fn factor_result(f: impl FnOnce(&mut [Factor]) -> Result<usize, Error>) -> Resul
         put(&mut slots, entry.poly());
     }
     Ok(slots)
+}
+// GF(2^m) helpers: the module owns the buffers, so each call sizes them from the code parameters
+// (capped at the largest word that a field of at most 2^16 symbols can have).
+fn cap(n: usize) -> usize {
+    n.min(1 << 16)
+}
+fn with_field<T>(
+    m: usize,
+    polynomial: u32,
+    f: impl FnOnce(rs_gf2m::Gf2m) -> Result<T, Error>,
+) -> Result<T, Error> {
+    f(rs_gf2m::Gf2m::new(m, polynomial)?)
+}
+fn slots16(v: &[u16]) -> Vec<f64> {
+    v.iter().map(|&x| f64::from(x)).collect()
+}
+fn slots8(v: &[u8]) -> Vec<f64> {
+    v.iter().map(|&x| f64::from(x)).collect()
+}
+fn errors_then(errors: usize, word: Vec<f64>) -> Vec<f64> {
+    let mut out = vec![f64::from(u32::try_from(errors).unwrap_or(0))];
+    out.extend(word);
+    out
+}
+fn tables(f: rs_gf2m::Gf2m) -> Result<Vec<f64>, Error> {
+    let mut exp = vec![0_u16; f.order()];
+    let mut log = vec![0_u16; f.order()];
+    f.fill_tables(&mut exp, &mut log)?;
+    let mut out = slots16(&exp);
+    out.extend(slots16(&log));
+    Ok(out)
 }
 trait Slots {
     fn emit(self, out: &mut Vec<f64>);
@@ -262,6 +311,47 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
         57: "field,p data data_len root out out_cap out_len"; [p:u32(), root:u32(), data:poly(None)] => poly(transform_into(&mut o, &data, |w| ntt::ntt(Fp::new(p)?, w, root)));
         58: "field,p data data_len root out out_cap out_len"; [p:u32(), root:u32(), data:poly(None)] => poly(transform_into(&mut o, &data, |w| ntt::intt(Fp::new(p)?, w, root)));
         59: "field,p a a_len b b_len out out_cap scratch scratch_cap out_len"; [p:u32(), na:len(), a:poly(Some(na)), b:poly(None)] => poly(ntt::convolve_mod(lift(Fp::new(p), "field,p")?, &a, &b, &mut o, &mut r));
+        60: "m,polynomial a b out"; [m:len(), p:u32(), a:sym(), b:sym()] => scalar(with_field(m, p, |f| f.add(a, b).map(u32::from)));
+        61: "m,polynomial a b out"; [m:len(), p:u32(), a:sym(), b:sym()] => scalar(with_field(m, p, |f| f.mul(a, b).map(u32::from)));
+        62: "m,polynomial a e out"; [m:len(), p:u32(), a:sym(), e:u64()] => scalar(with_field(m, p, |f| f.pow(a, e).map(u32::from)));
+        63: "m,polynomial a out"; [m:len(), p:u32(), a:sym()] => scalar(with_field(m, p, |f| f.inv(a).map(u32::from)));
+        64: "m,polynomial exp log"; [m:len(), p:u32()] => scalar(with_field(m, p, tables));
+        65: "m,polynomial a b exp,exp_len log,log_len out"; [m:len(), p:u32(), a:sym(), b:sym(), ne:len(), exp:syms(Some(ne)), log:syms(None)] => scalar(with_field(m, p, |f| f.mul_tables(&exp, &log, a, b).map(u32::from)));
+        66: "m,polynomial parity first_root out out_cap out_len"; [m:len(), p:u32(), parity:len(), first_root:len()] => scalar(with_field(m, p, |f| {
+            let mut g = vec![0_u16; cap(parity) + 1];
+            let n = rs_gf2m::rs2m_generator(f, parity, first_root, &mut g)?;
+            Ok(slots16(g.get(..n).unwrap_or_default()))
+        }));
+        67: "m,polynomial n k first_root message,message_len out out_cap scratch scratch_cap"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), message:syms(None)] => scalar(with_field(m, p, |f| {
+            let (mut w, mut s) = (vec![0_u16; cap(n)], vec![0_u16; 2 * cap(n - k.min(n)) + 1]);
+            rs_gf2m::rs2m_encode(f, n, k, first_root, &message, &mut w, &mut s)?;
+            Ok(slots16(&w))
+        }));
+        68: "m,polynomial n k first_root word,word_len out out_cap"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), word:syms(None)] => scalar(with_field(m, p, |f| {
+            let mut o = vec![0_u16; cap(n - k.min(n))];
+            rs_gf2m::rs2m_syndromes(f, n, k, first_root, &word, &mut o)?;
+            Ok(slots16(&o))
+        }));
+        69: "m,polynomial n k first_root word,word_len erasures,erasures_len out out_cap scratch scratch_cap out_errors"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), wn:len(), word:syms(Some(wn)), erasures:indices()] => scalar(with_field(m, p, |f| {
+            let (mut w, mut s) = (vec![0_u16; cap(n)], vec![0_u16; 8 * (cap(n - k.min(n)) + 1)]);
+            let errors = rs_gf2m::rs2m_decode(f, n, k, first_root, &word, &erasures, &mut w, &mut s)?;
+            Ok(errors_then(errors, slots16(&w)))
+        }));
+        70: "m,polynomial n k first_root message,message_len out out_cap scratch scratch_cap"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), message:bytes(None)] => scalar(with_field(m, p, |f| {
+            let (mut w, mut s) = (vec![0_u8; cap(n)], vec![0_u16; 2 * cap(n - k.min(n)) + 1]);
+            rs_gf2m::rs2m_encode_bytes(f, n, k, first_root, &message, &mut w, &mut s)?;
+            Ok(slots8(&w))
+        }));
+        71: "m,polynomial n k first_root word,word_len out out_cap"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), word:bytes(None)] => scalar(with_field(m, p, |f| {
+            let mut o = vec![0_u16; cap(n - k.min(n))];
+            rs_gf2m::rs2m_syndromes_bytes(f, n, k, first_root, &word, &mut o)?;
+            Ok(slots16(&o))
+        }));
+        72: "m,polynomial n k first_root word,word_len erasures,erasures_len out out_cap scratch scratch_cap out_errors"; [m:len(), p:u32(), n:len(), k:len(), first_root:len(), wn:len(), word:bytes(Some(wn)), erasures:indices()] => scalar(with_field(m, p, |f| {
+            let (mut w, mut s) = (vec![0_u8; cap(n)], vec![0_u16; 8 * (cap(n - k.min(n)) + 1)]);
+            let errors = rs_gf2m::rs2m_decode_bytes(f, n, k, first_root, &word, &erasures, &mut w, &mut s)?;
+            Ok(errors_then(errors, slots8(&w)))
+        }));
     }
 }
 #[derive(Default)]
