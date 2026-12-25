@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C#, Fortran and MATLAB: the 13 functions `gf2m_*` and `rs2m_*` are now in each language; C# also has `ntt`, `intt`, `convolve_mod`, `ntt_root` and `convolve_cyclic_mod`. Each folder has a replay test of `tests/data/rs_gf2m.tsv` (C#: also `tests/data/ntt.tsv`), an invalid-input test and a coverage test of the C header. `tools/matlab/gen_mex.py` now binds 16-bit and 8-bit symbol buffers.
 - WebAssembly and JavaScript: the gate has two new checks of the number theoretic transform, `wasm/tests/ntt-precision.mjs` (an integer above 2^53 is rejected with an error, never changed silently) and `wasm/tests/ntt-limits.mjs` (the combined size limit of the inputs: reject above it, succeed at it).
 - R, Perl and Java: the 13 functions `gf2m_*` and `rs2m_*` (fields of 2^m elements and Reed-Solomon codes over them) are now in each language, with a replay test of `tests/data/rs_gf2m.tsv` and a coverage test of the C header.
 - Package: the crate include list now holds `/benches/**`, so the source package has every `[[bench]]` file; `tools/check_package_files.py` (in the gate) fails when a named bench, test or example is not packed.

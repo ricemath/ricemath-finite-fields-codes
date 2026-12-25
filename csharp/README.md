@@ -1079,9 +1079,116 @@ string Version()
 
 **Result:** The C library version as a string.
 
-Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, ntt_root, ntt, intt, convolve_mod, convolve_cyclic_mod
+### Ntt
 
-Not called from C#: `error_kind`, `error_kind_name`, `ntt`, `intt`, `convolve_mod`, `ntt_root`, `convolve_cyclic_mod`, `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode`, `rs2m_encode_bytes`, `rs2m_syndromes_bytes`, `rs2m_decode_bytes`. The kind of an error is the `ErrorKind` enum of the exception, so a status code never reaches your code. The transform functions take a prime field and a root of unity and are not wrapped yet, and the 13 Reed-Solomon functions over GF(2^m) (`gf2m_*`, `rs2m_*`) are not wrapped yet; use the page of the C library for them.
+```csharp
+uint[] Ntt(uint field, ReadOnlySpan<uint> data, uint root)
+```
+
+**In plain words:** Turns a list of numbers into its transform, in place.
+
+**Inputs:** `field`, the prime `p`; `data`, values below `p`, with a length that is a power of two; `root`, a root of unity whose order equals that length (see `NttRoot`).
+
+**Result:** The transformed values, with the same length as `data`.
+
+**It fails when:** `field` is not a prime, a value is not below `p`, the length is not a power of two, or `root` does not have an order equal to the length. The exception has the kind `ErrorKind.InvalidInput`.
+
+**Method:** The fast transform with exact integer arithmetic.
+
+C# returns the result; no output buffer or capacity argument is needed.
+
+### Intt
+
+```csharp
+uint[] Intt(uint field, ReadOnlySpan<uint> data, uint root)
+```
+
+**In plain words:** Undoes the forward transform and gives back the original list.
+
+**Inputs:** As for `Ntt`: the transformed values and the same `root`.
+
+**Result:** The original values, with the same length as `data`.
+
+**It fails when:** As for `Ntt`.
+
+**Method:** The transform with the inverse root, then a division by the length.
+
+### ConvolveMod
+
+```csharp
+uint[] ConvolveMod(uint field, ReadOnlySpan<uint> a, ReadOnlySpan<uint> b)
+```
+
+**In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+
+**Inputs:** `field`, the prime `p`; `a` and `b`, coefficients with the lowest power first, each below `p`.
+
+**Result:** The `a.Length + b.Length - 1` coefficients of the product.
+
+**It fails when:** `field` is not a prime, a value is not below `p`, or the product is longer than the field allows. The exception has the kind `ErrorKind.InvalidInput`.
+
+**Method:** The transform, a product of the values one by one, and the inverse transform.
+
+### NttRoot
+
+```csharp
+uint NttRoot(uint field, ulong n)
+```
+
+**In plain words:** Finds a number that you can use as the root for a transform of a given length.
+
+**Inputs:** `field`, the prime `p`; `n`, a power of two that divides `p - 1`.
+
+**Result:** An element of the field whose order is `n`.
+
+**It fails when:** `field` is not a prime or `n` is not a power of two that divides `p - 1`.
+
+**Method:** A power of a generator of the multiplicative group.
+
+### ConvolveCyclicMod
+
+```csharp
+uint[] ConvolveCyclicMod(uint field, ReadOnlySpan<uint> a, ReadOnlySpan<uint> b)
+```
+
+**In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
+
+**Inputs:** `field`, the prime `p`; `a` and `b`, values below `p`, both of the length `n`, a power of two that divides `p - 1`.
+
+**Result:** `n` values.
+
+**It fails when:** `field` or a value is out of range, or the lengths differ or are not allowed.
+
+**Method:** The transform, a product of the values one by one, and the inverse transform.
+
+**GF(2^m), Reed-Solomon over GF(2^m) and the transform.** These 18 methods of `FieldsAndCodes` call the functions of the same name in the C library. The field of 2^m elements is given by `m` and `polynomial`. A symbol is a `ushort` (a byte for the byte versions). Each method returns its result and needs no buffer or capacity argument. A bad input throws `FiniteFieldsCodesException`; its `Kind` is `ErrorKind.InvalidInput`, `ErrorKind.NoInverse` or `ErrorKind.DecodingFailure`, and its `Field` names the argument. Erasure positions start at 0.
+
+| C function | C# method | Result |
+|---|---|---|
+| `gf2m_add` | `ushort Gf2mAdd(ulong m, uint polynomial, ushort a, ushort b)` | the sum |
+| `gf2m_mul` | `ushort Gf2mMul(ulong m, uint polynomial, ushort a, ushort b)` | the product |
+| `gf2m_pow` | `ushort Gf2mPow(ulong m, uint polynomial, ushort a, ulong e)` | `a` to the power `e` |
+| `gf2m_inv` | `ushort Gf2mInv(ulong m, uint polynomial, ushort a)` | the inverse; fails for 0 |
+| `gf2m_fill_tables` | `Gf2mTables Gf2mFillTables(ulong m, uint polynomial)` | `Exp` and `Log`, each with 2^m entries |
+| `gf2m_mul_tables` | `ushort Gf2mMulTables(ulong m, uint polynomial, ReadOnlySpan<ushort> exp, ReadOnlySpan<ushort> log, ushort a, ushort b)` | the product by the tables |
+| `rs2m_generator` | `ushort[] Rs2mGenerator(ulong m, uint polynomial, ulong parity, ulong firstRoot)` | the generator, lowest power first |
+| `rs2m_encode` | `ushort[] Rs2mEncode(ulong m, uint polynomial, ulong n, ulong k, ulong firstRoot, ReadOnlySpan<ushort> message)` | the codeword, parity first |
+| `rs2m_syndromes` | `ushort[] Rs2mSyndromes(ulong m, uint polynomial, ulong n, ulong k, ulong firstRoot, ReadOnlySpan<ushort> word)` | the `n - k` syndromes |
+| `rs2m_decode` | `DecodedSymbols16 Rs2mDecode(ulong m, uint polynomial, ulong n, ulong k, ulong firstRoot, ReadOnlySpan<ushort> word, ReadOnlySpan<nuint> erasures)` | `Symbols` and `Errors` |
+| `rs2m_encode_bytes` | `byte[] Rs2mEncodeBytes(..., ReadOnlySpan<byte> message)` | the codeword as bytes (`m` = 8) |
+| `rs2m_syndromes_bytes` | `ushort[] Rs2mSyndromesBytes(..., ReadOnlySpan<byte> word)` | the syndromes (`m` = 8) |
+| `rs2m_decode_bytes` | `DecodedBytes Rs2mDecodeBytes(..., ReadOnlySpan<byte> word, ReadOnlySpan<nuint> erasures)` | `Bytes` and `Errors` (`m` = 8) |
+| `ntt` | `uint[] Ntt(uint field, ReadOnlySpan<uint> data, uint root)` | the transform; the length is a power of two |
+| `intt` | `uint[] Intt(uint field, ReadOnlySpan<uint> data, uint root)` | the inverse transform |
+| `convolve_mod` | `uint[] ConvolveMod(uint field, ReadOnlySpan<uint> a, ReadOnlySpan<uint> b)` | the exact product of two polynomials mod `field` |
+| `ntt_root` | `uint NttRoot(uint field, ulong n)` | a root of unity of order `n` |
+| `convolve_cyclic_mod` | `uint[] ConvolveCyclicMod(uint field, ReadOnlySpan<uint> a, ReadOnlySpan<uint> b)` | the cyclic convolution |
+
+The program `csharp/tests` replays `tests/data/rs_gf2m.tsv` and `tests/data/ntt.tsv`, gives invalid inputs, and reads the C header: it fails and names a function that has no C# method.
+
+Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order
+
+Not called from C#: `error_kind`, `error_kind_name`. The kind of an error is the `ErrorKind` enum of the exception, so a status code never reaches your code.
 
 ## Release notes
 

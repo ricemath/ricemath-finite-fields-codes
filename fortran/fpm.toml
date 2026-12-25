@@ -19,3 +19,8 @@ main = "replay.f90"
 name = "example"
 source-dir = "example"
 main = "example.f90"
+
+[[test]]
+name = "gf2m_rs2m"
+source-dir = "test"
+main = "gf2m_rs2m.f90"

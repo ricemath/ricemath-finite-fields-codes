@@ -657,7 +657,7 @@ RICEMATH_FINITE_FIELDS_CODES_LIB="$PWD/target/release/libricemath_finite_fields_
 step "C#: pack the NuGet package for this platform, check its metadata and run the replay from it (target/nuget)"
 CS_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
 case "$(uname -m)" in x86_64) CS_RID=linux-x64 ;; aarch64) CS_RID=linux-arm64 ;; *) echo "no NuGet runtime folder for $(uname -m)"; exit 1 ;; esac
-rm -rf target/nuget target/nuget-native target/csharp/RiceMath.FiniteFieldsCodes.Tests-package
+rm -rf target/nuget target/nuget-native target/nuget-cache target/csharp/RiceMath.FiniteFieldsCodes.Tests-package
 mkdir -p target/nuget "target/nuget-native/$CS_RID/native"
 cp target/release/libricemath_finite_fields_codes_capi.so "target/nuget-native/$CS_RID/native/"
 dotnet pack csharp/src/RiceMath.FiniteFieldsCodes.csproj -c Release -o target/nuget
@@ -681,7 +681,7 @@ assert "<license type=\"expression\">MIT OR Apache-2.0</license>" in spec
 assert "<readme>README.md</readme>" in spec and "<repository " in spec and "<projectUrl>https://ricemath.com/</projectUrl>" in spec
 assert not re.search(r"<dependency ", spec), "the package has a dependency"
 NUGET_PACKAGE
-dotnet restore csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj -p:FromPackage=true "-p:PackageVersion=$CS_VERSION" -p:RestoreSources="$PWD/target/nuget"
+dotnet restore csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj -p:FromPackage=true "-p:PackageVersion=$CS_VERSION" -p:RestoreSources="$PWD/target/nuget" "-p:RestorePackagesPath=$PWD/target/nuget-cache"
 dotnet build csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj --no-restore --no-incremental -c Release -p:FromPackage=true "-p:PackageVersion=$CS_VERSION"
 env -u RICEMATH_FINITE_FIELDS_CODES_LIB \
   dotnet run --no-build -c Release --project csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj -p:FromPackage=true "-p:PackageVersion=$CS_VERSION" -- "$PWD"
