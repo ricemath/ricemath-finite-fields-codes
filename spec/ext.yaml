@@ -25,9 +25,11 @@ formula: "a b mod f; inverse by the extended Euclidean algorithm; trace and norm
 range_note: "modulus monic, degree 1..=32, coefficients below p (else InvalidInput modulus); elements exactly m coefficients below p (InvalidInput a or b); a zero divisor: NoInverse; min_poly: out at least m+1, returns degree+1, remainder zero; order: N above u64 gives Overflow, a^N != 1 gives NoValue (also zero), including reducible moduli"
 citations:
   - source: "Lidl, R. and Niederreiter, H., Finite Fields (book; not read in the seed session)"
+    work: lidl1997
     locator: "missing"
     read: none
   - source: "von zur Gathen, J. and Gerhard, J., Modern Computer Algebra (book; not read in the seed session)"
+    work: gathen2013
     locator: "missing"
     read: none
   - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"

@@ -14,9 +14,11 @@ formula: "square-free parts, then distinct-degree parts, then the Cantor-Zassenh
 range_note: "f not zero, degree at most MAX_DEGREE, coefficients below p (else InvalidInput f); equal-degree: deg f >= 1, d | deg f (InvalidInput d), f a product of distinct irreducibles of degree d (InvalidInput f)"
 citations:
   - source: "von zur Gathen, J. and Gerhard, J., Modern Computer Algebra (book; not read in the seed session)"
+    work: gathen2013
     locator: "missing"
     read: none
   - source: "Cantor, D. G. and Zassenhaus, H., A new algorithm for factoring polynomials over finite fields (paper, 1981; not read in the seed session)"
+    work: cantor1981
     locator: "missing"
     read: none
   - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"

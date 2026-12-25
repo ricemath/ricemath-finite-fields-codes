@@ -19,9 +19,11 @@ formula: "QR: gcd(e, x^n + 1) for the four residue/nonresidue idempotents, selec
 range_note: "QR n prime in 7..=63, n = 1 or 7 mod 8 (InvalidInput n); cyclic n in 2..=63, 1 <= deg g < n and g divides x^n + 1 (InvalidInput g), message < 2^(n-deg g) (InvalidInput message); m in 2..=6 (else InvalidInput m); prim of degree m and primitive (InvalidInput prim); t >= 1 and deg g < n (InvalidInput t); message below 2^k; word below 2^n"
 citations:
   - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
+    work: macwilliams1977
     locator: "missing"
     read: none
   - source: "Lidl, R. and Niederreiter, H., Finite Fields (book; not read in the seed session)"
+    work: lidl1997
     locator: "missing"
     read: none
   - source: "sympy 1.14.0 (BSD-3-Clause): galoistools and ntheory, route X of the generator; documentation only"

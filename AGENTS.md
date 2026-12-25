@@ -10,7 +10,8 @@ format, rows).
    then add a row to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** FLINT, NTL, PARI/GP, GMP, MPFR, Singular,
    Macaulay2, the GPL parts of Sage, Numerical Recipes (any edition, book code or text) and any other
-   GPL or LGPL code. Their output is not an oracle. Papers, reports, standards and books may be read.
+   GPL or LGPL code. Their output is not an oracle.
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    sympy was called for route X values only; do not write sympy code (or any Reed-Solomon crate) from
    memory.
@@ -74,6 +75,10 @@ format, rows).
    locator is written `missing`. In the seed every citation is `read: none`: the books of Lidl and
    Niederreiter, von zur Gathen and Gerhard, MacWilliams and Sloane, and the papers named in
    `PROVENANCE.md` were not read (they were not on the machine of the seed session).
+
+A new public function comes with its entry in `docs/bibliography/functions.toml` and its section in
+`docs/methods/<module>.md` (or a line in `docs/missing-citations.txt` with the reason). `tools/gate.sh`
+runs `python3 -I tools/bibliography.py --check`.
 
 ## 6. Quality rules
 

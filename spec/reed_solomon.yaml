@@ -15,6 +15,7 @@ formula: "g = prod_{i=1}^{n-k} (x - alpha^i); c = m x^(n-k) - (m x^(n-k) mod g);
 range_note: "n in 2..=64, k in 1..n, alpha of order exactly n (else InvalidInput n, k or alpha); message k and word n entries below p"
 citations:
   - source: "MacWilliams, F. J. and Sloane, N. J. A., The Theory of Error-Correcting Codes (book; not read in the seed session)"
+    work: macwilliams1977
     locator: "missing"
     read: none
   - source: "Reed, I. S. and Solomon, G., Polynomial codes over certain finite fields (paper, 1960; not read in the seed session)"
