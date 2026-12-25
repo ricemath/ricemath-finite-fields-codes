@@ -335,8 +335,7 @@ fn generator_into(field: Gf2m, parity: usize, first_root: usize, g: &mut [u16]) 
     g.fill(0);
     put(g, 0, 1);
     for i in 0..parity {
-        let root = u32::try_from(field.alpha(u64::try_from(first_root + i).unwrap_or(0)))
-            .unwrap_or(0);
+        let root = field.alpha(u64::try_from(first_root + i).unwrap_or(0));
         for j in (0..=i + 1).rev() {
             let low = if j == 0 { 0 } else { at(g, j - 1) };
             put(g, j, low ^ field.mulu(root, u32::from(at(g, j))));
@@ -508,7 +507,10 @@ pub fn rs2m_encode_bytes(
     );
     out.fill(0);
     let parity_bytes = r.iter().take(parity).map(|&v| u8::try_from(v).unwrap_or(0));
-    for (o, v) in out.iter_mut().zip(parity_bytes.chain(message.iter().copied())) {
+    for (o, v) in out
+        .iter_mut()
+        .zip(parity_bytes.chain(message.iter().copied()))
+    {
         *o = v;
     }
     Ok(())
@@ -619,17 +621,38 @@ fn eval(field: Gf2m, p: &[u16], x: u32) -> u16 {
         .fold(0, |acc, &c| field.mulu(u32::from(acc), x) ^ c)
 }
 
-/// Splits `n` entries off the front of `w`.
-fn take<'a>(w: &mut &'a mut [u16], n: usize) -> Result<&'a mut [u16], Error> {
-    let whole = core::mem::take(w);
-    let (a, b) = whole
-        .split_at_mut_checked(n)
-        .ok_or(Error::BufferTooSmall {
-            name: "scratch",
-            needed: n,
-        })?;
-    *w = b;
-    Ok(a)
+/// Checks that the syndromes `s` of the word minus the corrections are all 0.
+fn verify(
+    field: Gf2m,
+    first_root: usize,
+    s: &[u16],
+    pos: &[u16],
+    val: &[u16],
+    term: &mut [u16],
+    count: usize,
+) -> Result<(), Error> {
+    for j in 0..count {
+        let x = field.alpha(u64::from(at(pos, j)));
+        let start = pow_raw(
+            field.m,
+            field.polynomial,
+            x,
+            u64::try_from(first_root).unwrap_or(0),
+        );
+        put(term, j, field.mulu(start, u32::from(at(val, j))));
+    }
+    for &expected in s.iter().take(s.len().saturating_sub(1)) {
+        let mut acc = expected;
+        for j in 0..count {
+            acc ^= at(term, j);
+            let x = field.alpha(u64::from(at(pos, j)));
+            put(term, j, field.mulu(x, u32::from(at(term, j))));
+        }
+        if acc != 0 {
+            return Err(Error::DecodingFailure);
+        }
+    }
+    Ok(())
 }
 
 /// Decoder core: finds the corrections `(position, value)` and leaves them in the scratch memory
@@ -644,17 +667,30 @@ fn decode_core(
     scratch: &mut [u16],
 ) -> Result<usize, Error> {
     let size = parity + 1;
-    let mut rest = scratch;
-    let s = take(&mut rest, size)?;
-    let lam = take(&mut rest, size)?;
-    let prev = take(&mut rest, size)?;
-    let tmp = take(&mut rest, size)?;
-    let omega = take(&mut rest, size)?;
-    let pos = take(&mut rest, size)?;
-    let val = take(&mut rest, size)?;
-    let term = take(&mut rest, size)?;
+    let mut chunks = scratch.chunks_exact_mut(size);
+    let (Some(s), Some(lam), Some(prev), Some(tmp), Some(omega), Some(pos), Some(val), Some(term)) = (
+        chunks.next(),
+        chunks.next(),
+        chunks.next(),
+        chunks.next(),
+        chunks.next(),
+        chunks.next(),
+        chunks.next(),
+        chunks.next(),
+    ) else {
+        return Err(Error::BufferTooSmall {
+            name: "scratch",
+            needed: 8 * size,
+        });
+    };
     s.fill(0);
-    syndromes_into(field, n, first_root, word, s.get_mut(..parity).unwrap_or(&mut []));
+    syndromes_into(
+        field,
+        n,
+        first_root,
+        word,
+        s.get_mut(..parity).unwrap_or(&mut []),
+    );
     if s.iter().all(|&x| x == 0) {
         return Ok(0);
     }
@@ -664,7 +700,11 @@ fn decode_core(
     for (f, &e) in erasures.iter().enumerate() {
         let x = field.alpha(u64::try_from(e).unwrap_or(0));
         for j in (1..=f + 1).rev() {
-            put(lam, j, at(lam, j) ^ field.mulu(x, u32::from(at(lam, j - 1))));
+            put(
+                lam,
+                j,
+                at(lam, j) ^ field.mulu(x, u32::from(at(lam, j - 1))),
+            );
         }
     }
     prev.copy_from_slice(lam);
@@ -684,7 +724,11 @@ fn decode_core(
         for j in 0..size {
             let degree = j + shift;
             if degree < size {
-                put(lam, degree, at(lam, degree) ^ field.mulu(scale, u32::from(at(prev, j))));
+                put(
+                    lam,
+                    degree,
+                    at(lam, degree) ^ field.mulu(scale, u32::from(at(prev, j))),
+                );
             }
         }
         if 2 * length <= i + erased {
@@ -741,23 +785,7 @@ fn decode_core(
     if count != length {
         return Err(Error::DecodingFailure);
     }
-    // The corrected word must have all syndromes 0.
-    for j in 0..count {
-        let x = field.alpha(u64::try_from(at(pos, j)).unwrap_or(0));
-        let start = pow_raw(field.m, field.polynomial, x, u64::try_from(first_root).unwrap_or(0));
-        put(term, j, field.mulu(start, u32::from(at(val, j))));
-    }
-    for &expected in s.iter().take(parity) {
-        let mut acc = expected;
-        for j in 0..count {
-            acc ^= at(term, j);
-            let x = field.alpha(u64::try_from(at(pos, j)).unwrap_or(0));
-            put(term, j, field.mulu(x, u32::from(at(term, j))));
-        }
-        if acc != 0 {
-            return Err(Error::DecodingFailure);
-        }
-    }
+    verify(field, first_root, s, pos, val, term, count)?;
     Ok(count)
 }
 
@@ -825,7 +853,15 @@ pub fn rs2m_decode(
     check_erasures(n, parity, erasures)?;
     check_room("out", out, n)?;
     check_room("scratch", scratch, 8 * (parity + 1))?;
-    let count = decode_core(field, n, parity, first_root, |j| at(word, j), erasures, scratch)?;
+    let count = decode_core(
+        field,
+        n,
+        parity,
+        first_root,
+        |j| at(word, j),
+        erasures,
+        scratch,
+    )?;
     out.fill(0);
     for (o, &w) in out.iter_mut().zip(word) {
         *o = w;
