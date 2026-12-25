@@ -112,7 +112,7 @@ def main() -> None:
     source, target = sys.argv[1], sys.argv[2]
     lines: list[str] = []
     rows: list[str] = []
-    for path in [source, *sys.argv[3:]]:
+    for path in (source, *sys.argv[3:]):
         rows += Path(path).read_text(encoding="utf-8").splitlines()
     for row in rows:
         if row.startswith(("#", "function\t")) or not row:
