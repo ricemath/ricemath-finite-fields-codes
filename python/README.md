@@ -2014,7 +2014,7 @@ print(ff.ntt_root(17, 4))
 
 ### `convolve_cyclic_mod`
 
-- **In plain words:** Multiplies two lists of equal length with wrap-around, mod a prime. Place `k` of the answer sums the products of the places that add to `k` modulo the length.
+- **In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
 
 - **Call:** `convolve_cyclic_mod(field: int, a: Sequence[int], b: Sequence[int], out: MutableSequence[int], scratch: MutableSequence[int]) -> int`
 - **Inputs:** `field`, the prime `p`; `a` and `b`, lists of the same length `n`, a power of two that divides `p - 1`; `out` and `scratch`, lists that each hold at least `n` values.

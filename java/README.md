@@ -1148,7 +1148,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### nttRoot
 
-**In plain words:** Finds a root of unity of order `n` for the transform.
+**In plain words:** Finds a number that you can use as the root for a transform of a given length.
 
 **Inputs:** `int field`, the prime `p`; `long n`, a power of two that divides `p - 1`.
 
@@ -1158,7 +1158,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### convolveCyclicMod
 
-**In plain words:** Multiplies two lists of equal length and wraps the product round, mod a prime.
+**In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
 
 **Inputs:** `int field`, the prime `p`; `int[] a` and `int[] b`, the same power-of-two length. The binding makes the work buffers.
 

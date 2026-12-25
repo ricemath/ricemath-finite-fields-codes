@@ -968,7 +968,7 @@ code = ffc_ntt_root(field, n, out [, detail])
 
 ### convolve_cyclic_mod
 
-**In plain words:** Multiplies two lists of equal length with wrap-around, mod a prime.
+**In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
 
 ```fortran
 code = ffc_convolve_cyclic_mod(field, a, a_len, b, b_len, out, out_cap, scratch, scratch_cap, out_len [, detail])
