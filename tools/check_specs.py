@@ -16,7 +16,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ["field", "poly", "ext", "irreducible", "sqfree", "factor", "hamming", "reed_muller",
-           "weights", "bounds", "reed_solomon", "rs_decode", "bch", "bch_decode"]
+           "weights", "bounds", "reed_solomon", "rs_decode", "bch", "bch_decode", "ntt", "rs_gf2m"]
 KEYS = ["name", "module", "status", "row", "functions", "no_rows", "signatures", "summary",
         "fixture", "formula", "range_note", "citations", "validation", "types"]
 READ = {"direct", "via", "none"}
