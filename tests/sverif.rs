@@ -400,24 +400,14 @@ fn per_binding_inventory_covers_every_spec_function() {
 }
 #[test]
 fn wasm_replay_covers_every_numbered_function() {
-<<<<<<< HEAD
-    // Given the 60 shared functions and the 13 rs2m functions (73 exposed), when the wasm replay runs, then it reads the shared rows for
-    // every function number of the call table (0 to 56).
-=======
-    // Given the 68 exposed functions, when the wasm replay runs, then it reads the shared rows for
-    // every function number of the call table (0 to 67).
->>>>>>> 6944e0cfbf3f55d526c280a274bbadd7fc2bc1b9
+    // Given the 75 exposed functions, when the wasm replay runs, then it reads the shared rows for
+    // every function number of the call table (0 to 74).
     let source = repo_text("wasm/src/lib.rs");
-    let numbers = (0..68)
+    let numbers = (0..75)
         .filter(|n| source.contains(&format!("        {n}: \"")))
         .count();
-<<<<<<< HEAD
-    assert_eq!(numbers, 60);
-    assert_eq!(binding_exports("wasm").len(), 73);
-=======
-    assert_eq!(numbers, 68);
-    assert_eq!(binding_exports("wasm").len(), 68);
->>>>>>> 6944e0cfbf3f55d526c280a274bbadd7fc2bc1b9
+    assert_eq!(numbers, 75);
+    assert_eq!(binding_exports("wasm").len(), 75);
 }
 #[test]
 fn report_names_each_function_that_is_not_exposed() {
