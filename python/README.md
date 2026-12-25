@@ -27,6 +27,14 @@ The wheels are for these platforms:
 
 A wheel has no runtime dependency. Read the [install guide](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python-install.md) and the [wheel notes](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python-notes.md) for more. The [Python document](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python.md) gives the technical details of the package.
 
+## Where it installs
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (CPython 3.11 and later) | Wheels (abi3) | On PyPI |
+| Other platforms with Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Not on PyPI yet |
+| Free-threaded Python 3.14t | Wheels for 3.14t | Built on release tags, not on PyPI yet |
+
 ## Quick start
 
 This program encodes the message 5 with a Hamming code. The word has 7 bits. Then it flips one bit, as a noisy channel can do. The decoder finds the wrong bit and repairs it.

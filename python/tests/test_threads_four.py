@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Four threads return the same bits as one thread; the import keeps a disabled GIL disabled."""
 
@@ -43,4 +42,4 @@ def test_import_keeps_the_gil_disabled() -> None:
         timeout=30,
     )
     same(done.returncode, 0)
-    assert done.stdout.strip() in ("skip", "kept"), done.stdout + done.stderr
+    same(done.stdout.strip() in ("skip", "kept"), True, done.stdout + done.stderr)

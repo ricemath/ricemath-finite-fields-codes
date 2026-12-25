@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python: the workflow `wheels.yml` builds a source package (it needs no built C library) and wheels for free-threaded Python 3.14t; both are artifacts named `extra-...` and are not published.
 - New Rust module `rs_gf2m`: Reed-Solomon codes over the fields with 2^m elements (m 2 to 16, bytes with m = 8): the field `Gf2m`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes` and an errors-and-erasures decoder `rs2m_decode`, with byte versions.
 - C release: new archives for Windows on ARM64 and for the processor levels x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
 - New Rust module `ntt`: the number-theoretic transform `ntt` and `intt`, the root finder `ntt_root`, and the exact convolutions `convolve_mod` (linear) and `convolve_cyclic_mod`, in a prime field, with caller buffers and no allocation.
