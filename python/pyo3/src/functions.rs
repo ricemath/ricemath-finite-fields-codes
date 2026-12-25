@@ -374,14 +374,6 @@ fn transform_into(
             core_ntt::ntt(field, window, root)
         }
     });
-        }
-        o[..n].copy_from_slice(&data);
-        if inverse {
-            core_ntt::intt(field, &mut o[..n], root)
-        } else {
-            core_ntt::ntt(field, &mut o[..n], root)
-        }
-    });
     result.map_err(|e| fault(module, &e, P))?;
     write_out(out, &o)?;
     Ok(n)
