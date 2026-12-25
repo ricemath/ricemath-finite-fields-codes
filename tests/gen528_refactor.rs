@@ -93,12 +93,13 @@ assert namespace['gomap']('factor') == ('factor', None, 'NewFactor')
 assert namespace['input_items']('plain text; `x`, a value.') == {'x': 'a value'}
 writes = {key: value.replace(str(Path.cwd()), '<ROOT>') for key, value in writes.items()}
 digest = hashlib.sha256(json.dumps(writes, sort_keys=True).encode()).hexdigest()
-assert digest == 'cb524e49e40851cef3272d5421d92d6c640a83034a68d2eace902b4cb651a695', digest
+assert digest == '96f9ca807c19d1b57aa98e15609901bc37c9aaddb36e80e801950ea8d1130eb3', digest
 # The Go package has Ntt, Intt and ConvolveMod, so these three must be on the page, each with an example.
 assert {'ntt', 'intt', 'convolve_mod'} <= set(namespace['final'])
 assert all(namespace['EX'][key] for key in ('ntt', 'intt', 'convolve_mod'))
-# ntt_root and convolve_cyclic_mod are still not in Go, so they must stay off the page.
-assert not set(namespace['final']) & {'ntt_root', 'convolve_cyclic_mod'}
+# convolve_cyclic_mod is now in Go, with an example. ntt_root is still not in Go, so it must stay off the page.
+assert 'convolve_cyclic_mod' in namespace['final'] and namespace['EX']['convolve_cyclic_mod']
+assert 'ntt_root' not in set(namespace['final'])
 ";
 
 const LIVE_CHECK: &str = r"
