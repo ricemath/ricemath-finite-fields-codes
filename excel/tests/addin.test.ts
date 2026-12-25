@@ -23,7 +23,7 @@ function change(dir: string, path: string, before: string, after: string): void 
   assert.ok(old.includes(before));
   writeFileSync(file, old.replace(before, after));
 }
-await test("Given metadata, when checked, then all 60 ids match registration", (): void => {
+await test("Given metadata, when checked, then all 68 ids match registration", (): void => {
   assert.equal(run(new URL(root).pathname, "functions-json", "--check").status, 0);
   const metadata = JSON.parse(
     readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
@@ -32,7 +32,7 @@ await test("Given metadata, when checked, then all 60 ids match registration", (
   };
   const source = readFileSync(new URL("excel/src/register.ts", root), "utf8");
   const ids = [...source.matchAll(/^  ([A-Z][A-Z_0-9]*): functions\./gm)].map((m) => m[1]);
-  assert.equal(metadata.functions.length, 60);
+  assert.equal(metadata.functions.length, 68);
   assert.deepEqual(ids.sort(), metadata.functions.map((f) => f.id).sort());
 });
 await test("Given changed param text, when checked, then drift names the function", (): void => {
