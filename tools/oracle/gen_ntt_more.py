@@ -10,19 +10,10 @@ import argparse
 import platform
 from pathlib import Path
 
+from formulas import is_prime
+from gen_ntt import text
+
 BIG = 3489660929  # 13 * 2^28 + 1
-
-
-def is_prime(n: int) -> bool:
-    """Return whether n is prime, by trial division."""
-    if n < 2:
-        return False
-    d = 2
-    while d * d <= n:
-        if n % d == 0:
-            return False
-        d += 1
-    return True
 
 
 def prime_factors(n: int) -> list[int]:
@@ -53,9 +44,10 @@ def cyclic(a: list[int], b: list[int], p: int) -> list[int]:
     return out
 
 
-def text(**kv: object) -> str:
-    """Join arguments in the row form."""
-    return ";".join(f"{k}={v}" for k, v in kv.items()).replace(" ", "")
+def row(fn: str, case: str, args: str, error: str, out: list[int] | None) -> str:
+    """Return one tab-separated fixture row."""
+    return "\t".join([f"ntt::{fn}", case, args, error,
+                      "-" if out is None else f"out={out}".replace(" ", ""), "D"])
 
 
 def main() -> None:
@@ -68,8 +60,7 @@ def main() -> None:
             "function\tcase\targs\terror\tout\troutes"]
 
     def add(fn: str, case: str, a: str, error: str = "-", out: list[int] | None = None) -> None:
-        shown = "-" if out is None else "out=" + str(out).replace(" ", "")
-        rows.append(f"ntt::{fn}\t{case}\t{a}\t{error}\t{shown}\tD")
+        rows.append(row(fn, case, a, error, out))
 
     for p, lengths in ((17, (1, 2, 4, 8, 16)), (97, (1, 2, 8, 32)), (998244353, (1, 4, 16)),
                        (BIG, (1, 2, 8)), (4294967291, (1, 2))):
