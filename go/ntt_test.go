@@ -109,7 +109,7 @@ func TestConvolveCyclicModReplay(t *testing.T) {
 			a, b := r.list("a"), r.list("b")
 			out, scratch := make([]uint32, 64), make([]uint32, 64)
 			if e = ConvolveCyclicMod(f, a, b, out, scratch); e == nil {
-				got = "out=" + outList(out[:len(a)])
+				got = outList(out[:len(a)])
 			}
 		}
 		if e != nil {
