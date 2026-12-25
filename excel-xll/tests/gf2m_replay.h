@@ -78,10 +78,10 @@ static unsigned gfr_field_row(const struct GfFns *f, char **c) {
     double poly = strtod(c[2], NULL);
     double x = strtod(c[6], NULL);
     double y = strcmp(c[7], "-") == 0 ? 0 : strtod(c[7], NULL);
-    uint32_t want[1] = {(uint32_t)strtoul(c[8], NULL, 10)};
+    const uint32_t want[1] = {(uint32_t)strtoul(c[8], NULL, 10)};
     unsigned bad = 0;
     if (strcmp(c[0], "mul") == 0) {
-        uint32_t sum[1] = {(uint32_t)x ^ (uint32_t)y};
+        const uint32_t sum[1] = {(uint32_t)x ^ (uint32_t)y};
         bad += gfr_miss(gfr_same(f->mul(m, poly, x, y), want, 1, 0));
         bad += gfr_miss(gfr_same(f->add(m, poly, x, y), sum, 1, 0));
     } else if (strcmp(c[0], "inv") == 0) {
@@ -163,7 +163,7 @@ static unsigned gfr_tables(const struct GfFns *f) {
         for (unsigned y = 0; y < 256; y += 29) {
             const XLOPER12 *product = f->mul(8, 285, (double)x, (double)y);
             if (product == NULL || product->xltype != xltypeNum) { return 1; }
-            uint32_t want[1] = {(uint32_t)product->val.num};
+            const uint32_t want[1] = {(uint32_t)product->val.num};
             bad += gfr_miss(gfr_same(f->mul_tables(8, 285, &exp_range.array, &log_range.array, (double)x, (double)y), want, 1, 0));
         }
     }
