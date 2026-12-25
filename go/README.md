@@ -3115,7 +3115,7 @@ fmt.Println(out[:n], err)
 
 ### `ConvolveCyclicMod`
 
-- **In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start. Entry `k` of the result is the sum of `a[i] * b[j]` for `i + j = k` mod `n`.
+- **In plain words:** Multiplies two lists of the same length, where the powers that pass the end wrap round to the start.
 
 - **Call:** `func ConvolveCyclicMod(f Fp, a, b, out, scratch []uint32) error`
 
