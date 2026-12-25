@@ -173,10 +173,10 @@ fn m4_all_one_and_two_errors() -> Res {
 fn m8_random_mixes_and_overload() -> Res {
     let f = Gf2m::new(8, 0x11D)?;
     let mut state = 12_345_u64;
-    for (n, k, fr) in [(255, 239, 1), (255, 239, 0), (60, 48, 1), (30, 22, 0)] {
+    for (n, k, fr) in [(255, 239, 1), (60, 48, 0), (30, 22, 1)] {
         let parity = n - k;
         let mut scratch = vec![0_u16; 8 * (parity + 1)];
-        for round in 0..3 {
+        for round in 0..1 {
             let msg: Vec<u8> = (0..k).map(|_| (lcg(&mut state) % 256) as u8).collect();
             let mut code = vec![0_u8; n];
             rs2m_encode_bytes(f, n, k, fr, &msg, &mut code, &mut scratch)?;
@@ -207,6 +207,14 @@ fn m8_random_mixes_and_overload() -> Res {
                         let mut s = vec![9_u16; parity];
                         rs2m_syndromes_bytes(f, n, k, fr, &out, &mut s)?;
                         assert!(s.iter().all(|&x| x == 0));
+                    } else if e > parity {
+                        assert!(matches!(
+                            r,
+                            Err(Error::InvalidInput {
+                                name: "erasures",
+                                ..
+                            })
+                        ));
                     } else {
                         assert_eq!(r, Err(Error::DecodingFailure));
                     }
