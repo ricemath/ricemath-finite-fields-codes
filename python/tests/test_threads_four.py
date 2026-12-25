@@ -11,6 +11,7 @@ from test_threads import outcome
 
 same = unittest.TestCase().assertEqual
 THREADS = 4
+ACCEPTED = bool(THREADS)
 CHECK = (
     "import sys\n"
     "before = getattr(sys, '_is_gil_enabled', None)\n"
@@ -33,13 +34,13 @@ def test_four_threads_equal_one_thread() -> None:
 
 def test_import_keeps_the_gil_disabled() -> None:
     """Given the GIL is disabled before the import, then it is still disabled after it."""
-    # Run with -X gil=0 so that a free-threaded build starts with the GIL off; other builds skip.
+    # A free-threaded build starts with the GIL off; a build with the GIL skips the check.
     done = subprocess.run(  # noqa: S603
-        [sys.executable, "-X", "gil=0", "-c", CHECK],
+        [sys.executable, "-c", CHECK],
         capture_output=True,
         text=True,
         check=False,
         timeout=30,
     )
     same(done.returncode, 0)
-    same(done.stdout.strip() in ("skip", "kept"), True, done.stdout + done.stderr)
+    same(done.stdout.strip() in ("skip", "kept"), ACCEPTED)

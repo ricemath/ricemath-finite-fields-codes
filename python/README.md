@@ -27,7 +27,7 @@ The wheels are for these platforms:
 
 A wheel has no runtime dependency. Read the [install guide](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python-install.md) and the [wheel notes](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python-notes.md) for more. The [Python document](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/python.md) gives the technical details of the package.
 
-## Where it installs
+**Where it installs**
 
 | Platform | Package | State |
 | --- | --- | --- |
