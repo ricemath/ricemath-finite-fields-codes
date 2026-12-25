@@ -28,7 +28,6 @@ end
 
 function replay_row(c)
     % Run one data row through the public functions.
-    ff = ricemath.finitefieldscodes;
     kind = c{1};
     m = str2double(c{2});
     poly = str2double(c{3});
@@ -37,23 +36,23 @@ function replay_row(c)
     k = str2double(c{6});
     switch kind
         case 'mul'
-            got = ff.gf2m_mul(m, poly, str2double(c{7}), str2double(c{8}));
+            got = ff('gf2m_mul', m, poly, str2double(c{7}), str2double(c{8}));
             assert(double(got), str2double(c{9}));
         case 'inv'
-            assert(double(ff.gf2m_inv(m, poly, str2double(c{7}))), str2double(c{9}));
+            assert(double(ff('gf2m_inv', m, poly, str2double(c{7}))), str2double(c{9}));
         case 'pow'
-            got = ff.gf2m_pow(m, poly, str2double(c{7}), uint64(str2double(c{8})));
+            got = ff('gf2m_pow', m, poly, str2double(c{7}), uint64(str2double(c{8})));
             assert(double(got), str2double(c{9}));
         case 'gen'
-            assert(double(ff.rs2m_generator(m, poly, n - k, fr))', list(c{9}));
+            assert(double(ff('rs2m_generator', m, poly, n - k, fr))', list(c{9}));
         case 'enc'
-            assert(double(ff.rs2m_encode(m, poly, n, k, fr, list(c{7})))', list(c{9}));
+            assert(double(ff('rs2m_encode', m, poly, n, k, fr, list(c{7})))', list(c{9}));
             if m == 8
-                got = ff.rs2m_encode_bytes(m, poly, n, k, fr, list(c{7}));
+                got = ff('rs2m_encode_bytes', m, poly, n, k, fr, list(c{7}));
                 assert(double(got)', list(c{9}));
             end
         case 'syn'
-            assert(double(ff.rs2m_syndromes(m, poly, n, k, fr, list(c{7})))', list(c{9}));
+            assert(double(ff('rs2m_syndromes', m, poly, n, k, fr, list(c{7})))', list(c{9}));
         case 'dec'
             replay_decode(c, m, poly, [n, k, fr]);
     end
@@ -61,18 +60,17 @@ end
 
 function replay_decode(c, m, poly, code)
     % Decode one row; FAIL must raise decoding_failure.
-    ff = ricemath.finitefieldscodes;
     erasures = list(c{8});
     if strcmp(c{9}, 'FAIL')
-        [result, err] = ff.rs2m_decode(m, poly, code(1), code(2), code(3), list(c{7}), erasures);
+        [result, err] = ff('rs2m_decode', m, poly, code(1), code(2), code(3), list(c{7}), erasures);
         assert(isempty(result));
         assert(err.kind_name, 'decoding_failure');
         return
     end
-    got = ff.rs2m_decode(m, poly, code(1), code(2), code(3), list(c{7}), erasures);
+    got = ff('rs2m_decode', m, poly, code(1), code(2), code(3), list(c{7}), erasures);
     assert(double(got.out)', list(c{9}));
     if m == 8
-        got = ff.rs2m_decode_bytes(m, poly, code(1), code(2), code(3), list(c{7}), erasures);
+        got = ff('rs2m_decode_bytes', m, poly, code(1), code(2), code(3), list(c{7}), erasures);
         assert(double(got.out)', list(c{9}));
     end
 end
@@ -119,3 +117,8 @@ end
 %! catch failure
 %!     assert(failure.identifier, 'ricemath:finitefieldscodes:no_inverse');
 %! end
+
+function varargout = ff(name, varargin)
+    % Call one public function by name.
+    [varargout{1:max(nargout, 1)}] = feval(['ricemath.finitefieldscodes.' name], varargin{:});
+end
