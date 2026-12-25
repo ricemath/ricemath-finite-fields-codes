@@ -1,4 +1,8 @@
-"""Render the Go reference and examples from the shared function documentation."""
+"""Render go/README.md: the Go reference and examples from the shared function documentation.
+
+Inputs: .gen528/head.md, .gen528/tail.md, .gen528/qs2.go and the Go example programs.
+Guarded by tests/gen528_refactor.rs (cargo test --test gen528_refactor).
+"""
 
 import asyncio
 import importlib
@@ -558,7 +562,7 @@ for key in final:
                             sent,
                             typ,
                             "Cause: " + fails.rstrip(".") + "."
-                            if len(el) == 0
+                            if not el
                             else "Cause: see above.",
                             sent,
                             fix,
@@ -659,7 +663,7 @@ text = text.replace("@@QS2CODE@@", code2.rstrip("\n")).replace(
     "@@QS2OUT@@", (r2.stdout + r2.stderr).rstrip("\n")
 )
 text = text.replace("@@INDEX@@", "\n".join(idx))
-sec, last = [], None
+sec = []
 sec.extend(p for _g, p in parts)
 body = "\n".join(sec)
 for i in range(len(snips)):
