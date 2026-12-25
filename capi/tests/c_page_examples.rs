@@ -2,6 +2,9 @@
 //! text block that follows it. The page text is never typed by hand: this test is the proof.
 #![cfg(test)]
 
+mod tool_present;
+use tool_present::tool_present;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -61,8 +64,12 @@ fn examples(page: &str) -> Vec<(String, String)> {
     out
 }
 
+#[cfg(unix)]
 #[test]
 fn page_examples_print_what_the_page_shows() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let page = fs::read_to_string(root().join("docs/c-api.md")).expect("docs/c-api.md");
     let found = examples(&page);
     assert!(

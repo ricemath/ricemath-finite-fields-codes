@@ -2,6 +2,8 @@
 
 #[cfg(test)]
 mod common;
+mod tool_present;
+use tool_present::tool_present;
 
 use std::process::Command;
 
@@ -30,8 +32,12 @@ fn command_available(command: &mut Command) -> bool {
     command.output().is_ok_and(|output| output.status.success())
 }
 
+#[cfg(unix)]
 #[test]
 fn given_unusable_linter_when_probed_then_it_is_unavailable() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     for code in [1, 127] {
         assert!(!command_available(
             Command::new("python3")
@@ -47,8 +53,12 @@ fn given_unusable_linter_when_probed_then_it_is_unavailable() {
     )));
 }
 
+#[cfg(unix)]
 #[test]
 fn given_failed_linter_when_checked_then_failure_is_reported() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let output = Command::new("python3")
         .args(["-I", "-c", LINTER_CHECK])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -218,8 +228,12 @@ assert len(namespace["header"]("date", 1)) == 4
 assert len(namespace["header"]("date", 2)) == 5
 "#;
 
+#[cfg(unix)]
 #[test]
 fn given_routes_when_helpers_run_then_errors_and_sampling_stay_exact() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let output = Command::new("python3")
         .args(["-I", "-c", HELPER_CHECK])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
