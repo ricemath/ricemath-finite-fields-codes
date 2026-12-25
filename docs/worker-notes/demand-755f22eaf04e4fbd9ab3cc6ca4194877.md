@@ -30,3 +30,4 @@ Plan: gate exited 3 in the MATLAB step (Octave mkoctfile, Cargo.toml not found).
 - fixed Excel replay: added data/ntt_more fixture path, skip ntt_root and convolve_cyclic_mod (no Excel binding); rerunning gate
 - 2026-12-25T10:19:48Z launcher: no commit for 60 s; 1857 s elapsed. Files changed so far: docs/worker-notes/demand-755f22eaf04e4fbd9ab3cc6ca4194877.md, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts.
 - 2026-12-25T10:20:49Z launcher: no commit for 60 s; 1918 s elapsed. Files changed so far: docs/worker-notes/demand-755f22eaf04e4fbd9ab3cc6ca4194877.md, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts.
+- 2026-12-25T10:21:50Z launcher: no commit for 60 s; 1979 s elapsed. Files changed so far: docs/worker-notes/demand-755f22eaf04e4fbd9ab3cc6ca4194877.md, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts.
