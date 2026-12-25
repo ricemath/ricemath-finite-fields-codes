@@ -7,7 +7,7 @@ use File::Spec;
 use lib File::Spec->catdir( $Bin, "lib" );
 use Fixture qw(read_fixture);
 use Math::RiceMath::FiniteFieldsCodes;
-use Math::RiceMath::FiniteFieldsCodes::Ntt qw(ntt intt convolve_mod);
+use Math::RiceMath::FiniteFieldsCodes::Ntt qw(ntt intt convolve_mod ntt_root convolve_cyclic_mod);
 
 my $fixture = File::Spec->catfile( $Bin, '..', '..', 'tests', 'data', 'ntt.tsv' );
 plan( skip_all => 'repository checkout required' ) if !-f $fixture;
@@ -67,6 +67,36 @@ isa_ok(
     dies { ntt( $big, [ 2_013_265_921, 0 ], $root ) },
     ['Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput'],
     'value at p rejected'
+);
+
+# ntt_root gives a primitive root that ntt accepts; the cyclic convolution wraps the linear one.
+my $f17   = Math::RiceMath::FiniteFieldsCodes::Fp->new(17);
+my $r4    = ntt_root( $f17, 4 );
+my @probe = ( 1, 0, 0, 0 );
+ok( lives { ntt( $f17, \@probe, $r4 ) }, 'ntt_root result is accepted by ntt' );
+my ( @lin, @cyc, @scr ) = ();
+my @xa    = ( 1, 2, 3, 4 );
+my @xb    = ( 5, 6, 7, 8 );
+my $n_lin = convolve_mod( $f17, \@xa, \@xb, \@lin, \@scr );
+my $n_cyc = convolve_cyclic_mod( $f17, \@xa, \@xb, \@cyc, \@scr );
+is( $n_cyc, 4, 'cyclic length' );
+my @wrap = (0) x 4;
+$wrap[ $_ % 4 ] = ( $wrap[ $_ % 4 ] + $lin[$_] ) % 17 for 0 .. $n_lin - 1;
+is( [ @cyc[ 0 .. 3 ] ], \@wrap, 'cyclic equals wrapped linear convolution' );
+isa_ok(
+    dies { ntt_root( $f17, 3 ) },
+    ['Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput'],
+    'bad n'
+);
+isa_ok(
+    dies { convolve_cyclic_mod( $f17, [ 1, 2 ], [1], \@cyc, \@scr ) },
+    ['Math::RiceMath::FiniteFieldsCodes::Error::InvalidInput'],
+    'length mismatch'
+);
+isa_ok(
+    dies { convolve_cyclic_mod( $f17, [ 1, 2 ], [ 1, 2 ], [], \@scr ) },
+    ['Math::RiceMath::FiniteFieldsCodes::Error::BufferTooSmall'],
+    'small out'
 );
 done_testing();
 1;
