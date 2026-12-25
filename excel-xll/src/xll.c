@@ -193,6 +193,18 @@ static XLOPER12 *run_uzuv_Vbp1(int32_t (*function)(uint32_t, size_t, uint32_t, c
     uint64_t av = 0; uint64_t bv = 0; uint64_t cv = 0; uint64_t dv[512] = {0}; size_t dn = 0; uint64_t out[65] = {0}; size_t written = 0; if (!(integer(a, 4294967296.0, &av) && integer(b, 4294967296.0, &bv) && integer(c, 4294967296.0, &cv) && slice(d, dv, &dn, 'v'))) { return finish(1, 0); } written = (size_t)bv + 1;
     int32_t code = function((uint32_t)av, (size_t)bv, (uint32_t)cv, dv, dn, out, 65, NULL); if (code != 0) { return finish(code, 0); } double data[512] = {0}; size_t n = 0; for (size_t i = 0; i < written; ++i) { data[n++] = slot(out[i]); } return emit_values(0, data, n); }
 #define WRAP_uzuv_Vbp1(name) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a, double b, double c, XLOPER12 *d); XLOPER12 *WINAPI xll_##name(double a, double b, double c, XLOPER12 *d) { return run_uzuv_Vbp1(rm_finitefieldscodes_##name, a, b, c, d); }
+static XLOPER12 *run_uup_N(int32_t (*function)(uint32_t, const uint32_t *, size_t, uint32_t, uint32_t *, size_t, size_t *, RmFinitefieldscodesErrorDetail *), double a, double b, XLOPER12 *c) {
+    uint64_t av = 0; uint64_t bv = 0; uint32_t cv[512] = {0}; size_t cn = 0; uint32_t out[512] = {0}; size_t written = 0; if (!(integer(a, 4294967296.0, &av) && integer(b, 4294967296.0, &bv) && slice(c, cv, &cn, 'p'))) { return finish(1, 0); }
+    int32_t code = function((uint32_t)av, cv, cn, (uint32_t)bv, out, 512, &written, NULL); if (code != 0) { return finish(code, 0); } double data[512] = {0}; size_t n = 0; for (size_t i = 0; i < written && i < 512; ++i) { data[n++] = (double)out[i]; } return emit_values(0, data, n); }
+#define WRAP_uup_N(name) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a, double b, XLOPER12 *c); XLOPER12 *WINAPI xll_##name(double a, double b, XLOPER12 *c) { return run_uup_N(rm_finitefieldscodes_##name, a, b, c); }
+static XLOPER12 *run_upp_N(int32_t (*function)(uint32_t, const uint32_t *, size_t, const uint32_t *, size_t, uint32_t *, size_t, uint32_t *, size_t, size_t *, RmFinitefieldscodesErrorDetail *), double a, XLOPER12 *b, XLOPER12 *c) {
+    uint64_t av = 0; uint32_t bv[512] = {0}; size_t bn = 0; uint32_t cv[512] = {0}; size_t cn = 0; uint32_t out[512] = {0}; uint32_t scratch[512] = {0}; size_t written = 0; if (!(integer(a, 4294967296.0, &av) && slice(b, bv, &bn, 'p') && slice(c, cv, &cn, 'p'))) { return finish(1, 0); }
+    int32_t code = function((uint32_t)av, bv, bn, cv, cn, out, 512, scratch, 512, &written, NULL); if (code != 0) { return finish(code, 0); } double data[512] = {0}; size_t n = 0; for (size_t i = 0; i < written && i < 512; ++i) { data[n++] = (double)out[i]; } return emit_values(0, data, n); }
+#define WRAP_upp_N(name) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a, XLOPER12 *b, XLOPER12 *c); XLOPER12 *WINAPI xll_##name(double a, XLOPER12 *b, XLOPER12 *c) { return run_upp_N(rm_finitefieldscodes_##name, a, b, c); }
+static XLOPER12 *run_uz_u(int32_t (*function)(uint32_t, size_t, uint32_t *, RmFinitefieldscodesErrorDetail *), double a, double b) {
+    uint64_t av = 0; uint64_t bv = 0; uint32_t out = {0}; if (!(integer(a, 4294967296.0, &av) && integer(b, 4294967296.0, &bv))) { return finish(1, 0); }
+    int32_t code = function((uint32_t)av, (size_t)bv, &out, NULL); if (code != 0) { return finish(code, 0); } double data[512] = {0}; size_t n = 0; data[n++] = (double)out; return emit_values(0, data, n); }
+#define WRAP_uz_u(name) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a, double b); XLOPER12 *WINAPI xll_##name(double a, double b) { return run_uz_u(rm_finitefieldscodes_##name, a, b); }
 #define UDF(name, id, shape, inputs, type, help, params, ...) WRAP_##shape(name)
 #include "udf_list.h"
 #undef UDF
