@@ -1102,7 +1102,43 @@ String version()
 
 Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order
 
+<<<<<<< HEAD
 All other C header functions have Java methods, including `ntt`, `intt`, `convolveMod`, `nttRoot` and `convolveCyclicMod`.
+=======
+Unsupported C function: `ntt` — not in this language yet
+
+Unsupported C function: `intt` — not in this language yet
+
+Unsupported C function: `convolve_mod` — not in this language yet
+
+Unsupported C function: `gf2m_add` — not in this language yet
+
+Unsupported C function: `gf2m_mul` — not in this language yet
+
+Unsupported C function: `gf2m_pow` — not in this language yet
+
+Unsupported C function: `gf2m_inv` — not in this language yet
+
+Unsupported C function: `gf2m_fill_tables` — not in this language yet
+
+Unsupported C function: `gf2m_mul_tables` — not in this language yet
+
+Unsupported C function: `rs2m_generator` — not in this language yet
+
+Unsupported C function: `rs2m_encode` — not in this language yet
+
+Unsupported C function: `rs2m_syndromes` — not in this language yet
+
+Unsupported C function: `rs2m_decode` — not in this language yet
+
+Unsupported C function: `rs2m_encode_bytes` — not in this language yet
+
+Unsupported C function: `rs2m_syndromes_bytes` — not in this language yet
+
+Unsupported C function: `rs2m_decode_bytes` — not in this language yet
+
+All other C header functions have Java methods.
+>>>>>>> origin/dev-001
 `errorKind` returns the kind enum; `errorKindName` returns its stable C spelling; `version` returns the library version.
 
 ## Release notes
@@ -1144,6 +1180,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Result:** An `int[]` of length `a.length + b.length - 1`.
 
+<<<<<<< HEAD
 **It fails when:** `FiniteFieldsCodesException` with kind `INVALID_INPUT`: a value is not below `p`, or the transform length does not divide `p - 1`.
 
 ### nttRoot
@@ -1165,3 +1202,136 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** An `int[]` of length `a.length`.
 
 **It fails when:** `FiniteFieldsCodesException` with kind `INVALID_INPUT`: the lengths differ, the length is not a power of two that divides `p - 1`, or a value is not below `p`.
+=======
+**It fails when:** Not in this language yet: a Java port row adds it.
+
+### gf2mAdd
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_add` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### gf2mMul
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_mul` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### gf2mPow
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_pow` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### gf2mInv
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_inv` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### gf2mFillTables
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_fill_tables` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### gf2mMulTables
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `gf2m_mul_tables` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### rs2mGenerator
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_generator` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### rs2mEncode
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_encode` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### rs2mSyndromes
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_syndromes` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### rs2mDecode
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_decode` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### rs2mEncodeBytes
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_encode_bytes` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### rs2mSyndromesBytes
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_syndromes_bytes` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+
+### rs2mDecodeBytes
+
+**In plain words:** The Reed-Solomon code over GF(2^m) function `rs2m_decode_bytes` of the C library. See the page of the C library.
+
+**Inputs:** None: this function is not in Java yet.
+
+**Result:** None.
+
+**It fails when:** Not in this language yet: a Java port row adds it. The Java tests replay no reference file for it.
+>>>>>>> origin/dev-001

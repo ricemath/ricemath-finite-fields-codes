@@ -980,6 +980,8 @@ code = ffc_convolve_cyclic_mod(field, a, a_len, b, b_len, out, out_cap, scratch,
 
 **It fails when:** `field` or a value is out of range, the lengths differ, or a buffer is too short.
 
+Reed-Solomon over GF(2^m) is not in Fortran yet: `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode`, `rs2m_encode_bytes`, `rs2m_syndromes_bytes`, `rs2m_decode_bytes`. The C library has these functions. A later task adds the Fortran functions. Until then, use the C library page.
+
 ## Release notes
 
 - 0.1.1: first Fortran module.

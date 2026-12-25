@@ -66,8 +66,8 @@ fn page_examples_print_what_the_page_shows() {
     let page = fs::read_to_string(root().join("docs/c-api.md")).expect("docs/c-api.md");
     let found = examples(&page);
     assert!(
-        found.len() >= 62,
-        "expected at least 62 examples, found {}",
+        found.len() >= 75,
+        "expected at least 75 examples, found {}",
         found.len()
     );
     let lib = static_library();
@@ -122,5 +122,5 @@ fn page_lists_every_header_function_once() {
         let title = format!("\n### `{name}`\n");
         assert_eq!(page.matches(&title).count(), 1, "section for {name}");
     }
-    assert_eq!(count, 65, "the header has 65 functions");
+    assert_eq!(count, 78, "the header has 78 functions");
 }
