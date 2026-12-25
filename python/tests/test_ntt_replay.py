@@ -54,3 +54,22 @@ def test_ntt_fixture_row(row: list[str]) -> None:
     text = "out=[" + ",".join(map(str, call(name, args))) + "]"
     if text != row[4]:
         pytest.fail(f"got {text}, want {row[4]}")
+
+
+def test_ntt_root_has_exact_order() -> None:
+    """Given p = 17 and n = 4, when ntt_root runs, then root^n is 1 and root^(n/2) is not."""
+    root = api.ntt_root(17, 4)
+    if pow(root, 4, 17) != 1 or pow(root, 2, 17) == 1:
+        pytest.fail(f"root {root} has the wrong order")
+    with pytest.raises(api.FiniteFieldsCodesError):
+        api.ntt_root(17, 3)
+
+
+def test_convolve_cyclic_mod_wraps() -> None:
+    """Given two length-4 sequences, when convolved, then each slot sums the wrapped products."""
+    p, a, b = 17, [1, 2, 3, 4], [5, 6, 7, 8]
+    out, scratch = [0] * 4, [0] * 4
+    count = api.convolve_cyclic_mod(p, a, b, out, scratch)
+    want = [sum(a[i] * b[(k - i) % 4] for i in range(4)) % p for k in range(4)]
+    if count != 4 or out != want:
+        pytest.fail(f"got {out}, want {want}")

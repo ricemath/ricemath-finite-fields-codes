@@ -16,7 +16,7 @@ from pyrmathfinitefieldscodes import _errors, _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = [name for name, _ in _native.PROTOTYPES[3:]]
-TRANSFORMS = ("ntt", "intt", "convolve_mod")
+TRANSFORMS = ("ntt", "intt", "convolve_mod", "convolve_cyclic_mod", "ntt_root")
 PART2 = [n for n in NAMES[1:13] + NAMES[39:] if n not in TRANSFORMS]
 VALID_CASES = 2
 FILES = (
