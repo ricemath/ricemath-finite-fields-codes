@@ -11,6 +11,8 @@ const wasmPath = process.argv[2];
 if (!wasmPath) throw new Error("usage: node rs_gf2m.mjs <module.wasm>");
 const f = (await load(readFileSync(wasmPath))).f64;
 
+// The module adds detail bits above the low byte (the C kind).
+const kind_ = (e) => e.status & 0xff;
 const problems = [];
 const list = (s) => (s === "-" ? [] : s.split(",").map(Number));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -42,12 +44,60 @@ for (const line of rows) {
       if (!same(f.rs2mSyndromes(M, P, N, K, R, list(a)), want)) note(line, "syn");
       if (M === 8 && !same(f.rs2mSyndromesBytes(M, P, N, K, R, list(a)), want)) note(line, "syn bytes");
     } else if (kind === "dec") {
-      // a: received word, b: erasure positions or "-", out: decoded word or "-" when decoding fails.
+      // a: received word, b: erasure positions or "-", out: decoded word or FAIL.
+      if (out === "FAIL") {
+        // The call throws; the catch below accepts only a decoding failure.
+        const got = f.rs2mDecode(M, P, N, K, R, list(a), list(b));
+        note(line, `dec: failure expected, got ${got.codeword}`);
+        continue;
+      }
       const got = f.rs2mDecode(M, P, N, K, R, list(a), list(b));
       if (!same(got.codeword, list(out))) note(line, "dec");
+      if (M === 8) {
+        const bytes = f.rs2mDecodeBytes(M, P, N, K, R, list(a), list(b));
+        if (bytes.errors !== got.errors || !same(bytes.codeword, got.codeword)) note(line, "dec bytes");
+      }
+    } else if (kind === "prim") {
+      // The field is valid only when the polynomial is primitive: out is 1 or 0.
+      let valid = true;
+      try {
+        f.gf2mInv(M, P, 1);
+      } catch (e) {
+        if (!(e instanceof FiniteFieldsCodesError && kind_(e) === STATUS.INVALID_INPUT)) throw e;
+        valid = false;
+      }
+      if (valid !== (out === "1")) note(line, "prim");
     }
   } catch (e) {
-    if (kind === "dec" && out === "-" && e instanceof FiniteFieldsCodesError && e.status === STATUS.DECODING_FAILURE) continue;
+    if (kind === "dec" && out === "FAIL" && e instanceof FiniteFieldsCodesError && kind_(e) === STATUS.DECODING_FAILURE) continue;
     note(line, `unexpected ${e}`);
   }
 }
+
+// Invalid input: each case must give the error kind, never a crash or a result.
+const refuses = (what, status, run) => {
+  try {
+    run();
+    problems.push(`${what}: no error`);
+  } catch (e) {
+    if (!(e instanceof FiniteFieldsCodesError) || kind_(e) !== status) problems.push(`${what}: wrong error ${e}`);
+  }
+};
+refuses("not primitive polynomial", STATUS.INVALID_INPUT, () => f.gf2mMul(8, 0x11b, 2, 3));
+refuses("symbol out of range", STATUS.INVALID_INPUT, () => f.gf2mMul(8, 285, 256, 1));
+refuses("zero has no inverse", STATUS.NO_INVERSE, () => f.gf2mInv(8, 285, 0));
+refuses("message too short", STATUS.INVALID_INPUT, () => f.rs2mEncode(8, 285, 255, 239, 0, [1, 2, 3]));
+refuses("byte above 255", STATUS.BAD_CALL, () => f.rs2mEncodeBytes(8, 285, 15, 11, 0, new Array(11).fill(256)));
+refuses("duplicate erasures", STATUS.INVALID_INPUT, () => f.rs2mDecode(4, 19, 15, 11, 0, new Array(15).fill(0), [1, 1]));
+refuses("too many errors", STATUS.DECODING_FAILURE, () =>
+  f.rs2mDecode(2, 7, 3, 1, 0, [0, 1, 0], []),
+);
+
+if (problems.length > 0) {
+  console.error(`rs_gf2m replay: ${problems.length} problems`);
+  for (const p of problems.slice(0, 20)) console.error(p);
+  process.exit(1);
+}
+const total = Object.values(counts).reduce((x, y) => x + y, 0);
+if (total < 1600) throw new Error(`only ${total} rows`);
+console.log(`rs_gf2m replay: ${total} rows and 7 invalid inputs agree`);
