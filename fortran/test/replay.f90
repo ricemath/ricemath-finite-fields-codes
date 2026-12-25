@@ -43,6 +43,7 @@ program replay
     if (failures > 0 .or. rows < 2000) error stop "replay failed"
     call check_c_results()
     call check_errors()
+    call check_cyclic_and_root()
 
 contains
 
@@ -510,4 +511,29 @@ contains
         if (ffc_error_kind_name(code) /= "buffer_too_small") error stop "wrong kind name"
         print "(a)", "replay: C results and rejected input agree"
     end subroutine check_errors
+    ! Given p = 17, when ntt_root and convolve_cyclic_mod run, then the root has order n and the
+    ! cyclic product equals the wrapped sum computed here.
+    subroutine check_cyclic_and_root()
+        integer(c_int32_t) :: root, code, a(4), b(4), o(4), s(4), want(4), k, i
+        integer(c_size_t) :: n
+        type(ffc_error_detail) :: d
+
+        code = ffc_ntt_root(17_c_int32_t, 4_c_size_t, root, d)
+        if (code /= 0) error stop "ntt_root failed"
+        if (modulo(root**4, 17) /= 1 .or. modulo(root**2, 17) == 1) error stop "wrong root order"
+        code = ffc_ntt_root(17_c_int32_t, 3_c_size_t, root, d)
+        if (code == 0) error stop "ntt_root accepted n = 3"
+        a = [1, 2, 3, 4]
+        b = [5, 6, 7, 8]
+        code = ffc_convolve_cyclic_mod(17_c_int32_t, a, 4_c_size_t, b, 4_c_size_t, o, 4_c_size_t, &
+            s, 4_c_size_t, n, d)
+        if (code /= 0 .or. n /= 4) error stop "cyclic convolution failed"
+        do k = 0, 3
+            want(k + 1) = 0
+            do i = 0, 3
+                want(k + 1) = modulo(want(k + 1) + a(i + 1) * b(modulo(k - i, 4) + 1), 17)
+            end do
+        end do
+        if (any(o /= want)) error stop "cyclic convolution differs"
+    end subroutine check_cyclic_and_root
 end program replay

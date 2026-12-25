@@ -906,7 +906,7 @@ code = ffc_rm1_decode_soft(m, soft, soft_len, out [, detail])
 
 **It fails when:** An input is out of range.
 
-Not in this language: `Fp::new`, `Fp::modulus`, `Fp::reduce`, `Fp::add`, `Fp::sub`, `Fp::neg`, `Fp::mul`, `Fp::pow`, `Fp::inv`, `Fp::div`, `Fp::order`, `Fp::primitive_root`, `ExtField::new`, `ExtField::add`, `ExtField::sub`, `ExtField::mul`, `ExtField::inv`, `ExtField::pow`, `ExtField::frobenius`, `ExtField::trace`, `ExtField::norm`, `ExtField::min_poly`, `ExtField::order`, `ntt_root`, `convolve_cyclic_mod`
+Not in this language: `Fp::new`, `Fp::modulus`, `Fp::reduce`, `Fp::add`, `Fp::sub`, `Fp::neg`, `Fp::mul`, `Fp::pow`, `Fp::inv`, `Fp::div`, `Fp::order`, `Fp::primitive_root`, `ExtField::new`, `ExtField::add`, `ExtField::sub`, `ExtField::mul`, `ExtField::inv`, `ExtField::pow`, `ExtField::frobenius`, `ExtField::trace`, `ExtField::norm`, `ExtField::min_poly`, `ExtField::order`
 
 ## Number-theoretic transform
 
@@ -951,6 +951,34 @@ code = ffc_convolve_mod(field, a, a_len, b, b_len, out, out_cap, scratch, scratc
 **Result:** `code` is 0 on success. The answer is in `out`; `out_len` is its length.
 
 **It fails when:** `field`, `root` or a value is out of range, or a buffer is too short.
+
+### ntt_root
+
+**In plain words:** Finds a number that you can use as the root for a transform of a given length.
+
+```fortran
+code = ffc_ntt_root(field, n, out [, detail])
+```
+
+**Inputs:** `field`, the prime `p`; `n`, the transform length, a power of two that divides `p - 1`.
+
+**Result:** `code` is 0 on success. `out` is a number below `p` whose order is `n`.
+
+**It fails when:** `n` is zero, is not a power of two, or does not divide `p - 1`.
+
+### convolve_cyclic_mod
+
+**In plain words:** Multiplies two lists of equal length with wrap-around, mod a prime.
+
+```fortran
+code = ffc_convolve_cyclic_mod(field, a, a_len, b, b_len, out, out_cap, scratch, scratch_cap, out_len [, detail])
+```
+
+**Inputs:** `field`, the prime `p`; `a` and `b`, values below `p`, both of the length `n`, a power of two that divides `p - 1`; `out` and `scratch`, each with room for `n` values.
+
+**Result:** `code` is 0 on success. The answer is in `out`; `out_len` is `n`.
+
+**It fails when:** `field` or a value is out of range, the lengths differ, or a buffer is too short.
 
 ## Release notes
 
