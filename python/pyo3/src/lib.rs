@@ -12,6 +12,7 @@ use ricemath_finite_fields_codes::Error;
 
 mod codes;
 mod functions;
+mod keep;
 
 /// The Python base exception class of one error kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -225,7 +226,8 @@ fn make_class<'py>(
 }
 
 /// The module initializer: adds the exception classes and the functions.
-#[pymodule(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let exception = py.get_type::<pyo3::exceptions::PyException>();

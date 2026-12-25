@@ -49,5 +49,4 @@ manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathfinitefieldscodes._native_pyo3"
 bindings = "pyo3"
 python-source = "."
-features = ["pyo3/abi3-py311", "pyo3/extension-module"]
 include = [{ path = "pyrmathfinitefieldscodes/py.typed", format = "wheel" }, { path = "pyrmathfinitefieldscodes/*.pyi", format = "wheel" }]
