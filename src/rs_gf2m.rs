@@ -81,6 +81,11 @@ impl Gf2m {
     /// `m = 8` the usual choice is `0x11D` (`x^8 + x^4 + x^3 + x^2 + 1`). The order of `x` must
     /// be `2^m - 1`: `x^N = 1` and `x^(N/q) != 1` for each prime `q` dividing `N`.
     ///
+    ///
+    /// # Usage
+    ///
+    /// Call it once for each code and pass the value to every other function.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] for `m`, or for `polynomial` (wrong shape or `x` not primitive).
@@ -93,6 +98,10 @@ impl Gf2m {
     /// assert_eq!(f.mul(2, 0x80), Ok(0x1D));
     /// assert!(Gf2m::new(8, 0x11B).is_err()); // x has order 51 there
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`rs2m_generator`] and [`rs2m_encode`].
     pub fn new(m: usize, polynomial: u32) -> Result<Self, Error> {
         if !(2..=16).contains(&m) {
             return Err(invalid("m", "must be in 2..=16"));
@@ -124,18 +133,66 @@ impl Gf2m {
     }
 
     /// The number `m` of bits of an element.
+    ///
+    /// # Usage
+    ///
+    /// Use it to size tables and symbols.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_finite_fields_codes::rs_gf2m::Gf2m;
+    /// let f = Gf2m::new(8, 0x11D).unwrap();
+    /// assert_eq!(f.m(), 8);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Gf2m::new`].
     #[must_use]
     pub const fn m(self) -> usize {
         self.m as usize
     }
 
     /// The reduction polynomial with its top bit.
+    ///
+    /// # Usage
+    ///
+    /// Use it to store or print the field definition.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_finite_fields_codes::rs_gf2m::Gf2m;
+    /// let f = Gf2m::new(8, 0x11D).unwrap();
+    /// assert_eq!(f.polynomial(), 0x11D);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Gf2m::new`].
     #[must_use]
     pub const fn polynomial(self) -> u32 {
         self.polynomial
     }
 
     /// The order `2^m - 1` of the multiplicative group, the longest code length.
+    ///
+    /// # Usage
+    ///
+    /// Use it as the longest code length `n`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_finite_fields_codes::rs_gf2m::Gf2m;
+    /// let f = Gf2m::new(8, 0x11D).unwrap();
+    /// assert_eq!(f.order(), 255);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Gf2m::new`].
     #[must_use]
     pub const fn order(self) -> usize {
         (1_usize << self.m) - 1
@@ -151,6 +208,11 @@ impl Gf2m {
 
     /// Sum of two elements (XOR).
     ///
+    ///
+    /// # Usage
+    ///
+    /// Use it for sums of symbols; the sum is XOR.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] for `a` or `b` not below `2^m`.
@@ -162,6 +224,10 @@ impl Gf2m {
     /// let f = Gf2m::new(4, 0x13).unwrap();
     /// assert_eq!(f.add(0b1010, 0b0110), Ok(0b1100));
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Gf2m::new`].
     pub fn add(self, a: u16, b: u16) -> Result<u16, Error> {
         self.check("a", a)?;
         self.check("b", b)?;
@@ -169,6 +235,11 @@ impl Gf2m {
     }
 
     /// Product of two elements, without tables.
+    ///
+    ///
+    /// # Usage
+    ///
+    /// Use it for single products; use `fill_tables` and `mul_tables` in loops.
     ///
     /// # Errors
     ///
@@ -181,6 +252,10 @@ impl Gf2m {
     /// let f = Gf2m::new(8, 0x11D).unwrap();
     /// assert_eq!(f.mul(3, 7), Ok(9));
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Gf2m::new`].
     pub fn mul(self, a: u16, b: u16) -> Result<u16, Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         Ok(self.mulu(a, b))
@@ -192,6 +267,11 @@ impl Gf2m {
     }
 
     /// `a^e`, with `0^0 = 1`.
+    ///
+    ///
+    /// # Usage
+    ///
+    /// Use it for powers of `alpha = 2`, the class of `x`.
     ///
     /// # Errors
     ///
@@ -205,12 +285,21 @@ impl Gf2m {
     /// assert_eq!(f.pow(2, 8), Ok(0x1D));
     /// assert_eq!(f.pow(2, 255), Ok(1));
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Gf2m::new`].
     pub fn pow(self, a: u16, e: u64) -> Result<u16, Error> {
         let a = self.check("a", a)?;
         Ok(u16::try_from(pow_raw(self.m, self.polynomial, a, e)).unwrap_or(0))
     }
 
     /// The inverse `a^(2^m - 2)` of a nonzero element.
+    ///
+    ///
+    /// # Usage
+    ///
+    /// Check for zero first if the input may be zero.
     ///
     /// # Errors
     ///
@@ -224,6 +313,10 @@ impl Gf2m {
     /// let i = f.inv(0x53).unwrap();
     /// assert_eq!(f.mul(0x53, i), Ok(1));
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Gf2m::new`].
     pub fn inv(self, a: u16) -> Result<u16, Error> {
         if self.check("a", a)? == 0 {
             return Err(Error::NoInverse);
@@ -239,6 +332,11 @@ impl Gf2m {
     /// Fills the tables for speed: `exp[i] = alpha^i` for `i` in `0..2^m - 1` and
     /// `log[a]` with `exp[log[a]] = a` for nonzero `a` (`log[0]` is 0).
     ///
+    ///
+    /// # Usage
+    ///
+    /// Give `exp` of `2^m - 1` entries and `log` of `2^m` entries.
+    ///
     /// # Errors
     ///
     /// [`Error::BufferTooSmall`] for `exp` (needs `2^m - 1` entries) or `log` (needs `2^m`).
@@ -252,6 +350,10 @@ impl Gf2m {
     /// f.fill_tables(&mut exp, &mut log).unwrap();
     /// assert_eq!((exp[4], log[3]), (3, 4));
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Gf2m::new`].
     pub fn fill_tables(self, exp: &mut [u16], log: &mut [u16]) -> Result<(), Error> {
         let n = self.order();
         check_room("exp", exp, n)?;
@@ -269,6 +371,11 @@ impl Gf2m {
 
     /// Product of two elements by the tables of [`Gf2m::fill_tables`].
     ///
+    ///
+    /// # Usage
+    ///
+    /// Fill the tables once with `fill_tables`, then multiply many pairs.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] for `a` or `b` not below `2^m`, or for a table that is too
@@ -283,6 +390,10 @@ impl Gf2m {
     /// f.fill_tables(&mut exp, &mut log).unwrap();
     /// assert_eq!(f.mul_tables(&exp, &log, 3, 7), f.mul(3, 7));
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Gf2m::new`].
     pub fn mul_tables(self, exp: &[u16], log: &[u16], a: u16, b: u16) -> Result<u16, Error> {
         self.check("a", a)?;
         self.check("b", b)?;
@@ -349,6 +460,11 @@ fn generator_into(field: Gf2m, parity: usize, first_root: usize, g: &mut [u16]) 
 /// after them to zero and returns `parity + 1`. `parity` is in `1..2^m - 1`; `first_root` is in
 /// `0..2^m - 1` (the usual values are 0 and 1).
 ///
+///
+/// # Usage
+///
+/// Give the same `first_root` as for the encoder and decoder.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `parity` or `first_root`; [`Error::BufferTooSmall`] for `out`
@@ -364,6 +480,10 @@ fn generator_into(field: Gf2m, parity: usize, first_root: usize, g: &mut [u16]) 
 /// assert_eq!(rs2m_generator(f, 2, 1, &mut g), Ok(3));
 /// assert_eq!(g, [8, 6, 1]);
 /// ```
+///
+/// # See also
+///
+/// [`rs2m_encode`].
 pub fn rs2m_generator(
     field: Gf2m,
     parity: usize,
@@ -421,6 +541,11 @@ fn encode_work(
 /// `first_root` in `0..2^m - 1`, `message` has exactly `k` symbols below `2^m`, `out` at
 /// least `n` entries, `scratch` at least `2 * (n - k) + 1` entries.
 ///
+///
+/// # Usage
+///
+/// Give the message with the lowest power first; the check symbols come first in `out`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `n`, `k`, `first_root` or `message`; [`Error::BufferTooSmall`]
@@ -436,6 +561,10 @@ fn encode_work(
 /// rs2m_syndromes(f, 15, 11, 1, &c, &mut s).unwrap();
 /// assert_eq!(s, [0; 4]);
 /// ```
+///
+/// # See also
+///
+/// [`rs2m_syndromes`] and [`rs2m_decode`].
 pub fn rs2m_encode(
     field: Gf2m,
     n: usize,
@@ -466,6 +595,11 @@ pub fn rs2m_encode(
 ///
 /// Same layout, with `u8` symbols; `scratch` is still `u16` and needs `2 * (n - k) + 1` entries.
 ///
+///
+/// # Usage
+///
+/// Use it for bytes; the field needs `m = 8`.
+///
 /// # Errors
 ///
 /// As [`rs2m_encode`]; [`Error::InvalidInput`] for `field` when `m` is not 8.
@@ -479,6 +613,10 @@ pub fn rs2m_encode(
 /// rs2m_encode_bytes(f, 255, 239, 0, &[7; 239], &mut c, &mut scratch).unwrap();
 /// assert_eq!(&c[16..20], &[7; 4]);
 /// ```
+///
+/// # See also
+///
+/// [`rs2m_decode_bytes`].
 pub fn rs2m_encode_bytes(
     field: Gf2m,
     n: usize,
@@ -539,6 +677,11 @@ fn syndromes_into(
 /// `word` has exactly `n` symbols below `2^m` (`word[0]` is the lowest power). Writes `n - k`
 /// values to `out` and sets the rest to zero. A code word has all syndromes 0.
 ///
+///
+/// # Usage
+///
+/// A word is a code word when all values are 0.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `n`, `k`, `first_root` or `word`; [`Error::BufferTooSmall`] for
@@ -555,6 +698,10 @@ fn syndromes_into(
 /// rs2m_syndromes(f, 15, 11, 0, &w, &mut s).unwrap();
 /// assert_eq!(s, [1; 4]);
 /// ```
+///
+/// # See also
+///
+/// [`rs2m_encode`].
 pub fn rs2m_syndromes(
     field: Gf2m,
     n: usize,
@@ -576,6 +723,11 @@ pub fn rs2m_syndromes(
 
 /// Byte version of [`rs2m_syndromes`] for the field with `m = 8`.
 ///
+///
+/// # Usage
+///
+/// Use it for bytes; the field needs `m = 8`.
+///
 /// # Errors
 ///
 /// As [`rs2m_syndromes`]; [`Error::InvalidInput`] for `field` when `m` is not 8.
@@ -589,6 +741,10 @@ pub fn rs2m_syndromes(
 /// rs2m_syndromes_bytes(f, 255, 239, 1, &[0; 255], &mut s).unwrap();
 /// assert_eq!(s, [0; 16]);
 /// ```
+///
+/// # See also
+///
+/// [`rs2m_encode_bytes`].
 pub fn rs2m_syndromes_bytes(
     field: Gf2m,
     n: usize,
@@ -837,6 +993,11 @@ fn check_erasures(n: usize, parity: usize, erasures: &[usize]) -> Result<(), Err
 /// `n` symbols below `2^m`; `erasures` distinct places below `n`, at most `n - k`; `out` at
 /// least `n` entries; `scratch` at least `8 * (n - k + 1)` entries.
 ///
+///
+/// # Usage
+///
+/// Give the same `n`, `k` and `first_root` as the encoder, and the known bad places as `erasures`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for `n`, `k`, `first_root`, `word` or `erasures`;
@@ -856,6 +1017,10 @@ fn check_erasures(n: usize, parity: usize, erasures: &[usize]) -> Result<(), Err
 /// assert_eq!(rs2m_decode(f, 15, 11, 1, &word, &[9], &mut out, &mut scratch), Ok(2));
 /// assert_eq!(out, c);
 /// ```
+///
+/// # See also
+///
+/// [`rs2m_encode`].
 pub fn rs2m_decode(
     field: Gf2m,
     n: usize,
@@ -910,6 +1075,11 @@ fn corrections(scratch: &[u16], size: usize) -> (&[u16], &[u16]) {
 /// Same rules, with `u8` symbols in `word` and `out`; `scratch` is `u16` and needs
 /// `8 * (n - k + 1)` entries.
 ///
+///
+/// # Usage
+///
+/// Use it for bytes; the field needs `m = 8`.
+///
 /// # Errors
 ///
 /// As [`rs2m_decode`]; [`Error::InvalidInput`] for `field` when `m` is not 8.
@@ -927,6 +1097,10 @@ fn corrections(scratch: &[u16], size: usize) -> (&[u16], &[u16]) {
 /// assert_eq!(rs2m_decode_bytes(f, 255, 239, 0, &word, &[], &mut out, &mut scratch), Ok(1));
 /// assert_eq!(out, c);
 /// ```
+///
+/// # See also
+///
+/// [`rs2m_encode_bytes`].
 pub fn rs2m_decode_bytes(
     field: Gf2m,
     n: usize,
