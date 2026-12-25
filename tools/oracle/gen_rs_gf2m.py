@@ -89,8 +89,12 @@ def main() -> None:
     rng = random.Random(20261224)
     rows: list[str] = []
 
-    def row(kind: str, f: Field, fr: int, n: int, k: int, a: str, b: str, out: str) -> None:
-        rows.append("\t".join([kind, str(f.m), str(f.poly), str(fr), str(n), str(k), a, b, out]))
+    def row(
+        kind: str, f: Field, fr: int, n: int, k: int, a: str, b: str, out: str
+    ) -> None:
+        rows.append(
+            "\t".join([kind, str(f.m), str(f.poly), str(fr), str(n), str(k), a, b, out])
+        )
 
     fields = {2: 0x7, 3: 0xB, 4: 0x13, 5: 0x25, 8: 0x11D, 12: 0x1053, 16: 0x1100B}
     for m, poly in fields.items():
@@ -102,15 +106,30 @@ def main() -> None:
             e = rng.randrange(1 << 20)
             row("pow", f, 0, 0, 0, str(a), str(e), str(f.pw(a, e)))
     # Primitive and non-primitive polynomials for m = 8 (0x11B is irreducible, x has order 51).
-    for m, poly, ok in ((8, 0x11D, 1), (8, 0x11B, 0), (4, 0x13, 1), (4, 0x1F, 0), (4, 0x15, 0)):
+    for m, poly, ok in (
+        (8, 0x11D, 1),
+        (8, 0x11B, 0),
+        (4, 0x13, 1),
+        (4, 0x1F, 0),
+        (4, 0x15, 0),
+    ):
         try:
             Field(m, poly)
             found = 1
         except AssertionError:
             found = 0
         assert found == ok
-        rows.append("\t".join(["prim", str(m), str(poly), "0", "0", "0", "-", "-", str(found)]))
-    for m, n, k in ((4, 15, 11), (4, 9, 5), (8, 255, 239), (8, 100, 90), (8, 20, 4), (3, 7, 3)):
+        rows.append(
+            "\t".join(["prim", str(m), str(poly), "0", "0", "0", "-", "-", str(found)])
+        )
+    for m, n, k in (
+        (4, 15, 11),
+        (4, 9, 5),
+        (8, 255, 239),
+        (8, 100, 90),
+        (8, 20, 4),
+        (3, 7, 3),
+    ):
         f = Field(m, fields[m])
         for fr in (0, 1, 3):
             row("gen", f, fr, n, k, "-", "-", lst(generator(f, n - k, fr)))
@@ -122,7 +141,7 @@ def main() -> None:
                 for pos in rng.sample(range(n), 2):
                     bad[pos] ^= rng.randrange(1, 1 << m)
                 row("syn", f, fr, n, k, lst(bad), "-", lst(syndromes(f, n, k, fr, bad)))
-                for v in range(0, (n - k) // 2 + 1):
+                for v in range((n - k) // 2 + 1):
                     for e in range(0, n - k - 2 * v + 1, max(1, (n - k) // 4)):
                         places = rng.sample(range(n), v + e)
                         bad = list(word)
@@ -130,25 +149,59 @@ def main() -> None:
                             bad[pos] ^= rng.randrange(1, 1 << m)
                         for pos in places[v:]:
                             bad[pos] = rng.randrange(1 << m)
-                        row("dec", f, fr, n, k, lst(bad), lst(sorted(places[v:])), lst(word))
+                        row(
+                            "dec",
+                            f,
+                            fr,
+                            n,
+                            k,
+                            lst(bad),
+                            lst(sorted(places[v:])),
+                            lst(word),
+                        )
     # Exhaustive codeword search: unique codeword within 2v + e <= parity, else failure.
     for m, n, k in ((2, 3, 1), (3, 7, 3), (3, 6, 2)):
         f = Field(m, fields[m])
         for fr in (0, 1):
-            book = [encode(f, n, k, fr, list(msg)) for msg in itertools.product(range(1 << m), repeat=k)]
+            book = [
+                encode(f, n, k, fr, list(msg))
+                for msg in itertools.product(range(1 << m), repeat=k)
+            ]
             for _ in range(150):
                 word = [rng.randrange(1 << m) for _ in range(n)]
                 erased = sorted(rng.sample(range(n), rng.randrange(0, n - k + 1)))
                 hits = [
-                    c for c in book
-                    if 2 * sum(a != b for i, (a, b) in enumerate(zip(c, word)) if i not in erased)
-                    + len(erased) <= n - k
+                    c
+                    for c in book
+                    if 2
+                    * sum(
+                        a != b
+                        for i, (a, b) in enumerate(zip(c, word))
+                        if i not in erased
+                    )
+                    + len(erased)
+                    <= n - k
                 ]
                 assert len(hits) <= 1
-                row("dec", f, fr, n, k, lst(word), lst(erased), lst(hits[0]) if hits else "FAIL")
+                row(
+                    "dec",
+                    f,
+                    fr,
+                    n,
+                    k,
+                    lst(word),
+                    lst(erased),
+                    lst(hits[0]) if hits else "FAIL",
+                )
     header = f"# generator: tools/oracle/gen_rs_gf2m.py\n# python: {platform.python_version()}; date: {date}\n"
     path = Path(__file__).resolve().parents[2] / "tests/data/rs_gf2m.tsv"
-    path.write_text(header + "kind\tm\tpoly\tfirst_root\tn\tk\ta\tb\tout\n" + "\n".join(rows) + "\n", encoding="utf-8")
+    path.write_text(
+        header
+        + "kind\tm\tpoly\tfirst_root\tn\tk\ta\tb\tout\n"
+        + "\n".join(rows)
+        + "\n",
+        encoding="utf-8",
+    )
     print(f"wrote {len(rows)} rows")
 
 
