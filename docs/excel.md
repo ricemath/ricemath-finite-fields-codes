@@ -1688,7 +1688,7 @@ Each section has a title that is the function name in the library. The line **Ca
 
 ## Reed-Solomon over GF(2^m)
 
-The functions of the Rust module `rs_gf2m` are not in the Excel add-in yet. The add-in calls the WebAssembly module, which does not have them yet; they come with that module. Go and Ada have them now.
+The functions of the Rust module `rs_gf2m` are not in the Excel add-in yet. The WebAssembly module has them now (call numbers 60 to 72), but the add-in has no cell function for them yet: each cell function needs an entry in the function list, the generated metadata, the page section and the tests, which is the next step. Go, Ada and WebAssembly have them now.
 
 ## Errors
 

@@ -44,7 +44,7 @@ node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_finite_f
 
 ## Reed-Solomon over GF(2^m)
 
-The functions of the Rust module `rs_gf2m` (13 functions, see the [functions page](pages/functions.md)) are not in this module yet. The module calls its functions by number, and the numbers 0 to 59 are fixed by the fixture replay; the new numbers need the replay rows, the type checks and the Excel wrapper to change together, which is the next step. Go and Ada have the functions now.
+The module has the 13 functions of the Rust module `rs_gf2m` (see the [functions page](pages/functions.md)) as the call numbers 60 to 72: `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode` and the three byte versions. In JavaScript they are `gf2mAdd` and so on, with a section for each in the [package README](../wasm/js/README.md). The field is the two arguments `m` and `polynomial`; symbols are numbers below 65536 (below 256 for bytes). The module sizes its own buffers, so there is no `scratch` argument. The call numbers 0 to 59 and the fixture replay are unchanged; the test `wasm/tests/rs_gf2m.mjs` replays `tests/data/rs_gf2m.tsv` (exact, no tolerance) and tests invalid input, and an error is a thrown `FiniteFieldsCodesError`, never a trap. Go and Ada have the functions too. The Excel add-in does not have them yet.
 
 ## Rules
 

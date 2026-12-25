@@ -56,5 +56,6 @@ failure or a code word.
 - Rust: all functions.
 - C (`capi/`, header `ricemath_finitefieldscodes.h`): all 13 functions, named `gf2m_*` and `rs2m_*`. The field is the pair `m`, `polynomial`. Tests: `capi/tests/rs2m_replay.rs` replays `tests/data/rs_gf2m.tsv` and tests invalid input.
 - Go (`go/rs_gf2m.go`, tests `go/rs_gf2m_test.go`) and Ada (`ada/src/ricemath_finite_fields_codes-rs_gf2m.ads`, tests `ada/tests/src/rs_gf2m_tests.adb`): all 13 functions as native ports; the scratch arguments are dropped, as both languages allocate. Both replay `tests/data/rs_gf2m.tsv` and test invalid input.
-- WebAssembly and the Excel add-in: not yet.
+- WebAssembly and JavaScript (`wasm/`, call numbers 60 to 72, names `gf2mAdd` to `rs2mDecodeBytes`): all 13 functions; no `scratch` argument. Tests: `wasm/tests/rs_gf2m.mjs` replays `tests/data/rs_gf2m.tsv` and tests invalid input.
+- The Excel add-in: not yet (it needs 13 cell functions with their metadata, page sections and tests).
 - C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL: not yet. Their pages list the functions as not in this language until a later task adds them.
