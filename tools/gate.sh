@@ -61,6 +61,10 @@ step "user pages: plain words, footer and banned text"
 python3 tools/check_pages.py --self-test
 python3 tools/check_pages.py
 
+step "user text: no plan row, no task name in pages, citations or doc comments; check and self-test"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "workflow actions are pinned by full commit hash"
 pin_re='^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]*[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+@[0-9a-fA-F]{40}[[:space:]]+#[[:space:]]*[^[:space:]]+[[:space:]]*$'
 if [ -d .github/workflows ]; then
@@ -593,6 +597,7 @@ JAVA_NATIVE=(-Dricemath.finite-fields-codes.lib="$PWD/target/release/libricemath
 java "${JAVA_NATIVE[@]}" BindingTest
 java "${JAVA_NATIVE[@]}" LoaderTest
 java "${JAVA_NATIVE[@]}" ReplayTest target/python/fixture_results.tsv
+java "${JAVA_NATIVE[@]}" Gf2mReplayTest
 java "${JAVA_NATIVE[@]}" NttReplayTest tests/data/ntt.tsv
 java "${JAVA_NATIVE[@]}" Example > target/java/example-actual.txt
 python3 -I - <<'JAVA_POM'

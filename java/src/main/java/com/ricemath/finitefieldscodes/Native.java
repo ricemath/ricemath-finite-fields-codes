@@ -100,4 +100,33 @@ final class Native {
         MemorySegment.copy(values, 0, buffer, JAVA_LONG, 0, values.length);
         return buffer;
     }
+
+    /** A symbol must fit the C type uint16_t; a wrap would hide a bad input. */
+    static short symbol(int value) {
+        if (value < 0 || value > 0xFFFF) throw new IllegalArgumentException("symbol outside 0..65535: " + value);
+        return (short) value;
+    }
+
+    static MemorySegment symbols(Arena arena, int[] values) {
+        MemorySegment buffer = arena.allocate(Math.max(1L, values.length) * 2, 2);
+        for (int i = 0; i < values.length; i++) buffer.setAtIndex(JAVA_SHORT, i, symbol(values[i]));
+        return buffer;
+    }
+
+    static int[] readSymbols(MemorySegment buffer, long count) {
+        int[] result = new int[(int) count];
+        for (int i = 0; i < result.length; i++) result[i] = buffer.getAtIndex(JAVA_SHORT, i) & 0xFFFF;
+        return result;
+    }
+
+    static MemorySegment bytes(Arena arena, byte[] values) {
+        MemorySegment buffer = arena.allocate(Math.max(1L, values.length), 1);
+        MemorySegment.copy(values, 0, buffer, JAVA_BYTE, 0, values.length);
+        return buffer;
+    }
+
+    /** Capacity for a buffer of n symbols; a size the C library must refuse stays small. */
+    static long cap(long n) {
+        return Math.max(0L, Math.min(n, 65536L));
+    }
 }

@@ -2,8 +2,7 @@
 //! `2 <= n <= 64`, dimension `k`, minimum distance `n - k + 1`; the generator polynomial, the
 //! systematic encoder and the syndromes.
 //!
-//! Status: implemented. Row `REED-SOLOMON-ENCODE-AND-SYNDROMES` wrote this module and its test
-//! file `tests/reed_solomon.rs`, and set `status: implemented` in `spec/reed_solomon.yaml`.
+//! The specification is in `spec/reed_solomon.yaml` and the tests are in `tests/reed_solomon.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the routes):
 //!

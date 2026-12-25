@@ -1,8 +1,7 @@
 //! Reed-Solomon codes over the fields with `2^m` elements (`m` in 2..=16), for example the
 //! 256-element field of bytes.
 //!
-//! Status: implemented. Row `FFCODES-REED-SOLOMON-OVER-GF-2-M-RS` writes this module, its test
-//! file `tests/rs_gf2m.rs` and its spec file `docs/expansion/rs_gf2m.spec.yaml`.
+//! The specification is in `docs/expansion/rs_gf2m.spec.yaml` and the tests are in `tests/rs_gf2m.rs`.
 //!
 //! An element is the integer `b` below `2^m`: bit `i` is the coefficient of `x^i` in the
 //! residue class modulo the reduction polynomial. Addition is XOR. The element `alpha` is the

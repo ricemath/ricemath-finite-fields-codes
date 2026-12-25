@@ -56,6 +56,10 @@ intt <- function(field, data, root) .finish(.Call(C_intt, field, data, root))
 #' @export
 convolve_mod <- function(field, a, b) .finish(.Call(C_convolve_mod, field, a, b))
 #' @export
+ntt_root <- function(field, n) .finish(.Call(C_ntt_root, field, n))
+#' @export
+convolve_cyclic_mod <- function(field, a, b) .finish(.Call(C_convolve_cyclic_mod, field, a, b))
+#' @export
 poly_pow_mod <- function(field, a, e, m) .finish(.Call(C_poly_pow_mod, field, a, e, m))
 #' @export
 is_irreducible <- function(field, f) .finish(.Call(C_is_irreducible, field, f))
@@ -145,3 +149,29 @@ rm_decode <- function(r, m, word) .finish(.Call(C_rm_decode, r, m, word))
 rm1_decode_ml <- function(m, word) .finish(.Call(C_rm1_decode_ml, m, word))
 #' @export
 rm1_decode_soft <- function(m, soft) .finish(.Call(C_rm1_decode_soft, m, soft))
+#' @export
+gf2m_add <- function(m, poly, a, b) .finish(.Call(C_gf2m_add, m, poly, a, b))
+#' @export
+gf2m_mul <- function(m, poly, a, b) .finish(.Call(C_gf2m_mul, m, poly, a, b))
+#' @export
+gf2m_pow <- function(m, poly, a, e) .finish(.Call(C_gf2m_pow, m, poly, a, e))
+#' @export
+gf2m_inv <- function(m, poly, a) .finish(.Call(C_gf2m_inv, m, poly, a))
+#' @export
+gf2m_fill_tables <- function(m, poly) .finish(.Call(C_gf2m_fill_tables, m, poly))
+#' @export
+gf2m_mul_tables <- function(m, poly, exp, log, a, b) .finish(.Call(C_gf2m_mul_tables, m, poly, exp, log, a, b))
+#' @export
+rs2m_generator <- function(m, poly, parity, first_root) .finish(.Call(C_rs2m_generator, m, poly, parity, first_root))
+#' @export
+rs2m_encode <- function(m, poly, n, k, first_root, message) .finish(.Call(C_rs2m_encode, m, poly, n, k, first_root, message))
+#' @export
+rs2m_syndromes <- function(m, poly, n, k, first_root, word) .finish(.Call(C_rs2m_syndromes, m, poly, n, k, first_root, word))
+#' @export
+rs2m_encode_bytes <- function(m, poly, n, k, first_root, message) .finish(.Call(C_rs2m_encode_bytes, m, poly, n, k, first_root, message))
+#' @export
+rs2m_syndromes_bytes <- function(m, poly, n, k, first_root, word) .finish(.Call(C_rs2m_syndromes_bytes, m, poly, n, k, first_root, word))
+#' @export
+rs2m_decode <- function(m, poly, n, k, first_root, word, erasures = numeric(0)) .finish(.Call(C_rs2m_decode, m, poly, n, k, first_root, word, erasures))
+#' @export
+rs2m_decode_bytes <- function(m, poly, n, k, first_root, word, erasures = numeric(0)) .finish(.Call(C_rs2m_decode_bytes, m, poly, n, k, first_root, word, erasures))

@@ -1,8 +1,7 @@
 //! The weight distribution of a linear code over GF(p), the Krawtchouk polynomials and the
 //! `MacWilliams` identity (the weight distribution of the dual code).
 //!
-//! Status: implemented. Row `WEIGHT-DISTRIBUTION-AND-MACWILLIAMS` writes this module and its test
-//! file `tests/weights.rs`, and sets `status: implemented` in `spec/weights.yaml`.
+//! The specification is in `spec/weights.yaml` and the tests are in `tests/weights.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the routes):
 //!

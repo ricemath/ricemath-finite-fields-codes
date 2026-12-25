@@ -8,13 +8,17 @@ This library does exact arithmetic with small number systems that wrap around, a
 
 ## Install
 
-With Alire, add the crate to your project:
+The crate is not in the Alire index yet, so `alr with ricemath_finite_fields_codes` does not work today. Use a copy of this repository.
+
+With Alire, make a copy and add the crate from it. The crate name is the name in `ada/alire.toml`:
 
 ```sh
-alr with ricemath_finite_fields_codes
+git clone https://github.com/ricemath/ricemath-finite-fields-codes
+cd your-alire-project
+alr with ricemath_finite_fields_codes --use=<path of the copy>/ada
 ```
 
-From a clone, build the library with GPRbuild:
+Or build the library with GPRbuild from the project file in `ada/`:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-finite-fields-codes

@@ -2,8 +2,7 @@
 //! `sum_{i<=r} C(m, i)`, minimum distance `2^(m-r)`, with words in a `u64`, and Reed's
 //! majority-logic decoder and first-order maximum-likelihood hard and soft decoders.
 //!
-//! Status: implemented. Row `REED-MULLER-CODES` wrote this module and its test file
-//! `tests/reed_muller.rs`.
+//! The tests are in `tests/reed_muller.rs`.
 //!
 //! Functions (the spec file holds the routes):
 //!
