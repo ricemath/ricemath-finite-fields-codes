@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -182,10 +181,7 @@ func (r gf2mRow) run() {
 
 // TestRs2mReplaysTheReferenceRows replays tests/data/rs_gf2m.tsv (exact, no tolerance).
 func TestRs2mReplaysTheReferenceRows(t *testing.T) {
-	text, err := os.ReadFile("../tests/data/rs_gf2m.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	text := repoFile(t, "tests/data/rs_gf2m.tsv")
 	rows := 0
 	for _, line := range strings.Split(string(text), "\n") {
 		if line == "" || line[0] == '#' || strings.HasPrefix(line, "kind\t") {
