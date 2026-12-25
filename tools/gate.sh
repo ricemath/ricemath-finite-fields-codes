@@ -830,7 +830,8 @@ clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_finitefieldscodes.xll target/xll/fixture_results.tsv tests/fixtures
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_finitefieldscodes.xll target/xll/fixture_results.tsv tests/fixtures tests/data/rs_gf2m.tsv
+python3 -I excel-xll/tests/check_coverage.py capi/include/ricemath_finitefieldscodes.h excel-xll docs/excel-xll.md
 
 step "COBOL: cases from the fixtures, build over the C library, replay and extra checks (cobol/)"
 mkdir -p target/cobol
@@ -840,6 +841,12 @@ COBOL_OUTPUT=$(cobc -x -free -I cobol/copy -j=target/cobol/cases.txt -o target/c
   target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm)
 printf '%s\n' "$COBOL_OUTPUT"
 grep -q 'COBOL REPLAY OK' <<< "$COBOL_OUTPUT"
+python3 -I cobol/tools/check_coverage.py capi/include/ricemath_finitefieldscodes.h cobol
+python3 -I cobol/tools/gen_gf2m_cases.py tests/data/rs_gf2m.tsv target/cobol/gf2m_cases.txt
+GF2M_OUTPUT=$(cobc -x -free -I cobol/copy -j=target/cobol/gf2m_cases.txt -o target/cobol/gf2m cobol/tests/gf2m.cob \
+  target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm)
+printf '%s\n' "$GF2M_OUTPUT"
+grep -q 'COBOL GF2M REPLAY OK' <<< "$GF2M_OUTPUT"
 step "COBOL: example of cobol/README.md, output as in the page"
 cobc -x -free -I cobol/copy -j -o target/cobol/example cobol/examples/example.cob \
   target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm > target/cobol/example-actual.txt

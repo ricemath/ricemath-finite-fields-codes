@@ -211,6 +211,162 @@ Each section gives the C name, the inputs and the result. The `out` arguments ar
 
 **Call:** `CALL STATIC "rm_finitefieldscodes_rs_decode_erasures"`. Arguments in order: BY VALUE BINARY-LONG UNSIGNED (`field`); BY VALUE BINARY-DOUBLE UNSIGNED (`n`); BY VALUE BINARY-DOUBLE UNSIGNED (`k`); BY VALUE BINARY-LONG UNSIGNED (`alpha`); BY REFERENCE BINARY-LONG UNSIGNED (`word`); BY VALUE BINARY-DOUBLE UNSIGNED (`word_len`); BY REFERENCE BINARY-DOUBLE UNSIGNED (`erasures`); BY VALUE BINARY-DOUBLE UNSIGNED (`erasures_len`); BY REFERENCE BINARY-LONG UNSIGNED (`out`); BY VALUE BINARY-DOUBLE UNSIGNED (`out_cap`); BY REFERENCE BINARY-DOUBLE UNSIGNED (`out_errors`); BY REFERENCE group RmFinitefieldscodesErrorDetail (`detail`). The status is the `RETURNING` value.
 
+### `gf2m_add`
+
+**In plain words:** Adds two symbols of the field GF(2^m).
+
+**Inputs:** `m`, the size of the field; `polynomial`, the field polynomial; `a` and `b`, two symbols.
+
+**Result:** The sum of `a` and `b` (a bitwise exclusive or), written to `out`.
+
+**It fails when:** `m` or `polynomial` is not valid, or `a` or `b` is not a symbol of the field.
+
+**Call:** `CALL STATIC "rm_finitefieldscodes_gf2m_add"`. Arguments in order: BY VALUE BINARY-DOUBLE UNSIGNED (`m`); BY VALUE BINARY-LONG UNSIGNED (`polynomial`); BY VALUE BINARY-SHORT UNSIGNED (`a`); BY VALUE BINARY-SHORT UNSIGNED (`b`); BY REFERENCE BINARY-SHORT UNSIGNED (`out`); BY REFERENCE group RmFinitefieldscodesErrorDetail (`detail`). The status is the `RETURNING` value. The test program `cobol/tests/gf2m.cob` replays `tests/data/rs_gf2m.tsv` through it.
+
+### `gf2m_mul`
+
+**In plain words:** Multiplies two symbols of the field GF(2^m).
+
+**Inputs:** `m`, `polynomial`, `a` and `b` as for `gf2m_add`.
+
+**Result:** The product of `a` and `b` modulo the field polynomial, written to `out`.
+
+**It fails when:** `m` or `polynomial` is not valid, or `a` or `b` is not a symbol of the field.
+
+**Call:** `CALL STATIC "rm_finitefieldscodes_gf2m_mul"`. Arguments in order: BY VALUE BINARY-DOUBLE UNSIGNED (`m`); BY VALUE BINARY-LONG UNSIGNED (`polynomial`); BY VALUE BINARY-SHORT UNSIGNED (`a`); BY VALUE BINARY-SHORT UNSIGNED (`b`); BY REFERENCE BINARY-SHORT UNSIGNED (`out`); BY REFERENCE group RmFinitefieldscodesErrorDetail (`detail`). The status is the `RETURNING` value. The test program `cobol/tests/gf2m.cob` replays `tests/data/rs_gf2m.tsv` through it.
+
+### `gf2m_pow`
+
+**In plain words:** Raises a symbol of GF(2^m) to a power.
+
+**Inputs:** `m`, `polynomial` and `a` as for `gf2m_add`; `e`, a whole number from 0.
+
+**Result:** `a` to the power `e`, written to `out`.
+
+**It fails when:** `m` or `polynomial` is not valid, or `a` is not a symbol of the field.
+
+**Call:** `CALL STATIC "rm_finitefieldscodes_gf2m_pow"`. Arguments in order: BY VALUE BINARY-DOUBLE UNSIGNED (`m`); BY VALUE BINARY-LONG UNSIGNED (`polynomial`); BY VALUE BINARY-SHORT UNSIGNED (`a`); BY VALUE BINARY-DOUBLE UNSIGNED (`e`); BY REFERENCE BINARY-SHORT UNSIGNED (`out`); BY REFERENCE group RmFinitefieldscodesErrorDetail (`detail`). The status is the `RETURNING` value. The test program `cobol/tests/gf2m.cob` replays `tests/data/rs_gf2m.tsv` through it.
+
+### `gf2m_inv`
+
+**In plain words:** Gives the inverse of a symbol of GF(2^m).
+
+**Inputs:** `m`, `polynomial` and `a` as for `gf2m_add`; `a` is not 0.
+
+**Result:** The symbol that gives 1 when you multiply it by `a`, written to `out`.
+
+**It fails when:** `a` is 0, or `m` or `polynomial` is not valid.
+
+**Call:** `CALL STATIC "rm_finitefieldscodes_gf2m_inv"`. Arguments in order: BY VALUE BINARY-DOUBLE UNSIGNED (`m`); BY VALUE BINARY-LONG UNSIGNED (`polynomial`); BY VALUE BINARY-SHORT UNSIGNED (`a`); BY REFERENCE BINARY-SHORT UNSIGNED (`out`); BY REFERENCE group RmFinitefieldscodesErrorDetail (`detail`). The status is the `RETURNING` value. The test program `cobol/tests/gf2m.cob` replays `tests/data/rs_gf2m.tsv` through it.
+
+### `gf2m_fill_tables`
+
+**In plain words:** Fills the exponent table and the logarithm table of GF(2^m).
+
+**Inputs:** `m` and `polynomial` as for `gf2m_add`; `exp` and `log`, two lists of 2^m places each.
+
+**Result:** The two tables, written to `exp` and `log`.
+
+**It fails when:** `m` or `polynomial` is not valid, or a table is too short.
+
+**Call:** `CALL STATIC "rm_finitefieldscodes_gf2m_fill_tables"`. Arguments in order: BY VALUE BINARY-DOUBLE UNSIGNED (`m`); BY VALUE BINARY-LONG UNSIGNED (`polynomial`); BY REFERENCE BINARY-SHORT UNSIGNED (`exp`); BY VALUE BINARY-DOUBLE UNSIGNED (`exp_cap`); BY REFERENCE BINARY-SHORT UNSIGNED (`log`); BY VALUE BINARY-DOUBLE UNSIGNED (`log_cap`); BY REFERENCE group RmFinitefieldscodesErrorDetail (`detail`). The status is the `RETURNING` value. The test program `cobol/tests/gf2m.cob` replays `tests/data/rs_gf2m.tsv` through it.
+
+### `gf2m_mul_tables`
+
+**In plain words:** Multiplies two symbols of GF(2^m) with the tables.
+
+**Inputs:** `m` and `polynomial` as for `gf2m_add`; `exp` and `log`, the tables of `gf2m_fill_tables`; `a` and `b`, two symbols.
+
+**Result:** The product of `a` and `b`, written to `out`. It is the same as the result of `gf2m_mul`.
+
+**It fails when:** A table has the wrong length, or `m` or `polynomial` is not valid.
+
+**Call:** `CALL STATIC "rm_finitefieldscodes_gf2m_mul_tables"`. Arguments in order: BY VALUE BINARY-DOUBLE UNSIGNED (`m`); BY VALUE BINARY-LONG UNSIGNED (`polynomial`); BY REFERENCE BINARY-SHORT UNSIGNED (`exp`); BY VALUE BINARY-DOUBLE UNSIGNED (`exp_len`); BY REFERENCE BINARY-SHORT UNSIGNED (`log`); BY VALUE BINARY-DOUBLE UNSIGNED (`log_len`); BY VALUE BINARY-SHORT UNSIGNED (`a`); BY VALUE BINARY-SHORT UNSIGNED (`b`); BY REFERENCE BINARY-SHORT UNSIGNED (`out`); BY REFERENCE group RmFinitefieldscodesErrorDetail (`detail`). The status is the `RETURNING` value. The test program `cobol/tests/gf2m.cob` replays `tests/data/rs_gf2m.tsv` through it.
+
+### `rs2m_generator`
+
+**In plain words:** Gives the generator polynomial of a Reed-Solomon code over GF(2^m).
+
+**Inputs:** `m` and `polynomial` as for `gf2m_add`; `parity`, the number of parity symbols; `first_root`, the first power of the root; `out`, a list.
+
+**Result:** The coefficients, lowest power first, written to `out`; `out_len` is their number.
+
+**It fails when:** A size is not valid, or `out` is too short.
+
+**Call:** `CALL STATIC "rm_finitefieldscodes_rs2m_generator"`. Arguments in order: BY VALUE BINARY-DOUBLE UNSIGNED (`m`); BY VALUE BINARY-LONG UNSIGNED (`polynomial`); BY VALUE BINARY-DOUBLE UNSIGNED (`parity`); BY VALUE BINARY-DOUBLE UNSIGNED (`first_root`); BY REFERENCE BINARY-SHORT UNSIGNED (`out`); BY VALUE BINARY-DOUBLE UNSIGNED (`out_cap`); BY REFERENCE BINARY-DOUBLE UNSIGNED (`out_len`); BY REFERENCE group RmFinitefieldscodesErrorDetail (`detail`). The status is the `RETURNING` value. The test program `cobol/tests/gf2m.cob` replays `tests/data/rs_gf2m.tsv` through it.
+
+### `rs2m_encode`
+
+**In plain words:** Encodes a message with a Reed-Solomon code over GF(2^m).
+
+**Inputs:** `m` and `polynomial` as for `gf2m_add`; `n`, the length; `k`, the message length; `first_root`; `message`; `scratch`, a work list of 2(n-k)+1 places.
+
+**Result:** A word of `n` symbols with the parity symbols first, written to `out`.
+
+**It fails when:** A size is not valid, a message symbol is not in the field, or `out` or `scratch` is too short.
+
+**Call:** `CALL STATIC "rm_finitefieldscodes_rs2m_encode"`. Arguments in order: BY VALUE BINARY-DOUBLE UNSIGNED (`m`); BY VALUE BINARY-LONG UNSIGNED (`polynomial`); BY VALUE BINARY-DOUBLE UNSIGNED (`n`); BY VALUE BINARY-DOUBLE UNSIGNED (`k`); BY VALUE BINARY-DOUBLE UNSIGNED (`first_root`); BY REFERENCE BINARY-SHORT UNSIGNED (`message`); BY VALUE BINARY-DOUBLE UNSIGNED (`message_len`); BY REFERENCE BINARY-SHORT UNSIGNED (`out`); BY VALUE BINARY-DOUBLE UNSIGNED (`out_cap`); BY REFERENCE BINARY-SHORT UNSIGNED (`scratch`); BY VALUE BINARY-DOUBLE UNSIGNED (`scratch_cap`); BY REFERENCE group RmFinitefieldscodesErrorDetail (`detail`). The status is the `RETURNING` value. The test program `cobol/tests/gf2m.cob` replays `tests/data/rs_gf2m.tsv` through it.
+
+### `rs2m_syndromes`
+
+**In plain words:** Computes the syndromes of a word of a Reed-Solomon code over GF(2^m).
+
+**Inputs:** `m`, `polynomial`, `n`, `k` and `first_root` as for `rs2m_encode`; `word`, a list of `n` symbols.
+
+**Result:** The n-k syndromes, written to `out`. All are 0 when the word has no error.
+
+**It fails when:** A size is not valid, a symbol is not in the field, or `out` is too short.
+
+**Call:** `CALL STATIC "rm_finitefieldscodes_rs2m_syndromes"`. Arguments in order: BY VALUE BINARY-DOUBLE UNSIGNED (`m`); BY VALUE BINARY-LONG UNSIGNED (`polynomial`); BY VALUE BINARY-DOUBLE UNSIGNED (`n`); BY VALUE BINARY-DOUBLE UNSIGNED (`k`); BY VALUE BINARY-DOUBLE UNSIGNED (`first_root`); BY REFERENCE BINARY-SHORT UNSIGNED (`word`); BY VALUE BINARY-DOUBLE UNSIGNED (`word_len`); BY REFERENCE BINARY-SHORT UNSIGNED (`out`); BY VALUE BINARY-DOUBLE UNSIGNED (`out_cap`); BY REFERENCE group RmFinitefieldscodesErrorDetail (`detail`). The status is the `RETURNING` value. The test program `cobol/tests/gf2m.cob` replays `tests/data/rs_gf2m.tsv` through it.
+
+### `rs2m_decode`
+
+**In plain words:** Corrects a word of a Reed-Solomon code over GF(2^m).
+
+**Inputs:** `m`, `polynomial`, `n`, `k`, `first_root` and `word` as for `rs2m_syndromes`; `erasures`, the known bad positions; `scratch`, a work list of 8(n-k+1) places.
+
+**Result:** The corrected word, written to `out`; `out_errors` is the number of corrected symbols.
+
+**It fails when:** A size or an erasure is not valid, `scratch` or `out` is too short, or the word has too many errors (kind DecodingFailure).
+
+**Call:** `CALL STATIC "rm_finitefieldscodes_rs2m_decode"`. Arguments in order: BY VALUE BINARY-DOUBLE UNSIGNED (`m`); BY VALUE BINARY-LONG UNSIGNED (`polynomial`); BY VALUE BINARY-DOUBLE UNSIGNED (`n`); BY VALUE BINARY-DOUBLE UNSIGNED (`k`); BY VALUE BINARY-DOUBLE UNSIGNED (`first_root`); BY REFERENCE BINARY-SHORT UNSIGNED (`word`); BY VALUE BINARY-DOUBLE UNSIGNED (`word_len`); BY REFERENCE BINARY-DOUBLE UNSIGNED (`erasures`); BY VALUE BINARY-DOUBLE UNSIGNED (`erasures_len`); BY REFERENCE BINARY-SHORT UNSIGNED (`out`); BY VALUE BINARY-DOUBLE UNSIGNED (`out_cap`); BY REFERENCE BINARY-SHORT UNSIGNED (`scratch`); BY VALUE BINARY-DOUBLE UNSIGNED (`scratch_cap`); BY REFERENCE BINARY-DOUBLE UNSIGNED (`out_errors`); BY REFERENCE group RmFinitefieldscodesErrorDetail (`detail`). The status is the `RETURNING` value. The test program `cobol/tests/gf2m.cob` replays `tests/data/rs_gf2m.tsv` through it.
+
+### `rs2m_encode_bytes`
+
+**In plain words:** Encodes a byte message with a Reed-Solomon code over GF(2^8).
+
+**Inputs:** As for `rs2m_encode`, with bytes in `message` and `out`; `m` is 8.
+
+**Result:** A word of `n` bytes with the parity bytes first, written to `out`.
+
+**It fails when:** `m` is not 8, a size is not valid, or `out` or `scratch` is too short.
+
+**Call:** `CALL STATIC "rm_finitefieldscodes_rs2m_encode_bytes"`. Arguments in order: BY VALUE BINARY-DOUBLE UNSIGNED (`m`); BY VALUE BINARY-LONG UNSIGNED (`polynomial`); BY VALUE BINARY-DOUBLE UNSIGNED (`n`); BY VALUE BINARY-DOUBLE UNSIGNED (`k`); BY VALUE BINARY-DOUBLE UNSIGNED (`first_root`); BY REFERENCE BINARY-CHAR UNSIGNED (`message`); BY VALUE BINARY-DOUBLE UNSIGNED (`message_len`); BY REFERENCE BINARY-CHAR UNSIGNED (`out`); BY VALUE BINARY-DOUBLE UNSIGNED (`out_cap`); BY REFERENCE BINARY-SHORT UNSIGNED (`scratch`); BY VALUE BINARY-DOUBLE UNSIGNED (`scratch_cap`); BY REFERENCE group RmFinitefieldscodesErrorDetail (`detail`). The status is the `RETURNING` value. The test program `cobol/tests/gf2m.cob` replays `tests/data/rs_gf2m.tsv` through it.
+
+### `rs2m_syndromes_bytes`
+
+**In plain words:** Computes the syndromes of a byte word over GF(2^8).
+
+**Inputs:** As for `rs2m_syndromes`, with bytes in `word`; `m` is 8.
+
+**Result:** The n-k syndromes, written to `out`.
+
+**It fails when:** `m` is not 8, a size is not valid, or `out` is too short.
+
+**Call:** `CALL STATIC "rm_finitefieldscodes_rs2m_syndromes_bytes"`. Arguments in order: BY VALUE BINARY-DOUBLE UNSIGNED (`m`); BY VALUE BINARY-LONG UNSIGNED (`polynomial`); BY VALUE BINARY-DOUBLE UNSIGNED (`n`); BY VALUE BINARY-DOUBLE UNSIGNED (`k`); BY VALUE BINARY-DOUBLE UNSIGNED (`first_root`); BY REFERENCE BINARY-CHAR UNSIGNED (`word`); BY VALUE BINARY-DOUBLE UNSIGNED (`word_len`); BY REFERENCE BINARY-SHORT UNSIGNED (`out`); BY VALUE BINARY-DOUBLE UNSIGNED (`out_cap`); BY REFERENCE group RmFinitefieldscodesErrorDetail (`detail`). The status is the `RETURNING` value. The test program `cobol/tests/gf2m.cob` replays `tests/data/rs_gf2m.tsv` through it.
+
+### `rs2m_decode_bytes`
+
+**In plain words:** Corrects a byte word of a Reed-Solomon code over GF(2^8).
+
+**Inputs:** As for `rs2m_decode`, with bytes in `word` and `out`; `m` is 8.
+
+**Result:** The corrected word, written to `out`; `out_errors` is the number of corrected symbols.
+
+**It fails when:** `m` is not 8, a size or an erasure is not valid, or the word has too many errors (kind DecodingFailure).
+
+**Call:** `CALL STATIC "rm_finitefieldscodes_rs2m_decode_bytes"`. Arguments in order: BY VALUE BINARY-DOUBLE UNSIGNED (`m`); BY VALUE BINARY-LONG UNSIGNED (`polynomial`); BY VALUE BINARY-DOUBLE UNSIGNED (`n`); BY VALUE BINARY-DOUBLE UNSIGNED (`k`); BY VALUE BINARY-DOUBLE UNSIGNED (`first_root`); BY REFERENCE BINARY-CHAR UNSIGNED (`word`); BY VALUE BINARY-DOUBLE UNSIGNED (`word_len`); BY REFERENCE BINARY-DOUBLE UNSIGNED (`erasures`); BY VALUE BINARY-DOUBLE UNSIGNED (`erasures_len`); BY REFERENCE BINARY-CHAR UNSIGNED (`out`); BY VALUE BINARY-DOUBLE UNSIGNED (`out_cap`); BY REFERENCE BINARY-SHORT UNSIGNED (`scratch`); BY VALUE BINARY-DOUBLE UNSIGNED (`scratch_cap`); BY REFERENCE BINARY-DOUBLE UNSIGNED (`out_errors`); BY REFERENCE group RmFinitefieldscodesErrorDetail (`detail`). The status is the `RETURNING` value. The test program `cobol/tests/gf2m.cob` replays `tests/data/rs_gf2m.tsv` through it.
+
 ### `squarefree_factorization`
 
 **In plain words:** Splits a polynomial into parts that have no repeated factor. You need it as the first step of factoring.
