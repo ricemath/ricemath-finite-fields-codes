@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Four threads return the same bits as one thread; the import keeps a disabled GIL disabled."""
 
