@@ -24,6 +24,8 @@ use Math::RiceMath::FiniteFieldsCodes::ReedMuller
     qw(rm_dimension rm_generator rm_encode rm_decode rm1_decode_ml rm1_decode_soft);
 use Math::RiceMath::FiniteFieldsCodes::ReedSolomon qw(rs_generator rs_encode rs_syndromes);
 use Math::RiceMath::FiniteFieldsCodes::RsDecode    qw(rs_decode rs_decode_erasures);
+use Math::RiceMath::FiniteFieldsCodes::Gf2m
+    qw(gf2m_add gf2m_mul gf2m_pow gf2m_inv gf2m_fill_tables gf2m_mul_tables rs2m_generator rs2m_encode rs2m_syndromes rs2m_decode rs2m_encode_bytes rs2m_syndromes_bytes rs2m_decode_bytes);
 use Math::RiceMath::FiniteFieldsCodes::Sqfree
     qw(squarefree_factorization distinct_degree_factorization);
 use Math::RiceMath::FiniteFieldsCodes::Factor  qw(equal_degree_factorization factor);
@@ -43,6 +45,7 @@ our @EXPORT_OK = (
     @Math::RiceMath::FiniteFieldsCodes::ReedMuller::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::ReedSolomon::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::RsDecode::EXPORT_OK,
+    @Math::RiceMath::FiniteFieldsCodes::Gf2m::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Irreducible::EXPORT_OK
 );
 

@@ -5,3 +5,4 @@ capi build started in bg; Java first, then R, then Perl (pure Perl, needs GF2m+R
 Java done: 13 methods, Gf2mReplayTest 1631 rows pass, README updated. Next R.
 R done: C wrappers, R fns, test-gf2m.R pass (2088). Note: C rs2m_* needs zeroed scratch; R wrapper memsets. Next: R README, then Perl.
 - 2026-12-25T13:57:04Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: docs/worker-notes/demand-0fec6a0c68ae43fc8cfaefb039254ccf.md, java/README.md, java/src/main/java/com/ricemath/finitefieldscodes/FiniteFieldsCodes.java, java/src/main/java/com/ricemath/finitefieldscodes/Native.java, java/src/test/java/Gf2mReplayTest.java, r/NAMESPACE, r/R/functions.R, r/README.md, r/man/ricemathfinitefieldscodes.Rd, r/src/ricemath.c, r/tests/testthat/test-gf2m.R, tools/gate.sh.
+Perl: wrote Gf2m.pm + export; next perl test t/23-gf2m.t, docs, MANIFEST
