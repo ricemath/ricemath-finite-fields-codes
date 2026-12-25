@@ -7,7 +7,7 @@ use ricemath_finite_fields_codes_capi as capi;
 
 /// One pointer for each exported C function; the static is never read.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 63] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 76] = [
     AtomicPtr::new(capi::rm_finitefieldscodes_is_prime as *mut ()),
     AtomicPtr::new(capi::rm_finitefieldscodes_rs_generator as *mut ()),
     AtomicPtr::new(capi::rm_finitefieldscodes_rs_encode as *mut ()),
@@ -58,6 +58,19 @@ pub(crate) static KEEP: [AtomicPtr<()>; 63] = [
     AtomicPtr::new(capi::rm_finitefieldscodes_ntt as *mut ()),
     AtomicPtr::new(capi::rm_finitefieldscodes_intt as *mut ()),
     AtomicPtr::new(capi::rm_finitefieldscodes_convolve_mod as *mut ()),
+    AtomicPtr::new(capi::rm_finitefieldscodes_gf2m_add as *mut ()),
+    AtomicPtr::new(capi::rm_finitefieldscodes_gf2m_mul as *mut ()),
+    AtomicPtr::new(capi::rm_finitefieldscodes_gf2m_pow as *mut ()),
+    AtomicPtr::new(capi::rm_finitefieldscodes_gf2m_inv as *mut ()),
+    AtomicPtr::new(capi::rm_finitefieldscodes_gf2m_fill_tables as *mut ()),
+    AtomicPtr::new(capi::rm_finitefieldscodes_gf2m_mul_tables as *mut ()),
+    AtomicPtr::new(capi::rm_finitefieldscodes_rs2m_generator as *mut ()),
+    AtomicPtr::new(capi::rm_finitefieldscodes_rs2m_encode as *mut ()),
+    AtomicPtr::new(capi::rm_finitefieldscodes_rs2m_syndromes as *mut ()),
+    AtomicPtr::new(capi::rm_finitefieldscodes_rs2m_decode as *mut ()),
+    AtomicPtr::new(capi::rm_finitefieldscodes_rs2m_encode_bytes as *mut ()),
+    AtomicPtr::new(capi::rm_finitefieldscodes_rs2m_syndromes_bytes as *mut ()),
+    AtomicPtr::new(capi::rm_finitefieldscodes_rs2m_decode_bytes as *mut ()),
     AtomicPtr::new(capi::rm_finitefieldscodes_poly_add as *mut ()),
     AtomicPtr::new(capi::rm_finitefieldscodes_poly_sub as *mut ()),
     AtomicPtr::new(capi::rm_finitefieldscodes_poly_mul as *mut ()),
