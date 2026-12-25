@@ -898,6 +898,7 @@ SEXP C_rs2m_encode(SEXP m, SEXP poly, SEXP n, SEXP k, SEXP first_root, SEXP mess
     size_t scap = cap_sum(SZ(n) > SZ(k) ? SZ(n) - SZ(k) : 0, SZ(n) > SZ(k) ? SZ(n) - SZ(k) : 0) + 4;
     uint16_t *out = (uint16_t *)R_alloc(cap + 1, sizeof(uint16_t));
     uint16_t *scratch = (uint16_t *)R_alloc(scap, sizeof(uint16_t));
+    memset(scratch, 0, scap * sizeof(uint16_t)); /* the library is replayed with a zeroed scratch */
     CHECK(F(rs2m_encode)(SZ(m), U32(poly), SZ(n), SZ(k), SZ(first_root), mv, ml, out, cap, scratch, scap, &d));
     return mk_u16v(out, cap);
 }
@@ -922,6 +923,7 @@ SEXP C_rs2m_decode(SEXP m, SEXP poly, SEXP n, SEXP k, SEXP first_root, SEXP word
     size_t scap = 8 * (cap_of(par) + 1) + 4;
     uint16_t *out = (uint16_t *)R_alloc(cap + 1, sizeof(uint16_t));
     uint16_t *scratch = (uint16_t *)R_alloc(scap, sizeof(uint16_t));
+    memset(scratch, 0, scap * sizeof(uint16_t)); /* the library is replayed with a zeroed scratch */
     CHECK(F(rs2m_decode)(SZ(m), U32(poly), SZ(n), SZ(k), SZ(first_root), wv, wl, ev, el, out, cap, scratch, scap, &errors, &d));
     return rs2m_result(mk_u16v(out, cap), errors);
 }
@@ -936,6 +938,7 @@ SEXP C_rs2m_encode_bytes(SEXP m, SEXP poly, SEXP n, SEXP k, SEXP first_root, SEX
     size_t scap = 2 * cap_of(par) + 5;
     uint8_t *out = (uint8_t *)R_alloc(cap + 1, 1);
     uint16_t *scratch = (uint16_t *)R_alloc(scap, sizeof(uint16_t));
+    memset(scratch, 0, scap * sizeof(uint16_t)); /* the library is replayed with a zeroed scratch */
     for (size_t i = 0; i < ml; i++) {
         mv[i] = (uint8_t)tmp[i];
     }
@@ -968,6 +971,7 @@ SEXP C_rs2m_decode_bytes(SEXP m, SEXP poly, SEXP n, SEXP k, SEXP first_root, SEX
     size_t scap = 8 * (cap_of(par) + 1) + 4;
     uint8_t *out = (uint8_t *)R_alloc(cap + 1, 1);
     uint16_t *scratch = (uint16_t *)R_alloc(scap, sizeof(uint16_t));
+    memset(scratch, 0, scap * sizeof(uint16_t)); /* the library is replayed with a zeroed scratch */
     for (size_t i = 0; i < wl; i++) {
         wv[i] = (uint8_t)tmp[i];
     }

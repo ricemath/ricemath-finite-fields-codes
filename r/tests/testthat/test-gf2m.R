@@ -74,7 +74,9 @@ test_that("every function of the C header is in R, or has a reason in the except
   # Each exception has a reason; "not written yet" is not one.
   exceptions <- c(
     version = "R name library_version",
-    error_kind_name = "R name error_kind_name takes the code")
+    error_kind_name = "R name error_kind_name takes the code",
+    factor = "R name poly_factor, because factor is a base R function",
+    error_kind = "R conditions carry the kind as the field kind of the condition")
   ns <- asNamespace("ricemathfinitefieldscodes")
   present <- vapply(names, exists, NA, envir = ns, inherits = FALSE)
   gone <- names[!present & !(names %in% names(exceptions))]
