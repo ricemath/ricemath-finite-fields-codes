@@ -7,7 +7,7 @@ use ricemath_finite_fields_codes_capi as capi;
 
 /// One pointer for each exported C function; the static is never read.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 63] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 65] = [
     AtomicPtr::new(capi::rm_finitefieldscodes_is_prime as *mut ()),
     AtomicPtr::new(capi::rm_finitefieldscodes_rs_generator as *mut ()),
     AtomicPtr::new(capi::rm_finitefieldscodes_rs_encode as *mut ()),
@@ -58,6 +58,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 63] = [
     AtomicPtr::new(capi::rm_finitefieldscodes_ntt as *mut ()),
     AtomicPtr::new(capi::rm_finitefieldscodes_intt as *mut ()),
     AtomicPtr::new(capi::rm_finitefieldscodes_convolve_mod as *mut ()),
+    AtomicPtr::new(capi::rm_finitefieldscodes_ntt_root as *mut ()),
+    AtomicPtr::new(capi::rm_finitefieldscodes_convolve_cyclic_mod as *mut ()),
     AtomicPtr::new(capi::rm_finitefieldscodes_poly_add as *mut ()),
     AtomicPtr::new(capi::rm_finitefieldscodes_poly_sub as *mut ()),
     AtomicPtr::new(capi::rm_finitefieldscodes_poly_mul as *mut ()),
