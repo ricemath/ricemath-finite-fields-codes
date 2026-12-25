@@ -63,31 +63,31 @@ fn generated_rows() -> Res {
                 counts[3] += 1;
             }
             "gen" => {
-                let len = rs2m_generator(&f, n - k, fr, &mut out)?;
+                let len = rs2m_generator(f, n - k, fr, &mut out)?;
                 assert_eq!(out[..len], list(c[8])[..], "{line}");
                 counts[4] += 1;
             }
             "enc" => {
-                rs2m_encode(&f, n, k, fr, &list(c[6]), &mut out, &mut scratch)?;
+                rs2m_encode(f, n, k, fr, &list(c[6]), &mut out, &mut scratch)?;
                 assert_eq!(out[..n], list(c[8])[..], "{line}");
                 if m == 8 {
                     let msg: Vec<u8> = list(c[6]).iter().map(|&x| x as u8).collect();
                     let mut bytes = vec![0_u8; n];
-                    rs2m_encode_bytes(&f, n, k, fr, &msg, &mut bytes, &mut scratch)?;
+                    rs2m_encode_bytes(f, n, k, fr, &msg, &mut bytes, &mut scratch)?;
                     let want: Vec<u8> = list(c[8]).iter().map(|&x| x as u8).collect();
                     assert_eq!(bytes, want);
                 }
                 counts[5] += 1;
             }
             "syn" => {
-                rs2m_syndromes(&f, n, k, fr, &list(c[6]), &mut out)?;
+                rs2m_syndromes(f, n, k, fr, &list(c[6]), &mut out)?;
                 assert_eq!(out[..n - k], list(c[8])[..], "{line}");
                 counts[6] += 1;
             }
             "dec" => {
                 let word = list(c[6]);
                 let erasures: Vec<usize> = list(c[7]).iter().map(|&x| usize::from(x)).collect();
-                let got = rs2m_decode(&f, n, k, fr, &word, &erasures, &mut out, &mut scratch);
+                let got = rs2m_decode(f, n, k, fr, &word, &erasures, &mut out, &mut scratch);
                 if c[8] == "FAIL" {
                     assert_eq!(got, Err(Error::DecodingFailure), "{line}");
                 } else {
@@ -98,7 +98,7 @@ fn generated_rows() -> Res {
                         let bw: Vec<u8> = word.iter().map(|&x| x as u8).collect();
                         let mut bo = vec![0_u8; n];
                         let r =
-                            rs2m_decode_bytes(&f, n, k, fr, &bw, &erasures, &mut bo, &mut scratch);
+                            rs2m_decode_bytes(f, n, k, fr, &bw, &erasures, &mut bo, &mut scratch);
                         assert_eq!(r, got);
                         let want: Vec<u8> = list(c[8]).iter().map(|&x| x as u8).collect();
                         assert_eq!(bo, want);
@@ -144,13 +144,13 @@ fn m4_all_one_and_two_errors() -> Res {
     for fr in [0, 1] {
         let (mut code, mut scratch, mut out) = ([0; 15], [0; 40], [0; 15]);
         let msg: Vec<u16> = (0..11).map(|i| (i * 7 + 3) % 16).collect();
-        rs2m_encode(&f, 15, 11, fr, &msg, &mut code, &mut scratch)?;
+        rs2m_encode(f, 15, 11, fr, &msg, &mut code, &mut scratch)?;
         for p in 0..15 {
             for a in 1..16 {
                 let mut w = code;
                 w[p] ^= a;
                 assert_eq!(
-                    rs2m_decode(&f, 15, 11, fr, &w, &[], &mut out, &mut scratch),
+                    rs2m_decode(f, 15, 11, fr, &w, &[], &mut out, &mut scratch),
                     Ok(1)
                 );
                 assert_eq!(out, code);
@@ -158,7 +158,7 @@ fn m4_all_one_and_two_errors() -> Res {
                     for b in 1..16 {
                         let mut w2 = w;
                         w2[q] ^= b;
-                        let r = rs2m_decode(&f, 15, 11, fr, &w2, &[], &mut out, &mut scratch);
+                        let r = rs2m_decode(f, 15, 11, fr, &w2, &[], &mut out, &mut scratch);
                         assert_eq!(r, Ok(2));
                         assert_eq!(out, code);
                     }
@@ -179,7 +179,7 @@ fn m8_random_mixes_and_overload() -> Res {
         for round in 0..3 {
             let msg: Vec<u8> = (0..k).map(|_| (lcg(&mut state) % 256) as u8).collect();
             let mut code = vec![0_u8; n];
-            rs2m_encode_bytes(&f, n, k, fr, &msg, &mut code, &mut scratch)?;
+            rs2m_encode_bytes(f, n, k, fr, &msg, &mut code, &mut scratch)?;
             for v in 0..=parity / 2 + 1 {
                 for e in 0..=parity + 1 - 2 * v.min(parity / 2 + 1) {
                     let mut places: Vec<usize> = Vec::new();
@@ -198,14 +198,14 @@ fn m8_random_mixes_and_overload() -> Res {
                     }
                     let erasures = &places[v..];
                     let mut out = vec![0_u8; n];
-                    let r = rs2m_decode_bytes(&f, n, k, fr, &w, erasures, &mut out, &mut scratch);
+                    let r = rs2m_decode_bytes(f, n, k, fr, &w, erasures, &mut out, &mut scratch);
                     if 2 * v + e <= parity {
                         assert!(r.is_ok(), "n={n} v={v} e={e} round={round}");
                         assert_eq!(out, code);
                     } else if r.is_ok() {
                         // Beyond the limit: never a non-code word.
                         let mut s = vec![9_u16; parity];
-                        rs2m_syndromes_bytes(&f, n, k, fr, &out, &mut s)?;
+                        rs2m_syndromes_bytes(f, n, k, fr, &out, &mut s)?;
                         assert!(s.iter().all(|&x| x == 0));
                     } else {
                         assert_eq!(r, Err(Error::DecodingFailure));
@@ -221,13 +221,13 @@ fn m8_random_mixes_and_overload() -> Res {
 fn failure_leaves_caller_data_alone() -> Res {
     let f = Gf2m::new(4, 0x13)?;
     let (mut code, mut scratch) = ([0; 15], [0; 40]);
-    rs2m_encode(&f, 15, 11, 1, &[5; 11], &mut code, &mut scratch)?;
+    rs2m_encode(f, 15, 11, 1, &[5; 11], &mut code, &mut scratch)?;
     let mut hits = 0;
     for p in 0..13 {
         let mut w = code;
         (w[p], w[p + 1], w[p + 2]) = (w[p] ^ 1, w[p + 1] ^ 2, w[p + 2] ^ 3);
         let (before, mut out) = (w, [7; 15]);
-        let r = rs2m_decode(&f, 15, 11, 1, &w, &[], &mut out, &mut scratch);
+        let r = rs2m_decode(f, 15, 11, 1, &w, &[], &mut out, &mut scratch);
         assert_eq!(w, before);
         if r.is_err() {
             hits += 1;
@@ -282,10 +282,10 @@ fn invalid_inputs() -> Res {
     ));
     let mut g = [0; 8];
     for (parity, fr) in [(0, 0), (15, 0), (2, 15)] {
-        assert!(rs2m_generator(&f, parity, fr, &mut g).is_err());
+        assert!(rs2m_generator(f, parity, fr, &mut g).is_err());
     }
     assert!(matches!(
-        rs2m_generator(&f, 4, 0, &mut g[..4]),
+        rs2m_generator(f, 4, 0, &mut g[..4]),
         Err(Error::BufferTooSmall { name: "out", .. })
     ));
     let (mut c, mut s) = ([0; 16], [0; 40]);
@@ -295,55 +295,55 @@ fn invalid_inputs() -> Res {
             "{want}: {r:?}"
         );
     };
-    bad(rs2m_encode(&f, 1, 1, 1, &[0], &mut c, &mut s), "n");
-    bad(rs2m_encode(&f, 16, 11, 1, &[0; 11], &mut c, &mut s), "n");
-    bad(rs2m_encode(&f, 15, 15, 1, &[0; 15], &mut c, &mut s), "k");
-    bad(rs2m_encode(&f, 15, 0, 1, &[], &mut c, &mut s), "k");
+    bad(rs2m_encode(f, 1, 1, 1, &[0], &mut c, &mut s), "n");
+    bad(rs2m_encode(f, 16, 11, 1, &[0; 11], &mut c, &mut s), "n");
+    bad(rs2m_encode(f, 15, 15, 1, &[0; 15], &mut c, &mut s), "k");
+    bad(rs2m_encode(f, 15, 0, 1, &[], &mut c, &mut s), "k");
     bad(
-        rs2m_encode(&f, 15, 11, 15, &[0; 11], &mut c, &mut s),
+        rs2m_encode(f, 15, 11, 15, &[0; 11], &mut c, &mut s),
         "first_root",
     );
     bad(
-        rs2m_encode(&f, 15, 11, 1, &[0; 10], &mut c, &mut s),
+        rs2m_encode(f, 15, 11, 1, &[0; 10], &mut c, &mut s),
         "message",
     );
     bad(
-        rs2m_encode(&f, 15, 11, 1, &[16; 11], &mut c, &mut s),
+        rs2m_encode(f, 15, 11, 1, &[16; 11], &mut c, &mut s),
         "message",
     );
     assert!(matches!(
-        rs2m_encode(&f, 15, 11, 1, &[0; 11], &mut c[..14], &mut s),
+        rs2m_encode(f, 15, 11, 1, &[0; 11], &mut c[..14], &mut s),
         Err(Error::BufferTooSmall { name: "out", .. })
     ));
     assert!(matches!(
-        rs2m_encode(&f, 15, 11, 1, &[0; 11], &mut c, &mut s[..8]),
+        rs2m_encode(f, 15, 11, 1, &[0; 11], &mut c, &mut s[..8]),
         Err(Error::BufferTooSmall {
             name: "scratch",
             ..
         })
     ));
     let mut syn = [0; 4];
-    bad(rs2m_syndromes(&f, 15, 11, 1, &[0; 14], &mut syn), "word");
-    bad(rs2m_syndromes(&f, 15, 11, 1, &[16; 15], &mut syn), "word");
+    bad(rs2m_syndromes(f, 15, 11, 1, &[0; 14], &mut syn), "word");
+    bad(rs2m_syndromes(f, 15, 11, 1, &[16; 15], &mut syn), "word");
     assert!(matches!(
-        rs2m_syndromes(&f, 15, 11, 1, &[0; 15], &mut syn[..3]),
+        rs2m_syndromes(f, 15, 11, 1, &[0; 15], &mut syn[..3]),
         Err(Error::BufferTooSmall { name: "out", .. })
     ));
     let mut r =
-        |w: &[u16], e: &[usize]| rs2m_decode(&f, 15, 11, 1, w, e, &mut c, &mut s).map(|_| ());
+        |w: &[u16], e: &[usize]| rs2m_decode(f, 15, 11, 1, w, e, &mut c, &mut s).map(|_| ());
     bad(r(&[0; 14], &[]), "word");
     bad(r(&[0; 15], &[15]), "erasures");
     bad(r(&[0; 15], &[1, 1]), "erasures");
     bad(r(&[0; 15], &[0, 1, 2, 3, 4]), "erasures");
     assert_eq!(
-        rs2m_decode(&f, 15, 11, 1, &[0; 15], &[], &mut c[..14], &mut s),
+        rs2m_decode(f, 15, 11, 1, &[0; 15], &[], &mut c[..14], &mut s),
         Err(Error::BufferTooSmall {
             name: "out",
             needed: 15
         })
     );
     assert_eq!(
-        rs2m_decode(&f, 15, 11, 1, &[0; 15], &[], &mut c, &mut s[..39]),
+        rs2m_decode(f, 15, 11, 1, &[0; 15], &[], &mut c, &mut s[..39]),
         Err(Error::BufferTooSmall {
             name: "scratch",
             needed: 40
@@ -352,15 +352,15 @@ fn invalid_inputs() -> Res {
     // The byte versions need m = 8.
     let mut b = [0_u8; 15];
     assert!(matches!(
-        rs2m_encode_bytes(&f, 15, 11, 1, &[0; 11], &mut b, &mut s),
+        rs2m_encode_bytes(f, 15, 11, 1, &[0; 11], &mut b, &mut s),
         Err(Error::InvalidInput { name: "field", .. })
     ));
     assert!(matches!(
-        rs2m_decode_bytes(&f, 15, 11, 1, &[0; 15], &[], &mut b, &mut s),
+        rs2m_decode_bytes(f, 15, 11, 1, &[0; 15], &[], &mut b, &mut s),
         Err(Error::InvalidInput { name: "field", .. })
     ));
     assert!(matches!(
-        rs2m_syndromes_bytes(&f, 15, 11, 1, &[0; 15], &mut syn),
+        rs2m_syndromes_bytes(f, 15, 11, 1, &[0; 15], &mut syn),
         Err(Error::InvalidInput { name: "field", .. })
     ));
     Ok(())
