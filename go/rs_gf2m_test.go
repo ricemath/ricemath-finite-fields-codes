@@ -1,6 +1,8 @@
 package finitefieldscodes
 
 import (
+	"bytes"
+	"fmt"
 	"errors"
 	"os"
 	"slices"
@@ -196,4 +198,19 @@ func TestGf2mTables(t *testing.T) {
 	if f.Order() != 255 || f.Polynomial() != 0x11D {
 		t.Fatal("accessors")
 	}
+}
+
+// ExampleRs2mEncode encodes bytes, damages two symbols and repairs them.
+func ExampleRs2mEncode() {
+	f, _ := NewGf2m(8, 0x11D)
+	word := make([]byte, 255)
+	_ = Rs2mEncodeBytes(f, 255, 239, 0, make([]byte, 239), word)
+	message := bytes.Repeat([]byte{7}, 239)
+	_ = Rs2mEncodeBytes(f, 255, 239, 0, message, word)
+	word[3] ^= 0x55
+	word[200] ^= 0x01
+	fixed := make([]byte, 255)
+	changed, err := Rs2mDecodeBytes(f, 255, 239, 0, word, nil, fixed)
+	fmt.Println(changed, err, bytes.Equal(fixed[16:], message))
+	// Output: 2 <nil> true
 }
