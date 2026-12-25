@@ -1,4 +1,4 @@
-"""Generate rows for `ntt_root` and `convolve_cyclic_mod` from the definition, with exact Python integers.
+"""Generate rows for `ntt_root` and `convolve_cyclic_mod` with exact Python integers.
 
 The root is the smallest primitive root of the field raised to (p - 1) / n, found by testing every
 prime factor of p - 1. The cyclic product is the double sum with the index taken modulo n.
@@ -77,18 +77,22 @@ def main() -> None:
         for n in lengths:
             add("ntt_root", f"{p}-{n}", text(p=p, n=n), out=[pow(g, (p - 1) // n, p)])
         for n in lengths:
-            sets = {"small": ([(i * 5 + 1) % p for i in range(n)], [(i * 3 + 2) % p for i in range(n)]),
+            sets = {"small": ([(i * 5 + 1) % p for i in range(n)],
+                              [(i * 3 + 2) % p for i in range(n)]),
                     "max": ([p - 1] * n, [p - 1] * n), "zero": ([0] * n, [0] * n),
                     "unit": ([1] + [0] * (n - 1), [(i * 7 + 4) % p for i in range(n)])}
             for name, (a, b) in sets.items():
-                add("convolve_cyclic_mod", f"{p}-{n}-{name}", text(p=p, a=a, b=b), out=cyclic(a, b, p))
+                add("convolve_cyclic_mod", f"{p}-{n}-{name}", text(p=p, a=a, b=b),
+                    out=cyclic(a, b, p))
     add("ntt_root", "err-n-three", text(p=17, n=3), "InvalidInput:n")
     add("ntt_root", "err-n-zero", text(p=17, n=0), "InvalidInput:n")
     add("ntt_root", "err-n-no-divide", text(p=17, n=32), "InvalidInput:n")
     add("ntt_root", "err-prime", text(p=15, n=2), "InvalidInput:p")
-    add("convolve_cyclic_mod", "err-length3", text(p=17, a=[1, 2, 3], b=[1, 2, 3]), "InvalidInput:a")
+    add("convolve_cyclic_mod", "err-length3", text(p=17, a=[1, 2, 3], b=[1, 2, 3]),
+        "InvalidInput:a")
     add("convolve_cyclic_mod", "err-a-empty", text(p=17, a=[], b=[]), "InvalidInput:a")
-    add("convolve_cyclic_mod", "err-length-differs", text(p=17, a=[1, 2], b=[1, 2, 3, 4]), "InvalidInput:b")
+    add("convolve_cyclic_mod", "err-length-differs", text(p=17, a=[1, 2], b=[1, 2, 3, 4]),
+        "InvalidInput:b")
     add("convolve_cyclic_mod", "err-prime", text(p=15, a=[1], b=[1]), "InvalidInput:p")
     Path("tests/data").mkdir(exist_ok=True)
     Path("tests/data/ntt_more.tsv").write_text("\n".join(rows) + "\n")
