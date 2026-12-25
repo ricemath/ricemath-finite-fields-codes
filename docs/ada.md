@@ -1042,9 +1042,261 @@ Ntt.Convolve_Mod (F, [1, 6], [16, 4, 9], Output, Scratch, Length, Status);
 --  Length is 4 and Output (0 .. 3) is [16, 15, 16, 3]
 ```
 
-Not in this language: ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, order_of_x, is_primitive, first_irreducible, first_primitive, hamming_encode, hamming_syndrome, hamming_decode, extended_hamming_encode, extended_hamming_decode, sphere_volume, singleton_bound, hamming_bound, gilbert_varshamov_bound, plotkin_bound, griesmer_length, ntt_root, convolve_cyclic_mod
+### convolve_cyclic_mod
 
-Reason: `ntt_root` and `convolve_cyclic_mod` are not ported to Ada in this release; pass a root that you know to `Ntt`.
+**In plain words:** Multiplies two lists of the same length, mod a prime, and wraps the result round to the same length. Index `i + j` is taken mod `n`.
+
+**Ada call:** `Ricemath_Finite_Fields_Codes.Ntt.Convolve_Cyclic_Mod (F : Fp; A, B : Poly.Vector; Output, Scratch : in out Poly.Vector; Status : out Error)`
+
+**Inputs:** `f`, a field; `a` and `b`, lists of `n` values below `p`, with `n` a power of two that divides `p - 1`; `output` and `scratch`, buffers with room for `n` values.
+
+**Result:** `Output (0 .. n - 1)` holds the cyclic convolution. The procedure finds the root itself. Every value is exact.
+
+**It fails when:** `n` is not a power of two that divides `p - 1` (name `a`), `b` has another length than `a` (name `b`), a value is not below `p` (name `a` or `b`), or `output` or `scratch` is too short (`Buffer_Too_Small`).
+
+**Units and errors:** the inputs and results are whole numbers below `p` (unitless). The error kind is in the `Status` of the result; no value is rounded.
+
+**Example:**
+
+```ada
+Ntt.Convolve_Cyclic_Mod (F, [1, 2, 3, 4], [1, 1, 1, 1], Output, Scratch, Status);
+--  p = 17: Output (0 .. 3) is [10, 10, 10, 10]
+```
+
+### first_irreducible
+
+**In plain words:** Finds the first monic polynomial of a given degree that cannot be split. Use it to build an extension field.
+
+**Ada call:** `Ricemath_Finite_Fields_Codes.Irreducible_Search.First_Irreducible (F : Fp; M : Natural; Output : in out Poly.Vector; Len : out Natural; Status : out Error)`
+
+**Inputs:** A field; `m`, the degree, from 1 to 64; `output`, a buffer with room for `m + 1` values.
+
+**Result:** `Len` is `m + 1`. `Output` holds the coefficients, low degree first; the rest of `Output` is 0. The search goes by the largest coefficient, then by the number the coefficients make.
+
+**It fails when:** `m` is not from 1 to 64 (name `m`), or `output` is too short (`Buffer_Too_Small`).
+
+**Units and errors:** the results are coefficients below `p` (unitless). The error kind is in the `Status` of the result.
+
+**Example:**
+
+```ada
+Irreducible_Search.First_Irreducible (F, 2, Output, Len, Status);
+--  p = 2: Len is 3 and Output (0 .. 2) is [1, 1, 1]
+```
+
+### first_primitive
+
+**In plain words:** Finds the first monic polynomial of a given degree whose root `x` makes every non-zero element of the extension field.
+
+**Ada call:** `Ricemath_Finite_Fields_Codes.Irreducible_Search.First_Primitive (F : Fp; M : Natural; Output : in out Poly.Vector; Len : out Natural; Status : out Error)`
+
+**Inputs:** A field; `m`, the degree, from 1 to 64; `output`, a buffer with room for `m + 1` values.
+
+**Result:** `Len` is `m + 1`. `Output` holds the coefficients, low degree first; the rest of `Output` is 0.
+
+**It fails when:** `m` is not from 1 to 64 (name `m`), `output` is too short (`Buffer_Too_Small`), or `p**m - 1` is above 2**64 - 1 (`Overflow`).
+
+**Units and errors:** the results are coefficients below `p` (unitless). The error kind is in the `Status` of the result.
+
+**Example:**
+
+```ada
+Irreducible_Search.First_Primitive (F, 8, Output, Len, Status);
+--  p = 2: Output (0 .. 8) is [1, 0, 1, 1, 1, 0, 0, 0, 1]
+```
+
+### hamming_syndrome
+
+**In plain words:** Gives the syndrome of a binary Hamming word. The syndrome is the position of a single wrong bit, or 0.
+
+**Ada call:** `Ricemath_Finite_Fields_Codes.Hamming.Hamming_Syndrome (R : U32; Word : U64) return Syndrome_Result`
+
+**Inputs:** `r`, from 2 to 6; `word`, a bit mask of `2**r - 1` bits (bit `i - 1` is position `i`).
+
+**Result:** `Value`, the XOR of the positions of the set bits.
+
+**It fails when:** `r` is not from 2 to 6 (name `r`), or `word` has a bit above the word size (name `word`).
+
+**Units and errors:** the inputs and results are bit masks (unitless). The error kind is in the `Status` of the result.
+
+**Example:**
+
+```ada
+S : constant Hamming.Syndrome_Result := Hamming.Hamming_Syndrome (2, 4);
+--  S.Value is 3
+```
+
+### extended_hamming_encode
+
+**In plain words:** Adds a parity bit for the whole word to a Hamming codeword, so a double error can be seen.
+
+**Ada call:** `Ricemath_Finite_Fields_Codes.Hamming.Extended_Hamming_Encode (R : U32; Message : U64) return Word_Result`
+
+**Inputs:** `r`, from 2 to 6; `message`, a bit mask below `2**k`, with `k = 2**r - 1 - r`.
+
+**Result:** `Value`, a codeword of `2**r` bits with even weight.
+
+**It fails when:** `r` is not from 2 to 6 (name `r`), or `message` is too large (name `message`).
+
+**Units and errors:** the inputs and results are bit masks (unitless). The error kind is in the `Status` of the result.
+
+**Example:**
+
+```ada
+W : constant Hamming.Word_Result := Hamming.Extended_Hamming_Encode (2, 1);
+--  W.Value is 15
+```
+
+### extended_hamming_decode
+
+**In plain words:** Corrects one wrong bit of an extended Hamming word and finds two wrong bits.
+
+**Ada call:** `Ricemath_Finite_Fields_Codes.Hamming.Extended_Hamming_Decode (R : U32; Word : U64) return Decoded_Result`
+
+**Inputs:** `r`, from 2 to 6; `word`, a bit mask of `2**r` bits.
+
+**Result:** `Codeword`, the corrected word; `Message`, its message; `Errors`, the number of bits changed (0 or 1).
+
+**It fails when:** `r` is not from 2 to 6 (name `r`), `word` is too large (name `word`), or two bits are wrong (`Decoding_Failure`).
+
+**Units and errors:** the inputs and results are bit masks and counts (unitless). The error kind is in the `Status` of the result.
+
+**Example:**
+
+```ada
+D : constant Hamming.Decoded_Result := Hamming.Extended_Hamming_Decode (2, 4);
+--  D.Codeword is 0, D.Message is 0 and D.Errors is 1
+```
+
+### sphere_volume
+
+**In plain words:** Counts the words within a given Hamming distance of one word.
+
+**Ada call:** `Ricemath_Finite_Fields_Codes.Bounds.Sphere_Volume (Q, N, R : U32) return Count_Result`
+
+**Inputs:** `q`, the number of symbols (at least 2); `n`, the length; `r`, the radius (at most `n`).
+
+**Result:** `Value`, the sum of `C (n, i) * (q - 1)**i` for `i` from 0 to `r`.
+
+**It fails when:** `q` is below 2 (name `q`), `r` is above `n` (name `r`), or the value is above 2**128 - 1 (`Overflow`).
+
+**Units and errors:** the results are counts of words (dimensionless), exact in 128 bits. The error kind is in the `Status` of the result.
+
+**Example:**
+
+```ada
+V : constant Bounds.Count_Result := Bounds.Sphere_Volume (2, 7, 1);
+--  V.Value is 8
+```
+
+### singleton_bound
+
+**In plain words:** Gives an upper limit on the number of codewords of a code: `q**(n - d + 1)`.
+
+**Ada call:** `Ricemath_Finite_Fields_Codes.Bounds.Singleton_Bound (Q, N, D : U32) return Count_Result`
+
+**Inputs:** `q`, at least 2; `n`, at least 1; `d`, from 1 to `n`.
+
+**Result:** `Value`, the upper limit.
+
+**It fails when:** `q`, `n` or `d` is out of range (name `q`, `n` or `d`), or the value is above 2**128 - 1 (`Overflow`).
+
+**Units and errors:** the results are counts of words (dimensionless), exact in 128 bits. The error kind is in the `Status` of the result.
+
+**Example:**
+
+```ada
+V : constant Bounds.Count_Result := Bounds.Singleton_Bound (2, 7, 3);
+--  V.Value is 32
+```
+
+### hamming_bound
+
+**In plain words:** Gives an upper limit on the number of codewords from the size of the Hamming spheres.
+
+**Ada call:** `Ricemath_Finite_Fields_Codes.Bounds.Hamming_Bound (Q, N, D : U32) return Count_Result`
+
+**Inputs:** `q`, at least 2; `n`, at least 1; `d`, from 1 to `n`.
+
+**Result:** `Value`, the floor of `q**n` over the sphere volume for radius `(d - 1) / 2`.
+
+**It fails when:** `q`, `n` or `d` is out of range (name `q`, `n` or `d`), or a value is above 2**128 - 1 (`Overflow`).
+
+**Units and errors:** the results are counts of words (dimensionless), exact in 128 bits. The error kind is in the `Status` of the result.
+
+**Example:**
+
+```ada
+V : constant Bounds.Count_Result := Bounds.Hamming_Bound (2, 7, 3);
+--  V.Value is 16
+```
+
+### gilbert_varshamov_bound
+
+**In plain words:** Gives a lower limit: a code with this many codewords exists.
+
+**Ada call:** `Ricemath_Finite_Fields_Codes.Bounds.Gilbert_Varshamov_Bound (Q, N, D : U32) return Count_Result`
+
+**Inputs:** `q`, at least 2; `n`, at least 1; `d`, from 1 to `n`.
+
+**Result:** `Value`, `q**n` over the sphere volume for radius `d - 1`, rounded up.
+
+**It fails when:** `q`, `n` or `d` is out of range (name `q`, `n` or `d`), or a value is above 2**128 - 1 (`Overflow`).
+
+**Units and errors:** the results are counts of words (dimensionless), exact in 128 bits. The error kind is in the `Status` of the result.
+
+**Example:**
+
+```ada
+V : constant Bounds.Count_Result := Bounds.Gilbert_Varshamov_Bound (2, 7, 3);
+--  V.Value is 5
+```
+
+### plotkin_bound
+
+**In plain words:** Gives an upper limit on the number of binary codewords when the distance `d` is large for the length `n`.
+
+**Ada call:** `Ricemath_Finite_Fields_Codes.Bounds.Plotkin_Bound (N, D : U32) return Count_Result`
+
+**Inputs:** `n`, at least 1; `d`, from 1 to `n`.
+
+**Result:** `Value`, the upper limit.
+
+**It fails when:** `n` or `d` is out of range (name `n` or `d`), or `n` is above `2d` for even `d` or above `2d + 1` for odd `d` (`No_Value`).
+
+**Units and errors:** the results are counts of words (dimensionless), exact in 128 bits. The error kind is in the `Status` of the result.
+
+**Example:**
+
+```ada
+V : constant Bounds.Count_Result := Bounds.Plotkin_Bound (7, 4);
+--  V.Value is 8
+```
+
+### griesmer_length
+
+**In plain words:** Gives the shortest length a linear code can have for a dimension and a distance.
+
+**Ada call:** `Ricemath_Finite_Fields_Codes.Bounds.Griesmer_Length (Q, K : U32; D : U64) return Length_Result`
+
+**Inputs:** `q`, at least 2; `k`, the dimension, at least 1; `d`, the distance, at least 1.
+
+**Result:** `Value`, the sum of `ceil (d / q**i)` for `i` from 0 to `k - 1`.
+
+**It fails when:** `q`, `k` or `d` is out of range (name `q`, `k` or `d`), or the length is above 2**64 - 1 (`Overflow`).
+
+**Units and errors:** the result is a count of coordinates (dimensionless). The error kind is in the `Status` of the result.
+
+**Example:**
+
+```ada
+L : constant Bounds.Length_Result := Bounds.Griesmer_Length (2, 4, 3);
+--  L.Value is 7
+```
+
+Not in this language: ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, order_of_x, is_primitive, hamming_encode, hamming_decode, ntt_root
+
+Reason: `ntt_root` is not ported to Ada; `Ntt` takes a root that the caller gives, and `Convolve_Cyclic_Mod` and `Convolve_Mod` find their own root.
 
 ## Example
 
