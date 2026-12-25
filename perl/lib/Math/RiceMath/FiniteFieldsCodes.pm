@@ -30,7 +30,7 @@ use Math::RiceMath::FiniteFieldsCodes::Sqfree
     qw(squarefree_factorization distinct_degree_factorization);
 use Math::RiceMath::FiniteFieldsCodes::Factor  qw(equal_degree_factorization factor);
 use Math::RiceMath::FiniteFieldsCodes::Weights qw(weight_distribution krawtchouk macwilliams);
-use Math::RiceMath::FiniteFieldsCodes::Ntt     qw(ntt intt convolve_mod);
+use Math::RiceMath::FiniteFieldsCodes::Ntt     qw(ntt intt convolve_mod ntt_root convolve_cyclic_mod);
 our @EXPORT_OK = (
     @Math::RiceMath::FiniteFieldsCodes::Sqfree::EXPORT_OK,
     @Math::RiceMath::FiniteFieldsCodes::Factor::EXPORT_OK,
@@ -3040,6 +3040,85 @@ This example prints:
     16,15,16,3
 
 Method: It pads both lists with zeros to n, transforms them, multiplies entry by entry, and transforms back.
+
+=head2 ntt_root
+
+Summary: Finds a primitive n-th root of unity mod a prime. Use it as the root for C<< ntt >>.
+
+Call form:
+
+    ntt_root($field, $n)
+
+Inputs, domains and limits:
+
+C<< field >>: Type: Math::RiceMath::FiniteFieldsCodes::Fp object. Unit: none. Meaning: The prime field. Limits: see the meaning.
+
+C<< n >>: Type: integer. Unit: count. Meaning: The transform length. Limits: a power of two that divides p - 1.
+
+Result: The root, an integer below p (a field number).
+
+Errors thrown:
+
+C<< InvalidInput >>: n is not a power of two that divides p - 1. The name is n.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes qw(ntt_root);
+
+    my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(17);
+    print ntt_root($f, 4), "\n";
+
+This example prints:
+
+    13
+
+Method: It raises a primitive root of the field to the power (p - 1) / n.
+
+=head2 convolve_cyclic_mod
+
+Summary: Multiplies two equal-length lists as a cyclic convolution mod a prime. The result wraps round at n.
+
+Call form:
+
+    convolve_cyclic_mod($field, \@a, \@b, \@out, \@scratch)
+
+Inputs, domains and limits:
+
+C<< field >>: Type: Math::RiceMath::FiniteFieldsCodes::Fp object. Unit: none. Meaning: The prime field. Limits: see the meaning.
+
+C<< a >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: Its length n is a power of two that divides p - 1. Limits: see the meaning.
+
+C<< b >>: Type: array reference of integers. Unit: field numbers (below p). Meaning: The same length n as a. Limits: see the meaning.
+
+C<< out >>: Type: array reference. Unit: field numbers (below p). Meaning: Room for n values. Limits: see the meaning.
+
+C<< scratch >>: Type: array reference. Unit: field numbers (below p). Meaning: Room for n values. Limits: see the meaning.
+
+Result: The integer n. The cyclic convolution is in C<< out >>.
+
+Errors thrown:
+
+C<< InvalidInput >>: n is not a power of two that divides p - 1 (name a); b has another length than a (name b); or a value is not a plain integer below p. BufferTooSmall names out or scratch.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::FiniteFieldsCodes qw(convolve_cyclic_mod);
+
+    my $f = Math::RiceMath::FiniteFieldsCodes::Fp->new(17);
+    my @out     = (0) x 4;
+    my @scratch = (0) x 4;
+    my $len = convolve_cyclic_mod($f, [1, 2, 3, 4], [5, 6, 7, 8], \@out, \@scratch);
+    print join(q{,}, @out[0 .. $len - 1]), "\n";
+
+This example prints:
+
+    15,0,15,9
+
+Method: It transforms both lists with the root from C<< ntt_root >>, multiplies entry by entry, and transforms back.
 
 =head2 gf2m_add
 
