@@ -655,45 +655,17 @@ fn verify(
     Ok(())
 }
 
-/// Decoder core: finds the corrections `(position, value)` and leaves them in the scratch memory
-/// (chunks 5 and 6 of `parity + 1` entries). Returns their number.
-fn decode_core(
+/// Berlekamp-Massey seeded with the erasure locator; leaves `Lambda` in `work[0]` and gives
+/// its degree `L` (errors plus erasures).
+fn locate(
     field: Gf2m,
-    n: usize,
     parity: usize,
-    first_root: usize,
-    word: impl Fn(usize) -> u16,
+    s: &[u16],
+    work: [&mut [u16]; 3],
     erasures: &[usize],
-    scratch: &mut [u16],
 ) -> Result<usize, Error> {
+    let [lam, prev, tmp] = work;
     let size = parity + 1;
-    let mut chunks = scratch.chunks_exact_mut(size);
-    let (Some(s), Some(lam), Some(prev), Some(tmp), Some(omega), Some(pos), Some(val), Some(term)) = (
-        chunks.next(),
-        chunks.next(),
-        chunks.next(),
-        chunks.next(),
-        chunks.next(),
-        chunks.next(),
-        chunks.next(),
-        chunks.next(),
-    ) else {
-        return Err(Error::BufferTooSmall {
-            name: "scratch",
-            needed: 8 * size,
-        });
-    };
-    s.fill(0);
-    syndromes_into(
-        field,
-        n,
-        first_root,
-        word,
-        s.get_mut(..parity).unwrap_or(&mut []),
-    );
-    if s.iter().all(|&x| x == 0) {
-        return Ok(0);
-    }
     // Erasure locator, then Berlekamp-Massey seeded with it.
     lam.fill(0);
     put(lam, 0, 1);
@@ -746,6 +718,55 @@ fn decode_core(
     if lam.iter().skip(length + 1).any(|&c| c != 0) {
         return Err(Error::DecodingFailure);
     }
+    Ok(length)
+}
+
+/// Decoder core: finds the corrections `(position, value)` and leaves them in the scratch memory
+/// (chunks 5 and 6 of `parity + 1` entries). Returns their number.
+fn decode_core(
+    field: Gf2m,
+    n: usize,
+    parity: usize,
+    first_root: usize,
+    word: impl Fn(usize) -> u16,
+    erasures: &[usize],
+    scratch: &mut [u16],
+) -> Result<usize, Error> {
+    let size = parity + 1;
+    let mut chunks = scratch.chunks_exact_mut(size);
+    let (Some(s), Some(lam), Some(prev), Some(tmp), Some(omega), Some(pos), Some(val), Some(term)) = (
+        chunks.next(),
+        chunks.next(),
+        chunks.next(),
+        chunks.next(),
+        chunks.next(),
+        chunks.next(),
+        chunks.next(),
+        chunks.next(),
+    ) else {
+        return Err(Error::BufferTooSmall {
+            name: "scratch",
+            needed: 8 * size,
+        });
+    };
+    s.fill(0);
+    syndromes_into(
+        field,
+        n,
+        first_root,
+        word,
+        s.get_mut(..parity).unwrap_or(&mut []),
+    );
+    if s.iter().all(|&x| x == 0) {
+        return Ok(0);
+    }
+    let length = locate(
+        field,
+        parity,
+        s,
+        [&mut *lam, &mut *prev, &mut *tmp],
+        erasures,
+    )?;
     // Omega = S Lambda mod x^parity.
     for i in 0..parity {
         let mut acc = 0;
