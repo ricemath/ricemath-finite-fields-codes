@@ -3,7 +3,7 @@
 ## Unreleased
 
 - C#, Fortran and MATLAB: the 13 functions `gf2m_*` and `rs2m_*` are now in each language; C# also has `ntt`, `intt`, `convolve_mod`, `ntt_root` and `convolve_cyclic_mod`. Each folder has a replay test of `tests/data/rs_gf2m.tsv` (C#: also `tests/data/ntt.tsv`), an invalid-input test and a coverage test of the C header. `tools/matlab/gen_mex.py` now binds 16-bit and 8-bit symbol buffers.
-
+- WebAssembly and JavaScript: the gate has two new checks of the number theoretic transform, `wasm/tests/ntt-precision.mjs` (an integer above 2^53 is rejected with an error, never changed silently) and `wasm/tests/ntt-limits.mjs` (the combined size limit of the inputs: reject above it, succeed at it).
 - R, Perl and Java: the 13 functions `gf2m_*` and `rs2m_*` (fields of 2^m elements and Reed-Solomon codes over them) are now in each language, with a replay test of `tests/data/rs_gf2m.tsv` and a coverage test of the C header.
 - Package: the crate include list now holds `/benches/**`, so the source package has every `[[bench]]` file; `tools/check_package_files.py` (in the gate) fails when a named bench, test or example is not packed.
 - Python: the workflow `wheels.yml` builds a source package (it needs no built C library) and wheels for free-threaded Python 3.14t; both are artifacts named `extra-...` and are not published.
@@ -14,6 +14,7 @@
 - New R user page `r/README.md`: install, a complete example with its real output, how to read an error, and each function with its inputs and result. The field types, extension fields and transforms are named there as not in R.
 - R: new functions `ntt`, `intt`, `convolve_mod`, `ntt_root` and `convolve_cyclic_mod` over the C library. A number above 2^53 must be text of digits; the error names that limit.
 - Python, Fortran and Java: new functions `ntt`, `intt`, `convolve_mod`, `ntt_root` and `convolve_cyclic_mod` (Java: `nttRoot`, `convolveCyclicMod`) over the C library, with tests in `python/tests/test_ntt_replay.py`, `fortran/test/replay.f90` and `NttReplayTest`, which replay `tests/data/ntt.tsv`.
+- COBOL and Excel XLL: new functions `ntt`, `intt`, `convolve_mod`, `ntt_root` and `convolve_cyclic_mod` over the C library, with a replay of `tests/data/ntt.tsv` and `tests/data/ntt_more.tsv` (`cobol/tests/replay.cob`, the XLL harness) and the user pages `cobol/README.md` and `docs/excel-xll.md`. MATLAB, Octave and the Excel add-in already had the five functions.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 

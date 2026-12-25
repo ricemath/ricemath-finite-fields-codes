@@ -529,6 +529,10 @@ cargo run --offline --locked $J --quiet -p ricemath-finite-fields-codes-wasm --e
 node wasm/tests/replay.mjs target/wasm/finite_fields_codes.wasm target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
 
+step "WebAssembly: number theoretic transform precision above 2^53 and combined size limits"
+node wasm/tests/ntt-precision.mjs target/wasm/finite_fields_codes.wasm
+node wasm/tests/ntt-limits.mjs target/wasm/finite_fields_codes.wasm
+
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '
   $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
@@ -830,7 +834,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 
 step "COBOL: cases from the fixtures, build over the C library, replay and extra checks (cobol/)"
 mkdir -p target/cobol
-python3 -I cobol/tools/gen_cases.py tests/fixtures/values.tsv target/cobol/cases.txt
+python3 -I cobol/tools/gen_cases.py tests/fixtures/values.tsv target/cobol/cases.txt tests/data/ntt.tsv tests/data/ntt_more.tsv
 cargo build --offline --locked $J --release -p ricemath-finite-fields-codes-capi
 COBOL_OUTPUT=$(cobc -x -free -I cobol/copy -j=target/cobol/cases.txt -o target/cobol/replay cobol/tests/replay.cob \
   target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm)

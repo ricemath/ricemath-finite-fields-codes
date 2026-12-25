@@ -61,8 +61,12 @@ static XLOPER12 *call_uuuu(FARPROC address, const double *slots, size_t len) {
     if (len < 4 || len > 512) { return NULL; }  XLOPER12 *(WINAPI *function)(double, double, double, double) = NULL; memcpy((void *)&function, (const void *)&address, sizeof(function)); if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2], slots[3]); }
 static XLOPER12 *call_uzuv(FARPROC address, const double *slots, size_t len) {
     if (len < 3 || len > 512) { return NULL; } static XLOPER12 dcells[512] = {0}; static XLOPER12 darray = {0}; for (size_t i = 0; i < len - 3; ++i) { dcells[i].xltype = xltypeNum; dcells[i].val.num = slots[3 + i]; } darray.xltype = xltypeMulti; darray.val.array.lparray = dcells; darray.val.array.rows = 1; darray.val.array.columns = (int32_t)(len - 3); XLOPER12 *(WINAPI *function)(double, double, double, XLOPER12 *) = NULL; memcpy((void *)&function, (const void *)&address, sizeof(function)); if (function == NULL) { return NULL; } return function(slots[0], slots[1], slots[2], &darray); }
+static XLOPER12 *call_uup(FARPROC address, const double *slots, size_t len) {
+    if (len < 2 || len > 512) { return NULL; } static XLOPER12 ncells[512] = {0}; static XLOPER12 narray = {0}; for (size_t i = 0; i < len - 2; ++i) { ncells[i].xltype = xltypeNum; ncells[i].val.num = slots[2 + i]; } narray.xltype = xltypeMulti; narray.val.array.lparray = ncells; narray.val.array.rows = 1; narray.val.array.columns = (int32_t)(len - 2); XLOPER12 *(WINAPI *function)(double, double, XLOPER12 *) = NULL; memcpy((void *)&function, (const void *)&address, sizeof(function)); if (function == NULL) { return NULL; } return function(slots[0], slots[1], &narray); }
+static XLOPER12 *call_upp(FARPROC address, const double *slots, size_t len) {
+    if (len < 2 || len > 512) { return NULL; } if (!(slots[1] >= 0 && slots[1] <= (double)(len - 2))) { return NULL; } size_t a_len = (size_t)slots[1]; static XLOPER12 acells[512] = {0}; static XLOPER12 aarray = {0}; for (size_t i = 0; i < a_len; ++i) { acells[i].xltype = xltypeNum; acells[i].val.num = slots[2 + i]; } aarray.xltype = xltypeMulti; aarray.val.array.lparray = acells; aarray.val.array.rows = 1; aarray.val.array.columns = (int32_t)a_len; static XLOPER12 gcells[512] = {0}; static XLOPER12 garray = {0}; for (size_t i = 0; i < len - (2 + a_len); ++i) { gcells[i].xltype = xltypeNum; gcells[i].val.num = slots[2 + a_len + i]; } garray.xltype = xltypeMulti; garray.val.array.lparray = gcells; garray.val.array.rows = 1; garray.val.array.columns = (int32_t)(len - (2 + a_len)); XLOPER12 *(WINAPI *function)(double, XLOPER12 *, XLOPER12 *) = NULL; memcpy((void *)&function, (const void *)&address, sizeof(function)); if (function == NULL) { return NULL; } return function(slots[0], &aarray, &garray); }
 static const char *const expected_exports[] = {
-        "is_prime", "rs_generator", "rs_encode", "rs_syndromes", "rs_decode", "rs_decode_erasures", "squarefree_factorization", "distinct_degree_factorization", "equal_degree_factorization", "factor", "weight_distribution", "krawtchouk", "macwilliams", "poly_degree", "poly_add", "poly_sub", "poly_mul", "poly_rem", "poly_gcd", "poly_monic", "poly_derivative", "poly_scale", "poly_div_rem", "poly_eval", "poly_mul_mod", "poly_pow_mod", "bch_generator", "bch_dimension", "bch_encode", "bch_syndromes", "qr_generators", "cyclic_encode", "bch_decode", "sphere_volume", "singleton_bound", "hamming_bound", "gilbert_varshamov_bound", "plotkin_bound", "griesmer_length", "hamming_encode", "hamming_syndrome", "hamming_decode", "extended_hamming_encode", "extended_hamming_decode", "is_irreducible", "order_of_x", "is_primitive", "first_irreducible", "first_primitive", "count_irreducible", "count_primitive", "rm_dimension", "rm_generator", "rm_encode", "rm_decode", "rm1_decode_ml", "rm1_decode_soft",
+        "is_prime", "rs_generator", "rs_encode", "rs_syndromes", "rs_decode", "rs_decode_erasures", "squarefree_factorization", "distinct_degree_factorization", "equal_degree_factorization", "factor", "weight_distribution", "krawtchouk", "macwilliams", "poly_degree", "poly_add", "poly_sub", "poly_mul", "poly_rem", "poly_gcd", "poly_monic", "poly_derivative", "poly_scale", "poly_div_rem", "poly_eval", "poly_mul_mod", "poly_pow_mod", "bch_generator", "bch_dimension", "bch_encode", "bch_syndromes", "qr_generators", "cyclic_encode", "bch_decode", "sphere_volume", "singleton_bound", "hamming_bound", "gilbert_varshamov_bound", "plotkin_bound", "griesmer_length", "hamming_encode", "hamming_syndrome", "hamming_decode", "extended_hamming_encode", "extended_hamming_decode", "is_irreducible", "order_of_x", "is_primitive", "first_irreducible", "first_primitive", "count_irreducible", "count_primitive", "rm_dimension", "rm_generator", "rm_encode", "rm_decode", "rm1_decode_ml", "rm1_decode_soft", "ntt", "intt", "convolve_mod", "ntt_root", "convolve_cyclic_mod",
 };
 struct ReplayRoute { const char *name; XLOPER12 *(*call)(FARPROC, const double *, size_t); };
 static const struct ReplayRoute replay_routes[] = {
@@ -75,14 +79,14 @@ static XLOPER12 *invoke(HMODULE library, const char *name, const double *slots, 
         if (strcmp(name, replay_routes[i].name) == 0) { char symbol_name[128]; (void)snprintf(symbol_name, sizeof(symbol_name), "xll_%s", name); return replay_routes[i].call(GetProcAddress(library, symbol_name), slots, len); }
     } return NULL;
 }
-struct ReplayState { unsigned bad, rows_read, replayed, skipped; unsigned seen_results[57]; };
+struct ReplayState { unsigned bad, rows_read, replayed, skipped; unsigned seen_results[62]; };
 static void replay_row(HMODULE library, char *line, struct ReplayState *state) {
     char *next = NULL; char *cols[7] = {0}; size_t count = 0;
     for (char *s = strtok_r(line, "\t\r\n", &next); s != NULL && count < 7; s = strtok_r(NULL, "\t\r\n", &next)) { cols[count++] = s; }
     if (count != 7 || strcmp(cols[0], "R") != 0) { ++state->bad; return; }
     ++state->rows_read; unsigned id = 0; int status = 0;
     id = (unsigned)strtoul(cols[1], NULL, 10); status = (int)strtol(cols[5], NULL, 10); if (id >= 62) { ++state->bad; return; }
-    if ((id >= 13 && id <= 25) || id >= 57) { ++state->skipped; return; } /* 57..61 are ntt, intt, convolve_mod, ntt_root, convolve_cyclic_mod: not in the XLL yet */
+    if (id >= 13 && id <= 25) { ++state->skipped; return; }
     double args[512] = {0}; double want[512] = {0}; size_t na = hex_slots(cols[3], args); size_t nw = hex_slots(cols[4], want);
     if (na > 512 || nw > 512) { ++state->bad; return; }
     const XLOPER12 *got = invoke(library, expected_exports[id], args, na); ++state->replayed;
@@ -93,7 +97,7 @@ static unsigned replay(HMODULE library, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { printf("XLL replay: missing results file %s\n", path); return 1; }
     struct ReplayState state = {0}; unsigned end = 0;
-    for (size_t i = 0; i < 57; ++i) {
+    for (size_t i = 0; i < 62; ++i) {
         if (i >= 13 && i <= 25) { continue; }
         char symbol_name[128]; (void)snprintf(symbol_name, sizeof(symbol_name), "xll_%s", expected_exports[i]);
         if (GetProcAddress(library, symbol_name) == NULL) { printf("Missing UDF rm_finitefieldscodes_%s\n", expected_exports[i]); ++state.bad; }
@@ -103,7 +107,7 @@ static unsigned replay(HMODULE library, const char *path) {
         if (strncmp(line, "END ", 4) == 0) { end = (unsigned)strtoul(line + 4, NULL, 10); break; }
         replay_row(library, line, &state);
     }
-    for (size_t i = 0; i < 57; ++i) { if ((i < 13 || i > 25) && state.seen_results[i] == 0) { printf("No valid replay: %s\n", expected_exports[i]); ++state.bad; } }
+    for (size_t i = 0; i < 62; ++i) { if ((i < 13 || i > 25) && state.seen_results[i] == 0) { printf("No valid replay: %s\n", expected_exports[i]); ++state.bad; } }
     if (end != state.rows_read || state.rows_read == 0 || ferror(file) != 0) { ++state.bad; }
     if (fclose(file) != 0) { ++state.bad; }
     printf("XLL replay: %u rows, %u replayed, %u unregistered, %u differences\n", state.rows_read, state.replayed, state.skipped, state.bad);
@@ -156,4 +160,9 @@ UDF(equal_degree_factorization, EQUAL_DEGREE_FACTORIZATION, upz_F, upz, "QBQB$",
 UDF(weight_distribution, WEIGHT_DISTRIBUTION, uzzp_Vbp1, uzzp, "QBBBQ$", "Weight distribution; writes n+1 counts and zeros remaining capacity.", "field,n,k,generator", "field: unsigned integer, dimensionless.", "n: unsigned integer, dimensionless.", "k: unsigned integer, dimensionless.", "generator: row-major integer cells, dimensionless.", "", "")
 UDF(krawtchouk, KRAWTCHOUK, uuuu_j, uuuu, "QBBBB$", "Krawtchouk value in signed high and unsigned low halves.", "q,n,j,x", "q: unsigned integer, dimensionless.", "n: unsigned integer, dimensionless.", "j: unsigned integer, dimensionless.", "x: unsigned integer, dimensionless.", "", "")
 UDF(macwilliams, MACWILLIAMS, uzuv_Vbp1, uzuv, "QBBBQ$", "Dual weight distribution; writes n+1 counts and zeros remaining capacity.", "q,n,k,a", "q: unsigned integer, dimensionless.", "n: unsigned integer, dimensionless.", "k: unsigned integer, dimensionless.", "a: row-major integer cells, dimensionless.", "", "")
+UDF(ntt, NTT, uup_N, uup, "QBBQ$", "Number-theoretic transform of data over GF(field) with a root of unity of order len(data); out holds the transform.", "field,root,data", "field: unsigned integer, dimensionless.", "root: unsigned integer, dimensionless.", "data: row-major integer cells, dimensionless.", "", "", "")
+UDF(intt, INTT, uup_N, uup, "QBBQ$", "Inverse number-theoretic transform of data over GF(field); give the same root as for the forward transform.", "field,root,data", "field: unsigned integer, dimensionless.", "root: unsigned integer, dimensionless.", "data: row-major integer cells, dimensionless.", "", "", "")
+UDF(convolve_mod, CONVOLVE_MOD, upp_N, upp, "QBQQ$", "Exact product of two polynomials over GF(field) by the transform; out holds len(a)+len(b)-1 coefficients.", "field,a,b", "field: unsigned integer, dimensionless.", "a: row-major integer cells, dimensionless.", "b: row-major integer cells, dimensionless.", "", "", "")
+UDF(ntt_root, NTT_ROOT, uz_u, uz, "QBB$", "Root of unity of order n for the transform over GF(field); out is a field element.", "field,n", "field: unsigned integer, dimensionless.", "n: unsigned integer, dimensionless.", "", "", "", "")
+UDF(convolve_cyclic_mod, CONVOLVE_CYCLIC_MOD, upp_N, upp, "QBQQ$", "Cyclic convolution of two equal-length power-of-two lists over GF(field); the powers that pass the end wrap round to the start.", "field,a,b", "field: unsigned integer, dimensionless.", "a: row-major integer cells, dimensionless.", "b: row-major integer cells, dimensionless.", "", "", "")
 #endif
