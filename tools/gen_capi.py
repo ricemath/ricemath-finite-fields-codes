@@ -13,6 +13,8 @@ PREFIX = "rm_finitefieldscodes_"
 
 SCALARS = {
     "i32": "int32_t",
+    "u8": "uint8_t",
+    "u16": "uint16_t",
     "u32": "uint32_t",
     "i64": "int64_t",
     "u64": "uint64_t",
