@@ -148,7 +148,11 @@ fn tables_result(m: usize, polynomial: u32) -> Result<Vec<f64>, Error> {
         .ok_or_else(overflow)?;
     let (mut exp, mut log) = (vec![0_u16; n], vec![0_u16; n]);
     f.fill_tables(&mut exp, &mut log)?;
-    Ok(exp.iter().chain(log.iter()).map(|&x| f64::from(x)).collect())
+    Ok(exp
+        .iter()
+        .chain(log.iter())
+        .map(|&x| f64::from(x))
+        .collect())
 }
 fn word_result(f: impl FnOnce(&mut [u64]) -> Result<usize, Error>) -> Result<Vec<f64>, Error> {
     let mut out = [0; 65];
