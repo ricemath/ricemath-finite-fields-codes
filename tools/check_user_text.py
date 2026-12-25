@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Work notes in docs/ that no page links to. Each entry has a reason.
 # No such file is exempt at present: every scanned file is clean.
-EXEMPT = {}
+EXEMPT: dict[str, str] = {}
 
 CITE_KEYS = ("source", "via", "read", "locator", "note")
 
@@ -29,13 +29,14 @@ RULES = [
 ]
 
 
-def check_line(path, num, text, out):
+def check_line(path: str, num: int, text: str, out: list[str]) -> None:
+    """Append a message to out for each rule that text breaks."""
     for label, rx in RULES:
         if rx.search(text):
             out.append(f"{path}:{num}: {label}: {text.strip()}")
 
 
-def md_lines(path):
+def md_lines(path: Path):
     """Yield (number, text) for lines outside fenced code blocks."""
     fenced = False
     for num, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -46,47 +47,45 @@ def md_lines(path):
             yield num, text
 
 
-def page_files():
-    files = [ROOT / "README.md", ROOT / "CHANGELOG.md"]
-    files += sorted(ROOT.glob("*/README.md"))
-    files += sorted(ROOT.glob("docs/*.md"))
+def page_files(root: Path) -> list[Path]:
+    """Return the files that a user page can show, under root."""
+    files = [root / "README.md", root / "CHANGELOG.md"]
+    files += sorted(root.glob("*/README.md"))
+    files += sorted(root.glob("docs/*.md"))
     for d in ("docs/pages", "docs/guide", "docs/validation"):
-        files += sorted((ROOT / d).rglob("*.md")) if (ROOT / d).is_dir() else []
+        files += sorted((root / d).rglob("*.md")) if (root / d).is_dir() else []
     out = []
     for f in files:
-        if not f.is_file() or f.parts[len(ROOT.parts):][0] == "cobol":
+        if not f.is_file() or f.relative_to(root).parts[0] == "cobol":
             continue
-        rel = f.relative_to(ROOT).as_posix()
+        rel = f.relative_to(root).as_posix()
         if any(rel.startswith(e) for e in EXEMPT):
             continue
         out.append(f)
     return out
 
 
-def check_repo(root=ROOT):
-    problems = []
-    global ROOT
-    old, ROOT = ROOT, Path(root)
-    try:
-        for f in page_files():
-            for num, text in md_lines(f):
-                check_line(f.relative_to(ROOT).as_posix(), num, text, problems)
-        for f in sorted((ROOT / "spec").glob("*.yaml")):
-            for num, text in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-                keys = "|".join(CITE_KEYS)
-                m = re.match(rf"\s*(?:- )?({keys}):\s*(.*)", text)
-                if m:
-                    check_line(f.relative_to(ROOT).as_posix(), num, m.group(2), problems)
-        for f in sorted((ROOT / "src").rglob("*.rs")):
-            for num, text in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-                if re.match(r"\s*//[/!]", text):
-                    check_line(f.relative_to(ROOT).as_posix(), num, text, problems)
-    finally:
-        ROOT = old
+def check_repo(root: Path = ROOT) -> list[str]:
+    """Return every problem found under root, one message per line."""
+    problems: list[str] = []
+    for f in page_files(root):
+        for num, text in md_lines(f):
+            check_line(f.relative_to(root).as_posix(), num, text, problems)
+    keys = "|".join(CITE_KEYS)
+    for f in sorted((root / "spec").glob("*.yaml")):
+        for num, text in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            m = re.match(rf"\s*(?:- )?({keys}):\s*(.*)", text)
+            if m:
+                check_line(f.relative_to(root).as_posix(), num, m.group(2), problems)
+    for f in sorted((root / "src").rglob("*.rs")):
+        for num, text in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if re.match(r"\s*//[/!]", text):
+                check_line(f.relative_to(root).as_posix(), num, text, problems)
     return problems
 
 
-def self_test():
+def self_test() -> int:
+    """Run the rule self-test; return 0 when every case holds."""
     cases = [
         ("the plan row for it", True),
         ("see the plan rows", True),
@@ -99,7 +98,7 @@ def self_test():
     ]
     bad = []
     for text, want in cases:
-        out = []
+        out: list[str] = []
         check_line("t", 1, text, out)
         if bool(out) != want:
             bad.append(text)
@@ -110,7 +109,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test or the repository check; return the exit status."""
     if "--self-test" in argv:
         return self_test()
     problems = check_repo()
