@@ -31,12 +31,13 @@ def render(functions: list[str]) -> str:
         "//! A pointer to every exported C function, so that the linker keeps the exports.",
         "",
         "use core::sync::atomic::AtomicPtr;",
+        f"use {CRATE} as capi;",
         "",
         "/// One pointer for each exported C function; the static is never read.",
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(functions)}] = [",
     ]
-    lines += [f"    AtomicPtr::new({CRATE}::{name} as *mut ())," for name in functions]
+    lines += [f"    AtomicPtr::new(capi::{name} as *mut ())," for name in functions]
     lines += ["];", ""]
     return "\n".join(lines)
 
@@ -51,7 +52,7 @@ def main(argv: list[str]) -> int:
     if "--check" in argv:
         current = TARGET.read_text(encoding="utf-8") if TARGET.is_file() else ""
         if current != text:
-            missing = [n for n in functions if f"{CRATE}::{n} as" not in current]
+            missing = [n for n in functions if f"capi::{n} as" not in current]
             what = missing or "none (text differs)"
             sys.stderr.write(f"gen_keep: {TARGET} is not current; missing: {what}\n")
             return 1
