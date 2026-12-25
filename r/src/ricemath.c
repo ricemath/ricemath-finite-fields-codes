@@ -647,6 +647,25 @@ SEXP C_convolve_mod(SEXP field, SEXP a, SEXP b)
     return mk_u32v(out, len > cap ? cap : len);
 }
 
+SEXP C_ntt_root(SEXP field, SEXP n)
+{
+    DET; uint32_t out = 0;
+    CHECK(F(ntt_root)(U32(field), SZ(n), &out, &d));
+    return mk_u32(out);
+}
+
+SEXP C_convolve_cyclic_mod(SEXP field, SEXP a, SEXP b)
+{
+    DET; size_t na; size_t nb; size_t len = 0;
+    uint32_t *av = u32v(a, &na);
+    uint32_t *bv = u32v(b, &nb);
+    size_t cap = na > 0 ? na : 1;
+    uint32_t *out = (uint32_t *)R_alloc(cap, sizeof(uint32_t));
+    uint32_t *scratch = (uint32_t *)R_alloc(cap, sizeof(uint32_t));
+    CHECK(F(convolve_cyclic_mod)(U32(field), av, na, bv, nb, out, cap, scratch, cap, &len, &d));
+    return mk_u32v(out, len > cap ? cap : len);
+}
+
 SEXP C_first_irreducible(SEXP field, SEXP m)
 {
     DET; size_t len = 0;
@@ -780,6 +799,205 @@ SEXP C_macwilliams(SEXP q, SEXP n, SEXP k, SEXP a)
     return mk_u64v(out, SZ(n) + 1);
 }
 
+/* ---- GF(2^m) and Reed-Solomon over GF(2^m) ---- */
+
+static uint16_t *u16v(SEXP x, size_t *len, uint64_t max)
+{
+    R_xlen_t n = XLENGTH(x);
+    uint16_t *p = (uint16_t *)R_alloc((size_t)n + 1, sizeof(uint16_t));
+    for (R_xlen_t i = 0; i < n; i++) {
+        p[i] = (uint16_t)num_at(x, i, max);
+    }
+    *len = (size_t)n;
+    return p;
+}
+
+static SEXP mk_u16v(const uint16_t *p, size_t n)
+{
+    SEXP r = PROTECT(allocVector(REALSXP, (R_xlen_t)n));
+    for (size_t i = 0; i < n; i++) {
+        REAL(r)[i] = (double)p[i];
+    }
+    UNPROTECT(1);
+    return r;
+}
+
+static SEXP mk_u8v(const uint8_t *p, size_t n)
+{
+    SEXP r = PROTECT(allocVector(REALSXP, (R_xlen_t)n));
+    for (size_t i = 0; i < n; i++) {
+        REAL(r)[i] = (double)p[i];
+    }
+    UNPROTECT(1);
+    return r;
+}
+
+static SEXP rs2m_result(SEXP out, size_t errors)
+{
+    static const char *const names[] = {"out", "errors"};
+    SEXP v[2];
+    SEXP r;
+    v[0] = PROTECT(out);
+    v[1] = PROTECT(ScalarReal((double)errors));
+    r = list_of(names, v, 2);
+    UNPROTECT(2);
+    return r;
+}
+
+#define U16(x) ((uint16_t)sc((x), UINT16_MAX))
+
+SEXP C_gf2m_add(SEXP m, SEXP poly, SEXP a, SEXP b)
+{
+    DET; uint16_t out = 0;
+    CHECK(F(gf2m_add)(SZ(m), U32(poly), U16(a), U16(b), &out, &d));
+    return ScalarReal((double)out);
+}
+
+SEXP C_gf2m_mul(SEXP m, SEXP poly, SEXP a, SEXP b)
+{
+    DET; uint16_t out = 0;
+    CHECK(F(gf2m_mul)(SZ(m), U32(poly), U16(a), U16(b), &out, &d));
+    return ScalarReal((double)out);
+}
+
+SEXP C_gf2m_pow(SEXP m, SEXP poly, SEXP a, SEXP e)
+{
+    DET; uint16_t out = 0;
+    CHECK(F(gf2m_pow)(SZ(m), U32(poly), U16(a), U64(e), &out, &d));
+    return ScalarReal((double)out);
+}
+
+SEXP C_gf2m_inv(SEXP m, SEXP poly, SEXP a)
+{
+    DET; uint16_t out = 0;
+    CHECK(F(gf2m_inv)(SZ(m), U32(poly), U16(a), &out, &d));
+    return ScalarReal((double)out);
+}
+
+SEXP C_gf2m_fill_tables(SEXP m, SEXP poly)
+{
+    static const char *const names[] = {"exp", "log"};
+    DET; size_t mm = SZ(m);
+    size_t cap = mm >= 1 && mm <= 16 ? ((size_t)1 << mm) : 0;
+    uint16_t *e = (uint16_t *)R_alloc(cap + 1, sizeof(uint16_t));
+    uint16_t *l = (uint16_t *)R_alloc(cap + 1, sizeof(uint16_t));
+    SEXP v[2];
+    SEXP r;
+    CHECK(F(gf2m_fill_tables)(mm, U32(poly), e, cap, l, cap, &d));
+    v[0] = PROTECT(mk_u16v(e, cap));
+    v[1] = PROTECT(mk_u16v(l, cap));
+    r = list_of(names, v, 2);
+    UNPROTECT(2);
+    return r;
+}
+
+SEXP C_gf2m_mul_tables(SEXP m, SEXP poly, SEXP exp, SEXP log, SEXP a, SEXP b)
+{
+    DET; size_t el; size_t ll; uint16_t out = 0;
+    uint16_t *ev = u16v(exp, &el, UINT16_MAX);
+    uint16_t *lv = u16v(log, &ll, UINT16_MAX);
+    CHECK(F(gf2m_mul_tables)(SZ(m), U32(poly), ev, el, lv, ll, U16(a), U16(b), &out, &d));
+    return ScalarReal((double)out);
+}
+
+SEXP C_rs2m_generator(SEXP m, SEXP poly, SEXP parity, SEXP first_root)
+{
+    DET; size_t len = 0;
+    size_t cap = cap_of(SZ(parity)) + 1;
+    uint16_t *out = (uint16_t *)R_alloc(cap + 1, sizeof(uint16_t));
+    CHECK(F(rs2m_generator)(SZ(m), U32(poly), SZ(parity), SZ(first_root), out, cap, &len, &d));
+    return mk_u16v(out, len > cap ? cap : len);
+}
+
+SEXP C_rs2m_encode(SEXP m, SEXP poly, SEXP n, SEXP k, SEXP first_root, SEXP message)
+{
+    DET; size_t ml;
+    uint16_t *mv = u16v(message, &ml, UINT16_MAX);
+    size_t cap = cap_of(SZ(n));
+    size_t scap = cap_sum(SZ(n) > SZ(k) ? SZ(n) - SZ(k) : 0, SZ(n) > SZ(k) ? SZ(n) - SZ(k) : 0) + 4;
+    uint16_t *out = (uint16_t *)R_alloc(cap + 1, sizeof(uint16_t));
+    uint16_t *scratch = (uint16_t *)R_alloc(scap, sizeof(uint16_t));
+    memset(scratch, 0, scap * sizeof(uint16_t)); /* the library is replayed with a zeroed scratch */
+    CHECK(F(rs2m_encode)(SZ(m), U32(poly), SZ(n), SZ(k), SZ(first_root), mv, ml, out, cap, scratch, scap, &d));
+    return mk_u16v(out, cap);
+}
+
+SEXP C_rs2m_syndromes(SEXP m, SEXP poly, SEXP n, SEXP k, SEXP first_root, SEXP word)
+{
+    DET; size_t wl;
+    uint16_t *wv = u16v(word, &wl, UINT16_MAX);
+    size_t cap = cap_of(SZ(n) > SZ(k) ? SZ(n) - SZ(k) : 0);
+    uint16_t *out = (uint16_t *)R_alloc(cap + 1, sizeof(uint16_t));
+    CHECK(F(rs2m_syndromes)(SZ(m), U32(poly), SZ(n), SZ(k), SZ(first_root), wv, wl, out, cap, &d));
+    return mk_u16v(out, cap);
+}
+
+SEXP C_rs2m_decode(SEXP m, SEXP poly, SEXP n, SEXP k, SEXP first_root, SEXP word, SEXP erasures)
+{
+    DET; size_t wl; size_t el; size_t errors = 0;
+    uint16_t *wv = u16v(word, &wl, UINT16_MAX);
+    size_t *ev = szv(erasures, &el);
+    size_t cap = cap_of(SZ(n));
+    size_t par = SZ(n) > SZ(k) ? SZ(n) - SZ(k) : 0;
+    size_t scap = 8 * (cap_of(par) + 1) + 4;
+    uint16_t *out = (uint16_t *)R_alloc(cap + 1, sizeof(uint16_t));
+    uint16_t *scratch = (uint16_t *)R_alloc(scap, sizeof(uint16_t));
+    memset(scratch, 0, scap * sizeof(uint16_t)); /* the library is replayed with a zeroed scratch */
+    CHECK(F(rs2m_decode)(SZ(m), U32(poly), SZ(n), SZ(k), SZ(first_root), wv, wl, ev, el, out, cap, scratch, scap, &errors, &d));
+    return rs2m_result(mk_u16v(out, cap), errors);
+}
+
+SEXP C_rs2m_encode_bytes(SEXP m, SEXP poly, SEXP n, SEXP k, SEXP first_root, SEXP message)
+{
+    DET; size_t ml;
+    uint16_t *tmp = u16v(message, &ml, UINT8_MAX);
+    uint8_t *mv = (uint8_t *)R_alloc(ml + 1, 1);
+    size_t cap = cap_of(SZ(n));
+    size_t par = SZ(n) > SZ(k) ? SZ(n) - SZ(k) : 0;
+    size_t scap = 2 * cap_of(par) + 5;
+    uint8_t *out = (uint8_t *)R_alloc(cap + 1, 1);
+    uint16_t *scratch = (uint16_t *)R_alloc(scap, sizeof(uint16_t));
+    memset(scratch, 0, scap * sizeof(uint16_t)); /* the library is replayed with a zeroed scratch */
+    for (size_t i = 0; i < ml; i++) {
+        mv[i] = (uint8_t)tmp[i];
+    }
+    CHECK(F(rs2m_encode_bytes)(SZ(m), U32(poly), SZ(n), SZ(k), SZ(first_root), mv, ml, out, cap, scratch, scap, &d));
+    return mk_u8v(out, cap);
+}
+
+SEXP C_rs2m_syndromes_bytes(SEXP m, SEXP poly, SEXP n, SEXP k, SEXP first_root, SEXP word)
+{
+    DET; size_t wl;
+    uint16_t *tmp = u16v(word, &wl, UINT8_MAX);
+    uint8_t *wv = (uint8_t *)R_alloc(wl + 1, 1);
+    size_t cap = cap_of(SZ(n) > SZ(k) ? SZ(n) - SZ(k) : 0);
+    uint16_t *out = (uint16_t *)R_alloc(cap + 1, sizeof(uint16_t));
+    for (size_t i = 0; i < wl; i++) {
+        wv[i] = (uint8_t)tmp[i];
+    }
+    CHECK(F(rs2m_syndromes_bytes)(SZ(m), U32(poly), SZ(n), SZ(k), SZ(first_root), wv, wl, out, cap, &d));
+    return mk_u16v(out, cap);
+}
+
+SEXP C_rs2m_decode_bytes(SEXP m, SEXP poly, SEXP n, SEXP k, SEXP first_root, SEXP word, SEXP erasures)
+{
+    DET; size_t wl; size_t el; size_t errors = 0;
+    uint16_t *tmp = u16v(word, &wl, UINT8_MAX);
+    uint8_t *wv = (uint8_t *)R_alloc(wl + 1, 1);
+    size_t *ev = szv(erasures, &el);
+    size_t cap = cap_of(SZ(n));
+    size_t par = SZ(n) > SZ(k) ? SZ(n) - SZ(k) : 0;
+    size_t scap = 8 * (cap_of(par) + 1) + 4;
+    uint8_t *out = (uint8_t *)R_alloc(cap + 1, 1);
+    uint16_t *scratch = (uint16_t *)R_alloc(scap, sizeof(uint16_t));
+    memset(scratch, 0, scap * sizeof(uint16_t)); /* the library is replayed with a zeroed scratch */
+    for (size_t i = 0; i < wl; i++) {
+        wv[i] = (uint8_t)tmp[i];
+    }
+    CHECK(F(rs2m_decode_bytes)(SZ(m), U32(poly), SZ(n), SZ(k), SZ(first_root), wv, wl, ev, el, out, cap, scratch, scap, &errors, &d));
+    return rs2m_result(mk_u8v(out, cap), errors);
+}
+
 /* ---- information ---- */
 
 SEXP C_version(void)
@@ -806,10 +1024,14 @@ static const R_CallMethodDef calls[] = {
     CALLDEF(rm_generator, 2), CALLDEF(poly_unary, 3), CALLDEF(poly_scale, 3), CALLDEF(poly_add, 3),
     CALLDEF(poly_sub, 3), CALLDEF(poly_mul, 3), CALLDEF(poly_rem, 3), CALLDEF(poly_gcd, 3),
     CALLDEF(poly_div_rem, 3), CALLDEF(poly_mul_mod, 4), CALLDEF(poly_pow_mod, 4), CALLDEF(ntt, 3), CALLDEF(intt, 3),
-    CALLDEF(convolve_mod, 3), CALLDEF(first_irreducible, 2),
+    CALLDEF(convolve_mod, 3), CALLDEF(ntt_root, 2), CALLDEF(convolve_cyclic_mod, 3), CALLDEF(first_irreducible, 2),
     CALLDEF(first_primitive, 2), CALLDEF(rs_generator, 4), CALLDEF(rs_encode, 5), CALLDEF(rs_syndromes, 5),
     CALLDEF(rs_decode, 5), CALLDEF(rs_decode_erasures, 6), CALLDEF(squarefree_factorization, 2),
     CALLDEF(distinct_degree_factorization, 2), CALLDEF(factor, 2), CALLDEF(equal_degree_factorization, 3),
+    CALLDEF(gf2m_add, 4), CALLDEF(gf2m_mul, 4), CALLDEF(gf2m_pow, 4), CALLDEF(gf2m_inv, 3),
+    CALLDEF(gf2m_fill_tables, 2), CALLDEF(gf2m_mul_tables, 6), CALLDEF(rs2m_generator, 4),
+    CALLDEF(rs2m_encode, 6), CALLDEF(rs2m_syndromes, 6), CALLDEF(rs2m_decode, 7),
+    CALLDEF(rs2m_encode_bytes, 6), CALLDEF(rs2m_syndromes_bytes, 6), CALLDEF(rs2m_decode_bytes, 7),
     CALLDEF(weight_distribution, 4), CALLDEF(macwilliams, 4), CALLDEF(version, 0), CALLDEF(error_kind_name, 1),
     {NULL, NULL, 0}};
 

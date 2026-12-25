@@ -42,3 +42,5 @@ t/fixtures/qr_codes.tsv
 t/fixtures/rm1_ml.tsv
 t/fixtures/rs_erasures.tsv
 t/fixtures/values.tsv
+lib/Math/RiceMath/FiniteFieldsCodes/Gf2m.pm
+t/23-gf2m.t
