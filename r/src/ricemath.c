@@ -609,6 +609,44 @@ SEXP C_poly_pow_mod(SEXP field, SEXP a, SEXP e, SEXP m)
     return mk_u32v(out, len > cap ? cap : len);
 }
 
+/* ---- number-theoretic transform ---- */
+
+static SEXP ntt_pair(int inverse, SEXP field, SEXP data, SEXP root)
+{
+    DET; size_t n; size_t len = 0;
+    uint32_t *dv = u32v(data, &n);
+    size_t cap = cap_sum(n, 0);
+    uint32_t *out = (uint32_t *)R_alloc(cap, sizeof(uint32_t));
+    uint32_t fld = U32(field);
+    uint32_t rt = U32(root);
+    if (inverse) {
+        CHECK(F(intt)(fld, dv, n, rt, out, cap, &len, &d));
+    } else {
+        CHECK(F(ntt)(fld, dv, n, rt, out, cap, &len, &d));
+    }
+    return mk_u32v(out, len > cap ? cap : len);
+}
+
+SEXP C_ntt(SEXP field, SEXP data, SEXP root) { return ntt_pair(0, field, data, root); }
+
+SEXP C_intt(SEXP field, SEXP data, SEXP root) { return ntt_pair(1, field, data, root); }
+
+SEXP C_convolve_mod(SEXP field, SEXP a, SEXP b)
+{
+    DET; size_t na; size_t nb; size_t len = 0;
+    uint32_t *av = u32v(a, &na);
+    uint32_t *bv = u32v(b, &nb);
+    size_t need = cap_sum(na, nb);
+    size_t cap = 1;
+    while (cap < need) {
+        cap <<= 1;
+    }
+    uint32_t *out = (uint32_t *)R_alloc(cap, sizeof(uint32_t));
+    uint32_t *scratch = (uint32_t *)R_alloc(cap, sizeof(uint32_t));
+    CHECK(F(convolve_mod)(U32(field), av, na, bv, nb, out, cap, scratch, cap, &len, &d));
+    return mk_u32v(out, len > cap ? cap : len);
+}
+
 SEXP C_first_irreducible(SEXP field, SEXP m)
 {
     DET; size_t len = 0;
@@ -767,7 +805,8 @@ static const R_CallMethodDef calls[] = {
     CALLDEF(rm1_decode_soft, 2), CALLDEF(bch_decode, 4), CALLDEF(qr_generators, 1), CALLDEF(bch_syndromes, 4),
     CALLDEF(rm_generator, 2), CALLDEF(poly_unary, 3), CALLDEF(poly_scale, 3), CALLDEF(poly_add, 3),
     CALLDEF(poly_sub, 3), CALLDEF(poly_mul, 3), CALLDEF(poly_rem, 3), CALLDEF(poly_gcd, 3),
-    CALLDEF(poly_div_rem, 3), CALLDEF(poly_mul_mod, 4), CALLDEF(poly_pow_mod, 4), CALLDEF(first_irreducible, 2),
+    CALLDEF(poly_div_rem, 3), CALLDEF(poly_mul_mod, 4), CALLDEF(poly_pow_mod, 4), CALLDEF(ntt, 3), CALLDEF(intt, 3),
+    CALLDEF(convolve_mod, 3),CALLDEF(first_irreducible, 2),
     CALLDEF(first_primitive, 2), CALLDEF(rs_generator, 4), CALLDEF(rs_encode, 5), CALLDEF(rs_syndromes, 5),
     CALLDEF(rs_decode, 5), CALLDEF(rs_decode_erasures, 6), CALLDEF(squarefree_factorization, 2),
     CALLDEF(distinct_degree_factorization, 2), CALLDEF(factor, 2), CALLDEF(equal_degree_factorization, 3),

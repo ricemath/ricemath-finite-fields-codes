@@ -50,6 +50,12 @@ poly_derivative <- function(field, a) .finish(.Call(C_poly_unary, 1L, field, a))
 #' @export
 poly_mul_mod <- function(field, a, b, m) .finish(.Call(C_poly_mul_mod, field, a, b, m))
 #' @export
+ntt <- function(field, data, root) .finish(.Call(C_ntt, field, data, root))
+#' @export
+intt <- function(field, data, root) .finish(.Call(C_intt, field, data, root))
+#' @export
+convolve_mod <- function(field, a, b) .finish(.Call(C_convolve_mod, field, a, b))
+#' @export
 poly_pow_mod <- function(field, a, e, m) .finish(.Call(C_poly_pow_mod, field, a, e, m))
 #' @export
 is_irreducible <- function(field, f) .finish(.Call(C_is_irreducible, field, f))
