@@ -1118,7 +1118,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### ntt
 
-**In plain words:** Turns a list of numbers into its transform. The call returns a new list and leaves `data` as it was.
+**In plain words:** Turns a list of numbers into its transform, in place.
 
 **Inputs:** `int field`, the prime `p`; `int[] data`, values below `p` (the length is a power of two that divides `p - 1`); `int root`, a primitive root of unity of that order.
 

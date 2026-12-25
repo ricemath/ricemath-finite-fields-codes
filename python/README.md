@@ -116,7 +116,7 @@ Some functions write their answer into a list that you supply. The name of that 
 
 The package has no `_f32` form of any function: all results are exact integers.
 
-Not in this language: `Fp::new`, `Fp::modulus`, `Fp::reduce`, `Fp::add`, `Fp::sub`, `Fp::neg`, `Fp::mul`, `Fp::pow`, `Fp::inv`, `Fp::div`, `Fp::order`, `Fp::primitive_root`, `ExtField::new`, `ExtField::add`, `ExtField::sub`, `ExtField::mul`, `ExtField::inv`, `ExtField::pow`, `ExtField::frobenius`, `ExtField::trace`, `ExtField::norm`, `ExtField::min_poly`, `ExtField::order`, `ntt_root`, `ntt`, `intt`, `convolve_mod`, `convolve_cyclic_mod`.
+Not in this language: `Fp::new`, `Fp::modulus`, `Fp::reduce`, `Fp::add`, `Fp::sub`, `Fp::neg`, `Fp::mul`, `Fp::pow`, `Fp::inv`, `Fp::div`, `Fp::order`, `Fp::primitive_root`, `ExtField::new`, `ExtField::add`, `ExtField::sub`, `ExtField::mul`, `ExtField::inv`, `ExtField::pow`, `ExtField::frobenius`, `ExtField::trace`, `ExtField::norm`, `ExtField::min_poly`, `ExtField::order`, `ntt_root`, `convolve_cyclic_mod`.
 
 ### `is_prime`
 
@@ -1917,6 +1917,50 @@ print(ff.griesmer_length(2, 4, 3))
 ```
 
 - **Method:** It sums `d` divided by `q^i`, rounded up, for `i` from 0 to `k` - 1.
+
+## Number-theoretic transform
+
+### `ntt`
+
+**In plain words:** Turns a list of numbers into its transform, in place.
+
+```python
+ntt(field, data, root, out) -> int
+```
+
+**Inputs:** `field`, the prime `p`; `data`, values below `p` (the length is a power of two that divides `p - 1`); `root`, a primitive root of unity of that order; `out`, room for `len(data)` values.
+
+**Result:** `int`, a count: the length of the answer, written to the first places of `out`.
+
+**It fails when:** `InvalidInputError`: a value is not below `field`, or the length does not divide `field - 1`, or `root` has the wrong order. `BufferTooSmallError`: `out` or `scratch` is too short.
+
+### `intt`
+
+**In plain words:** Undoes the forward transform and gives back the original list.
+
+```python
+intt(field, data, root, out) -> int
+```
+
+**Inputs:** As for `ntt`: the transformed values and the same `root`.
+
+**Result:** `int`, a count: the length of the answer, written to the first places of `out`.
+
+**It fails when:** `InvalidInputError`: a value is not below `field`, or the length does not divide `field - 1`, or `root` has the wrong order. `BufferTooSmallError`: `out` or `scratch` is too short.
+
+### `convolve_mod`
+
+**In plain words:** Multiplies two polynomials exactly, mod a prime. The coefficients of the product are the linear convolution of the two lists.
+
+```python
+convolve_mod(field, a, b, out, scratch) -> int
+```
+
+**Inputs:** `field`, the prime `p`; `a` and `b`, coefficients with the lowest first; `out` and `scratch`, each with room for the next power of two at or above the product length (`len(a) + len(b) - 1`). The answer has `len(a) + len(b) - 1` values.
+
+**Result:** `int`, a count: the length of the answer, written to the first places of `out`.
+
+**It fails when:** `InvalidInputError`: a value is not below `field`, or the length does not divide `field - 1`, or `root` has the wrong order. `BufferTooSmallError`: `out` or `scratch` is too short.
 
 ## Errors
 
