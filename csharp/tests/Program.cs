@@ -397,7 +397,7 @@ rm1_decode_soft:m soft...s
         Require(FieldsAndCodes.IsPrime(7) && !FieldsAndCodes.IsPrime(8), "IsPrime");
     }
 
-    private static T Assert<T>(Action action)
+    internal static T Assert<T>(Action action)
         where T : Exception
     {
         try
