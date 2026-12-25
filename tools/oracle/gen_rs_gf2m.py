@@ -11,101 +11,136 @@ from __future__ import annotations
 import argparse
 import itertools
 import platform
-import random
 from pathlib import Path
+from typing import NamedTuple
+
+FIELDS = {2: 0x7, 3: 0xB, 4: 0x13, 5: 0x25, 8: 0x11D, 12: 0x1053, 16: 0x1100B}
+
+
+class Rng:
+    """A small linear congruential generator: fixed seed, same rows on every run."""
+
+    def __init__(self, seed: int) -> None:
+        """Start from the seed."""
+        self.state = seed
+
+    def randrange(self, low: int, high: int | None = None) -> int:
+        """Return an integer in low..high-1 (or 0..low-1)."""
+        lo, hi = (0, low) if high is None else (low, high)
+        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % (
+            1 << 64
+        )
+        return lo + (self.state >> 20) % (hi - lo)
+
+    def sample(self, pool: range, count: int) -> list[int]:
+        """Return count distinct members of the pool, in random order."""
+        left = list(pool)
+        return [left.pop(self.randrange(len(left))) for _ in range(count)]
 
 
 class Field:
     """GF(2^m) from the table of powers of x."""
 
     def __init__(self, m: int, poly: int) -> None:
+        """Build the tables; fail when x is not primitive for the polynomial."""
         self.m, self.poly, self.n = m, poly, (1 << m) - 1
         self.exp, self.log = [0] * (2 * self.n), [0] * (1 << m)
-        v = 1
-        seen = set()
+        v, seen = 1, set()
         for i in range(self.n):
-            assert v not in seen, "x is not primitive"
+            if v in seen:
+                msg = "x is not primitive"
+                raise AssertionError(msg)
             seen.add(v)
             self.exp[i] = self.exp[i + self.n] = v
             self.log[v] = i
             v <<= 1
             if v >> m:
                 v ^= poly
-        assert v == 1, "x is not primitive"
+        if v != 1:
+            msg = "x is not primitive"
+            raise AssertionError(msg)
 
     def mul(self, a: int, b: int) -> int:
+        """Product of two elements."""
         return 0 if a == 0 or b == 0 else self.exp[self.log[a] + self.log[b]]
 
     def inv(self, a: int) -> int:
+        """Inverse of a nonzero element."""
         return self.exp[self.n - self.log[a]]
 
     def pw(self, a: int, e: int) -> int:
+        """Power, with 0^0 = 1."""
         return 1 if e == 0 else (0 if a == 0 else self.exp[self.log[a] * e % self.n])
 
 
-def generator(f: Field, parity: int, fr: int) -> list[int]:
+class Code(NamedTuple):
+    """A code: field, first root, length and dimension."""
+
+    f: Field
+    fr: int
+    n: int
+    k: int
+
+
+def generator(c: Code) -> list[int]:
+    """Return the monic generator polynomial, lowest coefficient first."""
     g = [1]
-    for i in range(parity):
-        r = f.exp[(fr + i) % f.n]
+    for i in range(c.n - c.k):
+        r = c.f.exp[(c.fr + i) % c.f.n]
         h = [0] * (len(g) + 1)
-        for j, c in enumerate(g):
-            h[j + 1] ^= c
-            h[j] ^= f.mul(r, c)
+        for j, x in enumerate(g):
+            h[j + 1] ^= x
+            h[j] ^= c.f.mul(r, x)
         g = h
     return g
 
 
-def encode(f: Field, n: int, k: int, fr: int, msg: list[int]) -> list[int]:
-    parity = n - k
-    g = generator(f, parity, fr)
+def encode(c: Code, msg: list[int]) -> list[int]:
+    """Systematic code word: parity first, by long division."""
+    parity = c.n - c.k
+    g = generator(c)
     rem = [0] * parity + list(msg)
-    for i in range(n - 1, parity - 1, -1):
-        c = rem[i]
-        if c:
+    for i in range(c.n - 1, parity - 1, -1):
+        if rem[i]:
             for j, gj in enumerate(g):
-                rem[i - parity + j] ^= f.mul(c, gj)
+                rem[i - parity + j] ^= c.f.mul(rem[i], gj)
     return rem[:parity] + list(msg)
 
 
-def syndromes(f: Field, n: int, k: int, fr: int, word: list[int]) -> list[int]:
+def syndromes(c: Code, word: list[int]) -> list[int]:
+    """Direct evaluation of the word at the roots."""
     out = []
-    for i in range(n - k):
-        x = f.exp[(fr + i) % f.n]
+    for i in range(c.n - c.k):
+        x = c.f.exp[(c.fr + i) % c.f.n]
         acc = 0
-        for j, c in enumerate(word):
-            acc ^= f.mul(c, f.pw(x, j))
+        for j, x_j in enumerate(word):
+            acc ^= c.f.mul(x_j, c.f.pw(x, j))
         out.append(acc)
     return out
 
 
 def lst(x: list[int]) -> str:
+    """Write a list as comma separated numbers, or a dash."""
     return ",".join(map(str, x)) if x else "-"
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
-    rng = random.Random(20261224)
-    rows: list[str] = []
+def line(kind: str, c: Code, cols: tuple[str, str, str]) -> str:
+    """One tab separated row."""
+    head = [kind, c.f.m, c.f.poly, c.fr, c.n, c.k]
+    return "\t".join([*map(str, head), *cols])
 
-    def row(
-        kind: str, f: Field, fr: int, n: int, k: int, a: str, b: str, out: str
-    ) -> None:
-        rows.append(
-            "\t".join([kind, str(f.m), str(f.poly), str(fr), str(n), str(k), a, b, out])
-        )
 
-    fields = {2: 0x7, 3: 0xB, 4: 0x13, 5: 0x25, 8: 0x11D, 12: 0x1053, 16: 0x1100B}
-    for m, poly in fields.items():
-        f = Field(m, poly)
+def field_rows(rng: Rng) -> list[str]:
+    """Products, inverses, powers and primitivity checks."""
+    rows = []
+    for m, poly in FIELDS.items():
+        c = Code(Field(m, poly), 0, 0, 0)
         for _ in range(12):
             a, b = rng.randrange(1 << m), rng.randrange(1, 1 << m)
-            row("mul", f, 0, 0, 0, str(a), str(b), str(f.mul(a, b)))
-            row("inv", f, 0, 0, 0, str(b), "-", str(f.inv(b)))
             e = rng.randrange(1 << 20)
-            row("pow", f, 0, 0, 0, str(a), str(e), str(f.pw(a, e)))
-    # Primitive and non-primitive polynomials for m = 8 (0x11B is irreducible, x has order 51).
+            rows.append(line("mul", c, (str(a), str(b), str(c.f.mul(a, b)))))
+            rows.append(line("inv", c, (str(b), "-", str(c.f.inv(b)))))
+            rows.append(line("pow", c, (str(a), str(e), str(c.f.pw(a, e)))))
     for m, poly, ok in (
         (8, 0x11D, 1),
         (8, 0x11B, 0),
@@ -118,90 +153,103 @@ def main() -> None:
             found = 1
         except AssertionError:
             found = 0
-        assert found == ok
+        if found != ok:
+            msg = "primitivity"
+            raise AssertionError(msg)
         rows.append(
             "\t".join(["prim", str(m), str(poly), "0", "0", "0", "-", "-", str(found)])
         )
-    for m, n, k in (
+    return rows
+
+
+def damage(rng: Rng, c: Code, word: list[int], count: tuple[int, int]) -> list[str]:
+    """Return a decoding row with (errors, erasures) put on random places."""
+    v, e = count
+    places = rng.sample(range(c.n), v + e)
+    bad = list(word)
+    for pos in places[:v]:
+        bad[pos] ^= rng.randrange(1, 1 << c.f.m)
+    for pos in places[v:]:
+        bad[pos] = rng.randrange(1 << c.f.m)
+    return [line("dec", c, (lst(bad), lst(sorted(places[v:])), lst(word)))]
+
+
+def code_rows(rng: Rng) -> list[str]:
+    """Return generator, encoder, syndrome and decoder rows built by construction."""
+    rows = []
+    shapes = (
         (4, 15, 11),
         (4, 9, 5),
         (8, 255, 239),
         (8, 100, 90),
         (8, 20, 4),
         (3, 7, 3),
-    ):
-        f = Field(m, fields[m])
+    )
+    for m, n, k in shapes:
         for fr in (0, 1, 3):
-            row("gen", f, fr, n, k, "-", "-", lst(generator(f, n - k, fr)))
+            c = Code(Field(m, FIELDS[m]), fr, n, k)
+            rows.append(line("gen", c, ("-", "-", lst(generator(c)))))
             for _ in range(3 if n < 100 else 1):
                 msg = [rng.randrange(1 << m) for _ in range(k)]
-                word = encode(f, n, k, fr, msg)
-                row("enc", f, fr, n, k, lst(msg), "-", lst(word))
+                word = encode(c, msg)
+                rows.append(line("enc", c, (lst(msg), "-", lst(word))))
                 bad = list(word)
                 for pos in rng.sample(range(n), 2):
                     bad[pos] ^= rng.randrange(1, 1 << m)
-                row("syn", f, fr, n, k, lst(bad), "-", lst(syndromes(f, n, k, fr, bad)))
+                rows.append(line("syn", c, (lst(bad), "-", lst(syndromes(c, bad)))))
+                step = max(1, (n - k) // 2)
                 for v in range((n - k) // 2 + 1):
-                    for e in range(0, n - k - 2 * v + 1, max(1, (n - k) // 2)):
-                        places = rng.sample(range(n), v + e)
-                        bad = list(word)
-                        for pos in places[:v]:
-                            bad[pos] ^= rng.randrange(1, 1 << m)
-                        for pos in places[v:]:
-                            bad[pos] = rng.randrange(1 << m)
-                        row(
-                            "dec",
-                            f,
-                            fr,
-                            n,
-                            k,
-                            lst(bad),
-                            lst(sorted(places[v:])),
-                            lst(word),
-                        )
-    # Exhaustive codeword search: unique codeword within 2v + e <= parity, else failure.
+                    for e in range(0, n - k - 2 * v + 1, step):
+                        rows += damage(rng, c, word, (v, e))
+    return rows
+
+
+def search_rows(rng: Rng) -> list[str]:
+    """Exhaustive codeword search: the unique code word within 2v + e <= parity, else FAIL."""
+    rows = []
     for m, n, k in ((2, 3, 1), (3, 7, 3), (3, 6, 2)):
-        f = Field(m, fields[m])
         for fr in (0, 1):
+            c = Code(Field(m, FIELDS[m]), fr, n, k)
             book = [
-                encode(f, n, k, fr, list(msg))
-                for msg in itertools.product(range(1 << m), repeat=k)
+                encode(c, list(x)) for x in itertools.product(range(1 << m), repeat=k)
             ]
             for _ in range(150):
                 word = [rng.randrange(1 << m) for _ in range(n)]
                 erased = sorted(rng.sample(range(n), rng.randrange(0, n - k + 1)))
                 hits = [
-                    c
-                    for c in book
+                    w
+                    for w in book
                     if 2
                     * sum(
                         a != b
-                        for i, (a, b) in enumerate(zip(c, word))
+                        for i, (a, b) in enumerate(zip(w, word, strict=True))
                         if i not in erased
                     )
                     + len(erased)
                     <= n - k
                 ]
-                assert len(hits) <= 1
-                row(
-                    "dec",
-                    f,
-                    fr,
-                    n,
-                    k,
-                    lst(word),
-                    lst(erased),
-                    lst(hits[0]) if hits else "FAIL",
-                )
-    header = f"# generator: tools/oracle/gen_rs_gf2m.py\n# python: {platform.python_version()}; date: {date}\n"
-    path = Path(__file__).resolve().parents[2] / "tests/data/rs_gf2m.tsv"
-    path.write_text(
-        header
-        + "kind\tm\tpoly\tfirst_root\tn\tk\ta\tb\tout\n"
-        + "\n".join(rows)
-        + "\n",
-        encoding="utf-8",
+                if len(hits) > 1:
+                    msg = "two code words in reach"
+                    raise AssertionError(msg)
+                out = lst(hits[0]) if hits else "FAIL"
+                rows.append(line("dec", c, (lst(word), lst(erased), out)))
+    return rows
+
+
+def main() -> None:
+    """Write the rows to tests/data/rs_gf2m.tsv."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    rng = Rng(20261224)
+    rows = field_rows(rng) + code_rows(rng) + search_rows(rng)
+    header = (
+        f"# generator: tools/oracle/gen_rs_gf2m.py\n"
+        f"# python: {platform.python_version()}; date: {date}\n"
     )
+    columns = "kind\tm\tpoly\tfirst_root\tn\tk\ta\tb\tout\n"
+    path = Path(__file__).resolve().parents[2] / "tests/data/rs_gf2m.tsv"
+    path.write_text(header + columns + "\n".join(rows) + "\n", encoding="utf-8")
     print(f"wrote {len(rows)} rows")
 
 
