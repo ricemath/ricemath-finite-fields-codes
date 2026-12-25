@@ -32,8 +32,7 @@ Src = dict[str, tuple[Path, int, bool]]
 
 def slug(heading: str) -> str:
     """Return the GitHub anchor of a heading."""
-    s = re.sub(r"[^\w\- ]", "", heading.strip().lower())
-    return s.replace(" ", "-")
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def scan_src(root: Path) -> Src:
@@ -231,7 +230,7 @@ def spec_blocks(text: str) -> list[tuple[str | None, str | None]]:
     """Return (work, read) of each citation block of a spec."""
     blocks: list[tuple[str | None, str | None]] = []
     work = read = None
-    for line in [*text.splitlines(), "  - source: end"]:
+    for line in (*text.splitlines(), "  - source: end"):
         if re.match(r"^\s+-\s+source:", line):
             if work is not None or read is not None:
                 blocks.append((work, read))
@@ -294,9 +293,13 @@ def bibtex(works: Table) -> str:
         typ = {"paper": "article", "book": "book", "report": "techreport"}.get(
             w.get("kind"), "misc"
         )
-        out.append(f"@{typ}{{{key},")
-        out.append("  author = {" + " and ".join(w.get("authors", [])) + "},")
-        out.append("  title = {" + w.get("title", "") + "},")
+        out.extend(
+            (
+                f"@{typ}{{{key},",
+                "  author = {" + " and ".join(w.get("authors", [])) + "},",
+                "  title = {" + w.get("title", "") + "},",
+            )
+        )
         container = "journal" if typ == "article" else "howpublished"
         for k_toml, k_bib in (
             ("container", container),
@@ -311,8 +314,7 @@ def bibtex(works: Table) -> str:
             if k_toml in w:
                 out.append(f"  {k_bib} = {{{w[k_toml]}}},")
         out.append(f"  year = {{{w.get('year', '')}}}")
-        out.append("}")
-        out.append("")
+        out.extend(("}", ""))
     return "\n".join(out) + "\n"
 
 
