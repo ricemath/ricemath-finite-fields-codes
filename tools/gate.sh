@@ -589,6 +589,7 @@ JAVA_NATIVE=(-Dricemath.finite-fields-codes.lib="$PWD/target/release/libricemath
 java "${JAVA_NATIVE[@]}" BindingTest
 java "${JAVA_NATIVE[@]}" LoaderTest
 java "${JAVA_NATIVE[@]}" ReplayTest target/python/fixture_results.tsv
+java "${JAVA_NATIVE[@]}" Gf2mReplayTest
 java "${JAVA_NATIVE[@]}" Example > target/java/example-actual.txt
 python3 -I - <<'JAVA_POM'
 import re
