@@ -56,8 +56,7 @@ is
 
    --  Invalid_Input for A or B not below 2^m, or for a short table.
    function Mul_Tables
-     (F : Gf2m; Exp, Log : Symbol_Vector; A, B : Symbol)
-      return Symbol_Result;
+     (F : Gf2m; Exp, Log : Symbol_Vector; A, B : Symbol) return Symbol_Result;
 
    --  Writes the Parity+1 coefficients of g, lowest first, into Output (the
    --  rest is zero) and sets Length to Parity+1. Parity is in 1 .. 2^m-2.
@@ -139,10 +138,8 @@ private
      (F : Gf2m; Parity, First_Root : Natural) return Symbol_Vector;
 
    function Encode_Word
-     (F          : Gf2m;
-      N, K       : Natural;
-      First_Root : Natural;
-      Message    : Symbol_Vector) return Symbol_Vector;
+     (F : Gf2m; N, K : Natural; First_Root : Natural; Message : Symbol_Vector)
+      return Symbol_Vector;
 
    function Syndromes_Of
      (F          : Gf2m;

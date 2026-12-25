@@ -19,7 +19,7 @@ is
          end if;
          Y := Y / 2;
          X := X * 2;
-         if (X / 2 ** M) mod 2 = 1 then
+         if (X / 2**M) mod 2 = 1 then
             X := X xor Poly;
          end if;
       end loop;
@@ -42,7 +42,8 @@ is
       return R;
    end Pow_Raw;
 
-   function Order (F : Gf2m) return Natural is (2 ** F.M - 1);
+   function Order (F : Gf2m) return Natural
+   is (2**F.M - 1);
 
    function Mulu (F : Gf2m; A, B : U32) return Symbol
    is (Symbol (Mul_Raw (F.M, F.Polynomial, A, B)));
@@ -59,7 +60,7 @@ is
       if M not in 2 .. 16 then
          return (Value => <>, Status => Invalid ("m", "must be in 2..=16"));
       end if;
-      if Polynomial / 2 ** M /= 1 or else (Polynomial and 1) = 0 then
+      if Polynomial / 2**M /= 1 or else (Polynomial and 1) = 0 then
          return
            (Value  => <>,
             Status =>
@@ -67,7 +68,7 @@ is
                 ("polynomial",
                  "must have bit m set, no higher bit, and constant term 1"));
       end if;
-      Full := 2 ** M - 1;
+      Full := 2**M - 1;
       if Pow_Raw (M, Polynomial, 2, Full) /= 1 then
          return (Value => <>, Status => Bad);
       end if;
@@ -88,7 +89,7 @@ is
    end New_Gf2m;
 
    function Bad_Element (F : Gf2m; Name : String; A : Symbol) return Error
-   is (if U32 (A) / 2 ** F.M /= 0
+   is (if U32 (A) / 2**F.M /= 0
        then Invalid (Name, "must be below 2^m")
        else Ok_Status);
 
@@ -135,7 +136,7 @@ is
       elsif A = 0 then
          return (Value => 0, Status => (Kind => No_Inverse));
       end if;
-      return Pow (F, A, U64 (2 ** F.M) - 2);
+      return Pow (F, A, U64 (2**F.M) - 2);
    end Inv;
 
    procedure Fill_Tables
@@ -161,8 +162,7 @@ is
    end Fill_Tables;
 
    function Mul_Tables
-     (F : Gf2m; Exp, Log : Symbol_Vector; A, B : Symbol)
-      return Symbol_Result
+     (F : Gf2m; Exp, Log : Symbol_Vector; A, B : Symbol) return Symbol_Result
    is
       N  : constant Natural := Order (F);
       Ea : constant Error := Bad_Element (F, "a", A);
@@ -174,8 +174,7 @@ is
          return (Value => 0, Status => Eb);
       elsif Exp'Length < N or else Log'Length <= N then
          return
-           (Value  => 0,
-            Status => Invalid ("exp", "tables are too short"));
+           (Value => 0, Status => Invalid ("exp", "tables are too short"));
       elsif A = 0 or else B = 0 then
          return (Value => 0, Status => Ok_Status);
       end if;
@@ -189,8 +188,7 @@ is
          Status => Ok_Status);
    end Mul_Tables;
 
-   function Check_Code
-     (F : Gf2m; N, K, First_Root : Natural) return Error
+   function Check_Code (F : Gf2m; N, K, First_Root : Natural) return Error
    is (if N not in 2 .. Order (F)
        then Invalid ("n", "must be in 2..=2^m - 1")
        elsif K not in 1 .. N - 1
@@ -203,7 +201,7 @@ is
      (F : Gf2m; Name : String; S : Symbol_Vector) return Error is
    begin
       for X of S loop
-         if U32 (X) / 2 ** F.M /= 0 then
+         if U32 (X) / 2**F.M /= 0 then
             return Invalid (Name, "symbols must be below 2^m");
          end if;
       end loop;
@@ -268,10 +266,8 @@ is
 
    --  The N symbols of the systematic word, 0-based.
    function Encode_Word
-     (F          : Gf2m;
-      N, K       : Natural;
-      First_Root : Natural;
-      Message    : Symbol_Vector) return Symbol_Vector
+     (F : Gf2m; N, K : Natural; First_Root : Natural; Message : Symbol_Vector)
+      return Symbol_Vector
    is
       Parity   : constant Natural := N - K;
       G        : constant Symbol_Vector :=
@@ -491,31 +487,31 @@ is
       Count      : out Natural;
       Status     : out Error)
    is
-      Parity : constant Natural := N - K;
-      Size   : constant Natural := Parity + 1;
-      S      : Symbol_Vector (0 .. Size - 1) := [others => 0];
-      Lam    : Symbol_Vector (0 .. Size - 1) := [others => 0];
-      Prev   : Symbol_Vector (0 .. Size - 1);
-      Tmp    : Symbol_Vector (0 .. Size - 1);
-      Omega  : Symbol_Vector (0 .. Parity - 1) := [others => 0];
-      Deriv  : Symbol_Vector (0 .. Size - 1) := [others => 0];
-      Erased : constant Natural := Erasures'Length;
-      Length : Natural;
-      Shift  : Natural := 1;
-      Last   : Symbol := 1;
-      D      : Symbol;
-      Scale  : U32;
-      Acc    : Symbol;
-      X      : U32;
-      Inv_X  : U32;
+      Parity  : constant Natural := N - K;
+      Size    : constant Natural := Parity + 1;
+      S       : Symbol_Vector (0 .. Size - 1) := [others => 0];
+      Lam     : Symbol_Vector (0 .. Size - 1) := [others => 0];
+      Prev    : Symbol_Vector (0 .. Size - 1);
+      Tmp     : Symbol_Vector (0 .. Size - 1);
+      Omega   : Symbol_Vector (0 .. Parity - 1) := [others => 0];
+      Deriv   : Symbol_Vector (0 .. Size - 1) := [others => 0];
+      Erased  : constant Natural := Erasures'Length;
+      Length  : Natural;
+      Shift   : Natural := 1;
+      Last    : Symbol := 1;
+      D       : Symbol;
+      Scale   : U32;
+      Acc     : Symbol;
+      X       : U32;
+      Inv_X   : U32;
       Order_N : constant Natural := Order (F);
-      Expo   : U64;
-      Den    : Symbol_Result;
-      Ratio  : Symbol;
-      Clean  : Boolean := True;
-      Term   : Symbol_Vector (0 .. Size - 1) := [others => 0];
-      Inv_L  : Symbol_Result;
-      Fail   : constant Error := (Kind => Decoding_Failure);
+      Expo    : U64;
+      Den     : Symbol_Result;
+      Ratio   : Symbol;
+      Clean   : Boolean := True;
+      Term    : Symbol_Vector (0 .. Size - 1) := [others => 0];
+      Inv_L   : Symbol_Result;
+      Fail    : constant Error := (Kind => Decoding_Failure);
    begin
       Pos := [others => 0];
       Val := [others => 0];
@@ -610,15 +606,11 @@ is
                return;
             end if;
             Den := Inv (F, Den.Value);
-            Ratio :=
-              Mulu (F, U32 (Eval (F, Omega, Inv_X)), U32 (Den.Value));
+            Ratio := Mulu (F, U32 (Eval (F, Omega, Inv_X)), U32 (Den.Value));
             X := Alpha (F, I);
             Pos (Count) := Symbol (I);
             Val (Count) :=
-              Mulu
-                (F,
-                 Pow_Raw (F.M, F.Polynomial, X, Expo),
-                 U32 (Ratio));
+              Mulu (F, Pow_Raw (F.M, F.Polynomial, X, Expo), U32 (Ratio));
             Count := Count + 1;
          end if;
       end loop;
@@ -639,9 +631,7 @@ is
          Acc := S (I);
          for J in 0 .. Count - 1 loop
             Acc := Acc xor Term (J);
-            Term (J) :=
-              Mulu
-                (F, Alpha (F, Natural (Pos (J))), U32 (Term (J)));
+            Term (J) := Mulu (F, Alpha (F, Natural (Pos (J))), U32 (Term (J)));
          end loop;
          if Acc /= 0 then
             Status := Fail;
@@ -660,8 +650,8 @@ is
       Changed    : out Natural;
       Status     : out Error)
    is
-      Pos : Symbol_Vector (0 .. N - K);
-      Val : Symbol_Vector (0 .. N - K);
+      Pos   : Symbol_Vector (0 .. N - K);
+      Val   : Symbol_Vector (0 .. N - K);
       Count : Natural;
    begin
       Result := Word;
@@ -759,8 +749,15 @@ is
             Fixed : Symbol_Vector (0 .. N - 1);
          begin
             Decode_Common
-              (F, N, K, First_Root, To_Symbols (Word), Erasures, Fixed,
-               Changed, Status);
+              (F,
+               N,
+               K,
+               First_Root,
+               To_Symbols (Word),
+               Erasures,
+               Fixed,
+               Changed,
+               Status);
             if Status.Kind = Ok then
                Output := [others => 0];
                for I in Fixed'Range loop
