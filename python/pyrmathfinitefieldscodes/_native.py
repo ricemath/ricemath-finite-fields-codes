@@ -2,6 +2,7 @@
 """C layouts, complete export prototypes, and repository-local library loading."""
 
 import ctypes
+import importlib.util
 import os
 import re
 import sys
@@ -50,7 +51,7 @@ class LibraryNotFoundError(OSError):
 
 
 def load() -> ctypes.CDLL:
-    """Load and type every C export, reporting all three library search locations."""
+    """Load and type every C export, reporting every library search location."""
     stem = "ricemath_finite_fields_codes_capi"
     names = {"darwin": f"lib{stem}.dylib", "win32": f"{stem}.dll"}
     filename = names.get(sys.platform, f"lib{stem}.so")
@@ -58,18 +59,23 @@ def load() -> ctypes.CDLL:
     bundled = here / "_lib" / filename
     fallback = here.parents[1] / "target/release" / filename
     configured = os.environ.get("RICEMATH_FINITE_FIELDS_CODES_LIB")
+    spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    module_file = spec.origin if spec is not None and spec.origin else None
     if configured is not None:
         candidate = configured
     elif bundled.is_file():
         candidate = str(bundled)
-    else:
+    elif fallback.is_file() or module_file is None:
         candidate = str(fallback)
+    else:
+        candidate = module_file
     try:
         lib = ctypes.CDLL(candidate)
     except OSError as error:
         message = (
             f"RICEMATH_FINITE_FIELDS_CODES_LIB={configured!r}; "
-            f"wheel library: {bundled}; repository library: {fallback}"
+            f"wheel library: {bundled}; repository library: {fallback}; "
+            f"pyo3 module file: {module_file}"
         )
         raise LibraryNotFoundError(message) from error
     for name, params in PROTOTYPES:
