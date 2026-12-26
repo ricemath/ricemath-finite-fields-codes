@@ -258,7 +258,8 @@ def test_every_function_covered() -> None:
     same(len(rows), count)
     same({row.number for row in rows}, set(range(len(CALLS))))
     skipped = {"ntt", "intt", "convolve_mod", "convolve_cyclic_mod", "ntt_root"}
-    same(set(CALLS), set(api.__all__) - skipped)
+    gf2m = {name for name in api.__all__ if name.startswith(("gf2m_", "rs2m_"))}
+    same(set(CALLS), set(api.__all__) - skipped - gf2m)
 
 
 def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -282,4 +283,6 @@ def test_backend_is_the_expected_one() -> None:
         loader = native.__spec__.loader if native.__spec__ else None
         same(type(loader), importlib.machinery.ExtensionFileLoader)
         for name in api.__all__:
+            if name.startswith(("gf2m_", "rs2m_")):
+                continue  # served by the C library through ctypes, tested in test_gf2m_replay.py
             same(getattr(api, name), getattr(native, name))
