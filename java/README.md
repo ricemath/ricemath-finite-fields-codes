@@ -345,13 +345,6 @@ long[] macwilliams(int q, long n, int k, long[] a)
 
 **Method:** It applies the MacWilliams transform with Krawtchouk numbers.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 Java returns the written array; no output buffer or capacity argument is needed.
 
 ### polyDegree
@@ -1107,17 +1100,6 @@ Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::ne
 All other C header functions have Java methods, including `ntt`, `intt`, `convolveMod`, `nttRoot` and `convolveCyclicMod`.
 `errorKind` returns the kind enum; `errorKindName` returns its stable C spelling; `version` returns the library version.
 
-## Release notes
-
-Version 0.1.0 adds the Java 22 FFM binding, exact integer results and structured C diagnostics.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ### ntt
 
 **In plain words:** Turns a list of numbers into its transform, in place.
@@ -1349,3 +1331,14 @@ DecodedBytes rs2mDecodeBytes(long m, int polynomial, long n, long k, long firstR
 **Result:** A `DecodedBytes` record with the corrected bytes and the count of corrected symbols.
 
 **It fails when:** The code is not valid, an erasure place is not below `n`, or the word has too many errors (decoding failure). The caller gets a `FiniteFieldsCodesException`.
+
+## Release notes
+
+Version 0.1.0 adds the Java 22 FFM binding, exact integer results and structured C diagnostics.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
