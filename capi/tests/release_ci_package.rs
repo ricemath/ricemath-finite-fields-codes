@@ -33,11 +33,19 @@ fn each_job_tests_the_unpacked_package() {
     let text = workflow();
     for name in ["native", "musl", "emulated"] {
         let body = job(&text, name);
-        assert!(body.contains("cargo package --no-verify --allow-dirty --locked"), "{name}: no package step");
+        assert!(
+            body.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}: no package step"
+        );
         assert!(body.contains("tar -xzf"), "{name}: no unpack");
-        assert!(body.contains("\"$LIB_CRATE\"-*"), "{name}: the unpacked folder is not used");
+        assert!(
+            body.contains("\"$LIB_CRATE\"-*"),
+            "{name}: the unpacked folder is not used"
+        );
     }
-    assert!(job(&text, "native").contains("CARGO_TARGET_DIR=\"$GITHUB_WORKSPACE/target/package-test\" cargo test --release"));
+    assert!(job(&text, "native").contains(
+        "CARGO_TARGET_DIR=\"$GITHUB_WORKSPACE/target/package-test\" cargo test --release"
+    ));
     assert!(job(&text, "musl").contains("cargo test --release)"));
     assert!(job(&text, "emulated").contains("cross test --release --target ${{ matrix.target }})"));
 }
@@ -46,7 +54,10 @@ fn each_job_tests_the_unpacked_package() {
 fn native_and_alpine_check_for_exactly_one_crate_file() {
     let text = workflow();
     for name in ["native", "musl"] {
-        assert!(job(&text, name).contains("expected exactly one .crate file"), "{name}");
+        assert!(
+            job(&text, name).contains("expected exactly one .crate file"),
+            "{name}"
+        );
     }
     assert!(job(&text, "emulated").contains("expected exactly one .crate file"));
 }
@@ -54,5 +65,7 @@ fn native_and_alpine_check_for_exactly_one_crate_file() {
 #[test]
 fn windows_path_goes_through_cygpath() {
     let body = job(&workflow(), "native");
-    assert!(body.contains("if [ \"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"; fi"));
+    assert!(body.contains(
+        "if [ \"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"; fi"
+    ));
 }
