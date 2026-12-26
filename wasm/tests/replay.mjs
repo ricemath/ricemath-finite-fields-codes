@@ -74,8 +74,9 @@ for (const line of lines) {
 }
 if (end !== `END ${rows}`) problems.push(`row count ${rows} differs from "${end}"`);
 // The gf2m_* functions have no row in the reference data (it is read-only here); the Excel tests
-// (excel/tests/gf2m.test.ts) run them against the same module.
-const noReferenceRows = (name) => name.startsWith("gf2m_");
+// (excel/tests/gf2m.test.ts) run them against the same module. The rs2m_* rows are another file,
+// replayed by rs_gf2m.mjs.
+const noReferenceRows = (name) => name.startsWith("gf2m_") || name.startsWith("rs2m_");
 for (let i = 0; i < m.functionNames.length; i += 1) {
   if (!seen.has(i) && !noReferenceRows(m.functionNames[i])) problems.push(`function number ${i} (${m.functionNames[i]}) has no line`);
 }
