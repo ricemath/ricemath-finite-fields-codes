@@ -3,6 +3,7 @@
 
 import ctypes
 from collections.abc import MutableSequence, Sequence
+from itertools import starmap
 
 from ._errors import check
 from ._native import LIB, ErrorDetail
@@ -74,8 +75,7 @@ def _int(value: int, kind: type) -> int:
 
 def _array(values: Sequence[int], kind: type) -> ctypes.Array:
     """Copy a checked list into a C array of at least one place."""
-    array_type = ctypes.ARRAY(kind, max(1, len(values)))  # type: ignore[arg-type]
-    array = array_type()
+    array = (kind * max(1, len(values)))()  # type: ignore[operator]
     array[: len(values)] = [_int(v, kind) for v in values]
     return array
 
@@ -96,7 +96,7 @@ def _head(m: int, polynomial: int) -> list[int]:
 def _symbol(name: str, m: int, polynomial: int, *values: tuple[int, type]) -> int:
     out = _H()
     _run(
-        name, *_head(m, polynomial), *(_int(v, k) for v, k in values), ctypes.byref(out)
+        name, *_head(m, polynomial), *starmap(_int, values), ctypes.byref(out)
     )
     return out.value
 
@@ -264,7 +264,7 @@ def _bytes(value: bytes) -> ctypes.Array:
     if not isinstance(value, bytes | bytearray):
         message = "value must be bytes"
         raise TypeError(message)
-    return (_B * max(1, len(value))).from_buffer_copy(bytes(value) or b"\0")
+    return (_B * max(1, len(value))).from_buffer_copy(value or b"\0")
 
 
 def rs2m_encode_bytes(
