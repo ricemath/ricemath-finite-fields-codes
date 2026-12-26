@@ -61,4 +61,4 @@ except OSError:  # the pyo3 module is present but the C library file cannot be l
     _gf2m = None
 else:
     globals().update({name: getattr(_gf2m, name) for name in _gf2m.__all__})
-    __all__.extend(_gf2m.__all__)
+    __all__ += _gf2m.__all__

@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: PLR0913, PLR0917
 """Reed-Solomon codes over GF(2^m): field functions, table forms and the byte forms."""
 
 import ctypes
@@ -36,18 +37,16 @@ _D = _P(ErrorDetail)
 _HEAD = [_S, _U32]
 _CODE = [_S, _S, _S]  # n, k, first_root
 _PROTOTYPES = {
-    "gf2m_add": _HEAD + [_H, _H, _P(_H), _D],
-    "gf2m_mul": _HEAD + [_H, _H, _P(_H), _D],
-    "gf2m_pow": _HEAD + [_H, _U64, _P(_H), _D],
-    "gf2m_inv": _HEAD + [_H, _P(_H), _D],
-    "gf2m_fill_tables": _HEAD + [_P(_H), _S, _P(_H), _S, _D],
-    "gf2m_mul_tables": _HEAD + [_P(_H), _S, _P(_H), _S, _H, _H, _P(_H), _D],
-    "rs2m_generator": _HEAD + [_S, _S, _P(_H), _S, _P(_S), _D],
+    "gf2m_add": [*_HEAD, _H, _H, _P(_H), _D],
+    "gf2m_mul": [*_HEAD, _H, _H, _P(_H), _D],
+    "gf2m_pow": [*_HEAD, _H, _U64, _P(_H), _D],
+    "gf2m_inv": [*_HEAD, _H, _P(_H), _D],
+    "gf2m_fill_tables": [*_HEAD, _P(_H), _S, _P(_H), _S, _D],
+    "gf2m_mul_tables": [*_HEAD, _P(_H), _S, _P(_H), _S, _H, _H, _P(_H), _D],
+    "rs2m_generator": [*_HEAD, _S, _S, _P(_H), _S, _P(_S), _D],
     "rs2m_encode": _HEAD + _CODE + [_P(_H), _S, _P(_H), _S, _P(_H), _S, _D],
     "rs2m_syndromes": _HEAD + _CODE + [_P(_H), _S, _P(_H), _S, _D],
-    "rs2m_decode": _HEAD
-    + _CODE
-    + [_P(_H), _S, _P(_S), _S, _P(_H), _S, _P(_H), _S, _P(_S), _D],
+    "rs2m_decode": _HEAD + _CODE + [_P(_H), _S, _P(_S), _S, _P(_H), _S, _P(_H), _S, _P(_S), _D],
     "rs2m_encode_bytes": _HEAD + _CODE + [_P(_B), _S, _P(_B), _S, _P(_H), _S, _D],
     "rs2m_syndromes_bytes": _HEAD + _CODE + [_P(_B), _S, _P(_H), _S, _D],
     "rs2m_decode_bytes": _HEAD
@@ -63,11 +62,7 @@ for _name, _types in _PROTOTYPES.items():
 def _int(value: int, kind: type) -> int:
     """Reject a value that ctypes would wrap or truncate."""
     bits = ctypes.sizeof(kind) * 8
-    if (
-        not isinstance(value, int)
-        or isinstance(value, bool)
-        or not 0 <= value < 1 << bits
-    ):
+    if not isinstance(value, int) or isinstance(value, bool) or not 0 <= value < 1 << bits:
         message = f"value must be an integer that fits {bits} bits"
         raise ValueError(message)
     return value
@@ -96,7 +91,10 @@ def _head(m: int, polynomial: int) -> list[int]:
 def _symbol(name: str, m: int, polynomial: int, *values: tuple[int, type]) -> int:
     out = _H()
     _run(
-        name, *_head(m, polynomial), *starmap(_int, values), ctypes.byref(out)
+        name,
+        *_head(m, polynomial),
+        *starmap(_int, values),
+        ctypes.byref(out),
     )
     return out.value
 
@@ -122,7 +120,10 @@ def gf2m_inv(m: int, polynomial: int, a: int) -> int:
 
 
 def gf2m_fill_tables(
-    m: int, polynomial: int, exp: MutableSequence[int], log: MutableSequence[int]
+    m: int,
+    polynomial: int,
+    exp: MutableSequence[int],
+    log: MutableSequence[int],
 ) -> None:
     """Fill the exponent table and the logarithm table of GF(2^m) in the lists."""
     e, g = (_H * max(1, len(exp)))(), (_H * max(1, len(log)))()
@@ -131,7 +132,12 @@ def gf2m_fill_tables(
 
 
 def gf2m_mul_tables(
-    m: int, polynomial: int, exp: Sequence[int], log: Sequence[int], a: int, b: int
+    m: int,
+    polynomial: int,
+    exp: Sequence[int],
+    log: Sequence[int],
+    a: int,
+    b: int,
 ) -> int:
     """Return the product of two symbols by the tables of `gf2m_fill_tables`."""
     out = _H()
@@ -150,7 +156,11 @@ def gf2m_mul_tables(
 
 
 def rs2m_generator(
-    m: int, polynomial: int, parity: int, first_root: int, out: MutableSequence[int]
+    m: int,
+    polynomial: int,
+    parity: int,
+    first_root: int,
+    out: MutableSequence[int],
 ) -> int:
     """Write the generator polynomial, lowest power first, to `out`; return the count."""
     buffer, length = (_H * max(1, len(out)))(), _S()
@@ -268,7 +278,12 @@ def _bytes(value: bytes) -> ctypes.Array:
 
 
 def rs2m_encode_bytes(
-    m: int, polynomial: int, n: int, k: int, first_root: int, message: bytes
+    m: int,
+    polynomial: int,
+    n: int,
+    k: int,
+    first_root: int,
+    message: bytes,
 ) -> bytes:
     """Encode the bytes `message` over GF(2^8); return the `n` bytes of the word."""
     out, work = (_B * max(1, _int(n, _S)))(), _scratch(n, k, 2, 1)
@@ -289,7 +304,12 @@ def rs2m_encode_bytes(
 
 
 def rs2m_syndromes_bytes(
-    m: int, polynomial: int, n: int, k: int, first_root: int, word: bytes
+    m: int,
+    polynomial: int,
+    n: int,
+    k: int,
+    first_root: int,
+    word: bytes,
 ) -> list[int]:
     """Return the `n - k` syndromes of the bytes `word` over GF(2^8)."""
     count = max(_int(n, _S) - _int(k, _S), 0)

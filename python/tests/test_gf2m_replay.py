@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: S101, PLR2004, PLR0913, PLR0917, FBT001, INP001
 """Given the rs_gf2m reference rows, the GF(2^m) and Reed-Solomon functions replay exactly."""
 
 from pathlib import Path
@@ -8,9 +9,7 @@ import pytest
 
 DATA = Path(__file__).resolve().parents[2] / "tests/data/rs_gf2m.tsv"
 ROWS = [
-    line.split("\t")
-    for line in DATA.read_text().splitlines()
-    if line and not line.startswith("#")
+    line.split("\t") for line in DATA.read_text().splitlines() if line and not line.startswith("#")
 ][1:]
 
 
@@ -33,7 +32,10 @@ def check_row(row: list[str]) -> None:
             assert api.gf2m_mul_tables(m, poly, exp, log, a, int(y)) == int(want)
         else:
             got = (api.gf2m_inv if kind == "inv" else api.gf2m_pow)(
-                m, poly, a, *([int(y)] if kind == "pow" else [])
+                m,
+                poly,
+                a,
+                *([int(y)] if kind == "pow" else []),
             )
         assert got == int(want)
     elif kind == "gen":
@@ -58,12 +60,19 @@ def check_row(row: list[str]) -> None:
 
 
 def decode(
-    byte: bool, m: int, poly: int, n: int, k: int, root: int, x: str, y: str
+    byte: bool,
+    m: int,
+    poly: int,
+    n: int,
+    k: int,
+    root: int,
+    x: str,
+    y: str,
 ) -> list[int]:
     """Run the list or byte decoder and return the corrected word."""
     if byte:
         return list(
-            api.rs2m_decode_bytes(m, poly, n, k, root, bytes(numbers(x)), numbers(y))[0]
+            api.rs2m_decode_bytes(m, poly, n, k, root, bytes(numbers(x)), numbers(y))[0],
         )
     out = [0] * n
     api.rs2m_decode(m, poly, n, k, root, numbers(x), numbers(y), out)

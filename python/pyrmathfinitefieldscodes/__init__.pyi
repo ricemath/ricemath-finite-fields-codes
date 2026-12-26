@@ -164,19 +164,32 @@ def factor(field: int, f: Seq[int], out: M[Factor | None]) -> int: ...
 def weight_distribution(field: int, n: int, k: int, generator: Seq[int], out: M[int]) -> None: ...
 def krawtchouk(q: int, n: int, j: int, x: int) -> int: ...
 def macwilliams(q: int, n: int, k: int, a: Seq[int], out: M[int]) -> None: ...
-
 def gf2m_add(m: int, polynomial: int, a: int, b: int) -> int: ...
 def gf2m_mul(m: int, polynomial: int, a: int, b: int) -> int: ...
 def gf2m_pow(m: int, polynomial: int, a: int, e: int) -> int: ...
 def gf2m_inv(m: int, polynomial: int, a: int) -> int: ...
 def gf2m_fill_tables(m: int, polynomial: int, exp: M[int], log: M[int]) -> None: ...
-def gf2m_mul_tables(m: int, polynomial: int, exp: Seq[int], log: Seq[int], a: int, b: int) -> int: ...
+def gf2m_mul_tables(
+    m: int, polynomial: int, exp: Seq[int], log: Seq[int], a: int, b: int
+) -> int: ...
 def rs2m_generator(m: int, polynomial: int, parity: int, first_root: int, out: M[int]) -> int: ...
 def rs2m_encode(
-    m: int, polynomial: int, n: int, k: int, first_root: int, message: Seq[int], out: M[int]
+    m: int,
+    polynomial: int,
+    n: int,
+    k: int,
+    first_root: int,
+    message: Seq[int],
+    out: M[int],
 ) -> int: ...
 def rs2m_syndromes(
-    m: int, polynomial: int, n: int, k: int, first_root: int, word: Seq[int], out: M[int]
+    m: int,
+    polynomial: int,
+    n: int,
+    k: int,
+    first_root: int,
+    word: Seq[int],
+    out: M[int],
 ) -> int: ...
 def rs2m_decode(
     m: int,
@@ -189,11 +202,27 @@ def rs2m_decode(
     out: M[int],
 ) -> int: ...
 def rs2m_encode_bytes(
-    m: int, polynomial: int, n: int, k: int, first_root: int, message: bytes
+    m: int,
+    polynomial: int,
+    n: int,
+    k: int,
+    first_root: int,
+    message: bytes,
 ) -> bytes: ...
 def rs2m_syndromes_bytes(
-    m: int, polynomial: int, n: int, k: int, first_root: int, word: bytes
+    m: int,
+    polynomial: int,
+    n: int,
+    k: int,
+    first_root: int,
+    word: bytes,
 ) -> list[int]: ...
 def rs2m_decode_bytes(
-    m: int, polynomial: int, n: int, k: int, first_root: int, word: bytes, erasures: Seq[int]
+    m: int,
+    polynomial: int,
+    n: int,
+    k: int,
+    first_root: int,
+    word: bytes,
+    erasures: Seq[int],
 ) -> tuple[bytes, int]: ...

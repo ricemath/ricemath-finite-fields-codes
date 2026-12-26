@@ -49,7 +49,9 @@ def result_of(storage: dict, buffers: dict, name: str) -> object:
 
 def factory(name: str, parameters: str) -> Callable:
     """Build a typed native call with independent buffers and diagnostic storage."""
-    signature = Signature([Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in parameters.split()])
+    signature = Signature(
+        [Parameter(n, Parameter.POSITIONAL_OR_KEYWORD) for n in parameters.split()]
+    )
     kinds = dict(PROTOTYPES)[name]
 
     def function(*args: object, **kwargs: object) -> object:
