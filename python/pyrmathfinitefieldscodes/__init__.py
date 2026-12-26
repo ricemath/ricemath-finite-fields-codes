@@ -13,7 +13,11 @@ from . import _types
 from ._types import FUNCTIONS
 
 __all__ = list(FUNCTIONS)
-BinaryDecoded, QrGenerators, Factor = _types.BinaryDecoded, _types.QrGenerators, _types.Factor
+BinaryDecoded, QrGenerators, Factor = (
+    _types.BinaryDecoded,
+    _types.QrGenerators,
+    _types.Factor,
+)
 
 
 def _pyo3() -> ModuleType | None:
@@ -45,7 +49,10 @@ else:
 
     globals().update({name: getattr(_functions, name) for name in __all__})
     globals().update({error.__name__: error for error in _errors.ERRORS})
-    FiniteFieldsCodesError, ErrorKind = _errors.FiniteFieldsCodesError, _errors.ErrorKind
+    FiniteFieldsCodesError, ErrorKind = (
+        _errors.FiniteFieldsCodesError,
+        _errors.ErrorKind,
+    )
     __version__ = LIB.rm_finitefieldscodes_version().decode()
 
 try:
@@ -54,4 +61,4 @@ except OSError:  # the pyo3 module is present but the C library file cannot be l
     _gf2m = None
 else:
     globals().update({name: getattr(_gf2m, name) for name in _gf2m.__all__})
-    __all__ = [*__all__, *_gf2m.__all__]
+    __all__.extend(_gf2m.__all__)

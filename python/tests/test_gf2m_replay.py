@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the rs_gf2m reference rows, the GF(2^m) and Reed-Solomon functions replay exactly."""
 
@@ -9,7 +8,9 @@ import pytest
 
 DATA = Path(__file__).resolve().parents[2] / "tests/data/rs_gf2m.tsv"
 ROWS = [
-    line.split("\t") for line in DATA.read_text().splitlines() if line and not line.startswith("#")
+    line.split("\t")
+    for line in DATA.read_text().splitlines()
+    if line and not line.startswith("#")
 ][1:]
 
 
@@ -56,10 +57,14 @@ def check_row(row: list[str]) -> None:
                 assert decode(byte, m, poly, n, k, root, x, y) == numbers(want)
 
 
-def decode(byte: bool, m: int, poly: int, n: int, k: int, root: int, x: str, y: str) -> list[int]:
+def decode(
+    byte: bool, m: int, poly: int, n: int, k: int, root: int, x: str, y: str
+) -> list[int]:
     """Run the list or byte decoder and return the corrected word."""
     if byte:
-        return list(api.rs2m_decode_bytes(m, poly, n, k, root, bytes(numbers(x)), numbers(y))[0])
+        return list(
+            api.rs2m_decode_bytes(m, poly, n, k, root, bytes(numbers(x)), numbers(y))[0]
+        )
     out = [0] * n
     api.rs2m_decode(m, poly, n, k, root, numbers(x), numbers(y), out)
     return out

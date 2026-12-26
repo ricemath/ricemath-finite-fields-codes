@@ -9,18 +9,18 @@ from ._native import LIB, ErrorDetail
 
 __all__ = [
     "gf2m_add",
-    "gf2m_mul",
-    "gf2m_pow",
-    "gf2m_inv",
     "gf2m_fill_tables",
+    "gf2m_inv",
+    "gf2m_mul",
     "gf2m_mul_tables",
-    "rs2m_generator",
-    "rs2m_encode",
-    "rs2m_syndromes",
+    "gf2m_pow",
     "rs2m_decode",
-    "rs2m_encode_bytes",
-    "rs2m_syndromes_bytes",
     "rs2m_decode_bytes",
+    "rs2m_encode",
+    "rs2m_encode_bytes",
+    "rs2m_generator",
+    "rs2m_syndromes",
+    "rs2m_syndromes_bytes",
 ]
 
 _P = ctypes.POINTER
@@ -44,10 +44,14 @@ _PROTOTYPES = {
     "rs2m_generator": _HEAD + [_S, _S, _P(_H), _S, _P(_S), _D],
     "rs2m_encode": _HEAD + _CODE + [_P(_H), _S, _P(_H), _S, _P(_H), _S, _D],
     "rs2m_syndromes": _HEAD + _CODE + [_P(_H), _S, _P(_H), _S, _D],
-    "rs2m_decode": _HEAD + _CODE + [_P(_H), _S, _P(_S), _S, _P(_H), _S, _P(_H), _S, _P(_S), _D],
+    "rs2m_decode": _HEAD
+    + _CODE
+    + [_P(_H), _S, _P(_S), _S, _P(_H), _S, _P(_H), _S, _P(_S), _D],
     "rs2m_encode_bytes": _HEAD + _CODE + [_P(_B), _S, _P(_B), _S, _P(_H), _S, _D],
     "rs2m_syndromes_bytes": _HEAD + _CODE + [_P(_B), _S, _P(_H), _S, _D],
-    "rs2m_decode_bytes": _HEAD + _CODE + [_P(_B), _S, _P(_S), _S, _P(_B), _S, _P(_H), _S, _P(_S), _D],
+    "rs2m_decode_bytes": _HEAD
+    + _CODE
+    + [_P(_B), _S, _P(_S), _S, _P(_B), _S, _P(_H), _S, _P(_S), _D],
 }
 for _name, _types in _PROTOTYPES.items():
     _function = getattr(LIB, "rm_finitefieldscodes_" + _name)
@@ -58,7 +62,11 @@ for _name, _types in _PROTOTYPES.items():
 def _int(value: int, kind: type) -> int:
     """Reject a value that ctypes would wrap or truncate."""
     bits = ctypes.sizeof(kind) * 8
-    if not isinstance(value, int) or isinstance(value, bool) or not 0 <= value < 1 << bits:
+    if (
+        not isinstance(value, int)
+        or isinstance(value, bool)
+        or not 0 <= value < 1 << bits
+    ):
         message = f"value must be an integer that fits {bits} bits"
         raise ValueError(message)
     return value
@@ -74,7 +82,10 @@ def _array(values: Sequence[int], kind: type) -> ctypes.Array:
 def _run(name: str, *args: object) -> None:
     """Call one export with a fresh diagnostic and raise its error."""
     detail = ErrorDetail()
-    check(getattr(LIB, "rm_finitefieldscodes_" + name)(*args, ctypes.byref(detail)), detail)
+    check(
+        getattr(LIB, "rm_finitefieldscodes_" + name)(*args, ctypes.byref(detail)),
+        detail,
+    )
 
 
 def _head(m: int, polynomial: int) -> list[int]:
@@ -83,7 +94,9 @@ def _head(m: int, polynomial: int) -> list[int]:
 
 def _symbol(name: str, m: int, polynomial: int, *values: tuple[int, type]) -> int:
     out = _H()
-    _run(name, *_head(m, polynomial), *(_int(v, k) for v, k in values), ctypes.byref(out))
+    _run(
+        name, *_head(m, polynomial), *(_int(v, k) for v, k in values), ctypes.byref(out)
+    )
     return out.value
 
 
