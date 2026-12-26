@@ -103,6 +103,9 @@ impl Gf2m {
     ///
     /// [`rs2m_generator`] and [`rs2m_encode`].
     /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/rs_gf2m.md#gf2mnew`.
     pub fn new(m: usize, polynomial: u32) -> Result<Self, Error> {
         if !(2..=16).contains(&m) {
             return Err(invalid("m", "must be in 2..=16"));
@@ -152,6 +155,9 @@ impl Gf2m {
     ///
     /// [`Gf2m::new`].
     /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/rs_gf2m.md#gf2mm`.
     #[must_use]
     pub const fn m(self) -> usize {
         self.m as usize
@@ -176,6 +182,9 @@ impl Gf2m {
     ///
     /// [`Gf2m::new`].
     /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/rs_gf2m.md#gf2mpolynomial`.
     #[must_use]
     pub const fn polynomial(self) -> u32 {
         self.polynomial
@@ -200,6 +209,9 @@ impl Gf2m {
     ///
     /// [`Gf2m::new`].
     /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/rs_gf2m.md#gf2morder`.
     #[must_use]
     pub const fn order(self) -> usize {
         (1_usize << self.m) - 1
@@ -237,6 +249,9 @@ impl Gf2m {
     ///
     /// [`Gf2m::new`].
     /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/rs_gf2m.md#gf2madd`.
     pub fn add(self, a: u16, b: u16) -> Result<u16, Error> {
         self.check("a", a)?;
         self.check("b", b)?;
@@ -267,6 +282,9 @@ impl Gf2m {
     ///
     /// [`Gf2m::new`].
     /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/rs_gf2m.md#gf2mmul`.
     pub fn mul(self, a: u16, b: u16) -> Result<u16, Error> {
         let (a, b) = (self.check("a", a)?, self.check("b", b)?);
         Ok(self.mulu(a, b))
@@ -302,6 +320,9 @@ impl Gf2m {
     ///
     /// [`Gf2m::new`].
     /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/rs_gf2m.md#gf2mpow`.
     pub fn pow(self, a: u16, e: u64) -> Result<u16, Error> {
         let a = self.check("a", a)?;
         Ok(u16::try_from(pow_raw(self.m, self.polynomial, a, e)).unwrap_or(0))
@@ -332,6 +353,10 @@ impl Gf2m {
     ///
     /// [`Gf2m::new`].
     /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/rs_gf2m.md#gf2minv`.
+    /// - formula: `Lidl and Niederreiter 1997`, locator missing, not read.
     pub fn inv(self, a: u16) -> Result<u16, Error> {
         if self.check("a", a)? == 0 {
             return Err(Error::NoInverse);
@@ -371,6 +396,9 @@ impl Gf2m {
     ///
     /// [`Gf2m::new`].
     /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/rs_gf2m.md#gf2mfill_tables`.
     pub fn fill_tables(self, exp: &mut [u16], log: &mut [u16]) -> Result<(), Error> {
         let n = self.order();
         check_room("exp", exp, n)?;
@@ -413,6 +441,9 @@ impl Gf2m {
     ///
     /// [`Gf2m::new`].
     /// Reading aid: [Finite field arithmetic](https://en.wikipedia.org/wiki/Finite_field_arithmetic).
+    ///
+    /// # References
+    /// - Method: `docs/methods/rs_gf2m.md#gf2mmul_tables`.
     pub fn mul_tables(self, exp: &[u16], log: &[u16], a: u16, b: u16) -> Result<u16, Error> {
         self.check("a", a)?;
         self.check("b", b)?;
@@ -505,6 +536,9 @@ fn generator_into(field: Gf2m, parity: usize, first_root: usize, g: &mut [u16]) 
 ///
 /// [`rs2m_encode`].
 /// Reading aid: [Reed-Solomon error correction](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
+///
+/// # References
+/// - Method: `docs/methods/rs_gf2m.md#rs2m_generator`.
 pub fn rs2m_generator(
     field: Gf2m,
     parity: usize,
@@ -588,6 +622,9 @@ fn encode_work(
 ///
 /// [`rs2m_syndromes`] and [`rs2m_decode`].
 /// Reading aid: [Reed-Solomon error correction](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
+///
+/// # References
+/// - Method: `docs/methods/rs_gf2m.md#rs2m_encode`.
 pub fn rs2m_encode(
     field: Gf2m,
     n: usize,
@@ -642,6 +679,9 @@ pub fn rs2m_encode(
 ///
 /// [`rs2m_decode_bytes`].
 /// Reading aid: [Reed-Solomon error correction](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
+///
+/// # References
+/// - Same as `rs2m_encode`.
 pub fn rs2m_encode_bytes(
     field: Gf2m,
     n: usize,
@@ -729,6 +769,9 @@ fn syndromes_into(
 ///
 /// [`rs2m_encode`].
 /// Reading aid: [Reed-Solomon error correction](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
+///
+/// # References
+/// - Method: `docs/methods/rs_gf2m.md#rs2m_syndromes`.
 pub fn rs2m_syndromes(
     field: Gf2m,
     n: usize,
@@ -774,6 +817,9 @@ pub fn rs2m_syndromes(
 ///
 /// [`rs2m_encode_bytes`].
 /// Reading aid: [Reed-Solomon error correction](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
+///
+/// # References
+/// - Same as `rs2m_syndromes`.
 pub fn rs2m_syndromes_bytes(
     field: Gf2m,
     n: usize,
@@ -1052,6 +1098,10 @@ fn check_erasures(n: usize, parity: usize, erasures: &[usize]) -> Result<(), Err
 ///
 /// [`rs2m_encode`].
 /// Reading aid: [Reed-Solomon error correction](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
+///
+/// # References
+/// - Method: `docs/methods/rs_gf2m.md#rs2m_decode`.
+/// - algorithm: `Massey 1969`, locator missing, not read.
 pub fn rs2m_decode(
     field: Gf2m,
     n: usize,
@@ -1134,6 +1184,9 @@ fn corrections(scratch: &[u16], size: usize) -> (&[u16], &[u16]) {
 ///
 /// [`rs2m_encode_bytes`].
 /// Reading aid: [Reed-Solomon error correction](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
+///
+/// # References
+/// - Same as `rs2m_decode`.
 pub fn rs2m_decode_bytes(
     field: Gf2m,
     n: usize,

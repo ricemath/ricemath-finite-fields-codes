@@ -112,6 +112,9 @@ fn row_of(mask: u32, m: u32) -> u64 {
 /// - [`bch_dimension`](crate::bch_dimension): the dimension of a binary BCH code.
 ///
 /// Reading aid: [Reed-Muller codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code).
+///
+/// # References
+/// - Method: `docs/methods/reed_muller.md#rm_dimension`.
 pub fn rm_dimension(r: u32, m: u32) -> Result<u32, Error> {
     check_rm(r, m)?;
     let mut masks = [0u8; 64];
@@ -153,6 +156,9 @@ pub fn rm_dimension(r: u32, m: u32) -> Result<u32, Error> {
 /// - [`bch_generator`](crate::bch_generator): the generator polynomial of a binary BCH code.
 ///
 /// Reading aid: [Reed-Muller codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code).
+///
+/// # References
+/// - Method: `docs/methods/reed_muller.md#rm_generator`.
 pub fn rm_generator(r: u32, m: u32, rows: &mut [u64]) -> Result<usize, Error> {
     check_rm(r, m)?;
     let mut masks = [0u8; 64];
@@ -200,6 +206,9 @@ pub fn rm_generator(r: u32, m: u32, rows: &mut [u64]) -> Result<usize, Error> {
 /// - [`hamming_encode`](crate::hamming_encode): another binary code, correcting one error.
 ///
 /// Reading aid: [Reed-Muller codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code).
+///
+/// # References
+/// - Method: `docs/methods/reed_muller.md#rm_encode`.
 pub fn rm_encode(r: u32, m: u32, message: u64) -> Result<u64, Error> {
     check_rm(r, m)?;
     let mut masks = [0u8; 64];
@@ -253,6 +262,10 @@ pub fn rm_encode(r: u32, m: u32, message: u64) -> Result<u64, Error> {
 /// - [`bch_decode`](crate::bch_decode()): decoder of binary BCH codes.
 ///
 /// Reading aid: [Reed-Muller codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code).
+///
+/// # References
+/// - Method: `docs/methods/reed_muller.md#rm_decode`.
+/// - algorithm: `MacWilliams and Sloane 1977`, locator missing, not read.
 pub fn rm_decode(r: u32, m: u32, word: u64) -> Result<BinaryDecoded, Error> {
     check_rm(r, m)?;
     if m < 6 && word >> (1u32 << m) != 0 {
@@ -337,6 +350,10 @@ pub fn rm_decode(r: u32, m: u32, word: u64) -> Result<BinaryDecoded, Error> {
 /// [`rm1_decode_soft`] accepts signed reliability values; [`rm_decode`] uses majority votes.
 ///
 /// Reading aid: [Fast Walsh-Hadamard transform](https://en.wikipedia.org/wiki/Fast_Walsh%E2%80%93Hadamard_transform).
+///
+/// # References
+/// - Method: `docs/methods/reed_muller.md#rm1_decode_ml`.
+/// - algorithm: `MacWilliams and Sloane 1977`, locator missing, not read.
 pub fn rm1_decode_ml(m: u32, word: u64) -> Result<BinaryDecoded, Error> {
     check_rm(1, m)?;
     if m < 6 && word >> (1u32 << m) != 0 {
@@ -379,6 +396,10 @@ pub fn rm1_decode_ml(m: u32, word: u64) -> Result<BinaryDecoded, Error> {
 /// [`rm1_decode_ml`] accepts a hard word; [`rm_encode`] defines the message layout.
 ///
 /// Reading aid: [Fast Walsh-Hadamard transform](https://en.wikipedia.org/wiki/Fast_Walsh%E2%80%93Hadamard_transform).
+///
+/// # References
+/// - Method: `docs/methods/reed_muller.md#rm1_decode_soft`.
+/// - algorithm: `MacWilliams and Sloane 1977`, locator missing, not read.
 pub fn rm1_decode_soft(m: u32, soft: &[i32]) -> Result<BinaryDecoded, Error> {
     check_rm(1, m)?;
     if soft.len() != 1usize << m || soft.iter().any(|&x| !(-(1 << 20)..=1 << 20).contains(&x)) {

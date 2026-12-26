@@ -111,6 +111,9 @@ fn generator_buf(field: Fp, n: usize, k: usize, alpha: u32) -> Result<Buf, Error
 /// - [`bch_generator`](crate::bch_generator): the binary BCH generator.
 ///
 /// Reading aid: [Reed-Solomon codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
+///
+/// # References
+/// - Method: `docs/methods/reed_solomon.md#rs_generator`.
 pub fn rs_generator(
     field: Fp,
     n: usize,
@@ -159,6 +162,9 @@ pub fn rs_generator(
 /// - [`rs_generator`]: the generator polynomial used here.
 ///
 /// Reading aid: [Reed-Solomon codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
+///
+/// # References
+/// - Method: `docs/methods/reed_solomon.md#rs_encode`.
 pub fn rs_encode(
     field: Fp,
     n: usize,
@@ -220,6 +226,9 @@ pub fn rs_encode(
 /// - [`bch_syndromes`](crate::bch_syndromes): the syndromes of a binary BCH code.
 ///
 /// Reading aid: [Reed-Solomon codes](https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction).
+///
+/// # References
+/// - Method: `docs/methods/reed_solomon.md#rs_syndromes`.
 pub fn rs_syndromes(
     field: Fp,
     n: usize,

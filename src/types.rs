@@ -61,6 +61,9 @@ impl Factor {
     /// - [`factor`](crate::factor()): entries for the irreducible factors.
     ///
     /// Reading aid: [Polynomial factors](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields).
+    ///
+    /// # References
+    /// - Method: `docs/methods/types.md#factorpoly`.
     #[must_use]
     pub fn poly(&self) -> &[u32] {
         self.coeffs.get(..self.len).unwrap_or(&[])
