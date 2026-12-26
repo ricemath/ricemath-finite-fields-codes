@@ -32,3 +32,7 @@ Errors: `InvalidInput` (n = 0 or d outside 1..=n), `NoValue` outside the four ca
 Calculates: the sum of ceil(d / q^i) for i = 0..k-1.
 Steps: for each i, add d / q^i plus 1 when it does not divide; the power saturates in `u128`; the total converts to `u64`.
 Errors: `InvalidInput` for q < 2, k = 0 or d = 0; `Overflow`. Source: Griesmer (1960), not read.
+
+## Large dimension
+
+`griesmer_length` stops summing at the first power `q^i >= d`, where every later term is 1, and adds the count of the remaining terms. The result is the same for every input that finished before; the time no longer grows with `k` once `q^i >= d`.

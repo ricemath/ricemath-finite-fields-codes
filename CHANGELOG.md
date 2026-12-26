@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `griesmer_length` stops summing at the first power `q^i >= d` and adds the count of the remaining terms (each is 1), with an overflow check: `griesmer_length(2, 2147483647, 1)` returns at once. Results are unchanged.
 - Package: the gate and `release-ci.yml` test the unpacked crate package (`cargo test` with no python3, node or git); `include` leaves out the tests that read the repository or start another program.
 
 - CI: the workflow `gate` runs for pushes to `main`, `dev-*` and `release/**` and for tags and pull requests only; a push of a `task/...` branch no longer starts a run, and a newer run of the same branch cancels the older one (not for tags and release branches).
@@ -63,3 +64,7 @@
 - Shared items: `Error`, `Factor`, `BinaryDecoded`, `MAX_DEGREE`, `MAX_LEN`, `MAX_EXT_DEGREE` and `VERSION`.
 
 - Use Montgomery multiplication for repeated modular products in odd-prime field powers and orders.
+
+## Unreleased
+
+- `griesmer_length` (Rust, C and every binding) no longer loops once per dimension. After the first power `q^i >= d` each remaining term is 1, so the rest of the sum is added as a count. `griesmer_length(2, 2147483647, 1)` now returns `2147483647` at once; values for all other inputs are unchanged.
