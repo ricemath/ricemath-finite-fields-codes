@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ada: the gate puts `$HOME/.local/opt/gnatcheck/gate-bin` at the front of `PATH` when it exists, so gnatcheck runs (the step still prints `SKIPPED: gnatcheck` where the tool is not installed). `ada/gnatcheck.rules` names the complexity rule `Metrics_Cyclomatic_Complexity`; four subprograms above 20 are divided into private helpers with no change of result. When gprbuild is found, a missing AUnit is an error (the gate looks in `GPR_PROJECT_PATH` and `/usr/share/gpr`, not in the Alire build folder).
+
 - `griesmer_length` stops summing at the first power `q^i >= d` and adds the count of the remaining terms (each is 1), with an overflow check: `griesmer_length(2, 2147483647, 1)` returns at once. Results are unchanged.
 - Package: the gate and `release-ci.yml` test the unpacked crate package (`cargo test` with no python3, node or git); `include` leaves out the tests that read the repository or start another program.
 

@@ -475,61 +475,35 @@ is
       return Ok_Status;
    end Check_Erasures;
 
-   --  Decoding of a 0-based word. Pos (0 .. Count - 1) and Val hold the
-   --  corrections; Count is 0 for a code word.
-   procedure Decode_Core
-     (F          : Gf2m;
-      N, K       : Natural;
-      First_Root : Natural;
-      Word       : Symbol_Vector;
-      Erasures   : Position_Vector;
-      Pos, Val   : out Symbol_Vector;
-      Count      : out Natural;
-      Status     : out Error)
+   --  Erasure locator, then Berlekamp-Massey seeded with it. Lam enters
+   --  as zero and leaves as the error locator of degree Length.
+   procedure Seeded_Berlekamp_Massey
+     (F        : Gf2m;
+      Parity   : Natural;
+      Erasures : Position_Vector;
+      S        : Symbol_Vector;
+      Lam      : in out Symbol_Vector;
+      Length   : out Natural);
+
+   procedure Seeded_Berlekamp_Massey
+     (F        : Gf2m;
+      Parity   : Natural;
+      Erasures : Position_Vector;
+      S        : Symbol_Vector;
+      Lam      : in out Symbol_Vector;
+      Length   : out Natural)
    is
-      Parity  : constant Natural := N - K;
-      Size    : constant Natural := Parity + 1;
-      S       : Symbol_Vector (0 .. Size - 1) := [others => 0];
-      Lam     : Symbol_Vector (0 .. Size - 1) := [others => 0];
-      Prev    : Symbol_Vector (0 .. Size - 1);
-      Tmp     : Symbol_Vector (0 .. Size - 1);
-      Omega   : Symbol_Vector (0 .. Parity - 1) := [others => 0];
-      Deriv   : Symbol_Vector (0 .. Size - 1) := [others => 0];
-      Erased  : constant Natural := Erasures'Length;
-      Length  : Natural;
-      Shift   : Natural := 1;
-      Last    : Symbol := 1;
-      D       : Symbol;
-      Scale   : U32;
-      Acc     : Symbol;
-      X       : U32;
-      Inv_X   : U32;
-      Order_N : constant Natural := Order (F);
-      Expo    : U64;
-      Den     : Symbol_Result;
-      Ratio   : Symbol;
-      Clean   : Boolean := True;
-      Term    : Symbol_Vector (0 .. Size - 1) := [others => 0];
-      Inv_L   : Symbol_Result;
-      Fail    : constant Error := (Kind => Decoding_Failure);
+      Size   : constant Natural := Parity + 1;
+      Erased : constant Natural := Erasures'Length;
+      Prev   : Symbol_Vector (0 .. Size - 1);
+      Tmp    : Symbol_Vector (0 .. Size - 1);
+      Shift  : Natural := 1;
+      Last   : Symbol := 1;
+      D      : Symbol;
+      Scale  : U32;
+      X      : U32;
+      Inv_L  : Symbol_Result;
    begin
-      Pos := [others => 0];
-      Val := [others => 0];
-      Count := 0;
-      declare
-         Syn : constant Symbol_Vector :=
-           Syndromes_Of (F, N, First_Root, Parity, Word);
-      begin
-         for I in Syn'Range loop
-            S (I) := Syn (I);
-            Clean := Clean and then Syn (I) = 0;
-         end loop;
-      end;
-      Status := Ok_Status;
-      if Clean then
-         return;
-      end if;
-      --  Erasure locator, then Berlekamp-Massey seeded with it.
       Lam (0) := 1;
       for Fi in 0 .. Erased - 1 loop
          X := Alpha (F, Erasures (Erasures'First + Fi));
@@ -566,6 +540,92 @@ is
             end if;
          end if;
       end loop;
+   end Seeded_Berlekamp_Massey;
+
+   --  Omega = S Lambda mod x^parity, and the derivative of Lambda.
+   procedure Omega_And_Derivative
+     (F      : Gf2m;
+      Parity : Natural;
+      Length : Natural;
+      S      : Symbol_Vector;
+      Lam    : Symbol_Vector;
+      Omega  : in out Symbol_Vector;
+      Deriv  : in out Symbol_Vector);
+
+   procedure Omega_And_Derivative
+     (F      : Gf2m;
+      Parity : Natural;
+      Length : Natural;
+      S      : Symbol_Vector;
+      Lam    : Symbol_Vector;
+      Omega  : in out Symbol_Vector;
+      Deriv  : in out Symbol_Vector)
+   is
+      Size : constant Natural := Parity + 1;
+      Acc  : Symbol;
+   begin
+      for I in 0 .. Parity - 1 loop
+         Acc := 0;
+         for J in 0 .. Natural'Min (I, Length) loop
+            Acc := Acc xor Mulu (F, U32 (Lam (J)), U32 (S (I - J)));
+         end loop;
+         Omega (I) := Acc;
+      end loop;
+      for J in 0 .. Size - 2 loop
+         if J mod 2 = 0 then
+            Deriv (J) := Lam (J + 1);
+         end if;
+      end loop;
+   end Omega_And_Derivative;
+
+   --  Decoding of a 0-based word. Pos (0 .. Count - 1) and Val hold the
+   --  corrections; Count is 0 for a code word.
+   procedure Decode_Core
+     (F          : Gf2m;
+      N, K       : Natural;
+      First_Root : Natural;
+      Word       : Symbol_Vector;
+      Erasures   : Position_Vector;
+      Pos, Val   : out Symbol_Vector;
+      Count      : out Natural;
+      Status     : out Error)
+   is
+      Parity  : constant Natural := N - K;
+      Size    : constant Natural := Parity + 1;
+      S       : Symbol_Vector (0 .. Size - 1) := [others => 0];
+      Lam     : Symbol_Vector (0 .. Size - 1) := [others => 0];
+      Omega   : Symbol_Vector (0 .. Parity - 1) := [others => 0];
+      Deriv   : Symbol_Vector (0 .. Size - 1) := [others => 0];
+      Erased  : constant Natural := Erasures'Length;
+      Length  : Natural;
+      Acc     : Symbol;
+      X       : U32;
+      Inv_X   : U32;
+      Order_N : constant Natural := Order (F);
+      Expo    : U64;
+      Den     : Symbol_Result;
+      Ratio   : Symbol;
+      Clean   : Boolean := True;
+      Term    : Symbol_Vector (0 .. Size - 1) := [others => 0];
+      Fail    : constant Error := (Kind => Decoding_Failure);
+   begin
+      Pos := [others => 0];
+      Val := [others => 0];
+      Count := 0;
+      declare
+         Syn : constant Symbol_Vector :=
+           Syndromes_Of (F, N, First_Root, Parity, Word);
+      begin
+         for I in Syn'Range loop
+            S (I) := Syn (I);
+            Clean := Clean and then Syn (I) = 0;
+         end loop;
+      end;
+      Status := Ok_Status;
+      if Clean then
+         return;
+      end if;
+      Seeded_Berlekamp_Massey (F, Parity, Erasures, S, Lam, Length);
       if 2 * Length > Parity + Erased
         or else Length >= Size
         or else Lam (Length) = 0
@@ -579,19 +639,7 @@ is
             return;
          end if;
       end loop;
-      --  Omega = S Lambda mod x^parity, and the derivative of Lambda.
-      for I in 0 .. Parity - 1 loop
-         Acc := 0;
-         for J in 0 .. Natural'Min (I, Length) loop
-            Acc := Acc xor Mulu (F, U32 (Lam (J)), U32 (S (I - J)));
-         end loop;
-         Omega (I) := Acc;
-      end loop;
-      for J in 0 .. Size - 2 loop
-         if J mod 2 = 0 then
-            Deriv (J) := Lam (J + 1);
-         end if;
-      end loop;
+      Omega_And_Derivative (F, Parity, Length, S, Lam, Omega, Deriv);
       Expo := U64 ((Order_N + 1 - First_Root mod Order_N) mod Order_N);
       for I in 0 .. N - 1 loop
          Inv_X := Alpha (F, (Order_N - I mod Order_N) mod Order_N);

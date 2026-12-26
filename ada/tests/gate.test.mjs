@@ -28,7 +28,7 @@ function run({ projectPath, missingTools = false, failedTests = false }) {
       chmodSync(join(bin, tool), 0o755);
     }
   }
-  const env = { HOME: root, PATH: bin };
+  const env = { HOME: root, PATH: bin, ADA_SYSTEM_GPR_DIR: join(root, 'no-system-gpr') };
   if (projectPath !== undefined) {
     const aunit = join(root, 'aunit');
     mkdirSync(aunit);
@@ -45,11 +45,13 @@ function run({ projectPath, missingTools = false, failedTests = false }) {
   });
 }
 
-test('Ada gate accepts an unset GPR_PROJECT_PATH', () => {
+// Given gprbuild is found and AUnit is not, the gate is red and names AUnit.
+test('Ada gate stops when gprbuild is found and AUnit is missing', () => {
   const result = run({});
   assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout, 'SKIPPED: aunit\n');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stdout, /AUnit/);
+  assert.doesNotMatch(result.stdout, /SKIPPED/);
 });
 
 test('Ada gate skips every unavailable Ada tool', () => {

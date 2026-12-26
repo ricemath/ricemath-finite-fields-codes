@@ -926,10 +926,12 @@ step "Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit te
 node --test ada/tests/gate.test.mjs ada/tests/coverage.test.mjs
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/obj"
-# Find AUnit: the project path first, then the Alire build folder.
+# The gnatcheck tool is in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
+# Find AUnit: the project path first, then the system folder. No Alire build folder (it can be built by another GNAT).
 ADA_AUNIT=""
-ADA_PROJECT_PATH=${GPR_PROJECT_PATH:-}
-for gpr in ${ADA_PROJECT_PATH//:/ } $HOME/.local/share/alire/builds/aunit_*/*/lib/gnat; do
+ADA_PROJECT_PATH=${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}${ADA_SYSTEM_GPR_DIR:-/usr/share/gpr}
+for gpr in ${ADA_PROJECT_PATH//:/ }; do
   if [ -f "$gpr/aunit.gpr" ]; then ADA_AUNIT="$gpr"; break; fi
 done
 ada_run() { # tool, then its arguments; prints one skip line when the tool is missing
@@ -953,7 +955,10 @@ if ! ada_run gnatcheck -q -P $GPR -rules -from=gnatcheck.rules; then
 fi
 # One prover job for each core: a serial proof does not end in the gate time budget.
 ada_run gnatprove -P $GPR --level=2 --mode=silver -j0 -q
-if command -v gprbuild >/dev/null 2>&1 && [ -n "$ADA_AUNIT" ]; then
+if command -v gprbuild >/dev/null 2>&1 && [ -z "$ADA_AUNIT" ]; then
+  echo "ERROR: gprbuild is found but AUnit (aunit.gpr) is not: install AUnit (/usr/share/gpr/aunit.gpr)"
+  exit 1
+elif command -v gprbuild >/dev/null 2>&1; then
   GPR_PROJECT_PATH="$ADA_AUNIT${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" gprbuild -p -q -P ada/tests/ricemath_tests.gpr
   ADA_TEST_OUTPUT=$("$RICEMATH_ADA_OBJ/tests_bin/test_runner")
   printf '%s\n' "$ADA_TEST_OUTPUT"

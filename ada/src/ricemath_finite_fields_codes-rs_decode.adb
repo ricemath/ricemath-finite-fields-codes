@@ -261,6 +261,41 @@ is
         (F, N, K, Alpha, Word, No_Erasures, Output, Changed, Status);
    end Rs_Decode;
 
+   procedure Check_Erasure_Input
+     (F             : Fp;
+      N, K          : Natural;
+      Alpha         : U32;
+      Word          : Poly.Vector;
+      Erasures      : Position_Vector;
+      Output_Length : Natural;
+      Status        : out Error);
+
+   procedure Check_Erasure_Input
+     (F             : Fp;
+      N, K          : Natural;
+      Alpha         : U32;
+      Word          : Poly.Vector;
+      Erasures      : Position_Vector;
+      Output_Length : Natural;
+      Status        : out Error) is
+   begin
+      Status := Check_Code (F, N, K, Alpha);
+      if Status.Kind /= Ok then
+         return;
+      end if;
+      if Word'Length /= N then
+         Status := Invalid ("word", "wrong number of symbols");
+      elsif (for some X of Word => X >= F.P) then
+         Status := Invalid ("word", "symbol not below p");
+      elsif Output_Length < N then
+         Status :=
+           Buffer_Too_Small_Error
+             ("out", Ricemath_Finite_Fields_Codes.Count (N));
+      else
+         Status := Check_Erasures (N, N - K, Erasures);
+      end if;
+   end Check_Erasure_Input;
+
    procedure Rs_Decode_Erasures
      (F        : Fp;
       N, K     : Natural;
@@ -278,25 +313,12 @@ is
       Dummy                              : Poly.Vector (0 .. Max_Degree - 1);
    begin
       Changed := 0;
-      Status := Check_Code (F, N, K, Alpha);
+      Check_Erasure_Input
+        (F, N, K, Alpha, Word, Erasures, Output'Length, Status);
       if Status.Kind /= Ok then
          return;
       end if;
       Count := N - K;
-      if Word'Length /= N then
-         Status := Invalid ("word", "wrong number of symbols");
-      elsif (for some X of Word => X >= F.P) then
-         Status := Invalid ("word", "symbol not below p");
-      elsif Output'Length < N then
-         Status :=
-           Buffer_Too_Small_Error
-             ("out", Ricemath_Finite_Fields_Codes.Count (N));
-      else
-         Status := Check_Erasures (N, Count, Erasures);
-      end if;
-      if Status.Kind /= Ok then
-         return;
-      end if;
       Erasure_Locator (F, Alpha, Erasures, Gamma, Status);
       if Status.Kind /= Ok then
          return;
