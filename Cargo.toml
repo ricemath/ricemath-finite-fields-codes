@@ -14,10 +14,15 @@ include = [
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     # Extra paths: read by the unit test `version_is_set` of src/lib.rs (include_str!).
-    "/docs/validation-report.json", "/docs/release-checklist-0.1.md",
-    # Left out: these tests check the repository, not the crate (docs/release-checklist-0.1.md).
-    "!/tests/check_fn_docs.rs", "!/tests/doc_examples.rs", "!/tests/generator_refactor.rs",
-    "!/tests/lint_standard.rs", "!/tests/sverif.rs",
+    "/docs/validation-report.json", "/docs/readme-reference-tables.md", "/docs/release-checklist-0.1.md",
+    # Left out: these tests read a file outside the package or start python3, ruff or another program,
+    # with the support files that only they use. tools/gate.sh runs them in the repository.
+    "!/tests/bibliography_check.rs", "!/tests/check_fn_docs.rs", "!/tests/doc_examples.rs",
+    "!/tests/docs_function_explanations.rs", "!/tests/docs_overview.rs",
+    "!/tests/docs_public_rustdoc.rs", "!/tests/gen528_refactor.rs", "!/tests/generator_refactor.rs",
+    "!/tests/lint_standard.rs", "!/tests/refactory_9_go_lint.rs", "!/tests/sverif.rs",
+    "!/tests/validation_report_coverage.rs", "!/tests/bibliography/**", "!/tests/data/gen528/**",
+    "!/tests/sverif/**", "!/tests/tool_present/**", "!/tests/features/**",
 ]
 
 [lib]
