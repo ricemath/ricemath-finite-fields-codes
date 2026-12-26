@@ -250,7 +250,7 @@ ALLOWED = (
 )
 PREFIXES = ("src/", "tests/", "examples/", "benches/")
 # Extra paths of the Cargo.toml include list; src/lib.rs reads each (docs/release-checklist-0.1.md).
-EXTRA = ("docs/validation-report.json", "docs/release-checklist-0.1.md")
+EXTRA = ("docs/validation-report.json", "docs/readme-reference-tables.md", "docs/release-checklist-0.1.md")
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000
 
@@ -296,6 +296,62 @@ PY
 step "crates.io package: every named bench, test and example file is packed (standard-library check)"
 python3 -I tools/check_package_files.py --self-test
 cargo package --list --allow-dirty --offline | python3 -I tools/check_package_files.py
+
+step "crates.io package: the unpacked package passes cargo test with no python3, node or git"
+python3 -I - <<'PY'
+import glob
+import os
+import re
+import shutil
+import stat
+import subprocess
+import tarfile
+import tempfile
+
+NAME = "ricemath-finite-fields-codes"
+for old in glob.glob(f"target/package/{NAME}-*.crate"):
+    os.remove(old)
+built = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"], check=False)
+if built.returncode != 0:
+    raise SystemExit("package test: cargo package failed")
+crates = glob.glob(f"target/package/{NAME}-*.crate")
+if len(crates) != 1:
+    raise SystemExit(f"package test: expected exactly one .crate file, found {len(crates)}")
+tmp = tempfile.mkdtemp(prefix="ffcodes-package-")
+try:
+    with tarfile.open(crates[0]) as tar:
+        tar.extractall(tmp, filter="data")
+    dirs = glob.glob(os.path.join(tmp, f"{NAME}-*"))
+    if len(dirs) != 1:
+        raise SystemExit("package test: the crate holds no single folder")
+    bindir = os.path.join(tmp, "bin")
+    os.mkdir(bindir)
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            os.symlink(found, os.path.join(bindir, tool))
+    for tool in ("python3", "node", "git"):
+        path = os.path.join(bindir, tool)
+        with open(path, "w") as handle:
+            handle.write(f"#!/bin/sh\necho '{tool} is not available in the package test' >&2\nexit 127\n")
+        os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    env = dict(os.environ, PATH=bindir, CARGO_TARGET_DIR=os.path.abspath("target/package-test"))
+    for key in ("CARGO_HOME", "RUSTUP_HOME"):
+        if key not in env and os.path.isdir(os.path.expanduser(f"~/.{key.split('_')[0].lower()}")):
+            env[key] = os.path.expanduser(f"~/.{key.split('_')[0].lower()}")
+    run = subprocess.run(["cargo", "test", "--offline"], cwd=dirs[0], env=env,
+                         capture_output=True, text=True, check=False)
+    if run.returncode != 0:
+        print(run.stdout)
+        print(run.stderr)
+        raise SystemExit("package test: cargo test failed in the unpacked package")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", run.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        raise SystemExit("package test: no test ran")
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+PY
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
