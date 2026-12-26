@@ -78,6 +78,9 @@ const OVERFLOW: Error = Error::Overflow {
 /// - [`krawtchouk`]: the coefficients of that transform.
 ///
 /// Reading aid: [Weight enumerators](https://en.wikipedia.org/wiki/Enumerator_polynomial).
+///
+/// # References
+/// - Method: `docs/methods/weights.md#weight_distribution`.
 pub fn weight_distribution(
     field: Fp,
     n: usize,
@@ -165,6 +168,9 @@ fn choose(n: u32, k: u32) -> Result<i128, Error> {
 /// - [`sphere_volume`](crate::sphere_volume): another counting quantity over the same `q`, `n`.
 ///
 /// Reading aid: [Krawtchouk polynomials](https://en.wikipedia.org/wiki/Kravchuk_polynomials).
+///
+/// # References
+/// - Method: `docs/methods/weights.md#krawtchouk`.
 pub fn krawtchouk(q: u32, n: u32, j: u32, x: u32) -> Result<i128, Error> {
     if q < 2 {
         return Err(invalid("q", "must be at least 2"));
@@ -233,6 +239,10 @@ pub fn krawtchouk(q: u32, n: u32, j: u32, x: u32) -> Result<i128, Error> {
 /// - [`krawtchouk`]: one coefficient of the transform.
 ///
 /// Reading aid: [MacWilliams transform](https://en.wikipedia.org/wiki/Enumerator_polynomial).
+///
+/// # References
+/// - Method: `docs/methods/weights.md#macwilliams`.
+/// - formula: `MacWilliams and Sloane 1977`, locator missing, not read.
 pub fn macwilliams(q: u32, n: usize, k: u32, a: &[u64], out: &mut [u64]) -> Result<(), Error> {
     if q < 2 {
         return Err(invalid("q", "must be at least 2"));

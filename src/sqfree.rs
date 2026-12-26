@@ -142,6 +142,10 @@ fn write_parts(parts: &mut [Factor], out: &mut [Factor]) -> Result<usize, Error>
 /// - [`Factor::poly`]: the coefficients of one entry.
 ///
 /// Reading aid: [Finite-field polynomial factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields).
+///
+/// # References
+/// - Method: `docs/methods/sqfree.md#squarefree_factorization`.
+/// - algorithm: `von zur Gathen and Gerhard 2013`, locator missing, not read.
 pub fn squarefree_factorization(field: Fp, f: &[u32], out: &mut [Factor]) -> Result<usize, Error> {
     let mut f = monic_buf(field, &check_nonzero("f", field, f)?);
     let mut parts = [Factor::EMPTY; PART_CAPACITY];
@@ -215,6 +219,10 @@ pub fn squarefree_factorization(field: Fp, f: &[u32], out: &mut [Factor]) -> Res
 /// - [`factor`](crate::factor()): all stages at once.
 ///
 /// Reading aid: [Finite-field polynomial factorization](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields).
+///
+/// # References
+/// - Method: `docs/methods/sqfree.md#distinct_degree_factorization`.
+/// - algorithm: `von zur Gathen and Gerhard 2013`, locator missing, not read.
 pub fn distinct_degree_factorization(
     field: Fp,
     f: &[u32],

@@ -388,3 +388,274 @@ note = "Accessor for the degree m."
 kind = "definition"
 method = "docs/methods/field.md#fpmodulus"
 note = "Accessor for the modulus p."
+
+["degree"]
+kind = "definition"
+method = "docs/methods/poly.md#degree"
+note = "Index of the last nonzero coefficient."
+
+["add"]
+kind = "definition"
+method = "docs/methods/poly.md#add"
+note = "Coefficient-wise sum mod p."
+
+["sub"]
+kind = "definition"
+method = "docs/methods/poly.md#sub"
+note = "Coefficient-wise difference mod p."
+
+["scale"]
+kind = "definition"
+method = "docs/methods/poly.md#scale"
+note = "Each coefficient times a scalar mod p."
+
+["mul"]
+kind = "definition"
+method = "docs/methods/poly.md#mul"
+note = "Schoolbook product with reduction mod p at each step."
+
+["div_rem"]
+kind = "definition"
+method = "docs/methods/poly.md#div_rem"
+note = "Long division; quotient and remainder with deg r < deg b."
+
+["rem"]
+kind = "definition"
+method = "docs/methods/poly.md#rem"
+note = "Remainder of the long division."
+
+["monic"]
+kind = "definition"
+method = "docs/methods/poly.md#monic"
+note = "Division by the top coefficient."
+
+["gcd"]
+kind = "algorithm"
+method = "docs/methods/poly.md#gcd"
+refs = [
+  { work = "gathen2013", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Euclid's algorithm, result made monic."
+
+["eval"]
+kind = "definition"
+method = "docs/methods/poly.md#eval"
+note = "Horner's rule."
+
+["derivative"]
+kind = "definition"
+method = "docs/methods/poly.md#derivative"
+note = "Formal derivative, term i a_i x^(i-1)."
+
+["mul_mod"]
+kind = "definition"
+method = "docs/methods/poly.md#mul_mod"
+note = "Product, then remainder modulo m."
+
+["pow_mod"]
+kind = "algorithm"
+method = "docs/methods/poly.md#pow_mod"
+refs = [
+  { work = "gathen2013", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Square-and-multiply with reduction modulo m."
+
+["rm_dimension"]
+kind = "definition"
+method = "docs/methods/reed_muller.md#rm_dimension"
+note = "Number of monomials of degree at most r."
+
+["rm_generator"]
+kind = "definition"
+method = "docs/methods/reed_muller.md#rm_generator"
+note = "Rows are the evaluations of the monomials."
+
+["rm_encode"]
+kind = "definition"
+method = "docs/methods/reed_muller.md#rm_encode"
+note = "XOR of the rows chosen by the message bits."
+
+["rm_decode"]
+kind = "algorithm"
+method = "docs/methods/reed_muller.md#rm_decode"
+refs = [
+  { work = "macwilliams1977", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Reed's majority-logic decoding, degree by degree."
+
+["rm1_decode_ml"]
+kind = "algorithm"
+method = "docs/methods/reed_muller.md#rm1_decode_ml"
+refs = [
+  { work = "macwilliams1977", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Fast Hadamard transform of the +-1 word; the largest score wins."
+
+["rm1_decode_soft"]
+kind = "algorithm"
+method = "docs/methods/reed_muller.md#rm1_decode_soft"
+refs = [
+  { work = "macwilliams1977", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "As rm1_decode_ml with the soft values as scores."
+
+["rs_generator"]
+kind = "definition"
+method = "docs/methods/reed_solomon.md#rs_generator"
+note = "Product of (x - alpha^i), i = 1..n-k."
+
+["rs_encode"]
+kind = "definition"
+method = "docs/methods/reed_solomon.md#rs_encode"
+note = "Message shifted by n-k minus its remainder modulo g."
+
+["rs_syndromes"]
+kind = "definition"
+method = "docs/methods/reed_solomon.md#rs_syndromes"
+note = "Word polynomial evaluated at alpha^j, j = 1..n-k."
+
+["rs_decode"]
+kind = "algorithm"
+method = "docs/methods/rs_decode.md#rs_decode"
+refs = [
+  { work = "massey1969", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Calls rs_decode_erasures with no erasures."
+
+["rs_decode_erasures"]
+kind = "algorithm"
+method = "docs/methods/rs_decode.md#rs_decode_erasures"
+refs = [
+  { work = "massey1969", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Berlekamp-Massey seeded with the erasure locator, Chien search, Forney's formula."
+
+["squarefree_factorization"]
+kind = "algorithm"
+method = "docs/methods/sqfree.md#squarefree_factorization"
+refs = [
+  { work = "gathen2013", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "gcd of f and f', repeated, with p-th roots."
+
+["distinct_degree_factorization"]
+kind = "algorithm"
+method = "docs/methods/sqfree.md#distinct_degree_factorization"
+refs = [
+  { work = "gathen2013", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "gcd of x^(p^d) - x with f for d = 1, 2, ..."
+
+["Factor::poly"]
+kind = "definition"
+method = "docs/methods/types.md#factorpoly"
+note = "The slice coeffs[..len]."
+
+["weight_distribution"]
+kind = "definition"
+method = "docs/methods/weights.md#weight_distribution"
+note = "Enumeration of the p^k messages."
+
+["krawtchouk"]
+kind = "definition"
+method = "docs/methods/weights.md#krawtchouk"
+note = "The defining sum, in i128 with checked operations."
+
+["macwilliams"]
+kind = "textbook"
+method = "docs/methods/weights.md#macwilliams"
+refs = [
+  { work = "macwilliams1977", locator = "missing", read = "none", role = "formula" },
+]
+note = "Transform of the weight distribution by Krawtchouk polynomials divided by q^k."
+
+["Gf2m::new"]
+kind = "definition"
+method = "docs/methods/rs_gf2m.md#gf2mnew"
+note = "Checks that x is primitive for the polynomial."
+
+["Gf2m::m"]
+kind = "definition"
+method = "docs/methods/rs_gf2m.md#gf2mm"
+note = "Stored degree m."
+
+["Gf2m::polynomial"]
+kind = "definition"
+method = "docs/methods/rs_gf2m.md#gf2mpolynomial"
+note = "Stored reduction polynomial."
+
+["Gf2m::order"]
+kind = "definition"
+method = "docs/methods/rs_gf2m.md#gf2morder"
+note = "2^m - 1."
+
+["Gf2m::add"]
+kind = "definition"
+method = "docs/methods/rs_gf2m.md#gf2madd"
+note = "XOR."
+
+["Gf2m::mul"]
+kind = "definition"
+method = "docs/methods/rs_gf2m.md#gf2mmul"
+note = "Shift-and-add product reduced by the polynomial."
+
+["Gf2m::pow"]
+kind = "definition"
+method = "docs/methods/rs_gf2m.md#gf2mpow"
+note = "Square-and-multiply."
+
+["Gf2m::inv"]
+kind = "textbook"
+method = "docs/methods/rs_gf2m.md#gf2minv"
+refs = [
+  { work = "lidl1997", locator = "missing", read = "none", role = "formula" },
+]
+note = "a^(2^m - 2) by Fermat's little theorem."
+
+["Gf2m::fill_tables"]
+kind = "definition"
+method = "docs/methods/rs_gf2m.md#gf2mfill_tables"
+note = "Powers of alpha written to exp and log."
+
+["Gf2m::mul_tables"]
+kind = "definition"
+method = "docs/methods/rs_gf2m.md#gf2mmul_tables"
+note = "exp[(log a + log b) mod (2^m - 1)]."
+
+["rs2m_generator"]
+kind = "definition"
+method = "docs/methods/rs_gf2m.md#rs2m_generator"
+note = "Product of (x - alpha^(first_root + i))."
+
+["rs2m_encode"]
+kind = "definition"
+method = "docs/methods/rs_gf2m.md#rs2m_encode"
+note = "Parity by a division register, parity symbols first."
+
+["rs2m_syndromes"]
+kind = "definition"
+method = "docs/methods/rs_gf2m.md#rs2m_syndromes"
+note = "Word polynomial evaluated at alpha^(first_root + i)."
+
+["rs2m_decode"]
+kind = "algorithm"
+method = "docs/methods/rs_gf2m.md#rs2m_decode"
+refs = [
+  { work = "massey1969", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Berlekamp-Massey seeded with the erasure locator, Chien search, Forney's formula."
+
+["rs2m_encode_bytes"]
+kind = "same-as"
+of = "rs2m_encode"
+note = "The m = 8 form with u8 symbols."
+
+["rs2m_syndromes_bytes"]
+kind = "same-as"
+of = "rs2m_syndromes"
+note = "The m = 8 form with u8 symbols."
+
+["rs2m_decode_bytes"]
+kind = "same-as"
+of = "rs2m_decode"
+note = "The m = 8 form with u8 symbols."
