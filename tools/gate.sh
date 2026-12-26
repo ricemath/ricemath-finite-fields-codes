@@ -930,7 +930,7 @@ mkdir -p "$RICEMATH_ADA_OBJ/lib" "$RICEMATH_ADA_OBJ/obj"
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
 # Find AUnit: the project path first, then the system folder. No Alire build folder (it can be built by another GNAT).
 ADA_AUNIT=""
-ADA_PROJECT_PATH=${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr
+ADA_PROJECT_PATH=${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}${ADA_SYSTEM_GPR_DIR:-/usr/share/gpr}
 for gpr in ${ADA_PROJECT_PATH//:/ }; do
   if [ -f "$gpr/aunit.gpr" ]; then ADA_AUNIT="$gpr"; break; fi
 done
