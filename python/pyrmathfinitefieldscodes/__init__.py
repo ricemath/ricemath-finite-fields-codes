@@ -47,3 +47,11 @@ else:
     globals().update({error.__name__: error for error in _errors.ERRORS})
     FiniteFieldsCodesError, ErrorKind = _errors.FiniteFieldsCodesError, _errors.ErrorKind
     __version__ = LIB.rm_finitefieldscodes_version().decode()
+
+try:
+    from . import _gf2m
+except OSError:  # the pyo3 module is present but the C library file cannot be loaded
+    _gf2m = None
+else:
+    globals().update({name: getattr(_gf2m, name) for name in _gf2m.__all__})
+    __all__ = [*__all__, *_gf2m.__all__]
