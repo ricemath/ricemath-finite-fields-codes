@@ -17,7 +17,11 @@ fn job(text: &str, name: &str) -> String {
     for line in text.lines() {
         if line == head {
             inside = true;
-        } else if inside && line.starts_with("  ") && !line.starts_with("   ") && line.ends_with(':') {
+        } else if inside
+            && line.starts_with("  ")
+            && !line.starts_with("   ")
+            && line.ends_with(':')
+        {
             break;
         }
         if inside {
@@ -59,7 +63,10 @@ const TARGETS: [&str; 5] = [
 fn every_emulated_target_has_a_table() {
     let toml = read_repo_file(".github/cross.toml");
     for t in TARGETS {
-        assert!(target_table(&toml, t).is_some(), "missing [target.{t}] table");
+        assert!(
+            target_table(&toml, t).is_some(),
+            "missing [target.{t}] table"
+        );
     }
 }
 
@@ -78,9 +85,16 @@ fn s390x_and_powerpc64le_run_on_the_native_runner() {
 #[test]
 fn the_other_targets_do_not_set_a_runner() {
     let toml = read_repo_file(".github/cross.toml");
-    for t in ["i686-unknown-linux-gnu", "armv7-unknown-linux-gnueabihf", "riscv64gc-unknown-linux-gnu"] {
+    for t in [
+        "i686-unknown-linux-gnu",
+        "armv7-unknown-linux-gnueabihf",
+        "riscv64gc-unknown-linux-gnu",
+    ] {
         let table = target_table(&toml, t).unwrap_or_else(|| panic!("missing [target.{t}]"));
-        assert!(!table.contains("runner"), "[target.{t}] must not set a runner");
+        assert!(
+            !table.contains("runner"),
+            "[target.{t}] must not set a runner"
+        );
     }
 }
 
@@ -89,9 +103,22 @@ fn job_emulated_sets_cross_config_and_installs_qemu_first() {
     let wf = read_repo_file(".github/workflows/release-ci.yml");
     let job_text = job(&wf, "emulated");
     assert!(!job_text.is_empty(), "job emulated not found");
-    assert!(job_text.contains("CROSS_CONFIG="), "job emulated does not set CROSS_CONFIG");
-    assert!(job_text.contains(".github/cross.toml"), "CROSS_CONFIG must point at .github/cross.toml");
-    let qemu = job_text.find("Install QEMU handlers and cross").expect("QEMU step missing");
-    let cross = job_text.find("cross test").expect("cross test step missing");
-    assert!(qemu < cross, "QEMU handler step must come before cross test");
+    assert!(
+        job_text.contains("CROSS_CONFIG="),
+        "job emulated does not set CROSS_CONFIG"
+    );
+    assert!(
+        job_text.contains(".github/cross.toml"),
+        "CROSS_CONFIG must point at .github/cross.toml"
+    );
+    let qemu = job_text
+        .find("Install QEMU handlers and cross")
+        .expect("QEMU step missing");
+    let cross = job_text
+        .find("cross test")
+        .expect("cross test step missing");
+    assert!(
+        qemu < cross,
+        "QEMU handler step must come before cross test"
+    );
 }
