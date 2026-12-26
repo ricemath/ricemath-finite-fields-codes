@@ -131,6 +131,14 @@ is
       Generator     : Poly.Vector;
       Output_Length : Natural;
       Messages      : out U64;
+      Status        : out Error);
+
+   procedure Check_Weight_Input
+     (F             : Fp;
+      N, K          : Natural;
+      Generator     : Poly.Vector;
+      Output_Length : Natural;
+      Messages      : out U64;
       Status        : out Error)
    is
    begin
@@ -199,6 +207,15 @@ is
          end loop;
       end loop;
    end Weight_Distribution;
+
+   procedure Check_Macwilliams_Input
+     (Q             : U32;
+      N             : Natural;
+      K             : U32;
+      A             : Count_Vector;
+      Output_Length : Natural;
+      Size          : out U128;
+      Status        : out Error);
 
    procedure Check_Macwilliams_Input
      (Q             : U32;

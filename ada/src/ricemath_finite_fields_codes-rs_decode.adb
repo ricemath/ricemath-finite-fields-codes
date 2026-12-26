@@ -268,6 +268,15 @@ is
       Word          : Poly.Vector;
       Erasures      : Position_Vector;
       Output_Length : Natural;
+      Status        : out Error);
+
+   procedure Check_Erasure_Input
+     (F             : Fp;
+      N, K          : Natural;
+      Alpha         : U32;
+      Word          : Poly.Vector;
+      Erasures      : Position_Vector;
+      Output_Length : Natural;
       Status        : out Error)
    is
    begin

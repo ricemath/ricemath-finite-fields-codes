@@ -483,6 +483,14 @@ is
       Erasures : Position_Vector;
       S        : Symbol_Vector;
       Lam      : in out Symbol_Vector;
+      Length   : out Natural);
+
+   procedure Seeded_Berlekamp_Massey
+     (F        : Gf2m;
+      Parity   : Natural;
+      Erasures : Position_Vector;
+      S        : Symbol_Vector;
+      Lam      : in out Symbol_Vector;
       Length   : out Natural)
    is
       Size   : constant Natural := Parity + 1;
@@ -542,6 +550,15 @@ is
       S      : Symbol_Vector;
       Lam    : Symbol_Vector;
       Omega  : in out Symbol_Vector;
+      Deriv  : in out Symbol_Vector);
+
+   procedure Omega_And_Derivative
+     (F      : Gf2m;
+      Parity : Natural;
+      Length : Natural;
+      S      : Symbol_Vector;
+      Lam    : Symbol_Vector;
+      Omega  : in out Symbol_Vector;
       Deriv  : in out Symbol_Vector)
    is
       Size : constant Natural := Parity + 1;
@@ -577,16 +594,10 @@ is
       Size    : constant Natural := Parity + 1;
       S       : Symbol_Vector (0 .. Size - 1) := [others => 0];
       Lam     : Symbol_Vector (0 .. Size - 1) := [others => 0];
-      Prev    : Symbol_Vector (0 .. Size - 1);
-      Tmp     : Symbol_Vector (0 .. Size - 1);
       Omega   : Symbol_Vector (0 .. Parity - 1) := [others => 0];
       Deriv   : Symbol_Vector (0 .. Size - 1) := [others => 0];
       Erased  : constant Natural := Erasures'Length;
       Length  : Natural;
-      Shift   : Natural := 1;
-      Last    : Symbol := 1;
-      D       : Symbol;
-      Scale   : U32;
       Acc     : Symbol;
       X       : U32;
       Inv_X   : U32;
