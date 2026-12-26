@@ -124,9 +124,9 @@ Some functions write their answer into a list that you supply. The name of that 
 
 The package has no `_f32` form of any function: all results are exact integers.
 
-Not in this language: `Fp::new`, `Fp::modulus`, `Fp::reduce`, `Fp::add`, `Fp::sub`, `Fp::neg`, `Fp::mul`, `Fp::pow`, `Fp::inv`, `Fp::div`, `Fp::order`, `Fp::primitive_root`, `ExtField::new`, `ExtField::add`, `ExtField::sub`, `ExtField::mul`, `ExtField::inv`, `ExtField::pow`, `ExtField::frobenius`, `ExtField::trace`, `ExtField::norm`, `ExtField::min_poly`, `ExtField::order`, `ntt_root`, `convolve_cyclic_mod`.
+Not in this language: `Fp::new`, `Fp::modulus`, `Fp::reduce`, `Fp::add`, `Fp::sub`, `Fp::neg`, `Fp::mul`, `Fp::pow`, `Fp::inv`, `Fp::div`, `Fp::order`, `Fp::primitive_root`, `ExtField::new`, `ExtField::add`, `ExtField::sub`, `ExtField::mul`, `ExtField::inv`, `ExtField::pow`, `ExtField::frobenius`, `ExtField::trace`, `ExtField::norm`, `ExtField::min_poly`, `ExtField::order`.
 
-Reed-Solomon over GF(2^m) is not in Python yet: `gf2m_add`, `gf2m_mul`, `gf2m_pow`, `gf2m_inv`, `gf2m_fill_tables`, `gf2m_mul_tables`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode`, `rs2m_encode_bytes`, `rs2m_syndromes_bytes`, `rs2m_decode_bytes`. The C library has these functions. A later task adds the Python functions. Until then, use the C library page.
+Reed-Solomon over GF(2^m) is in Python: [`gf2m_add`](#gf2m_add), [`gf2m_mul`](#gf2m_mul), [`gf2m_pow`](#gf2m_pow), [`gf2m_inv`](#gf2m_inv), [`gf2m_fill_tables`](#gf2m_fill_tables), [`gf2m_mul_tables`](#gf2m_mul_tables), [`rs2m_generator`](#rs2m_generator), [`rs2m_encode`](#rs2m_encode), [`rs2m_syndromes`](#rs2m_syndromes), [`rs2m_decode`](#rs2m_decode), [`rs2m_encode_bytes`](#rs2m_encode_bytes), [`rs2m_syndromes_bytes`](#rs2m_syndromes_bytes) and [`rs2m_decode_bytes`](#rs2m_decode_bytes).
 
 ### `is_prime`
 
@@ -2046,6 +2046,312 @@ print(out[:length])
 ```
 
 - **Method:** It transforms both lists, multiplies them place by place and transforms back.
+
+### `gf2m_add`
+
+- **In plain words:** Adds two symbols of the field GF(2^m).
+
+- **Call:** `gf2m_add(m: int, polynomial: int, a: int, b: int) -> int`
+- **Inputs:** `m`, the size of a symbol in bits, from 2 to 16; `polynomial`, the field polynomial as a bit mask (for example 19 for x^4 + x + 1); `a` and `b`, symbols below 2^m.
+- **Result:** `int`, the sum of `a` and `b`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `m` is out of range, the polynomial does not fit `m`, or a symbol is not below 2^m.
+- **Example:**
+
+```python
+print(ff.gf2m_add(4, 19, 7, 9))
+```
+
+```text
+14
+```
+
+- **Method:** The sum is the bitwise exclusive or of the two symbols.
+
+### `gf2m_mul`
+
+- **In plain words:** Multiplies two symbols of the field GF(2^m).
+
+- **Call:** `gf2m_mul(m: int, polynomial: int, a: int, b: int) -> int`
+- **Inputs:** `m`, `polynomial`, `a` and `b` as for `gf2m_add`.
+- **Result:** `int`, the product of `a` and `b` modulo the field polynomial.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): as for `gf2m_add`.
+- **Example:**
+
+```python
+print(ff.gf2m_mul(4, 19, 7, 9))
+```
+
+```text
+10
+```
+
+- **Method:** It multiplies the two bit polynomials and reduces the result by the field polynomial.
+
+### `gf2m_pow`
+
+- **In plain words:** Raises a symbol of GF(2^m) to a power.
+
+- **Call:** `gf2m_pow(m: int, polynomial: int, a: int, e: int) -> int`
+- **Inputs:** `m`, `polynomial` and `a` as for `gf2m_add`; `e`, a whole number from 0.
+- **Result:** `int`, `a` to the power `e`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): as for `gf2m_add`.
+  - `ValueError`: `e` is negative or does not fit 64 bits.
+- **Example:**
+
+```python
+print(ff.gf2m_pow(4, 19, 2, 5))
+```
+
+```text
+6
+```
+
+- **Method:** It squares and multiplies.
+
+### `gf2m_inv`
+
+- **In plain words:** Gives the inverse of a symbol of GF(2^m).
+
+- **Call:** `gf2m_inv(m: int, polynomial: int, a: int) -> int`
+- **Inputs:** `m`, `polynomial` and `a` as for `gf2m_add`; `a` is not 0.
+- **Result:** `int`, the symbol `x` with `a * x = 1`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): as for `gf2m_add`.
+  - `NoInverseError` (also an `ArithmeticError`): `a` is 0.
+- **Example:**
+
+```python
+print(ff.gf2m_inv(4, 19, 7))
+```
+
+```text
+6
+```
+
+- **Method:** It raises the symbol to the power 2^m - 2.
+
+### `gf2m_fill_tables`
+
+- **In plain words:** Fills the exponent table and the logarithm table of GF(2^m).
+
+- **Call:** `gf2m_fill_tables(m: int, polynomial: int, exp: MutableSequence[int], log: MutableSequence[int]) -> None`
+- **Inputs:** `m` and `polynomial` as for `gf2m_add`; `exp` and `log`, lists of 2^m places each.
+- **Result:** `None`. The lists hold the tables: `exp[i]` is the primitive element to the power `i`, and `log[a]` is the power that gives `a`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): as for `gf2m_add`, or the polynomial is not primitive.
+  - `BufferTooSmallError` (also a `ValueError`): a list is shorter than 2^m.
+- **Example:**
+
+```python
+exp = [0] * 16
+log = [0] * 16
+ff.gf2m_fill_tables(4, 19, exp, log)
+print(exp[:6], log[:6])
+```
+
+```text
+[1, 2, 4, 8, 3, 6] [0, 0, 1, 4, 2, 8]
+```
+
+- **Method:** It multiplies by x again and again and reduces by the field polynomial.
+
+### `gf2m_mul_tables`
+
+- **In plain words:** Multiplies two symbols of GF(2^m) with the tables.
+
+- **Call:** `gf2m_mul_tables(m: int, polynomial: int, exp: Sequence[int], log: Sequence[int], a: int, b: int) -> int`
+- **Inputs:** `m` and `polynomial` as for `gf2m_add`; `exp` and `log`, the tables of `gf2m_fill_tables`; `a` and `b`, two symbols.
+- **Result:** `int`, the product of `a` and `b`. It is the same as the result of `gf2m_mul`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): as for `gf2m_add`, or a table is too short.
+- **Example:**
+
+```python
+exp = [0] * 16
+log = [0] * 16
+ff.gf2m_fill_tables(4, 19, exp, log)
+print(ff.gf2m_mul_tables(4, 19, exp, log, 7, 9))
+```
+
+```text
+10
+```
+
+- **Method:** It adds the two logarithms and looks the sum up in the exponent table.
+
+### `rs2m_generator`
+
+- **In plain words:** Gives the generator polynomial of a Reed-Solomon code over GF(2^m).
+
+- **Call:** `rs2m_generator(m: int, polynomial: int, parity: int, first_root: int, out: MutableSequence[int]) -> int`
+- **Inputs:** `m` and `polynomial` as for `gf2m_add`; `parity`, the number of parity symbols (n - k); `first_root`, the first power of the primitive element that is a root; `out`, a list of at least `parity + 1` places.
+- **Result:** `int`, a count: the coefficients, lowest power first, are in the first places of `out`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): the field or the code is not valid.
+  - `BufferTooSmallError` (also a `ValueError`): `out` is too short.
+- **Example:**
+
+```python
+out = [0] * 5
+count = ff.rs2m_generator(4, 19, 4, 0, out)
+print(out[:count])
+```
+
+```text
+[12, 1, 3, 15, 1]
+```
+
+- **Method:** It multiplies the factors (x - root) one by one.
+
+### `rs2m_encode`
+
+- **In plain words:** Encodes a message with a Reed-Solomon code over GF(2^m).
+
+- **Call:** `rs2m_encode(m: int, polynomial: int, n: int, k: int, first_root: int, message: Sequence[int], out: MutableSequence[int]) -> int`
+- **Inputs:** `m` and `polynomial` as for `gf2m_add`; `n`, the length of a word; `k`, the length of a message; `first_root` as for `rs2m_generator`; `message`, `k` symbols; `out`, a list of at least `n` places.
+- **Result:** `int`, a count: `n`. The word is in `out`, the `n - k` parity symbols first and then the message.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): the field or the code is not valid, or `message` does not have `k` symbols.
+  - `BufferTooSmallError` (also a `ValueError`): `out` is too short.
+- **Example:**
+
+```python
+word = [0] * 15
+ff.rs2m_encode(4, 19, 15, 11, 0, list(range(11)), word)
+print(word)
+```
+
+```text
+[4, 13, 15, 13, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+```
+
+- **Method:** It divides the shifted message by the generator polynomial and keeps the remainder as parity.
+
+### `rs2m_syndromes`
+
+- **In plain words:** Computes the syndromes of a word of a Reed-Solomon code over GF(2^m). They are all 0 when the word has no error.
+
+- **Call:** `rs2m_syndromes(m: int, polynomial: int, n: int, k: int, first_root: int, word: Sequence[int], out: MutableSequence[int]) -> int`
+- **Inputs:** `m`, `polynomial`, `n`, `k` and `first_root` as for `rs2m_encode`; `word`, `n` symbols; `out`, a list of at least `n - k` places.
+- **Result:** `int`, a count: `n - k`. The syndromes are in `out`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): the field or the code is not valid, or `word` does not have `n` symbols.
+  - `BufferTooSmallError` (also a `ValueError`): `out` is too short.
+- **Example:**
+
+```python
+word = [4, 13, 15, 13, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+word[3] ^= 6
+out = [0] * 4
+count = ff.rs2m_syndromes(4, 19, 15, 11, 0, word, out)
+print(out[:count])
+```
+
+```text
+[6, 5, 14, 9]
+```
+
+- **Method:** It evaluates the word at each root of the generator polynomial.
+
+### `rs2m_decode`
+
+- **In plain words:** Corrects a word of a Reed-Solomon code over GF(2^m), with the positions of known erasures if you have them.
+
+- **Call:** `rs2m_decode(m: int, polynomial: int, n: int, k: int, first_root: int, word: Sequence[int], erasures: Sequence[int], out: MutableSequence[int]) -> int`
+- **Inputs:** `m`, `polynomial`, `n`, `k` and `first_root` as for `rs2m_encode`; `word`, `n` symbols; `erasures`, a list of positions below `n` (it can be empty); `out`, a list of at least `n` places.
+- **Result:** `int`, the number of corrected symbols. The corrected word is in `out`.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): the field or the code is not valid, or a position is not below `n`.
+  - `BufferTooSmallError` (also a `ValueError`): `out` is too short.
+  - `DecodingFailureError` (also an `ArithmeticError`): the word has more errors than the code can correct.
+- **Example:**
+
+```python
+word = [4, 13, 15, 13, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+word[3] ^= 6
+out = [0] * 15
+print(ff.rs2m_decode(4, 19, 15, 11, 0, word, [], out))
+print(out)
+```
+
+```text
+1
+[4, 13, 15, 13, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+```
+
+- **Method:** It finds the error locator from the syndromes and corrects the symbols.
+
+### `rs2m_encode_bytes`
+
+- **In plain words:** Encodes a `bytes` message with a Reed-Solomon code over GF(2^8) and gives `bytes`.
+
+- **Call:** `rs2m_encode_bytes(m: int, polynomial: int, n: int, k: int, first_root: int, message: bytes) -> bytes`
+- **Inputs:** `m` is 8; `polynomial`, `n`, `k` and `first_root` as for `rs2m_encode`; `message`, `k` bytes.
+- **Result:** `bytes`, the word of `n` bytes, the parity first.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `m` is not 8, or the code is not valid, or `message` does not have `k` bytes.
+  - `TypeError`: `message` is not `bytes`.
+- **Example:**
+
+```python
+print(ff.rs2m_encode_bytes(8, 285, 7, 3, 0, b"abc"))
+```
+
+```text
+b'D\xaeu\xffabc'
+```
+
+- **Method:** It is `rs2m_encode` on symbols that are bytes.
+
+### `rs2m_syndromes_bytes`
+
+- **In plain words:** Computes the syndromes of a `bytes` word of a Reed-Solomon code over GF(2^8).
+
+- **Call:** `rs2m_syndromes_bytes(m: int, polynomial: int, n: int, k: int, first_root: int, word: bytes) -> list[int]`
+- **Inputs:** `m` is 8; `polynomial`, `n`, `k` and `first_root` as for `rs2m_encode`; `word`, `n` bytes.
+- **Result:** `list[int]`, the `n - k` syndromes.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `m` is not 8, or the code is not valid, or `word` does not have `n` bytes.
+  - `TypeError`: `word` is not `bytes`.
+- **Example:**
+
+```python
+print(ff.rs2m_syndromes_bytes(8, 285, 7, 3, 0, b"D\xaeu\xffabc"))
+```
+
+```text
+[0, 0, 0, 0]
+```
+
+- **Method:** It is `rs2m_syndromes` on symbols that are bytes.
+
+### `rs2m_decode_bytes`
+
+- **In plain words:** Corrects a `bytes` word of a Reed-Solomon code over GF(2^8).
+
+- **Call:** `rs2m_decode_bytes(m: int, polynomial: int, n: int, k: int, first_root: int, word: bytes, erasures: Sequence[int]) -> tuple[bytes, int]`
+- **Inputs:** `m` is 8; `polynomial`, `n`, `k` and `first_root` as for `rs2m_encode`; `word`, `n` bytes; `erasures` as for `rs2m_decode`.
+- **Result:** `tuple[bytes, int]`: the corrected word of `n` bytes, and the number of corrected symbols.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): `m` is not 8, or the code is not valid, or a position is not below `n`.
+  - `DecodingFailureError` (also an `ArithmeticError`): the word has more errors than the code can correct.
+  - `TypeError`: `word` is not `bytes`.
+- **Example:**
+
+```python
+word = bytearray(b"D\xaeu\xffabc")
+word[5] ^= 1
+print(ff.rs2m_decode_bytes(8, 285, 7, 3, 0, bytes(word), []))
+```
+
+```text
+(b'D\xaeu\xffabc', 1)
+```
+
+- **Method:** It is `rs2m_decode` on symbols that are bytes.
 
 ## Errors
 

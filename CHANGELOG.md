@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python: 13 new functions for Reed-Solomon codes over GF(2^m) (`gf2m_add` to `rs2m_decode_bytes`, the byte forms take and give `bytes`), with a replay test of `tests/data/rs_gf2m.tsv`. The COBOL and R pages no longer say that these functions or `ntt_root` and `convolve_cyclic_mod` are missing.
+
 - Gate: when the Ada step `gnatcheck` fails, the gate prints each finding of `gnatcheck.out` (file, line, column and rule), or the output and the path it looked for; an old `gnatcheck.out` is deleted before the step.
 - Ada: 12 new functions, native code with no C call: `Ntt.Convolve_Cyclic_Mod`, the new package `Bounds` (`Sphere_Volume`, `Singleton_Bound`, `Hamming_Bound`, `Gilbert_Varshamov_Bound`, `Plotkin_Bound`, `Griesmer_Length`), the new package `Hamming` (`Hamming_Syndrome`, `Extended_Hamming_Encode`, `Extended_Hamming_Decode`) and the new package `Irreducible_Search` (`First_Irreducible`, `First_Primitive`). A replay test of `tests/fixtures/values.tsv` and `tests/data/ntt_more.tsv` covers them, and `ada/tests/coverage.test.mjs` fails when a function of the C header is neither in the Ada folder nor named on the Ada page.
 - Go: new function `ConvolveCyclicMod`. Excel: new functions `NTT_ROOT`, `CONVOLVE_CYCLIC_MOD` and `GF2M_ADD`, `GF2M_MUL`, `GF2M_POW`, `GF2M_INV`, `GF2M_FILL_TABLES`, `GF2M_MUL_TABLES` (the WebAssembly module and the JavaScript package have them too). C# already had `ntt_root` and `convolve_cyclic_mod`. The Ada functions are not written yet.

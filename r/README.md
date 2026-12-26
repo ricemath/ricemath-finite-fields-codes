@@ -89,11 +89,11 @@ All values are exact whole numbers. The package uses no rounding and no toleranc
 
 Each section gives the call, the inputs, and the result. The first argument `field` is the prime `p` of the number system. The page of the library for all languages is [functions.md](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/functions.md).
 
-Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, ntt_root, convolve_cyclic_mod
+Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order
 
 Reed-Solomon over GF(2^m) is in R: see the section "Reed-Solomon codes over GF(2^m)" below. The functions take the field as `m` and `poly`, not as one `field` prime.
 
-The C library has no call for the field types, the extension fields, `ntt_root` and `convolve_cyclic_mod` yet, so the R package has none. For a field, give the prime to the polynomial functions, for example `poly_eval(7, c(1, 1), 5)`.
+The C library has no call for the field types and the extension fields, so the R package has none. The R package has `ntt_root` and `convolve_cyclic_mod`. For a field, give the prime to the polynomial functions, for example `poly_eval(7, c(1, 1), 5)`.
 
 ## Numbers and polynomials
 
