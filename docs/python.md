@@ -153,6 +153,19 @@ buffer functions; `(q_len, r_len)` for `poly_div_rem`.
 | `weight_distribution` | `rm_finitefieldscodes_weight_distribution` | count, fills `out` |
 | `krawtchouk` | `rm_finitefieldscodes_krawtchouk` | `int` (signed 128 bit) |
 | `macwilliams` | `rm_finitefieldscodes_macwilliams` | count, fills `out` |
+| `gf2m_add` | `rm_finitefieldscodes_gf2m_add` | `int` |
+| `gf2m_mul` | `rm_finitefieldscodes_gf2m_mul` | `int` |
+| `gf2m_pow` | `rm_finitefieldscodes_gf2m_pow` | `int` |
+| `gf2m_inv` | `rm_finitefieldscodes_gf2m_inv` | `int` |
+| `gf2m_fill_tables` | `rm_finitefieldscodes_gf2m_fill_tables` | `None`, fills `exp` and `log` |
+| `gf2m_mul_tables` | `rm_finitefieldscodes_gf2m_mul_tables` | `int` |
+| `rs2m_generator` | `rm_finitefieldscodes_rs2m_generator` | length, fills `out` |
+| `rs2m_encode` | `rm_finitefieldscodes_rs2m_encode` | length, fills `out` |
+| `rs2m_syndromes` | `rm_finitefieldscodes_rs2m_syndromes` | length, fills `out` |
+| `rs2m_decode` | `rm_finitefieldscodes_rs2m_decode` | error count, fills `out` |
+| `rs2m_encode_bytes` | `rm_finitefieldscodes_rs2m_encode_bytes` | `bytes` |
+| `rs2m_syndromes_bytes` | `rm_finitefieldscodes_rs2m_syndromes_bytes` | `bytes` |
+| `rs2m_decode_bytes` | `rm_finitefieldscodes_rs2m_decode_bytes` | corrected `bytes` and error count |
 
 Errors: a nonzero C status raises a subclass of `FiniteFieldsCodesError`. Each class also has a
 built-in base, so `except ValueError` and `except ArithmeticError` work.
