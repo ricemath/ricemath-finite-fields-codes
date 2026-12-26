@@ -339,6 +339,10 @@ try:
     for key in ("CARGO_HOME", "RUSTUP_HOME"):
         if key not in env and os.path.isdir(os.path.expanduser(f"~/.{key.split('_')[0].lower()}")):
             env[key] = os.path.expanduser(f"~/.{key.split('_')[0].lower()}")
+    # The tar keeps old file times, so cargo would reuse a test binary of an earlier run with the
+    # path of a deleted temporary folder in it (CARGO_MANIFEST_DIR). Clean the package first.
+    subprocess.run(["cargo", "clean", "--offline", "-p", NAME], cwd=dirs[0], env=env,
+                   capture_output=True, text=True, check=False)
     run = subprocess.run(["cargo", "test", "--offline"], cwd=dirs[0], env=env,
                          capture_output=True, text=True, check=False)
     if run.returncode != 0:
