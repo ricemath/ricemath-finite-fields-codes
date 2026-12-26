@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CI: the workflow `gate` runs for pushes to `main`, `dev-*` and `release/**` and for tags and pull requests only; a push of a `task/...` branch no longer starts a run, and a newer run of the same branch cancels the older one (not for tags and release branches).
+
 - Python: 13 new functions for Reed-Solomon codes over GF(2^m) (`gf2m_add` to `rs2m_decode_bytes`, the byte forms take and give `bytes`), with a replay test of `tests/data/rs_gf2m.tsv`. The COBOL and R pages no longer say that these functions or `ntt_root` and `convolve_cyclic_mod` are missing.
 
 - Gate: when the Ada step `gnatcheck` fails, the gate prints each finding of `gnatcheck.out` (file, line, column and rule), or the output and the path it looked for; an old `gnatcheck.out` is deleted before the step.
