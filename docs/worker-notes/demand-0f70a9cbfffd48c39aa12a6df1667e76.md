@@ -1,1 +1,0 @@
-Resolve conflict markers in docs/pages/functions.md keeping both sides.
