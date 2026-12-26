@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: PLR0913, PLR0917
 """Reed-Solomon codes over GF(2^m): field functions, table forms and the byte forms."""
 
 import ctypes

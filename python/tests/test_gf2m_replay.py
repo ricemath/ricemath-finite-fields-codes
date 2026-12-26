@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: S101, PLR2004, PLR0913, PLR0917, FBT001, INP001
 """Given the rs_gf2m reference rows, the GF(2^m) and Reed-Solomon functions replay exactly."""
 
 from pathlib import Path
