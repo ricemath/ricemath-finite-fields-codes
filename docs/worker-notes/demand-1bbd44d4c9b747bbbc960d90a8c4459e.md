@@ -1,2 +1,0 @@
-- Plan: fix griesmer_length in src/bounds.rs to stop at first term equal to 1 and add remaining count with overflow check; fix cargo fmt diff in tests/bounds.rs; run focused tests.
-- Last: fast path was already in src/bounds.rs; fmt fixed in tests/bounds.rs; bounds tests 8/8 pass; CHANGELOG line added. Whole gate not run (session limit).
