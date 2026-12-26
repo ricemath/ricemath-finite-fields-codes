@@ -1,4 +1,4 @@
-//! Given .github/cross.toml and release-ci.yml, when read, then s390x and powerpc64le use the native runner, each target has a table, and job emulated sets CROSS_CONFIG.
+//! Given .github/cross.toml and release-ci.yml, when read, then s390x and powerpc64le use the native runner, each target has a table, and job emulated sets `CROSS_CONFIG`.
 #![cfg(test)]
 
 use std::fs;
