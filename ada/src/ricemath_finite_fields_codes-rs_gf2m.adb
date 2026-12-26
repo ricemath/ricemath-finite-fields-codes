@@ -475,6 +475,92 @@ is
       return Ok_Status;
    end Check_Erasures;
 
+   --  Erasure locator, then Berlekamp-Massey seeded with it. Lam enters
+   --  as zero and leaves as the error locator of degree Length.
+   procedure Seeded_Berlekamp_Massey
+     (F        : Gf2m;
+      Parity   : Natural;
+      Erasures : Position_Vector;
+      S        : Symbol_Vector;
+      Lam      : in out Symbol_Vector;
+      Length   : out Natural)
+   is
+      Size   : constant Natural := Parity + 1;
+      Erased : constant Natural := Erasures'Length;
+      Prev   : Symbol_Vector (0 .. Size - 1);
+      Tmp    : Symbol_Vector (0 .. Size - 1);
+      Shift  : Natural := 1;
+      Last   : Symbol := 1;
+      D      : Symbol;
+      Scale  : U32;
+      X      : U32;
+      Inv_L  : Symbol_Result;
+   begin
+      Lam (0) := 1;
+      for Fi in 0 .. Erased - 1 loop
+         X := Alpha (F, Erasures (Erasures'First + Fi));
+         for J in reverse 1 .. Fi + 1 loop
+            Lam (J) := Lam (J) xor Mulu (F, X, U32 (Lam (J - 1)));
+         end loop;
+      end loop;
+      Prev := Lam;
+      Length := Erased;
+      for I in Erased .. Parity - 1 loop
+         D := S (I);
+         for J in 1 .. Length loop
+            D := D xor Mulu (F, U32 (Lam (J)), U32 (S (I - J)));
+         end loop;
+         if D = 0 then
+            Shift := Shift + 1;
+         else
+            Tmp := Lam;
+            Inv_L := Inv (F, Last);
+            Scale := U32 (Mulu (F, U32 (D), U32 (Inv_L.Value)));
+            for J in 0 .. Size - 1 loop
+               if J + Shift < Size then
+                  Lam (J + Shift) :=
+                    Lam (J + Shift) xor Mulu (F, Scale, U32 (Prev (J)));
+               end if;
+            end loop;
+            if 2 * Length <= I + Erased then
+               Length := I + 1 + Erased - Length;
+               Prev := Tmp;
+               Last := D;
+               Shift := 1;
+            else
+               Shift := Shift + 1;
+            end if;
+         end if;
+      end loop;
+   end Seeded_Berlekamp_Massey;
+
+   --  Omega = S Lambda mod x^parity, and the derivative of Lambda.
+   procedure Omega_And_Derivative
+     (F      : Gf2m;
+      Parity : Natural;
+      Length : Natural;
+      S      : Symbol_Vector;
+      Lam    : Symbol_Vector;
+      Omega  : in out Symbol_Vector;
+      Deriv  : in out Symbol_Vector)
+   is
+      Size : constant Natural := Parity + 1;
+      Acc  : Symbol;
+   begin
+      for I in 0 .. Parity - 1 loop
+         Acc := 0;
+         for J in 0 .. Natural'Min (I, Length) loop
+            Acc := Acc xor Mulu (F, U32 (Lam (J)), U32 (S (I - J)));
+         end loop;
+         Omega (I) := Acc;
+      end loop;
+      for J in 0 .. Size - 2 loop
+         if J mod 2 = 0 then
+            Deriv (J) := Lam (J + 1);
+         end if;
+      end loop;
+   end Omega_And_Derivative;
+
    --  Decoding of a 0-based word. Pos (0 .. Count - 1) and Val hold the
    --  corrections; Count is 0 for a code word.
    procedure Decode_Core
@@ -529,43 +615,7 @@ is
       if Clean then
          return;
       end if;
-      --  Erasure locator, then Berlekamp-Massey seeded with it.
-      Lam (0) := 1;
-      for Fi in 0 .. Erased - 1 loop
-         X := Alpha (F, Erasures (Erasures'First + Fi));
-         for J in reverse 1 .. Fi + 1 loop
-            Lam (J) := Lam (J) xor Mulu (F, X, U32 (Lam (J - 1)));
-         end loop;
-      end loop;
-      Prev := Lam;
-      Length := Erased;
-      for I in Erased .. Parity - 1 loop
-         D := S (I);
-         for J in 1 .. Length loop
-            D := D xor Mulu (F, U32 (Lam (J)), U32 (S (I - J)));
-         end loop;
-         if D = 0 then
-            Shift := Shift + 1;
-         else
-            Tmp := Lam;
-            Inv_L := Inv (F, Last);
-            Scale := U32 (Mulu (F, U32 (D), U32 (Inv_L.Value)));
-            for J in 0 .. Size - 1 loop
-               if J + Shift < Size then
-                  Lam (J + Shift) :=
-                    Lam (J + Shift) xor Mulu (F, Scale, U32 (Prev (J)));
-               end if;
-            end loop;
-            if 2 * Length <= I + Erased then
-               Length := I + 1 + Erased - Length;
-               Prev := Tmp;
-               Last := D;
-               Shift := 1;
-            else
-               Shift := Shift + 1;
-            end if;
-         end if;
-      end loop;
+      Seeded_Berlekamp_Massey (F, Parity, Erasures, S, Lam, Length);
       if 2 * Length > Parity + Erased
         or else Length >= Size
         or else Lam (Length) = 0
@@ -579,19 +629,7 @@ is
             return;
          end if;
       end loop;
-      --  Omega = S Lambda mod x^parity, and the derivative of Lambda.
-      for I in 0 .. Parity - 1 loop
-         Acc := 0;
-         for J in 0 .. Natural'Min (I, Length) loop
-            Acc := Acc xor Mulu (F, U32 (Lam (J)), U32 (S (I - J)));
-         end loop;
-         Omega (I) := Acc;
-      end loop;
-      for J in 0 .. Size - 2 loop
-         if J mod 2 = 0 then
-            Deriv (J) := Lam (J + 1);
-         end if;
-      end loop;
+      Omega_And_Derivative (F, Parity, Length, S, Lam, Omega, Deriv);
       Expo := U64 ((Order_N + 1 - First_Root mod Order_N) mod Order_N);
       for I in 0 .. N - 1 loop
          Inv_X := Alpha (F, (Order_N - I mod Order_N) mod Order_N);

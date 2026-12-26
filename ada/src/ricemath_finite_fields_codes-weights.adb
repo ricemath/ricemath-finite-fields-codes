@@ -125,19 +125,16 @@ is
       return Result;
    end Krawtchouk;
 
-   procedure Weight_Distribution
-     (F         : Fp;
-      N, K      : Natural;
-      Generator : Poly.Vector;
-      Output    : in out Count_Vector;
-      Status    : out Error)
+   procedure Check_Weight_Input
+     (F             : Fp;
+      N, K          : Natural;
+      Generator     : Poly.Vector;
+      Output_Length : Natural;
+      Messages      : out U64;
+      Status        : out Error)
    is
-      Messages : U64 := 1;
-      Word     : array (0 .. Max_Degree - 1) of U32 := [others => 0];
-      Counter  : array (0 .. Max_Degree - 1) of U32 := [others => 0];
-      Weight   : Natural;
-      Row      : Natural;
    begin
+      Messages := 1;
       Status := (Kind => Ok);
       if N < 1 or else N > Max_Degree then
          Status := Invalid ("n", "must be in 1..=64");
@@ -157,9 +154,28 @@ is
         or else (for some C of Generator => C >= F.P)
       then
          Status := Invalid ("generator", "must have k*n entries below p");
-      elsif Output'Length < N + 1 then
+      elsif Output_Length < N + 1 then
          Status := Buffer_Too_Small_Error ("out", Count (N + 1));
       end if;
+      if Status.Kind /= Ok then
+         return;
+      end if;
+   end Check_Weight_Input;
+
+   procedure Weight_Distribution
+     (F         : Fp;
+      N, K      : Natural;
+      Generator : Poly.Vector;
+      Output    : in out Count_Vector;
+      Status    : out Error)
+   is
+      Messages : U64;
+      Word     : array (0 .. Max_Degree - 1) of U32 := [others => 0];
+      Counter  : array (0 .. Max_Degree - 1) of U32 := [others => 0];
+      Weight   : Natural;
+      Row      : Natural;
+   begin
+      Check_Weight_Input (F, N, K, Generator, Output'Length, Messages, Status);
       if Status.Kind /= Ok then
          return;
       end if;
@@ -184,24 +200,21 @@ is
       end loop;
    end Weight_Distribution;
 
-   procedure Macwilliams
-     (Q      : U32;
-      N      : Natural;
-      K      : U32;
-      A      : Count_Vector;
-      Output : in out Count_Vector;
-      Status : out Error)
+   procedure Check_Macwilliams_Input
+     (Q             : U32;
+      N             : Natural;
+      K             : U32;
+      A             : Count_Vector;
+      Output_Length : Natural;
+      Size          : out U128;
+      Status        : out Error)
    is
-      Size, Total : U128 := 0;
-      Size_Ok     : Boolean := True;
-      Divisor     : Int128;
-      Sum, Term   : Int128;
-      Fits        : Boolean;
-      K_Value     : Int128_Result;
-      Quotient    : Int128;
-      Bad_A       : constant Error :=
+      Total   : U128 := 0;
+      Size_Ok : Boolean := True;
+      Bad_A   : constant Error :=
         Invalid ("a", "must be a distribution of size q^k");
    begin
+      Size := 0;
       Status := (Kind => Ok);
       if Q < 2 then
          Status := Invalid ("q", "must be at least 2");
@@ -224,11 +237,35 @@ is
       end loop;
       if not Size_Ok or else Total /= Size then
          Status := Bad_A;
-      elsif Output'Length < N + 1 then
+      elsif Output_Length < N + 1 then
          Status := Buffer_Too_Small_Error ("out", Count (N + 1));
       elsif Size > U128 (Int128'Last) then
          Status := Overflowed;
       end if;
+      if Status.Kind /= Ok then
+         return;
+      end if;
+   end Check_Macwilliams_Input;
+
+   procedure Macwilliams
+     (Q      : U32;
+      N      : Natural;
+      K      : U32;
+      A      : Count_Vector;
+      Output : in out Count_Vector;
+      Status : out Error)
+   is
+      Size, Total : U128 := 0;
+      Size_Ok     : Boolean := True;
+      Divisor     : Int128;
+      Sum, Term   : Int128;
+      Fits        : Boolean;
+      K_Value     : Int128_Result;
+      Quotient    : Int128;
+      Bad_A       : constant Error :=
+        Invalid ("a", "must be a distribution of size q^k");
+   begin
+      Check_Macwilliams_Input (Q, N, K, A, Output'Length, Size, Status);
       if Status.Kind /= Ok then
          return;
       end if;
