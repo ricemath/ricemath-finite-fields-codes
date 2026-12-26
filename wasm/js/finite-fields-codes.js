@@ -105,8 +105,15 @@ const TABLE = [
   ["gf2mMul", "gf2m_mul", "m polynomial a b", "u32"],
   ["gf2mPow", "gf2m_pow", "m polynomial a e:q", "u32"],
   ["gf2mInv", "gf2m_inv", "m polynomial a", "u32"],
-  ["gf2mFillTables", "gf2m_fill_tables", "m polynomial", "list"],
+  ["gf2mFillTables", "gf2m_fill_tables", "m polynomial", "tables"],
   ["gf2mMulTables", "gf2m_mul_tables", "m polynomial a b #exp exp... log...", "u32"],
+  ["rs2mGenerator", "rs2m_generator", "m polynomial parity firstRoot", "list"],
+  ["rs2mEncode", "rs2m_encode", "m polynomial n k firstRoot message...", "list"],
+  ["rs2mSyndromes", "rs2m_syndromes", "m polynomial n k firstRoot word...", "list"],
+  ["rs2mDecode", "rs2m_decode", "m polynomial n k firstRoot #word word... erasures...", "rsDecoded"],
+  ["rs2mEncodeBytes", "rs2m_encode_bytes", "m polynomial n k firstRoot message...", "list"],
+  ["rs2mSyndromesBytes", "rs2m_syndromes_bytes", "m polynomial n k firstRoot word...", "list"],
+  ["rs2mDecodeBytes", "rs2m_decode_bytes", "m polynomial n k firstRoot #word word... erasures...", "rsDecoded"],
 ];
 
 const PREFIX = "rm_finitefieldscodes_wasm_";
@@ -143,6 +150,7 @@ const shape = {
   degree: (r) => freeze({ degree: r.f(0), found: r.f(1) !== 0 }),
   generators: (r) => freeze({ g1: r.u(0), g2: r.u(1) }),
   decoded: (r) => freeze({ codeword: r.u(0), message: r.u(1), errors: r.f(2) }),
+  tables: (r) => freeze({ exp: r.fs(1, r.f(0)), log: r.fs(1 + r.f(0), r.n - 1 - r.f(0)) }),
   rsDecoded: (r) => freeze({ errors: r.f(0), codeword: r.fs(1, r.n - 1) }),
   divRem: (r) => {
     const q = r.f(0);

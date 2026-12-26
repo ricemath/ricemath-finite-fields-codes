@@ -142,6 +142,19 @@ All functions are members of `m.f64`. Each name below links to its section.
 | [`weightDistribution`](#weightdistribution) | Counts how many codewords have each number of non-zero symbols. |
 | [`krawtchouk`](#krawtchouk) | Computes a number that you need to move between a code and its dual code. |
 | [`macwilliams`](#macwilliams) | Gives the weight counts of the dual code when you know the weight counts of the code. |
+| [`gf2mAdd`](#gf2madd) | Adds two symbols of GF(2^m). |
+| [`gf2mMul`](#gf2mmul) | Multiplies two symbols of GF(2^m), modulo the field polynomial. |
+| [`gf2mPow`](#gf2mpow) | Raises a symbol of GF(2^m) to a power. |
+| [`gf2mInv`](#gf2minv) | Finds the inverse of a non-zero symbol of GF(2^m). |
+| [`gf2mFillTables`](#gf2mfilltables) | Builds the exponent table and the logarithm table of GF(2^m). |
+| [`gf2mMulTables`](#gf2mmultables) | Multiplies two symbols by the tables of `gf2mFillTables`. |
+| [`rs2mGenerator`](#rs2mgenerator) | Gives the generator polynomial of a Reed-Solomon code over GF(2^m). |
+| [`rs2mEncode`](#rs2mencode) | Encodes a message of `k` symbols into a word of `n` symbols. |
+| [`rs2mSyndromes`](#rs2msyndromes) | Computes the `n - k` check values of a word. |
+| [`rs2mDecode`](#rs2mdecode) | Repairs a received word that has errors and lost symbols. |
+| [`rs2mEncodeBytes`](#rs2mencodebytes) | Encodes bytes like `rs2mEncode`. |
+| [`rs2mSyndromesBytes`](#rs2msyndromesbytes) | Computes the check values of a byte word. |
+| [`rs2mDecodeBytes`](#rs2mdecodebytes) | Repairs a byte word like `rs2mDecode`. |
 
 Not in this language: Fp::new, Fp::modulus, Fp::reduce, Fp::add, Fp::sub, Fp::neg, Fp::mul, Fp::pow, Fp::inv, Fp::div, Fp::order, Fp::primitive_root, ExtField::new, ExtField::add, ExtField::sub, ExtField::mul, ExtField::inv, ExtField::pow, ExtField::frobenius, ExtField::trace, ExtField::norm, ExtField::min_poly, ExtField::order, ntt_root, convolve_cyclic_mod
 
@@ -550,7 +563,7 @@ Printed:
 | `m` | `number` | bits | The degree of the field GF(2^m). | From 1 to 16. |
 | `polynomial` | `number` | bit mask | The reducing polynomial, with bit `m` set. | A whole number below 2^(m+1). |
 
-**Result:** `number[]`. The 2^m values of the exponent table, then the 2^m values of the logarithm table.
+**Result:** An object `{ exp, log }`. `exp` holds the powers of `x` (2^m - 1 values). `log` holds the logarithms (2^m values).
 
 **Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when `m` or `polynomial` is not valid, or when `polynomial` is not primitive.
 
@@ -563,11 +576,16 @@ console.log(m.f64.gf2mFillTables(3, 0b1011));
 Printed:
 
 ```text
-[
-  1, 2, 4, 3, 6, 7,
-  5, 0, 0, 0, 1, 3,
-  2, 6, 4, 5
-]
+{
+  exp: [
+    1, 2, 4, 3,
+    6, 7, 5
+  ],
+  log: [
+    0, 0, 1, 3,
+    2, 6, 4, 5
+  ]
+}
 ```
 
 **Method:** It steps through the powers of `x`, which must be primitive.
@@ -586,7 +604,7 @@ Printed:
 | `polynomial` | `number` | bit mask | The reducing polynomial, with bit `m` set. | A whole number below 2^(m+1). |
 | `a` | `number` | field element | The first element. | Below 2^m. |
 | `b` | `number` | field element | The second element. | Below 2^m. |
-| `exp` | `number[]` | table | The exponent table. | 2^m values. |
+| `exp` | `number[]` | table | The exponent table. | 2^m - 1 values. |
 | `log` | `number[]` | table | The logarithm table. | 2^m values. |
 
 **Result:** `number`. The product.
@@ -597,7 +615,7 @@ Printed:
 
 ```js
 const t = m.f64.gf2mFillTables(3, 0b1011);
-console.log(m.f64.gf2mMulTables(3, 0b1011, 5, 3, t.slice(0, 8), t.slice(8)));
+console.log(m.f64.gf2mMulTables(3, 0b1011, 5, 3, t.exp, t.log));
 ```
 
 Printed:
@@ -2455,6 +2473,471 @@ Printed:
 ```
 
 **Method:** It applies the MacWilliams transform with Krawtchouk numbers.
+
+### `gf2mAdd`
+
+**In plain words:** Adds two symbols of GF(2^m). The sum is the bitwise exclusive or.
+
+**Call:** `m.f64.gf2mAdd(m, polynomial, a, b)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The field has `2^m` symbols. | A whole number from 1 to 16. |
+| `polynomial` | `number` | bit mask | The field polynomial; bit `i` is the coefficient of `x^i`. | A primitive polynomial of degree `m`. |
+| `a` | `number` | symbol | A symbol of the field. | From 0 to `2^m - 1`. |
+| `b` | `number` | symbol | A symbol of the field. | From 0 to `2^m - 1`. |
+
+**Result:** `number`. The sum `a + b`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when the field, a symbol, a length or an erasure place is not valid. Every number must be a whole number from 0 to 4294967295. The error names the argument and the limit. Correct the input.
+
+**Example:**
+
+```js
+console.log(m.f64.gf2mAdd(8, 285, 87, 131));
+```
+
+Printed:
+
+```text
+212
+```
+
+**Method:** It adds with bitwise exclusive or.
+
+### `gf2mMul`
+
+**In plain words:** Multiplies two symbols of GF(2^m), modulo the field polynomial.
+
+**Call:** `m.f64.gf2mMul(m, polynomial, a, b)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The field has `2^m` symbols. | A whole number from 1 to 16. |
+| `polynomial` | `number` | bit mask | The field polynomial; bit `i` is the coefficient of `x^i`. | A primitive polynomial of degree `m`. |
+| `a` | `number` | symbol | A symbol of the field. | From 0 to `2^m - 1`. |
+| `b` | `number` | symbol | A symbol of the field. | From 0 to `2^m - 1`. |
+
+**Result:** `number`. The product `a * b`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when the field, a symbol, a length or an erasure place is not valid. Every number must be a whole number from 0 to 4294967295. The error names the argument and the limit. Correct the input.
+
+**Example:**
+
+```js
+console.log(m.f64.gf2mMul(8, 285, 87, 131));
+```
+
+Printed:
+
+```text
+49
+```
+
+**Method:** It multiplies as polynomials over GF(2) and reduces by the field polynomial.
+
+### `gf2mPow`
+
+**In plain words:** Raises a symbol of GF(2^m) to a power.
+
+**Call:** `m.f64.gf2mPow(m, polynomial, a, e)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The field has `2^m` symbols. | A whole number from 1 to 16. |
+| `polynomial` | `number` | bit mask | The field polynomial; bit `i` is the coefficient of `x^i`. | A primitive polynomial of degree `m`. |
+| `a` | `number` | symbol | A symbol of the field. | From 0 to `2^m - 1`. |
+| `e` | `number \| bigint` | none | The power. | A whole number from 0 to 2^64 - 1. |
+
+**Result:** `number`. The power `a^e`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when the field, a symbol, a length or an erasure place is not valid. Every number must be a whole number from 0 to 4294967295. The error names the argument and the limit. Correct the input.
+
+**Example:**
+
+```js
+console.log(m.f64.gf2mPow(8, 285, 2, 8n));
+```
+
+Printed:
+
+```text
+29
+```
+
+**Method:** It squares and multiplies.
+
+### `gf2mInv`
+
+**In plain words:** Finds the inverse of a non-zero symbol of GF(2^m).
+
+**Call:** `m.f64.gf2mInv(m, polynomial, a)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The field has `2^m` symbols. | A whole number from 1 to 16. |
+| `polynomial` | `number` | bit mask | The field polynomial; bit `i` is the coefficient of `x^i`. | A primitive polynomial of degree `m`. |
+| `a` | `number` | symbol | A symbol of the field. | From 0 to `2^m - 1`. |
+
+**Result:** `number`. The symbol `b` with `a * b = 1`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `no_inverse` when `a` is 0. Every number must be a whole number from 0 to 4294967295. The error names the argument and the limit. Correct the input.
+
+**Example:**
+
+```js
+console.log(m.f64.gf2mInv(8, 285, 2));
+```
+
+Printed:
+
+```text
+142
+```
+
+**Method:** It takes `a^(2^m - 2)`.
+
+### `gf2mFillTables`
+
+**In plain words:** Builds the exponent table and the logarithm table of GF(2^m).
+
+**Call:** `m.f64.gf2mFillTables(m, polynomial)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The field has `2^m` symbols. | A whole number from 1 to 16. |
+| `polynomial` | `number` | bit mask | The field polynomial; bit `i` is the coefficient of `x^i`. | A primitive polynomial of degree `m`. |
+
+**Result:** `{ exp: number[], log: number[] }`. Two lists of `exp` has `2^m - 1` symbols and `log` has `2^m`. `exp[i]` is `x^i`, and `log[s]` is the `i` with `x^i = s`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when the field, a symbol, a length or an erasure place is not valid. Every number must be a whole number from 0 to 4294967295. The error names the argument and the limit. Correct the input.
+
+**Example:**
+
+```js
+console.log(m.f64.gf2mFillTables(2, 7));
+```
+
+Printed:
+
+```text
+{ exp: [ 1, 2, 3 ], log: [ 0, 0, 1, 2 ] }
+```
+
+**Method:** It runs through the powers of `x`.
+
+### `gf2mMulTables`
+
+**In plain words:** Multiplies two symbols by the tables of `gf2mFillTables`.
+
+**Call:** `m.f64.gf2mMulTables(m, polynomial, a, b, exp, log)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The field has `2^m` symbols. | A whole number from 1 to 16. |
+| `polynomial` | `number` | bit mask | The field polynomial; bit `i` is the coefficient of `x^i`. | A primitive polynomial of degree `m`. |
+| `a` | `number` | symbol | A symbol of the field. | From 0 to `2^m - 1`. |
+| `b` | `number` | symbol | A symbol of the field. | From 0 to `2^m - 1`. |
+| `exp` | `number[]` | symbols | The exponent table of `gf2mFillTables`. | `2^m - 1` symbols. |
+| `log` | `number[]` | symbols | The logarithm table of `gf2mFillTables`. | `2^m` symbols. |
+
+**Result:** `number`. The product `a * b`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when the field, a symbol, a length or an erasure place is not valid. Every number must be a whole number from 0 to 4294967295. The error names the argument and the limit. Correct the input.
+
+**Example:**
+
+```js
+const t = m.f64.gf2mFillTables(4, 19);
+console.log(m.f64.gf2mMulTables(4, 19, 7, 9, t.exp, t.log));
+```
+
+Printed:
+
+```text
+10
+```
+
+**Method:** It adds the logarithms.
+
+### `rs2mGenerator`
+
+**In plain words:** Gives the generator polynomial of a Reed-Solomon code over GF(2^m).
+
+**Call:** `m.f64.rs2mGenerator(m, polynomial, parity, firstRoot)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The field has `2^m` symbols. | A whole number from 1 to 16. |
+| `polynomial` | `number` | bit mask | The field polynomial; bit `i` is the coefficient of `x^i`. | A primitive polynomial of degree `m`. |
+| `parity` | `number` | symbols | The number of parity symbols, `n - k`. | At least 1 and below `2^m`. |
+| `firstRoot` | `number` | none | The power of `x` of the first root of the generator. | A whole number. |
+
+**Result:** `number[]`. `parity + 1` symbols, lowest power first. The polynomial is the product of `x - a^(firstRoot + i)` for `i` below `parity`.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when the field, a symbol, a length or an erasure place is not valid. Every number must be a whole number from 0 to 4294967295. The error names the argument and the limit. Correct the input.
+
+**Example:**
+
+```js
+console.log(m.f64.rs2mGenerator(4, 19, 4, 0));
+```
+
+Printed:
+
+```text
+[ 12, 1, 3, 15, 1 ]
+```
+
+**Method:** It multiplies the factors one by one.
+
+### `rs2mEncode`
+
+**In plain words:** Encodes a message of `k` symbols into a word of `n` symbols. The `n - k` parity symbols come first.
+
+**Call:** `m.f64.rs2mEncode(m, polynomial, n, k, firstRoot, message)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The field has `2^m` symbols. | A whole number from 1 to 16. |
+| `polynomial` | `number` | bit mask | The field polynomial; bit `i` is the coefficient of `x^i`. | A primitive polynomial of degree `m`. |
+| `n` | `number` | symbols | The length of the word. | At most `2^m - 1`. |
+| `k` | `number` | symbols | The length of the message. | Below `n`. |
+| `firstRoot` | `number` | none | The power of `x` of the first root of the generator. | A whole number. |
+| `message` | `number[]` | symbols | The message, lowest power first. | `k` symbols of the field. |
+
+**Result:** `number[]`. The word of `n` symbols.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when the field, a symbol, a length or an erasure place is not valid. Every number must be a whole number from 0 to 4294967295. The error names the argument and the limit. Correct the input.
+
+**Example:**
+
+```js
+console.log(m.f64.rs2mEncode(4, 19, 15, 11, 0, [7, 14, 14, 2, 8, 14, 8, 11, 5, 14, 2]));
+```
+
+Printed:
+
+```text
+[
+   4,  3, 10,  4, 7, 14,
+  14,  2,  8, 14, 8, 11,
+   5, 14,  2
+]
+```
+
+**Method:** It divides the shifted message by the generator and keeps the remainder.
+
+### `rs2mSyndromes`
+
+**In plain words:** Computes the `n - k` check values of a word. They are all 0 when the word is a code word.
+
+**Call:** `m.f64.rs2mSyndromes(m, polynomial, n, k, firstRoot, word)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The field has `2^m` symbols. | A whole number from 1 to 16. |
+| `polynomial` | `number` | bit mask | The field polynomial; bit `i` is the coefficient of `x^i`. | A primitive polynomial of degree `m`. |
+| `n` | `number` | symbols | The length of the word. | At most `2^m - 1`. |
+| `k` | `number` | symbols | The length of the message. | Below `n`. |
+| `firstRoot` | `number` | none | The power of `x` of the first root of the generator. | A whole number. |
+| `word` | `number[]` | symbols | The word, parity first. | `n` symbols of the field. |
+
+**Result:** `number[]`. The `n - k` syndromes.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when the field, a symbol, a length or an erasure place is not valid. Every number must be a whole number from 0 to 4294967295. The error names the argument and the limit. Correct the input.
+
+**Example:**
+
+```js
+console.log(m.f64.rs2mSyndromes(4, 19, 15, 11, 0, [4, 3, 10, 4, 7, 14, 14, 2, 8, 11, 8, 11, 15, 14, 2]));
+```
+
+Printed:
+
+```text
+[ 15, 8, 6, 7 ]
+```
+
+**Method:** It evaluates the word at the roots of the generator.
+
+### `rs2mDecode`
+
+**In plain words:** Repairs a received word that has errors and lost symbols. Pass the places of the lost symbols in `erasures`, or an empty list.
+
+**Call:** `m.f64.rs2mDecode(m, polynomial, n, k, firstRoot, word, erasures)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The field has `2^m` symbols. | A whole number from 1 to 16. |
+| `polynomial` | `number` | bit mask | The field polynomial; bit `i` is the coefficient of `x^i`. | A primitive polynomial of degree `m`. |
+| `n` | `number` | symbols | The length of the word. | At most `2^m - 1`. |
+| `k` | `number` | symbols | The length of the message. | Below `n`. |
+| `firstRoot` | `number` | none | The power of `x` of the first root of the generator. | A whole number. |
+| `word` | `number[]` | symbols | The word, parity first. | `n` symbols of the field. |
+| `erasures` | `number[]` | places | The places of the lost symbols, counted from 0. | No place twice; each below `n`. |
+
+**Result:** `{ errors: number, codeword: number[] }`. The number of repaired symbols and the repaired word.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `decoding_failure` when the word has more errors than the code can repair. Every number must be a whole number from 0 to 4294967295. The error names the argument and the limit. Correct the input.
+
+**Example:**
+
+```js
+console.log(m.f64.rs2mDecode(4, 19, 15, 11, 0, [4, 3, 10, 6, 7, 14, 14, 2, 8, 14, 8, 11, 14, 14, 2], [3, 12]));
+```
+
+Printed:
+
+```text
+{
+  errors: 2,
+  codeword: [
+     4,  3, 10,  4, 7, 14,
+    14,  2,  8, 14, 8, 11,
+     5, 14,  2
+  ]
+}
+```
+
+**Method:** It finds the error places and values with the Berlekamp-Massey method.
+
+### `rs2mEncodeBytes`
+
+**In plain words:** Encodes bytes like `rs2mEncode`. The field must have `m = 8`.
+
+**Call:** `m.f64.rs2mEncodeBytes(m, polynomial, n, k, firstRoot, message)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The field has `2^m` symbols. | A whole number from 1 to 16. |
+| `polynomial` | `number` | bit mask | The field polynomial; bit `i` is the coefficient of `x^i`. | A primitive polynomial of degree `m`. |
+| `n` | `number` | symbols | The length of the word. | At most `2^m - 1`. |
+| `k` | `number` | symbols | The length of the message. | Below `n`. |
+| `firstRoot` | `number` | none | The power of `x` of the first root of the generator. | A whole number. |
+| `message` | `number[]` | bytes | The message, lowest power first. | `k` values from 0 to 255. |
+
+**Result:** `number[]`. The word of `n` byte values.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when the field, a symbol, a length or an erasure place is not valid. Every number must be a whole number from 0 to 4294967295. The error names the argument and the limit. Correct the input.
+
+**Example:**
+
+```js
+console.log(m.f64.rs2mEncodeBytes(8, 285, 9, 5, 0, [1, 2, 3, 4, 5]));
+```
+
+Printed:
+
+```text
+[
+  237, 140, 1, 97, 1,
+    2,   3, 4,  5
+]
+```
+
+**Method:** It is `rs2mEncode` on byte symbols.
+
+### `rs2mSyndromesBytes`
+
+**In plain words:** Computes the check values of a byte word. The field must have `m = 8`.
+
+**Call:** `m.f64.rs2mSyndromesBytes(m, polynomial, n, k, firstRoot, word)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The field has `2^m` symbols. | A whole number from 1 to 16. |
+| `polynomial` | `number` | bit mask | The field polynomial; bit `i` is the coefficient of `x^i`. | A primitive polynomial of degree `m`. |
+| `n` | `number` | symbols | The length of the word. | At most `2^m - 1`. |
+| `k` | `number` | symbols | The length of the message. | Below `n`. |
+| `firstRoot` | `number` | none | The power of `x` of the first root of the generator. | A whole number. |
+| `word` | `number[]` | bytes | The word, parity first. | `n` values from 0 to 255. |
+
+**Result:** `number[]`. The `n - k` syndromes.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `invalid_input` when the field, a symbol, a length or an erasure place is not valid. Every number must be a whole number from 0 to 4294967295. The error names the argument and the limit. Correct the input.
+
+**Example:**
+
+```js
+console.log(m.f64.rs2mSyndromesBytes(8, 285, 9, 5, 0, [0, 0, 0, 0, 1, 2, 3, 4, 5]));
+```
+
+Printed:
+
+```text
+[ 1, 195, 146, 182 ]
+```
+
+**Method:** It is `rs2mSyndromes` on byte symbols.
+
+### `rs2mDecodeBytes`
+
+**In plain words:** Repairs a byte word like `rs2mDecode`. The field must have `m = 8`.
+
+**Call:** `m.f64.rs2mDecodeBytes(m, polynomial, n, k, firstRoot, word, erasures)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | `number` | bits | The field has `2^m` symbols. | A whole number from 1 to 16. |
+| `polynomial` | `number` | bit mask | The field polynomial; bit `i` is the coefficient of `x^i`. | A primitive polynomial of degree `m`. |
+| `n` | `number` | symbols | The length of the word. | At most `2^m - 1`. |
+| `k` | `number` | symbols | The length of the message. | Below `n`. |
+| `firstRoot` | `number` | none | The power of `x` of the first root of the generator. | A whole number. |
+| `word` | `number[]` | bytes | The word, parity first. | `n` values from 0 to 255. |
+| `erasures` | `number[]` | places | The places of the lost symbols, counted from 0. | No place twice; each below `n`. |
+
+**Result:** `{ errors: number, codeword: number[] }`. The number of repaired symbols and the repaired word.
+
+**Errors:** It throws `FiniteFieldsCodesError` with code `decoding_failure` when the word has more errors than the code can repair. Every number must be a whole number from 0 to 4294967295. The error names the argument and the limit. Correct the input.
+
+**Example:**
+
+```js
+const w = [...m.f64.rs2mEncodeBytes(8, 285, 9, 5, 0, [1, 2, 3, 4, 5])];
+w[6] ^= 1;
+console.log(m.f64.rs2mDecodeBytes(8, 285, 9, 5, 0, w, []));
+```
+
+Printed:
+
+```text
+{
+  errors: 1,
+  codeword: [
+    237, 140, 1, 97, 1,
+      2,   3, 4,  5
+  ]
+}
+```
+
+**Method:** It is `rs2mDecode` on byte symbols.
 
 ## Errors
 
