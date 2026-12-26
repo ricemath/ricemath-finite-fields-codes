@@ -74,7 +74,8 @@ def _int(value: int, kind: type) -> int:
 
 def _array(values: Sequence[int], kind: type) -> ctypes.Array:
     """Copy a checked list into a C array of at least one place."""
-    array = (kind * max(1, len(values)))()
+    array_type = ctypes.ARRAY(kind, max(1, len(values)))  # type: ignore[arg-type]
+    array = array_type()
     array[: len(values)] = [_int(v, kind) for v in values]
     return array
 

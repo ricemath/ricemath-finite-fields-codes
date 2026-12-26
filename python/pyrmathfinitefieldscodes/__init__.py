@@ -12,7 +12,7 @@ from types import ModuleType
 from . import _types
 from ._types import FUNCTIONS
 
-__all__ = list(FUNCTIONS)
+__all__: list[str] = list(FUNCTIONS)
 BinaryDecoded, QrGenerators, Factor = (
     _types.BinaryDecoded,
     _types.QrGenerators,
