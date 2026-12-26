@@ -139,8 +139,7 @@ is
       Generator     : Poly.Vector;
       Output_Length : Natural;
       Messages      : out U64;
-      Status        : out Error)
-   is
+      Status        : out Error) is
    begin
       Messages := 1;
       Status := (Kind => Ok);
@@ -272,14 +271,13 @@ is
       Output : in out Count_Vector;
       Status : out Error)
    is
-      Size, Total : U128 := 0;
-      Size_Ok     : Boolean := True;
-      Divisor     : Int128;
-      Sum, Term   : Int128;
-      Fits        : Boolean;
-      K_Value     : Int128_Result;
-      Quotient    : Int128;
-      Bad_A       : constant Error :=
+      Size      : U128;
+      Divisor   : Int128;
+      Sum, Term : Int128;
+      Fits      : Boolean;
+      K_Value   : Int128_Result;
+      Quotient  : Int128;
+      Bad_A     : constant Error :=
         Invalid ("a", "must be a distribution of size q^k");
    begin
       Check_Macwilliams_Input (Q, N, K, A, Output'Length, Size, Status);

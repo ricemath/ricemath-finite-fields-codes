@@ -277,8 +277,7 @@ is
       Word          : Poly.Vector;
       Erasures      : Position_Vector;
       Output_Length : Natural;
-      Status        : out Error)
-   is
+      Status        : out Error) is
    begin
       Status := Check_Code (F, N, K, Alpha);
       if Status.Kind /= Ok then

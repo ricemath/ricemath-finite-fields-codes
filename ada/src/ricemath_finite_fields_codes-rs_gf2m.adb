@@ -607,7 +607,6 @@ is
       Ratio   : Symbol;
       Clean   : Boolean := True;
       Term    : Symbol_Vector (0 .. Size - 1) := [others => 0];
-      Inv_L   : Symbol_Result;
       Fail    : constant Error := (Kind => Decoding_Failure);
    begin
       Pos := [others => 0];
