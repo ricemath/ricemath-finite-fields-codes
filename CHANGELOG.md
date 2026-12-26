@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gate: when the Ada step `gnatcheck` fails, the gate prints each finding of `gnatcheck.out` (file, line, column and rule), or the output and the path it looked for; an old `gnatcheck.out` is deleted before the step.
 - Ada: 12 new functions, native code with no C call: `Ntt.Convolve_Cyclic_Mod`, the new package `Bounds` (`Sphere_Volume`, `Singleton_Bound`, `Hamming_Bound`, `Gilbert_Varshamov_Bound`, `Plotkin_Bound`, `Griesmer_Length`), the new package `Hamming` (`Hamming_Syndrome`, `Extended_Hamming_Encode`, `Extended_Hamming_Decode`) and the new package `Irreducible_Search` (`First_Irreducible`, `First_Primitive`). A replay test of `tests/fixtures/values.tsv` and `tests/data/ntt_more.tsv` covers them, and `ada/tests/coverage.test.mjs` fails when a function of the C header is neither in the Ada folder nor named on the Ada page.
 - Go: new function `ConvolveCyclicMod`. Excel: new functions `NTT_ROOT`, `CONVOLVE_CYCLIC_MOD` and `GF2M_ADD`, `GF2M_MUL`, `GF2M_POW`, `GF2M_INV`, `GF2M_FILL_TABLES`, `GF2M_MUL_TABLES` (the WebAssembly module and the JavaScript package have them too). C# already had `ntt_root` and `convolve_cyclic_mod`. The Ada functions are not written yet.
 - Excel XLL: the 13 functions `gf2m_*` and `rs2m_*` are now UDFs (`FFCODES.GF2M_ADD` to `FFCODES.RS2M_DECODE_BYTES`), with a replay test of `tests/data/rs_gf2m.tsv`, an invalid-input test and a coverage check of the C header, `excel-xll/tests/check_coverage.py`. None of the 13 needs a callback, so none is left out.
@@ -11,6 +12,8 @@
 - R, Perl and Java: the 13 functions `gf2m_*` and `rs2m_*` (fields of 2^m elements and Reed-Solomon codes over them) are now in each language, with a replay test of `tests/data/rs_gf2m.tsv` and a coverage test of the C header.
 - Package: the crate include list now holds `/benches/**`, so the source package has every `[[bench]]` file; `tools/check_package_files.py` (in the gate) fails when a named bench, test or example is not packed.
 - Python: the workflow `wheels.yml` builds a source package (it needs no built C library) and wheels for free-threaded Python 3.14t; both are artifacts named `extra-...` and are not published.
+- WebAssembly and JavaScript: the 13 `rs_gf2m` functions (call numbers 60 to 72, `gf2mAdd` to `rs2mDecodeBytes`), with a replay test of the reference file.
+- Go and Ada: native ports of the `rs_gf2m` functions (Reed-Solomon over GF(2^m), with byte versions).
 - New Rust module `rs_gf2m`: Reed-Solomon codes over the fields with 2^m elements (m 2 to 16, bytes with m = 8): the field `Gf2m`, `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes` and an errors-and-erasures decoder `rs2m_decode`, with byte versions.
 - C library: 13 new exports for the `rs_gf2m` functions (`gf2m_*`, `rs2m_*`), with a replay test of the reference file; the other languages follow.
 - C release: new archives for Windows on ARM64 and for the processor levels x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.

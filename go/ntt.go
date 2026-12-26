@@ -82,14 +82,7 @@ func nttRoot(f Fp, n int) (uint32, error) {
 // data holds n values below p (unitless), n a power of two that divides p-1; root has order n.
 // It returns InvalidInputError named "data" or "root" for bad input. Every value is exact.
 func Ntt(f Fp, data []uint32, root uint32) error {
-	n, err := nttCheckLength(f, len(data), "data")
-	if err != nil {
-		return err
-	}
-	if err = nttCheckValues(f, "data", data); err != nil {
-		return err
-	}
-	if err = nttCheckRoot(f, n, root); err != nil {
+	if _, err := nttCheckAll(f, data, root); err != nil {
 		return err
 	}
 	nttTransform(f, data, root)
@@ -98,17 +91,28 @@ func Ntt(f Fp, data []uint32, root uint32) error {
 
 // Intt undoes Ntt in place; give it the same root. Inputs and errors are as for Ntt. Every value is exact.
 func Intt(f Fp, data []uint32, root uint32) error {
-	n, err := nttCheckLength(f, len(data), "data")
+	n, err := nttCheckAll(f, data, root)
 	if err != nil {
 		return err
 	}
-	if err = nttCheckValues(f, "data", data); err != nil {
-		return err
-	}
-	if err = nttCheckRoot(f, n, root); err != nil {
-		return err
-	}
 	return nttInverse(f, data, root, n)
+}
+
+// nttCheckAll checks the length, the values and the root of an in-place transform and returns the length.
+func nttCheckAll(f Fp, data []uint32, root uint32) (uint64, error) {
+	n, err := nttCheckLength(f, len(data), "data")
+	if err != nil {
+		return 0, err
+	}
+	valuesErr := nttCheckValues(f, "data", data)
+	if valuesErr != nil {
+		return 0, valuesErr
+	}
+	rootErr := nttCheckRoot(f, n, root)
+	if rootErr != nil {
+		return 0, rootErr
+	}
+	return n, nil
 }
 
 // nttInverse applies the transform with the inverse of root, then divides every entry by n.
@@ -153,15 +157,15 @@ func ConvolveMod(f Fp, a, b, out, scratch []uint32) (int, error) {
 	if err != nil {
 		return 0, &InvalidInputError{Name: "n", Reason: "transform length must divide p - 1"}
 	}
-	if err := checkRoom("out", out, n); err != nil {
-		return 0, err
+	if outErr := checkRoom("out", out, n); outErr != nil {
+		return 0, outErr
 	}
-	if err := checkRoom("scratch", scratch, n); err != nil {
-		return 0, err
+	if scratchErr := checkRoom("scratch", scratch, n); scratchErr != nil {
+		return 0, scratchErr
 	}
-	root, err := nttRoot(f, n)
-	if err != nil {
-		return 0, err
+	root, rootErr := nttRoot(f, n)
+	if rootErr != nil {
+		return 0, rootErr
 	}
 	x, y := out[:n], scratch[:n]
 	clear(x)
@@ -173,8 +177,8 @@ func ConvolveMod(f Fp, a, b, out, scratch []uint32) (int, error) {
 	for i := range x {
 		x[i] = f.Mul(x[i], y[i])
 	}
-	if err = nttInverse(f, x, root, n64); err != nil {
-		return 0, err
+	if invErr := nttInverse(f, x, root, n64); invErr != nil {
+		return 0, invErr
 	}
 	return m, nil
 }

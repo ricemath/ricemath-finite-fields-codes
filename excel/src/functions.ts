@@ -549,10 +549,10 @@ export function gf2m_inv(m: number, polynomial: number, a: number): number {
 export function gf2m_fill_tables(m: number, polynomial: number): Range {
   return call(() => {
     const result = engine().f64.gf2mFillTables(u32(m, "m"), u32(polynomial, "polynomial"));
-    const half = result.length / 2;
-    return Array.from({ length: half }, (_, i): number[] => [
-      result[i] ?? 0,
-      result[half + i] ?? 0,
+    const rows = result.log.length;
+    return Array.from({ length: rows }, (_, i): number[] => [
+      result.exp[i] ?? 0,
+      result.log[i] ?? 0,
     ]);
   });
 }

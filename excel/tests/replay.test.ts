@@ -109,7 +109,10 @@ await test("Given invalid integers or short capacities, when new bindings run, t
   assert.deepEqual(functions.mul(5, [[1], [2]], [[3, 4]], [[0, 0, 0]]), [[3], [0], [3]]);
 });
 const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
-const members = Object.keys(module.f64).filter((name): boolean => name !== "call");
+// The rs2m_* functions are not in the add-in yet (the Excel page says so).
+const members = Object.keys(module.f64).filter(
+  (name): boolean => name !== "call" && !name.startsWith("rs2m"),
+);
 function customName(member: string): string {
   return member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`).replace(/^poly_/, "");
 }

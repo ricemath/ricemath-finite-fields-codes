@@ -10,6 +10,7 @@ with Bch_Decode_Tests;
 with Irreducible_Tests;
 with More_Tests;
 with Reed_Tests;
+with Rs_Gf2m_Tests;
 with Factor_Tests;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
@@ -398,6 +399,8 @@ procedure Test_Runner is
         (T, Bch_Decode_Tests.Run'Access, "BCH decoder");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Reed_Tests.Run'Access, "Reed-Muller and Reed-Solomon");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Rs_Gf2m_Tests.Run'Access, "Reed-Solomon over GF(2^m)");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Factor_Tests.Run'Access, "Square-free, factor and weights");
       AUnit.Test_Cases.Registration.Register_Routine

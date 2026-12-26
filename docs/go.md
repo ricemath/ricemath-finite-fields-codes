@@ -157,6 +157,29 @@ Without a C compiler, the gate runs tests and benchmarks with `CGO_ENABLED=0`. C
 Run `go test -race -run 'Example|Docs' -v ./...` from `go/` for the examples and document checks.
 `TestDocsGoHoldsTheExample` checks snippets, output (reporting changed document lines), required sections and unfinished text. `TestDocsGoNamesEveryFunction` reads the existing parity map.
 
+## Reed-Solomon over GF(2^m)
+
+These functions are in `go/rs_gf2m.go`. The field is the value `Gf2m` from `NewGf2m(m, polynomial)`. Symbols are `uint16` (`byte` for the byte versions, which need `m = 8`). Go allocates the work memory, so the functions have no `scratch` argument. Errors are the usual error types; `errors.Is(err, ErrDecodingFailure)` tests a failed decoding. The plain call comes first: encode, then decode.
+
+```text
+f, _ := NewGf2m(8, 0x11D)
+Rs2mEncodeBytes(f, 255, 239, 0, message, word)
+changed, err := Rs2mDecodeBytes(f, 255, 239, 0, word, nil, fixed)
+```
+
+The example `ExampleRs2mEncode` in `go/rs_gf2m_test.go` runs this call under `go test` and checks its output `2 <nil> true` (two damaged symbols repaired). `TestRs2mReplaysTheReferenceRows` replays `tests/data/rs_gf2m.tsv` exactly, and `TestRs2mInvalidInput` tests invalid input.
+
+| Rust (`rs_gf2m::`) | Go | Result |
+|---|---|---|
+| `Gf2m::new` | `NewGf2m` | field; error for `m` or a polynomial where `x` is not primitive |
+| `Gf2m::{m, polynomial, order}` | `M`, `Polynomial`, `Order` | numbers |
+| `Gf2m::add`, `mul`, `pow`, `inv` | `Add`, `Mul`, `Pow`, `Inv` | symbol; `NoInverseError` for 0 |
+| `Gf2m::fill_tables`, `mul_tables` | `FillTables`, `MulTables` | tables; symbol |
+| `rs2m_generator` | `Rs2mGenerator` | coefficient count |
+| `rs2m_encode`, `rs2m_encode_bytes` | `Rs2mEncode`, `Rs2mEncodeBytes` | word, parity first |
+| `rs2m_syndromes`, `rs2m_syndromes_bytes` | `Rs2mSyndromes`, `Rs2mSyndromesBytes` | `n - k` syndromes |
+| `rs2m_decode`, `rs2m_decode_bytes` | `Rs2mDecode`, `Rs2mDecodeBytes` | changed symbol count; `DecodingFailureError` |
+
 ## Example
 
 These are function bodies from `go/example_test.go`; import the package above, `fmt`, and (for the error example) `errors`. The file also checks degree, BCH decode and Hamming encode examples.
