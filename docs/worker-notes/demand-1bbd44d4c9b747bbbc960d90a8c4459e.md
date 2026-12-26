@@ -3,3 +3,4 @@
 - Run only focused tests, not the whole gate (time limit).
 - Edited griesmer_length loop (early exit when power>=d). Next: add test in tests/bounds.rs, run focused tests.
 - Added tests (large-k, grid equivalence), CHANGELOG, doc comment. Focused tests passed (before grid test). Next: docs/ note, run tests.
+- Doc comment wrapped, docs/methods/bounds.md note added. Bounds tests run. Next: commit.

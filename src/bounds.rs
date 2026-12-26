@@ -332,7 +332,8 @@ pub fn plotkin_bound(n: u32, d: u32) -> Result<u128, Error> {
 ///
 /// Returns the Griesmer lower bound on length, `sum ceil(d/q^i)`, for a linear code.
 ///
-/// The loop stops at the first term `q^i >= d`; the remaining terms are each 1, so large `k` costs no more time than small `k`.
+/// The loop stops at the first term `q^i >= d`. Each remaining term is 1, so the rest of the sum
+/// is a count and a large `k` costs no more time than a small one.
 ///
 /// # Usage
 /// Use it for the least length of a linear `[n, k, d]` code; for code size at a fixed length, use
