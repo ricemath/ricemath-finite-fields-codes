@@ -332,6 +332,9 @@ pub fn plotkin_bound(n: u32, d: u32) -> Result<u128, Error> {
 ///
 /// Returns the Griesmer lower bound on length, `sum ceil(d/q^i)`, for a linear code.
 ///
+/// The loop stops at the first term `q^i >= d`. Each remaining term is 1, so the rest of the sum
+/// is a count and a large `k` costs no more time than a small one.
+///
 /// # Usage
 /// Use it for the least length of a linear `[n, k, d]` code; for code size at a fixed length, use
 /// [`singleton_bound`] or [`hamming_bound`]. `q >= 2` is the field size, `k >= 1` the dimension in
@@ -367,10 +370,19 @@ pub fn griesmer_length(q: u32, k: u32, d: u64) -> Result<u64, Error> {
     if d == 0 {
         return Err(invalid("d", "must be at least 1"));
     }
+    let distance = u128::from(d);
     let mut power = 1_u128;
     let mut total = 0_u128;
-    for _ in 0..k {
-        let distance = u128::from(d);
+    // Once q^i >= d every remaining term ceil(d / q^i) is exactly 1, so the rest of the
+    // sum is the count of remaining terms. This keeps the loop short for a large k.
+    for i in 0..k {
+        if power >= distance {
+            let remaining = u128::from(k - i);
+            total = total
+                .checked_add(remaining)
+                .ok_or(Error::Overflow { reason: "length" })?;
+            break;
+        }
         total = total
             .checked_add(distance / power + u128::from(distance % power != 0))
             .ok_or(Error::Overflow { reason: "length" })?;
