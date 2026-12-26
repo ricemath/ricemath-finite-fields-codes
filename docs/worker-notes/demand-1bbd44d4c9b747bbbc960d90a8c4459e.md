@@ -1,0 +1,1 @@
+- Plan: fix griesmer_length in src/bounds.rs to stop at first term equal to 1 and add remaining count with overflow check; fix cargo fmt diff in tests/bounds.rs; run focused tests.

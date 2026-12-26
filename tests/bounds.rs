@@ -146,10 +146,7 @@ fn input_checks_and_overflow_edges() {
 #[test]
 fn griesmer_length_is_fast_for_a_large_k() {
     let start = std::time::Instant::now();
-    assert_eq!(
-        griesmer_length(2, 2_147_483_647, 1).unwrap(),
-        2_147_483_647
-    );
+    assert_eq!(griesmer_length(2, 2_147_483_647, 1).unwrap(), 2_147_483_647);
     assert!(start.elapsed() < std::time::Duration::from_secs(1));
 }
 
@@ -164,7 +161,11 @@ fn griesmer_length_matches_the_term_sum_on_a_grid() {
                     expected += d.div_ceil(power);
                     power = power.saturating_mul(u64::from(q));
                 }
-                assert_eq!(griesmer_length(q, k, d).unwrap(), expected, "q={q} k={k} d={d}");
+                assert_eq!(
+                    griesmer_length(q, k, d).unwrap(),
+                    expected,
+                    "q={q} k={k} d={d}"
+                );
             }
         }
     }

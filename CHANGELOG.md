@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `griesmer_length` stops summing at the first power `q^i >= d` and adds the count of the remaining terms (each is 1), with an overflow check: `griesmer_length(2, 2147483647, 1)` returns at once. Results are unchanged.
 - Package: the gate and `release-ci.yml` test the unpacked crate package (`cargo test` with no python3, node or git); `include` leaves out the tests that read the repository or start another program.
 
 - CI: the workflow `gate` runs for pushes to `main`, `dev-*` and `release/**` and for tags and pull requests only; a push of a `task/...` branch no longer starts a run, and a newer run of the same branch cancels the older one (not for tags and release branches).
