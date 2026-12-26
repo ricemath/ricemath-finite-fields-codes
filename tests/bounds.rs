@@ -147,7 +147,7 @@ fn input_checks_and_overflow_edges() {
 fn griesmer_length_is_fast_for_a_large_k() {
     let start = std::time::Instant::now();
     assert_eq!(griesmer_length(2, 2_147_483_647, 1).unwrap(), 2_147_483_647);
-    assert!(start.elapsed() < std::time::Duration::from_secs(1));
+    assert!(start.elapsed() < core::time::Duration::from_secs(1));
 }
 
 #[test]
