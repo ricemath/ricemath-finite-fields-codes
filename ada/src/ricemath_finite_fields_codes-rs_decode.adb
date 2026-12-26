@@ -313,12 +313,12 @@ is
       Dummy                              : Poly.Vector (0 .. Max_Degree - 1);
    begin
       Changed := 0;
-      Count := N - K;
       Check_Erasure_Input
         (F, N, K, Alpha, Word, Erasures, Output'Length, Status);
       if Status.Kind /= Ok then
          return;
       end if;
+      Count := N - K;
       Erasure_Locator (F, Alpha, Erasures, Gamma, Status);
       if Status.Kind /= Ok then
          return;
