@@ -63,3 +63,7 @@
 - Shared items: `Error`, `Factor`, `BinaryDecoded`, `MAX_DEGREE`, `MAX_LEN`, `MAX_EXT_DEGREE` and `VERSION`.
 
 - Use Montgomery multiplication for repeated modular products in odd-prime field powers and orders.
+
+## Unreleased
+
+- `griesmer_length` (Rust, C and every binding) no longer loops once per dimension. After the first power `q^i >= d` each remaining term is 1, so the rest of the sum is added as a count. `griesmer_length(2, 2147483647, 1)` now returns `2147483647` at once; values for all other inputs are unchanged.

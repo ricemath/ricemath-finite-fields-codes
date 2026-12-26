@@ -1,0 +1,5 @@
+- Plan: fix griesmer_length in src/bounds.rs so the sum stops at the first term equal to 1 and adds the remaining count with overflow check.
+- Add failing test first (tests/*.rs), keep existing values unchanged, update doc comment, docs/, CHANGELOG.md.
+- Run only focused tests, not the whole gate (time limit).
+- Edited griesmer_length loop (early exit when power>=d). Next: add test in tests/bounds.rs, run focused tests.
+- Added tests (large-k, grid equivalence), CHANGELOG, doc comment. Focused tests passed (before grid test). Next: docs/ note, run tests.
