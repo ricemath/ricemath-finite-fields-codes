@@ -2,15 +2,42 @@
 """Per-call C diagnostics exposed as Python exceptions."""
 
 from enum import IntEnum
+from typing import TYPE_CHECKING, Final
 
 from ._native import LIB, ErrorDetail
 
-KINDS = [LIB.rm_finitefieldscodes_error_kind_name(i).decode().upper() for i in range(1, 10)]
-ErrorKind = IntEnum("ErrorKind", KINDS)
+KINDS: Final[list[str]] = [
+    LIB.rm_finitefieldscodes_error_kind_name(i).decode().upper() for i in range(1, 10)
+]
+
+if TYPE_CHECKING:
+    # The runtime enum is built from the C kind names; this static twin gives type checkers its members.
+    class ErrorKind(IntEnum):
+        """The nine native error kinds; the value is the low byte of a C status."""
+
+        INVALID_INPUT = 1
+        BUFFER_TOO_SMALL = 2
+        NO_INVERSE = 3
+        NO_VALUE = 4
+        OVERFLOW = 5
+        DECODING_FAILURE = 6
+        NULL_POINTER = 7
+        PANIC = 8
+        UNKNOWN_ERROR = 9
+
+else:
+    ErrorKind = IntEnum("ErrorKind", KINDS)
 
 
 class FiniteFieldsCodesError(Exception):
     """A native failure with its status, position and caller-owned detail."""
+
+    status: int
+    kind: ErrorKind
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
 
     def __init__(self, status: int, detail: ErrorDetail) -> None:
         self.status, self.kind = status, ErrorKind(status & 255)
@@ -23,7 +50,9 @@ class FiniteFieldsCodesError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-BASES = (ValueError,) * 2 + (ArithmeticError,) * 4 + (ValueError, RuntimeError, RuntimeError)
+BASES: Final[tuple[type[Exception], ...]] = (
+    (ValueError,) * 2 + (ArithmeticError,) * 4 + (ValueError, RuntimeError, RuntimeError)
+)
 ERRORS = tuple(
     type(name, (FiniteFieldsCodesError, base), {"__doc__": f"Native {label} failure."})
     for kind, base in zip(ErrorKind, BASES, strict=True)
