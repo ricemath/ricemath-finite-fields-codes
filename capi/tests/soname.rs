@@ -7,16 +7,17 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_finite_fields_codes_capi.so";
 
-/// Return the built shared library: the debug or the release folder of the workspace target.
+/// Return the built shared library: the debug or the release folder of the target folder.
+/// `cargo test` does not build a cdylib, so run `cargo build -p` for the package first.
 fn shared_library() -> PathBuf {
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target"));
+    let target = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .parent()
+        .expect("target folder");
     ["debug", "release"]
         .iter()
         .map(|profile| target.join(profile).join(SHORT))
         .find(|path| path.is_file())
-        .unwrap_or_else(|| panic!("no built {SHORT} under {}", target.display()))
+        .unwrap_or_else(|| panic!("no built {SHORT} under {}; run cargo build first", target.display()))
 }
 
 /// Return the `Library soname` or `Shared library` entries of `readelf -d` for a file.
@@ -52,7 +53,12 @@ fn program_linked_by_full_path_needs_only_short_name() {
     fs::create_dir_all(&dir).expect("create temp folder");
     let src = dir.join("main.c");
     let exe = dir.join("main");
-    fs::write(&src, "int main(void) { return 0; }\n").expect("write C source");
+    // The program calls one function, so that the linker keeps the library in NEEDED.
+    fs::write(
+        &src,
+        "#include <stddef.h>\nconst char *rm_finitefieldscodes_version(void);\nint main(void) { return rm_finitefieldscodes_version() == NULL; }\n",
+    )
+    .expect("write C source");
     let status = Command::new("cc")
         .arg(&src)
         .arg(&lib)
