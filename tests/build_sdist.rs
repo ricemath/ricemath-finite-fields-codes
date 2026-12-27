@@ -73,7 +73,10 @@ fn assert_copies_restored() {
         let root = fs::read(repo().join(name)).expect("root licence file");
         let copy = fs::read(repo().join("python").join(name))
             .unwrap_or_else(|_| panic!("python/{name} was not put back"));
-        assert_eq!(root, copy, "python/{name} differs from the root file after the run");
+        assert_eq!(
+            root, copy,
+            "python/{name} differs from the root file after the run"
+        );
     }
 }
 
@@ -112,7 +115,10 @@ fn failed_build_still_restores_licence_copies() {
     put_copies_in_python();
     let out = scratch("fail");
     let result = run_script(&out, Some("false"));
-    assert!(!result.status.success(), "a failing maturin must fail the script");
+    assert!(
+        !result.status.success(),
+        "a failing maturin must fail the script"
+    );
     assert_copies_restored();
     let _ = fs::remove_dir_all(&out);
 }
@@ -137,7 +143,9 @@ fn no_workflow_runs_maturin_sdist_directly() {
                 continue;
             }
             assert!(
-                !(code.contains("maturin") && code.contains("sdist") && !code.contains("build_sdist")),
+                !(code.contains("maturin")
+                    && code.contains("sdist")
+                    && !code.contains("build_sdist")),
                 "{}:{} runs maturin sdist directly",
                 path.display(),
                 number + 1
@@ -156,8 +164,14 @@ fn sdist_job_copies_no_licence_file() {
     let start = text.find("\n  sdist:\n").expect("sdist job");
     let end = text.find("\n  freethreaded:\n").expect("freethreaded job");
     let job = &text[start..end];
-    assert!(job.contains("tools/python/build_sdist.sh"), "sdist job calls the script");
+    assert!(
+        job.contains("tools/python/build_sdist.sh"),
+        "sdist job calls the script"
+    );
     for name in LICENCES {
-        assert!(!job.contains(&format!("cp {name}")), "sdist job copies {name}");
+        assert!(
+            !job.contains(&format!("cp {name}")),
+            "sdist job copies {name}"
+        );
     }
 }
