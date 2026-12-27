@@ -37,7 +37,9 @@ fn jobs_without_check(text: &str) -> Vec<String> {
         let mut end = rest.len();
         let mut offset = 0;
         for line in rest.split_inclusive('\n') {
-            let is_job_key = line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':');
+            let is_job_key = line.starts_with("  ")
+                && !line.starts_with("   ")
+                && line.trim_end().ends_with(':');
             if offset > 0 && is_job_key {
                 end = offset;
                 break;
@@ -59,13 +61,19 @@ fn every_maturin_build_step_stages_the_licences_first() {
     let text = workflow();
     assert!(text.contains("maturin build"), "wheels.yml builds wheels");
     let missing = steps_without_stage(&text);
-    assert!(missing.is_empty(), "steps without {STAGE} before maturin build: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "steps without {STAGE} before maturin build: {missing:?}"
+    );
 }
 
 #[test]
 fn every_wheel_job_checks_its_wheels_before_upload() {
     let missing = jobs_without_check(&workflow());
-    assert!(missing.is_empty(), "wheel jobs without {CHECK} before upload: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "wheel jobs without {CHECK} before upload: {missing:?}"
+    );
 }
 
 #[test]
@@ -73,7 +81,10 @@ fn sdist_job_does_not_stage_the_licences() {
     let text = workflow();
     let start = text.find("\n  sdist:\n").expect("sdist job");
     let end = text.find("\n  freethreaded:\n").expect("freethreaded job");
-    assert!(!text[start..end].contains(STAGE), "the source package job does not call the staging script");
+    assert!(
+        !text[start..end].contains(STAGE),
+        "the source package job does not call the staging script"
+    );
 }
 
 #[test]
@@ -83,7 +94,9 @@ fn a_changed_copy_without_the_stage_call_is_refused() {
     let changed = text.replacen(&format!("bash {STAGE}\n          python -m pip install \"maturin>=1.7,<2\" pytest\n          (cd python"), "python -m pip install \"maturin>=1.7,<2\" pytest\n          (cd python", 1);
     assert_ne!(changed, text, "the mutation applied");
     assert!(
-        steps_without_stage(&changed).iter().any(|step| step.contains("Build the free-threaded wheel")),
+        steps_without_stage(&changed)
+            .iter()
+            .any(|step| step.contains("Build the free-threaded wheel")),
         "a step without the call is refused"
     );
 }
