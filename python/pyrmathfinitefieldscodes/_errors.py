@@ -31,7 +31,7 @@ class FiniteFieldsCodesError(Exception):
     reason: str
     position: int | None
 
-    def __init__(self, status: int, detail: Any) -> None:  # noqa: ANN401
+    def __init__(self, status: int, detail: Any) -> None:
         # detail is the ctypes ErrorDetail structure built from the C layout; its fields
         # (field, reason, set, expected, ...) are named only at run time, so it stays Any.
         self.status, self.kind = status, ErrorKind(status & 255)
@@ -93,7 +93,7 @@ ERRORS: tuple[type[FiniteFieldsCodesError], ...] = (
 )
 
 
-def check(code: int, detail: Any) -> None:  # noqa: ANN401
+def check(code: int, detail: Any) -> None:
     """Raise the exception corresponding to a nonzero C status."""
     if code:
         raise ERRORS[(code & 255) - 1](code, detail)
