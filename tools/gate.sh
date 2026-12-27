@@ -57,6 +57,22 @@ fi
 bad=$(printf '%s\n' "$tracked" | grep -E "$scratch_re" || true)
 if [ -n "$bad" ]; then fail "tracked scratch, build or object file (git rm it and ignore it): $bad"; fi
 
+step "third-party notices: NOTICE holds the licence texts of the compiled crates (fails when old)"
+python3 -I tools/third_party_notices.py
+python3 -I - <<'NOTICE_COPIES'
+# The npm package and the C archive carry the same three licence files as the root.
+from pathlib import Path
+import re
+root = Path(".")
+build = (root / "wasm/build-npm.sh").read_text(encoding="utf-8")
+assert "for f in LICENSE-MIT LICENSE-APACHE NOTICE" in build, "wasm/build-npm.sh does not copy all three files"
+pkg = (root / "wasm/js/package.json").read_text(encoding="utf-8")
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    assert f'"{name}"' in pkg, f"wasm/js/package.json files lacks {name}"
+capi = (root / ".github/workflows/c-release.yml").read_text(encoding="utf-8")
+assert re.search(r"cp LICENSE-MIT LICENSE-APACHE NOTICE \"\$package/\"", capi), "c-release.yml lacks NOTICE"
+NOTICE_COPIES
+
 step "bibliography register: functions, methods, sources and written files"
 python3 -I tools/bibliography.py --check
 
@@ -627,6 +643,7 @@ if not any(n.startswith("extra-sdist") for n in names) or not any(n.startswith("
     raise SystemExit("wheels.yml: the artifacts of sdist and freethreaded must start with extra-")
 PY_EXTRA
 mkdir -p target/sdist-out
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && maturin sdist --out ../target/sdist-out)
 python3 -I - target/sdist-out <<'PY_SDIST'
 import sys
@@ -771,6 +788,7 @@ step "Python: wheel build with maturin (pyo3 module and ctypes layer), fresh ven
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (the wheel step builds with it)"
 mkdir -p target/wheels target/wheel-run
 find target/wheels -maxdepth 1 -name 'pyrmathfinitefieldscodes-*.whl' -delete
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && maturin build --release --locked --offline --quiet --out ../target/wheels)
 mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfinitefieldscodes-0.1.2-cp311-abi3-*.whl')
 test "${#WHEELS[@]}" -eq 1 || { echo "expected one pyrmathfinitefieldscodes abi3 wheel, found ${#WHEELS[@]}"; exit 1; }
@@ -786,6 +804,12 @@ missing = [package + name for name in layer if package + name not in names]
 native = [n for n in names if re.fullmatch(r"pyrmathfinitefieldscodes/_native_pyo3\.(abi3\.so|pyd)", n)]
 if missing or len(native) != 1:
     sys.exit(f"wheel content: missing ctypes layer files {missing}, pyo3 abi3 extension {native}")
+# The wheel carries the three licence files, equal to the root files.
+archive = zipfile.ZipFile(sys.argv[1])
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    inside = [n for n in archive.namelist() if n.endswith(".dist-info/licenses/" + name)]
+    if len(inside) != 1 or archive.read(inside[0]) != open(name, "rb").read():
+        sys.exit(f"wheel content: {name} is missing or differs from the root file: {inside}")
 PY
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
