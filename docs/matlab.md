@@ -8,7 +8,7 @@ In MATLAB and Octave you call each function as `ricemath.finitefieldscodes.<func
 
 ## Install
 
-The package is in no registry. You build it from a checkout of the repository. Version 0.1.2.
+The package is in no registry. You build it from a checkout of the repository.
 
 - Supported: Octave 8.0.0 or later on Linux, which the tests cover. MATLAB R2018a or later, built by hand with `mex`.
 - You need Rust, Python 3 (for the build only), Octave with `mkoctfile`, and a C compiler.
@@ -1365,7 +1365,7 @@ All results are exact whole numbers. No result is rounded. The tests compared ea
 This list shows only what a MATLAB or Octave user can see. The newest entry is first.
 
 - **Unreleased:** nothing yet.
-- **0.1.1:** the MATLAB and Octave binding is in this repository only. It is in no package registry. The Rust, Python and JavaScript packages have their own releases.
+- The MATLAB and Octave binding is in this repository only. It is in no package registry. The Rust, Python and JavaScript packages have their own releases.
 
 The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/CHANGELOG.md).
 

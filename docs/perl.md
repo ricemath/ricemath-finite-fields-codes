@@ -3221,15 +3221,10 @@ Newest first. These notes show only what a Perl user can see. The [full change l
 
 Nothing yet.
 
-### 0.1.1 (2026-12-08)
+### Current release
 
-- Install the module from CPAN with `cpanm Math::RiceMath::FiniteFieldsCodes`. The module version is 0.1.2. The module is also in this repository, where you can build it from a checkout.
+- Install the module from CPAN with `cpanm Math::RiceMath::FiniteFieldsCodes`. The module is also in this repository, where you can build it from a checkout.
 
-### 0.1.0 (2026-12-08)
-
-- First release of the library: exact finite-field and coding-theory functions that use whole numbers only.
-- Field functions: prime fields and extension fields.
-- Polynomial functions: add, multiply, divide with remainder, greatest common divisor, evaluate and derivative.
 - Factoring: square-free, distinct-degree, equal-degree and full factoring.
 - Irreducible and primitive polynomials: tests and search.
 - Codes: Hamming, extended Hamming, BCH, Reed-Solomon and Reed-Muller, with encode and decode functions.

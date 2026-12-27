@@ -30,8 +30,8 @@ ricemath-finite-fields-codes = "0.1"
 
 The library has versions for other languages:
 
-- Python: `pip install pyrmathfinitefieldscodes` (PyPI, release 0.1.1).
-- JavaScript and TypeScript: `npm install @ricemath/finite-fields-codes` (npm, release 0.1.1).
+- Python: `pip install pyrmathfinitefieldscodes`.
+- JavaScript and TypeScript: `npm install @ricemath/finite-fields-codes`.
 - Perl: `cpanm Math::RiceMath::FiniteFieldsCodes`. See the [Perl install and usage guide](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/perl.md).
 - Go, C, MATLAB and Octave, and Excel: build from a checkout of the repository. Use the page of the language in the **Languages** line above.
 - Ada: the package is not in the Alire index yet, so `alr with ricemath_finite_fields_codes` does not work alone. Use a copy of the repository. The [Ada page](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/ada.md) has the source steps.
@@ -3411,28 +3411,7 @@ Sources and methods: 60 of 104 public functions are complete in the [bibliograph
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/CHANGELOG.md).
 
-### Rust 0.1.2 (2026-12-14)
-
-- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
-- No change to the functions or their results.
-
-### Rust 0.1.1 (2026-12-08)
-
-- A small fix release of the crate `ricemath-finite-fields-codes`.
-
-### Rust 0.1.0 (2026-12-08)
-
-- First release of the crate `ricemath-finite-fields-codes` on crates.io.
-- Exact finite-field and coding-theory functions. They use whole numbers only, no floating point.
-- The library has no dependency, no unsafe code and no heap allocation. It works with `no_std`.
-- Licence: MIT or Apache-2.0, at your option.
-- Field functions: prime fields and extension fields, with add, subtract, multiply, power and inverse.
-- Polynomial functions: add, multiply, divide with remainder, greatest common divisor, evaluate and derivative.
-- Factoring: square-free, distinct-degree, equal-degree and full factoring of polynomials.
-- Irreducible and primitive polynomials: tests and search.
-- Codes: Hamming, extended Hamming, BCH, Reed-Solomon and Reed-Muller. Each has encode and decode functions where it makes sense.
-- Bounds and weights: sphere volume, Singleton, Hamming, Gilbert-Varshamov, Plotkin and Griesmer bounds, weight distribution, Krawtchouk polynomials and the MacWilliams transform.
-- Shared items: `Error`, `Factor`, `BinaryDecoded`, `MAX_DEGREE`, `MAX_LEN`, `MAX_EXT_DEGREE` and `VERSION`.
+- The library has exact finite-field and coding-theory functions. See [CHANGELOG.md](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/CHANGELOG.md) for the release history.
 
 ## Help
 
