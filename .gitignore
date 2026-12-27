@@ -31,3 +31,6 @@ perl/MYMETA.*
 python/build/
 obj/
 .git-msg/
+/python/LICENSE-MIT
+/python/LICENSE-APACHE
+/python/NOTICE
