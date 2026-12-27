@@ -10,7 +10,10 @@ import sys
 
 VERSION = re.compile(r'^version\s*=\s*"([^"]+)"\s*$', re.MULTILINE)
 INSTALL = re.compile(r"\b(?:pip|pip3)\s+install\b|\bnpm\s+install\b")
-PIN = re.compile(r"(?:==|===|~=|!=|<=|>=|<|>)\s*([0-9]+(?:\.[0-9]+)+(?:[-+][A-Za-z0-9.-]+)?)|@[v]?([0-9]+(?:\.[0-9]+)+(?:[-+][A-Za-z0-9.-]+)?)")
+PIN = re.compile(
+    r"(?:===|==|~=|!=|<=|>=|<|>)\s*[0-9]+(?:\.[0-9]+)+(?:[-+][A-Za-z0-9.-]+)?"
+    r"|@[v]?[0-9]+(?:\.[0-9]+)+(?:[-+][A-Za-z0-9.-]+)?"
+)
 PAGES = (
     pathlib.Path("README.md"),
     pathlib.Path("python/README.md"),
@@ -49,7 +52,9 @@ def check_install_lines(pages: tuple[pathlib.Path, ...] = PAGES) -> list[str]:
     for path in files:
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if INSTALL.search(line) and PIN.search(line):
-                errors.append(f"{path}:{number}: pip/npm install line names a version: {line.strip()}")
+                errors.append(
+                    f"{path}:{number}: pip/npm install line names a version: {line.strip()}"
+                )
     return errors
 
 
@@ -64,7 +69,9 @@ def self_test() -> list[str]:
         failures.append("missing crate version must fail")
     if not compare('version = "1.2.3"\n', 'name = "x"\n'):
         failures.append("missing python version must fail")
-    with __import__("tempfile").TemporaryDirectory() as temporary:
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as temporary:
         page = pathlib.Path(temporary) / "README.md"
         page.write_text("pip install sample==0.0.0\n", encoding="utf-8")
         if not check_install_lines((page,)):
