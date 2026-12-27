@@ -646,9 +646,7 @@ names = re.findall(r"^\s+name:\s*(extra-.+|wheels-.+?)\s*$", text, re.MULTILINE)
 if not any(n.startswith("extra-sdist") for n in names) or not any(n.startswith("extra-freethreaded-") for n in names):
     raise SystemExit("wheels.yml: the artifacts of sdist and freethreaded must start with extra-")
 PY_EXTRA
-mkdir -p target/sdist-out
-cp LICENSE-MIT LICENSE-APACHE NOTICE python/
-(cd python && maturin sdist --out ../target/sdist-out)
+bash tools/python/build_sdist.sh target/sdist-out
 python3 -I - target/sdist-out <<'PY_SDIST'
 import sys
 import tarfile

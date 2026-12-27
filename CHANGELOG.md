@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Source package: `tools/python/build_sdist.sh OUT_FOLDER` builds the Python source package. It moves `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` out of `python/` for the build (maturin stops when they are there twice) and puts them back at exit, also after a failure. The gate and the `sdist` job of `wheels.yml` call it; the job copies no licence file. `tests/build_sdist.rs` checks it.
 - Licences: `NOTICE` ends with the licence texts of the crates that the compiled packages contain (`tools/third_party_notices.py --write`; the gate checks it with `--check`). The wheel, the npm package and the C archive carry `NOTICE` with `LICENSE-MIT` and `LICENSE-APACHE`; the gate checks the copies. The licence copies in `python/` are git-ignored.
 - Ada: the gate puts `$HOME/.local/opt/gnatcheck/gate-bin` at the front of `PATH` when it exists, so gnatcheck runs (the step still prints `SKIPPED: gnatcheck` where the tool is not installed). `ada/gnatcheck.rules` names the complexity rule `Metrics_Cyclomatic_Complexity`; four subprograms above 20 are divided into private helpers with no change of result. When gprbuild is found, a missing AUnit is an error (the gate looks in `GPR_PROJECT_PATH` and `/usr/share/gpr`, not in the Alire build folder).
 
