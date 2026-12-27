@@ -73,5 +73,8 @@ fn version_detector_refuses_a_pinned_install_line() {
         install_lines_with_versions("pip install foo==0.1.2").len(),
         1
     );
-    assert!(install_lines_with_versions("npm install @ricemath/finite-fields-codes").is_empty());
+    assert_eq!(
+        install_lines_with_versions("npm install @ricemath/finite-fields-codes"),
+        Vec::<String>::new()
+    );
 }
