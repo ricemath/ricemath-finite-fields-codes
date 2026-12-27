@@ -7,37 +7,39 @@ from typing import Any
 from ._native import LIB
 
 
-class ErrorKind(IntEnum):
+# Vulture reports the members, the attributes and the names below as unused. They are public API:
+# users and tests reach them by name (ErrorKind[...], .kind, .position, check), so they stay.
+class ErrorKind(IntEnum):  # noqa: vulture
     """The nine native error kinds; the values are the C status codes."""
 
-    INVALID_INPUT = 1
-    BUFFER_TOO_SMALL = 2
-    NO_INVERSE = 3
-    NO_VALUE = 4
-    OVERFLOW = 5
-    DECODING_FAILURE = 6
-    NULL_POINTER = 7
-    PANIC = 8
-    UNKNOWN_ERROR = 9
+    INVALID_INPUT = 1  # noqa: vulture
+    BUFFER_TOO_SMALL = 2  # noqa: vulture
+    NO_INVERSE = 3  # noqa: vulture
+    NO_VALUE = 4  # noqa: vulture
+    OVERFLOW = 5  # noqa: vulture
+    DECODING_FAILURE = 6  # noqa: vulture
+    NULL_POINTER = 7  # noqa: vulture
+    PANIC = 8  # noqa: vulture
+    UNKNOWN_ERROR = 9  # noqa: vulture
 
 
 class FiniteFieldsCodesError(Exception):
     """A native failure with its status, position and caller-owned detail."""
 
     status: int
-    kind: ErrorKind
+    kind: ErrorKind  # noqa: vulture
     kind_name: str
     name: str
     reason: str
-    position: int | None
+    position: int | None  # noqa: vulture
 
     def __init__(self, status: int, detail: Any) -> None:
         # detail is the ctypes ErrorDetail structure built from the C layout; its fields
         # (field, reason, set, expected, ...) are named only at run time, so it stays Any.
-        self.status, self.kind = status, ErrorKind(status & 255)
+        self.status, self.kind = status, ErrorKind(status & 255)  # noqa: vulture
         self.kind_name = LIB.rm_finitefieldscodes_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >> 8 else None
+        self.position = (status >> 8) - 1 if status >> 8 else None  # noqa: vulture
         for bit, name in enumerate(("expected", "found", "index", "expected_value", "found_value")):
             if detail.set & (1 << bit):
                 setattr(self, name, getattr(detail, name))
@@ -93,7 +95,7 @@ ERRORS: tuple[type[FiniteFieldsCodesError], ...] = (
 )
 
 
-def check(code: int, detail: Any) -> None:
+def check(code: int, detail: Any) -> None:  # noqa: vulture
     """Raise the exception corresponding to a nonzero C status."""
     if code:
         raise ERRORS[(code & 255) - 1](code, detail)
