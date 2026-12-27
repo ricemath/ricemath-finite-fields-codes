@@ -59,12 +59,19 @@ fn install_lines_name_no_package_version() {
             bad.push(format!("{}: {}", file.display(), line));
         }
     }
-    assert!(bad.is_empty(), "install lines name a version:\n{}", bad.join("\n"));
+    assert!(
+        bad.is_empty(),
+        "install lines name a version:\n{}",
+        bad.join("\n")
+    );
 }
 
 #[test]
 fn version_detector_refuses_a_pinned_install_line() {
     // Given an install line with a version, when it is checked, then the check reports it.
-    assert_eq!(install_lines_with_versions("pip install foo==0.1.2").len(), 1);
+    assert_eq!(
+        install_lines_with_versions("pip install foo==0.1.2").len(),
+        1
+    );
     assert!(install_lines_with_versions("npm install @ricemath/finite-fields-codes").is_empty());
 }
