@@ -49,7 +49,7 @@ fn jobs_without_check(text: &str) -> Vec<String> {
         let body = &rest[..end];
         let upload = body.find("upload-artifact").unwrap_or(body.len());
         let check = body.find(CHECK);
-        if check.map_or(true, |at| at > upload) {
+        if check.is_none_or(|at| at > upload) {
             missing.push(job.to_string());
         }
     }
