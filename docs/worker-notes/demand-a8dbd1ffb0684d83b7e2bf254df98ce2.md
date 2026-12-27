@@ -2,3 +2,4 @@ I will inspect the named package pages and docs for registry version claims.
 I will remove only unnecessary package release versions and registry dates, preserving required language or command versions.
 I will add a focused checker and wire it into the gate without weakening existing checks.
 I will run only focused checks for changed files, since the full gate exceeds the session budget.
+The existing version checker already covers pip/npm commands; the gate runs its main and self-test modes. I found stale registry-version statements in the docs beyond command lines, while release history pages need separate review against the task allowance.
