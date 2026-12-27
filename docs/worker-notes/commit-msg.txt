@@ -1,6 +1,0 @@
-FFCODES-PYTHON-PUBLIC-TYPES-ARE-COMPLETE: worker notes for the vulture post-check
-
-Pyright --verifytypes reports 100 percent. The vulture findings on _errors.py are
-false positives: KINDS and position are used by tests and the example.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
