@@ -7,6 +7,7 @@ Run with --self-test to check that a different version is rejected.
 import pathlib
 import re
 import sys
+import tempfile
 
 VERSION = re.compile(r'^version\s*=\s*"([^"]+)"\s*$', re.MULTILINE)
 INSTALL = re.compile(r"\b(?:pip|pip3)\s+install\b|\bnpm\s+install\b")
@@ -69,15 +70,13 @@ def self_test() -> list[str]:
         failures.append("missing crate version must fail")
     if not compare('version = "1.2.3"\n', 'name = "x"\n'):
         failures.append("missing python version must fail")
-    import tempfile
-
     with tempfile.TemporaryDirectory() as temporary:
         page = pathlib.Path(temporary) / "README.md"
         page.write_text("pip install sample==0.0.0\n", encoding="utf-8")
-        if not check_install_lines((page,)):
+        if not any("0.0.0" in error for error in check_install_lines((page,))):
             failures.append("pip install version 0.0.0 must fail")
         page.write_text("npm install sample@0.0.0\n", encoding="utf-8")
-        if not check_install_lines((page,)):
+        if not any("0.0.0" in error for error in check_install_lines((page,))):
             failures.append("npm install version 0.0.0 must fail")
         page.write_text("pip install sample\nnpm install sample\n", encoding="utf-8")
         if check_install_lines((page,)):

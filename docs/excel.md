@@ -1944,7 +1944,7 @@ The core uses whole numbers only. There is no rounding and no tolerance. The pag
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/CHANGELOG.md).
 
 - **Unreleased:** nothing yet for Excel.
-- **Excel:** the Excel add-in and the XLL have no release. They are in this repository only. The Rust crate `ricemath-finite-fields-codes` 0.1.1 (2026-12-08) is on crates.io. The Excel build uses the same core.
+- **Excel:** the Excel add-in and the XLL have no release. They are in this repository only. The Rust crate `ricemath-finite-fields-codes` is on crates.io. The Excel build uses the same core.
 
 ## Help
 

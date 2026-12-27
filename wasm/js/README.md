@@ -2968,7 +2968,7 @@ The module gives the same bits as the native Rust build. The repository replays 
 
 ## Release notes
 
-- **0.1.1 (2026-12-10):** The npm package `@ricemath/finite-fields-codes` is out. It holds a WebAssembly module and a JavaScript wrapper with 57 functions.
+- The npm package `@ricemath/finite-fields-codes` holds a WebAssembly module and a JavaScript wrapper with 57 functions.
 
 Read the full list in the [CHANGELOG](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/CHANGELOG.md).
 
