@@ -1,5 +1,4 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: PLR0913, PLR0917, FBT001
 """Given the rs_gf2m reference rows, the GF(2^m) and Reed-Solomon functions replay exactly."""
 
 from pathlib import Path
@@ -54,22 +53,20 @@ def check_row(row: list[str]) -> None:
         for byte in (False, True) if m == 8 else (False,):
             if want == "FAIL":
                 with pytest.raises(ArithmeticError):
-                    decode(byte, m, poly, n, k, root, x, y)
+                    decode((m, poly, n, k, root), x, y, byte=byte)
             else:
-                assert decode(byte, m, poly, n, k, root, x, y) == numbers(want)
+                assert decode((m, poly, n, k, root), x, y, byte=byte) == numbers(want)
 
 
 def decode(
-    byte: bool,
-    m: int,
-    poly: int,
-    n: int,
-    k: int,
-    root: int,
+    code: tuple[int, int, int, int, int],
     x: str,
     y: str,
+    *,
+    byte: bool,
 ) -> list[int]:
     """Run the list or byte decoder and return the corrected word."""
+    m, poly, n, k, root = code
     if byte:
         return list(
             api.rs2m_decode_bytes(m, poly, n, k, root, bytes(numbers(x)), numbers(y))[0],
