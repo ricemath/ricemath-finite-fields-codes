@@ -1,0 +1,6 @@
+FFCODES-PYTHON-PUBLIC-TYPES-ARE-COMPLETE: static ErrorKind, no unused twin members
+
+ErrorKind is one static IntEnum. The error classes are built from a dict
+keyed by its members, so every member is read. KINDS stays for the tests.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
