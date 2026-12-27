@@ -17,7 +17,12 @@ fn shared_library() -> PathBuf {
         .iter()
         .map(|profile| target.join(profile).join(SHORT))
         .find(|path| path.is_file())
-        .unwrap_or_else(|| panic!("no built {SHORT} under {}; run cargo build first", target.display()))
+        .unwrap_or_else(|| {
+            panic!(
+                "no built {SHORT} under {}; run cargo build first",
+                target.display()
+            )
+        })
 }
 
 /// Return the `Library soname` or `Shared library` entries of `readelf -d` for a file.
