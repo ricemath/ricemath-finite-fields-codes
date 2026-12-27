@@ -4,3 +4,4 @@ I will add a focused checker and wire it into the gate without weakening existin
 I will run only focused checks for changed files, since the full gate exceeds the session budget.
 The existing version checker already covers pip/npm commands; the gate runs its main and self-test modes. I found stale registry-version statements in the docs beyond command lines, while release history pages need separate review against the task allowance.
 - 2026-12-27T02:44:41Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-a8dbd1ffb0684d83b7e2bf254df98ce2.md, go/README.md, tools/check_versions.py, wasm/js/README.md.
+Removed stale release number and date claims from the package landing pages, including Go, Perl, Python, JavaScript, MATLAB, Excel, and the root README; kept CHANGELOG history and current install commands. Next I will run focused version, lint, page checks, and diff validation.
