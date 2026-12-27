@@ -17,6 +17,12 @@ fn repo() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
+// The unpacked crate of `cargo package` has no tools/, python/ or .github/. These tests read
+// those folders, so they run only in a full checkout and return early in the package test.
+fn in_full_checkout() -> bool {
+    repo().join("tools/python/build_sdist.sh").is_file()
+}
+
 fn scratch(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("build-sdist-{tag}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
@@ -73,6 +79,9 @@ fn assert_copies_restored() {
 
 #[test]
 fn source_package_builds_with_licence_copies_present() {
+    if !in_full_checkout() {
+        return;
+    }
     let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     put_copies_in_python();
     let out = scratch("copies");
@@ -96,6 +105,9 @@ fn source_package_builds_with_licence_copies_present() {
 
 #[test]
 fn failed_build_still_restores_licence_copies() {
+    if !in_full_checkout() {
+        return;
+    }
     let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     put_copies_in_python();
     let out = scratch("fail");
@@ -107,6 +119,9 @@ fn failed_build_still_restores_licence_copies() {
 
 #[test]
 fn no_workflow_runs_maturin_sdist_directly() {
+    if !in_full_checkout() {
+        return;
+    }
     let dir = repo().join(".github/workflows");
     let mut checked = 0;
     for entry in fs::read_dir(&dir).expect("workflow folder") {
@@ -134,6 +149,9 @@ fn no_workflow_runs_maturin_sdist_directly() {
 
 #[test]
 fn sdist_job_copies_no_licence_file() {
+    if !in_full_checkout() {
+        return;
+    }
     let text = fs::read_to_string(repo().join(".github/workflows/wheels.yml")).expect("wheels.yml");
     let start = text.find("\n  sdist:\n").expect("sdist job");
     let end = text.find("\n  freethreaded:\n").expect("freethreaded job");
