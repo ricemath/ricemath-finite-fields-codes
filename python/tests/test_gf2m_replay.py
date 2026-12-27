@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the rs_gf2m reference rows, the GF(2^m) and Reed-Solomon functions replay exactly."""
 
