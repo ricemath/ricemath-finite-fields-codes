@@ -790,8 +790,9 @@ step "Python: wheel build with maturin (pyo3 module and ctypes layer), fresh ven
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (the wheel step builds with it)"
 mkdir -p target/wheels target/wheel-run
 find target/wheels -maxdepth 1 -name 'pyrmathfinitefieldscodes-*.whl' -delete
-cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+bash tools/python/stage_licences.sh
 (cd python && maturin build --release --locked --offline --quiet --out ../target/wheels)
+python3 -I tools/python/check_wheel_licences.py target/wheels
 mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfinitefieldscodes-0.1.2-cp311-abi3-*.whl')
 test "${#WHEELS[@]}" -eq 1 || { echo "expected one pyrmathfinitefieldscodes abi3 wheel, found ${#WHEELS[@]}"; exit 1; }
 python3 -I - "${WHEELS[0]}" <<'PY'
