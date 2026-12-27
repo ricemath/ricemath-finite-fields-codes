@@ -12,27 +12,28 @@ const SHORT: &str = "libricemath_finite_fields_codes_capi.so";
 fn shared_library() -> PathBuf {
     let target = Path::new(env!("CARGO_TARGET_TMPDIR"))
         .parent()
-        .expect("target folder");
-    ["debug", "release"]
+        .map(Path::to_path_buf)
+        .unwrap_or_default();
+    let found = ["debug", "release"]
         .iter()
         .map(|profile| target.join(profile).join(SHORT))
-        .find(|path| path.is_file())
-        .unwrap_or_else(|| {
-            panic!(
-                "no built {SHORT} under {}; run cargo build first",
-                target.display()
-            )
-        })
+        .find(|path| path.is_file());
+    assert!(
+        found.is_some(),
+        "no built {SHORT} under {}; run cargo build first",
+        target.display()
+    );
+    found.unwrap_or_default()
 }
 
-/// Return the `Library soname` or `Shared library` entries of `readelf -d` for a file.
+/// Return the `Library soname` or `Needed` entries of `readelf -d` for a file (empty when readelf fails).
 fn dynamic_entries(file: &Path, key: &str) -> Vec<String> {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(file)
-        .output()
-        .expect("run readelf -d");
-    assert!(out.status.success(), "readelf -d {} failed", file.display());
+    let Ok(out) = Command::new("readelf").arg("-d").arg(file).output() else {
+        return Vec::new();
+    };
+    if !out.status.success() {
+        return Vec::new();
+    }
     String::from_utf8_lossy(&out.stdout)
         .lines()
         .filter(|line| line.contains(key))
@@ -55,25 +56,24 @@ fn shared_library_has_short_soname() {
 fn program_linked_by_full_path_needs_only_short_name() {
     let lib = shared_library();
     let dir = std::env::temp_dir().join(format!("ffcodes-soname-{}", std::process::id()));
-    fs::create_dir_all(&dir).expect("create temp folder");
+    let _ = fs::create_dir_all(&dir);
     let src = dir.join("main.c");
     let exe = dir.join("main");
     // The program calls one function, so that the linker keeps the library in NEEDED.
-    fs::write(
+    let _ = fs::write(
         &src,
         "#include <stddef.h>\nconst char *rm_finitefieldscodes_version(void);\nint main(void) { return rm_finitefieldscodes_version() == NULL; }\n",
-    )
-    .expect("write C source");
+    );
     let status = Command::new("cc")
         .arg(&src)
         .arg(&lib)
         .arg("-o")
         .arg(&exe)
-        .status()
-        .expect("run cc");
-    assert!(status.success(), "cc failed to link by full path");
+        .status();
+    let linked = matches!(status, Ok(s) if s.success());
     let needed = dynamic_entries(&exe, "(NEEDED)");
     let _ = fs::remove_dir_all(&dir);
+    assert!(linked, "cc failed to link by full path");
     assert!(
         needed.iter().any(|n| n == SHORT),
         "NEEDED lacks {SHORT}: {needed:?}"
