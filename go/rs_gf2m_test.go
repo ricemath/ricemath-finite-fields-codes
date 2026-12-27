@@ -81,7 +81,7 @@ func gf2mParse32(t *testing.T, s string) uint32 {
 	return uint32(v)
 }
 
-func (r gf2mRow) arith() {
+func (r *gf2mRow) arith() {
 	var got uint16
 	var e error
 	a := gf2mParse16(r.t, r.c[6])
@@ -98,7 +98,7 @@ func (r gf2mRow) arith() {
 	}
 }
 
-func (r gf2mRow) gen() {
+func (r *gf2mRow) gen() {
 	out := make([]uint16, r.n-r.k+1)
 	l, e := Rs2mGenerator(r.f, r.n-r.k, r.fr, out)
 	if e != nil || l != r.n-r.k+1 || !slices.Equal(out, gf2mList(r.t, r.c[8])) {
@@ -106,7 +106,7 @@ func (r gf2mRow) gen() {
 	}
 }
 
-func (r gf2mRow) enc() {
+func (r *gf2mRow) enc() {
 	out := make([]uint16, r.n)
 	want := gf2mList(r.t, r.c[8])
 	msg := gf2mList(r.t, r.c[6])
@@ -121,7 +121,7 @@ func (r gf2mRow) enc() {
 	}
 }
 
-func (r gf2mRow) syn() {
+func (r *gf2mRow) syn() {
 	out := make([]uint16, r.n-r.k)
 	word := gf2mList(r.t, r.c[6])
 	if e := Rs2mSyndromes(r.f, r.n, r.k, r.fr, word, out); e != nil || !slices.Equal(out, gf2mList(r.t, r.c[8])) {
@@ -135,7 +135,7 @@ func (r gf2mRow) syn() {
 	}
 }
 
-func (r gf2mRow) dec() {
+func (r *gf2mRow) dec() {
 	word := gf2mList(r.t, r.c[6])
 	list := gf2mList(r.t, r.c[7])
 	erasures := make([]int, 0, len(list))
@@ -162,7 +162,7 @@ func (r gf2mRow) dec() {
 	}
 }
 
-func (r gf2mRow) run() {
+func (r *gf2mRow) run() {
 	switch r.c[0] {
 	case "mul", "inv", "pow":
 		r.arith()
@@ -202,7 +202,7 @@ func TestRs2mReplaysTheReferenceRows(t *testing.T) {
 		if ferr != nil {
 			t.Fatal(ferr)
 		}
-		gf2mRow{t, line, c, f, gf2mAtoi(t, c[3]), gf2mAtoi(t, c[4]), gf2mAtoi(t, c[5])}.run()
+		(&gf2mRow{t, line, c, f, gf2mAtoi(t, c[3]), gf2mAtoi(t, c[4]), gf2mAtoi(t, c[5])}).run()
 	}
 	if rows < 1600 {
 		t.Fatalf("only %d rows", rows)
@@ -229,7 +229,10 @@ func TestRs2mInvalidInput(t *testing.T) {
 	if err := Rs2mEncode(f, 255, 239, 0, make([]uint16, 239), make([]uint16, 10)); !errors.Is(err, ErrBufferTooSmall) {
 		t.Fatalf("short out: %v", err)
 	}
-	f4, _ := NewGf2m(4, 0x13)
+	f4, ferr4 := NewGf2m(4, 0x13)
+	if ferr4 != nil {
+		t.Fatal(ferr4)
+	}
 	if err := Rs2mEncodeBytes(f4, 15, 11, 0, make([]byte, 11), make([]byte, 15)); !errors.Is(err, ErrInvalidInput) {
 		t.Fatalf("bytes need m = 8: %v", err)
 	}
@@ -239,12 +242,18 @@ func TestRs2mInvalidInput(t *testing.T) {
 }
 
 func TestGf2mTables(t *testing.T) {
-	f, _ := NewGf2m(8, 0x11D)
+	f, ferr := NewGf2m(8, 0x11D)
+	if ferr != nil {
+		t.Fatal(ferr)
+	}
 	exp, log := make([]uint16, 255), make([]uint16, 256)
 	if err := f.FillTables(exp, log); err != nil {
 		t.Fatal(err)
 	}
-	want, _ := f.Mul(3, 7)
+	want, merr := f.Mul(3, 7)
+	if merr != nil {
+		t.Fatal(merr)
+	}
 	if got, err := f.MulTables(exp, log, 3, 7); err != nil || got != want || want != 9 {
 		t.Fatalf("got %d %v", got, err)
 	}
@@ -261,11 +270,15 @@ func TestGf2mTables(t *testing.T) {
 
 // ExampleRs2mEncode encodes bytes, damages two symbols and repairs them.
 func ExampleRs2mEncode() {
-	f, _ := NewGf2m(8, 0x11D)
+	f, err := NewGf2m(8, 0x11D)
+	if err != nil {
+		panic(err)
+	}
 	word := make([]byte, 255)
-	_ = Rs2mEncodeBytes(f, 255, 239, 0, make([]byte, 239), word)
 	message := bytes.Repeat([]byte{7}, 239)
-	_ = Rs2mEncodeBytes(f, 255, 239, 0, message, word)
+	if err = Rs2mEncodeBytes(f, 255, 239, 0, message, word); err != nil {
+		panic(err)
+	}
 	word[3] ^= 0x55
 	word[200] ^= 0x01
 	fixed := make([]byte, 255)
