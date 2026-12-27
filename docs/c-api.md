@@ -30,6 +30,8 @@ Link a program with the static library:
 cc -std=c99 -I capi/include my_program.c target/release/libricemath_finite_fields_codes_capi.a -ldl -lpthread -lm -o my_program
 ```
 
+The shared library names itself by its short name (`libricemath_finite_fields_codes_capi.so` on Linux, `@rpath/libricemath_finite_fields_codes_capi.dylib` on macOS), so a program finds it through an rpath or a standard folder, not through the build folder.
+
 Or link with the shared library. The loader must find the release folder:
 
 ```sh
