@@ -18,6 +18,8 @@ ada/obj/
 ada/tests/obj/
 # Python build output (setuptools); never commit.
 /python/build/
+# Python build metadata from setuptools; generated, never commit.
+/python/*.egg-info/
 # fpm build output; never commit.
 /fortran/build/
 # Scratch and build files left by a build or a work session; never commit.
