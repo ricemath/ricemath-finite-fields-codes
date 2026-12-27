@@ -14,7 +14,6 @@ npm install @ricemath/finite-fields-codes
 
 - Use Node 22 or later, or a browser that runs WebAssembly.
 - The package is an ES module only. It has no `require` entry.
-- The release on npm is 0.1.1 (2026-12-10).
 - Import it like this:
 
 ```js
