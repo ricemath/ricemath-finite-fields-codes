@@ -85,7 +85,7 @@ fn source_package_builds_with_licence_copies_present() {
     if !in_full_checkout() {
         return;
     }
-    let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let _guard = LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     put_copies_in_python();
     let out = scratch("copies");
     let result = run_script(&out, None);
@@ -111,7 +111,7 @@ fn failed_build_still_restores_licence_copies() {
     if !in_full_checkout() {
         return;
     }
-    let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let _guard = LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     put_copies_in_python();
     let out = scratch("fail");
     let result = run_script(&out, Some("false"));
