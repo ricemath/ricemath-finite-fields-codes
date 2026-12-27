@@ -3,6 +3,7 @@
 # Opens each .whl in FOLDER and stops when its *.dist-info/licenses/ lacks LICENSE-MIT,
 # LICENSE-APACHE or NOTICE, or when one differs from the repository root file (line ends compared
 # as LF, because Windows can change them).
+"""Check that each wheel in a folder carries the licence files of the repository root."""
 import pathlib
 import sys
 import zipfile
@@ -11,10 +12,12 @@ NAMES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
 
 def normalise(data: bytes) -> bytes:
+    """Return the bytes with Windows line ends (CRLF) turned into LF."""
     return data.replace(b"\r\n", b"\n")
 
 
 def problems(wheel: pathlib.Path, root: pathlib.Path) -> list[str]:
+    """Return one message per licence file that is missing from or differs in the wheel."""
     found = []
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
@@ -29,6 +32,7 @@ def problems(wheel: pathlib.Path, root: pathlib.Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Check every wheel in the folder named by argv[1]; return 0 when all pass."""
     if len(argv) != 2:
         print("usage: check_wheel_licences.py FOLDER", file=sys.stderr)
         return 2
