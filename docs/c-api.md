@@ -4943,9 +4943,8 @@ Then run `sha256sum -c SHA256SUMS.txt`.
 
 Newest first. This is what a C user can see. The [full change log](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/CHANGELOG.md) has all notes.
 
-- Unreleased: the C library is in this repository only. It has no release number of its own. Its version text is the package version, `0.1.2`.
-- Rust 0.1.1 (2026-12-08): a small fix release of the crate `ricemath-finite-fields-codes`.
-- Rust 0.1.0 (2026-12-08): first release of the crate on crates.io. The C library wraps its functions. They use whole numbers only, with no floating point. Licence: MIT or Apache-2.0, at your option.
+- The C library is in this repository only. It has no release number of its own. Its version text follows the package version.
+- The Rust crate is on crates.io. The C library wraps its functions. They use whole numbers only, with no floating point. Licence: MIT or Apache-2.0, at your option.
 
 ## Help
 
