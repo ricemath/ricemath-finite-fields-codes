@@ -16,7 +16,6 @@ cd ricemath-finite-fields-codes
 cargo build --release -p ricemath-finite-fields-codes-capi
 export RICEMATH_FFC_INCLUDE=$PWD/capi/include
 export RICEMATH_FFC_LIBDIR=$PWD/target/release
-export LD_LIBRARY_PATH=$RICEMATH_FFC_LIBDIR
 R CMD INSTALL r
 ```
 
