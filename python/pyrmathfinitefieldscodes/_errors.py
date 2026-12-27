@@ -11,7 +11,7 @@ KINDS: Final[list[str]] = [
 ]
 
 if TYPE_CHECKING:
-    # The runtime enum is built from the C kind names; this static twin gives type checkers its members.
+    # Static twin of the runtime enum built from the C kind names below.
     class ErrorKind(IntEnum):
         """The nine native error kinds; the value is the low byte of a C status."""
 
