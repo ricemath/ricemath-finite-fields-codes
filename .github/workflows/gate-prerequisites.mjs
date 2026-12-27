@@ -269,20 +269,17 @@ for (const file of ['CITATION.cff', '.zenodo.json']) {
   });
 }
 
-test('CI runs setup, prerequisite tests and the gate on push and pull request', () => {
+test('CI runs the gate in the shared image with a full checkout', () => {
   const root = dirname(dirname(gate));
   const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
   assert.match(workflow, /^name: gate$/m);
-  assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
+  assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.match(workflow, /runs-on: ubuntu-24\.04/);
-  assert.match(workflow, /RUSTUP_TOOLCHAIN: 1\.100\.1/);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
-  assert.match(workflow, /rustup default 1\.100\.1/);
-  assert.doesNotMatch(workflow, /dtolnay/);
-  assert.match(workflow, /node-version: 22/);
-  assert.match(workflow, /go-version: '1\.26\.11'\n          cache: false/);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04\n    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046\n/m);
+  assert.match(workflow, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n        with:\n          fetch-depth: 0\n/);
+  assert.doesNotMatch(workflow, /dtolnay|setup-node|setup-go|rustup|apt-get|RUSTUP_TOOLCHAIN|node-version|go-version/);
   const commands = [
+    'git config --global --add safe.directory "$GITHUB_WORKSPACE"',
     'bash .github/workflows/gate-setup.sh',
     'node --test .github/workflows/gate-prerequisites.mjs',
     'nice -n 10 tools/gate.sh',
@@ -332,39 +329,29 @@ for (const [file, key, value] of [
   });
 }
 
-test('CI setup installs gate prerequisites and stops when installation fails', () => {
-  const root = mkdtempSync(join(tmpdir(), 'gate-setup-'));
+test('gate-setup.sh fetches the crates of each tracked Cargo.lock and calls no other tool', () => {
+  const root = dirname(dirname(gate));
+  const bin = mkdtempSync(join(tmpdir(), 'gate-setup-'));
+  const log = join(bin, 'calls.log');
   try {
-    for (const status of [0, 7]) {
-      for (const command of ['sudo', 'rustup', 'python3', 'go', 'npm', 'cargo', 'cpan']) {
-        const path = join(root, command);
-        writeFileSync(path, `#!/bin/bash\nprintf '%s\\n' "${command} $*"\n` +
-          `exit ${command === 'go' ? status : 0}\n`);
-        chmodSync(path, 0o755);
-      }
-      const result = spawnSync('/bin/bash', [join(dirname(gate), '../.github/workflows/gate-setup.sh')], {
-        env: { PATH: root, HOME: root }, encoding: 'utf8', timeout: 2000,
-      });
-      assert.ifError(result.error);
-      assert.equal(result.status, status, `${result.stdout}${result.stderr}`);
-      if (status !== 0) {
-        assert.doesNotMatch(result.stdout, /cargo fetch/);
-        continue;
-      }
-      for (const target of targets) assert.ok(result.stdout.includes(target), target);
-      for (const packageName of [
-        'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
-        'gfortran', 'fpm-0.11.0-linux-x86_64', 'openjdk-22-jdk-headless',
-        'octave-dev', 'libperl-critic-perl', 'libtest2-suite-perl', 'octave', 'Perl-Tidy-20260826.tar.gz',
-        'wine', 'wine64', 'typescript@5.9.3', 'ruff==0.17.6', 'pytest==9.2.0',
-        'miss_hit==0.9.44', 'maturin==1.16.0', 'python3-venv', 'gofumpt@v0.8.0', 'goimports@v0.31.0', 'staticcheck@v0.8.2',
-        'golangci-lint@v2.15.0', 'eslint@9.39.5', 'typescript-eslint@8.74.0', 'prettier@3.10.1', '@types/node@22.20.7',
-      ]) assert.ok(result.stdout.includes(packageName), packageName);
-      assert.match(result.stdout, /^cargo fetch --locked$/m);
-      assert.match(result.stdout, /^cargo fetch --locked --manifest-path capi\/Cargo.toml$/m);
+    for (const name of ['cargo', 'sudo', 'apt-get', 'npm', 'pip', 'python3', 'go', 'cpan', 'rustup', 'curl']) {
+      const body = name === 'cargo' ? `echo "cargo $*" >> "${log}"` : `echo "${name} $*" >> "${log}"; exit 7`;
+      writeFileSync(join(bin, name), `#!/bin/bash\n${body}\n`);
+      chmodSync(join(bin, name), 0o755);
     }
+    const result = spawnSync('/bin/bash', [join(root, '.github/workflows/gate-setup.sh')], {
+      cwd: root, encoding: 'utf8', timeout: 20000,
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+    const calls = readFileSync(log, 'utf8').split('\n').filter((line) => line !== '');
+    const locks = spawnSync('git', ['ls-files', '*Cargo.lock'], { cwd: root, encoding: 'utf8' })
+      .stdout.split('\n').filter((line) => line !== '');
+    assert.ok(locks.length > 0);
+    assert.deepEqual(calls, locks.map((lock) => `cargo fetch --locked --manifest-path ${dirname(lock)}/Cargo.toml`));
   } finally {
-    rmSync(root, { recursive: true, force: true });
+    rmSync(bin, { recursive: true, force: true });
   }
 });
 
@@ -501,83 +488,15 @@ test('release workflow mutations fail the release check', () => {
   assert.throws(() => checkReleaseWorkflow(secondStep));
 });
 
-// Given the gate inputs, setup must cover each non-image prerequisite.
-// Keep this check independent of the setup so removal names the missing item.
-function checkSetup(source) {
-  source = source.split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n');
-  const required = [
-    'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
-    'gfortran', 'fpm-0.11.0-linux-x86_64', 'openjdk-22-jdk-headless',
-    'octave-dev', 'libperl-critic-perl', 'libtest2-suite-perl', 'octave',
-    'wine', 'wine64', 'python3-venv',
-    'S/SH/SHANCOCK/Perl-Tidy-20260826.tar.gz', 'maturin==1.16.0', 'ruff==0.17.6', 'pytest==9.2.0',
-    'miss_hit==0.9.44', 'maturin==1.16.0', 'python3-venv', 'gofumpt@v0.8.0', 'goimports@v0.31.0',
-    'staticcheck@v0.8.2', 'golangci-lint@v2.15.0', 'typescript@5.9.3',
-    'eslint@9.39.5', 'typescript-eslint@8.74.0', 'prettier@3.10.1', '@types/node@22.20.7',
-    ...targets,
-    'cargo fetch --locked',
-    'cargo fetch --locked --manifest-path python/pyo3/Cargo.toml',
-  ];
-  for (const item of required) assert.ok(source.includes(item), `setup misses ${item}`);
-}
-
 const setupPath = new URL('./gate-setup.sh', import.meta.url);
-test('Given gate prerequisites, when setup is checked, then each is installed or fetched', () => {
-  checkSetup(readFileSync(setupPath, 'utf8'));
-});
-
-test('Given a removed setup tool, when checked, then its name is reported', () => {
-  const source = readFileSync(setupPath, 'utf8');
-  checkSetup(source);
-  for (const item of ['S/SH/SHANCOCK/Perl-Tidy-20260826.tar.gz', 'maturin==1.16.0', 'clang-tidy',
-    ...targets, 'cargo fetch --locked --manifest-path python/pyo3/Cargo.toml']) {
-    assert.throws(() => checkSetup(source.replaceAll(item, 'REMOVED')), (error) =>
-      error.message.includes(`setup misses ${item}`));
-  }
+test('gate-setup.sh installs no tool', () => {
+  const code = readFileSync(setupPath, 'utf8').split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n');
+  assert.doesNotMatch(code, /apt-get|\bapt\b|\bsudo\b|\bnpm\b|\bpip\b|python3 -m|go install|cpan|rustup|\bcurl\b|\bwget\b|maturin|typescript/);
+  assert.match(code, /cargo fetch --locked --manifest-path/);
 });
 
 test('Given Perl formatting, when the gate runs, then it names the pinned version', () => {
   assert.match(readFileSync(gate, 'utf8'), /step "Perl: perltidy 20260826 -st shows no change"/);
-});
-
-// Base shell utilities, Perl core and Python standard modules come with the image.
-// Other commands must have an install command in setup or a versioned workflow step.
-test('gate tool declarations have a setup provider', () => {
-  const source = readFileSync(gate, 'utf8');
-  const setup = readFileSync(setupPath, 'utf8');
-  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
-  const image = new Set(['bash', 'find', 'sort', 'git', 'diff', 'awk', 'grep', 'tr', 'sed',
-    'tail', 'dirname', 'basename', 'cmp', 'cp', 'mkdir', 'mktemp', 'rm', 'tar', 'nice',
-    'make', 'perl', 'prove', 'podchecker', 'python3', 'cc', 'c++', 'gcc', 'g++', 'cpan']);
-  const providers = new Map([
-    ['cargo', 'rustup toolchain install 1.100.1'], ['rustup', 'rustup toolchain install 1.100.1'],
-    ['node', 'node-version: 22.22.1'], ['go', "go-version: '1.26.11'"],
-    ['nm', 'binutils'], ['cobc', 'gnucobol'], ['R', 'r-base'], ['Rscript', 'r-base'], ['mkoctfile', 'octave-dev'], ['perlcritic', 'libperl-critic-perl'],
-    ['perltidy', 'Perl-Tidy-20260826.tar.gz'], ['mh_style', 'miss_hit==0.9.44'],
-    ['mh_lint', 'miss_hit==0.9.44'], ['mh_metric', 'miss_hit==0.9.44'],
-    ['tsc', 'typescript@5.9.3'], ['x86_64-w64-mingw32-gcc', 'gcc-mingw-w64-x86-64'],
-    ['gfortran', 'gfortran'], ['dotnet', 'dotnet-sdk-10.0'], ['java', 'openjdk-22-jdk-headless'],
-    ['javac', 'openjdk-22-jdk-headless'], ['javadoc', 'openjdk-22-jdk-headless'], ['fpm', 'fpm-0.11.0-linux-x86_64'],
-    ...['clang-tidy', 'cppcheck', 'octave', 'wine', 'ruff', 'maturin', 'eslint', 'prettier',
-      'gofumpt', 'goimports', 'staticcheck', 'golangci-lint'].map((name) => [name, name]),
-  ]);
-  const loop = source.match(/for tool in ([\s\S]*?); do\n  require_tool/);
-  assert.ok(loop, 'gate tool declaration is missing');
-  const declared = loop[1].replaceAll('\\', '').trim().split(/\s+/);
-  for (const match of source.matchAll(/require_tool (\w+)/g)) declared.push(match[1]);
-  declared.push('maturin', 'podchecker', 'make');
-  for (const name of declared) {
-    if (image.has(name)) continue;
-    assert.ok(providers.has(name), `setup has no provider for gate tool ${name}`);
-    const provider = providers.get(name);
-    assert.ok(`${setup}\n${workflow}`.includes(provider), `setup misses ${name}: ${provider}`);
-  }
-  assert.match(workflow, /--component clippy,rustfmt/);
-  assert.match(setup, /cargo fetch --locked --manifest-path python\/pyo3\/Cargo.toml/);
-  assert.match(source, /import pytest/);
-  assert.match(setup, /pytest==9\.2\.0/);
-  assert.match(source, /perl -MTest2::V0/);
-  assert.match(setup, /libtest2-suite-perl/);
 });
 
 test('Given another Perl::Tidy version, when formatting starts, then the gate fails clearly', () => {
