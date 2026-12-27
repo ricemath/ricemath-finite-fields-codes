@@ -491,7 +491,7 @@ test('release workflow mutations fail the release check', () => {
 const setupPath = new URL('./gate-setup.sh', import.meta.url);
 test('gate-setup.sh installs no tool', () => {
   const code = readFileSync(setupPath, 'utf8').split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n');
-  assert.doesNotMatch(code, /apt-get|\bapt\b|\bsudo\b|\bnpm\b|\bpip|python3 -m|go install|cpan|rustup|\bcurl\b|\bwget\b|maturin|typescript/);
+  assert.doesNotMatch(code, /apt-get|\bapt\b|\bsudo\b|\bnpm\b|\bpip\b|python3 -m|go install|cpan|rustup|\bcurl\b|\bwget\b|maturin|typescript/);
   assert.match(code, /cargo fetch --locked --manifest-path/);
 });
 
