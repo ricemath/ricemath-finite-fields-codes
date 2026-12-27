@@ -2,27 +2,7 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/cobol/README.md)
 
-These languages have no package in this repository yet. Each section tells you which page to use now.
-
-<a id="kotlin"></a>
-## Kotlin
-
-Under construction. A Kotlin package will give you the same finite-field and code functions as the other pages. Until it is ready, use the [JavaScript and TypeScript page](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/wasm/js/README.md).
-
-<a id="php"></a>
-## PHP
-
-Under construction. A PHP package will give you the same finite-field and code functions as the other pages. Until it is ready, use the [Python page](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/python/README.md).
-
-<a id="swift"></a>
-## Swift
-
-Under construction. A Swift package will give you the same finite-field and code functions as the other pages. Until it is ready, use the [C page](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/c-api.md).
-
-<a id="vb"></a>
-## Visual Basic
-
-Under construction. A Visual Basic package will give you the same finite-field and code functions as the other pages. Until it is ready, use the [Excel page](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/excel.md).
+Each language has its own page.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
