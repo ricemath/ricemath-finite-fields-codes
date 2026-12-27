@@ -70,8 +70,14 @@ fn readme_ends_with_the_footer_and_has_release_notes_without_registry_dates() {
     assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
     assert!(README.contains("LICENSE-MIT") && README.contains("LICENSE-APACHE"));
     assert!(README.trim_end().ends_with("<!-- user-page -->"));
-    assert!(!README.contains("### Rust 0.1."), "release notes name no registry version");
-    assert!(!README.contains("(2026-12-"), "no registry release date in the README");
+    assert!(
+        !README.contains("### Rust 0.1."),
+        "release notes name no registry version"
+    );
+    assert!(
+        !README.contains("(2026-12-"),
+        "no registry release date in the README"
+    );
     assert!(README.contains("/blob/main/CHANGELOG.md"));
     assert!(!README.contains("| Status"), "no progress table");
 }
