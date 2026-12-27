@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- Pages: Kotlin, PHP, Swift and Visual Basic have their own page (package in preparation), a Languages line link on every page, and a gate step each.
 
 - C library: the shared library names itself (`libricemath_finite_fields_codes_capi.so` on Linux, `@rpath/libricemath_finite_fields_codes_capi.dylib` on macOS), so a program built with it starts on another machine where the library is installed, not only in the build folder. The C release workflow checks the name and runs the library from a copy in a new folder.
 - Wheels: `tools/python/stage_licences.sh` copies `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` into `python/` and stops when a root file is missing. Each step of `wheels.yml` that runs `maturin build` calls it first, and the free-threaded job does too; the `sdist` job does not. `tools/python/check_wheel_licences.py FOLDER` checks that each wheel has the three files equal to the root files (line ends compared as LF) before the upload. The gate runs both on its wheel. `tests/wheel_licences.rs` reads the workflow and refuses a step without the calls. `platform-wheels.yml` does not exist in this tree.
