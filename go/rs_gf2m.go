@@ -377,7 +377,7 @@ func (f Gf2m) verify(firstRoot int, s, pos, val []uint16) bool {
 	return true
 }
 
-func (f Gf2m) locate(parity int, s []uint16, erasures []int) ([]uint16, int, error) {
+func (f Gf2m) locate(parity int, s []uint16, erasures []int) (poly []uint16, deg int, fail error) {
 	size := parity + 1
 	lam := make([]uint16, size)
 	lam[0] = 1
@@ -507,10 +507,12 @@ func Rs2mDecode(field Gf2m, n, k, firstRoot int, word []uint16, erasures []int, 
 	if len(word) != n {
 		return 0, &InvalidInputError{Name: "word", Reason: "must have exactly n symbols"}
 	}
-	if err := field.checkSymbols("word", word); err != nil {
+	err = field.checkSymbols("word", word)
+	if err != nil {
 		return 0, err
 	}
-	if err := checkGf2mErasures(n, parity, erasures); err != nil {
+	err = checkGf2mErasures(n, parity, erasures)
+	if err != nil {
 		return 0, err
 	}
 	if len(out) < n {
@@ -544,7 +546,8 @@ func Rs2mDecodeBytes(field Gf2m, n, k, firstRoot int, word []byte, erasures []in
 	if len(word) != n {
 		return 0, &InvalidInputError{Name: "word", Reason: "must have exactly n symbols"}
 	}
-	if err := checkGf2mErasures(n, parity, erasures); err != nil {
+	err = checkGf2mErasures(n, parity, erasures)
+	if err != nil {
 		return 0, err
 	}
 	if len(out) < n {

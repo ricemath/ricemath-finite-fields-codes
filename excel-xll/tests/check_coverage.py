@@ -41,7 +41,8 @@ def header_names(header: Path) -> list[str]:
 def main() -> int:
     """Print each missing function and return the number of problems."""
     header, folder, page_path = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
-    udfs = set(re.findall(r"^UDF\((\w+),", (folder / "src/udf_list.h").read_text(encoding="utf-8"), re.MULTILINE))
+    udf_text = (folder / "src/udf_list.h").read_text(encoding="utf-8")
+    udfs = set(re.findall(r"^UDF\((\w+),", udf_text, re.MULTILINE))
     page = page_path.read_text(encoding="utf-8")
     problems = 0
     for name in header_names(header):

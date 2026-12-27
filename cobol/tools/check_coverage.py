@@ -20,7 +20,8 @@ def header_names(header: Path) -> list[str]:
     path = Path(__file__).resolve().parents[2] / "excel-xll" / "tests" / "check_coverage.py"
     spec = importlib.util.spec_from_file_location("xll_check_coverage", path)
     if spec is None or spec.loader is None:
-        raise ImportError(f"cannot load {path}")
+        message = f"cannot load {path}"
+        raise ImportError(message)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.header_names(header)

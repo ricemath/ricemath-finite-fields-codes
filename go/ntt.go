@@ -195,16 +195,20 @@ func ConvolveCyclicMod(f Fp, a, b, out, scratch []uint32) error {
 	if len(b) != n {
 		return &InvalidInputError{Name: "b", Reason: "length must equal the length of a"}
 	}
-	if err = nttCheckValues(f, "a", a); err != nil {
+	err = nttCheckValues(f, "a", a)
+	if err != nil {
 		return err
 	}
-	if err = nttCheckValues(f, "b", b); err != nil {
+	err = nttCheckValues(f, "b", b)
+	if err != nil {
 		return err
 	}
-	if err = checkRoom("out", out, n); err != nil {
+	err = checkRoom("out", out, n)
+	if err != nil {
 		return err
 	}
-	if err = checkRoom("scratch", scratch, n); err != nil {
+	err = checkRoom("scratch", scratch, n)
+	if err != nil {
 		return err
 	}
 	root, err := nttRoot(f, n)
