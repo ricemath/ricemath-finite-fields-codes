@@ -628,6 +628,10 @@ step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
 
+step "Python: pyright --verifytypes reports 100 percent (python/)"
+command -v pyright >/dev/null 2>&1 || fail "pyright is not installed; the Python type completeness step cannot run"
+PYTHONPATH=python pyright --verifytypes pyrmathfinitefieldscodes --ignoreexternal
+
 step "Python: source package, keep.rs and free-threaded feature"
 python3 -I tools/gen_keep.py --check
 python3 -I - <<'PY_EXTRA'
