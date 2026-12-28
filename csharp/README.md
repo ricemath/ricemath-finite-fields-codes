@@ -8,7 +8,17 @@ All mathematical results are integers. There is no rounding tolerance.
 
 ## Install
 
-The package is not on NuGet yet. Until then, build it from the source. These steps need the Rust toolchain and the .NET SDK for `net10.0`.
+Install the package with this command:
+
+```sh
+dotnet add package RiceMath.FiniteFieldsCodes
+```
+
+The package is not on NuGet yet. This repository builds it and tests it from a local folder. Another repository does the upload, and this repository stores no key.
+
+The package targets `net10.0`, has no package dependency and holds the C library in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`. The loader finds the file for the platform you run. You set no path and no variable.
+
+You can also build from the source. These steps need the Rust toolchain and the .NET SDK for `net10.0`.
 
 1. Build the C library from the root of a copy of this repository:
 
@@ -40,16 +50,6 @@ When none works, the error names the variable and the expected file name:
 `libricemath_finite_fields_codes_capi.so` on Linux, `libricemath_finite_fields_codes_capi.dylib` on macOS
 and `ricemath_finite_fields_codes_capi.dll` on Windows.
 
-### Later: the NuGet package
-
-When the package is on NuGet, this command installs it:
-
-```sh
-dotnet add package RiceMath.FiniteFieldsCodes
-```
-
-The package targets `net10.0`, has no package dependency and holds the C library in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. The platform `win-arm64` is not built, so on Windows on ARM set the variable above to a library that you built.
-
 ## Example
 
 This complete program encodes a number with a Hamming code, repairs one damaged bit and shows an error.
@@ -76,6 +76,8 @@ Output:
 45 5 1
 InvalidInput r must be in 2..=6
 ```
+
+The program `csharp/tests` runs this example.
 
 ### F sharp
 
