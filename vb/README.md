@@ -54,7 +54,9 @@ End Module
 Output:
 
 ```text
-OUTPUT```
+45 5 1
+InvalidInput r must be in 2..=6
+```
 
 The program `vb/tests` checks this page: each function name below must exist in the assembly.
 
