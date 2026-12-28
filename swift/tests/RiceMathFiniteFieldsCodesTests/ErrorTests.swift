@@ -52,7 +52,8 @@ final class ErrorTests: XCTestCase {
                 defer { done.fulfill() }
                 do {
                     for _ in 0..<40 {
-                        XCTAssertEqual(try FiniteFieldsCodes.run(.hammingEncode(r: 3, message: 5)), .unsigned(45))
+                        let result = try FiniteFieldsCodes.run(.hammingEncode(r: 3, message: 5))
+                        XCTAssertEqual(result, .unsigned(45))
                         XCTAssertThrowsError(try FiniteFieldsCodes.run(.hammingEncode(r: 7, message: 1)))
                     }
                 } catch {
