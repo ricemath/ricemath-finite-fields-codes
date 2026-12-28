@@ -777,6 +777,9 @@ RICEMATH_FFC_INCLUDE="$PWD/capi/include" RICEMATH_FFC_LIBDIR="$PWD/target/releas
   R CMD INSTALL --no-test-load --library="$PWD/target/r/lib" target/r/pkg
 RICEMATH_FFC_FIXTURES="$PWD/tests/fixtures/values.tsv" R_LIBS="$PWD/target/r/lib" \
   Rscript -e 'library(testthat); library(ricemathfinitefieldscodes); test_dir("r/tests/testthat", stop_on_failure = TRUE)'
+R_SO=target/r/lib/ricemathfinitefieldscodes/libs/ricemathfinitefieldscodes.so
+if ldd "$R_SO" | grep -q 'ricemath_finite_fields_codes_capi'; then fail "the R package links the shared C library"; fi
+if readelf -d "$R_SO" | grep -qi 'rpath\|runpath'; then fail "the R package stores a run path"; fi
 
 step "Python pyo3: cargo fmt, build, clippy and test of python/pyo3; pytest of its exception classes and function parity"
 PYO3_TOML=python/pyo3/Cargo.toml
