@@ -1,0 +1,5 @@
+module CRiceMathFiniteFieldsCodes [system] {
+    header "../../../capi/include/ricemath_finitefieldscodes.h"
+    link "ricemath_finite_fields_codes_capi"
+    export *
+}
