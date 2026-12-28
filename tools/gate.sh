@@ -123,21 +123,23 @@ for line in text.splitlines():
 assert text.count("publish:") == 1
 MAVEN_YML
 
-step "nuget.yml publishes only on a v* tag from the environment nuget, pins every action and calls no workflow of another repository"
+step "nuget.yml builds on a v* tag, uploads nuget-package, has no publish step and no key, pins every action and calls no workflow of another repository"
 python3 -I - <<'NUGET_YML'
 import re
 from pathlib import Path
 text = Path(".github/workflows/nuget.yml").read_text(encoding="utf-8")
 assert "tags: ['v*']" in text and text.count("push:") == 1
-assert text.count("refs/tags/v") == 1 and "environment: nuget" in text and text.count("publish:") == 1
-assert "secrets.NUGET_API_KEY" in text and "Nothing was published" in text and "already on NuGet" in text
+assert "refs/tags/v" not in text and "environment: nuget" not in text and text.count("publish:") == 0
+assert "NUGET_API_KEY" not in text and "secrets." not in text and "dotnet nuget push" not in text
+assert "name: nuget-package" in text and "bash csharp/pack.sh" in text
 for line in text.splitlines():
     match = re.search(r"uses:\s*(\S+)", line)
     if match:
         assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", match.group(1)), line
         assert not match.group(1).startswith("ricemath/") and ".yml@" not in match.group(1), line
-for rid in ("linux-x64", "linux-arm64", "osx-x64", "osx-arm64", "win-x64"):
+for rid in ("linux-x64", "linux-arm64", "osx-x64", "osx-arm64", "win-x64", "win-arm64"):
     assert f"rid: {rid}" in text, rid
+assert "aarch64-pc-windows-msvc" in text and "windows-11-arm" in text
 NUGET_YML
 
 step "version: python/pyproject.toml equals the root Cargo.toml"
@@ -768,6 +770,9 @@ dotnet restore csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj -p:FromPacka
 dotnet build csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj --no-restore --no-incremental -c Release -p:FromPackage=true "-p:PackageVersion=$CS_VERSION"
 env -u RICEMATH_FINITE_FIELDS_CODES_LIB \
   dotnet run --no-build -c Release --project csharp/tests/RiceMath.FiniteFieldsCodes.Tests.csproj -p:FromPackage=true "-p:PackageVersion=$CS_VERSION" -- "$PWD"
+
+step "C#: csharp/pack.sh packs the package, checks its metadata and replays from it (target/csharp/pkg)"
+bash csharp/pack.sh
 
 step "R: install the package over the C library and run testthat (r/)"
 rm -rf target/r
