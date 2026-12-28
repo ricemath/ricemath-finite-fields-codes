@@ -8,7 +8,7 @@ import { test } from 'node:test';
 
 const source = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
 const start = source.indexOf('export RICEMATH_ADA_OBJ=');
-const end = source.indexOf("printf '\\nGATE GREEN", start);
+const end = source.indexOf('step "Kotlin package tests"', start);
 assert.ok(start >= 0 && end > start);
 const fragment = source.slice(start, end);
 
@@ -58,6 +58,7 @@ test('Ada gate skips every unavailable Ada tool', () => {
   const result = run({ missingTools: true });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, '');
   assert.deepEqual(result.stdout.trim().split('\n'), [
     'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck',
     'SKIPPED: gnatprove', 'SKIPPED: aunit',
@@ -68,6 +69,7 @@ test('Ada gate finds AUnit in a colon-separated project path', () => {
   const result = run({ projectPath: true });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, '');
   assert.match(result.stdout, /Failed Assertions: 0/);
   assert.doesNotMatch(result.stdout, /SKIPPED/);
 });

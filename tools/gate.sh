@@ -43,7 +43,7 @@ J="-j 2"
 step() { printf '\n== %s\n' "$*"; }
 
 step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs
+node --test .github/workflows/gate-prerequisites.mjs tools/tests/language-gate.mjs
 
 step "no tracked scratch, build or object file"
 # Patterns mirror .gitignore for scratch and build output, plus object and library binaries.
@@ -977,7 +977,7 @@ ada_run gprbuild -p -q -P $GPR
 ada_run gnatformat --check -P $GPR
 # gnatcheck -q prints nothing on a finding; its findings are only in gnatcheck.out (object folder).
 GNATCHECK_OUT="$RICEMATH_ADA_OBJ/obj/gnatcheck.out"
-if [ -d "$(dirname "$GNATCHECK_OUT")" ]; then : > "$GNATCHECK_OUT"; fi # empty any old file (no external rm: the gate PATH may lack it)
+if [ -d "${GNATCHECK_OUT%/*}" ]; then : > "$GNATCHECK_OUT"; fi # empty any old file (no external rm: the gate PATH may lack it)
 if ! ada_run gnatcheck -q -P $GPR -rules -from=gnatcheck.rules; then
   if [ -f "$GNATCHECK_OUT" ] && grep -E '[^[:space:]]+:[0-9]+:[0-9]+' "$GNATCHECK_OUT" >/dev/null; then
     grep -E '[^[:space:]]+:[0-9]+:[0-9]+' "$GNATCHECK_OUT"
