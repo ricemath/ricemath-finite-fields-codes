@@ -10,3 +10,4 @@ Page checker and lint baseline checker pass. The first PHP gate found a test exp
 Corrected CData diagnostic extraction to read scalar fields directly; checking full replay output next.
 Error and loader tests now pass. Applied the same direct-scalar extraction to output lengths after replay exposed the PHP FFI null-coalescing behavior.
 Repeated loader tests now use random target directories; independent replay suites are running to expose any remaining adapter shape mismatches.
+GF2m replay passes all 1631 rows and NTT replay passes all 213 rows. Updated native replay encoding for unsigned count arrays and made the complete example safe to load once.
