@@ -19,10 +19,13 @@ assert counts and max(int(n) for n, _ in counts) > 0, 'No executed XCTest tests'
 assert all(int(f) == 0 for _, f in counts), 'XCTest failures'
 assert not re.search(r'(?:\bSKIPPED\b|\bskipped\b|warning:)', text), 'A warning or skipped test is an error'
 PY
-nice -n 10 swift run "${SWIFT_OPTIONS[@]}" RiceMathFiniteFieldsCodesExample > target/swift/example-actual.txt
+nice -n 10 swift run "${SWIFT_OPTIONS[@]}" RiceMathFiniteFieldsCodesExample > target/swift/example-actual.txt 2> target/swift/example-build.txt
+cat target/swift/example-build.txt
 python3 -I - <<'PY'
 import re
 from pathlib import Path
+build = Path('target/swift/example-build.txt').read_text()
+assert not re.search(r'(?:\bSKIPPED\b|\bskipped\b|warning:)', build), 'Example build warning or skip'
 page = Path('swift/README.md').read_text()
 source = Path('swift/Sources/RiceMathFiniteFieldsCodesExample/main.swift').read_text()
 assert '```swift\n' + source + '```' in page, 'Example source differs from page'

@@ -65,7 +65,11 @@ invalidInput: r: must be in 2..=6
 ## Errors and values
 
 Call `try FiniteFieldsCodes.run(request)`. Each `Request` case has labelled inputs.
-Match the returned `Result` case to read its value. Arrays and result records belong to Swift.
+Match the returned `Result` case to read its value. A scalar is `.unsigned`.
+A coefficient list is `.words`, a GF(2^m) symbol list is `.symbols`, and byte encoding returns `.bytes`.
+Weight counts and Reed-Muller generator rows are `.counts`. Binary decoders return `.binary`.
+Bounds return `.wide`, Krawtchouk values return `.signedWide`, and factor lists return `.factors`.
+Quadratic-residue generators return `.generators`. Arrays and result records belong to Swift.
 They are `Sendable`. Separate threads can call the library at the same time.
 
 Catch `RiceMathError` to read `kind`, `code`, `parameter`, `field` and `reason`.
@@ -91,12 +95,12 @@ Inputs and outputs have no physical unit. Bit counts and symbol counts are count
 
 | Request or function | Inputs (dimensionless) | Result (dimensionless) |
 |---|---|---|
-| `isPrime` | `n: UInt32` | UInt32 value or list |
+| `isPrime` | `n: UInt32` | .unsigned: 0 or 1 |
 | `rsGenerator` | `field: UInt32, n: Int, k: Int, alpha: UInt32` | UInt32 value or list |
 | `rsEncode` | `field: UInt32, n: Int, k: Int, alpha: UInt32, message: [UInt32]` | UInt32 value or list |
 | `rsSyndromes` | `field: UInt32, n: Int, k: Int, alpha: UInt32, word: [UInt32]` | UInt32 value or list |
-| `rsDecode` | `field: UInt32, n: Int, k: Int, alpha: UInt32, word: [UInt32]` | UInt32 value or list |
-| `rsDecodeErasures` | `field: UInt32, n: Int, k: Int, alpha: UInt32, word: [UInt32], erasures: [Int]` | UInt32 value or list |
+| `rsDecode` | `field: UInt32, n: Int, k: Int, alpha: UInt32, word: [UInt32]` | .decodedWords: symbols and error count |
+| `rsDecodeErasures` | `field: UInt32, n: Int, k: Int, alpha: UInt32, word: [UInt32], erasures: [Int]` | .decodedWords: symbols and error count |
 | `squarefreeFactorization` | `field: UInt32, f: [UInt32]` | factor coefficient lists and multiplicities |
 | `distinctDegreeFactorization` | `field: UInt32, f: [UInt32]` | factor coefficient lists and multiplicities |
 | `equalDegreeFactorization` | `field: UInt32, f: [UInt32], d: Int` | factor coefficient lists and multiplicities |
@@ -104,9 +108,9 @@ Inputs and outputs have no physical unit. Bit counts and symbol counts are count
 | `weightDistribution` | `field: UInt32, n: Int, k: Int, generator: [UInt32]` | UInt64 value or list |
 | `krawtchouk` | `q: UInt32, n: UInt32, j: UInt32, x: UInt32` | Signed128 integer |
 | `macwilliams` | `q: UInt32, n: Int, k: UInt32, a: [UInt64]` | UInt64 value or list |
-| `polyDegree` | `a: [UInt32]` | degree count and found flag |
+| `polyDegree` | `a: [UInt32]` | .degree: degree count and found flag |
 | `polyScale` | `field: UInt32, a: [UInt32], c: UInt32` | UInt32 value or list |
-| `polyDivRem` | `field: UInt32, a: [UInt32], b: [UInt32]` | quotient and remainder coefficient lists |
+| `polyDivRem` | `field: UInt32, a: [UInt32], b: [UInt32]` | .division: quotient and remainder coefficients |
 | `polyEval` | `field: UInt32, a: [UInt32], x: UInt32` | UInt32 value or list |
 | `polyMulMod` | `field: UInt32, a: [UInt32], b: [UInt32], m: [UInt32]` | UInt32 value or list |
 | `polyPowMod` | `field: UInt32, a: [UInt32], e: UInt64, m: [UInt32]` | UInt32 value or list |
@@ -147,15 +151,15 @@ Inputs and outputs have no physical unit. Bit counts and symbol counts are count
 | `gf2mMul` | `m: Int, polynomial: UInt32, a: UInt16, b: UInt16` | UInt16 value or list |
 | `gf2mPow` | `m: Int, polynomial: UInt32, a: UInt16, e: UInt64` | UInt16 value or list |
 | `gf2mInv` | `m: Int, polynomial: UInt32, a: UInt16` | UInt16 value or list |
-| `gf2mFillTables` | `m: Int, polynomial: UInt32` | exponent and logarithm tables |
+| `gf2mFillTables` | `m: Int, polynomial: UInt32` | .tables: exp and log arrays |
 | `gf2mMulTables` | `m: Int, polynomial: UInt32, exp: [UInt16], log: [UInt16], a: UInt16, b: UInt16` | UInt16 value or list |
 | `rs2mGenerator` | `m: Int, polynomial: UInt32, parity: Int, firstRoot: Int` | UInt16 value or list |
 | `rs2mEncode` | `m: Int, polynomial: UInt32, n: Int, k: Int, firstRoot: Int, message: [UInt16]` | UInt16 value or list |
 | `rs2mSyndromes` | `m: Int, polynomial: UInt32, n: Int, k: Int, firstRoot: Int, word: [UInt16]` | UInt16 value or list |
-| `rs2mDecode` | `m: Int, polynomial: UInt32, n: Int, k: Int, firstRoot: Int, word: [UInt16], erasures: [Int]` | UInt16 value or list |
+| `rs2mDecode` | `m: Int, polynomial: UInt32, n: Int, k: Int, firstRoot: Int, word: [UInt16], erasures: [Int]` | .decoded: symbols and error count |
 | `rs2mEncodeBytes` | `m: Int, polynomial: UInt32, n: Int, k: Int, firstRoot: Int, message: [UInt8]` | UInt8 value or list |
 | `rs2mSyndromesBytes` | `m: Int, polynomial: UInt32, n: Int, k: Int, firstRoot: Int, word: [UInt8]` | UInt16 value or list |
-| `rs2mDecodeBytes` | `m: Int, polynomial: UInt32, n: Int, k: Int, firstRoot: Int, word: [UInt8], erasures: [Int]` | UInt8 value or list |
+| `rs2mDecodeBytes` | `m: Int, polynomial: UInt32, n: Int, k: Int, firstRoot: Int, word: [UInt8], erasures: [Int]` | .decodedBytes: bytes and error count |
 | `polyAdd` | `field: UInt32, a: [UInt32], b: [UInt32]` | UInt32 value or list |
 | `polySub` | `field: UInt32, a: [UInt32], b: [UInt32]` | UInt32 value or list |
 | `polyMul` | `field: UInt32, a: [UInt32], b: [UInt32]` | UInt32 value or list |
