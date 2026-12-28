@@ -9,7 +9,7 @@ let package = Package(
     ],
     targets: [
         .systemLibrary(name: "CRiceMathFiniteFieldsCodes"),
-        .target(name: "RiceMathFiniteFieldsCodes", dependencies: ["CRiceMathFiniteFieldsCodes"]),
+        .target(name: "RiceMathFiniteFieldsCodes", dependencies: ["CRiceMathFiniteFieldsCodes"], linkerSettings: [.linkedLibrary("m", .when(platforms: [.linux]))]),
         .executableTarget(name: "RiceMathFiniteFieldsCodesExample", dependencies: ["RiceMathFiniteFieldsCodes"]),
         .testTarget(name: "RiceMathFiniteFieldsCodesTests", dependencies: ["RiceMathFiniteFieldsCodes"], path: "tests/RiceMathFiniteFieldsCodesTests")
     ],
