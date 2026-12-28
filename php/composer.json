@@ -1,0 +1,9 @@
+{
+  "name": "ricemath/finite-fields-codes",
+  "description": "Exact finite fields and error-correcting codes through the C library",
+  "version": "0.1.2",
+  "type": "library",
+  "license": ["MIT", "Apache-2.0"],
+  "require": {"php": ">=8.2", "ext-ffi": "*"},
+  "autoload": {"psr-4": {"RiceMath\\FiniteFieldsCodes\\": "src/"}}
+}
