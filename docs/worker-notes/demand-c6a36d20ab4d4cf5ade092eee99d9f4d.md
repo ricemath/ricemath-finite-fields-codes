@@ -1,0 +1,4 @@
+I will inspect the Swift package against the immutable work packet and repository rules.
+I will use the existing C header and Java replay tests as the API and validation references.
+I will change only authorized Swift files unless the page checker needs a correction.
+I will run the focused Swift gate and page checks; the factory will run the complete gate.
