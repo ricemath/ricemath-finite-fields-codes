@@ -6,7 +6,7 @@ use RiceMath\FiniteFieldsCodes\FiniteFieldsCodesException;
 use RiceMath\FiniteFieldsCodes\Kind;
 
 same(C::error_kind(257), 1, 'kind');
-same(C::error_kind_name(257), 'InvalidInput', 'kind name');
+same(C::error_kind_name(257), 'invalid_input', 'kind name');
 if (!preg_match('/^\d+\.\d+\.\d+/', C::version())) throw new RuntimeException('version');
 try { C::hamming_encode(7, 1); throw new RuntimeException('invalid input accepted'); }
 catch (FiniteFieldsCodesException $error) {
