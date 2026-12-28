@@ -9,3 +9,4 @@ The standalone PHP gate is running; page and lint validation will identify any r
 Page checker and lint baseline checker pass. The first PHP gate found a test expectation using the enum spelling instead of the C kind-name spelling; corrected that expectation.
 Corrected CData diagnostic extraction to read scalar fields directly; checking full replay output next.
 Error and loader tests now pass. Applied the same direct-scalar extraction to output lengths after replay exposed the PHP FFI null-coalescing behavior.
+Repeated loader tests now use random target directories; independent replay suites are running to expose any remaining adapter shape mismatches.

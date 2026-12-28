@@ -12,7 +12,7 @@ function child(array $command, array $env): array
     return [proc_close($process), $text];
 }
 $root = dirname(__DIR__, 2);
-$base = $root . '/target/php/loader-' . getmypid();
+$base = $root . '/target/php/loader-' . bin2hex(random_bytes(8));
 foreach (['src', 'lib', 'empty'] as $dir) {
     if (!is_dir($base . '/' . $dir)) mkdir($base . '/' . $dir, 0755, true);
 }

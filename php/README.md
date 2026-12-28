@@ -50,7 +50,7 @@ From the repository root, save and run this complete program with
 ```php
 <?php
 declare(strict_types=1);
-require 'php/src/FiniteFieldsCodes.php';
+require_once 'php/src/FiniteFieldsCodes.php';
 use RiceMath\FiniteFieldsCodes\FiniteFieldsCodes as Codes;
 use RiceMath\FiniteFieldsCodes\FiniteFieldsCodesException;
 

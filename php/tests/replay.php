@@ -112,7 +112,7 @@ function encoded(string $name, mixed $result): array
             if ($v instanceof Result) $values = [...$values, $v->multiplicity, $v->len, ...$v->coeffs];
             else $values[] = $v;
         }
-        if ($name === 'rm_generator') $raw = count($values);
+        if (in_array($name, ['rm_generator', 'weight_distribution', 'macwilliams'], true)) $raw = count($values);
     } else {
         $values = [$result];
         if (in_array($name, ['bch_generator', 'bch_encode', 'cyclic_encode', 'hamming_encode',
