@@ -77,6 +77,8 @@ Output:
 InvalidInput r must be in 2..=6
 ```
 
+The program `csharp/tests` runs this example.
+
 ### F sharp
 
 ```fsharp
