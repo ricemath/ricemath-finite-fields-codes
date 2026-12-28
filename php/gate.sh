@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd -- "${BASH_SOURCE[0]%/*}/.."
 command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
 php -r 'if (PHP_VERSION_ID < 80200 || !extension_loaded("ffi")) { fwrite(STDERR, "PHP 8.2 or later with ext-ffi is required\n"); exit(1); }'
 python3 -I tools/gen_php.py --check
