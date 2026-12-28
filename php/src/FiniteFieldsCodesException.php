@@ -19,12 +19,12 @@ final class FiniteFieldsCodesException extends \RuntimeException
     {
         $this->kind = Kind::tryFrom($code & 255) ?? Kind::UnknownError;
         $this->parameter = $code >> 8;
-        $this->set = $detail?->set ?? 0;
-        $this->expected = $detail?->expected ?? 0;
-        $this->found = $detail?->found ?? 0;
-        $this->index = $detail?->index ?? 0;
-        $this->expected_value = $detail?->expected_value ?? 0.0;
-        $this->found_value = $detail?->found_value ?? 0.0;
+        $this->set = $detail === null ? 0 : $detail->set;
+        $this->expected = $detail === null ? 0 : $detail->expected;
+        $this->found = $detail === null ? 0 : $detail->found;
+        $this->index = $detail === null ? 0 : $detail->index;
+        $this->expected_value = $detail === null ? 0.0 : $detail->expected_value;
+        $this->found_value = $detail === null ? 0.0 : $detail->found_value;
         $this->field = $detail === null ? '' : \FFI::string($detail->field);
         $this->reason = $detail === null ? $message : \FFI::string($detail->reason);
         parent::__construct($message !== '' ? $message :

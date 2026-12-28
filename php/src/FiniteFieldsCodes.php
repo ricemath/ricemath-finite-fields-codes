@@ -175,7 +175,7 @@ final class FiniteFieldsCodes
                 $result[$p] = str_starts_with($type, 'Rm') ? self::copy($buffer[0]) : $buffer[0];
                 continue;
             }
-            $length = $buffers[$p . '_len'][0][0] ?? match ($name) {
+            $length = isset($buffers[$p . '_len']) ? $buffers[$p . '_len'][0][0] : match ($name) {
                 'weight_distribution', 'macwilliams' => $values['n'] + 1,
                 'bch_syndromes' => 2 * $values['t'],
                 'rs_syndromes', 'rs2m_syndromes', 'rs2m_syndromes_bytes' => $values['n'] - $values['k'],

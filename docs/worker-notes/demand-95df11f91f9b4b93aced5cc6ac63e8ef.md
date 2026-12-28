@@ -7,3 +7,5 @@ Implemented the FFI adapter, generated declarations and exact-bit replay tests; 
 - 2026-12-28T17:12:26Z launcher: no commit for 61 s; 370 s elapsed. Files changed so far: docs/worker-notes/demand-95df11f91f9b4b93aced5cc6ac63e8ef.md, php/composer.json, php/gate.sh, php/not-in-this-package.tsv, php/src/FiniteFieldsCodes.php, php/src/FiniteFieldsCodesException.php, php/src/Kind.php, php/src/Result.php, php/src/declarations.h, php/tests/bootstrap.php, php/tests/coverage.php, php/tests/replay.php.
 The standalone PHP gate is running; page and lint validation will identify any remaining compatibility or documentation gaps.
 Page checker and lint baseline checker pass. The first PHP gate found a test expectation using the enum spelling instead of the C kind-name spelling; corrected that expectation.
+Corrected CData diagnostic extraction to read scalar fields directly; checking full replay output next.
+Error and loader tests now pass. Applied the same direct-scalar extraction to output lengths after replay exposed the PHP FFI null-coalescing behavior.
