@@ -84,7 +84,7 @@ final class ReplayTests: XCTestCase {
             let request = try nativeRequest(number, slots)
             let name = String(describing: request).split(separator: "(")[0]
             // The transport name is independent of the Swift spelling.
-            let nativeName = c[0].components(separatedBy: "::").last!
+            let nativeName = Self.nativeNames[number]
             do {
                 let result = try FiniteFieldsCodes.run(request)
                 XCTAssertEqual(status, 0, String(line))
@@ -97,7 +97,7 @@ final class ReplayTests: XCTestCase {
         }
         XCTAssertTrue(ended, "missing END")
         XCTAssertGreaterThan(count, 0)
-        XCTAssertEqual(seen, Set(0...56))
+        XCTAssertEqual(seen, Set(Self.nativeNames.indices))
         print("Swift native replay: \(count) rows, exact bits")
         try reportWithoutReplay(names)
     }

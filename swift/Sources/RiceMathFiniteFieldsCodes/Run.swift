@@ -16,7 +16,7 @@ extension FiniteFieldsCodes {
             var out = [UInt32](repeating: UInt32(), count: 129)
             var outLen = Int()
             let code = out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_rs_generator(field, n, k, alpha, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_rs_generator(field, n, k, alpha, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             try check(code, detail)
             return .words(Array(out.prefix(outLen)))
@@ -28,7 +28,7 @@ extension FiniteFieldsCodes {
             var out = [UInt32](repeating: UInt32(), count: 129)
             let code = message.withUnsafeBufferPointer { messageBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_rs_encode(field, n, k, alpha, messageBuffer.baseAddress, message.count, outBuffer.baseAddress, out.count, &detail)
+                rm_finitefieldscodes_rs_encode(field, n, k, alpha, messageBuffer.baseAddress, messageBuffer.count, outBuffer.baseAddress, outBuffer.count, &detail)
             }
             }
             try check(code, detail)
@@ -41,7 +41,7 @@ extension FiniteFieldsCodes {
             var out = [UInt32](repeating: UInt32(), count: 129)
             let code = word.withUnsafeBufferPointer { wordBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_rs_syndromes(field, n, k, alpha, wordBuffer.baseAddress, word.count, outBuffer.baseAddress, out.count, &detail)
+                rm_finitefieldscodes_rs_syndromes(field, n, k, alpha, wordBuffer.baseAddress, wordBuffer.count, outBuffer.baseAddress, outBuffer.count, &detail)
             }
             }
             try check(code, detail)
@@ -55,7 +55,7 @@ extension FiniteFieldsCodes {
             var outErrors = Int()
             let code = word.withUnsafeBufferPointer { wordBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_rs_decode(field, n, k, alpha, wordBuffer.baseAddress, word.count, outBuffer.baseAddress, out.count, &outErrors, &detail)
+                rm_finitefieldscodes_rs_decode(field, n, k, alpha, wordBuffer.baseAddress, wordBuffer.count, outBuffer.baseAddress, outBuffer.count, &outErrors, &detail)
             }
             }
             try check(code, detail)
@@ -71,7 +71,7 @@ extension FiniteFieldsCodes {
             let code = word.withUnsafeBufferPointer { wordBuffer in
                 erasures.withUnsafeBufferPointer { erasuresBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_rs_decode_erasures(field, n, k, alpha, wordBuffer.baseAddress, word.count, erasuresBuffer.baseAddress, erasures.count, outBuffer.baseAddress, out.count, &outErrors, &detail)
+                rm_finitefieldscodes_rs_decode_erasures(field, n, k, alpha, wordBuffer.baseAddress, wordBuffer.count, erasuresBuffer.baseAddress, erasuresBuffer.count, outBuffer.baseAddress, outBuffer.count, &outErrors, &detail)
             }
             }
             }
@@ -84,7 +84,7 @@ extension FiniteFieldsCodes {
             var outLen = Int()
             let code = f.withUnsafeBufferPointer { fBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_squarefree_factorization(field, fBuffer.baseAddress, f.count, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_squarefree_factorization(field, fBuffer.baseAddress, fBuffer.count, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             }
             try check(code, detail)
@@ -101,7 +101,7 @@ extension FiniteFieldsCodes {
             var outLen = Int()
             let code = f.withUnsafeBufferPointer { fBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_distinct_degree_factorization(field, fBuffer.baseAddress, f.count, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_distinct_degree_factorization(field, fBuffer.baseAddress, fBuffer.count, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             }
             try check(code, detail)
@@ -119,7 +119,7 @@ extension FiniteFieldsCodes {
             var outLen = Int()
             let code = f.withUnsafeBufferPointer { fBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_equal_degree_factorization(field, fBuffer.baseAddress, f.count, d, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_equal_degree_factorization(field, fBuffer.baseAddress, fBuffer.count, d, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             }
             try check(code, detail)
@@ -136,7 +136,7 @@ extension FiniteFieldsCodes {
             var outLen = Int()
             let code = f.withUnsafeBufferPointer { fBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_factor(field, fBuffer.baseAddress, f.count, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_factor(field, fBuffer.baseAddress, fBuffer.count, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             }
             try check(code, detail)
@@ -154,7 +154,7 @@ extension FiniteFieldsCodes {
             var out = [UInt64](repeating: UInt64(), count: 129)
             let code = generator.withUnsafeBufferPointer { generatorBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_weight_distribution(field, n, k, generatorBuffer.baseAddress, generator.count, outBuffer.baseAddress, out.count, &detail)
+                rm_finitefieldscodes_weight_distribution(field, n, k, generatorBuffer.baseAddress, generatorBuffer.count, outBuffer.baseAddress, outBuffer.count, &detail)
             }
             }
             try check(code, detail)
@@ -172,7 +172,7 @@ extension FiniteFieldsCodes {
             var out = [UInt64](repeating: UInt64(), count: 129)
             let code = a.withUnsafeBufferPointer { aBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_macwilliams(q, n, k, aBuffer.baseAddress, a.count, outBuffer.baseAddress, out.count, &detail)
+                rm_finitefieldscodes_macwilliams(q, n, k, aBuffer.baseAddress, aBuffer.count, outBuffer.baseAddress, outBuffer.count, &detail)
             }
             }
             try check(code, detail)
@@ -183,7 +183,7 @@ extension FiniteFieldsCodes {
             var out = Int()
             var found = Int32()
             let code = a.withUnsafeBufferPointer { aBuffer in
-                rm_finitefieldscodes_poly_degree(aBuffer.baseAddress, a.count, &out, &found, &detail)
+                rm_finitefieldscodes_poly_degree(aBuffer.baseAddress, aBuffer.count, &out, &found, &detail)
             }
             try check(code, detail)
             return .degree(Degree(value: out, found: found != 0))
@@ -194,7 +194,7 @@ extension FiniteFieldsCodes {
             var outLen = Int()
             let code = a.withUnsafeBufferPointer { aBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_poly_scale(field, aBuffer.baseAddress, a.count, c, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_poly_scale(field, aBuffer.baseAddress, aBuffer.count, c, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             }
             try check(code, detail)
@@ -211,7 +211,7 @@ extension FiniteFieldsCodes {
                 b.withUnsafeBufferPointer { bBuffer in
                 q.withUnsafeMutableBufferPointer { qBuffer in
                 r.withUnsafeMutableBufferPointer { rBuffer in
-                rm_finitefieldscodes_poly_div_rem(field, aBuffer.baseAddress, a.count, bBuffer.baseAddress, b.count, qBuffer.baseAddress, q.count, &qLen, rBuffer.baseAddress, r.count, &rLen, &detail)
+                rm_finitefieldscodes_poly_div_rem(field, aBuffer.baseAddress, aBuffer.count, bBuffer.baseAddress, bBuffer.count, qBuffer.baseAddress, qBuffer.count, &qLen, rBuffer.baseAddress, rBuffer.count, &rLen, &detail)
             }
             }
             }
@@ -223,7 +223,7 @@ extension FiniteFieldsCodes {
             var detail = RmFinitefieldscodesErrorDetail()
             var out = UInt32()
             let code = a.withUnsafeBufferPointer { aBuffer in
-                rm_finitefieldscodes_poly_eval(field, aBuffer.baseAddress, a.count, x, &out, &detail)
+                rm_finitefieldscodes_poly_eval(field, aBuffer.baseAddress, aBuffer.count, x, &out, &detail)
             }
             try check(code, detail)
             return .unsigned(UInt64(out))
@@ -238,7 +238,7 @@ extension FiniteFieldsCodes {
                 b.withUnsafeBufferPointer { bBuffer in
                 m.withUnsafeBufferPointer { mBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_poly_mul_mod(field, aBuffer.baseAddress, a.count, bBuffer.baseAddress, b.count, mBuffer.baseAddress, m.count, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_poly_mul_mod(field, aBuffer.baseAddress, aBuffer.count, bBuffer.baseAddress, bBuffer.count, mBuffer.baseAddress, mBuffer.count, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             }
             }
@@ -254,7 +254,7 @@ extension FiniteFieldsCodes {
             let code = a.withUnsafeBufferPointer { aBuffer in
                 m.withUnsafeBufferPointer { mBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_poly_pow_mod(field, aBuffer.baseAddress, a.count, e, mBuffer.baseAddress, m.count, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_poly_pow_mod(field, aBuffer.baseAddress, aBuffer.count, e, mBuffer.baseAddress, mBuffer.count, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             }
             }
@@ -282,7 +282,7 @@ extension FiniteFieldsCodes {
             var detail = RmFinitefieldscodesErrorDetail()
             var out = [UInt32](repeating: UInt32(), count: 129)
             let code = out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_bch_syndromes(m, prim, t, word, outBuffer.baseAddress, out.count, &detail)
+                rm_finitefieldscodes_bch_syndromes(m, prim, t, word, outBuffer.baseAddress, outBuffer.count, &detail)
             }
             try check(code, detail)
             return .words(Array(out.prefix(2 * Int(t))))
@@ -357,7 +357,7 @@ extension FiniteFieldsCodes {
             var detail = RmFinitefieldscodesErrorDetail()
             var out = Int32()
             let code = f.withUnsafeBufferPointer { fBuffer in
-                rm_finitefieldscodes_is_irreducible(field, fBuffer.baseAddress, f.count, &out, &detail)
+                rm_finitefieldscodes_is_irreducible(field, fBuffer.baseAddress, fBuffer.count, &out, &detail)
             }
             try check(code, detail)
             return .unsigned(UInt64(out))
@@ -366,7 +366,7 @@ extension FiniteFieldsCodes {
             var detail = RmFinitefieldscodesErrorDetail()
             var out = UInt64()
             let code = f.withUnsafeBufferPointer { fBuffer in
-                rm_finitefieldscodes_order_of_x(field, fBuffer.baseAddress, f.count, &out, &detail)
+                rm_finitefieldscodes_order_of_x(field, fBuffer.baseAddress, fBuffer.count, &out, &detail)
             }
             try check(code, detail)
             return .unsigned(UInt64(out))
@@ -375,7 +375,7 @@ extension FiniteFieldsCodes {
             var detail = RmFinitefieldscodesErrorDetail()
             var out = Int32()
             let code = f.withUnsafeBufferPointer { fBuffer in
-                rm_finitefieldscodes_is_primitive(field, fBuffer.baseAddress, f.count, &out, &detail)
+                rm_finitefieldscodes_is_primitive(field, fBuffer.baseAddress, fBuffer.count, &out, &detail)
             }
             try check(code, detail)
             return .unsigned(UInt64(out))
@@ -385,7 +385,7 @@ extension FiniteFieldsCodes {
             var out = [UInt32](repeating: UInt32(), count: 129)
             var outLen = Int()
             let code = out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_first_irreducible(field, m, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_first_irreducible(field, m, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             try check(code, detail)
             return .words(Array(out.prefix(outLen)))
@@ -395,7 +395,7 @@ extension FiniteFieldsCodes {
             var out = [UInt32](repeating: UInt32(), count: 129)
             var outLen = Int()
             let code = out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_first_primitive(field, m, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_first_primitive(field, m, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             try check(code, detail)
             return .words(Array(out.prefix(outLen)))
@@ -424,7 +424,7 @@ extension FiniteFieldsCodes {
             var rows = [UInt64](repeating: UInt64(), count: 129)
             var rowsLen = Int()
             let code = rows.withUnsafeMutableBufferPointer { rowsBuffer in
-                rm_finitefieldscodes_rm_generator(r, m, rowsBuffer.baseAddress, rows.count, &rowsLen, &detail)
+                rm_finitefieldscodes_rm_generator(r, m, rowsBuffer.baseAddress, rowsBuffer.count, &rowsLen, &detail)
             }
             try check(code, detail)
             return .counts(Array(rows.prefix(rowsLen)))
@@ -451,7 +451,7 @@ extension FiniteFieldsCodes {
             var detail = RmFinitefieldscodesErrorDetail()
             var out = RmFinitefieldscodesBinaryDecoded()
             let code = soft.withUnsafeBufferPointer { softBuffer in
-                rm_finitefieldscodes_rm1_decode_soft(m, softBuffer.baseAddress, soft.count, &out, &detail)
+                rm_finitefieldscodes_rm1_decode_soft(m, softBuffer.baseAddress, softBuffer.count, &out, &detail)
             }
             try check(code, detail)
             return .binary(BinaryDecoded(codeword: out.codeword, message: out.message, errors: out.errors))
@@ -462,7 +462,7 @@ extension FiniteFieldsCodes {
             var outLen = Int()
             let code = data.withUnsafeBufferPointer { dataBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_ntt(field, dataBuffer.baseAddress, data.count, root, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_ntt(field, dataBuffer.baseAddress, dataBuffer.count, root, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             }
             try check(code, detail)
@@ -474,7 +474,7 @@ extension FiniteFieldsCodes {
             var outLen = Int()
             let code = data.withUnsafeBufferPointer { dataBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_intt(field, dataBuffer.baseAddress, data.count, root, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_intt(field, dataBuffer.baseAddress, dataBuffer.count, root, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             }
             try check(code, detail)
@@ -483,14 +483,14 @@ extension FiniteFieldsCodes {
             try validateSize(a.count, "a")
             try validateSize(b.count, "b")
             var detail = RmFinitefieldscodesErrorDetail()
-            var out = [UInt32](repeating: UInt32(), count: max(1, a.count + b.count))
+            var out = [UInt32](repeating: UInt32(), count: convolutionCapacity(a.count, b.count))
             var scratch = [UInt32](repeating: UInt32(), count: max(1, 2 * (a.count + b.count)))
             var outLen = Int()
             let code = a.withUnsafeBufferPointer { aBuffer in
                 b.withUnsafeBufferPointer { bBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
                 scratch.withUnsafeMutableBufferPointer { scratchBuffer in
-                rm_finitefieldscodes_convolve_mod(field, aBuffer.baseAddress, a.count, bBuffer.baseAddress, b.count, outBuffer.baseAddress, out.count, scratchBuffer.baseAddress, scratch.count, &outLen, &detail)
+                rm_finitefieldscodes_convolve_mod(field, aBuffer.baseAddress, aBuffer.count, bBuffer.baseAddress, bBuffer.count, outBuffer.baseAddress, outBuffer.count, scratchBuffer.baseAddress, scratchBuffer.count, &outLen, &detail)
             }
             }
             }
@@ -508,14 +508,14 @@ extension FiniteFieldsCodes {
             try validateSize(a.count, "a")
             try validateSize(b.count, "b")
             var detail = RmFinitefieldscodesErrorDetail()
-            var out = [UInt32](repeating: UInt32(), count: max(1, a.count + b.count))
+            var out = [UInt32](repeating: UInt32(), count: max(1, a.count))
             var scratch = [UInt32](repeating: UInt32(), count: max(1, 2 * (a.count + b.count)))
             var outLen = Int()
             let code = a.withUnsafeBufferPointer { aBuffer in
                 b.withUnsafeBufferPointer { bBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
                 scratch.withUnsafeMutableBufferPointer { scratchBuffer in
-                rm_finitefieldscodes_convolve_cyclic_mod(field, aBuffer.baseAddress, a.count, bBuffer.baseAddress, b.count, outBuffer.baseAddress, out.count, scratchBuffer.baseAddress, scratch.count, &outLen, &detail)
+                rm_finitefieldscodes_convolve_cyclic_mod(field, aBuffer.baseAddress, aBuffer.count, bBuffer.baseAddress, bBuffer.count, outBuffer.baseAddress, outBuffer.count, scratchBuffer.baseAddress, scratchBuffer.count, &outLen, &detail)
             }
             }
             }
@@ -557,7 +557,7 @@ extension FiniteFieldsCodes {
             var log = [UInt16](repeating: UInt16(), count: 1 << min(m, 16))
             let code = exp.withUnsafeMutableBufferPointer { expBuffer in
                 log.withUnsafeMutableBufferPointer { logBuffer in
-                rm_finitefieldscodes_gf2m_fill_tables(m, polynomial, expBuffer.baseAddress, exp.count, logBuffer.baseAddress, log.count, &detail)
+                rm_finitefieldscodes_gf2m_fill_tables(m, polynomial, expBuffer.baseAddress, expBuffer.count, logBuffer.baseAddress, logBuffer.count, &detail)
             }
             }
             try check(code, detail)
@@ -570,7 +570,7 @@ extension FiniteFieldsCodes {
             var out = UInt16()
             let code = exp.withUnsafeBufferPointer { expBuffer in
                 log.withUnsafeBufferPointer { logBuffer in
-                rm_finitefieldscodes_gf2m_mul_tables(m, polynomial, expBuffer.baseAddress, exp.count, logBuffer.baseAddress, log.count, a, b, &out, &detail)
+                rm_finitefieldscodes_gf2m_mul_tables(m, polynomial, expBuffer.baseAddress, expBuffer.count, logBuffer.baseAddress, logBuffer.count, a, b, &out, &detail)
             }
             }
             try check(code, detail)
@@ -583,7 +583,7 @@ extension FiniteFieldsCodes {
             var out = [UInt16](repeating: UInt16(), count: max(1, parity + 1))
             var outLen = Int()
             let code = out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_rs2m_generator(m, polynomial, parity, firstRoot, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_rs2m_generator(m, polynomial, parity, firstRoot, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             try check(code, detail)
             return .symbols(Array(out.prefix(outLen)))
@@ -599,7 +599,7 @@ extension FiniteFieldsCodes {
             let code = message.withUnsafeBufferPointer { messageBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
                 scratch.withUnsafeMutableBufferPointer { scratchBuffer in
-                rm_finitefieldscodes_rs2m_encode(m, polynomial, n, k, firstRoot, messageBuffer.baseAddress, message.count, outBuffer.baseAddress, out.count, scratchBuffer.baseAddress, scratch.count, &detail)
+                rm_finitefieldscodes_rs2m_encode(m, polynomial, n, k, firstRoot, messageBuffer.baseAddress, messageBuffer.count, outBuffer.baseAddress, outBuffer.count, scratchBuffer.baseAddress, scratchBuffer.count, &detail)
             }
             }
             }
@@ -615,7 +615,7 @@ extension FiniteFieldsCodes {
             var out = [UInt16](repeating: UInt16(), count: max(1, n))
             let code = word.withUnsafeBufferPointer { wordBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_rs2m_syndromes(m, polynomial, n, k, firstRoot, wordBuffer.baseAddress, word.count, outBuffer.baseAddress, out.count, &detail)
+                rm_finitefieldscodes_rs2m_syndromes(m, polynomial, n, k, firstRoot, wordBuffer.baseAddress, wordBuffer.count, outBuffer.baseAddress, outBuffer.count, &detail)
             }
             }
             try check(code, detail)
@@ -635,7 +635,7 @@ extension FiniteFieldsCodes {
                 erasures.withUnsafeBufferPointer { erasuresBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
                 scratch.withUnsafeMutableBufferPointer { scratchBuffer in
-                rm_finitefieldscodes_rs2m_decode(m, polynomial, n, k, firstRoot, wordBuffer.baseAddress, word.count, erasuresBuffer.baseAddress, erasures.count, outBuffer.baseAddress, out.count, scratchBuffer.baseAddress, scratch.count, &outErrors, &detail)
+                rm_finitefieldscodes_rs2m_decode(m, polynomial, n, k, firstRoot, wordBuffer.baseAddress, wordBuffer.count, erasuresBuffer.baseAddress, erasuresBuffer.count, outBuffer.baseAddress, outBuffer.count, scratchBuffer.baseAddress, scratchBuffer.count, &outErrors, &detail)
             }
             }
             }
@@ -654,7 +654,7 @@ extension FiniteFieldsCodes {
             let code = message.withUnsafeBufferPointer { messageBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
                 scratch.withUnsafeMutableBufferPointer { scratchBuffer in
-                rm_finitefieldscodes_rs2m_encode_bytes(m, polynomial, n, k, firstRoot, messageBuffer.baseAddress, message.count, outBuffer.baseAddress, out.count, scratchBuffer.baseAddress, scratch.count, &detail)
+                rm_finitefieldscodes_rs2m_encode_bytes(m, polynomial, n, k, firstRoot, messageBuffer.baseAddress, messageBuffer.count, outBuffer.baseAddress, outBuffer.count, scratchBuffer.baseAddress, scratchBuffer.count, &detail)
             }
             }
             }
@@ -670,7 +670,7 @@ extension FiniteFieldsCodes {
             var out = [UInt16](repeating: UInt16(), count: max(1, n))
             let code = word.withUnsafeBufferPointer { wordBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_rs2m_syndromes_bytes(m, polynomial, n, k, firstRoot, wordBuffer.baseAddress, word.count, outBuffer.baseAddress, out.count, &detail)
+                rm_finitefieldscodes_rs2m_syndromes_bytes(m, polynomial, n, k, firstRoot, wordBuffer.baseAddress, wordBuffer.count, outBuffer.baseAddress, outBuffer.count, &detail)
             }
             }
             try check(code, detail)
@@ -690,7 +690,7 @@ extension FiniteFieldsCodes {
                 erasures.withUnsafeBufferPointer { erasuresBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
                 scratch.withUnsafeMutableBufferPointer { scratchBuffer in
-                rm_finitefieldscodes_rs2m_decode_bytes(m, polynomial, n, k, firstRoot, wordBuffer.baseAddress, word.count, erasuresBuffer.baseAddress, erasures.count, outBuffer.baseAddress, out.count, scratchBuffer.baseAddress, scratch.count, &outErrors, &detail)
+                rm_finitefieldscodes_rs2m_decode_bytes(m, polynomial, n, k, firstRoot, wordBuffer.baseAddress, wordBuffer.count, erasuresBuffer.baseAddress, erasuresBuffer.count, outBuffer.baseAddress, outBuffer.count, scratchBuffer.baseAddress, scratchBuffer.count, &outErrors, &detail)
             }
             }
             }
@@ -706,7 +706,7 @@ extension FiniteFieldsCodes {
             let code = a.withUnsafeBufferPointer { aBuffer in
                 b.withUnsafeBufferPointer { bBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_poly_add(field, aBuffer.baseAddress, a.count, bBuffer.baseAddress, b.count, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_poly_add(field, aBuffer.baseAddress, aBuffer.count, bBuffer.baseAddress, bBuffer.count, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             }
             }
@@ -721,7 +721,7 @@ extension FiniteFieldsCodes {
             let code = a.withUnsafeBufferPointer { aBuffer in
                 b.withUnsafeBufferPointer { bBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_poly_sub(field, aBuffer.baseAddress, a.count, bBuffer.baseAddress, b.count, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_poly_sub(field, aBuffer.baseAddress, aBuffer.count, bBuffer.baseAddress, bBuffer.count, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             }
             }
@@ -736,7 +736,7 @@ extension FiniteFieldsCodes {
             let code = a.withUnsafeBufferPointer { aBuffer in
                 b.withUnsafeBufferPointer { bBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_poly_mul(field, aBuffer.baseAddress, a.count, bBuffer.baseAddress, b.count, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_poly_mul(field, aBuffer.baseAddress, aBuffer.count, bBuffer.baseAddress, bBuffer.count, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             }
             }
@@ -751,7 +751,7 @@ extension FiniteFieldsCodes {
             let code = a.withUnsafeBufferPointer { aBuffer in
                 b.withUnsafeBufferPointer { bBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_poly_rem(field, aBuffer.baseAddress, a.count, bBuffer.baseAddress, b.count, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_poly_rem(field, aBuffer.baseAddress, aBuffer.count, bBuffer.baseAddress, bBuffer.count, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             }
             }
@@ -766,7 +766,7 @@ extension FiniteFieldsCodes {
             let code = a.withUnsafeBufferPointer { aBuffer in
                 b.withUnsafeBufferPointer { bBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_poly_gcd(field, aBuffer.baseAddress, a.count, bBuffer.baseAddress, b.count, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_poly_gcd(field, aBuffer.baseAddress, aBuffer.count, bBuffer.baseAddress, bBuffer.count, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             }
             }
@@ -779,7 +779,7 @@ extension FiniteFieldsCodes {
             var outLen = Int()
             let code = a.withUnsafeBufferPointer { aBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_poly_monic(field, aBuffer.baseAddress, a.count, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_poly_monic(field, aBuffer.baseAddress, aBuffer.count, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             }
             try check(code, detail)
@@ -791,7 +791,7 @@ extension FiniteFieldsCodes {
             var outLen = Int()
             let code = a.withUnsafeBufferPointer { aBuffer in
                 out.withUnsafeMutableBufferPointer { outBuffer in
-                rm_finitefieldscodes_poly_derivative(field, aBuffer.baseAddress, a.count, outBuffer.baseAddress, out.count, &outLen, &detail)
+                rm_finitefieldscodes_poly_derivative(field, aBuffer.baseAddress, aBuffer.count, outBuffer.baseAddress, outBuffer.count, &outLen, &detail)
             }
             }
             try check(code, detail)

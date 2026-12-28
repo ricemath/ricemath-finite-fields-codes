@@ -92,6 +92,11 @@ public enum FiniteFieldsCodes {
             found: detail.set & 2 != 0 ? detail.found : nil,
             index: detail.set & 4 != 0 ? detail.index : nil)
     }
+    static func convolutionCapacity(_ a: Int, _ b: Int) -> Int {
+        var size = 1
+        while size < a + b - 1 { size *= 2 }
+        return size
+    }
     static func validateSize(_ value: Int, _ field: String) throws {
         guard value >= 0 && value <= 1_048_576 else {
             throw RiceMathError(code: 1, field: field, reason: "size must be in 0...1048576", expected: nil, found: nil, index: nil)

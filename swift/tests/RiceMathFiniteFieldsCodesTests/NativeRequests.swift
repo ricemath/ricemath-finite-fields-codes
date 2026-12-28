@@ -293,3 +293,6 @@ extension ReplayTests {
         }
     }
 }
+extension ReplayTests {
+    static let nativeNames = ["is_prime", "rs_generator", "rs_encode", "rs_syndromes", "rs_decode", "rs_decode_erasures", "squarefree_factorization", "distinct_degree_factorization", "equal_degree_factorization", "factor", "weight_distribution", "krawtchouk", "macwilliams", "poly_degree", "poly_add", "poly_sub", "poly_mul", "poly_rem", "poly_gcd", "poly_monic", "poly_derivative", "poly_scale", "poly_div_rem", "poly_eval", "poly_mul_mod", "poly_pow_mod", "bch_generator", "bch_dimension", "bch_encode", "bch_syndromes", "qr_generators", "cyclic_encode", "bch_decode", "sphere_volume", "singleton_bound", "hamming_bound", "gilbert_varshamov_bound", "plotkin_bound", "griesmer_length", "hamming_encode", "hamming_syndrome", "hamming_decode", "extended_hamming_encode", "extended_hamming_decode", "is_irreducible", "order_of_x", "is_primitive", "first_irreducible", "first_primitive", "count_irreducible", "count_primitive", "rm_dimension", "rm_generator", "rm_encode", "rm_decode", "rm1_decode_ml", "rm1_decode_soft"]
+}
