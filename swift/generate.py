@@ -7,8 +7,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PREFIX = "rm_finitefieldscodes_"
 TYPES = {
-    "uint32_t": "UInt32", "uint64_t": "UInt64", "uint16_t": "UInt16",
-    "uint8_t": "UInt8", "int32_t": "Int32", "size_t": "Int",
+    "uint32_t": "UInt32",
+    "uint64_t": "UInt64",
+    "uint16_t": "UInt16",
+    "uint8_t": "UInt8",
+    "int32_t": "Int32",
+    "size_t": "Int",
 }
 Param = tuple[str, str, bool, bool]
 Input = tuple[str, str, bool]
@@ -33,28 +37,36 @@ def declarations() -> Iterator[tuple[str, list[Param]]]:
         for arg in args.split(", "):
             typ, param = arg.rsplit(" ", 1)
             pointer = param.startswith("*")
-            params.append((typ.removeprefix("const "), param.lstrip("*"), pointer,
-                           typ.startswith("const ")))
+            params.append(
+                (typ.removeprefix("const "), param.lstrip("*"), pointer, typ.startswith("const "))
+            )
         yield name, params
 
 
 def request_inputs(params: list[Param]) -> list[Input]:
     """Select caller inputs, excluding derived buffer lengths."""
-    return [(t, p, ptr) for t, p, ptr, const in params
-            if const or (not ptr and not p.endswith(("_len", "_cap")))]
+    return [
+        (t, p, ptr)
+        for t, p, ptr, const in params
+        if const or (not ptr and not p.endswith(("_len", "_cap")))
+    ]
 
 
 def request_signature(inputs: list[Input]) -> str:
     """Render the associated values of a request case."""
-    return ", ".join(f'{camel(p)}: {"[" + TYPES[t] + "]" if ptr else TYPES[t]}'
-                     for t, p, ptr in inputs)
+    return ", ".join(
+        f"{camel(p)}: {'[' + TYPES[t] + ']' if ptr else TYPES[t]}" for t, p, ptr in inputs
+    )
 
 
 def buffer_capacity(name: str, param: str) -> str:
     """Choose the existing capacity expression for a C output buffer."""
     if param == "scratch":
-        return ("max(1, 8 * (n + k + 1))" if name.startswith("rs2m")
-                else "max(1, 2 * (a.count + b.count))")
+        return (
+            "max(1, 8 * (n + k + 1))"
+            if name.startswith("rs2m")
+            else "max(1, 2 * (a.count + b.count))"
+        )
     if param in ("exp", "log"):
         return "1 << min(m, 16)"
     if name.startswith("rs2m"):
@@ -62,14 +74,17 @@ def buffer_capacity(name: str, param: str) -> str:
     if name in ("ntt", "intt"):
         return "max(1, data.count)"
     if name.startswith("convolve"):
-        return ("convolutionCapacity(a.count, b.count)" if name == "convolve_mod"
-                else "max(1, a.count)")
+        return (
+            "convolutionCapacity(a.count, b.count)" if name == "convolve_mod" else "max(1, a.count)"
+        )
     return "129"
 
 
-def output_parameter(name: str, typ: str, param: str, array: bool,
-                     lines: list[str], buffers: Buffers) -> str:
+def output_parameter(
+    name: str, output: tuple[str, str, bool], lines: list[str], buffers: Buffers
+) -> str:
     """Declare an output and return its C argument expression."""
+    typ, param, array = output
     value = camel(param)
     swift_type = TYPES.get(typ, typ)
     if array:
@@ -81,8 +96,9 @@ def output_parameter(name: str, typ: str, param: str, array: bool,
     return "&" + value
 
 
-def call_arguments(name: str, params: list[Param], lines: list[str],
-                   buffers: Buffers, outputs: Outputs) -> list[str]:
+def call_arguments(
+    name: str, params: list[Param], lines: list[str], buffers: Buffers, outputs: Outputs
+) -> list[str]:
     """Translate C parameters and collect required output declarations."""
     call = []
     for typ, param, pointer, const in params:
@@ -96,7 +112,7 @@ def call_arguments(name: str, params: list[Param], lines: list[str],
             call.append(camel(param[:-4]) + "Buffer.count")
         elif pointer:
             array = any(q == param + "_cap" for _, q, _, _ in params)
-            call.append(output_parameter(name, typ, param, array, lines, buffers))
+            call.append(output_parameter(name, (typ, param, array), lines, buffers))
             outputs[param] = (typ, array)
         else:
             call.append(value)
@@ -108,8 +124,9 @@ def buffer_call(name: str, call: list[str], buffers: Buffers) -> str:
     expression = PREFIX + name + "(" + ", ".join(call) + ")"
     for value, mutable in reversed(buffers):
         access = "Mutable" if mutable else ""
-        expression = (f"{value}.withUnsafe{access}BufferPointer {{ {value}Buffer in\n"
-                      f"    {expression}\n}}")
+        expression = (
+            f"{value}.withUnsafe{access}BufferPointer {{ {value}Buffer in\n    {expression}\n}}"
+        )
     return expression
 
 
@@ -124,16 +141,17 @@ def output_length(name: str, out: str, outputs: Outputs) -> str:
     return camel(out + "_len") if out + "_len" in outputs else "n"
 
 
-def array_result(name: str, out: str, typ: str, outputs: Outputs,
-                 lines: list[str]) -> str:
+def array_result(name: str, out: str, typ: str, outputs: Outputs, lines: list[str]) -> str:
     """Convert an initialized C array to its Swift result case."""
     if typ == "RmFinitefieldscodesFactor":
-        lines.append("let factors = out.prefix(outLen).map { entry in\n"
-                     "    var entry = entry\n"
-                     "    let coefficients = withUnsafeBytes(of: &entry.coeffs) { "
-                     "Array($0.bindMemory(to: UInt32.self).prefix(entry.len)) }\n"
-                     "    return Factor(multiplicity: entry.multiplicity, "
-                     "coefficients: coefficients)\n}")
+        lines.append(
+            "let factors = out.prefix(outLen).map { entry in\n"
+            "    var entry = entry\n"
+            "    let coefficients = withUnsafeBytes(of: &entry.coeffs) { "
+            "Array($0.bindMemory(to: UInt32.self).prefix(entry.len)) }\n"
+            "    return Factor(multiplicity: entry.multiplicity, "
+            "coefficients: coefficients)\n}"
+        )
         return ".factors(factors)"
     array = f"Array({out}.prefix({output_length(name, out, outputs)}))"
     if "out_errors" in outputs:
@@ -143,8 +161,9 @@ def array_result(name: str, out: str, typ: str, outputs: Outputs,
             "uint8_t": ("decodedBytes", "DecodedBytes", "bytes"),
         }[typ]
         return f".{kind}({result_type}({field}: {array}, errors: outErrors))"
-    kind = {"uint32_t": "words", "uint64_t": "counts",
-            "uint16_t": "symbols", "uint8_t": "bytes"}[typ]
+    kind = {"uint32_t": "words", "uint64_t": "counts", "uint16_t": "symbols", "uint8_t": "bytes"}[
+        typ
+    ]
     return f".{kind}({array})"
 
 
@@ -152,7 +171,7 @@ def result_expression(name: str, outputs: Outputs, lines: list[str]) -> str:
     """Render specialized multi-output, array and scalar results."""
     special = {
         "poly_div_rem": ".division(DivRem(quotient: Array(q.prefix(qLen)), "
-                        "remainder: Array(r.prefix(rLen))))",
+        "remainder: Array(r.prefix(rLen))))",
         "poly_degree": ".degree(Degree(value: out, found: found != 0))",
         "gf2m_fill_tables": ".tables(Tables(exp: exp, log: log))",
     }
@@ -164,7 +183,7 @@ def result_expression(name: str, outputs: Outputs, lines: list[str]) -> str:
         return array_result(name, out, typ, outputs, lines)
     return {
         "RmFinitefieldscodesBinaryDecoded": ".binary(BinaryDecoded(codeword: out.codeword, "
-                                           "message: out.message, errors: out.errors))",
+        "message: out.message, errors: out.errors))",
         "RmFinitefieldscodesQrGenerators": ".generators(QrGenerators(g1: out.g1, g2: out.g2))",
         "RmFinitefieldscodesU128": ".wide(Unsigned128(hi: out.hi, lo: out.lo))",
         "RmFinitefieldscodesI128": ".signedWide(Signed128(hi: out.hi, lo: out.lo))",
@@ -174,8 +193,11 @@ def result_expression(name: str, outputs: Outputs, lines: list[str]) -> str:
 def dispatch_case(name: str, params: list[Param], inputs: list[Input]) -> list[str]:
     """Build one request dispatch case, including validation and conversion."""
     bindings = ", ".join(camel(p) for _, p, _ in inputs)
-    lines = [f'try validateSize({camel(p)}{ ".count" if ptr else ""}, "{p}")'
-             for t, p, ptr in inputs if t == "size_t" or ptr]
+    lines = [
+        f'try validateSize({camel(p)}{".count" if ptr else ""}, "{p}")'
+        for t, p, ptr in inputs
+        if t == "size_t" or ptr
+    ]
     lines.append("var detail = RmFinitefieldscodesErrorDetail()")
     buffers: Buffers = []
     outputs: Outputs = {}
@@ -183,8 +205,10 @@ def dispatch_case(name: str, params: list[Param], inputs: list[Input]) -> list[s
     lines.extend(["let code = " + buffer_call(name, call, buffers), "try check(code, detail)"])
     result = result_expression(name, outputs, lines)
     lines.append("return " + result)
-    return [f"        case let .{camel(name)}({bindings}):",
-            *("            " + line for item in lines for line in item.splitlines())]
+    return [
+        f"        case let .{camel(name)}({bindings}):",
+        *("            " + line for item in lines for line in item.splitlines()),
+    ]
 
 
 def replay_layouts(java: str) -> list[str]:
@@ -203,16 +227,20 @@ def replay_token(token: str, tokens: list[str]) -> str:
     if "..." in token:
         key, suffix = token.split("...")
         count = f"count{key.title()}" if "#" + key in tokens else "v.remaining"
-        return f'let {key} = try v.array({count}, raw: {str(suffix == "q").lower()})'
-    key = token.split(":")[0]
-    return f'let {key} = try v.{"raw" if ":q" in token else "number"}()'
+        return f"let {key} = try v.array({count}, raw: {str(suffix == 'q').lower()})"
+    key = token.split(":", maxsplit=1)[0]
+    return f"let {key} = try v.{'raw' if ':q' in token else 'number'}()"
 
 
-def replay_argument(typ: str, param: str, pointer: bool) -> str:
+def replay_argument(argument: Input) -> str:
     """Convert a transport input to the request's Swift integer type."""
+    typ, param, pointer = argument
     swift_type = TYPES[typ]
-    expression = (f"{param}.map {{ {swift_type}(truncatingIfNeeded: $0) }}" if pointer
-                  else f"{swift_type}(truncatingIfNeeded: {param})")
+    expression = (
+        f"{param}.map {{ {swift_type}(truncatingIfNeeded: $0) }}"
+        if pointer
+        else f"{swift_type}(truncatingIfNeeded: {param})"
+    )
     return f"{camel(param)}: {expression}"
 
 
@@ -220,18 +248,22 @@ def replay_adapter(inputs_by_name: dict[str, list[Input]]) -> list[str]:
     """Build a Swift replay adapter with the same argument layout as Java."""
     java = (ROOT / "java/src/test/java/ReplayTest.java").read_text()
     layouts = replay_layouts(java)
-    adapters = [GENERATED + "import RiceMathFiniteFieldsCodes\nextension ReplayTests {\n"
-                "    func nativeRequest(_ number: Int, _ slots: [UInt64]) throws -> Request {\n"
-                "        var v = NativeArguments(slots: slots)\n        switch number {"]
+    adapters = [
+        GENERATED + "import RiceMathFiniteFieldsCodes\nextension ReplayTests {\n"
+        "    func nativeRequest(_ number: Int, _ slots: [UInt64]) throws -> Request {\n"
+        "        var v = NativeArguments(slots: slots)\n        switch number {"
+    ]
     for index, layout in enumerate(layouts):
         name, layout_tokens = layout.split(":", 1)
         tokens = layout_tokens.split()
         adapters.append(f"        case {index}:")
         adapters.extend("            " + replay_token(token, tokens) for token in tokens)
-        args = [replay_argument(*param) for param in inputs_by_name[name]]
+        args = [replay_argument(param) for param in inputs_by_name[name]]
         adapters.append(f"            return .{camel(name)}(" + ", ".join(args) + ")")
-    adapters.append('        default: throw ReplayFailure.badData("unknown native function")\n'
-                    "        }\n    }\n}")
+    adapters.append(
+        '        default: throw ReplayFailure.badData("unknown native function")\n'
+        "        }\n    }\n}"
+    )
     names = ", ".join('"' + x.split(":")[0] + '"' for x in layouts)
     adapters.append("extension ReplayTests {\n    static let nativeNames = [" + names + "]\n}")
     return adapters
@@ -240,9 +272,11 @@ def replay_adapter(inputs_by_name: dict[str, list[Input]]) -> list[str]:
 def generate() -> None:
     """Write request declarations, dispatch cases and the native replay adapter."""
     requests = [GENERATED + "public enum Request: Sendable {"]
-    dispatch = [GENERATED + "import CRiceMathFiniteFieldsCodes\nextension FiniteFieldsCodes {\n"
-                "    public static func run(_ request: Request) throws -> Result {\n"
-                "        switch request {"]
+    dispatch = [
+        GENERATED + "import CRiceMathFiniteFieldsCodes\nextension FiniteFieldsCodes {\n"
+        "    public static func run(_ request: Request) throws -> Result {\n"
+        "        switch request {"
+    ]
     inputs_by_name = {}
     for name, params in declarations():
         inputs = request_inputs(params)
