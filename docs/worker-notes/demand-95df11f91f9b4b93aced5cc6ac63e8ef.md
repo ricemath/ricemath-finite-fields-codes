@@ -2,3 +2,4 @@ Inspect the PHP package and task requirements against the current base.
 Complete missing wrapper, generator, tests and user page within the allowed paths.
 Run the PHP gate, page checker and lint checker; leave the full gate to the factory.
 Coverage test fails as expected because the PHP adapter does not exist yet; implement the shared adapter next.
+- 2026-12-28T17:10:54Z launcher: no commit for 60 s; 278 s elapsed. Files changed so far: docs/worker-notes/demand-95df11f91f9b4b93aced5cc6ac63e8ef.md, php/composer.json, php/not-in-this-package.tsv, php/src/FiniteFieldsCodes.php, php/src/FiniteFieldsCodesException.php, php/src/Kind.php, php/src/Result.php, php/src/declarations.h, php/tests/coverage.php, tools/gen_php.py.
