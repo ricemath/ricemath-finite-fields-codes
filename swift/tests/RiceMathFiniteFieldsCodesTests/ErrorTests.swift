@@ -55,6 +55,8 @@ final class ErrorTests: XCTestCase {
                         XCTAssertEqual(try FiniteFieldsCodes.run(.hammingEncode(r: 3, message: 5)), .unsigned(45))
                         XCTAssertThrowsError(try FiniteFieldsCodes.run(.hammingEncode(r: 7, message: 1)))
                     }
+                } catch {
+                    XCTFail("worker failed: \(error)")
                 }
             }
         }
