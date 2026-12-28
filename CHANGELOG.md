@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- Pages: Kotlin, PHP, Swift and Visual Basic have their own page (package in preparation), a Languages line link on every page, and a gate step each.
 
 - R: `r/src/Makevars` links the static C library (`libricemath_finite_fields_codes_capi.a`, then `-ldl -lpthread -lm`) instead of the shared one, so the installed package loads after the C library's build folder is moved or deleted. `r/tests/testthat/test-readme-examples.R` runs the `r` examples of `r/README.md` in order in one new environment. The gate checks that the installed R package links no shared C library and stores no run path.
 - C library: the shared library names itself (`libricemath_finite_fields_codes_capi.so` on Linux, `@rpath/libricemath_finite_fields_codes_capi.dylib` on macOS), so a program built with it starts on another machine where the library is installed, not only in the build folder. The C release workflow checks the name and runs the library from a copy in a new folder.

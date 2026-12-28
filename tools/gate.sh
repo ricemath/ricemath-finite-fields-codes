@@ -43,7 +43,7 @@ J="-j 2"
 step() { printf '\n== %s\n' "$*"; }
 
 step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs
+node --test .github/workflows/gate-prerequisites.mjs tools/tests/language-gate.mjs
 
 step "no tracked scratch, build or object file"
 # Patterns mirror .gitignore for scratch and build output, plus object and library binaries.
@@ -977,7 +977,7 @@ ada_run gprbuild -p -q -P $GPR
 ada_run gnatformat --check -P $GPR
 # gnatcheck -q prints nothing on a finding; its findings are only in gnatcheck.out (object folder).
 GNATCHECK_OUT="$RICEMATH_ADA_OBJ/obj/gnatcheck.out"
-if [ -d "$(dirname "$GNATCHECK_OUT")" ]; then : > "$GNATCHECK_OUT"; fi # empty any old file (no external rm: the gate PATH may lack it)
+if [ -d "${GNATCHECK_OUT%/*}" ]; then : > "$GNATCHECK_OUT"; fi # empty any old file (no external rm: the gate PATH may lack it)
 if ! ada_run gnatcheck -q -P $GPR -rules -from=gnatcheck.rules; then
   if [ -f "$GNATCHECK_OUT" ] && grep -E '[^[:space:]]+:[0-9]+:[0-9]+' "$GNATCHECK_OUT" >/dev/null; then
     grep -E '[^[:space:]]+:[0-9]+:[0-9]+' "$GNATCHECK_OUT"
@@ -1002,5 +1002,17 @@ elif command -v gprbuild >/dev/null 2>&1; then
 else
   echo "SKIPPED: aunit"
 fi
+
+step "Kotlin package tests"
+if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
+
+step "PHP package tests"
+if [ -f php/gate.sh ]; then bash php/gate.sh; else echo "PHP: no php/gate.sh, the package is in preparation"; fi
+
+step "Swift package tests"
+if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
+
+step "Visual Basic package tests"
+if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 
 printf '\nGATE GREEN\n'

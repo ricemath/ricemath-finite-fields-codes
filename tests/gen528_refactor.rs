@@ -102,7 +102,7 @@ assert namespace['gomap']('factor') == ('factor', None, 'NewFactor')
 assert namespace['input_items']('plain text; `x`, a value.') == {'x': 'a value'}
 writes = {key: value.replace(str(Path.cwd()), '<ROOT>') for key, value in writes.items()}
 digest = hashlib.sha256(json.dumps(writes, sort_keys=True).encode()).hexdigest()
-assert digest == '96f9ca807c19d1b57aa98e15609901bc37c9aaddb36e80e801950ea8d1130eb3', digest
+assert digest == 'd0631985c1f5a45f5bde575186c201090a9ce6d7a0ac5b523dd5f0c0dbc7c1d4', digest
 # The Go package has Ntt, Intt and ConvolveMod, so these three must be on the page, each with an example.
 assert {'ntt', 'intt', 'convolve_mod'} <= set(namespace['final'])
 assert all(namespace['EX'][key] for key in ('ntt', 'intt', 'convolve_mod'))

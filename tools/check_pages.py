@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 
 B = "https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/"
-U = B + "docs/pages/under-construction.md#"
 LANGS = [
     ("Rust", "README.md"),
     ("Go", "go/README.md"),
@@ -16,14 +15,14 @@ LANGS = [
     ("Perl", "docs/perl.md"),
     ("Java", "java/README.md"),
     ("Ada", "docs/ada.md"),
-    ("Kotlin (under construction)", U + "kotlin"),
+    ("Kotlin", "kotlin/README.md"),
     ("Fortran", "fortran/README.md"),
     ("MATLAB and Octave", "docs/matlab.md"),
     ("C# and .NET", "csharp/README.md"),
     ("Excel", "docs/excel.md"),
-    ("PHP (under construction)", U + "php"),
-    ("Swift (under construction)", U + "swift"),
-    ("Visual Basic (under construction)", U + "vb"),
+    ("PHP", "php/README.md"),
+    ("Swift", "swift/README.md"),
+    ("Visual Basic", "vb/README.md"),
     ("COBOL", "cobol/README.md"),
 ]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(
@@ -61,10 +60,15 @@ PAGES = [
     "r/README.md",
     "cobol/README.md",
     "fortran/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
     "docs/*.md",
     "docs/pages/*.md",
 ]
 PLAIN = "**In plain words:**"
+PREP = "<!-- package: in preparation -->"
 
 
 def norm(name: str) -> str:
@@ -150,7 +154,7 @@ def check_page(
     if MARK not in text:
         return []
     errs = fixed_parts(text, special=special)
-    if not special:
+    if not special and PREP not in text:
         errs += function_parts(text.split("\n## Technical notes", 1)[0], ref)
     return [name + ": " + e for e in errs]
 
@@ -185,6 +189,10 @@ def self_test() -> None:
     assert check_page("p", good + "\nthe fixture", ref)
     assert not check_page("p", good + "\n## Technical notes\nthe fixture", ref)
     assert not check_page("p", good.replace("### Add", "### NewAdd"), ref)
+    prep = f"{LANGUAGES_LINE}\n{PREP}\n## Release notes\n{FOOTER}"
+    assert not check_page("p", prep, ref)
+    assert check_page("p", prep.replace(PREP, ""), ref)
+    assert check_page("p", prep.replace(LANGUAGES_LINE, "x"), ref)
     assert check_functions("### add\n" + PLAIN + " x\n", ["add", "mul"])
     assert check_functions("### add\nno words\n", ["add"])
     assert not check_functions("### a_dd\n" + PLAIN + " x\n", ["aDd"])

@@ -135,3 +135,5 @@ Build output goes to `target/ada` through `RICEMATH_ADA_OBJ`, never into `ada/`.
 A lint exception is a pragma `Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>")` and `Exempt_Off` around the smallest item, or `pragma Warnings (Off, "<text>", Reason => "<reason>")` and `Warnings (On)`.
 Each exception names its rule and gives a one-line reason. Never relax `ada/gnatcheck.rules` or the switches of the project file.
 A unit with float arithmetic has `SPARK_Mode => Off` and a one-line reason; the other units have `On`.
+
+12. The folders `kotlin/`, `php/`, `swift/` and `vb/` each hold their package, tests, page and own `gate.sh`; a task of one language changes only its folder and its generator in `tools/`.
