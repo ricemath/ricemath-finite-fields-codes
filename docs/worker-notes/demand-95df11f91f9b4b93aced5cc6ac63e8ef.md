@@ -12,3 +12,4 @@ Error and loader tests now pass. Applied the same direct-scalar extraction to ou
 Repeated loader tests now use random target directories; independent replay suites are running to expose any remaining adapter shape mismatches.
 GF2m replay passes all 1631 rows and NTT replay passes all 213 rows. Updated native replay encoding for unsigned count arrays and made the complete example safe to load once.
 Final verification: the PHP gate passes all replay suites, errors, loader and page example. Added a page-table check against current C declarations so newly added calls cannot be omitted from the user page.
+Completed: standalone PHP gate, page checker, generator check and ruff/lint checks pass. Coverage also executes an injected missing-function probe and confirms exit 1 with the function name. Full repository gate is reserved for the factory as instructed.
