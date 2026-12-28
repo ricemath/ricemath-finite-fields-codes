@@ -17,7 +17,7 @@ text = Path('target/swift/test-output.txt').read_text()
 counts = re.findall(r'Executed (\d+) tests?, with (\d+) failures?', text)
 assert counts and max(int(n) for n, _ in counts) > 0, 'No executed XCTest tests'
 assert all(int(f) == 0 for _, f in counts), 'XCTest failures'
-assert not re.search(r'\b(?:SKIPPED|skipped|warning:)\b', text), 'A warning or skipped test is an error'
+assert not re.search(r'(?:\bSKIPPED\b|\bskipped\b|warning:)', text), 'A warning or skipped test is an error'
 PY
 nice -n 10 swift run "${SWIFT_OPTIONS[@]}" RiceMathFiniteFieldsCodesExample > target/swift/example-actual.txt
 python3 -I - <<'PY'
