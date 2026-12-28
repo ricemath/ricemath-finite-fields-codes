@@ -2,3 +2,4 @@ I will inspect the Swift package against the immutable work packet and repositor
 I will use the existing C header and Java replay tests as the API and validation references.
 I will change only authorized Swift files unless the page checker needs a correction.
 I will run the focused Swift gate and page checks; the factory will run the complete gate.
+The checkout has only the Swift placeholder page. The C API and all three Java replay transports are exact integers; I will use typed requests and Sendable results to cover the header within the function limit.
