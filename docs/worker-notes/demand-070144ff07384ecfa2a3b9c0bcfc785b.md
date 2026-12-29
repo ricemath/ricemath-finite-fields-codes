@@ -9,3 +9,5 @@ Added a Kotlin-local generator for forwarding methods and named result records, 
 Implemented Kotlin-only replay of all three Java data contracts, including error rows, exact word patterns, byte forms, NTT properties, default arguments and live-header coverage with an injected missing bulk/batch export.
 Wrote the complete page with a runnable example, function table, per-function reference words and JVM/error/result guidance. Started bash -n, the page checker and the standalone Kotlin gate.
 The first package test failed as required before implementation. Added subprocess checks for missing kotlinc (the only skip), missing javac/java and missing stdlib (exit 1). The focused build is still running.
+Corrected a Kotlin 2.5 unused-return warning in the error callback by making its return type Unit. Generator check, page checker and shell syntax pass; rerunning compilation and focused tests.
+Reviewed live headers again: no bulk or batch calls are present, and each current export has a generated forwarder and a page section. Public wrapper result types use named Kotlin properties; all computations remain in Java/C.
