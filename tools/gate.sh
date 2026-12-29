@@ -973,6 +973,11 @@ ada_run() { # tool, then its arguments; prints one skip line when the tool is mi
   if command -v "$1" >/dev/null 2>&1; then (cd ada && "$@"); else echo "SKIPPED: $1"; fi
 }
 GPR=ricemath_finite_fields_codes.gpr
+# gprbuild builds the Ada package and its tests: a missing gprbuild is an error, not a skipped step.
+if ! command -v gprbuild >/dev/null 2>&1; then
+  echo "ERROR: the tool gprbuild is not installed: install the package gprbuild to build and test the Ada package"
+  exit 1
+fi
 ada_run gprbuild -p -q -P $GPR
 ada_run gnatformat --check -P $GPR
 # gnatcheck -q prints nothing on a finding; its findings are only in gnatcheck.out (object folder).
@@ -990,18 +995,15 @@ if ! ada_run gnatcheck -q -P $GPR -rules -from=gnatcheck.rules; then
 fi
 # One prover job for each core: a serial proof does not end in the gate time budget.
 ada_run gnatprove -P $GPR --level=2 --mode=silver -j0 -q
-if command -v gprbuild >/dev/null 2>&1 && [ -z "$ADA_AUNIT" ]; then
-  echo "ERROR: gprbuild is found but AUnit (aunit.gpr) is not: install AUnit (/usr/share/gpr/aunit.gpr)"
+if [ -z "$ADA_AUNIT" ]; then
+  echo "ERROR: AUnit (aunit.gpr) is not found: install AUnit (/usr/share/gpr/aunit.gpr); gprbuild is installed but the Ada tests cannot be built without it"
   exit 1
-elif command -v gprbuild >/dev/null 2>&1; then
-  GPR_PROJECT_PATH="$ADA_AUNIT${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" gprbuild -p -q -P ada/tests/ricemath_tests.gpr
-  ADA_TEST_OUTPUT=$("$RICEMATH_ADA_OBJ/tests_bin/test_runner")
-  printf '%s\n' "$ADA_TEST_OUTPUT"
-  grep -q 'Failed Assertions: 0' <<< "$ADA_TEST_OUTPUT"
-  grep -q 'Unexpected Errors: 0' <<< "$ADA_TEST_OUTPUT"
-else
-  echo "SKIPPED: aunit"
 fi
+GPR_PROJECT_PATH="$ADA_AUNIT${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" gprbuild -p -q -P ada/tests/ricemath_tests.gpr
+ADA_TEST_OUTPUT=$("$RICEMATH_ADA_OBJ/tests_bin/test_runner")
+printf '%s\n' "$ADA_TEST_OUTPUT"
+grep -q 'Failed Assertions: 0' <<< "$ADA_TEST_OUTPUT"
+grep -q 'Unexpected Errors: 0' <<< "$ADA_TEST_OUTPUT"
 
 step "Kotlin package tests"
 if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
