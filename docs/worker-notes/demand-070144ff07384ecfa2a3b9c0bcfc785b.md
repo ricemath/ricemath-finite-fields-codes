@@ -3,3 +3,4 @@ Read the repository plan and current Java tests before choosing the wrapper shap
 Add coverage, replay, error and page checks, then run the standalone Kotlin gate and page checker.
 Keep build outputs in target/; leave publishing and the full gate to the factory.
 - 2026-12-29T13:30:52Z launcher: no commit for 61 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-070144ff07384ecfa2a3b9c0bcfc785b.md.
+Java supplies exact-bit transport replay, GF(2^m) data and NTT data; Kotlin will reuse those contracts with no tolerance. Added the initial failing package test before implementation.
