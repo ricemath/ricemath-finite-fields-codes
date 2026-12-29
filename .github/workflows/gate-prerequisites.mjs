@@ -274,7 +274,7 @@ test('CI runs the gate in the shared image with a full checkout', () => {
   assert.match(workflow, /^name: gate$/m);
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04\n    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9\n/m);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04\n    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:5557d1f9c22cd1d53578b69a0788a82005e1a154366be87cf82aa0eedaad706c\n/m);
   assert.match(workflow, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n        with:\n          fetch-depth: 0\n/);
   assert.doesNotMatch(workflow, /dtolnay|setup-node|setup-go|rustup|apt-get|RUSTUP_TOOLCHAIN|node-version|go-version/);
   const commands = [
