@@ -220,7 +220,7 @@ private fun ints(text: String): IntArray = if (text == "-" || text.isEmpty()) in
     else text.split(',').map { Integer.parseUnsignedInt(it) }.toIntArray()
 private fun text(values: IntArray): String = if (values.isEmpty()) "-" else values.joinToString(",")
 private fun same(got: String, expected: String, row: String) { check(got == expected) { "$row: got $got want $expected" } }
-private fun fail(row: String, call: () -> Any) {
+private fun fail(row: String, call: () -> Unit) {
     try { call() } catch (expected: FiniteFieldsCodesException) {
         check(expected.code != 0 && expected.reason.isNotEmpty()) { "Missing error detail: $row" }
         return
@@ -320,8 +320,46 @@ private fun replay() {
     }
 }
 
+// Given missing tools, when the standalone gate runs, then only missing kotlinc can skip.
+private fun gatePrerequisites() {
+    val root = Path.of("").toAbsolutePath()
+    val folder = Files.createTempDirectory(root.resolve("target/kotlin"), "prerequisites-")
+    val bash = Path.of("/bin/bash")
+    fun run(): Pair<Int, String> {
+        val process = ProcessBuilder(bash.toString(), root.resolve("kotlin/gate.sh").toString())
+            .redirectErrorStream(true)
+        process.environment()["PATH"] = folder.toString()
+        val child = process.start()
+        check(child.waitFor(10, java.util.concurrent.TimeUnit.SECONDS)) { "Prerequisite check timed out" }
+        return child.exitValue() to child.inputStream.bufferedReader().readText()
+    }
+    try {
+        val missingCompiler = run()
+        check(missingCompiler.first == 0 && missingCompiler.second ==
+            "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested\n") { "$missingCompiler" }
+        Files.createSymbolicLink(folder.resolve("kotlinc"), Path.of("/bin/true"))
+        val missingJavac = run()
+        check(missingJavac.first == 1 && missingJavac.second.contains("javac is absent") &&
+            !missingJavac.second.contains("SKIPPED")) { "$missingJavac" }
+        Files.createSymbolicLink(folder.resolve("javac"), Path.of("/bin/true"))
+        val missingJava = run()
+        check(missingJava.first == 1 && missingJava.second.contains("java is absent") &&
+            !missingJava.second.contains("SKIPPED")) { "$missingJava" }
+        Files.createSymbolicLink(folder.resolve("java"), Path.of("/bin/true"))
+        Files.createSymbolicLink(folder.resolve("readlink"), Path.of("/usr/bin/readlink"))
+        val missingStdlib = run()
+        check(missingStdlib.first == 1 && missingStdlib.second.contains("kotlin-stdlib.jar is absent") &&
+            !missingStdlib.second.contains("SKIPPED")) { "$missingStdlib" }
+    } finally {
+        Files.list(folder).use { paths -> paths.forEach { Files.delete(it) } }
+        Files.delete(folder)
+    }
+    println("Kotlin gate prerequisites: missing compiler skips; missing javac, java or stdlib fails")
+}
+
 // Given rejected inputs, when Kotlin forwards them, then the original Java diagnostic survives.
 private fun errors() {
+    gatePrerequisites()
     try {
         FiniteFieldsCodes.hammingEncode(r = 7, message = 1)
         error("Invalid r accepted")
