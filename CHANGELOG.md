@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- GitHub check runs with corrected tool versions.
 - Ada: the gate fails when `gprbuild` is missing, and prints the AUnit test-runner summary when the tests run.
 - Pages: Kotlin, PHP, Swift and Visual Basic have their own page (package in preparation), a Languages line link on every page, and a gate step each.
 
