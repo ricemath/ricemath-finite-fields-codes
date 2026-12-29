@@ -86,7 +86,6 @@ const allowedSkipped = [
   'SKIPPED: excel/manifest.xml is not present',
   'SKIPPED: setuptools or wheel is not installed',
   'echo "SKIPPED: $1"',
-  'echo "SKIPPED: aunit"',
 ];
 
 test('remaining SKIPPED lines name a repository file guard', () => {

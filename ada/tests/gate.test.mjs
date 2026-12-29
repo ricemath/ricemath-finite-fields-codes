@@ -54,15 +54,36 @@ test('Ada gate stops when gprbuild is found and AUnit is missing', () => {
   assert.doesNotMatch(result.stdout, /SKIPPED/);
 });
 
-test('Ada gate skips every unavailable Ada tool', () => {
+// Given a PATH without gprbuild, the Ada part of the gate exits with an error and names gprbuild.
+test('Ada gate fails when gprbuild is missing', () => {
   const result = run({ missingTools: true });
   assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stderr, '');
-  assert.deepEqual(result.stdout.trim().split('\n'), [
-    'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck',
-    'SKIPPED: gnatprove', 'SKIPPED: aunit',
-  ]);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stdout, /gprbuild/);
+  assert.match(result.stdout, /package gprbuild/);
+  assert.doesNotMatch(result.stdout, /SKIPPED: gprbuild/);
+});
+
+test('Ada gate skips the other unavailable Ada tools with a skip line', () => {
+  const root = mkdtempSync(join(tmpdir(), 'ada-gate-only-'));
+  const bin = join(root, 'bin');
+  mkdirSync(bin);
+  for (const tool of ['mkdir', 'tee', 'grep']) {
+    writeFileSync(join(bin, tool), `#!/bin/bash\nexec /usr/bin/${tool} "$@"\n`);
+    chmodSync(join(bin, tool), 0o755);
+  }
+  writeFileSync(join(bin, 'gprbuild'), '#!/bin/bash\nexit 0\n');
+  chmodSync(join(bin, 'gprbuild'), 0o755);
+  mkdirSync(join(root, 'ada'));
+  const result = spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', fragment], {
+    cwd: root, encoding: 'utf8', timeout: 2000,
+    env: { HOME: root, PATH: bin, ADA_SYSTEM_GPR_DIR: join(root, 'no-system-gpr') },
+  });
+  assert.ifError(result.error);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stdout, /AUnit/);
+  assert.match(result.stdout, /SKIPPED: gnatformat/);
+  assert.doesNotMatch(result.stdout, /SKIPPED: gprbuild/);
 });
 
 test('Ada gate finds AUnit in a colon-separated project path', () => {

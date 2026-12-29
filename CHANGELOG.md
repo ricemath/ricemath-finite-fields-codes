@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- Ada: the gate fails when `gprbuild` is missing, and prints the AUnit test-runner summary when the tests run.
 - Pages: Kotlin, PHP, Swift and Visual Basic have their own page (package in preparation), a Languages line link on every page, and a gate step each.
 
 - R: `r/src/Makevars` links the static C library (`libricemath_finite_fields_codes_capi.a`, then `-ldl -lpthread -lm`) instead of the shared one, so the installed package loads after the C library's build folder is moved or deleted. `r/tests/testthat/test-readme-examples.R` runs the `r` examples of `r/README.md` in order in one new environment. The gate checks that the installed R package links no shared C library and stores no run path.
