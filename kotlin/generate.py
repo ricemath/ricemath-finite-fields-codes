@@ -13,7 +13,7 @@ DEST = ROOT / "kotlin/src/main/kotlin/com/ricemath/finitefieldscodes/kotlin"
 JAVA = ROOT / "java/src/main/java/com/ricemath/finitefieldscodes/FiniteFieldsCodes.java"
 
 
-def kotlin_type(name):
+def kotlin_type(name: str) -> str:
     """Map the Java API's value types to Kotlin types."""
     return {
         "int": "Int",
@@ -29,7 +29,7 @@ def kotlin_type(name):
     }.get(name, name)
 
 
-def generate():
+def generate() -> str:
     """Return the complete forwarding source with named result properties."""
     source = JAVA.read_text()
     lines = [
