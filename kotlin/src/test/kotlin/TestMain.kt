@@ -87,7 +87,7 @@ private fun coverageCheck(header: String, methods: Set<String>, omitted: Map<Str
 // Given the live C headers, when coverage runs, then each name has a wrapper or a reason.
 private fun coverage() {
     val header = Files.readString(Path.of("capi/include/ricemath_finitefieldscodes.h"))
-    val methods = api.declaredMethods.filter { Modifier.isPublic(it.modifiers) && Modifier.isStatic(it.modifiers) }
+    val methods = api.declaredMethods.filter { Modifier.isPublic(it.modifiers) && Modifier.isStatic(it.modifiers) && !it.isSynthetic }
         .map { it.name }.toSet()
     val omitted = Files.readAllLines(Path.of("kotlin/not-in-this-package.tsv"))
         .filter { it.isNotBlank() && !it.startsWith('#') }.associate {
@@ -314,7 +314,7 @@ private fun replayNtt() {
 
 private fun replay() {
     replayTransport(); replayGf2m(); replayNtt()
-    val methods = api.declaredMethods.filter { Modifier.isPublic(it.modifiers) && Modifier.isStatic(it.modifiers) }
+    val methods = api.declaredMethods.filter { Modifier.isPublic(it.modifiers) && Modifier.isStatic(it.modifiers) && !it.isSynthetic }
     for (method in methods.sortedBy { it.name }) if (method.name !in replayed) {
         println("NO REPLAY: ${method.name}: no row in the Java replay data; checked by coverage or property/error tests")
     }

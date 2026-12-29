@@ -11,3 +11,4 @@ Wrote the complete page with a runnable example, function table, per-function re
 The first package test failed as required before implementation. Added subprocess checks for missing kotlinc (the only skip), missing javac/java and missing stdlib (exit 1). The focused build is still running.
 Corrected a Kotlin 2.5 unused-return warning in the error callback by making its return type Unit. Generator check, page checker and shell syntax pass; rerunning compilation and focused tests.
 Reviewed live headers again: no bulk or batch calls are present, and each current export has a generated forwarder and a page section. Public wrapper result types use named Kotlin properties; all computations remain in Java/C.
+Standalone Kotlin gate passed: coverage, 2950 transport rows, 1631 GF(2^m) rows, 213 NTT rows, errors, prerequisite cases and compiled page example. Removed compiler-generated default bridges from the no-replay report; checking the final tests and timing next.
