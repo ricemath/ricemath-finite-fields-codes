@@ -1,0 +1,3 @@
+- Plan: gate.sh gprbuild-missing -> FAIL naming gprbuild; add test with PATH lacking gprbuild; check gate-prerequisites.mjs; restore CHANGELOG.md to base (not in packet scope).
+- restored CHANGELOG.md to base (out of packet scope); gprbuild error already in gate.sh; running ada/tests/gate.test.mjs
+- CHANGELOG line needs owner scope permission: NEEDS_OWNER.json written. Committing.
