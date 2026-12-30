@@ -102,7 +102,7 @@ fn fields_and_polynomials() {
     sweeps! {
         // name(argument = good value, ...) => call;
         is_prime(n = 97) => Ok::<_, Error>(is_prime(u(n)));
-        field_new(p = 97) => fp(p).map(|f| f.modulus());
+        field_new(p = 97) => fp(p).map(Fp::modulus);
         field_ops(p = 97, a = 88, b = 71) => {
             let f = fp(p)?;
             let (a, b) = (u(a), u(b));
@@ -367,14 +367,9 @@ fn transforms_and_binary_extension_fields() {
 #[test]
 fn empty_and_wrong_length_lists() {
     let f = Fp::new(13).unwrap();
-    let g = Gf2m::new(4, 19).unwrap();
     for len in [0_usize, 1, 2, 3, 5, 64, 65, 66, 200] {
         let list = vec![1_u32; len];
-        let words = vec![1_u16; len];
         let mut out32 = vec![0_u32; len];
-        let mut out16 = vec![0_u16; len];
-        let mut factors = vec![Factor::EMPTY; len];
-        let mut out64 = vec![0_u64; len];
         let name = format!("length {len}");
         let n = [u64::try_from(len).unwrap()];
         run(&name, &n, || poly_add(f, &list, &list, &mut out32));
@@ -393,6 +388,23 @@ fn empty_and_wrong_length_lists() {
         run(&name, &n, || {
             convolve_mod(f, &list, &list, &mut out32, &mut vec![0; len])
         });
+    }
+}
+
+/// Lists of a wrong length in the code functions.
+#[test]
+fn wrong_length_lists_in_the_codes() {
+    let f = Fp::new(13).unwrap();
+    let g = Gf2m::new(4, 19).unwrap();
+    for len in [0_usize, 1, 2, 3, 5, 64, 65, 66, 200] {
+        let list = vec![1_u32; len];
+        let words = vec![1_u16; len];
+        let mut out32 = vec![0_u32; len];
+        let mut out16 = vec![0_u16; len];
+        let mut factors = vec![Factor::EMPTY; len];
+        let mut out64 = vec![0_u64; len];
+        let name = format!("length {len}");
+        let n = [u64::try_from(len).unwrap()];
         run(&name, &n, || {
             rs_encode(f, len, len / 2, 2, &list, &mut out32)
         });

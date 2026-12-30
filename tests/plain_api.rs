@@ -76,7 +76,7 @@ fn field_calls() -> Vec<(&'static str, String)> {
     pins! {
         is_prime(4_294_967_291);
         is_prime(3_215_031_751);
-        Fp::new(2_147_483_647).map(|f| f.modulus());
+        Fp::new(2_147_483_647).map(Fp::modulus);
         Fp::new(91);
         f101.reduce(98_765_432_123);
         f97.add(88, 71);
@@ -183,8 +183,8 @@ fn code_calls() -> Vec<(&'static str, String)> {
         hamming_bound(2, 23, 7);
         gilbert_varshamov_bound(4, 19, 9);
         hamming_encode(4, 0b101_1100_0111);
-        hamming_syndrome(4, 0b1011_1000_1101_011);
-        hamming_decode(4, 0b1011_1000_1101_011);
+        hamming_syndrome(4, 0b101_1100_0110_1011);
+        hamming_decode(4, 0b101_1100_0110_1011);
         extended_hamming_encode(4, 0b101_1100_0111);
         extended_hamming_decode(4, 0b1011_1000_1101_0110);
         is_irreducible(f13, &[2, 1, 0, 1]);
@@ -196,7 +196,7 @@ fn code_calls() -> Vec<(&'static str, String)> {
         count_primitive(f17, 5);
         rm_dimension(2, 5);
         with(&[0; 16], |out| rm_generator(2, 4, out));
-        rm_encode(2, 4, 0b10_1101_0110_1);
+        rm_encode(2, 4, 0b101_1010_1101);
         rm_decode(2, 4, 0b1011_0100_1110_0101);
         rm1_decode_ml(4, 0b1011_0100_1110_0101);
         rm1_decode_soft(3, &[9, -4, 7, -1, 3, 8, -6, 2]);

@@ -25,6 +25,11 @@ impl Random {
         (self.next() >> 11) % bound
     }
 
+    /// A number in `0..bound` as `usize`.
+    fn index(&mut self, bound: usize) -> usize {
+        usize::try_from(self.below(u64::try_from(bound).unwrap())).unwrap()
+    }
+
     /// A number in `0..bound` as `u32`.
     fn small(&mut self, bound: u32) -> u32 {
         u32::try_from(self.below(u64::from(bound))).unwrap()
@@ -48,7 +53,7 @@ const PRIMES: [u32; 6] = [2, 3, 7, 97, 65_537, 4_294_967_291];
 #[test]
 fn field_operations_are_inverse_functions() {
     law(13, |r| {
-        let f = Fp::new(PRIMES[r.below(6) as usize]).unwrap();
+        let f = Fp::new(PRIMES[r.index(6)]).unwrap();
         let p = f.modulus();
         let (a, b) = (r.small(p), r.small(p));
         assert_eq!(f.sub(f.add(a, b), b), a, "p={p} a={a} b={b}");
@@ -64,7 +69,7 @@ fn field_operations_are_inverse_functions() {
 #[test]
 fn polynomial_division_and_multiplication_agree() {
     law(29, |r| {
-        let f = Fp::new(PRIMES[r.below(5) as usize]).unwrap();
+        let f = Fp::new(PRIMES[r.index(5)]).unwrap();
         let p = f.modulus();
         let (a, mut b) = (poly(r, p, 6), poly(r, p, 3));
         b.push(1 + r.small(p - 1));
@@ -149,7 +154,7 @@ fn reed_solomon_corrects_one_error() {
             "a codeword has zero syndromes: {message:?}"
         );
         let mut bad = word;
-        let at = r.below(6) as usize;
+        let at = r.index(6);
         bad[at] = (bad[at] + 1 + r.small(6)) % 7;
         let mut out = [0; 6];
         rs_decode(f, 6, 4, 3, &bad, &mut out).unwrap();
@@ -204,7 +209,7 @@ fn binary_codes_correct_their_radius() {
 fn weight_enumerators_obey_macwilliams_and_krawtchouk_symmetry() {
     let f = Fp::new(2).unwrap();
     law(71, |r| {
-        let n = 3 + r.below(5) as usize;
+        let n = 3 + r.index(5);
         let g: Vec<u32> = (0..n).map(|_| r.small(2)).collect();
         if g.iter().all(|&x| x == 0) {
             return;
@@ -305,7 +310,7 @@ fn extension_field_laws() {
 fn irreducible_search_and_factoring_are_consistent() {
     let f = Fp::new(5).unwrap();
     law(103, |r| {
-        let m = 2 + r.below(4) as usize;
+        let m = 2 + r.index(4);
         let mut out = [0; 8];
         let n = first_irreducible(f, m, &mut out).unwrap();
         assert!(is_irreducible(f, &out[..n]).unwrap(), "m={m}");
