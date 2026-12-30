@@ -62,7 +62,7 @@ format, rows).
 1. This crate follows lint standard v1 (`tools/lint/`, the `[workspace.lints.*]` tables of `Cargo.toml`,
    `.cargo/config.toml`). New code passes it, and no row weakens `tools/lint/` or the lint tables.
 2. An exception is `#[expect(<lint>, reason = "...")]` on the smallest item, never `#[allow]`; each one
-   adds its count to `tools/lint/baseline.txt` in the same change. The baseline only shrinks.
+   adds its count to its own file in `tools/lint/baseline.d/` in the same change. The baseline only shrinks.
    `tools/lint/check_lints.py` (in the gate) checks this.
 3. Integer casts are checked (`try_from`, `checked_*`); an overflow is `Error::Overflow`, never a wrap or
    a panic.
@@ -162,3 +162,8 @@ task whose text names the file changes it, and two such tasks never run at the s
 before it that adds the empty module to src/lib.rs.
 After a merge of the base that stops in a joined file or in a `_frame` file: take the side of the base (a joined file is not in
 git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.
+
+`cargo test --offline` must also pass in a fresh clone where `tools/parts.py --write` never ran. A Rust test that reads a joined
+file gets the text at run time from `python3 -I tools/parts.py --show NAME` (std::process::Command, current_dir CARGO_MANIFEST_DIR);
+no `include_str!` and no read_to_string of a joined file. A test that reads files outside of the package gets a line
+`"!/tests/NAME.rs"` in `include` of Cargo.toml when it cannot pass in the package.

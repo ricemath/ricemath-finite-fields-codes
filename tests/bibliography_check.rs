@@ -164,9 +164,11 @@ fn written_file_that_differs_fails_and_write_repairs_it() {
         format!("{t}hand edit\n")
     });
     assert!(run(&root, "--check").0);
-    assert!(!fs::read_to_string(root.join("docs/pages/bibliography.md"))
-        .unwrap()
-        .contains("hand edit"));
+    assert!(
+        !fs::read_to_string(root.join("docs/pages/bibliography.md"))
+            .unwrap()
+            .contains("hand edit")
+    );
     assert!(run(&root, "--write").0);
     assert!(run(&root, "--check").0);
     edit(&root, "src/m.rs", |t| {
