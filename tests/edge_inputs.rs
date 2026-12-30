@@ -400,3 +400,27 @@ fn empty_and_wrong_length_lists() {
         run(&name, &n, || rs2m_decode(g, len, len / 2, 1, &words, &[len], &mut out16, &mut vec![0; len]));
     }
 }
+
+/// A list with the largest value in each place must not overflow a sum or a product.
+#[test]
+fn lists_of_the_largest_values() {
+    let f = Fp::new(4_294_967_291).unwrap();
+    let big = [u32::MAX; 4];
+    let mut out32 = [0_u32; 16];
+    let mut out64 = [0_u64; 16];
+    let n = [0];
+    for m in 1..=6 {
+        for value in [i32::MIN, i32::MAX, -1, 0, 1] {
+            run("rm1_decode_soft", &n, || rm1_decode_soft(m, &vec![value; 1 << m]));
+        }
+    }
+    run("macwilliams", &n, || macwilliams(2, 3, 1, &[u64::MAX; 4], &mut out64));
+    run("macwilliams", &n, || macwilliams(2, 3, 1, &[u64::MAX, 0, 0, u64::MAX], &mut out64));
+    run("weight_distribution", &n, || weight_distribution(f, 4, 1, &big, &mut out64));
+    run("poly_mul", &n, || poly_mul(f, &big, &big, &mut out32));
+    run("poly_eval", &n, || poly_eval(f, &big, u32::MAX));
+    run("poly_mul_mod", &n, || poly_mul_mod(f, &big, &big, &big, &mut out32));
+    run("ntt", &n, || ntt(f, &mut out32[..4], u32::MAX));
+    run("convolve_mod", &n, || convolve_mod(f, &big, &big, &mut out32, &mut [0; 16]));
+    run("factor", &n, || factor(f, &big, &mut [Factor::EMPTY; 8]));
+}
