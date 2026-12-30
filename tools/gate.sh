@@ -5,6 +5,17 @@
 set -euo pipefail
 # Resolve the repository toolchain before rustup or cargo inspects prerequisites.
 cd "${BASH_SOURCE[0]%/*}/.."
+# A review names the base commit of the change: the steps of the languages that the change does not
+# touch are left out first. When a step of this shorter gate fails, the whole gate decides.
+if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
+  mkdir -p target
+  if python3 -I tools/gate_scope.py target/gate-scoped.sh; then
+    # A file, not bash -c: the first line of the shorter gate reads BASH_SOURCE, which bash -c leaves unset.
+    if env -u SKYBUILD_REVIEW_BASE bash target/gate-scoped.sh; then exit 0; fi
+    printf '\n== A step of the shorter gate failed: the whole gate runs now\n'
+  fi
+  unset SKYBUILD_REVIEW_BASE
+fi
 # Tool folders this gate adds, once, before any build.
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$HOME/perl5/bin:$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
