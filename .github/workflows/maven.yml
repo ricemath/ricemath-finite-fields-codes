@@ -88,9 +88,13 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: stage
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Check the version and build the jars
         run: |
-          export JAVA_HOME="$JAVA_HOME_25_X64"; export PATH="$JAVA_HOME/bin:$PATH"
+          export PATH="$JAVA_HOME/bin:$PATH"
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
           pom=$(sed -n 's|^  <version>\(.*\)</version>$|\1|p' java/pom.xml)
           test "$version" = "$pom"
@@ -143,10 +147,13 @@ jobs:
         with:
           name: maven-files
           path: out
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Run the Java replay from the jar, with no library property and no library path
         run: |
-          home_var="JAVA_HOME_25_${{ matrix.arch }}"
-          export JAVA_HOME="${!home_var}"; export PATH="$JAVA_HOME/bin:$PATH"
+          export PATH="$JAVA_HOME/bin:$PATH"
           unset RICEMATH_FINITE_FIELDS_CODES_LIB
           sep=':'; if [[ "$RUNNER_OS" == Windows ]]; then sep=';'; fi
           java -Djava.library.path= --enable-native-access=ALL-UNNAMED \
