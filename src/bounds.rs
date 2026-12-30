@@ -307,6 +307,9 @@ pub fn gilbert_varshamov_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
 pub fn plotkin_bound(n: u32, d: u32) -> Result<u128, Error> {
     invalid_n(n)?;
     invalid_d(n, d)?;
+    if d % 2 == 0 && d.checked_mul(2).is_none() {
+        return Err(Error::Overflow { reason: "bound" });
+    }
     let (n, d) = (u128::from(n), u128::from(d));
     let (numerator, denominator) = if d % 2 == 0 && n < 2 * d {
         (d, 2 * d - n)
