@@ -2,6 +2,7 @@
 
 use std::fs;
 use std::path::Path;
+use std::process::Command;
 
 /// The text of a repository file; `None` in the published crate, which has no `go/` folder.
 fn read(path: &str) -> Option<String> {
@@ -11,12 +12,26 @@ fn read(path: &str) -> Option<String> {
         .then(|| fs::read_to_string(root.join(path)).expect(path))
 }
 
+/// The text of a joined file; the tool joins its parts, so a fresh clone needs no earlier `--write`.
+fn joined(name: &str) -> Option<String> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    root.join("go").is_dir().then(|| {
+        let out = Command::new("python3")
+            .args(["-I", "tools/parts.py", "--show", name])
+            .current_dir(root)
+            .output()
+            .expect("python3");
+        assert!(out.status.success(), "{name}");
+        String::from_utf8(out.stdout).expect(name)
+    })
+}
+
 #[test]
 fn go_sites_have_no_finding_and_no_exception() {
     let (Some(weights), Some(replay), Some(baseline)) = (
         read("go/weights.go"),
         read("go/replay_test.go"),
-        read("tools/lint/baseline.txt"),
+        joined("tools/lint/baseline.txt"),
     ) else {
         return;
     };

@@ -159,10 +159,16 @@ fn direct_ref_without_locator_fails() {
 #[test]
 fn written_file_that_differs_fails_and_write_repairs_it() {
     let root = sample("differs");
+    // The two files that are not in git are written by `--check` and not compared.
     edit(&root, "docs/pages/bibliography.md", |t| {
         format!("{t}hand edit\n")
     });
-    fails_with(&root, "docs/pages/bibliography.md: differs");
+    assert!(run(&root, "--check").0);
+    assert!(
+        !fs::read_to_string(root.join("docs/pages/bibliography.md"))
+            .unwrap()
+            .contains("hand edit")
+    );
     assert!(run(&root, "--write").0);
     assert!(run(&root, "--check").0);
     edit(&root, "src/m.rs", |t| {
