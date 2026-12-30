@@ -4,9 +4,9 @@ Usage: python3 -I tools/bibliography.py (--check | --write) [--root DIR]
 
 Inputs (under docs/): bibliography/works.toml, bibliography/functions.toml,
 missing-citations.txt, bibliography/first-gaps.txt, methods/<module>.md.
-Outputs of --write: bibliography/works.bib, pages/bibliography.md, the "# References" part of
-the rustdoc of each public function, a "Sources" line per function in pages/functions.md and the
-counts block of README.md (between the two bibliography marker lines).
+Outputs of --write: bibliography/works.bib and pages/bibliography.md (both are not in git, so
+--check writes them and does not compare them), the "# References" part of the rustdoc of each
+public function and a "Sources" line per function in pages/functions.md.
 Standard library only.
 """
 
@@ -17,12 +17,10 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
-BEGIN = "<!-- bibliography:begin -->"
-END = "<!-- bibliography:end -->"
-SITE = "https://github.com/ricemath/ricemath-finite-fields-codes/blob/main"
 FN_RE = re.compile(r"^(\s*)pub (const )?(?:unsafe )?fn (\w+)")
 IMPL_RE = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)\s*\{")
 
@@ -469,23 +467,6 @@ def rewrite_functions_page(root: Path, src: Src, works: Table, funcs: Table) -> 
     return {p: "\n".join(result) + "\n"}
 
 
-def rewrite_readme(root: Path, src: Src, funcs: Table, gaps: dict[str, str]) -> dict[Path, str]:
-    """Return the new README.md with the counts block."""
-    p = root / "README.md"
-    if not p.exists():
-        return {}
-    text = p.read_text(encoding="utf-8")
-    if BEGIN not in text or END not in text:
-        return {p: text}
-    total, _, done, ngap = counts(root, src, funcs, gaps)
-    block = (
-        f"{BEGIN}\nSources and methods: {done} of {total} public functions are complete in the "
-        f"[bibliography]({SITE}/docs/pages/bibliography.md); {ngap} are still gaps.\n{END}"
-    )
-    pattern = re.escape(BEGIN) + ".*?" + re.escape(END)
-    return {p: re.sub(pattern, lambda _: block, text, flags=re.DOTALL)}
-
-
 def expected(
     root: Path, src: Src, reg: tuple[Table, Table, dict[str, str], list[str]]
 ) -> dict[Path, str]:
@@ -497,8 +478,14 @@ def expected(
     }
     files.update(rewrite_rs(src, works, funcs))
     files.update(rewrite_functions_page(root, src, works, funcs))
-    files.update(rewrite_readme(root, src, funcs, gaps))
     return files
+
+
+def write_file(path: Path, text: str) -> None:
+    """Write a file when its text is not the same."""
+    if not path.exists() or path.read_text(encoding="utf-8") != text:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
 
 
 def main(argv: list[str]) -> int:
@@ -519,19 +506,16 @@ def main(argv: list[str]) -> int:
             sys.stderr.write("\n".join(errs) + "\n")
             return 1
         for path, text in files.items():
-            if not path.exists() or path.read_text(encoding="utf-8") != text:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text, encoding="utf-8")
+            write_file(path, text)
         return 0
+    for path in MADE:
+        write_file(root / path, files.pop(root / path))
     errs.extend(
         f"{path.relative_to(root)}: differs from what --write gives; "
         "run: python3 -I tools/bibliography.py --write"
         for path, text in files.items()
         if not path.exists() or path.read_text(encoding="utf-8") != text
     )
-    readme = root / "README.md"
-    if readme.exists() and BEGIN not in readme.read_text(encoding="utf-8"):
-        errs.append(f"README.md: add the two marker lines {BEGIN} and {END}")
     if errs:
         sys.stderr.write("bibliography check failed:\n" + "\n".join(errs) + "\n")
         return 1
