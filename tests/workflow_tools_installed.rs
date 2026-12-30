@@ -163,7 +163,8 @@ fn release_workflows_install_what_they_call() {
 
 #[test]
 fn an_undefined_lib_name_fails_and_is_named() {
-    let text = "env:\n  LIB_A: x\njobs:\n  j:\n    steps:\n      - run: echo \"$LIB_A $LIB_MISSING\"\n";
+    let text =
+        "env:\n  LIB_A: x\njobs:\n  j:\n    steps:\n      - run: echo \"$LIB_A $LIB_MISSING\"\n";
     let problems = lib_problems("t.yml", text);
     assert_eq!(problems, vec!["t.yml: LIB_MISSING is used and not defined"]);
 }
