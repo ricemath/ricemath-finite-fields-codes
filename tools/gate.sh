@@ -11,7 +11,8 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
   mkdir -p target
   if python3 -I tools/gate_scope.py target/gate-scoped.sh; then
     SCOPED=$(cat target/gate-scoped.sh)
-    if env -u SKYBUILD_REVIEW_BASE bash -c "$SCOPED" "$PWD/tools/gate.sh"; then exit 0; fi
+    # A file, not bash -c: the first line of the shorter gate reads BASH_SOURCE, which bash -c leaves unset.
+    if env -u SKYBUILD_REVIEW_BASE bash target/gate-scoped.sh; then exit 0; fi
     printf '\n== A step of the shorter gate failed: the whole gate runs now\n'
   fi
   unset SKYBUILD_REVIEW_BASE
