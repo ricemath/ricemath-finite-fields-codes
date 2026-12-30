@@ -1,0 +1,30 @@
+# function	reason
+count_irreducible	exact whole numbers: compared with tests/data/poly_counts.tsv in tests/poly_counts.rs
+count_primitive	exact whole numbers: compared with tests/data/poly_counts.tsv in tests/poly_counts.rs
+cyclic_encode	exact whole numbers: compared with tests/data/qr_codes.tsv in tests/qr_codes.rs
+qr_generators	exact whole numbers: compared with tests/data/qr_codes.tsv in tests/qr_codes.rs
+rm1_decode_ml	exact whole numbers: compared with tests/data/rm1_ml.tsv in tests/rm1_ml.rs
+rm1_decode_soft	exact whole numbers: compared with tests/data/rm1_ml.tsv in tests/rm1_ml.rs
+rs_decode_erasures	exact whole numbers: compared with tests/data/rs_erasures.tsv in tests/rs_erasures.rs
+error_kind	gives a number of the C library for an error: no value rows
+error_kind_name	gives a text of the C library for an error kind: no value rows
+version	gives a text: the version of the crate
+poly_add	the report has this function as poly::add
+poly_degree	the report has this function as poly::degree
+poly_derivative	the report has this function as poly::derivative
+poly_div_rem	the report has this function as poly::div_rem
+poly_eval	the report has this function as poly::eval
+poly_gcd	the report has this function as poly::gcd
+poly_monic	the report has this function as poly::monic
+poly_mul	the report has this function as poly::mul
+poly_mul_mod	the report has this function as poly::mul_mod
+poly_pow_mod	the report has this function as poly::pow_mod
+poly_rem	the report has this function as poly::rem
+poly_scale	the report has this function as poly::scale
+poly_sub	the report has this function as poly::sub
+gf2m_add	the rows of tests/data/rs_gf2m.tsv are compared in tests/rs_gf2m.rs; the report has no Gf2m rows yet
+gf2m_mul	the rows of tests/data/rs_gf2m.tsv are compared in tests/rs_gf2m.rs; the report has no Gf2m rows yet
+gf2m_pow	the rows of tests/data/rs_gf2m.tsv are compared in tests/rs_gf2m.rs; the report has no Gf2m rows yet
+gf2m_inv	the rows of tests/data/rs_gf2m.tsv are compared in tests/rs_gf2m.rs; the report has no Gf2m rows yet
+gf2m_fill_tables	the rows of tests/data/rs_gf2m.tsv are compared in tests/rs_gf2m.rs; the report has no Gf2m rows yet
+gf2m_mul_tables	the rows of tests/data/rs_gf2m.tsv are compared in tests/rs_gf2m.rs; the report has no Gf2m rows yet

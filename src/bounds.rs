@@ -307,18 +307,18 @@ pub fn gilbert_varshamov_bound(q: u32, n: u32, d: u32) -> Result<u128, Error> {
 pub fn plotkin_bound(n: u32, d: u32) -> Result<u128, Error> {
     invalid_n(n)?;
     invalid_d(n, d)?;
-    let (numerator, denominator) = if d % 2 == 0
-        && n < d
-            .checked_mul(2)
-            .ok_or(Error::Overflow { reason: "bound" })?
-    {
-        (u128::from(d), u128::from(2 * d - n))
+    if d % 2 == 0 && d.checked_mul(2).is_none() {
+        return Err(Error::Overflow { reason: "bound" });
+    }
+    let (n, d) = (u128::from(n), u128::from(d));
+    let (numerator, denominator) = if d % 2 == 0 && n < 2 * d {
+        (d, 2 * d - n)
     } else if d % 2 == 0 && n == 2 * d {
-        return Ok(u128::from(4_u32) * u128::from(d));
+        return Ok(4 * d);
     } else if d % 2 == 1 && n < 2 * d + 1 {
-        (u128::from(d + 1), u128::from(2 * d + 1 - n))
+        (d + 1, 2 * d + 1 - n)
     } else if d % 2 == 1 && n == 2 * d + 1 {
-        return Ok(u128::from(4_u32) * u128::from(d) + 4);
+        return Ok(4 * d + 4);
     } else {
         return Err(Error::NoValue {
             reason: "Plotkin bound condition does not hold",
