@@ -1,0 +1,1 @@
+- Repository: `tools/check_language_functions.py` compares the functions of the C header with each language folder and with the names in the compiled C library; `docs/language-coverage.md` has the exceptions and `tools/language_gaps.txt` the functions not written yet.
