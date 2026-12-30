@@ -1,1 +1,0 @@
-Plan: add tools/check_language_functions.py, run --write, docs/language-coverage.md, gate.d step.
