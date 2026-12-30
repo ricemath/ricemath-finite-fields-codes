@@ -126,12 +126,20 @@ fn extension_calls() -> Vec<(&'static str, String)> {
 fn code_calls() -> Vec<(&'static str, String)> {
     let (f7, f17, f13) = (fp(7), fp(17), fp(13));
     let word = [1, 4, 2, 6, 3, 5];
+    let mut received = [0; 6];
+    rs_encode(f7, 6, 4, 3, &[5, 1, 6, 2], &mut received).unwrap();
+    received[1] = (received[1] + 3) % 7;
+    let mut product = [0; 4];
+    let mut pair = [0; 3];
+    poly_mul(f13, &[11, 1], &[8, 1], &mut pair).unwrap();
+    poly_mul(f13, &pair, &[4, 1], &mut product).unwrap();
+    let flipped = bch_encode(4, 19, 2, 0b101_1001).unwrap() ^ 0b1_0000_0100;
     pins! {
         with(&[0; 8], |out| rs_generator(f7, 6, 4, 3, out));
         with(&[0; 6], |out| rs_encode(f7, 6, 4, 3, &[5, 1, 6, 2], out));
         with(&[0; 2], |out| rs_syndromes(f7, 6, 4, 3, &word, out));
-        with(&[0; 6], |out| rs_decode(f7, 6, 4, 3, &word, out));
-        with(&[0; 6], |out| rs_decode_erasures(f7, 6, 4, 3, &word, &[2], out));
+        with(&[0; 6], |out| rs_decode(f7, 6, 4, 3, &received, out));
+        with(&[0; 6], |out| rs_decode_erasures(f7, 6, 4, 3, &received, &[1], out));
         {
             let mut out = [Factor::EMPTY; 4];
             let n = squarefree_factorization(f13, &[4, 8, 5, 8, 1], &mut out);
@@ -144,7 +152,7 @@ fn code_calls() -> Vec<(&'static str, String)> {
         };
         {
             let mut out = [Factor::EMPTY; 4];
-            let n = equal_degree_factorization(f13, &[3, 0, 1, 0, 3, 1], 1, &mut out);
+            let n = equal_degree_factorization(f13, &product, 1, &mut out);
             factors(n, &out)
         };
         {
@@ -159,7 +167,7 @@ fn code_calls() -> Vec<(&'static str, String)> {
         bch_dimension(4, 19, 2);
         bch_encode(4, 19, 2, 0b101_1001);
         with(&[0; 4], |out| bch_syndromes(4, 19, 2, 0b1_0110_1011_1100, out));
-        bch_decode(4, 19, 2, 0b1_0110_1011_1100);
+        bch_decode(4, 19, 2, flipped);
         qr_generators(23);
         cyclic_encode(7, 0b1011, 0b1101);
         sphere_volume(3, 11, 4);
@@ -174,7 +182,7 @@ fn code_calls() -> Vec<(&'static str, String)> {
         extended_hamming_encode(4, 0b101_1100_0111);
         extended_hamming_decode(4, 0b1011_1000_1101_0110);
         is_irreducible(f13, &[2, 1, 0, 1]);
-        order_of_x(f13, &[2, 1, 0, 1]);
+        order_of_x(f13, &[11, 0, 1]);
         is_primitive(f13, &[2, 1, 0, 1]);
         with(&[0; 6], |out| first_irreducible(f13, 4, out));
         with(&[0; 6], |out| first_primitive(f13, 4, out));
@@ -191,11 +199,18 @@ fn code_calls() -> Vec<(&'static str, String)> {
 }
 
 fn transform_calls() -> Vec<(&'static str, String)> {
-    let (f17, f257, f4) = (fp(17), fp(257), Gf2m::new(4, 19).unwrap());
-    let (mut exp, mut log) = ([0u16; 16], [0u16; 16]);
-    f4.fill_tables(&mut exp, &mut log).unwrap();
     let w = [3, 9, 14, 1, 7, 7, 2, 0, 5, 11, 4, 4, 6, 13, 8];
     let bytes = [3, 9, 14, 1, 7, 7, 2, 0, 5, 11, 4, 4, 6, 13, 8];
+    let (f17, f257, f4) = (fp(17), fp(257), Gf2m::new(4, 19).unwrap());
+    let f8 = Gf2m::new(8, 0x11d).unwrap();
+    let mut coded = [0; 15];
+    rs2m_encode(f4, 15, 11, 1, &w[..11], &mut coded, &mut [0; 16]).unwrap();
+    coded[3] ^= 5;
+    let mut coded_bytes = [0; 15];
+    rs2m_encode_bytes(f8, 15, 11, 1, &bytes[..11], &mut coded_bytes, &mut [0; 16]).unwrap();
+    coded_bytes[4] ^= 0x5a;
+    let (mut exp, mut log) = ([0u16; 16], [0u16; 16]);
+    f4.fill_tables(&mut exp, &mut log).unwrap();
     pins! {
         ntt_root(f257, 64);
         with(&[3, 9, 14, 1], |data| ntt(f17, data, 4));
@@ -220,12 +235,12 @@ fn transform_calls() -> Vec<(&'static str, String)> {
         f4.mul_tables(&exp, &log, 13, 6);
         Gf2m::new(4, 21);
         with(&[0; 8], |out| rs2m_generator(f4, 4, 1, out));
-        with(&[0; 15], |out| rs2m_encode(f4, 15, 11, 1, &w[..11], out, &mut [0; 8]));
+        with(&[0; 15], |out| rs2m_encode(f4, 15, 11, 1, &w[..11], out, &mut [0; 16]));
         with(&[0; 4], |out| rs2m_syndromes(f4, 15, 11, 1, &w, out));
-        with(&[0; 15], |out| rs2m_decode(f4, 15, 11, 1, &w, &[2], out, &mut [0; 40]));
-        with(&[0; 15], |out| rs2m_encode_bytes(f4, 15, 11, 1, &bytes[..11], out, &mut [0; 8]));
-        with(&[0; 4], |out| rs2m_syndromes_bytes(f4, 15, 11, 1, &bytes, out));
-        with(&[0; 15], |out| rs2m_decode_bytes(f4, 15, 11, 1, &bytes, &[2], out, &mut [0; 40]));
+        with(&[0; 15], |out| rs2m_decode(f4, 15, 11, 1, &coded, &[2], out, &mut [0; 40]));
+        with(&[0; 15], |out| rs2m_encode_bytes(f8, 15, 11, 1, &bytes[..11], out, &mut [0; 16]));
+        with(&[0; 4], |out| rs2m_syndromes_bytes(f8, 15, 11, 1, &coded_bytes, out));
+        with(&[0; 15], |out| rs2m_decode_bytes(f8, 15, 11, 1, &coded_bytes, &[2], out, &mut [0; 40]));
     }
     .to_vec()
 }
