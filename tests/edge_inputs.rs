@@ -9,17 +9,22 @@ use ricemath_finite_fields_codes::irreducible::{count_irreducible, count_primiti
 use ricemath_finite_fields_codes::ntt::{convolve_cyclic_mod, convolve_mod, intt, ntt, ntt_root};
 use ricemath_finite_fields_codes::poly::{
     add as poly_add, degree as poly_degree, derivative as poly_derivative, div_rem as poly_div_rem,
-    eval as poly_eval, gcd as poly_gcd, monic as poly_monic, mul as poly_mul, mul_mod as poly_mul_mod,
-    pow_mod as poly_pow_mod, rem as poly_rem, scale as poly_scale, sub as poly_sub,
+    eval as poly_eval, gcd as poly_gcd, monic as poly_monic, mul as poly_mul,
+    mul_mod as poly_mul_mod, pow_mod as poly_pow_mod, rem as poly_rem, scale as poly_scale,
+    sub as poly_sub,
 };
 use ricemath_finite_fields_codes::reed_muller::{rm1_decode_ml, rm1_decode_soft};
 use ricemath_finite_fields_codes::rs_decode::rs_decode_erasures;
 use ricemath_finite_fields_codes::rs_gf2m::{
-    rs2m_decode, rs2m_decode_bytes, rs2m_encode, rs2m_encode_bytes, rs2m_generator, rs2m_syndromes,
-    rs2m_syndromes_bytes, Gf2m,
+    Gf2m, rs2m_decode, rs2m_decode_bytes, rs2m_encode, rs2m_encode_bytes, rs2m_generator,
+    rs2m_syndromes, rs2m_syndromes_bytes,
 };
 use ricemath_finite_fields_codes::*;
 use std::panic::catch_unwind;
+
+// not here: error_kind: takes an error of the C library, no whole-number argument
+// not here: error_kind_name: takes an error kind of the C library, a text comes back
+// not here: version: has no argument
 
 /// 0, 1, small values, the largest values of u16, i32, u32 and u64, and a value just above u32.
 const SPECIAL: [u64; 13] = [
@@ -62,8 +67,16 @@ fn run<R: Debug>(name: &str, a: &[u64], call: impl FnOnce() -> Result<R, Error>)
 }
 
 /// Puts each special value in each argument, alone and in two arguments at the same time.
-fn sweep<const N: usize, R: Debug>(name: &str, good: [u64; N], call: impl Fn([u64; N]) -> Result<R, Error>) {
-    assert!(call(good).is_ok(), "{name}: the good input fails: {:?}", call(good).err());
+fn sweep<const N: usize, R: Debug>(
+    name: &str,
+    good: [u64; N],
+    call: impl Fn([u64; N]) -> Result<R, Error>,
+) {
+    assert!(
+        call(good).is_ok(),
+        "{name}: the good input fails: {:?}",
+        call(good).err()
+    );
     for i in 0..N {
         for j in i..N {
             for x in SPECIAL {
@@ -371,33 +384,78 @@ fn empty_and_wrong_length_lists() {
         run(&name, &n, || poly_monic(f, &list, &mut out32));
         run(&name, &n, || poly_derivative(f, &list, &mut out32));
         run(&name, &n, || poly_eval(f, &list, 5));
-        run(&name, &n, || poly_mul_mod(f, &list, &list, &list, &mut out32));
+        run(&name, &n, || {
+            poly_mul_mod(f, &list, &list, &list, &mut out32)
+        });
         run(&name, &n, || poly_pow_mod(f, &list, 9, &list, &mut out32));
         run(&name, &n, || ntt(f, &mut out32, 3));
         run(&name, &n, || intt(f, &mut out32, 3));
-        run(&name, &n, || convolve_mod(f, &list, &list, &mut out32, &mut vec![0; len]));
-        run(&name, &n, || rs_encode(f, len, len / 2, 2, &list, &mut out32));
-        run(&name, &n, || rs_syndromes(f, len, len / 2, 2, &list, &mut out32));
-        run(&name, &n, || rs_decode(f, len, len / 2, 2, &list, &mut out32));
-        run(&name, &n, || rs_decode_erasures(f, len, len / 2, 2, &list, &[len, 0, 0], &mut out32));
+        run(&name, &n, || {
+            convolve_mod(f, &list, &list, &mut out32, &mut vec![0; len])
+        });
+        run(&name, &n, || {
+            rs_encode(f, len, len / 2, 2, &list, &mut out32)
+        });
+        run(&name, &n, || {
+            rs_syndromes(f, len, len / 2, 2, &list, &mut out32)
+        });
+        run(&name, &n, || {
+            rs_decode(f, len, len / 2, 2, &list, &mut out32)
+        });
+        run(&name, &n, || {
+            rs_decode_erasures(f, len, len / 2, 2, &list, &[len, 0, 0], &mut out32)
+        });
         run(&name, &n, || factor(f, &list, &mut factors));
-        run(&name, &n, || squarefree_factorization(f, &list, &mut factors));
-        run(&name, &n, || distinct_degree_factorization(f, &list, &mut factors));
-        run(&name, &n, || equal_degree_factorization(f, &list, len, &mut factors));
+        run(&name, &n, || {
+            squarefree_factorization(f, &list, &mut factors)
+        });
+        run(&name, &n, || {
+            distinct_degree_factorization(f, &list, &mut factors)
+        });
+        run(&name, &n, || {
+            equal_degree_factorization(f, &list, len, &mut factors)
+        });
         run(&name, &n, || is_irreducible(f, &list));
         run(&name, &n, || order_of_x(f, &list));
         run(&name, &n, || is_primitive(f, &list));
-        run(&name, &n, || weight_distribution(f, len, len, &list, &mut out64));
-        run(&name, &n, || macwilliams(2, len, 1, &out64.clone(), &mut out64));
-        run(&name, &n, || bch_syndromes(4, 19, 2, 99, &mut out16.iter().map(|_| 0_u32).collect::<Vec<_>>()));
+        run(&name, &n, || {
+            weight_distribution(f, len, len, &list, &mut out64)
+        });
+        run(&name, &n, || {
+            macwilliams(2, len, 1, &out64.clone(), &mut out64)
+        });
+        run(&name, &n, || {
+            bch_syndromes(
+                4,
+                19,
+                2,
+                99,
+                &mut out16.iter().map(|_| 0_u32).collect::<Vec<_>>(),
+            )
+        });
         run(&name, &n, || rm_generator(2, 4, &mut out64));
         run(&name, &n, || rm1_decode_soft(3, &vec![1_i32; len]));
         run(&name, &n, || g.fill_tables(&mut out16, &mut vec![0; len]));
         run(&name, &n, || g.mul_tables(&words, &words, 3, 4));
         run(&name, &n, || rs2m_generator(g, len, 1, &mut out16));
-        run(&name, &n, || rs2m_encode(g, len, len / 2, 1, &words, &mut out16, &mut vec![0; len]));
-        run(&name, &n, || rs2m_syndromes(g, len, len / 2, 1, &words, &mut out16));
-        run(&name, &n, || rs2m_decode(g, len, len / 2, 1, &words, &[len], &mut out16, &mut vec![0; len]));
+        run(&name, &n, || {
+            rs2m_encode(g, len, len / 2, 1, &words, &mut out16, &mut vec![0; len])
+        });
+        run(&name, &n, || {
+            rs2m_syndromes(g, len, len / 2, 1, &words, &mut out16)
+        });
+        run(&name, &n, || {
+            rs2m_decode(
+                g,
+                len,
+                len / 2,
+                1,
+                &words,
+                &[len],
+                &mut out16,
+                &mut vec![0; len],
+            )
+        });
     }
 }
 
@@ -411,16 +469,28 @@ fn lists_of_the_largest_values() {
     let n = [0];
     for m in 1..=6 {
         for value in [i32::MIN, i32::MAX, -1, 0, 1] {
-            run("rm1_decode_soft", &n, || rm1_decode_soft(m, &vec![value; 1 << m]));
+            run("rm1_decode_soft", &n, || {
+                rm1_decode_soft(m, &vec![value; 1 << m])
+            });
         }
     }
-    run("macwilliams", &n, || macwilliams(2, 3, 1, &[u64::MAX; 4], &mut out64));
-    run("macwilliams", &n, || macwilliams(2, 3, 1, &[u64::MAX, 0, 0, u64::MAX], &mut out64));
-    run("weight_distribution", &n, || weight_distribution(f, 4, 1, &big, &mut out64));
+    run("macwilliams", &n, || {
+        macwilliams(2, 3, 1, &[u64::MAX; 4], &mut out64)
+    });
+    run("macwilliams", &n, || {
+        macwilliams(2, 3, 1, &[u64::MAX, 0, 0, u64::MAX], &mut out64)
+    });
+    run("weight_distribution", &n, || {
+        weight_distribution(f, 4, 1, &big, &mut out64)
+    });
     run("poly_mul", &n, || poly_mul(f, &big, &big, &mut out32));
     run("poly_eval", &n, || poly_eval(f, &big, u32::MAX));
-    run("poly_mul_mod", &n, || poly_mul_mod(f, &big, &big, &big, &mut out32));
+    run("poly_mul_mod", &n, || {
+        poly_mul_mod(f, &big, &big, &big, &mut out32)
+    });
     run("ntt", &n, || ntt(f, &mut out32[..4], u32::MAX));
-    run("convolve_mod", &n, || convolve_mod(f, &big, &big, &mut out32, &mut [0; 16]));
+    run("convolve_mod", &n, || {
+        convolve_mod(f, &big, &big, &mut out32, &mut [0; 16])
+    });
     run("factor", &n, || factor(f, &big, &mut [Factor::EMPTY; 8]));
 }

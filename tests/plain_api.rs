@@ -4,19 +4,20 @@
 //! The comment before a call gives the name of the function in the C header, when that name differs.
 
 use core::fmt::Debug;
-use ricemath_finite_fields_codes::poly::{
-    add as poly_add, degree as poly_degree, derivative as poly_derivative, div_rem as poly_div_rem,
-    eval as poly_eval, gcd as poly_gcd, monic as poly_monic, mul as poly_mul, mul_mod as poly_mul_mod,
-    pow_mod as poly_pow_mod, rem as poly_rem, scale as poly_scale, sub as poly_sub,
-};
-use ricemath_finite_fields_codes::rs_decode::rs_decode_erasures;
 use ricemath_finite_fields_codes::bch::{cyclic_encode, qr_generators};
 use ricemath_finite_fields_codes::irreducible::{count_irreducible, count_primitive};
 use ricemath_finite_fields_codes::ntt::{convolve_cyclic_mod, convolve_mod, intt, ntt, ntt_root};
+use ricemath_finite_fields_codes::poly::{
+    add as poly_add, degree as poly_degree, derivative as poly_derivative, div_rem as poly_div_rem,
+    eval as poly_eval, gcd as poly_gcd, monic as poly_monic, mul as poly_mul,
+    mul_mod as poly_mul_mod, pow_mod as poly_pow_mod, rem as poly_rem, scale as poly_scale,
+    sub as poly_sub,
+};
 use ricemath_finite_fields_codes::reed_muller::{rm1_decode_ml, rm1_decode_soft};
+use ricemath_finite_fields_codes::rs_decode::rs_decode_erasures;
 use ricemath_finite_fields_codes::rs_gf2m::{
-    rs2m_decode, rs2m_decode_bytes, rs2m_encode, rs2m_encode_bytes, rs2m_generator, rs2m_syndromes,
-    rs2m_syndromes_bytes, Gf2m,
+    Gf2m, rs2m_decode, rs2m_decode_bytes, rs2m_encode, rs2m_encode_bytes, rs2m_generator,
+    rs2m_syndromes, rs2m_syndromes_bytes,
 };
 use ricemath_finite_fields_codes::*;
 use std::collections::BTreeMap;
@@ -42,7 +43,12 @@ fn fp(p: u32) -> Fp {
 
 /// The factors that a call wrote: the coefficients and the multiplicity of each.
 fn factors(result: Result<usize, Error>, out: &[Factor]) -> Result<Vec<(Vec<u32>, u32)>, Error> {
-    result.map(|n| out.iter().take(n).map(|f| (f.poly().to_vec(), f.multiplicity)).collect())
+    result.map(|n| {
+        out.iter()
+            .take(n)
+            .map(|f| (f.poly().to_vec(), f.multiplicity))
+            .collect()
+    })
 }
 
 fn table(text: &str) -> BTreeMap<String, String> {
@@ -247,7 +253,14 @@ fn transform_calls() -> Vec<(&'static str, String)> {
 
 fn calls() -> String {
     let mut out = String::new();
-    for (call, result) in [field_calls(), extension_calls(), code_calls(), transform_calls()].concat() {
+    for (call, result) in [
+        field_calls(),
+        extension_calls(),
+        code_calls(),
+        transform_calls(),
+    ]
+    .concat()
+    {
         let call: Vec<&str> = call.split_whitespace().collect();
         out += &(call.join(" ") + "\t" + &result + "\n");
     }
@@ -266,10 +279,7 @@ fn the_plain_calls_and_their_values_are_unchanged() {
 
 #[test]
 fn a_changed_or_absent_call_is_named() {
-    assert_eq!(
-        changes("f(1)\t2\n", "f(1)\t2\ng(1)\t3\n"),
-        [""; 0]
-    );
+    assert_eq!(changes("f(1)\t2\n", "f(1)\t2\ng(1)\t3\n"), [""; 0]);
     for new in ["f(1)\t3\n", ""] {
         assert!(changes("f(1)\t2\n", new)[0].starts_with("f(1): was 2"));
     }

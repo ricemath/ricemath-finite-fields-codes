@@ -1,9 +1,9 @@
 //! Property tests with a fixed seed: laws, symmetry and round trips. Each value is exact, so there is no
 //! tolerance. A failure gives the case that failed.
 
+use ricemath_finite_fields_codes::ntt::{convolve_mod, intt, ntt, ntt_root};
 use ricemath_finite_fields_codes::poly::{add, degree, div_rem, eval, mul, mul_mod, pow_mod};
 use ricemath_finite_fields_codes::reed_muller::rm1_decode_ml;
-use ricemath_finite_fields_codes::ntt::{convolve_mod, intt, ntt, ntt_root};
 use ricemath_finite_fields_codes::rs_gf2m::Gf2m;
 use ricemath_finite_fields_codes::*;
 
@@ -84,7 +84,11 @@ fn polynomial_division_and_multiplication_agree() {
         let (ea, eb) = (eval(f, &a, x).unwrap(), eval(f, &b, x).unwrap());
         let mut prod = [0; 16];
         let n = mul(f, &a, &b, &mut prod).unwrap();
-        assert_eq!(eval(f, &prod[..n], x).unwrap(), f.mul(ea, eb), "evaluation is a ring map");
+        assert_eq!(
+            eval(f, &prod[..n], x).unwrap(),
+            f.mul(ea, eb),
+            "evaluation is a ring map"
+        );
     });
 }
 
@@ -122,7 +126,10 @@ fn number_theoretic_transform_round_trips_and_convolves() {
         let (mut got, mut want) = ([0; 8], [0; 8]);
         let n = convolve_mod(f, &a, &b, &mut got, &mut [0; 16]).unwrap();
         let k = mul(f, &a, &b, &mut want).unwrap();
-        assert!(got[k..n].iter().all(|&x| x == 0), "the length is not above the product");
+        assert!(
+            got[k..n].iter().all(|&x| x == 0),
+            "the length is not above the product"
+        );
         assert_eq!(got[..k], want[..k], "convolution a={a:?} b={b:?}");
     });
 }
@@ -136,7 +143,11 @@ fn reed_solomon_corrects_one_error() {
         rs_encode(f, 6, 4, 3, &message, &mut word).unwrap();
         let mut syndromes = [1; 2];
         rs_syndromes(f, 6, 4, 3, &word, &mut syndromes).unwrap();
-        assert_eq!(syndromes, [0, 0], "a codeword has zero syndromes: {message:?}");
+        assert_eq!(
+            syndromes,
+            [0, 0],
+            "a codeword has zero syndromes: {message:?}"
+        );
         let mut bad = word;
         let at = r.below(6) as usize;
         bad[at] = (bad[at] + 1 + r.small(6)) % 7;
@@ -153,10 +164,18 @@ fn binary_codes_correct_their_radius() {
         let word = hamming_encode(4, message).unwrap();
         assert_eq!(hamming_syndrome(4, word).unwrap(), 0, "message {message}");
         let flipped = word ^ (1 << r.below(15));
-        assert_eq!(hamming_decode(4, flipped).unwrap().codeword, word, "message {message}");
+        assert_eq!(
+            hamming_decode(4, flipped).unwrap().codeword,
+            word,
+            "message {message}"
+        );
         let ext = extended_hamming_encode(4, message).unwrap();
         let flipped = ext ^ (1 << r.below(16));
-        assert_eq!(extended_hamming_decode(4, flipped).unwrap().codeword, ext, "message {message}");
+        assert_eq!(
+            extended_hamming_decode(4, flipped).unwrap().codeword,
+            ext,
+            "message {message}"
+        );
         let k = bch_dimension(4, 19, 2).unwrap();
         let m = r.below(1 << k);
         let code = bch_encode(4, 19, 2, m).unwrap();
@@ -168,8 +187,16 @@ fn binary_codes_correct_their_radius() {
         let rm = r.below(1 << rm_dimension(1, 4).unwrap());
         let code = rm_encode(1, 4, rm).unwrap();
         let bad = code ^ (1 << r.below(16)) ^ (1 << r.below(16));
-        assert_eq!(rm_decode(1, 4, bad).unwrap().codeword, code, "rm message {rm}");
-        assert_eq!(rm1_decode_ml(4, bad).unwrap().codeword, code, "rm1 message {rm}");
+        assert_eq!(
+            rm_decode(1, 4, bad).unwrap().codeword,
+            code,
+            "rm message {rm}"
+        );
+        assert_eq!(
+            rm1_decode_ml(4, bad).unwrap().codeword,
+            code,
+            "rm1 message {rm}"
+        );
     });
 }
 
@@ -184,7 +211,11 @@ fn weight_enumerators_obey_macwilliams_and_krawtchouk_symmetry() {
         }
         let mut a = vec![0; n + 1];
         weight_distribution(f, n, 1, &g, &mut a).unwrap();
-        assert_eq!(a.iter().sum::<u64>(), 2, "a code with k = 1 has 2 words: {g:?}");
+        assert_eq!(
+            a.iter().sum::<u64>(),
+            2,
+            "a code with k = 1 has 2 words: {g:?}"
+        );
         let mut dual = vec![0; n + 1];
         macwilliams(2, n, 1, &a, &mut dual).unwrap();
         assert_eq!(dual.iter().sum::<u64>(), 1 << (n - 1), "dual size {g:?}");
@@ -208,12 +239,18 @@ fn bounds_keep_their_order() {
         let (q, n) = (2 + r.small(4), 5 + r.small(15));
         let d = 3 + r.small(n - 3);
         let radius = r.small(n);
-        let (v0, v1) = (sphere_volume(q, n, radius).unwrap(), sphere_volume(q, n, (radius + 1).min(n)).unwrap());
+        let (v0, v1) = (
+            sphere_volume(q, n, radius).unwrap(),
+            sphere_volume(q, n, (radius + 1).min(n)).unwrap(),
+        );
         assert!(v0 <= v1, "sphere volume grows: q={q} n={n} r={radius}");
         let (hamming, singleton) = (hamming_bound(q, n, d), singleton_bound(q, n, d));
         if let (Ok(h), Ok(s)) = (hamming, singleton) {
             let gv = gilbert_varshamov_bound(q, n, d).unwrap();
-            assert!(gv <= h && gv <= s, "the lower bound is below the upper bounds: q={q} n={n} d={d}");
+            assert!(
+                gv <= h && gv <= s,
+                "the lower bound is below the upper bounds: q={q} n={n} d={d}"
+            );
         }
     });
 }
@@ -224,9 +261,16 @@ fn binary_extension_field_laws() {
     let (mut exp, mut log) = ([0; 256], [0; 256]);
     f.fill_tables(&mut exp, &mut log).unwrap();
     law(97, |r| {
-        let (a, b) = (u16::try_from(r.below(256)).unwrap(), u16::try_from(r.below(256)).unwrap());
+        let (a, b) = (
+            u16::try_from(r.below(256)).unwrap(),
+            u16::try_from(r.below(256)).unwrap(),
+        );
         assert_eq!(f.mul(a, b).unwrap(), f.mul(b, a).unwrap(), "a={a} b={b}");
-        assert_eq!(f.mul_tables(&exp, &log, a, b).unwrap(), f.mul(a, b).unwrap(), "a={a} b={b}");
+        assert_eq!(
+            f.mul_tables(&exp, &log, a, b).unwrap(),
+            f.mul(a, b).unwrap(),
+            "a={a} b={b}"
+        );
         assert_eq!(f.add(f.add(a, b).unwrap(), b).unwrap(), a, "a={a} b={b}");
         if a != 0 {
             assert_eq!(f.mul(a, f.inv(a).unwrap()).unwrap(), 1, "a={a}");
@@ -277,6 +321,10 @@ fn irreducible_search_and_factoring_are_consistent() {
             .iter()
             .map(|x| (x.poly().len() - 1) * usize::try_from(x.multiplicity).unwrap())
             .sum();
-        assert_eq!(degree, len - 1, "the degrees of the factors add up: {ma:?} {mb:?}");
+        assert_eq!(
+            degree,
+            len - 1,
+            "the degrees of the factors add up: {ma:?} {mb:?}"
+        );
     });
 }
