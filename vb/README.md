@@ -12,7 +12,13 @@ This page is for VB.NET on .NET 10 or newer. A Visual Basic program calls the C#
 
 ## Install
 
-The package is not on NuGet. Build it from the source. These steps need the Rust toolchain and the .NET SDK 10 or newer.
+Install the package with this command:
+
+```sh
+dotnet add package RiceMath.FiniteFieldsCodes
+```
+
+If the registry does not have this version, build it from the source. These steps need the Rust toolchain and the .NET SDK 10 or newer.
 
 1. Build the C library from the root of a copy of this repository:
 

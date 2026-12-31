@@ -8,7 +8,23 @@ All mathematical results are integers. There is no rounding tolerance.
 
 ## Install
 
-The package is not on Maven Central yet. Until then, build it from the source.
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-finite-fields-codes</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-finite-fields-codes:0.1.2'
+```
+
+If the registry does not have this version, build it from the source.
 
 Use a 64-bit JDK 22 or later. There is no third-party Java dependency.
 Build the C shared library and compile the Java source from the
@@ -29,26 +45,6 @@ The loader uses that property first, then `RICEMATH_FINITE_FIELDS_CODES_LIB`, th
 `/native/<file name>` inside the jar, then `java.library.path` and the system library path.
 An explicit property or environment setting must load successfully; it does not silently fall back.
 A missing-library error names the property and expected file name.
-
-### Later: Maven Central
-
-When the package is on Maven Central, this command installs it:
-
-Maven:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-finite-fields-codes</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-Gradle:
-
-```groovy
-implementation 'com.ricemath:ricemath-finite-fields-codes:0.1.2'
-```
 
 Platforms in the jar: Linux x86_64, Linux aarch64, macOS x86_64, macOS aarch64, Windows x86_64.
 The loader reads `native/<os>-<arch>/<file>` from the jar, writes it to a private temporary folder
