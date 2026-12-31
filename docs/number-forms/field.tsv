@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-is_prime	yes	-	-	-	-		4_294_967_291	primality predicate on an unsigned integer; no real-valued parameter
+is_prime	-	-	-	-	-		4_294_967_291	primality predicate on an unsigned integer; no real-valued parameter

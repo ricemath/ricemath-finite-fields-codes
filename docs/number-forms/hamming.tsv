@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-hamming_encode	yes	-	-	-	-		3, 0	binary bit words, parity positions and error counts; no real-valued parameter
-hamming_syndrome	yes	-	-	-	-		3, 0	binary bit words, parity positions and error counts; no real-valued parameter
-hamming_decode	yes	-	-	-	-		3, 0	binary bit words, parity positions and error counts; no real-valued parameter
-extended_hamming_encode	yes	-	-	-	-		3, 0	binary bit words, parity positions and error counts; no real-valued parameter
-extended_hamming_decode	yes	-	-	-	-		3, 0	binary bit words, parity positions and error counts; no real-valued parameter
+hamming_encode	-	-	-	-	-		3, 0	binary bit words, parity positions and error counts; no real-valued parameter
+hamming_syndrome	-	-	-	-	-		3, 0	binary bit words, parity positions and error counts; no real-valued parameter
+hamming_decode	-	-	-	-	-		3, 0	binary bit words, parity positions and error counts; no real-valued parameter
+extended_hamming_encode	-	-	-	-	-		3, 0	binary bit words, parity positions and error counts; no real-valued parameter
+extended_hamming_decode	-	-	-	-	-		3, 0	binary bit words, parity positions and error counts; no real-valued parameter

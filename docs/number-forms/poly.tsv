@@ -1,14 +1,14 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-degree	yes	-	-	-	-		&[1, 1]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
-add	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &[1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
-sub	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &[1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
-scale	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], 1, &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
-mul	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &[1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
-div_rem	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &[1], &mut [0; 3], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
-rem	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &[1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
-monic	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
-gcd	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &[1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
-eval	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], 1	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
-derivative	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
-mul_mod	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &[1], &[1, 1, 1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
-pow_mod	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], 2, &[1, 1, 1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
+degree	-	-	-	-	-		&[1, 1]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
+add	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &[1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
+sub	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &[1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
+scale	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], 1, &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
+mul	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &[1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
+div_rem	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &[1], &mut [0; 3], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
+rem	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &[1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
+monic	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
+gcd	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &[1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
+eval	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], 1	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
+derivative	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
+mul_mod	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], &[1], &[1, 1, 1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
+pow_mod	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1], 2, &[1, 1, 1], &mut [0; 3]	finite-field coefficients and polynomial degrees or buffers; no real-valued parameter
