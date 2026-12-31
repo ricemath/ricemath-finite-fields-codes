@@ -12,7 +12,7 @@ Is this polynomial irreducible?	is_irreducible
 Is my polynomial good for a maximal length LFSR?	is_primitive
 How many irreducible polynomials of degree 4 exist?	count_irreducible
 Find an irreducible polynomial of degree m to build an extension field	first_irreducible
-Break a polynomial into its irreducible factors	factor
+Decompose a polynomial over a prime field into pieces	factor
 Remove repeated roots from a polynomial	squarefree_factorization
 Which number is a 4th root of unity modulo 17?	ntt_root
 Do an exact fast Fourier transform with integers modulo a prime	ntt
