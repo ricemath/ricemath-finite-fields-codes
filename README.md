@@ -3411,6 +3411,8 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 - The library has exact finite-field and coding-theory functions. See [CHANGELOG.md](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/CHANGELOG.md) for the release history.
 
+Worked tasks with runnable Rust and Python examples are on the [Worked examples](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/pages/examples.md) page.
+
 ## Help
 
 If you find a fault or have a question, open an issue on the [issues page](https://github.com/ricemath/ricemath-finite-fields-codes/issues).
