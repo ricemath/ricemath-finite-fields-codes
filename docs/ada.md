@@ -8,9 +8,13 @@ This library does exact arithmetic with small number systems that wrap around, a
 
 ## Install
 
-The crate is not in the Alire index yet, so `alr with ricemath_finite_fields_codes` does not work today. Use a copy of this repository.
+Install with Alire using the crate name from `ada/alire.toml`:
 
-With Alire, make a copy and add the crate from it. The crate name is the name in `ada/alire.toml`:
+```sh
+alr with ricemath_finite_fields_codes
+```
+
+If the registry does not have this version, build it from the source. With Alire, make a copy and add the crate from it:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-finite-fields-codes

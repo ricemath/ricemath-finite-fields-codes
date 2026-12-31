@@ -14,11 +14,9 @@ Install the package with this command:
 dotnet add package RiceMath.FiniteFieldsCodes
 ```
 
-The package is not on NuGet yet. This repository builds it and tests it from a local folder. Another repository does the upload, and this repository stores no key.
+If the registry does not have this version, build it from the source. These steps need the Rust toolchain and the .NET SDK for `net10.0`.
 
 The package targets `net10.0`, has no package dependency and holds the C library in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`. The loader finds the file for the platform you run. You set no path and no variable.
-
-You can also build from the source. These steps need the Rust toolchain and the .NET SDK for `net10.0`.
 
 1. Build the C library from the root of a copy of this repository:
 
