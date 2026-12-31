@@ -341,9 +341,12 @@ import tarfile
 import tempfile
 
 NAME = "ricemath-finite-fields-codes"
+ROOT = os.path.abspath(os.getcwd())
+CORE_PATCH = f"patch.crates-io.ricemath-core.path='{ROOT}/vendor/generated/num-core'"
 for old in glob.glob(f"target/package/{NAME}-*.crate"):
     os.remove(old)
-built = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"], check=False)
+built = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline",
+                        "--config", CORE_PATCH], check=False)
 if built.returncode != 0:
     raise SystemExit("package test: cargo package failed")
 crates = glob.glob(f"target/package/{NAME}-*.crate")
@@ -373,9 +376,9 @@ try:
             env[key] = os.path.expanduser(f"~/.{key.split('_')[0].lower()}")
     # The tar keeps old file times, so cargo would reuse a test binary of an earlier run with the
     # path of a deleted temporary folder in it (CARGO_MANIFEST_DIR). Clean the package first.
-    subprocess.run(["cargo", "clean", "--offline", "-p", NAME], cwd=dirs[0], env=env,
+    subprocess.run(["cargo", "clean", "--offline", "-p", NAME, "--config", CORE_PATCH], cwd=dirs[0], env=env,
                    capture_output=True, text=True, check=False)
-    run = subprocess.run(["cargo", "test", "--offline"], cwd=dirs[0], env=env,
+    run = subprocess.run(["cargo", "test", "--offline", "--config", CORE_PATCH], cwd=dirs[0], env=env,
                          capture_output=True, text=True, check=False)
     if run.returncode != 0:
         print(run.stdout)
