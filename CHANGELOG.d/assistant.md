@@ -1,0 +1,1 @@
+- Assistants: `docs/assistant/functions.json` describes each plain public function of the Python package (summary, other names, units, a true example, source), `docs/assistant/questions.tsv` holds plain-word questions, and `python/pyrmathfinitefieldscodes/assistant.json` is the copy in the wheel. `tools/check_assistant.py` checks all of it and is a gate step.
