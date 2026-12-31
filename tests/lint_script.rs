@@ -35,7 +35,10 @@ fn lint_script_selects_changed_languages_and_reports_findings() {
     }
     let script_text = fs::read_to_string(&script).expect("tools/lint.sh is absent or unreadable");
     let have = |t: &str| {
-        Command::new(t).arg("--version").output().map(|o| o.status.success()).unwrap_or(false)
+        Command::new(t)
+            .arg("--version")
+            .output()
+            .is_ok_and(|o| o.status.success())
     };
     if !have("git") {
         eprintln!("skip: git is not installed");
@@ -72,7 +75,10 @@ fn lint_script_selects_changed_languages_and_reports_findings() {
     let one = run(&repo, &bin, &[]);
     let text = String::from_utf8_lossy(&one.stdout).to_string();
     assert!(one.status.success());
-    assert!(text.contains("lint: perl is done") && !text.contains("matlab"), "{text}");
+    assert!(
+        text.contains("lint: perl is done") && !text.contains("matlab"),
+        "{text}"
+    );
 
     fs::write(repo.join("FAIL"), "").unwrap();
     let bad = run(&repo, &bin, &[]);
