@@ -1,1 +1,1 @@
-- Add a checker and join command for generated number-form lists, and run the checker in the gate.
+- Restore the number-form generator for f32 and ratio forms, and run its check in the gate.
