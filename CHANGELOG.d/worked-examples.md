@@ -1,0 +1,1 @@
+- Add worked examples for Hamming correction, polynomial factoring and code bounds.

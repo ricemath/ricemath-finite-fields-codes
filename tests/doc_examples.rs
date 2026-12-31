@@ -1619,3 +1619,66 @@ fn readme_each_example_runs_and_prints_the_block_after_it() -> Result<(), Error>
 }
 
 // END GENERATED README EXAMPLES
+
+#[test]
+fn worked_examples_run_and_match_printed_results() -> Result<(), Box<dyn core::error::Error>> {
+    // Given each worked task, when its Rust equivalent runs, then its printed result matches the page.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let folder = root.join("docs/pages");
+    if !folder.is_dir() {
+        eprintln!("docs/pages is absent from the unpacked crate; worked page check skipped");
+        return Ok(());
+    }
+    let page = folder.join("examples.md");
+    let text = std::fs::read_to_string(&page)?;
+    let mut blocks = Vec::new();
+    let mut active: Option<(String, String)> = None;
+    for line in text.lines() {
+        if let Some(lang) = line.strip_prefix("```") {
+            if let Some(block) = active.take() {
+                blocks.push(block);
+            } else {
+                active = Some((lang.to_string(), String::new()));
+            }
+        } else if let Some((_, code)) = active.as_mut() {
+            code.push_str(line);
+            code.push('\n');
+        }
+    }
+    let rust_count = blocks.iter().filter(|(lang, _)| lang == "rust").count();
+    let python_count = blocks.iter().filter(|(lang, _)| lang == "python").count();
+    assert_eq!((rust_count, python_count), (3, 3));
+
+    use ricemath_finite_fields_codes::{Factor, Fp, factor, hamming_bound, hamming_decode,
+        hamming_encode, singleton_bound, sphere_volume};
+    let sent = hamming_encode(3, 5)?;
+    let decoded = hamming_decode(3, sent ^ 4)?;
+    let hamming_output = format!("{sent} {} {}", decoded.message, decoded.errors);
+    let mut factors = [Factor::EMPTY; 2];
+    let count = factor(Fp::new(5)?, &[4, 0, 1], &mut factors)?;
+    let mut factor_output = String::new();
+    for item in factors.iter().take(count) {
+        if !factor_output.is_empty() {
+            factor_output.push('\n');
+        }
+        use core::fmt::Write as _;
+        write!(&mut factor_output, "{:?} {}", item.poly(), item.multiplicity)?;
+    }
+    let bounds_output = format!(
+        "{} {} {}",
+        sphere_volume(2, 7, 1)?,
+        hamming_bound(2, 7, 3)?,
+        singleton_bound(2, 7, 3)?
+    );
+    let results: Vec<_> = text
+        .split("Printed result:")
+        .skip(1)
+        .filter_map(|part| part.split("```text\n").nth(1))
+        .filter_map(|part| part.split("\n```").next())
+        .collect();
+    assert_eq!(results.len(), 3);
+    assert_eq!(results[0], hamming_output);
+    assert_eq!(results[1], factor_output);
+    assert_eq!(results[2], bounds_output);
+    Ok(())
+}

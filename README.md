@@ -3421,3 +3421,5 @@ If you find a fault or have a question, open an issue on the [issues page](https
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Worked tasks with runnable Rust and Python examples are on the [Worked examples](docs/pages/examples.md) page.
