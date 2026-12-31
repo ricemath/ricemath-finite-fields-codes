@@ -15,6 +15,8 @@
 //! The crate is `no_std` without the default feature `std`. It allocates nothing and has no
 //! dependency.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! ```
 //! use ricemath_finite_fields_codes::{Fp, poly};
 //! let f = Fp::new(13).unwrap();
@@ -52,6 +54,7 @@
 #![forbid(unsafe_code)]
 
 mod error;
+mod number;
 mod types;
 
 pub mod field;
@@ -73,6 +76,7 @@ pub mod sqfree;
 pub mod weights;
 
 pub use error::Error;
+pub use number::{ExactNumber, Fraction};
 pub use field::Fp;
 pub use types::{BinaryDecoded, Factor, MAX_DEGREE, MAX_LEN};
 
