@@ -212,6 +212,10 @@ fn poly_examples_succeed() {
         )
         .is_ok()
     );
+}
+
+#[test]
+fn poly_division_examples_succeed() {
     assert!(
         ff::poly::div_rem(
             ricemath_finite_fields_codes::Fp::new(2).unwrap(),
@@ -376,6 +380,10 @@ fn rs_gf2m_examples_succeed() {
         )
         .is_ok()
     );
+}
+
+#[test]
+fn rs_gf2m_decoder_examples_succeed() {
     assert!(
         ff::rs_gf2m::rs2m_syndromes(
             ricemath_finite_fields_codes::rs_gf2m::Gf2m::new(4, 0x13).unwrap(),
