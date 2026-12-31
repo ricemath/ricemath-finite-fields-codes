@@ -9,6 +9,9 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 """
 
 import re
+import shutil
+import subprocess
+import tempfile
 import struct
 import sys
 from collections import Counter
@@ -168,6 +171,97 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     return out
 
 
+
+def self_test_gap_files() -> list[str]:
+    """Given shared gaps, check isolated shrinking writes and strict inventory errors."""
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        folder = root / "tools/language_gaps"
+        shared = {("go", "poly_add"), ("ada", "poly_add"), ("ada", "poly_sub")}
+        write_gaps(folder, shared, [])
+        assert read_gaps(folder) == shared, "initial gap pairs changed"
+        assert {p.name for p in folder.iterdir()} == {"go.txt", "ada.txt"}
+        for path in folder.iterdir():
+            lines = path.read_text(encoding="utf-8").splitlines()
+            assert lines[0] == (
+                "# Functions of the C header that this language does not have yet. "
+                "Write them; add no line."
+            )
+            assert lines[1:] == sorted(lines[1:])
+        other = folder / "ada.txt"
+        before = other.read_bytes(), other.stat().st_mtime_ns
+        lost = shared - {("go", "poly_add")}
+        assert "go: poly_add is there: run --write" in check(lost, [], read_gaps(folder))
+        write_gaps(folder, lost, [])
+        assert not (folder / "go.txt").exists(), "empty language file remains"
+        assert before == (other.read_bytes(), other.stat().st_mtime_ns)
+        # Given new absences, an existing inventory must never grow or recreate a file.
+        write_gaps(folder, shared | {("ada", "poly_mul"), ("perl", "poly_add")}, [])
+        assert read_gaps(folder) == lost, "--write added a gap"
+        assert before == (other.read_bytes(), other.stat().st_mtime_ns)
+        write_gaps(folder, lost, [("ada", "poly_sub", "not applicable to this binding")])
+        assert read_gaps(folder) == {("ada", "poly_add")}, "exception was not removed"
+        for name in ("unknown.txt", "go.md"):
+            bad = folder / name
+            bad.write_text("poly_add\n", encoding="utf-8")
+            for operation in (lambda: read_gaps(folder), lambda: write_gaps(folder, lost, [])):
+                try:
+                    operation()
+                except ValueError as error:
+                    assert name in str(error), "wrong filename diagnostic omitted its path"
+                else:
+                    raise AssertionError("invalid gap filename accepted")
+            bad.unlink()
+        old = root / "tools/language_gaps.txt"
+        old.write_text("poly_add: ada go\n", encoding="utf-8")
+        for operation in (lambda: read_gaps(folder), lambda: write_gaps(folder, lost, [])):
+            try:
+                operation()
+            except ValueError as error:
+                assert "git rm tools/language_gaps.txt" in str(error)
+                assert "python3 -I tools/check_language_functions.py --write" in str(error)
+            else:
+                raise AssertionError("legacy gap file accepted")
+        old.unlink()
+        self_test_gap_merge(root / "merge")
+    return []
+
+
+def self_test_gap_merge(root: Path) -> None:
+    """Given two language updates, prove a real Git merge keeps both removals."""
+    git = shutil.which("git")
+    if git is None:
+        print("language gap merge self-test: skipped (git absent)")
+        return
+    root.mkdir()
+
+    def run(*args: str) -> str:
+        """Run Git only in the disposable test repository, with no user configuration."""
+        result = subprocess.run(
+            [git, "-c", "user.name=Gap test", "-c", "user.email=gap@example.invalid",
+             "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
+            cwd=root, capture_output=True, text=True, check=True, timeout=10,
+        )
+        return result.stdout
+
+    run("init", "--initial-branch=initial")
+    folder = root / "tools/language_gaps"
+    shared = {("ada", "poly_add"), ("go", "poly_add"), ("ada", "poly_sub"), ("go", "poly_sub")}
+    write_gaps(folder, shared, [])
+    run("add", ".")
+    run("commit", "-m", "Initial gaps")
+    run("checkout", "-b", "first")
+    write_gaps(folder, shared - {("ada", "poly_add")}, [])
+    run("commit", "-am", "First language completed")
+    run("checkout", "initial")
+    run("checkout", "-b", "second")
+    write_gaps(folder, shared - {("go", "poly_add")}, [])
+    run("commit", "-am", "Second language completed")
+    run("merge", "--no-edit", "first")
+    assert read_gaps(folder) == {("ada", "poly_sub"), ("go", "poly_sub")}
+    assert not run("ls-files", "--unmerged"), "language updates conflicted"
+
+
 def dynamic_names(path: Path) -> set[str]:
     """Return the defined names in the dynamic symbol table of a 64-bit little-endian ELF file."""
     data = path.read_bytes()
@@ -209,7 +303,7 @@ def main() -> None:
     if mode == "--exports":
         errors = exports(ROOT, sys.argv[2])
     elif mode == "--self-test":
-        errors = self_test(all_names, have)
+        errors = self_test(all_names, have) + self_test_gap_files()
     else:
         lost = absent(all_names, have)
         if mode == "--write":
