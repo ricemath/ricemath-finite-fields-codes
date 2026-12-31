@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+is_irreducible	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1, 1]	finite-field polynomials, integer degrees and exact counts or predicates; no real-valued parameter
+order_of_x	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1, 1]	finite-field polynomials, integer degrees and exact counts or predicates; no real-valued parameter
+is_primitive	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1, 1]	finite-field polynomials, integer degrees and exact counts or predicates; no real-valued parameter
+first_irreducible	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), 2, &mut [0; 3]	finite-field polynomials, integer degrees and exact counts or predicates; no real-valued parameter
+first_primitive	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), 2, &mut [0; 3]	finite-field polynomials, integer degrees and exact counts or predicates; no real-valued parameter
+count_irreducible	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), 2	finite-field polynomials, integer degrees and exact counts or predicates; no real-valued parameter
+count_primitive	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), 2	finite-field polynomials, integer degrees and exact counts or predicates; no real-valued parameter

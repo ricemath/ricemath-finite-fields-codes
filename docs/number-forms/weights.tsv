@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+weight_distribution	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), 2, 1, &[1, 1], &mut [0; 3]	finite-field symbols, integer weights and exact enumerator counts; no real-valued parameter
+krawtchouk	-	-	-	-	-		2, 3, 0, 0	finite-field symbols, integer weights and exact enumerator counts; no real-valued parameter
+macwilliams	-	-	-	-	-		2, 2, 1, &[1, 0, 1], &mut [0; 3]	finite-field symbols, integer weights and exact enumerator counts; no real-valued parameter

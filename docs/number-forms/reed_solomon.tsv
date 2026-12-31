@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+rs_generator	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(7).unwrap(), 6, 2, 3, &mut [0; 6]	finite-field symbols and integer code dimensions; no real-valued parameter
+rs_encode	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(7).unwrap(), 6, 2, 3, &[0; 2], &mut [0; 6]	finite-field symbols and integer code dimensions; no real-valued parameter
+rs_syndromes	-	-	-	-	-		ricemath_finite_fields_codes::Fp::new(7).unwrap(), 6, 2, 3, &[0; 6], &mut [0; 4]	finite-field symbols and integer code dimensions; no real-valued parameter

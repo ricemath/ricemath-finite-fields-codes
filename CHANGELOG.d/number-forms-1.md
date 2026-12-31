@@ -1,0 +1,1 @@
+- Complete the number-form inventories of the finite-field and coding modules with executable examples and reasons for retaining their exact discrete APIs; test all 69 listed examples.

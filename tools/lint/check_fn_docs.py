@@ -7,6 +7,7 @@ Restricted visibility (pub(crate), pub(super)) is internal and is not checked.
 import pathlib
 import re
 import sys
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LITERALS = re.compile(
@@ -78,6 +79,9 @@ def check(root: pathlib.Path) -> list[str]:
     """Check all Rust source files recursively in deterministic order."""
     faults = []
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms inherit the documentation of their plain function.
+        if path.is_relative_to(root / "src/generated"):
+            continue
         faults.extend(check_text(path.read_text(encoding="utf-8"), str(path.relative_to(root))))
     return faults
 
@@ -114,6 +118,13 @@ def self_test() -> None:
     assert check_text("/// ```rust\n" + complete + "/// ```\npub fn bare() {}", "test.rs")
     assert not check_text(complete + "pub fn sample() -> u32 { 1 }", "test.rs")
     assert len(check_text("pub fn a() {}\npub fn b() {}", "test.rs")) == 2
+    with tempfile.TemporaryDirectory() as folder:
+        root = pathlib.Path(folder)
+        (root / "src/generated").mkdir(parents=True)
+        (root / "src/generated/forms.rs").write_text("pub fn sample_f32() {}")
+        handwritten = "pub fn sample_ratio() {}"
+        (root / "src/plain.rs").write_text(handwritten)
+        assert check(root) == check_text(handwritten, "src/plain.rs")
 
 
 def main() -> int:
