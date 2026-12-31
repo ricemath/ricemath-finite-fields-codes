@@ -1622,6 +1622,12 @@ fn readme_each_example_runs_and_prints_the_block_after_it() -> Result<(), Error>
 
 #[test]
 fn worked_examples_run_and_match_printed_results() -> Result<(), Box<dyn core::error::Error>> {
+    use core::fmt::Write as _;
+    use ricemath_finite_fields_codes::{
+        Factor, Fp, factor, hamming_bound, hamming_decode, hamming_encode, singleton_bound,
+        sphere_volume,
+    };
+
     // Given each worked task, when its Rust equivalent runs, then its printed result matches the page.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let folder = root.join("docs/pages");
@@ -1649,10 +1655,6 @@ fn worked_examples_run_and_match_printed_results() -> Result<(), Box<dyn core::e
     let python_count = blocks.iter().filter(|(lang, _)| lang == "python").count();
     assert_eq!((rust_count, python_count), (3, 3));
 
-    use ricemath_finite_fields_codes::{
-        Factor, Fp, factor, hamming_bound, hamming_decode, hamming_encode, singleton_bound,
-        sphere_volume,
-    };
     let sent = hamming_encode(3, 5)?;
     let decoded = hamming_decode(3, sent ^ 4)?;
     let hamming_output = format!("{sent} {} {}", decoded.message, decoded.errors);
@@ -1663,7 +1665,6 @@ fn worked_examples_run_and_match_printed_results() -> Result<(), Box<dyn core::e
         if !factor_output.is_empty() {
             factor_output.push('\n');
         }
-        use core::fmt::Write as _;
         write!(
             &mut factor_output,
             "{:?} {}",
