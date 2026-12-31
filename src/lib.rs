@@ -76,8 +76,8 @@ pub mod sqfree;
 pub mod weights;
 
 pub use error::Error;
-pub use number::{ExactNumber, Fraction};
 pub use field::Fp;
+pub use number::{ExactNumber, Fraction};
 pub use types::{BinaryDecoded, Factor, MAX_DEGREE, MAX_LEN};
 
 pub use bch::{bch_dimension, bch_encode, bch_generator, bch_syndromes};

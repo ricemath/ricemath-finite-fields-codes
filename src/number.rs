@@ -1,8 +1,8 @@
 //! Exact input numbers for the `_ratio` forms, and the one rounding of the `_f32` and `_ratio` forms.
 //! The forms are in `src/generated/`. `tools/gen_number_forms.py` writes them.
 
-use crate::error::invalid;
 use crate::Error;
+use crate::error::invalid;
 
 pub use num_core::Fraction;
 
@@ -208,6 +208,12 @@ mod tests {
         );
         let above = Fraction::new((((1 << 53) + 1) << 60) + 1, 1 << 60).map(nearest);
         assert_eq!(above, Some(9_007_199_254_740_994.0));
+    }
+
+    #[test]
+    fn a_pair_and_a_fraction_are_equal() {
+        assert_eq!((1, 3).to_fraction(), Fraction::new(1, 3));
+        assert_eq!((1, 3).to_fraction(), Fraction::new(1, 3));
     }
 
     #[test]
