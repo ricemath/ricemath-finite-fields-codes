@@ -32,8 +32,8 @@ A wheel has no runtime dependency. Read the [install guide](https://github.com/r
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows (CPython 3.11 and later) | Wheels (abi3) | On PyPI |
-| Other platforms with Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Build from source if this version is not available in the registry |
-| Free-threaded Python 3.14t | Wheels for 3.14t | Build from source if this version is not available in the registry |
+| Other platforms with Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | If the registry does not have this version, use the source steps in the install guide |
+| Free-threaded Python 3.14t | Wheels for 3.14t | If the registry does not have this version, use the source steps in the install guide |
 
 ## Quick start
 
