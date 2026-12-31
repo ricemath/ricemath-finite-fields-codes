@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+is_irreducible	yes	-	-	-	-		?	no real number
+order_of_x	yes	-	-	-	-		?	no real number
+is_primitive	yes	-	-	-	-		?	no real number
+first_irreducible	yes	-	-	-	-		?	no real number
+first_primitive	yes	-	-	-	-		?	no real number
+count_irreducible	yes	-	-	-	-		?	no real number
+count_primitive	yes	-	-	-	-		?	no real number

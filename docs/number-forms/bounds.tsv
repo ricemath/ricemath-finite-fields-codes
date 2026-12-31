@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+sphere_volume	yes	-	-	-	-		?	no real number
+singleton_bound	yes	-	-	-	-		?	no real number
+hamming_bound	yes	-	-	-	-		?	no real number
+gilbert_varshamov_bound	yes	-	-	-	-		?	no real number
+plotkin_bound	yes	-	-	-	-		?	no real number
+griesmer_length	yes	-	-	-	-		?	no real number

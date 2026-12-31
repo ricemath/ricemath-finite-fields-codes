@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+bch_generator	yes	-	-	-	-		?	no real number
+bch_dimension	yes	-	-	-	-		?	no real number
+bch_encode	yes	-	-	-	-		?	no real number
+bch_syndromes	yes	-	-	-	-		?	no real number
+qr_generators	yes	-	-	-	-		?	no real number
+cyclic_encode	yes	-	-	-	-		?	no real number

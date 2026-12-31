@@ -1,0 +1,14 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+degree	yes	-	-	-	-		?	no real number
+add	yes	-	-	-	-		?	no real number
+sub	yes	-	-	-	-		?	no real number
+scale	yes	-	-	-	-		?	no real number
+mul	yes	-	-	-	-		?	no real number
+div_rem	yes	-	-	-	-		?	no real number
+rem	yes	-	-	-	-		?	no real number
+monic	yes	-	-	-	-		?	no real number
+gcd	yes	-	-	-	-		?	no real number
+eval	yes	-	-	-	-		?	no real number
+derivative	yes	-	-	-	-		?	no real number
+mul_mod	yes	-	-	-	-		?	no real number
+pow_mod	yes	-	-	-	-		?	no real number

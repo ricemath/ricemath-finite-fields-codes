@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+rm_dimension	yes	-	-	-	-		?	no real number
+rm_generator	yes	-	-	-	-		?	no real number
+rm_encode	yes	-	-	-	-		?	no real number
+rm_decode	yes	-	-	-	-		?	no real number
+rm1_decode_ml	yes	-	-	-	-		?	no real number
+rm1_decode_soft	yes	-	-	-	-		?	no real number

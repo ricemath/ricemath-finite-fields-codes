@@ -1,0 +1,3 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+rs_decode	yes	-	-	-	-		?	no real number
+rs_decode_erasures	yes	-	-	-	-		?	no real number

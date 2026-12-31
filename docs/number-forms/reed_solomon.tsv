@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+rs_generator	yes	-	-	-	-		?	no real number
+rs_encode	yes	-	-	-	-		?	no real number
+rs_syndromes	yes	-	-	-	-		?	no real number

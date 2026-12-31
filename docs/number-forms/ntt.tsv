@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+ntt_root	yes	-	-	-	-		?	no real number
+ntt	yes	-	-	-	-		?	no real number
+intt	yes	-	-	-	-		?	no real number
+convolve_cyclic_mod	yes	-	-	-	-		?	no real number
+convolve_mod	yes	-	-	-	-		?	no real number
