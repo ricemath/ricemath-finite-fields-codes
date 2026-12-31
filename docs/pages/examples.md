@@ -62,7 +62,7 @@ The factors x + 1 and x + 4 multiply back to x² + 4 modulo 5.
 
 ## Check the limit for a short binary code
 
-A communications link needs a code of length 7 with minimum distance 3. The sphere volume and Hamming bound give an exact upper limit.
+A binary link needs a code of length 7 bits with minimum distance 3 bit positions. The sphere volume and Hamming bound give an exact upper limit.
 
 ```rust
 use ricemath_finite_fields_codes::{hamming_bound, singleton_bound, sphere_volume};
