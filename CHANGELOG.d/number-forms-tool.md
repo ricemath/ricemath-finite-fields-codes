@@ -1,0 +1,1 @@
+- Add a checker and join command for generated number-form lists, and run the checker in the gate.

@@ -8,6 +8,7 @@ Usage, always with ``python3 -I tools/gen_number_forms.py``:
 The formula, example and reason columns in docs/number-forms/MODULE.tsv are
 maintained by hand. All other columns and src/generated files are generated.
 """
+
 from __future__ import annotations
 
 import re
@@ -17,7 +18,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LISTS = ROOT / "docs/number-forms"
 JOINED = ROOT / "docs/number-forms.tsv"
-COLUMNS = ["function", "f64", "f32", "uncertain", "ratio", "integer", "formula", "example", "reason"]
+COLUMNS = [
+    "function",
+    "f64",
+    "f32",
+    "uncertain",
+    "ratio",
+    "integer",
+    "formula",
+    "example",
+    "reason",
+]
 HEAD = "\t".join(COLUMNS) + "\n"
 FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)", re.MULTILINE)
 FORM = re.compile(r"_(?:u|propagate|budget|f32|ratio)$")
@@ -43,7 +54,11 @@ def joined(listed: list[str]) -> str:
         path = LISTS / f"{module}.tsv"
         if path.is_file():
             lines = path.read_text(encoding="utf-8").splitlines()[1:]
-            out += "".join(f"{module}\t{line}\n" for line in lines if line and not line.startswith("#"))
+            out += "".join(
+                f"{module}\t{line}\n"
+                for line in lines
+                if line and not line.startswith("#")
+            )
     return out
 
 
@@ -66,7 +81,9 @@ def expected_list(module: str) -> str:
             names.append(name)
     out = HEAD
     for name in names:
-        cells = old.get(name, [name, "yes", "-", "-", "-", "-", "", "?", "no real number"])
+        cells = old.get(
+            name, [name, "yes", "-", "-", "-", "-", "", "?", "no real number"]
+        )
         cells[0] = name
         out += "\t".join(cells) + "\n"
     return out
@@ -74,24 +91,39 @@ def expected_list(module: str) -> str:
 
 def check(*, complete: bool) -> None:
     """Check tracked lists and their joined view; modules without lists are allowed."""
-    listed = sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv")) if LISTS.is_dir() else []
+    listed = (
+        sorted(
+            p.relative_to(LISTS).with_suffix("").as_posix()
+            for p in LISTS.rglob("*.tsv")
+        )
+        if LISTS.is_dir()
+        else []
+    )
     missing = [module for module in modules() if module not in listed]
     errors = []
     if complete:
-        errors.extend(f"{module}: no docs/number-forms/{module}.tsv" for module in missing)
+        errors.extend(
+            f"{module}: no docs/number-forms/{module}.tsv" for module in missing
+        )
     for module in listed:
         path = LISTS / f"{module}.tsv"
         if path.read_text(encoding="utf-8") != expected_list(module):
-            errors.append(f"{path.relative_to(ROOT)}: is old; run tools/gen_number_forms.py --write {module}")
+            errors.append(
+                f"{path.relative_to(ROOT)}: is old; run tools/gen_number_forms.py --write {module}"
+            )
         for line in path.read_text(encoding="utf-8").splitlines()[1:]:
             if "?" in line.split("\t"):
                 cells = line.split("\t")
                 errors.append(f"{path.relative_to(ROOT)}: {cells[0]}: replace the `?`")
     if JOINED.is_file() and JOINED.read_text(encoding="utf-8") != joined(listed):
-        errors.append("docs/number-forms.tsv: is old; run tools/gen_number_forms.py --join")
+        errors.append(
+            "docs/number-forms.tsv: is old; run tools/gen_number_forms.py --join"
+        )
     if errors:
         sys.exit("\n".join(errors))
-    print(f"number forms: ok, {len(listed)} modules; without a list: {' '.join(missing) or 'none'}")
+    print(
+        f"number forms: ok, {len(listed)} modules; without a list: {' '.join(missing) or 'none'}"
+    )
 
 
 def main() -> None:
@@ -100,7 +132,15 @@ def main() -> None:
     if args and args[0] == "--check" and set(args) <= {"--check", "--complete"}:
         check(complete="--complete" in args)
     elif args == ["--join"]:
-        JOINED.write_text(joined(sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv"))), encoding="utf-8")
+        JOINED.write_text(
+            joined(
+                sorted(
+                    p.relative_to(LISTS).with_suffix("").as_posix()
+                    for p in LISTS.rglob("*.tsv")
+                )
+            ),
+            encoding="utf-8",
+        )
     elif args[:1] == ["--write"] and len(args) > 1:
         for module in args[1:]:
             target = LISTS / f"{module}.tsv"
