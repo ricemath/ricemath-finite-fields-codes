@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-sphere_volume	yes	-	-	-	-		?	no real number
-singleton_bound	yes	-	-	-	-		?	no real number
-hamming_bound	yes	-	-	-	-		?	no real number
-gilbert_varshamov_bound	yes	-	-	-	-		?	no real number
-plotkin_bound	yes	-	-	-	-		?	no real number
-griesmer_length	yes	-	-	-	-		?	no real number
+sphere_volume	yes	-	-	-	-		2, 7, 1	alphabet sizes, lengths, distances and exact counts; no real-valued parameter
+singleton_bound	yes	-	-	-	-		2, 7, 3	alphabet sizes, lengths, distances and exact counts; no real-valued parameter
+hamming_bound	yes	-	-	-	-		2, 7, 3	alphabet sizes, lengths, distances and exact counts; no real-valued parameter
+gilbert_varshamov_bound	yes	-	-	-	-		2, 7, 3	alphabet sizes, lengths, distances and exact counts; no real-valued parameter
+plotkin_bound	yes	-	-	-	-		7, 4	alphabet sizes, lengths, distances and exact counts; no real-valued parameter
+griesmer_length	yes	-	-	-	-		2, 4, 3	alphabet sizes, lengths, distances and exact counts; no real-valued parameter

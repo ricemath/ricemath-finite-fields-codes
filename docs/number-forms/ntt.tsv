@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-ntt_root	yes	-	-	-	-		?	no real number
-ntt	yes	-	-	-	-		?	no real number
-intt	yes	-	-	-	-		?	no real number
-convolve_cyclic_mod	yes	-	-	-	-		?	no real number
-convolve_mod	yes	-	-	-	-		?	no real number
+ntt_root	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(17).unwrap(), 4	finite-field residues, roots and integer buffer lengths; no real-valued parameter
+ntt	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(17).unwrap(), &mut [1, 2, 3, 4], 4	finite-field residues, roots and integer buffer lengths; no real-valued parameter
+intt	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(17).unwrap(), &mut [10, 7, 15, 6], 4	finite-field residues, roots and integer buffer lengths; no real-valued parameter
+convolve_cyclic_mod	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(17).unwrap(), &[1, 2], &[3, 4], &mut [0; 4], &mut [0; 4]	finite-field residues, roots and integer buffer lengths; no real-valued parameter
+convolve_mod	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(17).unwrap(), &[1, 2], &[3, 4], &mut [0; 4], &mut [0; 4]	finite-field residues, roots and integer buffer lengths; no real-valued parameter

@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-squarefree_factorization	yes	-	-	-	-		?	no real number
-distinct_degree_factorization	yes	-	-	-	-		?	no real number
+squarefree_factorization	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1, 1], &mut [ricemath_finite_fields_codes::Factor::EMPTY; 2]	finite-field polynomials and integer degrees or multiplicities; no real-valued parameter
+distinct_degree_factorization	yes	-	-	-	-		ricemath_finite_fields_codes::Fp::new(2).unwrap(), &[1, 1, 1], &mut [ricemath_finite_fields_codes::Factor::EMPTY; 2]	finite-field polynomials and integer degrees or multiplicities; no real-valued parameter

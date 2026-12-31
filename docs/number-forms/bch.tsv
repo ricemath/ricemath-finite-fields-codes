@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-bch_generator	yes	-	-	-	-		?	no real number
-bch_dimension	yes	-	-	-	-		?	no real number
-bch_encode	yes	-	-	-	-		?	no real number
-bch_syndromes	yes	-	-	-	-		?	no real number
-qr_generators	yes	-	-	-	-		?	no real number
-cyclic_encode	yes	-	-	-	-		?	no real number
+bch_generator	yes	-	-	-	-		3, 11, 1	code dimensions and binary polynomials or bit words; no real-valued parameter
+bch_dimension	yes	-	-	-	-		3, 11, 1	code dimensions and binary polynomials or bit words; no real-valued parameter
+bch_encode	yes	-	-	-	-		3, 11, 1, 0	code dimensions and binary polynomials or bit words; no real-valued parameter
+bch_syndromes	yes	-	-	-	-		3, 11, 1, 0, &mut [0; 2]	code dimensions and binary polynomials or bit words; no real-valued parameter
+qr_generators	yes	-	-	-	-		7	code dimensions and binary polynomials or bit words; no real-valued parameter
+cyclic_encode	yes	-	-	-	-		7, 11, 0	code dimensions and binary polynomials or bit words; no real-valued parameter
