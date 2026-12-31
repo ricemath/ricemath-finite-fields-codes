@@ -34,7 +34,7 @@ The library has versions for other languages:
 - JavaScript and TypeScript: `npm install @ricemath/finite-fields-codes`.
 - Perl: `cpanm Math::RiceMath::FiniteFieldsCodes`. See the [Perl install and usage guide](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/perl.md).
 - Go, C, MATLAB and Octave, and Excel: build from a checkout of the repository. Use the page of the language in the **Languages** line above.
-- Ada: the package is not in the Alire index yet, so `alr with ricemath_finite_fields_codes` does not work alone. Use a copy of the repository. The [Ada page](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/ada.md) has the source steps.
+- Ada: install with `alr with ricemath_finite_fields_codes`. If the registry does not have this version, build it from the source using the [Ada page](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/ada.md).
 
 ## Quick start
 
