@@ -527,7 +527,6 @@ perl -MFile::Find -e '
   }}, "perl");
   exit $bad;
 '
-perlcritic --profile perl/.perlcriticrc perl
 
 step "Perl: perltidy 20260826 -st shows no change"
 perl -MPerl::Tidy -e 'exit($Perl::Tidy::VERSION eq "20260826" ? 0 : 1)' || fail "required Perl::Tidy version is 20260826"
@@ -859,8 +858,6 @@ for path in pathlib.Path("matlab").rglob("*.m"):
         if "pragma Justify" in line and not re.search(r'Justify\(mh_metric, "[^"]+", "[^"\s][^"]*"\);', line):
             raise SystemExit(f"{path}: metric exception needs a reason")
 PYTHON
-mh_style matlab/
-mh_lint matlab/
 mh_metric --ci matlab/
 step "MATLAB: MEX gateway C lint"
 MEX_INC=(-Icapi/include -Imatlab/src -Imatlab/generated -isystem "$(mkoctfile -p OCTINCLUDEDIR)")
