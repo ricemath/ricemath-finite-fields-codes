@@ -1,4 +1,4 @@
-# Exact fractions use integer operands; cited marks name sources, exact-ok marks explain limits/tables.
+# Exact fractions use integers; cited names sources; exact-ok explains limits or constant tables.
 """Check Rust decimal tokens without rounding their values to binary floats."""
 
 from __future__ import annotations
@@ -6,9 +6,12 @@ from __future__ import annotations
 import argparse
 import re
 from collections import defaultdict
-from collections.abc import Iterator
 from fractions import Fraction
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 _NUMBER = re.compile(
     r"(?:0[xX][0-9a-fA-F_]+|0[oO][0-7_]+|0[bB][01_]+)(?:[iu](?:8|16|32|64|128|size))?"
@@ -16,17 +19,17 @@ _NUMBER = re.compile(
     r"(?:[eE][+-]?[0-9][0-9_]*)?(?:_?(?:f(?:32|64)|[iu](?:8|16|32|64|128|size)))?"
 )
 _TOKEN = re.compile(
-    r'(?P<block>/\*)|(?P<comment>//[^\n]*)'
+    r"(?P<block>/\*)|(?P<comment>//[^\n]*)"
     r'|(?P<raw>(?:br|cr|r)(?P<hashes>\#*)")'
-    r'''|(?P<string>(?:b|c)?"(?:\\[\s\S]|[^"\\])*")'''
+    r"""|(?P<string>(?:b|c)?"(?:\\[\s\S]|[^"\\])*")"""
     r"|(?P<char>b?'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|[^\n])|[^'\\\n])')"
     r"|(?P<lifetime>'[^\W\d]\w*)"
     r"|(?P<cfg>\#\[cfg\(test\)\])"
     r"|(?P<number>[0-9])|(?P<identifier>[^\W\d]\w*)"
     r"|(?P<space>\s+)|(?P<other>[\s\S])"
 )
-_MARK = re.compile(r"^(cited|exact-ok)(-begin|-end)?(?::(.*))?$" )
-_FLOAT_SUFFIX = re.compile(r"_?f(?:32|64)$")
+_MARK = re.compile(r"^(cited|exact-ok)(-begin|-end)?(?::(.*))?$")
+_SUFFIX = re.compile(r"_?(?:f(?:32|64)|[iu](?:8|16|32|64|128|size))$")
 
 
 def block_end(text: str, start: int) -> int:
@@ -51,14 +54,22 @@ def raw_end(text: str, start: int, hashes: str) -> int:
     return len(text) if end < 0 else end + 1 + len(hashes)
 
 
+def number_at(text: str, position: int, *, tuple_index: bool) -> str:
+    """Read a numeric token, restricting tuple fields to integer digits."""
+    match = (
+        re.match(r"[0-9][0-9_]*", text[position:]) if tuple_index else _NUMBER.match(text, position)
+    )
+    assert match is not None, "number scanner made no progress"
+    return match.group()
+
+
 def tokens(text: str) -> Iterator[tuple[int, str, str]]:
     """Yield decimal candidates and real line comments before the test section."""
     position, line, previous = 0, 1, ""
     lines = text.splitlines()
     while position < len(text):
         match = _TOKEN.match(text, position)
-        if match is None:
-            raise AssertionError("token scanner made no progress")
+        assert match is not None, "token scanner made no progress"
         kind = match.lastgroup
         end = match.end()
         if kind == "block":
@@ -68,14 +79,10 @@ def tokens(text: str) -> Iterator[tuple[int, str, str]]:
         elif kind == "cfg" and lines[line - 1].strip() == "#[cfg(test)]":
             return
         elif kind == "number":
-            number = re.match(r"[0-9][0-9_]*", text[position:]) if previous == "." else (
-                _NUMBER.match(text, position)
-            )
-            if number is None:
-                raise AssertionError("number scanner made no progress")
-            end = position + len(number.group())
+            number = number_at(text, position, tuple_index=previous == ".")
+            end = position + len(number)
             if previous != ".":
-                yield line, "number", number.group()
+                yield line, "number", number
         elif kind == "comment":
             yield line, "comment", match.group()[2:].strip()
         value = text[position:end]
@@ -89,7 +96,7 @@ def is_exact(literal: str) -> bool:
     """Test the reduced decimal denominator using integer arithmetic only."""
     if literal.lower().startswith(("0x", "0o", "0b")):
         return True
-    value = _FLOAT_SUFFIX.sub("", literal).replace("_", "")
+    value = _SUFFIX.sub("", literal).replace("_", "")
     if "." not in value and "e" not in value.lower():
         return True
     denominator = Fraction(value).denominator
@@ -184,7 +191,7 @@ def failing_cases() -> tuple[str, ...]:
         "fn f<'a>(x: &'a f64) { let y = 0.1; }",
         'r#"0.1"#; 0.1',
         "/*\n#[cfg(test)]\n*/ 0.1",
-        "\"multiline\n#[cfg(test)]\n0.1\"; 0.1",
+        '"multiline\n#[cfg(test)]\n0.1"; 0.1',
         "/* nested /* 0.1 */ */ 0.1",
         "1.max(2) + 0.1",
         "pair.0 + 0.1",
