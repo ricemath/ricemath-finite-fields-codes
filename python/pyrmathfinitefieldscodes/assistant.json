@@ -2755,7 +2755,7 @@
   },
   {
    "function": "griesmer_length",
-   "summary": "Shortest length of a linear code with a given size and distance, by Griesmer",
+   "summary": "Lower bound on the length of a linear code with a given size and distance, by Griesmer",
    "other_names": [
     "Griesmer bound",
     "minimum code length",
@@ -2800,7 +2800,7 @@
   },
   {
    "function": "hamming_bound",
-   "summary": "Largest number of codewords a code can have by the sphere-packing bound",
+   "summary": "Upper bound on the number of codewords from disjoint error-correction spheres",
    "other_names": [
     "sphere packing bound",
     "perfect code bound",
@@ -3467,7 +3467,7 @@
   },
   {
    "function": "plotkin_bound",
-   "summary": "Largest number of binary codewords of long length and large distance, by Plotkin",
+   "summary": "Upper bound on the number of binary codewords in the supported large-distance cases",
    "other_names": [
     "Plotkin limit",
     "upper bound for large distance codes",
@@ -5873,7 +5873,7 @@
   },
   {
    "function": "singleton_bound",
-   "summary": "Largest number of codewords a code of given length and distance can have, by Singleton",
+   "summary": "Upper bound on the number of codewords for a given length and minimum distance",
    "other_names": [
     "MDS bound",
     "maximum distance separable bound",
