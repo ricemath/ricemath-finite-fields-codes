@@ -54,7 +54,10 @@ def self_test() -> list[str]:
         errors = check_pages((page,))
         if len(errors) != 1 or "README.md:1:" not in errors[0]:
             return [f"stale registry sentence must fail and name its page: {errors}"]
-        page.write_text("If the registry does not have this version, build from source.\n", encoding="utf-8")
+        page.write_text(
+            "If the registry does not have this version, build from source.\n",
+            encoding="utf-8",
+        )
         if check_pages((page,)):
             return ["conditional source-build instruction must pass"]
     return []
