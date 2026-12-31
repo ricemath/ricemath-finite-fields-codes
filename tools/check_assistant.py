@@ -63,6 +63,8 @@ def build(kind: object, value: object) -> object:
     """Make the argument: an object of names is a record of the package."""
     if isinstance(value, dict) and isinstance(kind, type):
         return kind(**value)
+    if isinstance(value, list) and kind is bytes:  # JSON has no bytes: a list of numbers
+        return bytes(value)
     if isinstance(value, list) and typing.get_args(kind):
         return [build(typing.get_args(kind)[0], x) for x in value]
     return value
@@ -74,6 +76,8 @@ def simple(value: object) -> object:
         return {k: simple(v) for k, v in value._asdict().items()}
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {f.name: simple(getattr(value, f.name)) for f in dataclasses.fields(value)}
+    if isinstance(value, bytes | bytearray):
+        return list(value)
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)

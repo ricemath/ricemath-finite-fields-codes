@@ -1,0 +1,38 @@
+Is 97 a prime number?	is_prime
+What is the highest power in my polynomial?	poly_degree
+How do I add two polynomials modulo 7?	poly_add
+How do I multiply polynomials with coefficients modulo a prime?	poly_mul
+What is the remainder when I divide one polynomial by another?	poly_rem
+How do I get quotient and remainder of a polynomial long division?	poly_div_rem
+Find the common factor of two polynomials with euclid	poly_gcd
+Evaluate a polynomial at a point with Horner	poly_eval
+Differentiate a polynomial over a finite field	poly_derivative
+How do I raise a polynomial to a power modulo another polynomial?	poly_pow_mod
+Is this polynomial irreducible?	is_irreducible
+Is my polynomial good for a maximal length LFSR?	is_primitive
+How many irreducible polynomials of degree 4 exist?	count_irreducible
+Find an irreducible polynomial of degree m to build an extension field	first_irreducible
+Break a polynomial into its irreducible factors	factor
+Remove repeated roots from a polynomial	squarefree_factorization
+Which number is a 4th root of unity modulo 17?	ntt_root
+Do an exact fast Fourier transform with integers modulo a prime	ntt
+Multiply two long lists of numbers fast with convolution	convolve_mod
+Add parity bits to 4 data bits so one error can be fixed	hamming_encode
+Fix a single flipped bit in a received Hamming word	hamming_decode
+Which bit is wrong in a received Hamming word?	hamming_syndrome
+Detect two bit errors and correct one bit error	extended_hamming_decode
+How many message bits does a BCH code carry?	bch_dimension
+Correct several bit errors in a received BCH word	bch_decode
+Build a Reed Solomon generator polynomial over a prime field	rs_generator
+Recover lost symbols when I know their positions	rs_decode_erasures
+Protect bytes with error correction like on a CD	rs2m_encode_bytes
+Repair damaged bytes with parity	rs2m_decode_bytes
+Decode analog signal levels of a first order code	rm1_decode_soft
+How many words are within distance one of a word?	sphere_volume
+What is the sphere packing limit for code size?	hamming_bound
+What is the shortest length for a linear code with a given distance?	griesmer_length
+Count codewords of each weight from a generator matrix	weight_distribution
+Find the weights of the dual code from a weight enumerator	macwilliams
+Multiply two elements of GF(16)	gf2m_mul
+Invert an element of a Galois field with 2^m elements	gf2m_inv
+Build exp and log tables for a binary Galois field	gf2m_fill_tables
