@@ -218,7 +218,13 @@ def self_test_gap_files() -> list[str]:
             assert lines[1:] == sorted(lines[1:])
         other = folder / "ada.txt"
         before = other.read_bytes(), other.stat().st_mtime_ns
-        lost = shared - {("go", "poly_add")}
+        source = root / "go/field.go"
+        source.parent.mkdir()
+        source.write_text("package demo\nfunc poly_add() {}\n", encoding="utf-8")
+        lost = absent(["poly_add"], {"go": names(root, "go")}) | {
+            pair for pair in shared if pair[0] != "go"
+        }
+        assert lost == shared - {("go", "poly_add")}
         assert "go: poly_add is there: run --write" in check(lost, [], read_gaps(folder))
         write_gaps(folder, lost, [])
         assert not (folder / "go.txt").exists(), "empty language file remains"
