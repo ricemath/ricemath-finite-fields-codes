@@ -8,7 +8,7 @@ In Excel you call each function as a formula in a cell, for example `=FFCODES.IS
 
 ## Install
 
-Excel has no package registry for this library. Nothing is published to AppSource, npm or any other store. You build the add-in from a checkout of the repository. Choose one route:
+For the private Office add-in, use the source build steps below. Choose one route:
 
 - **Office add-in (Office.js).** Use it on Excel for the web, for Mac and for Windows, where Excel supports custom functions. It needs a local HTTPS server and a build. Follow [Build and sideload](#build-and-sideload).
 - **XLL.** Use it on 64-bit Excel for Windows only. It needs no web server. It is not signed. Follow the install steps in [Excel XLL](https://github.com/ricemath/ricemath-finite-fields-codes/blob/main/docs/excel-xll.md).
@@ -1954,8 +1954,7 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 
 ### Status
 
-The Office.js custom-function add-in is private. Nothing is published to AppSource
-or npm. The XLL chain follows this Office.js chain; this document covers Office.js.
+The Office.js custom-function add-in is private and uses the source build steps above. The XLL chain follows this Office.js chain; this document covers Office.js.
 The checked Node example and tests do not require Excel.
 
 ### How it works
