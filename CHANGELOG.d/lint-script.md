@@ -1,0 +1,1 @@
+- Tooling: `tools/lint.sh` lints the languages other than Rust and Python (all with `--all`, only the changed ones with no argument; a missing tool is an error). The gate runs it with `--all`; the perlcritic, mh_style and mh_lint commands moved from the gate into it.
