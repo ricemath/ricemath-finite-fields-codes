@@ -1,0 +1,8 @@
+# Functions of the C header that this language does not have yet. Write them; add no line.
+rs2m_decode
+rs2m_decode_bytes
+rs2m_encode
+rs2m_encode_bytes
+rs2m_generator
+rs2m_syndromes
+rs2m_syndromes_bytes

@@ -1,0 +1,18 @@
+# Functions of the C header that this language does not have yet. Write them; add no line.
+gf2m_add
+gf2m_fill_tables
+gf2m_inv
+gf2m_mul
+gf2m_mul_tables
+gf2m_pow
+poly_add
+poly_degree
+poly_derivative
+poly_div_rem
+poly_eval
+poly_gcd
+poly_monic
+poly_pow_mod
+poly_rem
+poly_scale
+poly_sub

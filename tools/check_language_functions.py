@@ -9,10 +9,10 @@ When the folder does not exist, --write creates the initial lists.
 --exports compares the header with the names in the compiled C library.
 """
 
+import asyncio
 import re
 import shutil
 import struct
-import subprocess
 import sys
 import tempfile
 from collections import Counter
@@ -265,29 +265,35 @@ def self_test_gap_merge(root: Path) -> None:
         return
     root.mkdir()
 
-    def run(*args: str) -> str:
-        """Run Git only in the disposable test repository, with no user configuration."""
-        result = subprocess.run(
-            [
-                "/usr/bin/env",
-                git,
-                "-c",
-                "user.name=Gap test",
-                "-c",
-                "user.email=gap@example.invalid",
-                "-c",
-                "commit.gpgsign=false",
-                "-c",
-                "core.hooksPath=/dev/null",
-                *args,
-            ],
+    async def invoke(args: tuple[str, ...]) -> str:
+        """Run Git only in the disposable test repository, with signing and hooks disabled."""
+        process = await asyncio.create_subprocess_exec(
+            git,
+            "-c",
+            "user.name=Gap test",
+            "-c",
+            "user.email=gap@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=/dev/null",
+            *args,
             cwd=root,
-            capture_output=True,
-            text=True,
-            check=True,
-            timeout=10,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
         )
-        return result.stdout
+        try:
+            stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=10)
+        except TimeoutError:
+            process.kill()
+            await process.wait()
+            raise
+        assert process.returncode == 0, stderr.decode()
+        return stdout.decode()
+
+    def run(*args: str) -> str:
+        """Run a fixed test command and return its output."""
+        return asyncio.run(invoke(args))
 
     run("init", "--initial-branch=initial")
     folder = root / "tools/language_gaps"

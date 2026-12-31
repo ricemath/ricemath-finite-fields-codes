@@ -1,0 +1,1 @@
+- Repository: keep unwritten functions in `tools/language_gaps/LANGUAGE.txt` so different language updates merge independently; the checker preserves shrinking lists and unchanged files, with migration and merge regression checks.
