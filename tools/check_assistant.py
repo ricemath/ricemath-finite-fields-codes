@@ -94,6 +94,10 @@ def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example."""
     kinds = typing.get_type_hints(function)
     arguments = entry["example"]["arguments"]
+    record = vars(inspect.getmodule(function)).get("Factor")  # the buffers of factor records
+    for key, value in arguments.items():
+        if record and isinstance(value, list) and value and isinstance(value[0], dict):
+            kinds.setdefault(key, list[record])
     return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
 
 
