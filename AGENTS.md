@@ -16,7 +16,9 @@ format, rows).
    sympy was called for route X values only; do not write sympy code (or any Reed-Solomon crate) from
    memory.
 4. The library has no dependency (owner decision for exact integer crates: no `libm` is needed). No
-   dependency, no dev-dependency and no other ricemath crate without the owner's approval.
+   dependency, no dev-dependency and no other ricemath crate without the owner's approval. The one
+   exception: the library may also depend on the shared number crate (alias `num_core`, package
+   `ricemath-core`), the checked copy in vendor/generated/num-core/.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
 
