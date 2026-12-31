@@ -1,0 +1,6551 @@
+{
+ "library": "ricemath-finite-fields-codes",
+ "groups": [
+  {
+   "id": "numbers",
+   "title": "Prime numbers"
+  },
+  {
+   "id": "polynomials",
+   "title": "Polynomials over a prime field"
+  },
+  {
+   "id": "factoring",
+   "title": "Irreducible polynomials and factoring"
+  },
+  {
+   "id": "transforms",
+   "title": "Number-theoretic transform and convolution"
+  },
+  {
+   "id": "hamming",
+   "title": "Hamming codes"
+  },
+  {
+   "id": "bch",
+   "title": "BCH and cyclic codes"
+  },
+  {
+   "id": "reed-solomon",
+   "title": "Reed-Solomon codes"
+  },
+  {
+   "id": "reed-muller",
+   "title": "Reed-Muller codes"
+  },
+  {
+   "id": "bounds",
+   "title": "Bounds on codes"
+  },
+  {
+   "id": "weights",
+   "title": "Weight distributions and duals"
+  },
+  {
+   "id": "gf2m",
+   "title": "Binary extension fields GF(2^m)"
+  }
+ ],
+ "functions": [
+  {
+   "function": "bch_decode",
+   "summary": "Corrected codeword, message and error count of a received binary BCH word",
+   "other_names": [
+    "decode BCH code",
+    "BCH error correction",
+    "BCH decoder",
+    "correct burst of bit errors"
+   ],
+   "group": "bch",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree of the extension: the field has 2^m elements"
+    },
+    {
+     "name": "prim",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "t",
+     "unit": "1",
+     "meaning": "number of bit errors the code corrects"
+    },
+    {
+     "name": "word",
+     "unit": "bit",
+     "meaning": "received bits as an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "binary decode result: codeword, message and number of corrected bit errors"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 4,
+     "prim": 19,
+     "t": 2,
+     "word": 23318
+    },
+    "result": {
+     "codeword": 22814,
+     "message": 89,
+     "errors": 2
+    }
+   },
+   "source": "massey1969"
+  },
+  {
+   "function": "bch_dimension",
+   "summary": "Number of message bits that a binary BCH code carries",
+   "other_names": [
+    "BCH message length",
+    "BCH code size",
+    "BCH k",
+    "how many data bits in BCH code"
+   ],
+   "group": "bch",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree of the extension: the field has 2^m elements"
+    },
+    {
+     "name": "prim",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "t",
+     "unit": "1",
+     "meaning": "number of bit errors the code corrects"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "bit",
+     "meaning": "number of message bits"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 4,
+     "prim": 19,
+     "t": 2
+    },
+    "result": 7
+   },
+   "source": "definition"
+  },
+  {
+   "function": "bch_encode",
+   "summary": "Binary BCH codeword for a message",
+   "other_names": [
+    "encode with BCH code",
+    "BCH encoder",
+    "add BCH parity"
+   ],
+   "group": "bch",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree of the extension: the field has 2^m elements"
+    },
+    {
+     "name": "prim",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "t",
+     "unit": "1",
+     "meaning": "number of bit errors the code corrects"
+    },
+    {
+     "name": "message",
+     "unit": "bit",
+     "meaning": "message bits as an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "bit",
+     "meaning": "the codeword bits as an integer"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 4,
+     "prim": 19,
+     "t": 2,
+     "message": 89
+    },
+    "result": 22814
+   },
+   "source": "macwilliams1977"
+  },
+  {
+   "function": "bch_generator",
+   "summary": "Generator polynomial of a binary BCH code, as a bit mask",
+   "other_names": [
+    "BCH code generator",
+    "BCH polynomial",
+    "design BCH code"
+   ],
+   "group": "bch",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree of the extension: the field has 2^m elements"
+    },
+    {
+     "name": "prim",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "t",
+     "unit": "1",
+     "meaning": "number of bit errors the code corrects"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "bit",
+     "meaning": "the generator polynomial as a bit mask"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 4,
+     "prim": 19,
+     "t": 2
+    },
+    "result": 465
+   },
+   "source": "macwilliams1977"
+  },
+  {
+   "function": "bch_syndromes",
+   "summary": "Check values of a received binary BCH word that are all zero when it has no error",
+   "other_names": [
+    "BCH syndrome",
+    "BCH parity check values",
+    "BCH error check"
+   ],
+   "group": "bch",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree of the extension: the field has 2^m elements"
+    },
+    {
+     "name": "prim",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "t",
+     "unit": "1",
+     "meaning": "number of bit errors the code corrects"
+    },
+    {
+     "name": "word",
+     "unit": "bit",
+     "meaning": "received bits as an integer"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer for the 2t syndromes"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "none: the syndromes are written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 4,
+     "prim": 19,
+     "t": 2,
+     "word": 22810,
+     "out": [
+      4,
+      3,
+      12,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "convolve_cyclic_mod",
+   "summary": "Circular convolution of two equal-length lists, each result modulo a prime",
+   "other_names": [
+    "cyclic convolution",
+    "wrap-around convolution",
+    "circular convolution"
+   ],
+   "group": "transforms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "first list of values"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "second list of values, same length"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    },
+    {
+     "name": "scratch",
+     "unit": "1",
+     "meaning": "work buffer that the call fills"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of values written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 17,
+     "a": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "b": [
+      1,
+      1,
+      0,
+      0
+     ],
+     "out": [
+      5,
+      3,
+      5,
+      7,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "scratch": [
+      2,
+      14,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 4
+   },
+   "source": "gathen2013"
+  },
+  {
+   "function": "convolve_mod",
+   "summary": "Linear convolution of two lists of numbers, each result modulo a prime",
+   "other_names": [
+    "polynomial multiplication by FFT",
+    "fast convolution",
+    "convolve lists",
+    "CONVOLVE"
+   ],
+   "group": "transforms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "first list of values"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "second list of values"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    },
+    {
+     "name": "scratch",
+     "unit": "1",
+     "meaning": "work buffer that the call fills"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of values written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 17,
+     "a": [
+      1,
+      2
+     ],
+     "b": [
+      3,
+      4
+     ],
+     "out": [
+      3,
+      10,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "scratch": [
+      7,
+      4,
+      16,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 3
+   },
+   "source": "gathen2013"
+  },
+  {
+   "function": "count_irreducible",
+   "summary": "Number of monic irreducible polynomials of a given degree",
+   "other_names": [
+    "how many irreducible polynomials",
+    "necklace count",
+    "number of prime polynomials"
+   ],
+   "group": "factoring",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree of the polynomials"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "the count"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 2,
+     "m": 4
+    },
+    "result": 3
+   },
+   "source": "lidl1997"
+  },
+  {
+   "function": "count_primitive",
+   "summary": "Number of primitive polynomials of a given degree",
+   "other_names": [
+    "how many primitive polynomials",
+    "number of maximal length LFSR polynomials",
+    "count primitive polynomials"
+   ],
+   "group": "factoring",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree of the polynomials"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "the count"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 2,
+     "m": 4
+    },
+    "result": 2
+   },
+   "source": "lidl1997"
+  },
+  {
+   "function": "cyclic_encode",
+   "summary": "Systematic codeword of a binary cyclic code from its generator polynomial",
+   "other_names": [
+    "encode cyclic code",
+    "CRC style encoder",
+    "polynomial code encoder"
+   ],
+   "group": "bch",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "bit",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "g",
+     "unit": "bit",
+     "meaning": "generator polynomial as a bit mask"
+    },
+    {
+     "name": "message",
+     "unit": "bit",
+     "meaning": "message bits as an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "bit",
+     "meaning": "the codeword bits as an integer"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 7,
+     "g": 11,
+     "message": 9
+    },
+    "result": 78
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "distinct_degree_factorization",
+   "summary": "Split of a square-free polynomial into products of factors of equal degree",
+   "other_names": [
+    "group factors by degree",
+    "factor by degree",
+    "DDF"
+   ],
+   "group": "factoring",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "f",
+     "unit": "1",
+     "meaning": "coefficients of the square-free polynomial, lowest power first"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer of factor records: multiplicity or degree, length and padded coefficients"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of factor records written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "f": [
+      6,
+      0,
+      1
+     ],
+     "out": [
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    "result": 1
+   },
+   "source": "gathen2013"
+  },
+  {
+   "function": "equal_degree_factorization",
+   "summary": "Split of a polynomial whose factors all have one degree into those factors",
+   "other_names": [
+    "Cantor Zassenhaus",
+    "split equal degree factors",
+    "random factor splitting"
+   ],
+   "group": "factoring",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "f",
+     "unit": "1",
+     "meaning": "coefficients of the polynomial, lowest power first"
+    },
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "degree of every factor"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer of factor records: multiplicity or degree, length and padded coefficients"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of factor records written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "f": [
+      6,
+      0,
+      1
+     ],
+     "d": 1,
+     "out": [
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    "result": 2
+   },
+   "source": "cantor1981"
+  },
+  {
+   "function": "extended_hamming_decode",
+   "summary": "Corrected word of an extended Hamming code that also detects double bit errors",
+   "other_names": [
+    "SECDED decode",
+    "Hamming(8,4) decoder",
+    "detect two bit errors",
+    "single error correct double error detect decoder"
+   ],
+   "group": "hamming",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "1",
+     "meaning": "number of parity bits of the inner Hamming code"
+    },
+    {
+     "name": "word",
+     "unit": "bit",
+     "meaning": "received bits as an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "binary decode result: codeword, message and number of corrected bit errors"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "r": 3,
+     "word": 181
+    },
+    "result": {
+     "codeword": 180,
+     "message": 7,
+     "errors": 1
+    }
+   },
+   "source": "macwilliams1977"
+  },
+  {
+   "function": "extended_hamming_encode",
+   "summary": "Hamming codeword with one more overall parity bit, for 2^r - r - 1 message bits",
+   "other_names": [
+    "SECDED encode",
+    "Hamming(8,4) encoder",
+    "single error correct double error detect encoder"
+   ],
+   "group": "hamming",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "1",
+     "meaning": "number of parity bits of the inner Hamming code"
+    },
+    {
+     "name": "message",
+     "unit": "bit",
+     "meaning": "message bits as an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "bit",
+     "meaning": "the codeword bits as an integer"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "r": 3,
+     "message": 11
+    },
+    "result": 85
+   },
+   "source": "hamming1950"
+  },
+  {
+   "function": "factor",
+   "summary": "Complete factorization of a polynomial into irreducible factors with multiplicities",
+   "other_names": [
+    "factorize polynomial",
+    "decompose polynomial",
+    "polynomial factoring",
+    "find roots and factors",
+    "FACTOR"
+   ],
+   "group": "factoring",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "f",
+     "unit": "1",
+     "meaning": "coefficients of the polynomial, lowest power first"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer of factor records: multiplicity or degree, length and padded coefficients"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of factor records written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "f": [
+      6,
+      0,
+      1
+     ],
+     "out": [
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    "result": 2
+   },
+   "source": "gathen2013"
+  },
+  {
+   "function": "first_irreducible",
+   "summary": "Smallest irreducible polynomial of a given degree",
+   "other_names": [
+    "find irreducible polynomial",
+    "irreducible polynomial of degree m",
+    "construct extension field modulus"
+   ],
+   "group": "factoring",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree of the polynomial"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of coefficients written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 2,
+     "m": 4,
+     "out": [
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 5
+   },
+   "source": "definition"
+  },
+  {
+   "function": "first_primitive",
+   "summary": "Smallest primitive polynomial of a given degree",
+   "other_names": [
+    "find primitive polynomial",
+    "primitive polynomial of degree m",
+    "LFSR feedback polynomial"
+   ],
+   "group": "factoring",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree of the polynomial"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of coefficients written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 2,
+     "m": 4,
+     "out": [
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 5
+   },
+   "source": "definition"
+  },
+  {
+   "function": "gf2m_add",
+   "summary": "Sum of two elements of GF(2^m), a bitwise exclusive or",
+   "other_names": [
+    "add in Galois field",
+    "XOR of field elements",
+    "GF(2^m) addition"
+   ],
+   "group": "gf2m",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree: the field has 2^m elements"
+    },
+    {
+     "name": "polynomial",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "first field element"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "second field element"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "the sum"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 4,
+     "polynomial": 19,
+     "a": 7,
+     "b": 9
+    },
+    "result": 14
+   },
+   "source": "definition"
+  },
+  {
+   "function": "gf2m_fill_tables",
+   "summary": "Antilog and log tables of GF(2^m) for fast multiplication",
+   "other_names": [
+    "exp and log tables",
+    "Galois field lookup tables",
+    "build log table"
+   ],
+   "group": "gf2m",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree: the field has 2^m elements"
+    },
+    {
+     "name": "polynomial",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "exp",
+     "unit": "1",
+     "meaning": "output buffer for the powers of the primitive element"
+    },
+    {
+     "name": "log",
+     "unit": "1",
+     "meaning": "output buffer for the discrete logarithms"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "none: the tables are written to exp and log"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 4,
+     "polynomial": 19,
+     "exp": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "log": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "gf2m_inv",
+   "summary": "Multiplicative inverse of an element of GF(2^m)",
+   "other_names": [
+    "reciprocal in Galois field",
+    "GF(2^m) inverse",
+    "divide one by field element"
+   ],
+   "group": "gf2m",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree: the field has 2^m elements"
+    },
+    {
+     "name": "polynomial",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "the field element, not zero"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "the inverse"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 4,
+     "polynomial": 19,
+     "a": 7
+    },
+    "result": 6
+   },
+   "source": "definition"
+  },
+  {
+   "function": "gf2m_mul",
+   "summary": "Product of two elements of GF(2^m)",
+   "other_names": [
+    "multiply in Galois field",
+    "GF(2^m) multiplication",
+    "carry-less multiply modulo polynomial"
+   ],
+   "group": "gf2m",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree: the field has 2^m elements"
+    },
+    {
+     "name": "polynomial",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "first field element"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "second field element"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "the product"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 4,
+     "polynomial": 19,
+     "a": 7,
+     "b": 9
+    },
+    "result": 10
+   },
+   "source": "definition"
+  },
+  {
+   "function": "gf2m_mul_tables",
+   "summary": "Product of two elements of GF(2^m) found with the exp and log tables",
+   "other_names": [
+    "table multiply in Galois field",
+    "fast field multiplication",
+    "log table multiplication"
+   ],
+   "group": "gf2m",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree: the field has 2^m elements"
+    },
+    {
+     "name": "polynomial",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "exp",
+     "unit": "1",
+     "meaning": "the exp table from the table call"
+    },
+    {
+     "name": "log",
+     "unit": "1",
+     "meaning": "the log table from the table call"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "first field element"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "second field element"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "the product"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 4,
+     "polynomial": 19,
+     "exp": [
+      1,
+      2,
+      4,
+      8,
+      3,
+      6,
+      12,
+      11,
+      5,
+      10,
+      7,
+      14,
+      15,
+      13,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "log": [
+      0,
+      0,
+      1,
+      4,
+      2,
+      8,
+      5,
+      10,
+      3,
+      14,
+      9,
+      7,
+      6,
+      13,
+      11,
+      12,
+      0,
+      0,
+      0,
+      0
+     ],
+     "a": 7,
+     "b": 9
+    },
+    "result": 10
+   },
+   "source": "definition"
+  },
+  {
+   "function": "gf2m_pow",
+   "summary": "An element of GF(2^m) raised to a power",
+   "other_names": [
+    "power in Galois field",
+    "GF(2^m) exponentiation",
+    "field element to the e"
+   ],
+   "group": "gf2m",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree: the field has 2^m elements"
+    },
+    {
+     "name": "polynomial",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "the field element"
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "the exponent, a non-negative whole number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "the power"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 4,
+     "polynomial": 19,
+     "a": 2,
+     "e": 5
+    },
+    "result": 6
+   },
+   "source": "definition"
+  },
+  {
+   "function": "gilbert_varshamov_bound",
+   "summary": "Number of codewords that a code is sure to be able to have, by Gilbert-Varshamov",
+   "other_names": [
+    "GV bound",
+    "existence bound",
+    "lower bound on code size"
+   ],
+   "group": "bounds",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "1",
+     "meaning": "size of the symbol alphabet"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "minimum distance between codewords"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "lower bound on the number of codewords"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q": 2,
+     "n": 7,
+     "d": 3
+    },
+    "result": 5
+   },
+   "source": "gilbert1952"
+  },
+  {
+   "function": "griesmer_length",
+   "summary": "Lower bound on the length of a linear code with a given size and distance, by Griesmer",
+   "other_names": [
+    "Griesmer bound",
+    "minimum code length",
+    "shortest linear code"
+   ],
+   "group": "bounds",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "1",
+     "meaning": "size of the symbol alphabet"
+    },
+    {
+     "name": "k",
+     "unit": "symbol",
+     "meaning": "number of message symbols"
+    },
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "minimum distance between codewords"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "symbol",
+     "meaning": "lower bound on the length"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q": 2,
+     "k": 4,
+     "d": 3
+    },
+    "result": 7
+   },
+   "source": "griesmer1960"
+  },
+  {
+   "function": "hamming_bound",
+   "summary": "Upper bound on the number of codewords from disjoint error-correction spheres",
+   "other_names": [
+    "sphere packing bound",
+    "perfect code bound",
+    "Hamming limit"
+   ],
+   "group": "bounds",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "1",
+     "meaning": "size of the symbol alphabet"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "minimum distance between codewords"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "upper bound on the number of codewords"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q": 2,
+     "n": 7,
+     "d": 3
+    },
+    "result": 16
+   },
+   "source": "hamming1950"
+  },
+  {
+   "function": "hamming_decode",
+   "summary": "Corrected codeword, message and error count of a received Hamming word",
+   "other_names": [
+    "decode Hamming code",
+    "correct single bit error",
+    "fix flipped bit",
+    "Hamming(7,4) decoder"
+   ],
+   "group": "hamming",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "1",
+     "meaning": "number of parity bits"
+    },
+    {
+     "name": "word",
+     "unit": "bit",
+     "meaning": "received bits as an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "binary decode result: codeword, message and number of corrected bit errors"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "r": 3,
+     "word": 91
+    },
+    "result": {
+     "codeword": 75,
+     "message": 8,
+     "errors": 1
+    }
+   },
+   "source": "hamming1950"
+  },
+  {
+   "function": "hamming_encode",
+   "summary": "Binary Hamming codeword for a message of 2^r - r - 1 bits",
+   "other_names": [
+    "encode with Hamming code",
+    "add parity bits",
+    "single error correcting code encoder",
+    "Hamming(7,4) encoder"
+   ],
+   "group": "hamming",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "1",
+     "meaning": "number of parity bits; the codeword has 2^r - 1 bits"
+    },
+    {
+     "name": "message",
+     "unit": "bit",
+     "meaning": "message bits as an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "bit",
+     "meaning": "the codeword bits as an integer"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "r": 3,
+     "message": 11
+    },
+    "result": 85
+   },
+   "source": "hamming1950"
+  },
+  {
+   "function": "hamming_syndrome",
+   "summary": "Number that points to the flipped bit of a received Hamming word, or 0",
+   "other_names": [
+    "Hamming error position",
+    "parity check result",
+    "find error bit",
+    "syndrome of Hamming word"
+   ],
+   "group": "hamming",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "1",
+     "meaning": "number of parity bits"
+    },
+    {
+     "name": "word",
+     "unit": "bit",
+     "meaning": "received bits as an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "syndrome; 0 means no error, else the position of the wrong bit"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "r": 3,
+     "word": 90
+    },
+    "result": 4
+   },
+   "source": "definition"
+  },
+  {
+   "function": "intt",
+   "summary": "Inverse number-theoretic transform: the values that a transform came from",
+   "other_names": [
+    "inverse NTT",
+    "inverse modular FFT",
+    "inverse Fourier transform over finite field"
+   ],
+   "group": "transforms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "data",
+     "unit": "1",
+     "meaning": "the transformed values"
+    },
+    {
+     "name": "root",
+     "unit": "1",
+     "meaning": "primitive root of unity whose order is the length of data"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of values written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 17,
+     "data": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "root": 4,
+     "out": [
+      11,
+      10,
+      8,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 4
+   },
+   "source": "cooley1965"
+  },
+  {
+   "function": "is_irreducible",
+   "summary": "Whether a polynomial cannot be written as a product of smaller polynomials",
+   "other_names": [
+    "irreducible test",
+    "prime polynomial check",
+    "polynomial has no factors"
+   ],
+   "group": "factoring",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "f",
+     "unit": "1",
+     "meaning": "coefficients of the polynomial, lowest power first"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "true when the polynomial is irreducible"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 2,
+     "f": [
+      1,
+      1,
+      1
+     ]
+    },
+    "result": true
+   },
+   "source": "rabin1980"
+  },
+  {
+   "function": "is_prime",
+   "summary": "Whether a whole number has no divisor other than 1 and itself",
+   "other_names": [
+    "primality test",
+    "prime check",
+    "is it prime",
+    "ISPRIME"
+   ],
+   "group": "numbers",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "the whole number to test"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "true when n is prime"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 97
+    },
+    "result": true
+   },
+   "source": "lidl1997"
+  },
+  {
+   "function": "is_primitive",
+   "summary": "Whether a polynomial is irreducible and x generates all non-zero residues",
+   "other_names": [
+    "primitive polynomial test",
+    "maximal length LFSR polynomial",
+    "generator polynomial check"
+   ],
+   "group": "factoring",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "f",
+     "unit": "1",
+     "meaning": "coefficients of the polynomial, lowest power first"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "true when the polynomial is primitive"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 2,
+     "f": [
+      1,
+      1,
+      1
+     ]
+    },
+    "result": true
+   },
+   "source": "definition"
+  },
+  {
+   "function": "krawtchouk",
+   "summary": "Krawtchouk polynomial value used in coding theory",
+   "other_names": [
+    "Krawtchouk",
+    "Kravchuk polynomial",
+    "MacWilliams kernel"
+   ],
+   "group": "weights",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "1",
+     "meaning": "size of the symbol alphabet"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "j",
+     "unit": "1",
+     "meaning": "degree of the polynomial"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "the point where it is evaluated"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "the value, a whole number that may be negative"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q": 2,
+     "n": 7,
+     "j": 2,
+     "x": 3
+    },
+    "result": -3
+   },
+   "source": "definition"
+  },
+  {
+   "function": "macwilliams",
+   "summary": "Number of dual-code words of each weight from the weights of a code",
+   "other_names": [
+    "MacWilliams identity",
+    "dual weight distribution",
+    "weight enumerator of dual code",
+    "MacWilliams transform"
+   ],
+   "group": "weights",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "1",
+     "meaning": "size of the symbol alphabet"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "k",
+     "unit": "symbol",
+     "meaning": "length of the message"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "number of codewords of each weight, from weight 0 to n"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer; entry w holds the number of dual words of weight w"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "none: the counts are written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q": 2,
+     "n": 7,
+     "k": 4,
+     "a": [
+      1,
+      0,
+      0,
+      7,
+      7,
+      0,
+      0,
+      1
+     ],
+     "out": [
+      1,
+      0,
+      0,
+      0,
+      7,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": null
+   },
+   "source": "macwilliams1977"
+  },
+  {
+   "function": "ntt",
+   "summary": "Number-theoretic transform: the discrete Fourier transform of a list in a prime field",
+   "other_names": [
+    "NTT",
+    "exact fast Fourier transform",
+    "modular FFT",
+    "Fourier transform over finite field"
+   ],
+   "group": "transforms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "data",
+     "unit": "1",
+     "meaning": "the values to transform"
+    },
+    {
+     "name": "root",
+     "unit": "1",
+     "meaning": "primitive root of unity whose order is the length of data"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of values written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 17,
+     "data": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "root": 4,
+     "out": [
+      10,
+      7,
+      15,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 4
+   },
+   "source": "cooley1965"
+  },
+  {
+   "function": "ntt_root",
+   "summary": "Element whose powers are the n-th roots of unity of a prime field",
+   "other_names": [
+    "root of unity",
+    "primitive root of unity",
+    "twiddle factor",
+    "n-th root of unity modulo p"
+   ],
+   "group": "transforms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "order of the root: the transform length"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "a primitive n-th root of unity"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 17,
+     "n": 4
+    },
+    "result": 13
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "order_of_x",
+   "summary": "Smallest power of x that equals 1 modulo a polynomial",
+   "other_names": [
+    "multiplicative order of x",
+    "period of polynomial",
+    "exponent of polynomial",
+    "LFSR period"
+   ],
+   "group": "factoring",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "f",
+     "unit": "1",
+     "meaning": "coefficients of the modulus polynomial, lowest power first"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "the order of x"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 2,
+     "f": [
+      1,
+      1,
+      1
+     ]
+    },
+    "result": 3
+   },
+   "source": "lidl1997"
+  },
+  {
+   "function": "plotkin_bound",
+   "summary": "Upper bound on the number of binary codewords in the supported large-distance cases",
+   "other_names": [
+    "Plotkin limit",
+    "upper bound for large distance codes",
+    "binary code size bound"
+   ],
+   "group": "bounds",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "bit",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "minimum distance between codewords"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "upper bound on the number of codewords"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 7,
+     "d": 4
+    },
+    "result": 8
+   },
+   "source": "plotkin1960"
+  },
+  {
+   "function": "poly_add",
+   "summary": "Sum of two polynomials with coefficients modulo a prime",
+   "other_names": [
+    "add polynomials",
+    "polynomial sum",
+    "polynomial addition"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "coefficients of the first polynomial, lowest power first"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "coefficients of the second polynomial, lowest power first"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of coefficients written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "a": [
+      1,
+      2,
+      3
+     ],
+     "b": [
+      6,
+      6
+     ],
+     "out": [
+      0,
+      1,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 3
+   },
+   "source": "definition"
+  },
+  {
+   "function": "poly_degree",
+   "summary": "Highest power with a non-zero coefficient of a polynomial",
+   "other_names": [
+    "polynomial degree",
+    "order of polynomial",
+    "DEGREE",
+    "leading power"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "coefficients of the polynomial, lowest power first"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "degree, or null for the zero polynomial"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "a": [
+      1,
+      2,
+      3
+     ]
+    },
+    "result": 2
+   },
+   "source": "definition"
+  },
+  {
+   "function": "poly_derivative",
+   "summary": "Formal derivative of a polynomial with coefficients modulo a prime",
+   "other_names": [
+    "differentiate polynomial",
+    "polynomial derivative",
+    "slope polynomial"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "coefficients of the polynomial, lowest power first"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of coefficients written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "a": [
+      1,
+      2,
+      3
+     ],
+     "out": [
+      2,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 2
+   },
+   "source": "definition"
+  },
+  {
+   "function": "poly_div_rem",
+   "summary": "Quotient and remainder of a polynomial division, modulo a prime",
+   "other_names": [
+    "polynomial long division",
+    "divide polynomials",
+    "quotient and remainder",
+    "euclidean division"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "coefficients of the dividend polynomial, lowest power first"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "coefficients of the divisor polynomial, lowest power first"
+    },
+    {
+     "name": "q",
+     "unit": "1",
+     "meaning": "output buffer for the quotient coefficients"
+    },
+    {
+     "name": "r",
+     "unit": "1",
+     "meaning": "output buffer for the remainder coefficients"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "pair: number of quotient coefficients and number of remainder coefficients"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "a": [
+      1,
+      2,
+      3
+     ],
+     "b": [
+      1,
+      1
+     ],
+     "q": [
+      6,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "r": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": [
+     2,
+     1
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "poly_eval",
+   "summary": "Value of a polynomial at one point, modulo a prime",
+   "other_names": [
+    "evaluate polynomial",
+    "polynomial value at x",
+    "Horner scheme",
+    "polynomial at a point"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "coefficients of the polynomial, lowest power first"
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "the point where the polynomial is evaluated"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "the value of the polynomial at x"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "a": [
+      1,
+      2,
+      3
+     ],
+     "x": 2
+    },
+    "result": 3
+   },
+   "source": "definition"
+  },
+  {
+   "function": "poly_gcd",
+   "summary": "Greatest common divisor of two polynomials, scaled to leading coefficient 1",
+   "other_names": [
+    "polynomial gcd",
+    "common factor of polynomials",
+    "euclid algorithm for polynomials",
+    "highest common divisor"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "coefficients of the first polynomial, lowest power first"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "coefficients of the second polynomial, lowest power first"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of coefficients written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "a": [
+      6,
+      0,
+      1
+     ],
+     "b": [
+      6,
+      1
+     ],
+     "out": [
+      6,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 2
+   },
+   "source": "definition"
+  },
+  {
+   "function": "poly_monic",
+   "summary": "A polynomial scaled so that its leading coefficient is 1",
+   "other_names": [
+    "make monic",
+    "normalize polynomial",
+    "scale to leading coefficient one"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "coefficients of the polynomial, lowest power first"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of coefficients written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "a": [
+      1,
+      2,
+      3
+     ],
+     "out": [
+      5,
+      3,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 3
+   },
+   "source": "definition"
+  },
+  {
+   "function": "poly_mul",
+   "summary": "Product of two polynomials with coefficients modulo a prime",
+   "other_names": [
+    "multiply polynomials",
+    "polynomial product",
+    "polynomial multiplication"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "coefficients of the first polynomial, lowest power first"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "coefficients of the second polynomial, lowest power first"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of coefficients written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "a": [
+      1,
+      2
+     ],
+     "b": [
+      1,
+      2
+     ],
+     "out": [
+      1,
+      4,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 3
+   },
+   "source": "definition"
+  },
+  {
+   "function": "poly_mul_mod",
+   "summary": "Product of two polynomials reduced by a modulus polynomial",
+   "other_names": [
+    "multiply polynomials modulo a polynomial",
+    "modular polynomial product",
+    "polynomial ring multiplication"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "coefficients of the first polynomial, lowest power first"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "coefficients of the second polynomial, lowest power first"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "coefficients of the modulus polynomial, lowest power first"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of coefficients written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "a": [
+      1,
+      2
+     ],
+     "b": [
+      3,
+      1
+     ],
+     "m": [
+      1,
+      0,
+      1
+     ],
+     "out": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 1
+   },
+   "source": "definition"
+  },
+  {
+   "function": "poly_pow_mod",
+   "summary": "A polynomial raised to a power and reduced by a modulus polynomial",
+   "other_names": [
+    "modular exponentiation of polynomials",
+    "polynomial power modulo",
+    "square and multiply for polynomials"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "coefficients of the base polynomial, lowest power first"
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "the exponent, a non-negative whole number"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "coefficients of the modulus polynomial, lowest power first"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of coefficients written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "a": [
+      1,
+      1
+     ],
+     "e": 5,
+     "m": [
+      1,
+      0,
+      1
+     ],
+     "out": [
+      3,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 2
+   },
+   "source": "definition"
+  },
+  {
+   "function": "poly_rem",
+   "summary": "Remainder of dividing one polynomial by another, modulo a prime",
+   "other_names": [
+    "polynomial remainder",
+    "polynomial modulo",
+    "remainder after division",
+    "POLYMOD"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "coefficients of the dividend polynomial, lowest power first"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "coefficients of the divisor polynomial, lowest power first"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of coefficients written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "a": [
+      1,
+      2,
+      3
+     ],
+     "b": [
+      1,
+      1
+     ],
+     "out": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 1
+   },
+   "source": "definition"
+  },
+  {
+   "function": "poly_scale",
+   "summary": "A polynomial with every coefficient multiplied by one number, modulo a prime",
+   "other_names": [
+    "multiply polynomial by constant",
+    "scalar multiple of polynomial",
+    "scale polynomial"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "coefficients of the polynomial, lowest power first"
+    },
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "the number that multiplies every coefficient"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of coefficients written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "a": [
+      1,
+      2,
+      3
+     ],
+     "c": 3,
+     "out": [
+      3,
+      6,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 3
+   },
+   "source": "definition"
+  },
+  {
+   "function": "poly_sub",
+   "summary": "Difference of two polynomials with coefficients modulo a prime",
+   "other_names": [
+    "subtract polynomials",
+    "polynomial difference",
+    "polynomial subtraction"
+   ],
+   "group": "polynomials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "coefficients of the first polynomial, lowest power first"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "coefficients of the second polynomial, lowest power first"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of coefficients written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "a": [
+      1,
+      2,
+      3
+     ],
+     "b": [
+      6,
+      6
+     ],
+     "out": [
+      2,
+      3,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 3
+   },
+   "source": "definition"
+  },
+  {
+   "function": "qr_generators",
+   "summary": "The two generator polynomials of a binary quadratic residue code of prime length",
+   "other_names": [
+    "quadratic residue code",
+    "QR code generators",
+    "Golay code generator"
+   ],
+   "group": "bch",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "bit",
+     "meaning": "prime length of the code, 8k plus or minus 1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "bit",
+     "meaning": "record of the two generator bit masks g1 and g2"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 7
+    },
+    "result": {
+     "g1": 11,
+     "g2": 13
+    }
+   },
+   "source": "macwilliams1977"
+  },
+  {
+   "function": "rm1_decode_ml",
+   "summary": "Nearest first-order Reed-Muller codeword to a received hard-decision word",
+   "other_names": [
+    "maximum likelihood decoding",
+    "Hadamard transform decoder",
+    "fast Walsh decoder",
+    "Green machine"
+   ],
+   "group": "reed-muller",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "the code has length 2^m"
+    },
+    {
+     "name": "word",
+     "unit": "bit",
+     "meaning": "received bits as an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "binary decode result: codeword, message and number of corrected bit errors"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 3,
+     "word": 90
+    },
+    "result": {
+     "codeword": 90,
+     "message": 10,
+     "errors": 0
+    }
+   },
+   "source": "macwilliams1977"
+  },
+  {
+   "function": "rm1_decode_soft",
+   "summary": "Nearest first-order Reed-Muller codeword to received signal strengths",
+   "other_names": [
+    "soft decision decoding",
+    "soft decoder",
+    "decode analog signal levels",
+    "log likelihood decoding"
+   ],
+   "group": "reed-muller",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "the code has length 2^m"
+    },
+    {
+     "name": "soft",
+     "unit": "1",
+     "meaning": "one signed integer strength for each of the 2^m received bits"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "binary decode result: codeword, message and number of corrected bit errors"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 3,
+     "soft": [
+      1,
+      -1,
+      1,
+      1,
+      -1,
+      1,
+      -1,
+      -1
+     ]
+    },
+    "result": {
+     "codeword": 90,
+     "message": 10,
+     "errors": 2
+    }
+   },
+   "source": "macwilliams1977"
+  },
+  {
+   "function": "rm_decode",
+   "summary": "Corrected codeword, message and error count of a received Reed-Muller word",
+   "other_names": [
+    "decode Reed Muller",
+    "RM decoder",
+    "majority logic decoding"
+   ],
+   "group": "reed-muller",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "1",
+     "meaning": "order of the code"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "the code has length 2^m"
+    },
+    {
+     "name": "word",
+     "unit": "bit",
+     "meaning": "received bits as an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "binary decode result: codeword, message and number of corrected bit errors"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "r": 1,
+     "m": 3,
+     "word": 90
+    },
+    "result": {
+     "codeword": 90,
+     "message": 10,
+     "errors": 0
+    }
+   },
+   "source": "macwilliams1977"
+  },
+  {
+   "function": "rm_dimension",
+   "summary": "Number of message bits of a Reed-Muller code",
+   "other_names": [
+    "Reed Muller message length",
+    "RM code size",
+    "RM k"
+   ],
+   "group": "reed-muller",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "1",
+     "meaning": "order of the code"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "the code has length 2^m"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "bit",
+     "meaning": "number of message bits"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "r": 1,
+     "m": 3
+    },
+    "result": 4
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rm_encode",
+   "summary": "Reed-Muller codeword of 2^m bits for a message",
+   "other_names": [
+    "encode with Reed Muller",
+    "RM encoder",
+    "first order Reed Muller encoder"
+   ],
+   "group": "reed-muller",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "1",
+     "meaning": "order of the code"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "the code has length 2^m"
+    },
+    {
+     "name": "message",
+     "unit": "bit",
+     "meaning": "message bits as an integer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "bit",
+     "meaning": "the codeword bits as an integer"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "r": 1,
+     "m": 3,
+     "message": 5
+    },
+    "result": 51
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rm_generator",
+   "summary": "Rows of the generator matrix of a Reed-Muller code, as bit masks",
+   "other_names": [
+    "Reed Muller generator matrix",
+    "RM generator rows",
+    "RM basis"
+   ],
+   "group": "reed-muller",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "1",
+     "meaning": "order of the code"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "the code has length 2^m"
+    },
+    {
+     "name": "rows",
+     "unit": "bit",
+     "meaning": "output buffer with one bit mask for each row"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of rows written to rows"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "r": 1,
+     "m": 3,
+     "rows": [
+      255,
+      170,
+      204,
+      240
+     ]
+    },
+    "result": 4
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rs2m_decode",
+   "summary": "Number of symbols fixed in a received m-bit-symbol Reed-Solomon word",
+   "other_names": [
+    "Reed Solomon decoder for bytes",
+    "RS GF(256) decode",
+    "correct byte errors",
+    "storage error correction decode"
+   ],
+   "group": "gf2m",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree: symbols are m-bit numbers of GF(2^m)"
+    },
+    {
+     "name": "polynomial",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "k",
+     "unit": "symbol",
+     "meaning": "length of the message"
+    },
+    {
+     "name": "first_root",
+     "unit": "1",
+     "meaning": "power of the primitive element that is the first root"
+    },
+    {
+     "name": "word",
+     "unit": "symbol",
+     "meaning": "the n received symbols"
+    },
+    {
+     "name": "erasures",
+     "unit": "1",
+     "meaning": "positions of the lost symbols; may be empty"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "symbol",
+     "meaning": "number of corrected symbols; the corrected word is written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 8,
+     "polynomial": 285,
+     "n": 7,
+     "k": 3,
+     "first_root": 0,
+     "word": [
+      68,
+      174,
+      117,
+      254,
+      97,
+      98,
+      99
+     ],
+     "erasures": [],
+     "out": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 1
+   },
+   "source": "massey1969"
+  },
+  {
+   "function": "rs2m_decode_bytes",
+   "summary": "Corrected bytes and number of fixed bytes of a received Reed-Solomon word",
+   "other_names": [
+    "Reed Solomon byte decoder",
+    "repair damaged bytes",
+    "correct bytes with parity"
+   ],
+   "group": "gf2m",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree: symbols are m-bit numbers of GF(2^m)"
+    },
+    {
+     "name": "polynomial",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "k",
+     "unit": "symbol",
+     "meaning": "length of the message"
+    },
+    {
+     "name": "first_root",
+     "unit": "1",
+     "meaning": "power of the primitive element that is the first root"
+    },
+    {
+     "name": "word",
+     "unit": "byte",
+     "meaning": "the n received bytes"
+    },
+    {
+     "name": "erasures",
+     "unit": "1",
+     "meaning": "positions of the lost bytes; may be empty"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "byte",
+     "meaning": "pair: the corrected n bytes and the number of fixed bytes"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 8,
+     "polynomial": 285,
+     "n": 7,
+     "k": 3,
+     "first_root": 0,
+     "word": [
+      68,
+      174,
+      117,
+      254,
+      97,
+      98,
+      99
+     ],
+     "erasures": []
+    },
+    "result": [
+     [
+      68,
+      174,
+      117,
+      255,
+      97,
+      98,
+      99
+     ],
+     1
+    ]
+   },
+   "source": "massey1969"
+  },
+  {
+   "function": "rs2m_encode",
+   "summary": "Reed-Solomon codeword with m-bit symbols for a message of symbols",
+   "other_names": [
+    "Reed Solomon encoder for bytes",
+    "RS GF(256) encode",
+    "add error correction bytes",
+    "storage error correction encode"
+   ],
+   "group": "gf2m",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree: symbols are m-bit numbers of GF(2^m)"
+    },
+    {
+     "name": "polynomial",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "k",
+     "unit": "symbol",
+     "meaning": "length of the message"
+    },
+    {
+     "name": "first_root",
+     "unit": "1",
+     "meaning": "power of the primitive element that is the first root"
+    },
+    {
+     "name": "message",
+     "unit": "symbol",
+     "meaning": "the k message symbols"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "symbol",
+     "meaning": "number of symbols written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 8,
+     "polynomial": 285,
+     "n": 7,
+     "k": 3,
+     "first_root": 0,
+     "message": [
+      97,
+      98,
+      99
+     ],
+     "out": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 7
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rs2m_encode_bytes",
+   "summary": "Reed-Solomon codeword as bytes for a message of bytes, with 8-bit symbols",
+   "other_names": [
+    "encode bytes with Reed Solomon",
+    "Reed Solomon byte encoder",
+    "protect bytes",
+    "CD error correction",
+    "bytes error correction"
+   ],
+   "group": "gf2m",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree: symbols are m-bit numbers of GF(2^m)"
+    },
+    {
+     "name": "polynomial",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "k",
+     "unit": "symbol",
+     "meaning": "length of the message"
+    },
+    {
+     "name": "first_root",
+     "unit": "1",
+     "meaning": "power of the primitive element that is the first root"
+    },
+    {
+     "name": "message",
+     "unit": "byte",
+     "meaning": "the k message bytes"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "byte",
+     "meaning": "the n codeword bytes: message after parity"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 8,
+     "polynomial": 285,
+     "n": 7,
+     "k": 3,
+     "first_root": 0,
+     "message": [
+      97,
+      98,
+      99
+     ]
+    },
+    "result": [
+     68,
+     174,
+     117,
+     255,
+     97,
+     98,
+     99
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rs2m_generator",
+   "summary": "Generator polynomial of a Reed-Solomon code with m-bit symbols",
+   "other_names": [
+    "Reed Solomon generator for bytes",
+    "RS generator GF(256)",
+    "QR code generator polynomial",
+    "CD error correction polynomial"
+   ],
+   "group": "gf2m",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree: symbols are m-bit numbers of GF(2^m)"
+    },
+    {
+     "name": "polynomial",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "parity",
+     "unit": "symbol",
+     "meaning": "number of parity symbols"
+    },
+    {
+     "name": "first_root",
+     "unit": "1",
+     "meaning": "power of the primitive element that is the first root"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of coefficients written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 8,
+     "polynomial": 285,
+     "parity": 4,
+     "first_root": 0,
+     "out": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 5
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rs2m_syndromes",
+   "summary": "Check values of a received m-bit-symbol Reed-Solomon word, all zero without error",
+   "other_names": [
+    "Reed Solomon syndromes for bytes",
+    "RS GF(256) syndrome",
+    "RS check values of byte word"
+   ],
+   "group": "gf2m",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree: symbols are m-bit numbers of GF(2^m)"
+    },
+    {
+     "name": "polynomial",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "k",
+     "unit": "symbol",
+     "meaning": "length of the message"
+    },
+    {
+     "name": "first_root",
+     "unit": "1",
+     "meaning": "power of the primitive element that is the first root"
+    },
+    {
+     "name": "word",
+     "unit": "symbol",
+     "meaning": "the n received symbols"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of syndromes written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 8,
+     "polynomial": 285,
+     "n": 7,
+     "k": 3,
+     "first_root": 0,
+     "word": [
+      68,
+      174,
+      117,
+      254,
+      97,
+      98,
+      99
+     ],
+     "out": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 4
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rs2m_syndromes_bytes",
+   "summary": "Check values of received bytes of a Reed-Solomon word, all zero without error",
+   "other_names": [
+    "Reed Solomon byte syndromes",
+    "byte word error check",
+    "check bytes against parity"
+   ],
+   "group": "gf2m",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "degree: symbols are m-bit numbers of GF(2^m)"
+    },
+    {
+     "name": "polynomial",
+     "unit": "1",
+     "meaning": "primitive polynomial of GF(2^m) as a bit mask"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "k",
+     "unit": "symbol",
+     "meaning": "length of the message"
+    },
+    {
+     "name": "first_root",
+     "unit": "1",
+     "meaning": "power of the primitive element that is the first root"
+    },
+    {
+     "name": "word",
+     "unit": "byte",
+     "meaning": "the n received bytes"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "the syndromes"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 8,
+     "polynomial": 285,
+     "n": 7,
+     "k": 3,
+     "first_root": 0,
+     "word": [
+      68,
+      174,
+      117,
+      254,
+      97,
+      98,
+      99
+     ]
+    },
+    "result": [
+     1,
+     8,
+     64,
+     58
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rs_decode",
+   "summary": "Number of wrong symbols fixed in a received Reed-Solomon word",
+   "other_names": [
+    "decode Reed Solomon",
+    "RS decoder",
+    "correct symbol errors",
+    "Berlekamp Massey decoding"
+   ],
+   "group": "reed-solomon",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the symbol field"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "k",
+     "unit": "symbol",
+     "meaning": "length of the message"
+    },
+    {
+     "name": "alpha",
+     "unit": "1",
+     "meaning": "primitive element of the field whose powers are the roots"
+    },
+    {
+     "name": "word",
+     "unit": "symbol",
+     "meaning": "the n received symbols"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "symbol",
+     "meaning": "number of corrected symbols; the corrected word is written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "n": 6,
+     "k": 4,
+     "alpha": 3,
+     "word": [
+      1,
+      3,
+      1,
+      2,
+      3,
+      5
+     ],
+     "out": [
+      1,
+      3,
+      1,
+      2,
+      3,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 1
+   },
+   "source": "massey1969"
+  },
+  {
+   "function": "rs_decode_erasures",
+   "summary": "Number of symbols fixed in a Reed-Solomon word when the places of lost symbols are known",
+   "other_names": [
+    "Reed Solomon erasure decoding",
+    "recover missing symbols",
+    "decode with erasures",
+    "RS erasure correction"
+   ],
+   "group": "reed-solomon",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the symbol field"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "k",
+     "unit": "symbol",
+     "meaning": "length of the message"
+    },
+    {
+     "name": "alpha",
+     "unit": "1",
+     "meaning": "primitive element of the field whose powers are the roots"
+    },
+    {
+     "name": "word",
+     "unit": "symbol",
+     "meaning": "the n received symbols"
+    },
+    {
+     "name": "erasures",
+     "unit": "1",
+     "meaning": "positions of the lost symbols"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "symbol",
+     "meaning": "number of corrected symbols; the corrected word is written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "n": 6,
+     "k": 4,
+     "alpha": 3,
+     "word": [
+      1,
+      3,
+      0,
+      2,
+      3,
+      4
+     ],
+     "erasures": [
+      2
+     ],
+     "out": [
+      1,
+      3,
+      1,
+      2,
+      3,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 1
+   },
+   "source": "massey1969"
+  },
+  {
+   "function": "rs_encode",
+   "summary": "Reed-Solomon codeword with parity symbols for a message of symbols",
+   "other_names": [
+    "encode with Reed Solomon",
+    "RS encoder",
+    "add error correction symbols"
+   ],
+   "group": "reed-solomon",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the symbol field"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "k",
+     "unit": "symbol",
+     "meaning": "length of the message"
+    },
+    {
+     "name": "alpha",
+     "unit": "1",
+     "meaning": "primitive element of the field whose powers are the roots"
+    },
+    {
+     "name": "message",
+     "unit": "symbol",
+     "meaning": "the k message symbols"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "none: the codeword is written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "n": 6,
+     "k": 4,
+     "alpha": 3,
+     "message": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "out": [
+      1,
+      3,
+      1,
+      2,
+      3,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rs_generator",
+   "summary": "Generator polynomial of a Reed-Solomon code over a prime field",
+   "other_names": [
+    "Reed Solomon generator polynomial",
+    "RS code polynomial",
+    "design Reed Solomon code"
+   ],
+   "group": "reed-solomon",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the symbol field"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "k",
+     "unit": "symbol",
+     "meaning": "length of the message"
+    },
+    {
+     "name": "alpha",
+     "unit": "1",
+     "meaning": "primitive element of the field whose powers are the roots"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of coefficients written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "n": 6,
+     "k": 4,
+     "alpha": 3,
+     "out": [
+      6,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": 3
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rs_syndromes",
+   "summary": "Check values of a received Reed-Solomon word that are all zero when it has no error",
+   "other_names": [
+    "Reed Solomon syndrome",
+    "RS error check",
+    "RS parity check values"
+   ],
+   "group": "reed-solomon",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the symbol field"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "k",
+     "unit": "symbol",
+     "meaning": "length of the message"
+    },
+    {
+     "name": "alpha",
+     "unit": "1",
+     "meaning": "primitive element of the field whose powers are the roots"
+    },
+    {
+     "name": "word",
+     "unit": "symbol",
+     "meaning": "the n received symbols"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer that the call fills; its length is the room for the result"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "none: the syndromes are written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "n": 6,
+     "k": 4,
+     "alpha": 3,
+     "word": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "out": [
+      3,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": null
+   },
+   "source": "definition"
+  },
+  {
+   "function": "singleton_bound",
+   "summary": "Upper bound on the number of codewords for a given length and minimum distance",
+   "other_names": [
+    "MDS bound",
+    "maximum distance separable bound",
+    "Singleton limit"
+   ],
+   "group": "bounds",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "1",
+     "meaning": "size of the symbol alphabet"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "minimum distance between codewords"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "upper bound on the number of codewords"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q": 2,
+     "n": 7,
+     "d": 3
+    },
+    "result": 32
+   },
+   "source": "singleton1964"
+  },
+  {
+   "function": "sphere_volume",
+   "summary": "Number of words within a given distance of one word of a code alphabet",
+   "other_names": [
+    "Hamming ball size",
+    "ball volume",
+    "number of neighbours within distance"
+   ],
+   "group": "bounds",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "1",
+     "meaning": "size of the symbol alphabet"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "r",
+     "unit": "1",
+     "meaning": "radius, the largest number of changed symbols"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of words in the sphere"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q": 2,
+     "n": 7,
+     "r": 1
+    },
+    "result": 8
+   },
+   "source": "definition"
+  },
+  {
+   "function": "squarefree_factorization",
+   "summary": "Split of a polynomial into factors that each have no repeated roots",
+   "other_names": [
+    "square free decomposition",
+    "repeated factors of polynomial",
+    "remove multiple roots"
+   ],
+   "group": "factoring",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime modulus p of the coefficient field"
+    },
+    {
+     "name": "f",
+     "unit": "1",
+     "meaning": "coefficients of the polynomial, lowest power first"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer of factor records: multiplicity or degree, length and padded coefficients"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of factor records written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 7,
+     "f": [
+      1,
+      2,
+      1,
+      0,
+      0
+     ],
+     "out": [
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "multiplicity": 0,
+       "len": 0,
+       "coeffs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    "result": 1
+   },
+   "source": "gathen2013"
+  },
+  {
+   "function": "weight_distribution",
+   "summary": "Number of codewords of each weight for a linear code from its generator matrix",
+   "other_names": [
+    "weight enumerator",
+    "weight spectrum",
+    "number of codewords with given Hamming weight",
+    "distance distribution"
+   ],
+   "group": "weights",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "field",
+     "unit": "1",
+     "meaning": "prime size of the symbol field"
+    },
+    {
+     "name": "n",
+     "unit": "symbol",
+     "meaning": "length of a codeword"
+    },
+    {
+     "name": "k",
+     "unit": "symbol",
+     "meaning": "length of the message"
+    },
+    {
+     "name": "generator",
+     "unit": "symbol",
+     "meaning": "the k by n generator matrix, row by row"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "output buffer; entry w holds the number of codewords of weight w"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "none: the counts are written to out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "field": 2,
+     "n": 7,
+     "k": 4,
+     "generator": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      1
+     ],
+     "out": [
+      1,
+      0,
+      0,
+      7,
+      7,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "result": null
+   },
+   "source": "definition"
+  }
+ ]
+}
