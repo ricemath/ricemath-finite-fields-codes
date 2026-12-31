@@ -26,7 +26,7 @@ _TOKEN = re.compile(
     r"|(?P<lifetime>'[^\W\d]\w*)"
     r"|(?P<cfg>\#\[cfg\(test\)\])"
     r"|(?P<number>[0-9])|(?P<identifier>[^\W\d]\w*)"
-    r"|(?P<space>\s+)|(?P<other>[\s\S])"
+    r"|(?P<range>\.\.=?)|(?P<space>\s+)|(?P<other>[\s\S])"
 )
 _MARK = re.compile(r"^(cited|exact-ok)(-begin|-end)?(?::(.*))?$")
 _SUFFIX = re.compile(r"_?(?:f(?:32|64)|[iu](?:8|16|32|64|128|size))$")
@@ -109,6 +109,8 @@ def mark_line(comment: str, active: set[str]) -> tuple[bool, str | None]:
     if match is None:
         return False, None
     name, boundary, description = match.groups()
+    if description is not None and not description.strip():
+        return False, "mark requires text after the colon"
     if boundary == "-end":
         active.discard(name)
         return False, None
@@ -164,6 +166,7 @@ def passing_cases() -> tuple[str, ...]:
         '"multiline\n#[cfg(test)]\n0.1"; 0.5',
         "/*\n#[cfg(test)]\n*/ 0.5",
         "pair./* comment */0 + pair.1.0",
+        "0..0.5; 0..=0.5; -0.125; 0.5f64; 1e+3",
         "1e-1; // cited: source // extra text",
     )
 
@@ -196,6 +199,10 @@ def failing_cases() -> tuple[str, ...]:
         "1.max(2) + 0.1",
         "pair.0 + 0.1",
         "// cited: \t",
+        "0..0.1",
+        "0..=0.1",
+        "// cited-end:",
+        "// exact-ok-end:",
     )
 
 
