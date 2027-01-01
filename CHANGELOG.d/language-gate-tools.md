@@ -1,0 +1,1 @@
+- Kotlin, PHP, Swift and Visual Basic gates now fail with a named diagnostic when their compiler or runtime is missing; a gate step checks each restricted-PATH case.
