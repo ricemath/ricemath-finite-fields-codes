@@ -11,14 +11,13 @@ is
 
    function Ntt_Root (F : Fp; N : Natural) return Fld.Element_Result is
    begin
-      if not Is_Power_Of_Two (N)
-        or else (U64 (F.P) - 1) mod U64 (N) /= 0
-      then
-         return (0, Invalid
-           ("n", "must be a power of two that divides p - 1"));
+      if not Is_Power_Of_Two (N) or else (U64 (F.P) - 1) mod U64 (N) /= 0 then
+         return
+           (0, Invalid ("n", "must be a power of two that divides p - 1"));
       end if;
-      return (Fld.Pow (F, Fld.Primitive_Root (F),
-                       (U64 (F.P) - 1) / U64 (N)), (Kind => Ok));
+      return
+        (Fld.Pow (F, Fld.Primitive_Root (F), (U64 (F.P) - 1) / U64 (N)),
+         (Kind => Ok));
    end Ntt_Root;
 
    procedure Check_Data

@@ -89,6 +89,24 @@ package body Rs_Gf2m_Tests is
          end if;
          Assert (R.Status.Kind = Ok and then R.Value = Symbol'Value (Want),
                  "field row" & Row'Image);
+         if Kind = "mul" and then F.M <= 8 then
+            declare
+               Exp : Symbol_Vector (0 .. Order (F) - 1);
+               Log : Symbol_Vector (0 .. Order (F));
+               Product : Symbol_Result;
+            begin
+               Fill_Tables (F, Exp, Log, Status);
+               Assert (Status.Kind = Ok, "table status" & Row'Image);
+               Product := Mul_Tables
+                 (F, Exp, Log, Symbol'Value (Col ("a")),
+                  Symbol'Value (Col ("b")));
+               Assert (Product = R, "table replay" & Row'Image);
+               Product := Add
+                 (F, R.Value xor Symbol'Value (Col ("b")),
+                  Symbol'Value (Col ("b")));
+               Assert (Product = R, "addition replay" & Row'Image);
+            end;
+         end if;
       elsif Kind = "gen" then
          declare
             Out_V : Symbol_Vector (0 .. N - K + 3) := [others => 9];
@@ -155,7 +173,10 @@ package body Rs_Gf2m_Tests is
                Assert
                  (Status.Kind
                   = (if Want = "FAIL" then Decoding_Failure else Ok)
-                  and then Got = Changed,
+                  and then Got = Changed
+                  and then (if Want = "FAIL" then
+                              (for all X of Out_B => X = 9)
+                            else Same (Out_V, Out_B)),
                   "decode bytes row" & Row'Image);
             end if;
          end;

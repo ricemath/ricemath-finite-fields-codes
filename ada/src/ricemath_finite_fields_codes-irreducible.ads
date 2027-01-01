@@ -19,7 +19,7 @@ is
    with Pre => F.P >= 2;
    subtype Order_Result is Field.Order_Result;
    type Count_Result is record
-      Value : Interfaces.Unsigned_128 := 0;
+      Value  : Interfaces.Unsigned_128 := 0;
       Status : Error;
    end record;
    --  Least exponent with x**exponent = 1 modulo A. A must be irreducible

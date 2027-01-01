@@ -91,10 +91,9 @@ is
 
    type Factor_List is array (1 .. 16) of U64;
    procedure Factors (N : U64; List : out Factor_List; Count : out Natural);
-   procedure Factors (N : U64; List : out Factor_List; Count : out Natural)
-   is
+   procedure Factors (N : U64; List : out Factor_List; Count : out Natural) is
       Rest : U64 := N;
-      D : U64 := 2;
+      D    : U64 := 2;
    begin
       List := [others => 0];
       Count := 0;
@@ -118,11 +117,11 @@ is
    --  p**degree - 1. Remove prime factors while the corresponding power is 1.
    function Order_Valid (F : Fp; M : Vector) return Order_Result;
    function Order_Valid (F : Fp; M : Vector) return Order_Result is
-      Size : Order_Result := Group_Size (F, M'Length - 1);
-      List : Factor_List;
+      Size       : Order_Result := Group_Size (F, M'Length - 1);
+      List       : Factor_List;
       Count, Len : Natural;
-      Output : Scratch;
-      Status : Error;
+      Output     : Scratch;
+      Status     : Error;
    begin
       if Size.Status.Kind /= Ok then
          return Size;
@@ -130,8 +129,7 @@ is
       Factors (Size.Value, List, Count);
       for I in 1 .. Count loop
          while Size.Value mod List (I) = 0 loop
-            Pow_Mod (F, [0, 1], Size.Value / List (I), M,
-                     Output, Len, Status);
+            Pow_Mod (F, [0, 1], Size.Value / List (I), M, Output, Len, Status);
             if Status.Kind /= Ok then
                return (0, Status);
             end if;
@@ -143,10 +141,10 @@ is
    end Order_Valid;
 
    function Order_Of_X (F : Fp; A : Vector) return Order_Result is
-      M : Scratch;
-      Len : Natural;
+      M      : Scratch;
+      Len    : Natural;
       Status : Error;
-      R : Boolean_Result;
+      R      : Boolean_Result;
    begin
       Checked_F (F, A, M, Len, Status);
       if Status.Kind /= Ok then
@@ -156,17 +154,19 @@ is
       if R.Status.Kind /= Ok then
          return (0, R.Status);
       elsif M (0) = 0 or else not R.Value then
-         return (0, Invalid
-           ("f", "must be irreducible with nonzero constant coefficient"));
+         return
+           (0,
+            Invalid
+              ("f", "must be irreducible with nonzero constant coefficient"));
       end if;
       return Order_Valid (F, M (0 .. Len - 1));
    end Order_Of_X;
 
    function Is_Primitive (F : Fp; A : Vector) return Boolean_Result is
-      M : Scratch;
-      Len : Natural;
-      Status : Error;
-      R : Boolean_Result;
+      M       : Scratch;
+      Len     : Natural;
+      Status  : Error;
+      R       : Boolean_Result;
       O, Size : Order_Result;
    begin
       Checked_F (F, A, M, Len, Status);
@@ -203,9 +203,9 @@ is
 
    function Count_Irreducible (F : Fp; M : Natural) return Count_Result is
       Positive_Sum, Negative_Sum : Wide := 0;
-      Term : Wide;
-      Sign : Integer;
-      Failure : constant Count_Result :=
+      Term                       : Wide;
+      Sign                       : Integer;
+      Failure                    : constant Count_Result :=
         (0, Overflow_Error ("polynomial count arithmetic exceeds u128"));
    begin
       if M not in 1 .. Max_Degree then
@@ -240,10 +240,10 @@ is
    end Count_Irreducible;
 
    function Count_Primitive (F : Fp; M : Natural) return Count_Result is
-      Size : Order_Result;
-      List : Factor_List;
+      Size  : Order_Result;
+      List  : Factor_List;
       Count : Natural;
-      Phi : U64;
+      Phi   : U64;
    begin
       if M not in 1 .. Max_Degree then
          return (0, Invalid ("m", "must be in 1..=MAX_DEGREE"));
