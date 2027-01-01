@@ -1,4 +1,5 @@
 with Ricemath_Finite_Fields_Codes.Poly;
+with Ricemath_Finite_Fields_Codes.Field;
 
 --  The number-theoretic transform in GF (p): exact integer arithmetic only,
 --  with 64-bit intermediate products of two 32-bit values, so no value is
@@ -7,6 +8,10 @@ with Ricemath_Finite_Fields_Codes.Poly;
 package Ricemath_Finite_Fields_Codes.Ntt
   with SPARK_Mode => Off  --  Loops over caller buffers; checked by tests.
 is
+   --  Primitive N-th root from the least primitive root of F.
+   --  Invalid_Input n unless N is a power of two dividing p - 1.
+   function Ntt_Root (F : Fp; N : Natural) return Field.Element_Result;
+
    --  Replace Data by A (k) = sum of Data (j) * Root**(j k) mod p. Data holds
    --  n values below p (unitless), with n a power of two that divides p - 1.
    --  Root is a primitive n-th root of unity. Errors: Invalid_Input data (bad

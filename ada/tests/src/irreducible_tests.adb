@@ -215,6 +215,30 @@ package body Irreducible_Tests is
          end;
       end loop;
    end Validation;
+   function Evaluate_Count
+     (Data : Fixture_Reader.Table; Row : Positive) return String;
+   function Evaluate_Count
+     (Data : Fixture_Reader.Table; Row : Positive) return String
+   is
+      Args : constant String := Fixture_Reader.Field (Data, Row, "args");
+      Split : constant Natural := Ada.Strings.Fixed.Index (Args, ";m=");
+      F : constant Fp :=
+        (P => U32'Value (Args (Args'First + 2 .. Split - 1)));
+      M : constant Natural := Natural'Value (Args (Split + 3 .. Args'Last));
+      R : constant Count_Result :=
+        (if Fixture_Reader.Field (Data, Row, "function") =
+            "irreducible::count_irreducible"
+         then Count_Irreducible (F, M) else Count_Primitive (F, M));
+   begin
+      if R.Status.Kind = Invalid_Input then
+         return "InvalidInput:" & Image (R.Status.Name);
+      elsif R.Status.Kind = Overflow then
+         return "Overflow";
+      end if;
+      Assert (R.Status.Kind = Ok, "count status");
+      return "value=" & Ada.Strings.Fixed.Trim
+        (R.Value'Image, Ada.Strings.Left);
+   end Evaluate_Count;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Data         : constant Fixture_Reader.Table :=
@@ -231,6 +255,19 @@ package body Irreducible_Tests is
       Replay.Run
         (Data, "irreducible::order_of_x", Evaluate'Access, Rows, Failed);
       Assert (Rows > 0 and then Failed = 0, "order fixtures");
+      declare
+         Counts : constant Fixture_Reader.Table :=
+           Fixture_Reader.Read ("tests/data/poly_counts.tsv");
+      begin
+         Replay.Run
+           (Counts, "irreducible::count_irreducible", Evaluate_Count'Access,
+            Rows, Failed);
+         Assert (Rows > 0 and then Failed = 0, "irreducible count fixtures");
+         Replay.Run
+           (Counts, "irreducible::count_primitive", Evaluate_Count'Access,
+            Rows, Failed);
+         Assert (Rows > 0 and then Failed = 0, "primitive count fixtures");
+      end;
       Gauss_Counts;
       Products;
       Validation;
