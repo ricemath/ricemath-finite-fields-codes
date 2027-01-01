@@ -1,5 +1,3 @@
-with Ricemath_Finite_Fields_Codes.Field;
-
 package body Ricemath_Finite_Fields_Codes.Ntt
   with SPARK_Mode => Off
 is

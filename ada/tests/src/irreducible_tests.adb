@@ -8,7 +8,6 @@ with Ricemath_Finite_Fields_Codes.Irreducible;
 
 package body Irreducible_Tests is
    use type U32;
-   use type U64;
    use Poly;
    use Irreducible;
    function Evaluate
