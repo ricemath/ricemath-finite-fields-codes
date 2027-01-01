@@ -335,8 +335,8 @@ private fun gatePrerequisites() {
     }
     try {
         val missingCompiler = run()
-        check(missingCompiler.first == 0 && missingCompiler.second ==
-            "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested\n") { "$missingCompiler" }
+        check(missingCompiler.first == 1 && missingCompiler.second == "MISSING TOOL: kotlinc\n" &&
+            !missingCompiler.second.contains("SKIPPED")) { "$missingCompiler" }
         Files.createSymbolicLink(folder.resolve("kotlinc"), Path.of("/bin/true"))
         val missingJavac = run()
         check(missingJavac.first == 1 && missingJavac.second.contains("javac is absent") &&
