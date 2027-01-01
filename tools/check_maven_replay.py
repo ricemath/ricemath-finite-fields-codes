@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import shlex
-import subprocess
 import tempfile
 from pathlib import Path
 
@@ -22,8 +22,8 @@ def replay_arguments(text: str, output: str) -> list[tuple[str, ...]]:
         tokens = [piece for token in tokens for piece in token.replace(">", " > ").split()]
         if ">" not in tokens or tokens[tokens.index(">") + 1:] != [output]:
             continue
-        for index, token in enumerate(tokens[:-1]):
-            if token == "--example" and tokens[index + 1] == "fixture_results":
+        for index, argument in enumerate(tokens[:-1]):
+            if argument == "--example" and tokens[index + 1] == "fixture_results":
                 commands.append(tuple(tokens[index + 2:tokens.index(">")]))
     return commands
 
@@ -33,9 +33,11 @@ def check(gate: str, workflow: str) -> tuple[str, ...]:
     expected = replay_arguments(gate, "target/python/fixture_results.tsv")
     actual = replay_arguments(workflow, "fixture_results.tsv")
     if not expected or len(set(expected)) != 1:
-        raise ValueError("gate must have consistent Python fixture generator arguments")
+        message = "gate must have consistent Python fixture generator arguments"
+        raise ValueError(message)
     if len(actual) != 1 or actual[0] != expected[0]:
-        raise ValueError(f"Maven replay arguments {actual} differ from gate {expected[0]}")
+        message = f"Maven replay arguments {actual} differ from gate {expected[0]}"
+        raise ValueError(message)
     return expected[0]
 
 
@@ -43,7 +45,8 @@ def self_test(gate: str, workflow: str) -> None:
     """Read an incorrect workflow copy and require the argument check to reject it."""
     arguments = check(gate, workflow)
     if not arguments:
-        raise ValueError("self-test needs a bounded replay command")
+        message = "self-test needs a bounded replay command"
+        raise ValueError(message)
     with tempfile.TemporaryDirectory() as temporary:
         copy = Path(temporary) / "maven.yml"
         lines = workflow.splitlines(keepends=True)
@@ -57,7 +60,8 @@ def self_test(gate: str, workflow: str) -> None:
         except ValueError:
             print("Maven replay self-test: unbounded workflow copy rejected")
         else:
-            raise AssertionError("incorrect workflow copy passed")
+            message = "incorrect workflow copy passed"
+            raise AssertionError(message)
     # Both commands in the gate must agree, even if the workflow matches one.
     inconsistent = gate + (
         "\ncargo run --example fixture_results -- --before 1 "
@@ -68,30 +72,47 @@ def self_test(gate: str, workflow: str) -> None:
     except ValueError:
         pass
     else:
-        raise AssertionError("inconsistent gate commands passed")
+        message = "inconsistent gate commands passed"
+        raise AssertionError(message)
 
 
-def replay_test() -> None:
+async def replay_test(library: Path) -> None:
     """Generate the full table and require a clear Java failure at function 57."""
     with tempfile.TemporaryDirectory() as temporary:
         table = Path(temporary) / "fixture_results.tsv"
         with table.open("w", encoding="utf-8") as output:
-            subprocess.run(
-                ["nice", "-n", "10", "cargo", "run", "--offline", "--locked", "-j", "2",
-                 "--quiet", "-p", "ricemath-finite-fields-codes-wasm",
-                 "--example", "fixture_results"],
-                stdout=output, check=True, timeout=30,
+            generator = await asyncio.create_subprocess_exec(
+                "nice", "-n", "10", "cargo", "run", "--offline", "--locked", "-j", "2",
+                "--quiet", "-p", "ricemath-finite-fields-codes-wasm",
+                "--example", "fixture_results", stdout=output,
             )
-        result = subprocess.run(
-            ["java", f"-Dricemath.finite-fields-codes.lib={Path('target/release/libricemath_finite_fields_codes_capi.so').resolve()}",
-             "--enable-native-access=ALL-UNNAMED", "-cp", "target/java/classes",
-             "ReplayTest", str(table)],
-            capture_output=True, text=True, check=False, timeout=20,
+            try:
+                status = await asyncio.wait_for(generator.wait(), timeout=30)
+            finally:
+                if generator.returncode is None:
+                    generator.kill()
+                    await generator.wait()
+            if status != 0:
+                message = f"fixture generator failed with status {status}"
+                raise AssertionError(message)
+        replay = await asyncio.create_subprocess_exec(
+            "java", f"-Dricemath.finite-fields-codes.lib={library}",
+            "--enable-native-access=ALL-UNNAMED", "-cp", "target/java/classes",
+            "ReplayTest", str(table), stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.STDOUT,
         )
-        output = result.stdout + result.stderr
-        message = "Unsupported replay function number 57; layout count 57; generate the table with --before 57"
-        if result.returncode == 0 or message not in output:
-            raise AssertionError(f"unbounded replay must fail with {message!r}:\n{output}")
+        try:
+            stdout, _ = await asyncio.wait_for(replay.communicate(), timeout=20)
+        finally:
+            if replay.returncode is None:
+                replay.kill()
+                await replay.wait()
+        output = stdout.decode("utf-8")
+        message = ("Unsupported replay function number 57; layout count 57; "
+                   "generate the table with --before 57")
+        if replay.returncode == 0 or message not in output:
+            failure = f"unbounded replay must fail with {message!r}:\n{output}"
+            raise AssertionError(failure)
         if "ArrayIndexOutOfBoundsException" in output:
             raise AssertionError(output)
         print("Java unbounded replay: rejected function 57, layout count 57, hint --before 57")
@@ -100,7 +121,9 @@ def replay_test() -> None:
 def main() -> None:
     """Compare the repository commands and optionally run regression checks."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("workflow", nargs="?", type=Path, default=Path(".github/workflows/maven.yml"))
+    parser.add_argument(
+        "workflow", nargs="?", type=Path, default=Path(".github/workflows/maven.yml"),
+    )
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--replay", action="store_true")
     args = parser.parse_args()
@@ -112,7 +135,8 @@ def main() -> None:
         if args.self_test:
             self_test(gate, workflow)
         if args.replay:
-            replay_test()
+            library = Path("target/release/libricemath_finite_fields_codes_capi.so").resolve()
+            asyncio.run(replay_test(library))
     except ValueError as error:
         parser.exit(1, f"Maven replay: {error}\n")
 
