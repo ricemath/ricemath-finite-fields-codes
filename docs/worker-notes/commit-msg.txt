@@ -1,0 +1,3 @@
+Untrack joined PROVENANCE.md; keep gate-scope source rows in PROVENANCE.d
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
