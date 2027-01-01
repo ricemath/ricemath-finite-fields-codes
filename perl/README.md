@@ -24,6 +24,12 @@ print is_prime(17), "\n";
 print hamming_encode(3, 5), "\n";
 ```
 
+Polynomial functions are in `Math::RiceMath::FiniteFieldsCodes::Poly` and are also
+available from the main package. Their names are `add`, `degree`, `derivative`,
+`div_rem`, `eval`, `gcd`, `monic`, `mul`, `mul_mod`, `pow_mod`, `rem`, `scale` and `sub`.
+Use the full package name for `sub` and `eval` so Perl does not read them as keywords.
+Coefficients are in increasing power order; `degree` returns `undef` for zero.
+
 For the full API, read the [Perl guide](https://github.com/ricemath/ricemath-finite-fields-codes/blob/HEAD/docs/perl.md).
 
 You can use this software under the MIT or Apache-2.0 license.

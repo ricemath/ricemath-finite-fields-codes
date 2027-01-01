@@ -1,0 +1,1 @@
+- Perl: record the existing names of all 13 polynomial operations in the language coverage table and remove their gap entries. The existing polynomial replay tests cover these operations.

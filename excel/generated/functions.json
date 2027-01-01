@@ -1517,6 +1517,377 @@
       }
     },
     {
+      "id": "RS2M_GENERATOR",
+      "name": "RS2M_GENERATOR",
+      "description": "Construct a Reed-Solomon generator over GF(2^m).",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Field degree, integer 2..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "polynomial",
+          "description": "Field polynomial as a bit mask, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "parity",
+          "description": "Parity symbol count, integer >=1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "first_root",
+          "description": "First root exponent, integer >=0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RS2M_ENCODE",
+      "name": "RS2M_ENCODE",
+      "description": "Encode a systematic Reed-Solomon message over GF(2^m).",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Field degree, integer 2..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "polynomial",
+          "description": "Field polynomial as a bit mask, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Length in symbols, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimension in symbols, integer 1..n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "first_root",
+          "description": "First root exponent, integer >=0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "message",
+          "description": "Exactly k symbols, integers 0..2^m-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RS2M_SYNDROMES",
+      "name": "RS2M_SYNDROMES",
+      "description": "Compute n-k Reed-Solomon syndromes over GF(2^m).",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Field degree, integer 2..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "polynomial",
+          "description": "Field polynomial as a bit mask, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Length in symbols, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimension in symbols, integer 1..n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "first_root",
+          "description": "First root exponent, integer >=0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "word",
+          "description": "Exactly n symbols, integers 0..2^m-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RS2M_DECODE",
+      "name": "RS2M_DECODE",
+      "description": "Correct Reed-Solomon errors and erasures over GF(2^m).",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Field degree, integer 2..16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "polynomial",
+          "description": "Field polynomial as a bit mask, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Length in symbols, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimension in symbols, integer 1..n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "first_root",
+          "description": "First root exponent, integer >=0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "word",
+          "description": "Exactly n symbols, integers 0..2^m-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "erasures",
+          "description": "Distinct erased symbol positions, integers 0..n-1; 2*errors+erasures <= n-k.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RS2M_ENCODE_BYTES",
+      "name": "RS2M_ENCODE_BYTES",
+      "description": "Encode a systematic Reed-Solomon message over GF(2^8) on bytes.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Field degree, integer 8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "polynomial",
+          "description": "Field polynomial as a bit mask, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Length in bytes, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimension in bytes, integer 1..n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "first_root",
+          "description": "First root exponent, integer >=0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "message",
+          "description": "Exactly k bytes, integers 0..255.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RS2M_SYNDROMES_BYTES",
+      "name": "RS2M_SYNDROMES_BYTES",
+      "description": "Compute n-k Reed-Solomon syndromes of a byte word over GF(2^8).",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Field degree, integer 8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "polynomial",
+          "description": "Field polynomial as a bit mask, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Length in bytes, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimension in bytes, integer 1..n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "first_root",
+          "description": "First root exponent, integer >=0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "word",
+          "description": "Exactly n bytes, integers 0..255.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RS2M_DECODE_BYTES",
+      "name": "RS2M_DECODE_BYTES",
+      "description": "Correct Reed-Solomon errors and erasures on bytes over GF(2^8).",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Field degree, integer 8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "polynomial",
+          "description": "Field polynomial as a bit mask, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Length in bytes, integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Dimension in bytes, integer 1..n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "first_root",
+          "description": "First root exponent, integer >=0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "word",
+          "description": "Exactly n bytes, integers 0..255.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "erasures",
+          "description": "Distinct erased byte positions, integers 0..n-1; 2*errors+erasures <= n-k.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Capacity range of u32 entries; room for the result.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "SQUAREFREE_FACTORIZATION",
       "name": "SQUAREFREE_FACTORIZATION",
       "description": "Factor a polynomial over a prime field.",

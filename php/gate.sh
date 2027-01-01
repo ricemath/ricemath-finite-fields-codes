@@ -2,7 +2,7 @@
 set -euo pipefail
 trap 'exit 1' ERR
 cd -- "${BASH_SOURCE[0]%/*}/.."
-command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 php -r 'if (PHP_VERSION_ID < 80200 || !extension_loaded("ffi")) { fwrite(STDERR, "PHP 8.2 or later with ext-ffi is required\n"); exit(1); }'
 python3 -I tools/gen_php.py --check
 mkdir -p target/php

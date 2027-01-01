@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd -- "${BASH_SOURCE[0]%/*}/.."
-command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
+command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }
 trap 'exit 1' ERR
 for tool in javac java; do
     command -v "$tool" >/dev/null 2>&1 || { echo "Kotlin: required tool $tool is absent" >&2; exit 1; }
