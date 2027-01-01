@@ -24,7 +24,9 @@ function run({ projectPath, missingTools = false, failedTests = false }) {
   }
   if (!missingTools) {
     for (const tool of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove']) {
-      writeFileSync(join(bin, tool), '#!/bin/bash\nexit 0\n');
+      writeFileSync(join(bin, tool), tool === 'gnatprove'
+        ? `#!/bin/bash\nprintf 'prover arguments: %s\\n' "$*"\n`
+        : '#!/bin/bash\nexit 0\n');
       chmodSync(join(bin, tool), 0o755);
     }
   }
@@ -92,6 +94,8 @@ test('Ada gate finds AUnit in a colon-separated project path', () => {
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stderr, '');
   assert.match(result.stdout, /Failed Assertions: 0/);
+  // Given a large host, cap proof concurrency while preserving level and mode.
+  assert.match(result.stdout, /prover arguments: .*--level=2 --mode=silver -j8 -q/);
   assert.doesNotMatch(result.stdout, /SKIPPED/);
 });
 
