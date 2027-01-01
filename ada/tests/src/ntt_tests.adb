@@ -175,10 +175,12 @@ package body Ntt_Tests is
       Replay_Rows
         (Fixture_Reader.Read ("tests/data/ntt_more.tsv"), "ntt::ntt_root", 21);
       --  Given invalid lengths, root selection returns an n error.
-      for N of [0, 3, 32] loop
-         Assert
-           (Ntt.Ntt_Root ((P => 17), N).Status.Kind = Invalid_Input,
-            "root rejects invalid length");
+      for N in 0 .. 32 loop
+         if N in 0 | 3 | 32 then
+            Assert
+              (Ntt.Ntt_Root ((P => 17), N).Status.Kind = Invalid_Input,
+               "root rejects invalid length");
+         end if;
       end loop;
       --  Given the examples of the Ada page, the calls give the stated values.
       declare

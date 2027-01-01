@@ -181,17 +181,18 @@ package body Irreducible_Tests is
       High : constant Vector (Natural'Last - 2 .. Natural'Last) := [0, 3, 0];
    begin
       --  Given invalid degrees, count calls reject both endpoints.
-      for M of [0, Max_Degree + 1] loop
-         Assert
-           (Count_Irreducible (F, M).Status.Kind = Invalid_Input,
-            "invalid irreducible count degree");
-         Assert
-           (Count_Primitive (F, M).Status.Kind = Invalid_Input,
-            "invalid primitive count degree");
+      for M in 0 .. Max_Degree + 1 loop
+         if M = 0 or else M = Max_Degree + 1 then
+            Assert
+              (Count_Irreducible (F, M).Status.Kind = Invalid_Input,
+               "invalid irreducible count degree");
+            Assert
+              (Count_Primitive (F, M).Status.Kind = Invalid_Input,
+               "invalid primitive count degree");
+         end if;
       end loop;
       --  Given different array bounds, the polynomial has the same order.
-      Assert
-        (Order_Of_X (F, High) = Order_Of_X (F, [0, 3]), "order bounds");
+      Assert (Order_Of_X (F, High) = Order_Of_X (F, [0, 3]), "order bounds");
       Assert
         (Is_Primitive (F, High) = Is_Primitive (F, [0, 3]),
          "primitive bounds");
