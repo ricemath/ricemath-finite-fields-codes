@@ -1934,7 +1934,7 @@ Each section has a title that is the function name in the library. The line **Ca
 - **Example:**
 
 ```text
-=FFCODES.RS2M_GENERATOR(3,11,4,0,{0;0;0;0;0}) | 5,7,7,4,1 (one column)
+=FFCODES.RS2M_GENERATOR(3,11,4,0,{0;0;0;0;0}) | 5; 7; 7; 4; 1
 ```
 
 - **Method:** It multiplies the factors (x - alpha^(first_root+i)) in the field.
@@ -1964,7 +1964,7 @@ Each section has a title that is the function name in the library. The line **Ca
 - **Example:**
 
 ```text
-=FFCODES.RS2M_ENCODE(3,11,7,3,0,{1;2;3},{0;0;0;0;0;0;0}) | 5,0,5,0,1,2,3 (one column)
+=FFCODES.RS2M_ENCODE(3,11,7,3,0,{1;2;3},{0;0;0;0;0;0;0}) | 5; 0; 5; 0; 1; 2; 3
 ```
 
 - **Method:** It divides the shifted message by the generator and keeps the remainder as parity.
@@ -1994,7 +1994,7 @@ Each section has a title that is the function name in the library. The line **Ca
 - **Example:**
 
 ```text
-=FFCODES.RS2M_SYNDROMES(3,11,7,3,0,{5;0;5;0;1;2;3},{0;0;0;0}) | 0,0,0,0 (one column)
+=FFCODES.RS2M_SYNDROMES(3,11,7,3,0,{5;0;5;0;1;2;3},{0;0;0;0}) | 0; 0; 0; 0
 ```
 
 - **Method:** It evaluates the word at the roots of the generator.
@@ -2025,7 +2025,7 @@ Each section has a title that is the function name in the library. The line **Ca
 - **Example:**
 
 ```text
-=FFCODES.RS2M_DECODE(3,11,7,3,0,{5;0;5;0;1;3;3},{0},{0;0;0;0;0;0;0}) | 1; [5,0,5,0,1,2,3]  (the erasure range can be empty)
+=FFCODES.RS2M_DECODE(3,11,7,3,0,{5;0;5;0;1;3;3},{5},{0;0;0;0;0;0;0}) | 1; [5,0,5,0,1,2,3]
 ```
 
 - **Method:** It finds the error locator from the syndromes and the erasures, and corrects the symbols.
@@ -2055,7 +2055,7 @@ Each section has a title that is the function name in the library. The line **Ca
 - **Example:**
 
 ```text
-=FFCODES.RS2M_ENCODE_BYTES(8,285,8,4,0,{1;2;3;4},{0;0;0;0;0;0;0;0}) | 227,28,155,96,1,2,3,4 (one column)
+=FFCODES.RS2M_ENCODE_BYTES(8,285,8,4,0,{1;2;3;4},{0;0;0;0;0;0;0;0}) | 227; 28; 155; 96; 1; 2; 3; 4
 ```
 
 - **Method:** As `RS2M_ENCODE`.
@@ -2085,7 +2085,7 @@ Each section has a title that is the function name in the library. The line **Ca
 - **Example:**
 
 ```text
-=FFCODES.RS2M_SYNDROMES_BYTES(8,285,8,4,0,{227;28;155;96;1;2;3;4},{0;0;0;0}) | 0,0,0,0 (one column)
+=FFCODES.RS2M_SYNDROMES_BYTES(8,285,8,4,0,{227;28;155;96;1;2;3;4},{0;0;0;0}) | 0; 0; 0; 0
 ```
 
 - **Method:** As `RS2M_SYNDROMES`.
@@ -2116,7 +2116,7 @@ Each section has a title that is the function name in the library. The line **Ca
 - **Example:**
 
 ```text
-=FFCODES.RS2M_DECODE_BYTES(8,285,8,4,0,{227;28;155;96;1;2;2;4},{0},{0;0;0;0;0;0;0;0}) | 1; [227,28,155,96,1,2,3,4]  (the erasure range can be empty)
+=FFCODES.RS2M_DECODE_BYTES(8,285,8,4,0,{227;28;155;96;1;2;2;4},{6},{0;0;0;0;0;0;0;0}) | 1; [227,28,155,96,1,2,3,4]
 ```
 
 - **Method:** As `RS2M_DECODE`.
