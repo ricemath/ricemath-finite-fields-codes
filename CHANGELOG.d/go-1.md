@@ -1,0 +1,1 @@
+- Record the Go names of the 17 binary-field and polynomial C functions in the language coverage table.
