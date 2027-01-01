@@ -257,6 +257,15 @@ export { polynomial_eval as eval };
 function rsArgs(p: number, n: number, k: number, a: number): [number, number, number, number] {
   return [u32(p, "field"), u32(n, "n"), u32(k, "k"), u32(a, "alpha")];
 }
+function rs2mArgs(
+  m: number,
+  polynomial: number,
+  n: number,
+  k: number,
+  firstRoot: number,
+): [number, number, number, number, number] {
+  return [u32(m, "m"), u32(polynomial, "polynomial"), u32(n, "n"), u32(k, "k"), u32(firstRoot, "first_root")];
+}
 function counts(values: readonly bigint[], out: Range): Cell[][] {
   col(Array<number>(values.length).fill(0), list(out, "out").length);
   return values.map((v): Cell[] => [cell(v)]);
@@ -408,6 +417,144 @@ export function rs_decode_erasures(
     rsResult(
       engine().f64.rsDecodeErasures(
         ...rsArgs(field, n, k, alpha),
+        list(word, "word"),
+        list(erasures, "erasures"),
+      ),
+      out,
+    ),
+  );
+}
+/** Construct a Reed-Solomon generator over GF(2^m). @customfunction RS2M_GENERATOR @param m Field degree, integer 2..16. @param polynomial Field polynomial as a bit mask, integer. @param parity Parity symbol count, integer >=1. @param first_root First root exponent, integer >=0. @param out Capacity range of u32 entries; room for the result. @returns Column of symbols, integers 0..2^m-1, lowest power first; parity+1 entries. */
+export function rs2m_generator(
+  m: number,
+  polynomial: number,
+  parity: number,
+  first_root: number,
+  out: Range,
+): Range {
+  return call(() =>
+    col(
+      engine().f64.rs2mGenerator(
+        u32(m, "m"),
+        u32(polynomial, "polynomial"),
+        u32(parity, "parity"),
+        u32(first_root, "first_root"),
+      ),
+      list(out, "out").length,
+    ),
+  );
+}
+/** Encode a systematic Reed-Solomon message over GF(2^m). @customfunction RS2M_ENCODE @param m Field degree, integer 2..16. @param polynomial Field polynomial as a bit mask, integer. @param n Length in symbols, integer. @param k Dimension in symbols, integer 1..n-1. @param first_root First root exponent, integer >=0. @param message Exactly k symbols, integers 0..2^m-1. @param out Capacity range of u32 entries; room for the result. @returns Column of n symbols, integers 0..2^m-1, parity first. */
+export function rs2m_encode(
+  m: number,
+  polynomial: number,
+  n: number,
+  k: number,
+  first_root: number,
+  message: Range,
+  out: Range,
+): Range {
+  return call(() =>
+    col(
+      engine().f64.rs2mEncode(...rs2mArgs(m, polynomial, n, k, first_root), list(message, "message")),
+      list(out, "out").length,
+    ),
+  );
+}
+/** Compute n-k Reed-Solomon syndromes over GF(2^m). @customfunction RS2M_SYNDROMES @param m Field degree, integer 2..16. @param polynomial Field polynomial as a bit mask, integer. @param n Length in symbols, integer. @param k Dimension in symbols, integer 1..n-1. @param first_root First root exponent, integer >=0. @param word Exactly n symbols, integers 0..2^m-1. @param out Capacity range of u32 entries; room for the result. @returns Column of n-k symbols, integers 0..2^m-1. */
+export function rs2m_syndromes(
+  m: number,
+  polynomial: number,
+  n: number,
+  k: number,
+  first_root: number,
+  word: Range,
+  out: Range,
+): Range {
+  return call(() =>
+    col(
+      engine().f64.rs2mSyndromes(...rs2mArgs(m, polynomial, n, k, first_root), list(word, "word")),
+      list(out, "out").length,
+    ),
+  );
+}
+/** Correct Reed-Solomon errors and erasures over GF(2^m). @customfunction RS2M_DECODE @param m Field degree, integer 2..16. @param polynomial Field polynomial as a bit mask, integer. @param n Length in symbols, integer. @param k Dimension in symbols, integer 1..n-1. @param first_root First root exponent, integer >=0. @param word Exactly n symbols, integers 0..2^m-1. @param erasures Distinct erased symbol positions, integers 0..n-1; 2*errors+erasures <= n-k. @param out Capacity range of u32 entries; room for the result. @returns One row: errors (symbol count), codeword (JSON array of n symbols). */
+export function rs2m_decode(
+  m: number,
+  polynomial: number,
+  n: number,
+  k: number,
+  first_root: number,
+  word: Range,
+  erasures: Range,
+  out: Range,
+): Cell[][] {
+  return call(() =>
+    rsResult(
+      engine().f64.rs2mDecode(
+        ...rs2mArgs(m, polynomial, n, k, first_root),
+        list(word, "word"),
+        list(erasures, "erasures"),
+      ),
+      out,
+    ),
+  );
+}
+/** Encode a systematic Reed-Solomon message over GF(2^8) on bytes. @customfunction RS2M_ENCODE_BYTES @param m Field degree, integer 8. @param polynomial Field polynomial as a bit mask, integer. @param n Length in bytes, integer. @param k Dimension in bytes, integer 1..n-1. @param first_root First root exponent, integer >=0. @param message Exactly k bytes, integers 0..255. @param out Capacity range of u32 entries; room for the result. @returns Column of n bytes, integers 0..255, parity first. */
+export function rs2m_encode_bytes(
+  m: number,
+  polynomial: number,
+  n: number,
+  k: number,
+  first_root: number,
+  message: Range,
+  out: Range,
+): Range {
+  return call(() =>
+    col(
+      engine().f64.rs2mEncodeBytes(
+        ...rs2mArgs(m, polynomial, n, k, first_root),
+        list(message, "message"),
+      ),
+      list(out, "out").length,
+    ),
+  );
+}
+/** Compute n-k Reed-Solomon syndromes of a byte word over GF(2^8). @customfunction RS2M_SYNDROMES_BYTES @param m Field degree, integer 8. @param polynomial Field polynomial as a bit mask, integer. @param n Length in bytes, integer. @param k Dimension in bytes, integer 1..n-1. @param first_root First root exponent, integer >=0. @param word Exactly n bytes, integers 0..255. @param out Capacity range of u32 entries; room for the result. @returns Column of n-k symbols, integers 0..255. */
+export function rs2m_syndromes_bytes(
+  m: number,
+  polynomial: number,
+  n: number,
+  k: number,
+  first_root: number,
+  word: Range,
+  out: Range,
+): Range {
+  return call(() =>
+    col(
+      engine().f64.rs2mSyndromesBytes(
+        ...rs2mArgs(m, polynomial, n, k, first_root),
+        list(word, "word"),
+      ),
+      list(out, "out").length,
+    ),
+  );
+}
+/** Correct Reed-Solomon errors and erasures on bytes over GF(2^8). @customfunction RS2M_DECODE_BYTES @param m Field degree, integer 8. @param polynomial Field polynomial as a bit mask, integer. @param n Length in bytes, integer. @param k Dimension in bytes, integer 1..n-1. @param first_root First root exponent, integer >=0. @param word Exactly n bytes, integers 0..255. @param erasures Distinct erased byte positions, integers 0..n-1; 2*errors+erasures <= n-k. @param out Capacity range of u32 entries; room for the result. @returns One row: errors (byte count), codeword (JSON array of n bytes). */
+export function rs2m_decode_bytes(
+  m: number,
+  polynomial: number,
+  n: number,
+  k: number,
+  first_root: number,
+  word: Range,
+  erasures: Range,
+  out: Range,
+): Cell[][] {
+  return call(() =>
+    rsResult(
+      engine().f64.rs2mDecodeBytes(
+        ...rs2mArgs(m, polynomial, n, k, first_root),
         list(word, "word"),
         list(erasures, "erasures"),
       ),
