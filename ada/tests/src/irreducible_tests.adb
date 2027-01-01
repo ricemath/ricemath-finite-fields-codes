@@ -8,6 +8,7 @@ with Ricemath_Finite_Fields_Codes.Irreducible;
 
 package body Irreducible_Tests is
    use type U32;
+   use type U64;
    use Poly;
    use Irreducible;
    function Evaluate
@@ -32,12 +33,35 @@ package body Irreducible_Tests is
             First := I + 1;
          end if;
       end loop;
+      if Fixture_Reader.Field (Data, Row, "function") =
+        "irreducible::order_of_x"
+      then
+         declare
+            R : constant Order_Result :=
+              Order_Of_X (F, A (0 .. Integer (N) - 1));
+         begin
+            if R.Status.Kind = Invalid_Input then
+               return "InvalidInput:" & Image (R.Status.Name);
+            elsif R.Status.Kind = Overflow then
+               return "Overflow";
+            end if;
+            Assert (R.Status.Kind = Ok, "order status");
+            return "value=" & Ada.Strings.Fixed.Trim
+              (R.Value'Image, Ada.Strings.Left);
+         end;
+      end if;
       declare
          R : constant Boolean_Result :=
-           Is_Irreducible (F, A (0 .. Integer (N) - 1));
+           (if Fixture_Reader.Field (Data, Row, "function") =
+               "irreducible::is_primitive"
+            then Is_Primitive (F, A (0 .. Integer (N) - 1))
+            else Is_Irreducible (F, A (0 .. Integer (N) - 1)));
       begin
          if R.Status.Kind = Invalid_Input then
             return "InvalidInput:" & Image (R.Status.Name);
+         end if;
+         if R.Status.Kind = Overflow then
+            return "Overflow";
          end if;
          Assert (R.Status.Kind = Ok, "unexpected error");
          return (if R.Value then "value=true" else "value=false");
@@ -201,6 +225,12 @@ package body Irreducible_Tests is
       Replay.Run
         (Data, "irreducible::is_irreducible", Evaluate'Access, Rows, Failed);
       Assert (Rows = 70 and then Failed = 0, "all irreducibility fixtures");
+      Replay.Run
+        (Data, "irreducible::is_primitive", Evaluate'Access, Rows, Failed);
+      Assert (Rows > 0 and then Failed = 0, "primitive fixtures");
+      Replay.Run
+        (Data, "irreducible::order_of_x", Evaluate'Access, Rows, Failed);
+      Assert (Rows > 0 and then Failed = 0, "order fixtures");
       Gauss_Counts;
       Products;
       Validation;

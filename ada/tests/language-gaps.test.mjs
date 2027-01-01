@@ -1,6 +1,6 @@
 // Given C names with Ada package names, coverage rows identify real declarations.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const root = new URL('../../', import.meta.url);
@@ -34,7 +34,8 @@ test('Given existing Ada equivalents, coverage names each declared subprogram', 
 });
 
 test('Given the completed Ada API, all 31 task names leave the gap list', () => {
-  const remaining = read('tools/language_gaps/ada.txt');
+  const remaining = existsSync(new URL('tools/language_gaps/ada.txt', root))
+    ? read('tools/language_gaps/ada.txt') : '';
   for (const name of [...Object.values(aliases).flatMap(Object.keys),
     'count_irreducible', 'count_primitive', 'is_primitive', 'order_of_x', 'ntt_root']) {
     assert.ok(!remaining.split('\n').includes(name), name);
