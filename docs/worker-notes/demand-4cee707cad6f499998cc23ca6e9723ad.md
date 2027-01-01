@@ -1,0 +1,1 @@
+- Fixed review finding: untracked joined PROVENANCE.md (git rm --cached), moved fetched-source rows to PROVENANCE.d/gate-scope.md. parts --check and gate_scope --self-test pass.
