@@ -1,1 +1,2 @@
 - Complete Ada coverage of polynomial counts, primitive tests, multiplicative order of x and transform roots; record existing package-qualified polynomial and GF(2^m) names.
+- Limit Ada proof concurrency to eight jobs while preserving proof level and mode; test the gate arguments.
