@@ -65,7 +65,7 @@ jobs:
       - name: Build the C library and the fixture results
         run: |
           cargo build --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE"
-          cargo run --offline --locked --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results > fixture_results.tsv
+          cargo run --offline --locked --quiet -p ricemath-finite-fields-codes-wasm --example fixture_results -- --before 57 > fixture_results.tsv
       - name: Stage the library under its platform folder
         run: |
           if [[ "$RUNNER_OS" == Windows ]]; then prefix=""; else prefix="lib"; fi

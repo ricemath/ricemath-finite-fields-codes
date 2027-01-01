@@ -1,0 +1,1 @@
+- Align Maven replay fixture generation with the gate's 57-function Java subset; diagnose unsupported function numbers and check both command parity and unbounded replay failure in the gate.

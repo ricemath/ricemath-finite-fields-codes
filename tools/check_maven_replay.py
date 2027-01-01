@@ -13,6 +13,8 @@ def replay_arguments(text: str, output: str) -> list[tuple[str, ...]]:
     """Read argument tails from fixture generator commands with the given output."""
     commands = []
     for line in text.splitlines():
+        if "--example fixture_results" not in line or output not in line:
+            continue
         tokens = shlex.split(line, comments=True)
         if tokens[:2] != ["cargo", "run"]:
             continue
