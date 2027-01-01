@@ -14,20 +14,20 @@ import importlib.util
 import re
 import sys
 from pathlib import Path
-from typing import Any
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
 GATE = ROOT / "tools/gate.sh"
 MODEL = ROOT / "docs/sources/gate-scope-model/gate_scope.py"
 
 
-def _load() -> Any:  # noqa: ANN401 - the model is a loaded module with no static type
+def _load() -> ModuleType:
     """Load the model with the root of this repository."""
     spec = importlib.util.spec_from_file_location("gate_scope_model", MODEL)
     if spec is None or spec.loader is None:
         message = f"cannot load {MODEL}"
         raise ImportError(message)
-    module: Any = importlib.util.module_from_spec(spec)
+    module: ModuleType = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     module.ROOT, module.GATE = ROOT, GATE
     return module
