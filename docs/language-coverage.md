@@ -8,7 +8,6 @@ has neither a row here nor a line in that list.
 
 | language | function | reason |
 | --- | --- | --- |
-<<<<<<< HEAD
 | ada | gf2m_add | the name is Rs_Gf2m.Add |
 | ada | gf2m_fill_tables | the name is Rs_Gf2m.Fill_Tables |
 | ada | gf2m_inv | the name is Rs_Gf2m.Inv |
@@ -35,7 +34,7 @@ has neither a row here nor a line in that list.
 | ada | rs2m_generator | the name is Rs_Gf2m.Generator |
 | ada | rs2m_syndromes | the name is Rs_Gf2m.Syndromes |
 | ada | rs2m_syndromes_bytes | the name is Rs_Gf2m.Syndromes_Bytes |
-=======
+| excel-xll | version | the result is a static C text pointer; the add-in registers only numeric and array cells, and the build version is not a cell value |
 | perl | poly_add | the name is Math::RiceMath::FiniteFieldsCodes::Poly::add |
 | perl | poly_degree | the name is Math::RiceMath::FiniteFieldsCodes::Poly::degree |
 | perl | poly_derivative | the name is Math::RiceMath::FiniteFieldsCodes::Poly::derivative |
@@ -49,8 +48,6 @@ has neither a row here nor a line in that list.
 | perl | poly_rem | the name is Math::RiceMath::FiniteFieldsCodes::Poly::rem |
 | perl | poly_scale | the name is Math::RiceMath::FiniteFieldsCodes::Poly::scale |
 | perl | poly_sub | the name is Math::RiceMath::FiniteFieldsCodes::Poly::sub |
-| excel-xll | version | the result is a static C text pointer; the add-in registers only numeric and array cells, and the build version is not a cell value |
->>>>>>> 4b1324b191dd4e5a1268a1d774a2a51f6b8209bf
 
 Change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
