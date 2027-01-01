@@ -10,6 +10,7 @@ package body Irreducible_Tests is
    use type U32;
    use Poly;
    use Irreducible;
+   use type Irreducible.Order_Result;
    function Evaluate
      (Data : Fixture_Reader.Table; Row : Positive) return String;
    function Evaluate
