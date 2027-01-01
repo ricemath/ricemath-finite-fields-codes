@@ -264,7 +264,13 @@ function rs2mArgs(
   k: number,
   firstRoot: number,
 ): [number, number, number, number, number] {
-  return [u32(m, "m"), u32(polynomial, "polynomial"), u32(n, "n"), u32(k, "k"), u32(firstRoot, "first_root")];
+  return [
+    u32(m, "m"),
+    u32(polynomial, "polynomial"),
+    u32(n, "n"),
+    u32(k, "k"),
+    u32(firstRoot, "first_root"),
+  ];
 }
 function counts(values: readonly bigint[], out: Range): Cell[][] {
   col(Array<number>(values.length).fill(0), list(out, "out").length);
@@ -456,7 +462,10 @@ export function rs2m_encode(
 ): Range {
   return call(() =>
     col(
-      engine().f64.rs2mEncode(...rs2mArgs(m, polynomial, n, k, first_root), list(message, "message")),
+      engine().f64.rs2mEncode(
+        ...rs2mArgs(m, polynomial, n, k, first_root),
+        list(message, "message"),
+      ),
       list(out, "out").length,
     ),
   );
