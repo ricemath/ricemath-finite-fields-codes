@@ -1,0 +1,2 @@
+- Add a standard-library exact-decimal checker with in-memory lexical and mark tests, guarding all 20 hand-written Rust source files in the gate without changing existing numbers.
+- Document exact-number arithmetic, citation and exception marks, and the requirement to extend the scope when adding source files with new functions.
