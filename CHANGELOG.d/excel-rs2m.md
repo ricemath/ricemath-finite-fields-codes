@@ -1,0 +1,1 @@
+- Excel: the seven `RS2M_*` functions (generator, encode, syndromes, decode and the byte forms) are in the add-in, with replay tests from `tests/data/rs_gf2m.tsv`; `tools/language_gaps/excel.txt` is gone.
