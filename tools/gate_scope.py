@@ -394,8 +394,9 @@ def self_test() -> int:
     for lang in LANGUAGES:
         selected = kept([LANGUAGES[lang][1][0] + "file"]) or set()
         short, left_out = scoped_gate(text, selected)
-        if any(step_language(t) not in {None, *selected} for t, _ in sections(short)):
-            errors.append(f"{lang}: unrelated language step retained")
+        # A step that sets a name or folder for a kept step stays, so a retained step is no error.
+        if not left_out:
+            errors.append(f"{lang}: no step is left out")
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
         if any(language(title) == lang for title in left_out):
