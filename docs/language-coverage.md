@@ -8,6 +8,23 @@ has neither a row here nor a line in that list.
 
 | language | function | reason |
 | --- | --- | --- |
+| go | gf2m_add | the name is Gf2m.Add |
+| go | gf2m_fill_tables | the name is Gf2m.FillTables |
+| go | gf2m_inv | the name is Gf2m.Inv |
+| go | gf2m_mul | the name is Gf2m.Mul |
+| go | gf2m_mul_tables | the name is Gf2m.MulTables |
+| go | gf2m_pow | the name is Gf2m.Pow |
+| go | poly_add | the name is Add |
+| go | poly_degree | the name is Degree |
+| go | poly_derivative | the name is Derivative |
+| go | poly_div_rem | the name is DivRem |
+| go | poly_eval | the name is Eval |
+| go | poly_gcd | the name is Gcd |
+| go | poly_monic | the name is Monic |
+| go | poly_pow_mod | the name is PowMod |
+| go | poly_rem | the name is Rem |
+| go | poly_scale | the name is Scale |
+| go | poly_sub | the name is Sub |
 
 Change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
