@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Visual Basic: build the example and the tests over the C# assembly, run both, check the page.
 set -euo pipefail
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
 echo "== Visual Basic: build, tests and the example of the page =="
 cargo build --release --offline --locked -p ricemath-finite-fields-codes-capi
 LIB="$PWD/target/release/libricemath_finite_fields_codes_capi.so"
