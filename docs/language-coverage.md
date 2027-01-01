@@ -21,6 +21,7 @@ has neither a row here nor a line in that list.
 | perl | poly_rem | the name is Math::RiceMath::FiniteFieldsCodes::Poly::rem |
 | perl | poly_scale | the name is Math::RiceMath::FiniteFieldsCodes::Poly::scale |
 | perl | poly_sub | the name is Math::RiceMath::FiniteFieldsCodes::Poly::sub |
+| excel-xll | version | the result is a static C text pointer; the add-in registers only numeric and array cells, and the build version is not a cell value |
 
 Change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
