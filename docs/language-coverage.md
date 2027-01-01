@@ -8,6 +8,19 @@ has neither a row here nor a line in that list.
 
 | language | function | reason |
 | --- | --- | --- |
+| perl | poly_add | the name is Math::RiceMath::FiniteFieldsCodes::Poly::add |
+| perl | poly_degree | the name is Math::RiceMath::FiniteFieldsCodes::Poly::degree |
+| perl | poly_derivative | the name is Math::RiceMath::FiniteFieldsCodes::Poly::derivative |
+| perl | poly_div_rem | the name is Math::RiceMath::FiniteFieldsCodes::Poly::div_rem |
+| perl | poly_eval | the name is Math::RiceMath::FiniteFieldsCodes::Poly::eval |
+| perl | poly_gcd | the name is Math::RiceMath::FiniteFieldsCodes::Poly::gcd |
+| perl | poly_monic | the name is Math::RiceMath::FiniteFieldsCodes::Poly::monic |
+| perl | poly_mul | the name is Math::RiceMath::FiniteFieldsCodes::Poly::mul |
+| perl | poly_mul_mod | the name is Math::RiceMath::FiniteFieldsCodes::Poly::mul_mod |
+| perl | poly_pow_mod | the name is Math::RiceMath::FiniteFieldsCodes::Poly::pow_mod |
+| perl | poly_rem | the name is Math::RiceMath::FiniteFieldsCodes::Poly::rem |
+| perl | poly_scale | the name is Math::RiceMath::FiniteFieldsCodes::Poly::scale |
+| perl | poly_sub | the name is Math::RiceMath::FiniteFieldsCodes::Poly::sub |
 | excel-xll | version | the result is a static C text pointer; the add-in registers only numeric and array cells, and the build version is not a cell value |
 
 Change only the file of your language, with
