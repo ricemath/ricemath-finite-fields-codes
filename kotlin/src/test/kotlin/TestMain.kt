@@ -320,7 +320,7 @@ private fun replay() {
     }
 }
 
-// Given missing tools, when the standalone gate runs, then only missing kotlinc can skip.
+// Given missing tools, when the standalone gate runs, then missing kotlinc fails immediately.
 private fun gatePrerequisites() {
     val root = Path.of("").toAbsolutePath()
     val folder = Files.createTempDirectory(root.resolve("target/kotlin"), "prerequisites-")
@@ -335,8 +335,8 @@ private fun gatePrerequisites() {
     }
     try {
         val missingCompiler = run()
-        check(missingCompiler.first == 0 && missingCompiler.second ==
-            "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested\n") { "$missingCompiler" }
+        check(missingCompiler.first == 1 && missingCompiler.second == "MISSING TOOL: kotlinc\n" &&
+            !missingCompiler.second.contains("SKIPPED")) { "$missingCompiler" }
         Files.createSymbolicLink(folder.resolve("kotlinc"), Path.of("/bin/true"))
         val missingJavac = run()
         check(missingJavac.first == 1 && missingJavac.second.contains("javac is absent") &&
@@ -354,7 +354,7 @@ private fun gatePrerequisites() {
         Files.list(folder).use { paths -> paths.forEach { Files.delete(it) } }
         Files.delete(folder)
     }
-    println("Kotlin gate prerequisites: missing compiler skips; missing javac, java or stdlib fails")
+    println("Kotlin gate prerequisites: missing compiler, javac, java or stdlib fails")
 }
 
 // Given rejected inputs, when Kotlin forwards them, then the original Java diagnostic survives.

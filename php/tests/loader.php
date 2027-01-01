@@ -40,8 +40,9 @@ copy($library, $base . '/lib/' . basename($library));
 same([$status, $text], [0, '1'], 'package library after absent explicit path');
 $env['PATH'] = $base . '/empty';
 [$status, $text] = child(['/bin/bash', $root . '/php/gate.sh'], $env);
-same($status, 0, 'missing PHP gate exit');
-same($text, "SKIPPED: PHP: php is not installed, nothing was tested\n", 'missing PHP gate output');
+same($status, 1, 'missing PHP gate exit');
+same($text, "MISSING TOOL: php\n", 'missing PHP gate output');
+same(str_contains($text, 'SKIPPED'), false, 'missing PHP gate has no skip output');
 // Simulate the prerequisite failure without a different PHP installation.
 file_put_contents($base . '/empty/php', "#!/bin/sh\nexit 1\n");
 chmod($base . '/empty/php', 0755);
