@@ -108,10 +108,15 @@ All numeric cells use double precision only. There is no single precision (`f32`
 | `=FFCODES.GF2M_INV` | [`gf2m_inv`](#gf2minv) |
 | `=FFCODES.GF2M_FILL_TABLES` | [`gf2m_fill_tables`](#gf2mfilltables) |
 | `=FFCODES.GF2M_MUL_TABLES` | [`gf2m_mul_tables`](#gf2mmultables) |
+| `=FFCODES.RS2M_GENERATOR` | [`rs2m_generator`](#rs2mgenerator) |
+| `=FFCODES.RS2M_ENCODE` | [`rs2m_encode`](#rs2mencode) |
+| `=FFCODES.RS2M_SYNDROMES` | [`rs2m_syndromes`](#rs2msyndromes) |
+| `=FFCODES.RS2M_DECODE` | [`rs2m_decode`](#rs2mdecode) |
+| `=FFCODES.RS2M_ENCODE_BYTES` | [`rs2m_encode_bytes`](#rs2mencodebytes) |
+| `=FFCODES.RS2M_SYNDROMES_BYTES` | [`rs2m_syndromes_bytes`](#rs2msyndromesbytes) |
+| `=FFCODES.RS2M_DECODE_BYTES` | [`rs2m_decode_bytes`](#rs2mdecodebytes) |
 
 Not in this language: `ExtField::add`, `ExtField::frobenius`, `ExtField::inv`, `ExtField::min_poly`, `ExtField::mul`, `ExtField::new`, `ExtField::norm`, `ExtField::order`, `ExtField::pow`, `ExtField::sub`, `ExtField::trace`, `Fp::add`, `Fp::div`, `Fp::inv`, `Fp::modulus`, `Fp::mul`, `Fp::neg`, `Fp::new`, `Fp::order`, `Fp::pow`, `Fp::primitive_root`, `Fp::reduce`, `Fp::sub`
-
-Reed-Solomon codes over GF(2^m) are not in Excel yet: `rs2m_generator`, `rs2m_encode`, `rs2m_syndromes`, `rs2m_decode`, `rs2m_encode_bytes`, `rs2m_syndromes_bytes`, `rs2m_decode_bytes`. The C library has these functions. A function with a byte list needs a wasm form that is not written yet. Use the C library page for them.
 
 Each section has a title that is the function name in the library. The line **Call** gives the Excel formula. Arguments appear in Excel order. A range is a block of cells. Ranges flatten row by row. The first coefficient of a polynomial is the constant coefficient.
 
@@ -1905,6 +1910,216 @@ Each section has a title that is the function name in the library. The line **Ca
 ```
 
 - **Method:** It adds the two logarithms and reads the exponent table.
+
+### `rs2m_generator`
+
+- **In plain words:** Builds the generator polynomial of a Reed-Solomon code over GF(2^m).
+
+- **Call:** `=FFCODES.RS2M_GENERATOR(m, polynomial, parity, first_root, out)`, in the namespace `FFCODES`. In the Rust page this function is `rs_gf2m::rs2m_generator`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | number | none (whole number) | Field degree | integer 2..16 |
+| `polynomial` | number | none (whole number) | Field polynomial as a bit mask | integer of degree m, irreducible |
+| `parity` | number | symbols | Parity symbol count | integer >= 1 |
+| `first_root` | number | none (whole number) | First root exponent | integer >= 0 |
+| `out` | range of cells (numbers) | none (whole number) | Capacity range | room for the result |
+
+- **Result:** A column of parity+1 symbols, lowest power first.
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: The field is not allowed or the parity count is not allowed.
+- **Example:**
+
+```text
+=FFCODES.RS2M_GENERATOR(3,11,4,0,{0;0;0;0;0}) | 5; 7; 7; 4; 1
+```
+
+- **Method:** It multiplies the factors (x - alpha^(first_root+i)) in the field.
+
+### `rs2m_encode`
+
+- **In plain words:** Encodes a message as a systematic Reed-Solomon word over GF(2^m). The parity symbols come first.
+
+- **Call:** `=FFCODES.RS2M_ENCODE(m, polynomial, n, k, first_root, message, out)`, in the namespace `FFCODES`. In the Rust page this function is `rs_gf2m::rs2m_encode`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | number | none (whole number) | Field degree | integer 2..16 |
+| `polynomial` | number | none (whole number) | Field polynomial as a bit mask | integer of degree m, irreducible |
+| `n` | number | symbols | Length in symbols | integer |
+| `k` | number | symbols | Dimension in symbols | integer 1..n-1 |
+| `first_root` | number | none (whole number) | First root exponent | integer >= 0 |
+| `message` | range of cells (numbers) | none (whole number) | Message | exactly k integers 0..2^m-1 |
+| `out` | range of cells (numbers) | none (whole number) | Capacity range | room for the result |
+
+- **Result:** A column of n symbols, parity first.
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: A length or a position is wrong, a symbol is not below 2^m, the field is not allowed, or the word has more errors than the code can correct.
+- **Example:**
+
+```text
+=FFCODES.RS2M_ENCODE(3,11,7,3,0,{1;2;3},{0;0;0;0;0;0;0}) | 5; 0; 5; 0; 1; 2; 3
+```
+
+- **Method:** It divides the shifted message by the generator and keeps the remainder as parity.
+
+### `rs2m_syndromes`
+
+- **In plain words:** Computes the n-k syndromes of a word over GF(2^m). All zero means a code word.
+
+- **Call:** `=FFCODES.RS2M_SYNDROMES(m, polynomial, n, k, first_root, word, out)`, in the namespace `FFCODES`. In the Rust page this function is `rs_gf2m::rs2m_syndromes`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | number | none (whole number) | Field degree | integer 2..16 |
+| `polynomial` | number | none (whole number) | Field polynomial as a bit mask | integer of degree m, irreducible |
+| `n` | number | symbols | Length in symbols | integer |
+| `k` | number | symbols | Dimension in symbols | integer 1..n-1 |
+| `first_root` | number | none (whole number) | First root exponent | integer >= 0 |
+| `word` | range of cells (numbers) | none (whole number) | Word | exactly n integers 0..2^m-1 |
+| `out` | range of cells (numbers) | none (whole number) | Capacity range | room for the result |
+
+- **Result:** A column of n-k symbols.
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: A length or a position is wrong, a symbol is not below 2^m, the field is not allowed, or the word has more errors than the code can correct.
+- **Example:**
+
+```text
+=FFCODES.RS2M_SYNDROMES(3,11,7,3,0,{5;0;5;0;1;2;3},{0;0;0;0}) | 0; 0; 0; 0
+```
+
+- **Method:** It evaluates the word at the roots of the generator.
+
+### `rs2m_decode`
+
+- **In plain words:** Corrects a word over GF(2^m) when you know the positions of some lost symbols, or when no position is known.
+
+- **Call:** `=FFCODES.RS2M_DECODE(m, polynomial, n, k, first_root, word, erasures, out)`, in the namespace `FFCODES`. In the Rust page this function is `rs_gf2m::rs2m_decode`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | number | none (whole number) | Field degree | integer 2..16 |
+| `polynomial` | number | none (whole number) | Field polynomial as a bit mask | integer of degree m, irreducible |
+| `n` | number | symbols | Length in symbols | integer |
+| `k` | number | symbols | Dimension in symbols | integer 1..n-1 |
+| `first_root` | number | none (whole number) | First root exponent | integer >= 0 |
+| `word` | range of cells (numbers) | none (whole number) | Word | exactly n integers 0..2^m-1 |
+| `erasures` | range of cells (numbers) | none (whole number) | Erased positions | distinct integers 0..n-1; 2*errors+erasures <= n-k |
+| `out` | range of cells (numbers) | none (whole number) | Capacity range | room for the result |
+
+- **Result:** One row: the count of corrected symbols, and the code word as a JSON array.
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: A length or a position is wrong, a symbol is not below 2^m, the field is not allowed, or the word has more errors than the code can correct.
+- **Example:**
+
+```text
+=FFCODES.RS2M_DECODE(3,11,7,3,0,{5;0;5;0;1;3;3},{5},{0;0;0;0;0;0;0}) | 1; [5,0,5,0,1,2,3]
+```
+
+- **Method:** It finds the error locator from the syndromes and the erasures, and corrects the symbols.
+
+### `rs2m_encode_bytes`
+
+- **In plain words:** The byte version of `RS2M_ENCODE` for the field with 256 elements.
+
+- **Call:** `=FFCODES.RS2M_ENCODE_BYTES(m, polynomial, n, k, first_root, message, out)`, in the namespace `FFCODES`. In the Rust page this function is `rs_gf2m::rs2m_encode_bytes`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | number | none (whole number) | Field degree | integer 8 |
+| `polynomial` | number | none (whole number) | Field polynomial as a bit mask | integer of degree m, irreducible |
+| `n` | number | bytes | Length in bytes | integer |
+| `k` | number | bytes | Dimension in bytes | integer 1..n-1 |
+| `first_root` | number | none (whole number) | First root exponent | integer >= 0 |
+| `message` | range of cells (numbers) | none (whole number) | Message | exactly k integers 0..255 |
+| `out` | range of cells (numbers) | none (whole number) | Capacity range | room for the result |
+
+- **Result:** A column of n bytes, parity first.
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: A length or a position is wrong, a symbol is not below 2^m, the field is not allowed, or the word has more errors than the code can correct. The byte forms need m = 8.
+- **Example:**
+
+```text
+=FFCODES.RS2M_ENCODE_BYTES(8,285,8,4,0,{1;2;3;4},{0;0;0;0;0;0;0;0}) | 227; 28; 155; 96; 1; 2; 3; 4
+```
+
+- **Method:** As `RS2M_ENCODE`.
+
+### `rs2m_syndromes_bytes`
+
+- **In plain words:** The byte version of `RS2M_SYNDROMES`.
+
+- **Call:** `=FFCODES.RS2M_SYNDROMES_BYTES(m, polynomial, n, k, first_root, word, out)`, in the namespace `FFCODES`. In the Rust page this function is `rs_gf2m::rs2m_syndromes_bytes`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | number | none (whole number) | Field degree | integer 8 |
+| `polynomial` | number | none (whole number) | Field polynomial as a bit mask | integer of degree m, irreducible |
+| `n` | number | bytes | Length in bytes | integer |
+| `k` | number | bytes | Dimension in bytes | integer 1..n-1 |
+| `first_root` | number | none (whole number) | First root exponent | integer >= 0 |
+| `word` | range of cells (numbers) | none (whole number) | Word | exactly n integers 0..255 |
+| `out` | range of cells (numbers) | none (whole number) | Capacity range | room for the result |
+
+- **Result:** A column of n-k symbols.
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: A length or a position is wrong, a symbol is not below 2^m, the field is not allowed, or the word has more errors than the code can correct. The byte forms need m = 8.
+- **Example:**
+
+```text
+=FFCODES.RS2M_SYNDROMES_BYTES(8,285,8,4,0,{227;28;155;96;1;2;3;4},{0;0;0;0}) | 0; 0; 0; 0
+```
+
+- **Method:** As `RS2M_SYNDROMES`.
+
+### `rs2m_decode_bytes`
+
+- **In plain words:** The byte version of `RS2M_DECODE`.
+
+- **Call:** `=FFCODES.RS2M_DECODE_BYTES(m, polynomial, n, k, first_root, word, erasures, out)`, in the namespace `FFCODES`. In the Rust page this function is `rs_gf2m::rs2m_decode_bytes`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `m` | number | none (whole number) | Field degree | integer 8 |
+| `polynomial` | number | none (whole number) | Field polynomial as a bit mask | integer of degree m, irreducible |
+| `n` | number | bytes | Length in bytes | integer |
+| `k` | number | bytes | Dimension in bytes | integer 1..n-1 |
+| `first_root` | number | none (whole number) | First root exponent | integer >= 0 |
+| `word` | range of cells (numbers) | none (whole number) | Word | exactly n integers 0..255 |
+| `erasures` | range of cells (numbers) | none (whole number) | Erased positions | distinct integers 0..n-1; 2*errors+erasures <= n-k |
+| `out` | range of cells (numbers) | none (whole number) | Capacity range | room for the result |
+
+- **Result:** One row: the count of corrected bytes, and the code word as a JSON array.
+- **Errors:**
+  - `#NUM!`: an input is not allowed, for example a number outside its limits or a text that is not a whole number. Correct the input named in the hover message.
+  - `#VALUE!`: another failure, for example an overflow or a length that is not allowed. Read the hover message.
+  - Cause in the library: A length or a position is wrong, a symbol is not below 2^m, the field is not allowed, or the word has more errors than the code can correct. The byte forms need m = 8.
+- **Example:**
+
+```text
+=FFCODES.RS2M_DECODE_BYTES(8,285,8,4,0,{227;28;155;96;1;2;2;4},{6},{0;0;0;0;0;0;0;0}) | 1; [227,28,155,96,1,2,3,4]
+```
+
+- **Method:** As `RS2M_DECODE`.
 
 ## Errors
 
