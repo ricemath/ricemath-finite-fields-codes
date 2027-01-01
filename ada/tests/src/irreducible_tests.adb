@@ -10,6 +10,7 @@ package body Irreducible_Tests is
    use type U32;
    use Poly;
    use Irreducible;
+   use type Irreducible.Order_Result;
    function Evaluate
      (Data : Fixture_Reader.Table; Row : Positive) return String;
    function Evaluate
@@ -32,12 +33,36 @@ package body Irreducible_Tests is
             First := I + 1;
          end if;
       end loop;
+      if Fixture_Reader.Field (Data, Row, "function")
+        = "irreducible::order_of_x"
+      then
+         declare
+            R : constant Order_Result :=
+              Order_Of_X (F, A (0 .. Integer (N) - 1));
+         begin
+            if R.Status.Kind = Invalid_Input then
+               return "InvalidInput:" & Image (R.Status.Name);
+            elsif R.Status.Kind = Overflow then
+               return "Overflow";
+            end if;
+            Assert (R.Status.Kind = Ok, "order status");
+            return
+              "value="
+              & Ada.Strings.Fixed.Trim (R.Value'Image, Ada.Strings.Left);
+         end;
+      end if;
       declare
          R : constant Boolean_Result :=
-           Is_Irreducible (F, A (0 .. Integer (N) - 1));
+           (if Fixture_Reader.Field (Data, Row, "function")
+              = "irreducible::is_primitive"
+            then Is_Primitive (F, A (0 .. Integer (N) - 1))
+            else Is_Irreducible (F, A (0 .. Integer (N) - 1)));
       begin
          if R.Status.Kind = Invalid_Input then
             return "InvalidInput:" & Image (R.Status.Name);
+         end if;
+         if R.Status.Kind = Overflow then
+            return "Overflow";
          end if;
          Assert (R.Status.Kind = Ok, "unexpected error");
          return (if R.Value then "value=true" else "value=false");
@@ -156,6 +181,22 @@ package body Irreducible_Tests is
       Long : Vector (0 .. Max_Degree + 1) := [others => 1];
       High : constant Vector (Natural'Last - 2 .. Natural'Last) := [0, 3, 0];
    begin
+      --  Given invalid degrees, count calls reject both endpoints.
+      for M in 0 .. Max_Degree + 1 loop
+         if M = 0 or else M = Max_Degree + 1 then
+            Assert
+              (Count_Irreducible (F, M).Status.Kind = Invalid_Input,
+               "invalid irreducible count degree");
+            Assert
+              (Count_Primitive (F, M).Status.Kind = Invalid_Input,
+               "invalid primitive count degree");
+         end if;
+      end loop;
+      --  Given different array bounds, the polynomial has the same order.
+      Assert (Order_Of_X (F, High) = Order_Of_X (F, [0, 3]), "order bounds");
+      Assert
+        (Is_Primitive (F, High) = Is_Primitive (F, [0, 3]),
+         "primitive bounds");
       --  Given bad coefficients and degrees, preserve Rust error order/text.
       Long (0) := 7;
       Assert
@@ -191,6 +232,32 @@ package body Irreducible_Tests is
          end;
       end loop;
    end Validation;
+   function Evaluate_Count
+     (Data : Fixture_Reader.Table; Row : Positive) return String;
+   function Evaluate_Count
+     (Data : Fixture_Reader.Table; Row : Positive) return String
+   is
+      Args  : constant String := Fixture_Reader.Field (Data, Row, "args");
+      Split : constant Natural := Ada.Strings.Fixed.Index (Args, ";m=");
+      F     : constant Fp :=
+        (P => U32'Value (Args (Args'First + 2 .. Split - 1)));
+      M     : constant Natural :=
+        Natural'Value (Args (Split + 3 .. Args'Last));
+      R     : constant Count_Result :=
+        (if Fixture_Reader.Field (Data, Row, "function")
+           = "irreducible::count_irreducible"
+         then Count_Irreducible (F, M)
+         else Count_Primitive (F, M));
+   begin
+      if R.Status.Kind = Invalid_Input then
+         return "InvalidInput:" & Image (R.Status.Name);
+      elsif R.Status.Kind = Overflow then
+         return "Overflow";
+      end if;
+      Assert (R.Status.Kind = Ok, "count status");
+      return
+        "value=" & Ada.Strings.Fixed.Trim (R.Value'Image, Ada.Strings.Left);
+   end Evaluate_Count;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Data         : constant Fixture_Reader.Table :=
@@ -201,6 +268,31 @@ package body Irreducible_Tests is
       Replay.Run
         (Data, "irreducible::is_irreducible", Evaluate'Access, Rows, Failed);
       Assert (Rows = 70 and then Failed = 0, "all irreducibility fixtures");
+      Replay.Run
+        (Data, "irreducible::is_primitive", Evaluate'Access, Rows, Failed);
+      Assert (Rows > 0 and then Failed = 0, "primitive fixtures");
+      Replay.Run
+        (Data, "irreducible::order_of_x", Evaluate'Access, Rows, Failed);
+      Assert (Rows > 0 and then Failed = 0, "order fixtures");
+      declare
+         Counts : constant Fixture_Reader.Table :=
+           Fixture_Reader.Read ("tests/data/poly_counts.tsv");
+      begin
+         Replay.Run
+           (Counts,
+            "irreducible::count_irreducible",
+            Evaluate_Count'Access,
+            Rows,
+            Failed);
+         Assert (Rows > 0 and then Failed = 0, "irreducible count fixtures");
+         Replay.Run
+           (Counts,
+            "irreducible::count_primitive",
+            Evaluate_Count'Access,
+            Rows,
+            Failed);
+         Assert (Rows > 0 and then Failed = 0, "primitive count fixtures");
+      end;
       Gauss_Counts;
       Products;
       Validation;

@@ -1361,6 +1361,28 @@ These functions are in the package `Ricemath_Finite_Fields_Codes.Rs_Gf2m`. The f
 | `rs2m_syndromes`, `rs2m_syndromes_bytes` | `Syndromes`, `Syndromes_Bytes` | `N - K` syndromes |
 | `rs2m_decode`, `rs2m_decode_bytes` | `Decode`, `Decode_Bytes` | word; `Changed` count |
 
+## Polynomial counts, orders and transform roots
+
+These calls use `Ricemath_Finite_Fields_Codes.Irreducible` and
+`Ricemath_Finite_Fields_Codes.Ntt`. Construct `F` with `Field.New_Fp`.
+
+| C header name without its prefix | Ada call | Result |
+| --- | --- | --- |
+| `count_irreducible` | `Irreducible.Count_Irreducible (F, M)` | `Count_Result`, exact 128-bit count |
+| `count_primitive` | `Irreducible.Count_Primitive (F, M)` | `Count_Result`, count fits 64 bits |
+| `order_of_x` | `Irreducible.Order_Of_X (F, A)` | `Order_Result`, 64-bit order |
+| `is_primitive` | `Irreducible.Is_Primitive (F, A)` | `Boolean_Result` |
+| `ntt_root` | `Ntt.Ntt_Root (F, N)` | `Field.Element_Result` |
+
+The count degree `M` is in `1 .. Max_Degree`. The primitive count and order
+return `Overflow` if the multiplicative group size exceeds 64 bits; the
+irreducible count checks each power and sum against 128 bits. `Order_Of_X`
+requires an irreducible polynomial with a nonzero constant coefficient.
+`Is_Primitive` returns false for reducible polynomials and zero constant
+coefficients. Both accept scaling and trailing zero coefficients.
+`Ntt_Root` requires a power of two `N` dividing `F.P - 1`; an invalid length
+returns `Invalid_Input` named `n`. All results have a `Status` field.
+
 ## Release notes
 
 - 0.1.1: the first Ada port. It has fields, polynomials, BCH, Reed-Solomon and Reed-Muller codes, factoring and weight functions.

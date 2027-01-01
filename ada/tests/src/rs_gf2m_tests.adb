@@ -1,6 +1,6 @@
-with AUnit.Assertions;             use AUnit.Assertions;
+with AUnit.Assertions;                     use AUnit.Assertions;
 with Fixture_Reader;
-with Ricemath_Finite_Fields_Codes; use Ricemath_Finite_Fields_Codes;
+with Ricemath_Finite_Fields_Codes;         use Ricemath_Finite_Fields_Codes;
 with Ricemath_Finite_Fields_Codes.Rs_Gf2m;
 use Ricemath_Finite_Fields_Codes.Rs_Gf2m;
 
@@ -8,6 +8,7 @@ package body Rs_Gf2m_Tests is
    use type U32;
    use type U64;
    use type Symbol;
+   use type Byte;
 
    --  Items of "a,b,c" ("-" is empty).
    function Items (S : String) return Natural;
@@ -56,28 +57,27 @@ package body Rs_Gf2m_Tests is
    function Same (A : Symbol_Vector; B : Byte_Vector) return Boolean;
    function Same (A : Symbol_Vector; B : Byte_Vector) return Boolean is
    begin
-      return A'Length = B'Length
-        and then
-          (for all I in A'Range =>
-             A (I) = Symbol (B (B'First + I - A'First)));
+      return
+        A'Length = B'Length
+        and then (for all I in A'Range =>
+                    A (I) = Symbol (B (B'First + I - A'First)));
    end Same;
 
    procedure Replay_Row
      (Data : Fixture_Reader.Table; Row : Positive; F : Gf2m);
-   procedure Replay_Row
-     (Data : Fixture_Reader.Table; Row : Positive; F : Gf2m)
+   procedure Replay_Row (Data : Fixture_Reader.Table; Row : Positive; F : Gf2m)
    is
       function Col (Name : String) return String
       is (Fixture_Reader.Field (Data, Row, Name));
-      Kind : constant String := Col ("kind");
-      Want : constant String := Col ("out");
-      FR   : constant Natural := Natural'Value (Col ("first_root"));
-      N    : constant Natural := Natural'Value (Col ("n"));
-      K    : constant Natural := Natural'Value (Col ("k"));
-      Status : Error;
-      Length : Natural;
+      Kind    : constant String := Col ("kind");
+      Want    : constant String := Col ("out");
+      FR      : constant Natural := Natural'Value (Col ("first_root"));
+      N       : constant Natural := Natural'Value (Col ("n"));
+      K       : constant Natural := Natural'Value (Col ("k"));
+      Status  : Error;
+      Length  : Natural;
       Changed : Natural;
-      R    : Symbol_Result;
+      R       : Symbol_Result;
    begin
       if Kind = "mul" or else Kind = "inv" or else Kind = "pow" then
          if Kind = "mul" then
@@ -87,19 +87,47 @@ package body Rs_Gf2m_Tests is
          else
             R := Pow (F, Symbol'Value (Col ("a")), U64'Value (Col ("b")));
          end if;
-         Assert (R.Status.Kind = Ok and then R.Value = Symbol'Value (Want),
-                 "field row" & Row'Image);
+         Assert
+           (R.Status.Kind = Ok and then R.Value = Symbol'Value (Want),
+            "field row" & Row'Image);
+         if Kind = "mul" and then F.M <= 8 then
+            declare
+               Exp     : Symbol_Vector (0 .. Order (F) - 1);
+               Log     : Symbol_Vector (0 .. Order (F));
+               Product : Symbol_Result;
+            begin
+               Fill_Tables (F, Exp, Log, Status);
+               Assert (Status.Kind = Ok, "table status" & Row'Image);
+               Product :=
+                 Mul_Tables
+                   (F,
+                    Exp,
+                    Log,
+                    Symbol'Value (Col ("a")),
+                    Symbol'Value (Col ("b")));
+               Assert (Product = R, "table replay" & Row'Image);
+               Product :=
+                 Add
+                   (F,
+                    R.Value xor Symbol'Value (Col ("b")),
+                    Symbol'Value (Col ("b")));
+               Assert (Product = R, "addition replay" & Row'Image);
+            end;
+         end if;
       elsif Kind = "gen" then
          declare
             Out_V : Symbol_Vector (0 .. N - K + 3) := [others => 9];
          begin
             Generator (F, N - K, FR, Out_V, Length, Status);
-            Assert (Status.Kind = Ok and then Length = N - K + 1,
-                    "generator status" & Row'Image);
-            Assert (Out_V (0 .. Length - 1) = Symbols (Want),
-                    "generator row" & Row'Image);
-            Assert ((for all I in Length .. Out_V'Last => Out_V (I) = 0),
-                    "generator tail" & Row'Image);
+            Assert
+              (Status.Kind = Ok and then Length = N - K + 1,
+               "generator status" & Row'Image);
+            Assert
+              (Out_V (0 .. Length - 1) = Symbols (Want),
+               "generator row" & Row'Image);
+            Assert
+              ((for all I in Length .. Out_V'Last => Out_V (I) = 0),
+               "generator tail" & Row'Image);
          end;
       elsif Kind = "enc" then
          declare
@@ -107,12 +135,14 @@ package body Rs_Gf2m_Tests is
             Out_B : Byte_Vector (0 .. N - 1) := [others => 9];
          begin
             Encode (F, N, K, FR, Symbols (Col ("a")), Out_V, Status);
-            Assert (Status.Kind = Ok and then Out_V = Symbols (Want),
-                    "encode row" & Row'Image);
+            Assert
+              (Status.Kind = Ok and then Out_V = Symbols (Want),
+               "encode row" & Row'Image);
             if F.M = 8 then
                Encode_Bytes (F, N, K, FR, Bytes (Col ("a")), Out_B, Status);
-               Assert (Status.Kind = Ok and then Same (Out_V, Out_B),
-                       "encode bytes row" & Row'Image);
+               Assert
+                 (Status.Kind = Ok and then Same (Out_V, Out_B),
+                  "encode bytes row" & Row'Image);
             end if;
          end;
       elsif Kind = "syn" then
@@ -121,13 +151,14 @@ package body Rs_Gf2m_Tests is
             Out_B : Symbol_Vector (0 .. N - K - 1) := [others => 9];
          begin
             Syndromes (F, N, K, FR, Symbols (Col ("a")), Out_V, Status);
-            Assert (Status.Kind = Ok and then Out_V = Symbols (Want),
-                    "syndrome row" & Row'Image);
+            Assert
+              (Status.Kind = Ok and then Out_V = Symbols (Want),
+               "syndrome row" & Row'Image);
             if F.M = 8 then
-               Syndromes_Bytes
-                 (F, N, K, FR, Bytes (Col ("a")), Out_B, Status);
-               Assert (Status.Kind = Ok and then Out_B = Out_V,
-                       "syndrome bytes row" & Row'Image);
+               Syndromes_Bytes (F, N, K, FR, Bytes (Col ("a")), Out_B, Status);
+               Assert
+                 (Status.Kind = Ok and then Out_B = Out_V,
+                  "syndrome bytes row" & Row'Image);
             end if;
          end;
       else
@@ -137,25 +168,45 @@ package body Rs_Gf2m_Tests is
             Got   : Natural;
          begin
             Decode
-              (F, N, K, FR, Symbols (Col ("a")), Positions (Col ("b")),
-               Out_V, Changed, Status);
+              (F,
+               N,
+               K,
+               FR,
+               Symbols (Col ("a")),
+               Positions (Col ("b")),
+               Out_V,
+               Changed,
+               Status);
             if Want = "FAIL" then
-               Assert (Status.Kind = Decoding_Failure,
-                       "decode failure row" & Row'Image);
-               Assert ((for all X of Out_V => X = 9),
-                       "failure leaves out alone" & Row'Image);
+               Assert
+                 (Status.Kind = Decoding_Failure,
+                  "decode failure row" & Row'Image);
+               Assert
+                 ((for all X of Out_V => X = 9),
+                  "failure leaves out alone" & Row'Image);
             else
-               Assert (Status.Kind = Ok and then Out_V = Symbols (Want),
-                       "decode row" & Row'Image);
+               Assert
+                 (Status.Kind = Ok and then Out_V = Symbols (Want),
+                  "decode row" & Row'Image);
             end if;
             if F.M = 8 then
                Decode_Bytes
-                 (F, N, K, FR, Bytes (Col ("a")), Positions (Col ("b")),
-                  Out_B, Got, Status);
+                 (F,
+                  N,
+                  K,
+                  FR,
+                  Bytes (Col ("a")),
+                  Positions (Col ("b")),
+                  Out_B,
+                  Got,
+                  Status);
                Assert
                  (Status.Kind
                   = (if Want = "FAIL" then Decoding_Failure else Ok)
-                  and then Got = Changed,
+                  and then Got = Changed
+                  and then (if Want = "FAIL"
+                            then (for all X of Out_B => X = 9)
+                            else Same (Out_V, Out_B)),
                   "decode bytes row" & Row'Image);
             end if;
          end;
@@ -166,17 +217,17 @@ package body Rs_Gf2m_Tests is
    procedure Run_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Run_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      F8     : constant Gf2m := New_Gf2m (8, 16#11D#).Value;
-      F4     : constant Gf2m := New_Gf2m (4, 16#13#).Value;
-      Status : Error;
-      Length : Natural;
+      F8      : constant Gf2m := New_Gf2m (8, 16#11D#).Value;
+      F4      : constant Gf2m := New_Gf2m (4, 16#13#).Value;
+      Status  : Error;
+      Length  : Natural;
       Changed : Natural;
-      Big    : Symbol_Vector (0 .. 254) := [others => 0];
-      Small  : Symbol_Vector (0 .. 9) := [others => 0];
-      Bytes8 : Byte_Vector (0 .. 14) := [others => 0];
+      Big     : Symbol_Vector (0 .. 254) := [others => 0];
+      Small   : Symbol_Vector (0 .. 9) := [others => 0];
+      Bytes8  : Byte_Vector (0 .. 14) := [others => 0];
    begin
-      Assert (New_Gf2m (8, 16#11B#).Status.Kind = Invalid_Input,
-              "x not primitive");
+      Assert
+        (New_Gf2m (8, 16#11B#).Status.Kind = Invalid_Input, "x not primitive");
       Assert (Mul (F8, 256, 1).Status.Kind = Invalid_Input, "symbol size");
       Assert (Inv (F8, 0).Status.Kind = No_Inverse, "inverse of zero");
       Encode (F8, 255, 239, 0, [0, 0, 0], Big, Status);

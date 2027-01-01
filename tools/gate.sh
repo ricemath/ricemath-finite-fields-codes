@@ -1007,8 +1007,9 @@ if ! ada_run gnatcheck -q -P $GPR -rules -from=gnatcheck.rules; then
   fi
   exit 1
 fi
-# One prover job for each core: a serial proof does not end in the gate time budget.
-ada_run gnatprove -P $GPR --level=2 --mode=silver -j0 -q
+# Eight prover jobs: a serial proof does not end in the time of the gate,
+# and one job for each core needs too much memory on a large machine.
+ada_run gnatprove -P $GPR --level=2 --mode=silver -j8 -q
 if [ -z "$ADA_AUNIT" ]; then
   echo "ERROR: AUnit (aunit.gpr) is not found: install AUnit (/usr/share/gpr/aunit.gpr); gprbuild is installed but the Ada tests cannot be built without it"
   exit 1

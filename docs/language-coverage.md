@@ -8,6 +8,33 @@ has neither a row here nor a line in that list.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | gf2m_add | the name is Rs_Gf2m.Add |
+| ada | gf2m_fill_tables | the name is Rs_Gf2m.Fill_Tables |
+| ada | gf2m_inv | the name is Rs_Gf2m.Inv |
+| ada | gf2m_mul | the name is Rs_Gf2m.Mul |
+| ada | gf2m_mul_tables | the name is Rs_Gf2m.Mul_Tables |
+| ada | gf2m_pow | the name is Rs_Gf2m.Pow |
+| ada | poly_add | the name is Poly.Add |
+| ada | poly_degree | the name is Poly.Degree |
+| ada | poly_derivative | the name is Poly.Derivative |
+| ada | poly_div_rem | the name is Poly.Div_Rem |
+| ada | poly_eval | the name is Poly.Eval |
+| ada | poly_gcd | the name is Poly.Gcd |
+| ada | poly_monic | the name is Poly.Monic |
+| ada | poly_mul | the name is Poly.Mul |
+| ada | poly_mul_mod | the name is Poly.Mul_Mod |
+| ada | poly_pow_mod | the name is Poly.Pow_Mod |
+| ada | poly_rem | the name is Poly.Remainder |
+| ada | poly_scale | the name is Poly.Scale |
+| ada | poly_sub | the name is Poly.Sub |
+| ada | rs2m_decode | the name is Rs_Gf2m.Decode |
+| ada | rs2m_decode_bytes | the name is Rs_Gf2m.Decode_Bytes |
+| ada | rs2m_encode | the name is Rs_Gf2m.Encode |
+| ada | rs2m_encode_bytes | the name is Rs_Gf2m.Encode_Bytes |
+| ada | rs2m_generator | the name is Rs_Gf2m.Generator |
+| ada | rs2m_syndromes | the name is Rs_Gf2m.Syndromes |
+| ada | rs2m_syndromes_bytes | the name is Rs_Gf2m.Syndromes_Bytes |
+| excel-xll | version | the result is a static C text pointer; the add-in registers only numeric and array cells, and the build version is not a cell value |
 | go | gf2m_add | the name is Gf2m.Add |
 | go | gf2m_fill_tables | the name is Gf2m.FillTables |
 | go | gf2m_inv | the name is Gf2m.Inv |
@@ -38,7 +65,6 @@ has neither a row here nor a line in that list.
 | perl | poly_rem | the name is Math::RiceMath::FiniteFieldsCodes::Poly::rem |
 | perl | poly_scale | the name is Math::RiceMath::FiniteFieldsCodes::Poly::scale |
 | perl | poly_sub | the name is Math::RiceMath::FiniteFieldsCodes::Poly::sub |
-| excel-xll | version | the result is a static C text pointer; the add-in registers only numeric and array cells, and the build version is not a cell value |
 
 Change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in

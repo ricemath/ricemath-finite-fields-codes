@@ -90,6 +90,17 @@ package body Ntt_Tests is
       if Field.Status.Kind /= Ok then
          return Error_Text (Field.Status);
       end if;
+      if Name = "ntt::ntt_root" then
+         declare
+            R : constant Fld.Element_Result :=
+              Ntt.Ntt_Root (Field.Value, Natural'Value (Arg (Args, "n")));
+         begin
+            return
+              (if R.Status.Kind /= Ok
+               then Error_Text (R.Status)
+               else "out=[" & Trim (R.Value'Image) & "]");
+         end;
+      end if;
       if Name = "ntt::convolve_mod" then
          declare
             Output  : Poly.Vector (0 .. 1023) := [others => 0];
@@ -97,10 +108,17 @@ package body Ntt_Tests is
             Size    : Natural;
          begin
             Ntt.Convolve_Mod
-              (Field.Value, Vector_Of (Arg (Args, "a")),
-               Vector_Of (Arg (Args, "b")), Output, Scratch, Size, Status);
-            return (if Status.Kind /= Ok then Error_Text (Status)
-                    else "out=" & List (Output (0 .. Size - 1)));
+              (Field.Value,
+               Vector_Of (Arg (Args, "a")),
+               Vector_Of (Arg (Args, "b")),
+               Output,
+               Scratch,
+               Size,
+               Status);
+            return
+              (if Status.Kind /= Ok
+               then Error_Text (Status)
+               else "out=" & List (Output (0 .. Size - 1)));
          end;
       end if;
       declare
@@ -112,8 +130,10 @@ package body Ntt_Tests is
          else
             Ntt.Intt (Field.Value, Buffer, Root, Status);
          end if;
-         return (if Status.Kind /= Ok then Error_Text (Status)
-                 else "out=" & List (Buffer));
+         return
+           (if Status.Kind /= Ok
+            then Error_Text (Status)
+            else "out=" & List (Buffer));
       end;
    end Evaluate;
 
@@ -152,6 +172,16 @@ package body Ntt_Tests is
       Replay_Rows (Values, "ntt::ntt", 93);
       Replay_Rows (Values, "ntt::intt", 90);
       Replay_Rows (Values, "ntt::convolve_mod", 30);
+      Replay_Rows
+        (Fixture_Reader.Read ("tests/data/ntt_more.tsv"), "ntt::ntt_root", 21);
+      --  Given invalid lengths, root selection returns an n error.
+      for N in 0 .. 32 loop
+         if N in 0 | 3 | 32 then
+            Assert
+              (Ntt.Ntt_Root ((P => 17), N).Status.Kind = Invalid_Input,
+               "root rejects invalid length");
+         end if;
+      end loop;
       --  Given the examples of the Ada page, the calls give the stated values.
       declare
          F      : constant Fp := Fld.New_Fp (17).Value;
