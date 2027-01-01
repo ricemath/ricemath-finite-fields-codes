@@ -37,7 +37,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### polynomial
 
-**In plain words:** Gives the bit pattern that defines how multiplication is reduced in the chosen number system. Use it when saving or displaying that system's arithmetic rule.
+**In plain words:** Gives the stored bit pattern that keeps multiplication results within the chosen number system. Use it when saving or displaying that system's arithmetic rule.
 
 ### fill_tables
 
