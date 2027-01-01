@@ -64,6 +64,8 @@ The library uses fixed small sizes and <abbr title="Output space is memory that 
 It needs no other library and can run without an <abbr title="An operating system manages a computer and runs its programs.">operating system</abbr>.
 See each function below for its inputs, limits and failure conditions.
 
+Each function takes exact whole numbers and gives exact whole numbers back. There is no rounding, so a value that would need rounding is not accepted. There are no `_f32`, `_u` and `_ratio` forms, because a field element or a code symbol is not a measured value. The file `docs/number-forms.tsv` has the list of the number types of each function.
+
 ## Words to know
 
 These links are reading aids, separate from the library's mathematical citations.
