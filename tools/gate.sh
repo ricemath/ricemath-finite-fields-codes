@@ -135,6 +135,7 @@ for line in text.splitlines():
         assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", match.group(1)), line
         assert not match.group(1).startswith("ricemath/") and ".yml@" not in match.group(1), line
 assert text.count("publish:") == 1
+assert "--example fixture_results -- --before 57 > fixture_results.tsv" in text
 MAVEN_YML
 
 step "nuget.yml builds on a v* tag, uploads nuget-package, has no publish step and no key, pins every action and calls no workflow of another repository"

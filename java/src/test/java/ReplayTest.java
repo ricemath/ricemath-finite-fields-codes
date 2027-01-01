@@ -195,6 +195,11 @@ rm1_decode_soft:m soft...s
             }
             String[] cells = line.split("\t", -1);
             int number = Integer.parseInt(cells[1]);
+            if (number < 0 || number >= layouts.length) {
+                throw new AssertionError("Unsupported replay function number " + number
+                    + "; layout count " + layouts.length
+                    + "; generate the table with --before " + layouts.length);
+            }
             String[] declaration = layouts[number].split(":", 2);
             String name = declaration[0];
             int status = Integer.parseInt(cells[5]);
